@@ -1,0 +1,761 @@
+<!--meta
+{
+  "lead": "Ma’ruzada sinf va obyekt nima ekanini bildingiz — bugun ularni o‘z qo‘lingiz bilan quramiz. Matndagi tavsifdan sinf loyihalaysiz (otlar → maydonlar, fe’llar → metodlar), sinf konstruktori simulyatorida Java va Python kodini birdan hosil qilasiz, obyektlarni yaratib, ularni bir-biriga bog‘laysiz (qahramon va uning quroli), obyektlar massivi bilan ishlaysiz va <code>toString()</code> bilan obyektni «gapirtirasiz».",
+  "goals": [
+    "matnli tavsifdan sinfning maydonlari va metodlarini ajratib, UML ko‘rinishida chiza olasiz",
+    "Java’da maydon va metodlarga ega sinf yozib, new bilan obyektlar yaratib, ular bilan ishlay olasiz",
+    "maydonlarning standart qiymatlarini va null havola xavfini oldindan ayta olasiz",
+    "bir sinf obyektini boshqa sinf maydoni sifatida ishlata olasiz (kompozitsiya)",
+    "obyektlar massivini yaratib, uni sikl bilan to‘ldira va qayta ishlay olasiz",
+    "toString() (Python’da __str__) metodini qayta yozib, obyektni o‘qiladigan ko‘rinishda chiqara olasiz"
+  ],
+  "z": "Sinfni chiz, obyektni tirilt",
+  "pyto": "Sinf loyihalashning oltin qoidasi: tavsifdagi <b>otlarni</b> (model, narx, batareya) — maydonlarga, <b>fe’llarni</b> (zaryadlash, qo‘ng‘iroq qilish) — metodlarga aylantiring. Bitta sinf — bitta tushuncha. Agar sinfingiz ham telefon, ham zaryadlovchi, ham do‘kon bo‘lib qolsa — uni bo‘ling."
+}
+-->
+<div class="hook"><b class="q">Bitta sinf — butun armiya. Lekin armiya «null» bo‘lib qolsa-chi?</b><p>Java’da <code>new Qahramon[100]</code> yozdingiz — 100 ta qahramon tayyor deb o‘yladingiz. Aslida esa massivda <b>100 ta bo‘sh joy</b> (null) bor, birorta ham qahramon yo‘q! Birinchi <code>jamoa[0].ism = "Aziz"</code> qatorida dastur NullPointerException bilan yiqiladi. Bugun obyektlar qanday yaratilishini, bog‘lanishini va massivlarda saqlanishini amalda o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Sinf e’loni","d":"<code>class Telefon { … }</code> — yangi tur yaratadi. public sinf o‘z nomidagi faylda: <code>Telefon.java</code>."},
+   {"t":"Maydon (field)","d":"Sinf ichida, metodlardan tashqarida e’lon qilingan o‘zgaruvchi: <code>int batareya;</code>. Har bir obyektda o‘z nusxasi."},
+   {"t":"Metod","d":"Obyekt bajaradigan amal: <code>void zaryadla(int foiz) { … }</code>. Maydonlarga to‘g‘ridan-to‘g‘ri murojaat qila oladi."},
+   {"t":"Nuqta operatori","d":"Obyekt a’zosiga murojaat: <code>t.model</code>, <code>t.zaryadla(20)</code>."},
+   {"t":"Standart qiymat","d":"Yangi obyekt maydonlari: 0, 0.0, false, null — konstruktor yoki tayinlashgacha shunday turadi."},
+   {"t":"Kompozitsiya","d":"Bir sinf obyekti boshqa sinfning maydoni bo‘lishi: qahramonning <code>Qurol qurol;</code> maydoni. «Has-a» munosabati."},
+   {"t":"Obyektlar massivi","d":"<code>Qahramon[] jamoa = new Qahramon[3];</code> — 3 ta <b>havola</b> uchun joy, hammasi null. Obyektlarni alohida <code>new</code> bilan yaratish kerak."},
+   {"t":"toString()","d":"Obyektning matn ko‘rinishini qaytaruvchi metod. Qayta yozilmasa <code>Qahramon@1b6d3586</code> kabi chiqadi. Python’dagi mosi — <code>__str__</code>."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Predmet sohasi tavsifidan sinflarni loyihalash, Java’da maydon va metodlarga ega sinflarni yozish, obyektlarni yaratish, o‘zaro bog‘lash (kompozitsiya), obyektlar massivi bilan ishlash va obyektning matn ko‘rinishini (toString) aniqlash ko‘nikmalarini shakllantirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">1-laboratoriyada sozlangan JDK 21 va IntelliJ IDEA (yoki VS Code); qog‘oz yoki draw.io (UML eskizi uchun); shu sahifadagi sinf konstruktori va Python vidjetlari.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va isinish testini bajaring.</li>
+    <li>Namunaviy topshiriq 1: tavsifdan sinf loyihalang, sinf konstruktorida «Xabar» vazifasini tekshiruvdan o‘tkazing.</li>
+    <li>Namunaviy topshiriq 2–3: IntelliJ’da <code>lab2</code> loyihasini yarating, Qurol, Qahramon, Main sinflarini yozib ishga tushiring; obyektlar massivi bilan ishlang.</li>
+    <li>Sinov ishlarida natijani oldindan ayting, keyin IDE’da tekshiring.</li>
+    <li>Mustaqil topshiriqlar (8 ta) va Boss level’ni bajaring.</li>
+    <li>Hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul va variantingiz bo‘yicha sinfning UML eskizi (nom, maydonlar, metodlar)</li>
+    <li data-pts="1">Qurol / Qahramon / Main dasturi va uning natijasi (ekran rasmi)</li>
+    <li data-pts="1">Obyektlar massivi bilan ishlovchi dastur, toString() qayta yozilgan</li>
+    <li data-pts="1">Sinov ishlaridagi bashoratlaringiz va haqiqiy natijalar jadvali</li>
+    <li data-pts="1">Mustaqil topshiriqlar va Boss level natijalari</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">1-jadval. Sinf elementlari: Java va Python</div>
+  <table><thead><tr><th>Element</th><th>Java</th><th>Python</th></tr></thead><tbody>
+    <tr><td>Sinf e’loni</td><td><code>public class Telefon { … }</code></td><td><code>class Telefon:</code></td></tr>
+    <tr><td>Maydon</td><td><code>int batareya;</code> (sinf tanasida, turi bilan)</td><td><code>self.batareya = …</code> (odatda <code>__init__</code> da)</td></tr>
+    <tr><td>Metod</td><td><code>void zaryadla(int f) { batareya += f; }</code></td><td><code>def zaryadla(self, f): self.batareya += f</code></td></tr>
+    <tr><td>Obyekt yaratish</td><td><code>Telefon t = new Telefon();</code></td><td><code>t = Telefon()</code></td></tr>
+    <tr><td>Joriy obyekt</td><td><code>this</code> (ko‘pincha yozilmaydi)</td><td><code>self</code> (doim yoziladi)</td></tr>
+    <tr><td>Matn ko‘rinishi</td><td><code>public String toString()</code></td><td><code>def __str__(self)</code></td></tr>
+    <tr><td>«Bo‘sh» havola</td><td><code>null</code></td><td><code>None</code></td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Java’da sinfning maydoni e’lon qilinganda turi albatta yoziladi.","a":true,"e":"Java statik tiplangan til: <code>int hp;</code>, <code>String ism;</code>."},
+   {"s":"<code>new Qahramon[3]</code> uchta Qahramon obyektini yaratadi.","a":false,"e":"Faqat 3 ta havola uchun joy yaratadi — hammasi null."},
+   {"s":"Bir sinfning maydoni boshqa sinf turida bo‘lishi mumkin.","a":true,"e":"Bu kompozitsiya: <code>Qurol qurol;</code>."},
+   {"s":"Python’da metod ichida <code>self</code> yozmasdan maydonga murojaat qilish mumkin.","a":false,"e":"Python’da doim <code>self.maydon</code>. Java’da esa <code>this</code> ixtiyoriy."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Sinflar va obyektlar" data-sub="2-laboratoriya">
+  <h2>Sinflar va obyektlar yaratish</h2>
+  <p class="lead-p">Uch namunaviy topshiriq: tavsifdan sinf loyihalash → bog‘langan obyektlar (kompozitsiya) → obyektlar massivi va toString().</p>
+
+  <h3>Namunaviy topshiriq 1. Tavsifdan sinfga</h3>
+  <p><b>Tavsif:</b> «Smartfonning <u>modeli</u>, <u>narxi</u> va <u>batareya foizi</u> bor. Uni <u>zaryadlash</u>, undan <u>foydalanish</u> mumkin; telefon <u>yoqilgan yoki o‘chiq</u> bo‘ladi va o‘z <u>holatini ko‘rsatadi</u>».</p>
+  <ol class="steps">
+    <li><div class="st-title">Otlarni toping → maydonlar</div><p>model (<code>String</code>), narx (<code>int</code>, so‘mda), batareya (<code>int</code>, 0–100), yoqilgan (<code>boolean</code>).</p></li>
+    <li><div class="st-title">Fe’llarni toping → metodlar</div><p>zaryadla(int foiz), ishlat(int daqiqa), holat() — oxirgisi matn qaytaradi yoki chiqaradi.</p></li>
+    <li><div class="st-title">Turlarni aniqlang</div><p>Butun son — <code>int</code>, kasr — <code>double</code>, ha/yo‘q — <code>boolean</code>, matn — <code>String</code>. Pul uchun so‘mda butun son yetarli.</p></li>
+    <li><div class="st-title">Nomlash kelishuvi</div><p>Sinf — <b>PascalCase</b> (<code>Telefon</code>, <code>BankKarta</code>), maydon va metod — <b>camelCase</b> (<code>batareyaFoizi</code>, <code>zaryadla</code>).</p></li>
+  </ol>
+
+  <h3>Sinf konstruktori (simulyator)</h3>
+  <p>Sinf nomi, maydonlar va metodlarni kiriting — Java va Python kodi avtomatik yig‘iladi, «new» bo‘limi esa yangi obyektning standart qiymatlarini ko‘rsatadi. Noto‘g‘ri nom kiritsangiz, javac qanday javob berishini ko‘rasiz. <b>Vazifa:</b> Telegram xabari uchun <code>Xabar</code> sinfini quring: maydonlar <code>matn</code> (String), <code>yuboruvchi</code> (String), <code>oqildi</code> (boolean), <code>vaqt</code> (int — daqiqalarda); metodlar <code>oqi</code> (void) va <code>qisqaMatn</code> (String). So‘ng «Vazifani tekshirish»ni bosing.</p>
+  <div class="card" id="a02-quruvchi">
+    <style>
+      #a02-quruvchi .a02-g{display:grid;grid-template-columns:minmax(260px,1fr) 1.3fr;gap:14px}
+      @media (max-width:760px){#a02-quruvchi .a02-g{grid-template-columns:1fr}}
+      #a02-quruvchi input,#a02-quruvchi select{font:13px var(--f-mono);padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);min-width:0}
+      #a02-quruvchi input.bad{border-color:var(--bad)}
+      #a02-quruvchi .a02-row{display:grid;grid-template-columns:1fr 110px 30px;gap:6px;margin-bottom:6px}
+      #a02-quruvchi .a02-row button{padding:0;border-radius:8px;border:1px solid var(--line-2);background:transparent;color:var(--bad);cursor:pointer}
+      #a02-quruvchi h5{margin:12px 0 6px;font:700 .85rem var(--f-mono);color:var(--text-2);text-transform:uppercase;letter-spacing:.05em}
+      #a02-quruvchi .a02-tabs{display:flex;gap:6px;margin-bottom:6px}
+      #a02-quruvchi .a02-tabs button{font:600 12.5px var(--f-mono);padding:5px 10px;border-radius:8px;border:1px solid var(--line-2);background:transparent;color:var(--text);cursor:pointer}
+      #a02-quruvchi .a02-tabs button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+      #a02-quruvchi pre{margin:0;min-height:230px;font-size:12.5px;white-space:pre-wrap}
+      #a02-quruvchi .a02-msg{margin-top:8px;font:12.5px/1.55 var(--f-mono);white-space:pre-wrap}
+      #a02-quruvchi .a02-msg .er{color:var(--bad)}#a02-quruvchi .a02-msg .wr{color:var(--warn)}#a02-quruvchi .a02-msg .ok{color:var(--ok)}
+    </style>
+    <h4 style="margin-top:0">:ik-asbob: Sinf konstruktori</h4>
+    <div class="a02-g">
+      <div>
+        <h5>Sinf nomi</h5><input type="text" class="a02-cn" value="Telefon" aria-label="sinf nomi" style="width:100%">
+        <h5>Maydonlar</h5><div class="a02-f"></div><button class="btn sm a02-af" type="button">:ik-plus: maydon</button>
+        <h5>Metodlar</h5><div class="a02-m"></div><button class="btn sm a02-am" type="button">:ik-plus: metod</button>
+        <div class="row" style="margin-top:12px"><button class="btn sm primary a02-chk" type="button">:ik-tekshir: Vazifani tekshirish</button></div>
+      </div>
+      <div>
+        <div class="a02-tabs"><button type="button" class="on" data-t="j">Java</button><button type="button" data-t="p">Python</button><button type="button" data-t="n">new → obyekt</button></div>
+        <pre class="code a02-out"></pre>
+        <div class="a02-msg"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a02-quruvchi'); if(!w) return;
+    var KW='abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null var record'.split(' ');
+    var TUR=['int','double','boolean','String'], QT=['void','int','double','boolean','String'];
+    var DEF={'int':'0','double':'0.0','boolean':'false','String':'null'}, PYD={'int':'0','double':'0.0','boolean':'False','String':'None'};
+    var F=[['model','String'],['narx','int'],['batareya','int'],['yoqilgan','boolean']], M=[['zaryadla','void'],['holat','String']];
+    var tab='j';
+    function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+    function satr(box,arr,types){
+      box.innerHTML='';
+      arr.forEach(function(r,i){
+        var d=document.createElement('div'); d.className='a02-row';
+        d.innerHTML='<input type="text" aria-label="nom" value="'+e(r[0])+'"><select aria-label="tur">'+types.map(function(t){return '<option'+(t===r[1]?' selected':'')+'>'+t+'</option>';}).join('')+'</select><button type="button" aria-label="o‘chirish">✕</button>';
+        d.querySelector('input').addEventListener('input',function(){ r[0]=this.value; yig(); });
+        d.querySelector('select').addEventListener('change',function(){ r[1]=this.value; yig(); });
+        d.querySelector('button').addEventListener('click',function(){ arr.splice(i,1); satr(box,arr,types); yig(); });
+        box.appendChild(d);
+      });
+    }
+    function idOk(n){ return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(n) && KW.indexOf(n)<0; }
+    function tekshir(){
+      var cn=w.querySelector('.a02-cn').value.trim(), xs=[], ws=[], seen={};
+      w.querySelector('.a02-cn').classList.toggle('bad',!idOk(cn));
+      if(!idOk(cn)) xs.push(cn+'.java:1: error: <identifier> expected   // sinf nomi noto‘g‘ri: «'+cn+'»');
+      else if(!/^[A-Z]/.test(cn)) ws.push('kelishuv: sinf nomi katta harf bilan boshlansin (PascalCase): '+cn.charAt(0).toUpperCase()+cn.slice(1));
+      var fi=w.querySelectorAll('.a02-f input');
+      F.forEach(function(r,i){
+        var n=r[0].trim(), bad=!idOk(n); if(fi[i]) fi[i].classList.toggle('bad',bad||!!seen[n]);
+        if(bad) xs.push('error: <identifier> expected   // maydon nomi: «'+n+'»'+(KW.indexOf(n)>=0?' — kalit so‘z':''));
+        else if(seen[n]) xs.push('error: variable '+n+' is already defined in class '+cn);
+        else if(/^[A-Z]/.test(n)) ws.push('kelishuv: maydon nomi kichik harf bilan (camelCase): '+n);
+        seen[n]=1;
+      });
+      var mi=w.querySelectorAll('.a02-m input'), ms={};
+      M.forEach(function(r,i){
+        var n=r[0].trim(), bad=!idOk(n); if(mi[i]) mi[i].classList.toggle('bad',bad||!!ms[n]);
+        if(bad) xs.push('error: <identifier> expected   // metod nomi: «'+n+'»');
+        else if(ms[n]) xs.push('error: method '+n+'() is already defined in class '+cn);
+        ms[n]=1;
+      });
+      return {cn:cn,xs:xs,ws:ws};
+    }
+    function yig(){
+      var t=tekshir(), cn=t.cn, out='';
+      if(tab==='j'){
+        out='public class '+cn+' {\n';
+        F.forEach(function(r){ out+='    '+r[1]+' '+r[0]+';\n'; });
+        if(M.length) out+='\n';
+        M.forEach(function(r,i){ out+='    '+r[1]+' '+r[0]+'() {\n'+(r[1]==='void'?'        // TODO: amal\n':'        return '+(r[1]==='String'?'""':DEF[r[1]])+';   // TODO\n')+'    }\n'+(i<M.length-1?'\n':''); });
+        out+='}';
+      } else if(tab==='p'){
+        out='class '+cn+':\n    def __init__(self):\n';
+        if(!F.length) out+='        pass\n';
+        F.forEach(function(r){ out+='        self.'+r[0]+' = '+PYD[r[1]]+'\n'; });
+        M.forEach(function(r){ out+='\n    def '+r[0]+'(self):\n        '+(r[1]==='void'?'pass':'return '+(r[1]==='String'?'""':PYD[r[1]]))+'\n'; });
+      } else {
+        var v=cn.charAt(0).toLowerCase()+cn.slice(1);
+        out=cn+' '+v+' = new '+cn+'();\n\n// obyekt maydonlarining standart qiymatlari:\n';
+        F.forEach(function(r){ out+=v+'.'+r[0]+'  →  '+DEF[r[1]]+'\n'; });
+        out+='\nSystem.out.println('+v+');\n→ '+cn+'@1b6d3586   (toString() qayta yozilmagan; hash har safar boshqacha)';
+      }
+      w.querySelector('.a02-out').textContent=out;
+      var mh=t.xs.map(function(x){return '<span class="er">'+e(x)+'</span>';}).concat(t.ws.map(function(x){return '<span class="wr">'+e(x)+'</span>';}));
+      w.querySelector('.a02-msg').innerHTML=mh.length?mh.join('\n'):'<span class="ok">javac: xatosiz kompilyatsiya qilinadi ✓</span>';
+    }
+    w.querySelector('.a02-cn').addEventListener('input',yig);
+    w.querySelector('.a02-af').addEventListener('click',function(){ F.push(['yangiMaydon','int']); satr(w.querySelector('.a02-f'),F,TUR); yig(); });
+    w.querySelector('.a02-am').addEventListener('click',function(){ M.push(['yangiMetod','void']); satr(w.querySelector('.a02-m'),M,QT); yig(); });
+    w.querySelectorAll('.a02-tabs button').forEach(function(b){ b.addEventListener('click',function(){ tab=b.getAttribute('data-t'); w.querySelectorAll('.a02-tabs button').forEach(function(x){x.classList.toggle('on',x===b);}); yig(); }); });
+    w.querySelector('.a02-chk').addEventListener('click',function(){
+      var t=tekshir(), need=[['matn','String'],['yuboruvchi','String'],['oqildi','boolean'],['vaqt','int']], ok=0, izoh=[];
+      if(t.cn==='Xabar') ok++; else izoh.push('sinf nomi «Xabar» bo‘lsin');
+      need.forEach(function(n){ var f=F.filter(function(r){return r[0].trim()===n[0];})[0]; if(f&&f[1]===n[1]) ok++; else izoh.push('maydon: '+n[1]+' '+n[0]); });
+      [['oqi','void'],['qisqaMatn','String']].forEach(function(n){ var m=M.filter(function(r){return r[0].trim()===n[0];})[0]; if(m&&m[1]===n[1]) ok++; else izoh.push('metod: '+n[1]+' '+n[0]+'()'); });
+      if(t.xs.length) izoh.push('kompilyatsiya xatolarini tuzating');
+      var hammasi=ok===7&&!t.xs.length;
+      w.querySelector('.a02-msg').innerHTML=(hammasi?'<span class="ok">:ik-kubok: Vazifa bajarildi: 7 / 7. Xabar sinfi tayyor — uni IntelliJ’da ham yozing!</span>':'<span class="wr">Bajarildi: '+ok+' / 7. Yetishmayapti: '+e(izoh.join('; '))+'</span>');
+    });
+    satr(w.querySelector('.a02-f'),F,TUR); satr(w.querySelector('.a02-m'),M,QT); yig();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 2. Bog‘langan obyektlar: qahramon va qurol</h3>
+  <p>Qahramonning quroli bo‘lishi mumkin — demak, <code>Qahramon</code> sinfida <code>Qurol</code> turidagi maydon bo‘ladi. Bu <b>kompozitsiya</b> («qahramonda quroli <i>bor</i>»). Qurol berilmagan bo‘lsa, maydon <code>null</code> — buni tekshirish kerak.</p>
+  <ol class="steps">
+    <li><div class="st-title">Qurol.java</div><p>Uch maydon: nom, zarar, og‘irlik. Hozircha metodsiz — sof «ma’lumot tashuvchi».</p></li>
+    <li><div class="st-title">Qahramon.java</div><p>Maydonlar: ism, kuch va <code>Qurol qurol</code>. <code>hujumKuchi()</code> qurol bo‘lsa uning zararini qo‘shadi — <code>null</code> tekshiruvi bilan.</p></li>
+    <li><div class="st-title">Main.java</div><p>Avval qurolsiz, keyin qurol bilan ma’lumot chiqaramiz. Zanjirli murojaat: <code>aziz.qurol.ogirlik</code>.</p></li>
+  </ol>
+  <div class="grid c2">
+    <div><pre class="code jv"><span class="code-cap">Qurol.java</span>public class Qurol {
+    String nom;
+    int zarar;
+    double ogirlik;   // kg
+}</pre>
+<pre class="code jv"><span class="code-cap">Qahramon.java</span>public class Qahramon {
+    String ism;
+    int kuch;
+    Qurol qurol;      // boshqa sinf obyekti
+
+    int hujumKuchi() {
+        if (qurol == null) {
+            return kuch;
+        }
+        return kuch + qurol.zarar;
+    }
+
+    void malumot() {
+        String q = (qurol == null) ? "qurolsiz" : qurol.nom;
+        System.out.println(ism + " | " + q + " | hujum: " + hujumKuchi());
+    }
+}</pre></div>
+    <div><pre class="code jv"><span class="code-cap">Main.java</span>public class Main {
+    public static void main(String[] args) {
+        Qurol qilich = new Qurol();
+        qilich.nom = "Qilich";
+        qilich.zarar = 15;
+        qilich.ogirlik = 3.5;
+
+        Qahramon aziz = new Qahramon();
+        aziz.ism = "Aziz";
+        aziz.kuch = 20;
+        aziz.malumot();
+
+        aziz.qurol = qilich;      // bog'lash
+        aziz.malumot();
+        System.out.println(aziz.qurol.ogirlik + " kg");
+    }
+}</pre>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Run: Main</span></div><pre>Aziz | qurolsiz | hujum: 20
+Aziz | Qilich | hujum: 35
+3.5 kg</pre></div></div>
+  </div>
+  <figure class="fig">
+    <svg viewBox="0 0 560 120" role="img" aria-label="Qahramon va Qurol kompozitsiyasi">
+      <g font-family="Fira Code, monospace" font-size="12.5">
+        <rect x="20" y="15" width="200" height="90" rx="10" fill="rgba(251,191,36,.10)" stroke="#FBBF24"/>
+        <text x="120" y="35" fill="#FBBF24" text-anchor="middle" font-weight="700">aziz : Qahramon</text>
+        <text x="32" y="58" fill="#F5EEDC">ism = "Aziz"</text><text x="32" y="76" fill="#F5EEDC">kuch = 20</text><text x="32" y="94" fill="#34D399">qurol = @7 ─────</text>
+        <rect x="330" y="15" width="200" height="90" rx="10" fill="rgba(52,211,153,.10)" stroke="#34D399"/>
+        <text x="430" y="35" fill="#34D399" text-anchor="middle" font-weight="700">@7 qilich : Qurol</text>
+        <text x="342" y="58" fill="#F5EEDC">nom = "Qilich"</text><text x="342" y="76" fill="#F5EEDC">zarar = 15</text><text x="342" y="94" fill="#F5EEDC">ogirlik = 3.5</text>
+        <path d="M168 90 L326 60" stroke="#34D399" stroke-width="2" fill="none"/><path d="M326 60 l-10 -1 l5 9 z" fill="#34D399"/>
+      </g>
+    </svg>
+    <figcaption><b>1-rasm.</b> <code>aziz.qurol</code> — qilich obyektiga havola. <code>qilich.zarar</code> o‘zgarsa, <code>aziz.hujumKuchi()</code> ham o‘zgaradi.</figcaption>
+  </figure>
+
+  <h3>Namunaviy topshiriq 3. Obyektlar massivi va toString()</h3>
+  <ol class="steps">
+    <li><div class="st-title">Massiv — havolalar qatori</div><p><code>new Qahramon[3]</code> uch katakli massiv yaratadi, har bir katak <code>null</code>. Obyektlarni siklda alohida <code>new</code> bilan yarating.</p></li>
+    <li><div class="st-title">for-each bilan o‘tish</div><p><code>for (Qahramon q : jamoa)</code> — «jamoadagi har bir q uchun».</p></li>
+    <li><div class="st-title">toString() ni qayta yozish</div><p><code>System.out.println(q)</code> aslida <code>q.toString()</code> ni chaqiradi. Uni sinfda qayta yozsangiz (<code>@Override</code>), obyekt o‘zini chiroyli «tanishtiradi».</p></li>
+  </ol>
+  <div class="grid c2">
+    <div><pre class="code jv"><span class="code-cap">Main.java (massiv)</span>public class Main {
+    public static void main(String[] args) {
+        String[] ismlar = {"Aziz", "Malika", "Bobur"};
+        Qahramon[] jamoa = new Qahramon[3];   // 3 ta null!
+        System.out.println(jamoa[0]);
+
+        for (int i = 0; i &lt; jamoa.length; i++) {
+            jamoa[i] = new Qahramon();
+            jamoa[i].ism = ismlar[i];
+            jamoa[i].kuch = 10 * (i + 1);
+        }
+        int jami = 0;
+        for (Qahramon q : jamoa) {
+            q.malumot();
+            jami += q.hujumKuchi();
+        }
+        System.out.println("Jamoa kuchi: " + jami);
+    }
+}</pre>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Run: Main</span></div><pre>null
+Aziz | qurolsiz | hujum: 10
+Malika | qurolsiz | hujum: 20
+Bobur | qurolsiz | hujum: 30
+Jamoa kuchi: 60</pre></div></div>
+    <div><pre class="code jv"><span class="code-cap">Qahramon.java ga qo‘shimcha</span>    @Override
+    public String toString() {
+        return "Qahramon{ism='" + ism + "', kuch=" + kuch + "}";
+    }
+
+// Main ichida:
+System.out.println(jamoa[1]);</pre>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>toString() bilan / toString() siz</span></div><pre>Qahramon{ism='Malika', kuch=20}
+Qahramon@1b6d3586      &lt;- qayta yozilmaganda (hash har safar boshqa)</pre></div>
+    <div class="callout tip"><span class="ct">IntelliJ yordami</span><p><code>Alt + Insert</code> (macOS: <code>Cmd + N</code>) → «toString()» — IDE maydonlardan toString’ni o‘zi yozib beradi. Getter/setter va konstruktorlar ham shu menyuda.</p></div></div>
+  </div>
+  <p><b>Java’da shunday — Python’da mana bunday.</b> Python’da ro‘yxat bo‘sh joy «zaxiralamaydi» — obyektlar darhol yaratilib qo‘shiladi; <code>toString()</code> ning mosi <code>__str__</code>.</p>
+  <div class="w-py" data-title="Kompozitsiya, ro‘yxat va __str__ — Python’da" data-desc="Ishga tushiring. So‘ng Malikaga «Sehrli tayoq» (zarar 25) bering va natijani kuzating.">
+  <script type="text/plain" class="kod">
+class Qurol:
+    def __init__(self, nom, zarar):
+        self.nom = nom
+        self.zarar = zarar
+
+
+class Qahramon:
+    def __init__(self, ism, kuch, qurol=None):   # qurol bo'lmasa None
+        self.ism = ism
+        self.kuch = kuch
+        self.qurol = qurol
+
+    def hujum_kuchi(self):
+        if self.qurol is None:
+            return self.kuch
+        return self.kuch + self.qurol.zarar
+
+    def __str__(self):                           # Java'dagi toString()
+        q = self.qurol.nom if self.qurol else "qurolsiz"
+        return f"{self.ism} | {q} | hujum: {self.hujum_kuchi()}"
+
+
+qilich = Qurol("Qilich", 15)
+jamoa = [Qahramon("Aziz", 20, qilich), Qahramon("Malika", 30), Qahramon("Bobur", 25)]
+for q in jamoa:
+    print(q)                                     # __str__ chaqiriladi
+print("Jamoa kuchi:", sum(q.hujum_kuchi() for q in jamoa))
+  </script></div>
+
+  <h3>Sinov ishlari</h3>
+  <div class="w-trials" data-title="Avval bashorat, keyin IDE’da tekshiring"><script type="application/json">
+  [{"t":"Bo‘sh massiv elementi","task":"<pre class=\"code\">Qahramon[] jamoa = new Qahramon[3];\njamoa[0].ism = \"Aziz\";</pre>","predict":{"q":"Nima bo‘ladi?","o":["jamoa[0] ning ismi Aziz bo‘ladi","Kompilyatsiya xatosi","Ishlash vaqtida NullPointerException","Massiv avtomatik to‘ladi"],"a":2},"result":"<code>Exception in thread \"main\" java.lang.NullPointerException: Cannot assign field \"ism\" because \"jamoa[0]\" is null</code>","why":"Massiv katagi null — u hech qanday obyektga ko‘rsatmaydi, maydonga yozib bo‘lmaydi.","more":"Avval <code>jamoa[0] = new Qahramon();</code>. (Kod -g siz kompilyatsiya qilinsa, xabarda o‘zgaruvchi nomi o‘rniga <code>&lt;local1&gt;</code> kabi yozuv chiqadi.)"},
+   {"t":"Qurolsiz qahramonning quroli","task":"<pre class=\"code\">Qahramon b = new Qahramon();\nb.ism = \"Bobur\";\nSystem.out.println(b.qurol);\nSystem.out.println(b.hujumKuchi());</pre>","predict":{"q":"Natija?","o":["null<br>0","Qurol@… <br>0","NullPointerException","0<br>0"],"a":0},"result":"<pre class=\"code\">null\n0</pre>","why":"qurol maydoni null (standart qiymat), kuch — 0. hujumKuchi() null ni tekshirgani uchun yiqilmaydi.","more":"Agar tekshiruv bo‘lmasa, <code>qurol.zarar</code> NullPointerException berardi."},
+   {"t":"Metodga obyekt uzatish","task":"<pre class=\"code\">static void davola(Qahramon q) { q.kuch = 100; }\nstatic void almashtir(Qahramon q) { q = new Qahramon(); q.kuch = 1; }\n// main:\nQahramon a = new Qahramon();\na.kuch = 10;\ndavola(a);\nalmashtir(a);\nSystem.out.println(a.kuch);</pre>","predict":{"q":"Nima chiqadi?","o":["10","100","1","0"],"a":1},"result":"<code>100</code>","why":"Java metodga <b>havolaning nusxasini</b> uzatadi. davola() o‘sha obyektni o‘zgartirdi. almashtir() esa faqat o‘zining lokal nusxasini yangi obyektga burdi — a ga ta’sir qilmadi.","more":"Python’da ham aynan shunday ishlaydi."},
+   {"t":"Satr + obyekt","task":"<pre class=\"code\">// toString() qayta yozilgan (yuqoridagidek)\nQahramon m = new Qahramon();\nm.ism = \"Malika\";\nm.kuch = 20;\nSystem.out.println(\"Sardor: \" + m);</pre>","predict":{"q":"Natija?","o":["Sardor: Qahramon{ism='Malika', kuch=20}","Sardor: m","Sardor: Qahramon@…","Kompilyatsiya xatosi"],"a":0},"result":"<code>Sardor: Qahramon{ism='Malika', kuch=20}</code>","why":"Satrga obyekt ulanganda Java avtomatik <code>toString()</code> ni chaqiradi.","more":"Python’da <code>f\"Sardor: {m}\"</code> yoki <code>\"Sardor: \" + str(m)</code> — <code>__str__</code> chaqiriladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–3: Java bilimini tekshiruvchi mashqlar. 4–8: sinflarni Python’da yozib, avtomatik testdan o‘tkazasiz (har birining Java variantini IntelliJ’da ham yozib ko‘ring).</p>
+
+  <div class="w-match" data-title="1. Tavsifdan sinf elementiga" data-desc="Uzum Market mahsuloti tavsifidagi so‘zlarni sinfning mos elementi bilan juftlang."><script type="application/json">
+  [["«Mahsulot»","Sinf nomi: <code>Mahsulot</code>"],["«narxi 189 000 so‘m»","Maydon: <code>int narx;</code>"],["«omborda bormi»","Maydon: <code>boolean mavjud;</code>"],["«savatga qo‘shish»","Metod: <code>void savatgaQosh()</code>"],["«chegirma bilan narxini hisoblash»","Qiymat qaytaruvchi metod: <code>int chegirmaliNarx(int foiz)</code>"],["«Quloqchin JBL»","Obyekt: <code>new Mahsulot()</code> ning aniq nusxasi"]]
+  </script></div>
+
+  <div class="w-order" data-title="2. Obyekt bilan ishlash tartibi" data-desc="Main metodidagi qatorlarni shunday tartiblangki, dastur xatosiz ishlab, «Aziz | Kamon | hujum: 30» ni chiqarsin."><script type="application/json">
+  ["<code>Qurol kamon = new Qurol();</code>","<code>kamon.nom = \"Kamon\";</code>","<code>kamon.zarar = 12;</code>","<code>Qahramon aziz = new Qahramon();</code>","<code>aziz.ism = \"Aziz\";</code>","<code>aziz.kuch = 18;</code>","<code>aziz.qurol = kamon;</code>","<code>aziz.malumot();</code>"]
+  </script></div>
+
+  <div class="w-quiz" data-title="3. Kompilyatsiya xatosini toping"><script type="application/json">
+  [{"q":"<pre class=\"code\">Qahramon q = new Qahramon();\nq.kuch = \"20\";</pre>","o":["error: incompatible types: String cannot be converted to int","Xatosiz: \"20\" avtomatik songa aylanadi","NumberFormatException","error: cannot find symbol"],"a":0,"e":"Java tur xavfsizligi: int maydonga satr yozib bo‘lmaydi. Kerak bo‘lsa — <code>Integer.parseInt(\"20\")</code>."},
+   {"q":"<pre class=\"code\">Qahramon q = Qahramon();</pre>","o":["error: cannot find symbol (method Qahramon())","Xatosiz — Python’dagidek","NullPointerException","warning"],"a":0,"e":"Java’da obyekt <code>new</code> bilan yaratiladi; usiz javac Qahramon() ni metod deb qidiradi."},
+   {"q":"<pre class=\"code\">Qahramon q = new Qahramon();\nq.malumot;</pre>","o":["error: not a statement","Metod chaqiriladi","error: ';' expected","Xatosiz, hech narsa qilmaydi"],"a":0,"e":"Metod qavslar bilan chaqiriladi: <code>q.malumot();</code>. Qavssiz u maydon nomidek qaraladi va ifoda «buyruq» emas."},
+   {"q":"<pre class=\"code\">Qahramon q = new Qahramon();\nq.daraja = 2;</pre>Qahramon sinfida <code>daraja</code> maydoni yo‘q.","o":["error: cannot find symbol (symbol: variable daraja)","Maydon avtomatik yaratiladi","Ishlash vaqtida xato","Xatosiz"],"a":0,"e":"Java’da maydonlarni sinfda oldindan e’lon qilish shart. Python’da esa <code>q.daraja = 2</code> yangi atribut yaratib yuboradi — qulay, lekin xavfli."}]
+  </script></div>
+
+  <div class="w-py" data-title="4. Telefon batareyasi" data-desc="Telefon(model, batareya) sinfi: zaryadla(n) — 100 dan oshmasin, ishlat(n) — 0 dan pastga tushmasin, holat() — «MODEL: X%» satrini qaytarsin. Kiritish: model, batareya, k, so‘ng k ta buyruq «+ n» yoki «- n». Har buyruqdan keyin holat; batareya 0 ga tushsa yana «MODEL o‘chdi»." data-stdin="Redmi\n40\n3\n+ 50\n- 30\n+ 80">
+  <script type="text/plain" class="kod">
+class Telefon:
+    pass
+
+
+t = Telefon(input(), int(input()))
+for _ in range(int(input())):
+    b, n = input().split()
+    if b == "+":
+        t.zaryadla(int(n))
+    else:
+        t.ishlat(int(n))
+    print(t.holat())
+    if t.batareya == 0:
+        print(t.model, "o‘chdi")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Redmi\n40\n3\n+ 50\n- 30\n+ 80","out":"Redmi: 90%\nRedmi: 60%\nRedmi: 100%"},{"in":"iPhone\n15\n2\n- 20\n+ 5","out":"iPhone: 0%\niPhone o‘chdi\niPhone: 5%","nom":"0 dan pastga tushmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+class Telefon:
+    def __init__(self, model, batareya):
+        self.model = model
+        self.batareya = batareya
+
+    def zaryadla(self, n):
+        self.batareya = min(100, self.batareya + n)
+
+    def ishlat(self, n):
+        self.batareya = max(0, self.batareya - n)
+
+    def holat(self):
+        return f"{self.model}: {self.batareya}%"
+
+
+t = Telefon(input(), int(input()))
+for _ in range(int(input())):
+    b, n = input().split()
+    if b == "+":
+        t.zaryadla(int(n))
+    else:
+        t.ishlat(int(n))
+    print(t.holat())
+    if t.batareya == 0:
+        print(t.model, "o‘chdi")
+  </script></div>
+
+  <div class="w-py" data-title="5. Qahramon va quroli (kompozitsiya)" data-desc="Qurol(nom, zarar) va Qahramon(ism, kuch, qurol=None) sinflari; Qahramon.malumot() satri: «ISM | QUROL | hujum: N» (qurolsiz bo‘lsa «qurolsiz»). Kiritish: «ism kuch», so‘ng «yo‘q» yoki «qurol_nomi zarar»." data-stdin="Aziz 20\nQilich 15">
+  <script type="text/plain" class="kod">
+class Qurol:
+    pass
+
+
+class Qahramon:
+    pass
+
+
+ism, kuch = input().split()
+q_satr = input().split()
+qurol = None if q_satr[0] == "yo‘q" else Qurol(q_satr[0], int(q_satr[1]))
+q = Qahramon(ism, int(kuch), qurol)
+print(q.malumot())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Aziz 20\nQilich 15","out":"Aziz | Qilich | hujum: 35"},{"in":"Bobur 25\nyo‘q","out":"Bobur | qurolsiz | hujum: 25","nom":"qurolsiz"},{"in":"Malika 30\nTayoq 25","out":"Malika | Tayoq | hujum: 55"}]</script>
+  <script type="text/plain" class="yechim">
+class Qurol:
+    def __init__(self, nom, zarar):
+        self.nom = nom
+        self.zarar = zarar
+
+
+class Qahramon:
+    def __init__(self, ism, kuch, qurol=None):
+        self.ism = ism
+        self.kuch = kuch
+        self.qurol = qurol
+
+    def hujum_kuchi(self):
+        return self.kuch + (self.qurol.zarar if self.qurol else 0)
+
+    def malumot(self):
+        nom = self.qurol.nom if self.qurol else "qurolsiz"
+        return f"{self.ism} | {nom} | hujum: {self.hujum_kuchi()}"
+
+
+ism, kuch = input().split()
+q_satr = input().split()
+qurol = None if q_satr[0] == "yo‘q" else Qurol(q_satr[0], int(q_satr[1]))
+q = Qahramon(ism, int(kuch), qurol)
+print(q.malumot())
+  </script></div>
+
+  <div class="w-py" data-title="6. Kutubxona javoni" data-desc="Kitob(nom, muallif, sahifa) obyektlarini ro‘yxatga yig‘ing. Kiritish: n, so‘ng n qator «nom;muallif;sahifa». Chiqish: «Eng qalin: NOM (S bet)», «Jami: X bet», «Mualliflar: M ta» (takrorlanmas)." data-stdin="3\nO‘tkan kunlar;Abdulla Qodiriy;416\nMehrobdan chayon;Abdulla Qodiriy;320\nSariq devni minib;Xudoyberdi To‘xtaboyev;256">
+  <script type="text/plain" class="kod">
+class Kitob:
+    pass
+
+
+javon = []
+for _ in range(int(input())):
+    nom, muallif, sahifa = input().split(";")
+    # Kitob obyektini yarating va javonga qo'shing
+# natijalarni chiqaring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nO‘tkan kunlar;Abdulla Qodiriy;416\nMehrobdan chayon;Abdulla Qodiriy;320\nSariq devni minib;Xudoyberdi To‘xtaboyev;256","out":"Eng qalin: O‘tkan kunlar (416 bet)\nJami: 992 bet\nMualliflar: 2 ta"},{"in":"1\nJava SE 8 for programmers;Deitel;1000","out":"Eng qalin: Java SE 8 for programmers (1000 bet)\nJami: 1000 bet\nMualliflar: 1 ta"}]</script>
+  <script type="text/plain" class="yechim">
+class Kitob:
+    def __init__(self, nom, muallif, sahifa):
+        self.nom = nom
+        self.muallif = muallif
+        self.sahifa = sahifa
+
+
+javon = []
+for _ in range(int(input())):
+    nom, muallif, sahifa = input().split(";")
+    javon.append(Kitob(nom, muallif, int(sahifa)))
+eng = max(javon, key=lambda k: k.sahifa)
+print(f"Eng qalin: {eng.nom} ({eng.sahifa} bet)")
+print(f"Jami: {sum(k.sahifa for k in javon)} bet")
+print(f"Mualliflar: {len(set(k.muallif for k in javon))} ta")
+  </script></div>
+
+  <div class="w-py" data-title="7. Nuqta va __str__ (toString)" data-desc="Nuqta(x, y) sinfi: __str__ «(x, y)» qaytarsin, masofa(boshqa) — ikki nuqta orasidagi masofa. Kiritish: «x1 y1», «x2 y2» (butun). Chiqish: ikkala nuqta (print(p) bilan) va masofa 2 xona aniqlikda." data-stdin="0 0\n3 4">
+  <script type="text/plain" class="kod">
+class Nuqta:
+    pass
+
+
+a = Nuqta(*map(int, input().split()))
+b = Nuqta(*map(int, input().split()))
+print(a)
+print(b)
+print(f"Masofa: {a.masofa(b):.2f}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0 0\n3 4","out":"(0, 0)\n(3, 4)\nMasofa: 5.00"},{"in":"-1 2\n2 -2","out":"(-1, 2)\n(2, -2)\nMasofa: 5.00"},{"in":"1 1\n2 2","out":"(1, 1)\n(2, 2)\nMasofa: 1.41"}]</script>
+  <script type="text/plain" class="yechim">
+class Nuqta:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __str__(self):
+        return f"({self.x}, {self.y})"
+
+    def masofa(self, boshqa):
+        return ((self.x - boshqa.x) ** 2 + (self.y - boshqa.y) ** 2) ** 0.5
+
+
+a = Nuqta(*map(int, input().split()))
+b = Nuqta(*map(int, input().split()))
+print(a)
+print(b)
+print(f"Masofa: {a.masofa(b):.2f}")
+  </script></div>
+
+  <div class="w-py" data-title="8. Funksiyaga obyekt uzatish" data-desc="kuchaytir(jamoa, n) funksiyasini yozing: jamoadagi HAR bir qahramonning kuch maydonini n ga oshirsin (hech narsa qaytarmasin — obyektlarning o‘zi o‘zgaradi). Kiritish: n, so‘ng «ism kuch» qatorlari soni k va qatorlar." data-stdin="5\n2\nAziz 20\nMalika 30">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, kuch):
+        self.ism = ism
+        self.kuch = kuch
+
+
+def kuchaytir(jamoa, n):
+    pass   # shu yerni yozing
+
+
+n = int(input())
+jamoa = []
+for _ in range(int(input())):
+    ism, kuch = input().split()
+    jamoa.append(Qahramon(ism, int(kuch)))
+natija = kuchaytir(jamoa, n)
+for q in jamoa:
+    print(q.ism, q.kuch)
+print("qaytgan qiymat:", natija)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\n2\nAziz 20\nMalika 30","out":"Aziz 25\nMalika 35\nqaytgan qiymat: None"},{"in":"0\n1\nDev 99","out":"Dev 99\nqaytgan qiymat: None"}]</script>
+  <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, kuch):
+        self.ism = ism
+        self.kuch = kuch
+
+
+def kuchaytir(jamoa, n):
+    for q in jamoa:
+        q.kuch += n
+
+
+n = int(input())
+jamoa = []
+for _ in range(int(input())):
+    ism, kuch = input().split()
+    jamoa.append(Qahramon(ism, int(kuch)))
+natija = kuchaytir(jamoa, n)
+for q in jamoa:
+    print(q.ism, q.kuch)
+print("qaytgan qiymat:", natija)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>new Qahramon[3]</code> dan keyin darhol <code>jamoa[0].ism</code></td><td>NullPointerException</td><td>Har bir katakka <code>new Qahramon()</code></td></tr>
+    <tr><td><code>new</code> siz: <code>Qahramon q = Qahramon();</code></td><td><code>error: cannot find symbol</code></td><td><code>new Qahramon()</code></td></tr>
+    <tr><td>Metodni qavssiz chaqirish: <code>q.malumot;</code></td><td><code>error: not a statement</code></td><td><code>q.malumot();</code></td></tr>
+    <tr><td>Kompozitsiyada null tekshirmaslik</td><td><code>qurol.zarar</code> → NullPointerException</td><td><code>if (qurol != null)</code></td></tr>
+    <tr><td><code>System.out.println(q)</code> → <code>Qahramon@1b6d3586</code></td><td>Xato emas, lekin foydasiz chiqish</td><td><code>toString()</code> ni qayta yozing</td></tr>
+    <tr><td>Python: ro‘yxatni sinf darajasida e’lon qilish</td><td>Barcha obyektlar bitta ro‘yxatni bo‘lishadi</td><td>Ro‘yxatni <code>__init__</code> da: <code>self.inventar = []</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: umumiy inventar" data-desc="Har bir qahramonning o‘z inventari bo‘lishi kerak edi, lekin Aziz olgan qilich Malikada ham paydo bo‘ldi! Bundan tashqari tozala() ishlamayapti. 2 ta xatoni tuzating." data-rows="16">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    inventar = []                 # sinf atributi - hammaga umumiy!
+
+    def __init__(self, ism):
+        self.ism = ism
+
+    def ol(self, buyum):
+        self.inventar.append(buyum)
+
+    def tozala(self):
+        inventar = []
+
+
+a = Qahramon("Aziz")
+b = Qahramon("Malika")
+a.ol("qilich")
+b.ol("kamon")
+print(a.ism, a.inventar)
+print(b.ism, b.inventar)
+a.tozala()
+print(a.ism, a.inventar)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Aziz ['qilich']\nMalika ['kamon']\nAziz []"}]</script>
+  <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism):
+        self.ism = ism
+        self.inventar = []
+
+    def ol(self, buyum):
+        self.inventar.append(buyum)
+
+    def tozala(self):
+        self.inventar = []
+
+
+a = Qahramon("Aziz")
+b = Qahramon("Malika")
+a.ol("qilich")
+b.ol("kamon")
+print(a.ism, a.inventar)
+print(b.ism, b.inventar)
+a.tozala()
+print(a.ism, a.inventar)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: Andijon avtobusi</h3>
+    <p><code>Avtobus(raqam, sigim)</code> sinfini yozing: <code>ichida</code> (yo‘lovchilar soni, boshida 0), <code>tashildi</code> (jami chiqqanlar). Metodlar: <code>tushish(n)</code> — ichidagidan ko‘p tusha olmaydi; <code>chiqish(n)</code> — bo‘sh joyga sig‘ganicha chiqadi va <b>chiqa olmay qolganlar sonini qaytaradi</b>. Kiritish: «raqam sigim», k, so‘ng k bekat uchun «tushadi chiqadi» (avval tushiladi, keyin chiqiladi). Har bekat: <code>i-bekat: ichida X, qoldi Y</code>; oxirida <code>RAQAM-avtobus: jami N yo‘lovchi tashidi</code>. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Avtobus" data-stdin="21 30\n4\n0 20\n5 18\n30 10\n0 25" data-rows="22">
+    <script type="text/plain" class="kod">
+class Avtobus:
+    pass
+
+
+raqam, sigim = input().split()
+bus = Avtobus(raqam, int(sigim))
+for i in range(1, int(input()) + 1):
+    tush, chiq = map(int, input().split())
+    # bekat mantiqini yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"21 30\n4\n0 20\n5 18\n30 10\n0 25","out":"1-bekat: ichida 20, qoldi 0\n2-bekat: ichida 30, qoldi 3\n3-bekat: ichida 10, qoldi 0\n4-bekat: ichida 30, qoldi 5\n21-avtobus: jami 65 yo‘lovchi tashidi"},{"in":"7 10\n2\n3 4\n50 2","out":"1-bekat: ichida 4, qoldi 0\n2-bekat: ichida 2, qoldi 0\n7-avtobus: jami 6 yo‘lovchi tashidi","nom":"ichidagidan ko‘p tusha olmaydi"}]</script>
+    <script type="text/plain" class="yechim">
+class Avtobus:
+    def __init__(self, raqam, sigim):
+        self.raqam = raqam
+        self.sigim = sigim
+        self.ichida = 0
+        self.tashildi = 0
+
+    def tushish(self, n):
+        self.ichida -= min(n, self.ichida)
+
+    def chiqish(self, n):
+        joy = self.sigim - self.ichida
+        chiqdi = min(n, joy)
+        self.ichida += chiqdi
+        self.tashildi += chiqdi
+        return n - chiqdi
+
+
+raqam, sigim = input().split()
+bus = Avtobus(raqam, int(sigim))
+for i in range(1, int(input()) + 1):
+    tush, chiq = map(int, input().split())
+    bus.tushish(tush)
+    qoldi = bus.chiqish(chiq)
+    print(f"{i}-bekat: ichida {bus.ichida}, qoldi {qoldi}")
+print(f"{bus.raqam}-avtobus: jami {bus.tashildi} yo‘lovchi tashidi")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"«Kitobning nomi, muallifi bor; uni o‘qish va baholash mumkin» tavsifida metodlar qaysilar?","o":["o‘qish, baholash","nom, muallif","Kitob","nom, o‘qish"],"a":0,"e":"Fe’llar → metodlar, otlar → maydonlar."},
+   {"q":"<code>new Telefon[5]</code> dan keyin <code>t[2]</code> ning qiymati qanday?","o":["null","Telefon@…","0","Kompilyatsiya xatosi"],"a":0,"e":"Havola turidagi massiv elementlari null bilan boshlanadi."},
+   {"q":"<code>System.out.println(obj)</code> qaysi metodni chaqiradi?","o":["obj.toString()","obj.print()","obj.hashCode() faqat","obj.__str__()"],"a":0,"e":"println obyektning matn ko‘rinishi uchun toString() dan foydalanadi."},
+   {"q":"Qahramon sinfidagi <code>Qurol qurol;</code> maydoni qanday munosabatni ifodalaydi?","o":["Kompozitsiya (has-a)","Vorislik (is-a)","Polimorfizm","Inkapsulyatsiya buzilishi"],"a":0,"e":"«Qahramonda quroli bor»."},
+   {"q":"Java’da metodga obyekt uzatilsa, nima nusxalanadi?","o":["Havola (obyekt o‘zi emas)","Obyektning to‘liq nusxasi","Hech narsa","Faqat birinchi maydon"],"a":0,"e":"Shuning uchun metod obyekt holatini o‘zgartira oladi, lekin chaqiruvchining o‘zgaruvchisini boshqa obyektga bura olmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Tavsifdan sinf loyihalashda qanday usuldan foydalaniladi?</summary><p>Otlar — maydonlar (va ularning turlari), fe’llar — metodlar; sinf nomi — asosiy tushuncha (birlik shaklda, PascalCase).</p></details>
+    <details class="qa"><summary>Java’da sinf maydoni va lokal o‘zgaruvchining farqi nimada?</summary><p>Maydon sinf tanasida e’lon qilinadi, har obyektda yashaydi va standart qiymat oladi; lokal o‘zgaruvchi metod ichida, faqat metod ishlayotganda mavjud va qiymat berilmasdan ishlatib bo‘lmaydi.</p></details>
+    <details class="qa"><summary>Kompozitsiya nima? Misol keltiring.</summary><p>Bir sinf obyektining boshqa sinf maydoni bo‘lishi («has-a»): Qahramon — Qurol, Avtobus — Haydovchi, Buyurtma — Mahsulotlar.</p></details>
+    <details class="qa"><summary><code>new Qahramon[3]</code> nima yaratadi?</summary><p>3 ta havola uchun joyli massiv; barcha elementlar null. Obyektlarni alohida new bilan yaratish kerak.</p></details>
+    <details class="qa"><summary>toString() nima uchun qayta yoziladi?</summary><p>Standart ko‘rinish <code>SinfNomi@hash</code> foydasiz; qayta yozilgan toString obyekt holatini o‘qiladigan matnda beradi (println, satr ulash, debug).</p></details>
+    <details class="qa"><summary>Metodga obyekt uzatilganda nima bo‘ladi?</summary><p>Havolaning nusxasi uzatiladi: metod obyekt holatini o‘zgartira oladi, lekin parametrni yangi obyektga tayinlash chaqiruvchiga ta’sir qilmaydi.</p></details>
+    <details class="qa"><summary>Python’da nega ro‘yxatni sinf darajasida e’lon qilish xavfli?</summary><p>Sinf atributi barcha obyektlarga umumiy — bitta ro‘yxat hammada bo‘lishiladi. Har obyektga alohida ro‘yxat <code>__init__</code> da yaratiladi.</p></details>
+    <details class="qa"><summary>Java’da mavjud bo‘lmagan maydonga yozish va Python’da yozish o‘rtasida qanday farq bor?</summary><p>Java — kompilyatsiya xatosi (cannot find symbol); Python — yangi atribut jimgina yaratiladi (imlo xatosi sezilmay qolishi mumkin).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«C# OOP imkoniyatlari»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi ikki sinfni (asosiy sinf + kompozitsiyadagi sinf) Java’da yozing; Main’da obyektlar massivi bilan ishlang va <code>toString()</code> ni qayta yozing.</li>
+    <li>Xuddi shu sinflarni C# da yozing (.NET SDK: <code>dotnet new console</code>, <code>dotnet run</code>): property’lar (<code>{ get; set; }</code>), obyekt initsializatori (<code>new Telefon { Model = "Redmi", Narx = 2500000 }</code>) va <code>ToString()</code> ni <code>override</code> qiling.</li>
+    <li>Java va C# ni taqqoslovchi jadval tuzing (kamida 8 qator): sinf, maydon/property, obyekt yaratish, toString/ToString, null, massiv/List, nomlash uslubi, ishga tushirish.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Telefon + Batareya: zaryadla(), ishlat(), toString().","Talaba + Guruh: guruhga talaba qo‘shish, o‘rtacha ball.","Avtobus + Haydovchi: yo‘lovchi chiqish/tushish, haydovchi ma’lumoti.","Kitob + Muallif: muallifning kitoblari ro‘yxati, eng qalin kitob.","Buyurtma + Mahsulot (Uzum): savatdagi mahsulotlar va jami summa.","Futbol jamoasi + Futbolchi: tarkib, eng ko‘p gol urgan.","Kurs + O‘qituvchi: kurs ma’lumoti, o‘qituvchi yuklamasi.","Kvartira + Xona: umumiy maydon, eng katta xona.","Restoran + Taom: menyu, eng arzon taom.","Kinoteatr zali + Seans: bo‘sh joylar, chipta sotish.","Qahramon + Qurol: hujum kuchi, qurol almashtirish.","Telegram kanal + Post: postlar ro‘yxati, eng ko‘p ko‘rilgan post."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Java: ikki sinf, kompozitsiya, obyektlar massivi, toString() — xatosiz</td><td>2</td></tr>
+    <tr><td>C# varianti: property, obyekt initsializatori, ToString() override</td><td>1</td></tr>
+    <tr><td>Java ↔ C# taqqoslash jadvali (kamida 8 qator)</td><td>1</td></tr>
+    <tr><td>UML eskiz, ekran rasmlari, kod tozaligi va nomlash</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Loyihalash</b>Otlar → maydonlar, fe’llar → metodlar; sinf — PascalCase, a’zolar — camelCase.</div>
+    <div><b>Obyekt</b><code>new Sinf()</code>; maydonlar avval 0 / false / null.</div>
+    <div><b>Kompozitsiya</b>Obyekt maydon bo‘lishi mumkin; null ni tekshiring.</div>
+    <div><b>Massiv</b><code>new T[n]</code> — n ta null havola; obyektlarni alohida yarating.</div>
+    <div><b>toString()</b>println va satr ulashda chaqiriladi; Python’da <code>__str__</code>.</div>
+    <div><b>Uzatish</b>Metodga havola nusxasi beriladi: obyekt o‘zgaradi, o‘zgaruvchi esa yo‘q.</div>
+    <div><b>Java ↔ Python</b>Java maydonlari oldindan e’lon qilinadi; Python’da <code>__init__</code> da, ro‘yxatlar ham shu yerda.</div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var KW=/^(public|private|protected|class|static|void|new|return|if|else|for|while|do|int|double|boolean|char|long|float|byte|short|this|null|true|false|extends|implements|interface|abstract|final|package|import|try|catch|finally|throw|throws|var|record|super|switch|case|break|continue|enum|instanceof)$/;
+  var TB=/^(String|System|Math|Object|Integer|Double|Scanner|ArrayList|List)$/;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function boya(t){
+    var re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?[dDfFlL]?\b)|(@?[A-Za-z_]\w*)/g, out='', last=0, m;
+    while((m=re.exec(t))){ out+=esc(t.slice(last,m.index)); var s=m[0], c='';
+      if(m[1]) c='tc'; else if(m[2]) c='ts'; else if(m[3]) c='tn'; else if(KW.test(s)) c='tk'; else if(TB.test(s)||s.charAt(0)==='@') c='tb';
+      out+=c?'<span class="'+c+'">'+esc(s)+'</span>':esc(s); last=re.lastIndex; }
+    return out+esc(t.slice(last));
+  }
+  document.querySelectorAll('pre.code.jv').forEach(function(p){
+    var cap=p.querySelector('.code-cap'), h=cap?cap.outerHTML:''; if(cap) cap.parentNode.removeChild(cap);
+    p.innerHTML=h+boya(p.textContent);
+  });
+})();
+</script>

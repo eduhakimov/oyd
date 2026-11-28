@@ -1,0 +1,1053 @@
+<!--meta
+{
+  "lead": "O‘yinda sozlamalar oynasi bitta bo‘lishi kerak — ikkita bo‘lsa, biri ovozni 30 ga, ikkinchisi 70 ga qo‘yib, janjal boshlanadi. Lagerda esa askar yollanadi, lekin lager qaysi sinf obyekti yaratilishini <b>o‘zi</b> hal qiladi. Bu laboratoriyada ikkita yaratuvchi (creational) dizayn namunasini — <b>Singleton</b> va <b>Factory</b> — Java’da yozasiz, ularning ko‘p oqimli muhitdagi tuzoqlarini simulyatorda ko‘rasiz va 7 ta topshiriqni Python’da avtomatik tekshiruv bilan bajarasiz.",
+  "goals": [
+    "Singleton’ni private konstruktor va statik getInstance() bilan Java’da yoza olasiz",
+    "eager, lazy (synchronized), double-checked locking, holder va enum variantlarining farqini tushuntira olasiz",
+    "ko‘p oqimli muhitda oddiy lazy Singleton nima uchun ikki nusxa yaratishi mumkinligini ko‘rsata olasiz",
+    "Simple Factory va Factory Method namunalarini interfeys va abstrakt sinf yordamida amalga oshira olasiz",
+    "reyestrga asoslangan fabrika bilan yangi turni mavjud kodni o‘zgartirmasdan qo‘sha olasiz (OCP)",
+    "Singleton va Factory’ni Python’da yozib, testlardan o‘tkaza olasiz"
+  ],
+  "z": "Bitta nusxa, ko‘p mahsulot",
+  "pyto": "Laboratoriya qoidasi: namunani <b>muammodan</b> boshlab tanlang. «Bu obyekt butun dasturda aynan bitta bo‘lishi shartmi?» — Singleton. «Qaysi sinf yaratilishini mijoz bilmasligi kerakmi?» — Factory. Javob «yo‘q» bo‘lsa — oddiy new yetarli."
+}
+-->
+<style>
+  #a16-heap .g2,#a16-race .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:700px){#a16-heap .g2,#a16-race .g2{grid-template-columns:1fr}}
+  #a16-heap .box,#a16-race .box{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:120px}
+  #a16-heap h5,#a16-race h5{margin:0 0 8px;font:600 .8rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  #a16-heap .v{font:13px var(--f-mono);padding:3px 0}
+  #a16-heap .v b{color:var(--accent)}
+  #a16-heap .ob{display:inline-block;margin:4px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--accent-2);font:12px var(--f-mono);background:rgba(52,211,153,.1)}
+  #a16-heap .ob.s{border-color:var(--accent);background:rgba(var(--accent-rgb),.14)}
+  #a16-heap .ob.yangi{animation:a16p .6s}
+  @keyframes a16p{from{transform:scale(1.25)}to{transform:scale(1)}}
+  #a16-race pre{margin:0;font:12.5px/1.7 var(--f-mono);background:var(--code-bg);color:#E6EAFF;border-radius:10px;padding:8px}
+  #a16-race pre span{display:block;padding:0 6px;border-radius:4px}
+  #a16-race pre span.on{background:rgba(251,191,36,.3)}
+  #a16-race pre span.blk{background:rgba(251,113,133,.3)}
+  #a16-race .st{font:13px var(--f-mono);margin-top:8px;white-space:pre-wrap}
+  #a16-race .res{margin-top:10px;padding:8px 12px;border-radius:10px;font:600 .9rem var(--f-mono)}
+  #a16-race .res.bad{background:rgba(251,113,133,.15);border:1px solid var(--bad)}
+  #a16-race .res.ok{background:rgba(52,211,153,.15);border:1px solid var(--ok)}
+  .a16-svg text{fill:var(--text);font-family:var(--f-mono);font-size:11.5px}
+  .a16-svg .sm{font-size:10.5px;fill:var(--text-2)}
+  .a16-svg .bx{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.3}
+  .a16-svg .bx2{fill:var(--surface-2);stroke:var(--accent-2);stroke-width:1.3}
+  .a16-svg .ln{stroke:var(--line-2);stroke-width:1.4;fill:none}
+</style>
+
+<div class="hook"><b class="q">Nega Telegram Desktop’ni ikkinchi marta ochsangiz, yangi oyna emas, eski oyna oldinga chiqadi?</b><p>Chunki ilova «men allaqachon ishlayapmanmi?» deb tekshiradi va <b>yagona nusxa</b> qoidasiga amal qiladi. Dastur ichida ham shunday obyektlar bor: konfiguratsiya, log yozuvchi, ulanishlar hovuzi (pool). Boshqa tomondan, o‘yin har daqiqada yuzlab dushman yaratadi va «qaysi sinfdan?» degan savolni har joyda <code>if</code> bilan yozish o‘rniga bitta <b>fabrika</b>ga topshiradi. Bugun ikkala namunani qo‘lda quramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Yaratuvchi namunalar (creational patterns)","d":"Obyekt yaratish jarayonini boshqaruvchi GoF namunalari: Singleton, Factory Method, Abstract Factory, Builder, Prototype."},
+   {"t":"Singleton","d":"Sinfning faqat bitta nusxasi bo‘lishini kafolatlaydi va unga global kirish nuqtasini (getInstance) beradi."},
+   {"t":"Private konstruktor","d":"Tashqaridan <code>new</code> qilishni taqiqlaydi — nusxani faqat sinfning o‘zi yarata oladi."},
+   {"t":"Lazy va eager initsializatsiya","d":"Lazy — nusxa birinchi so‘ralganda yaratiladi; eager — sinf yuklanganda darhol."},
+   {"t":"Poyga holati (race condition)","d":"Ikki oqim umumiy ma’lumotni bir vaqtda o‘zgartirib, natija bajarilish tartibiga bog‘liq bo‘lib qolishi. Oddiy lazy Singleton’da ikki nusxa paydo bo‘lishi mumkin."},
+   {"t":"Simple Factory","d":"Parametrga qarab kerakli sinf obyektini yaratib, umumiy interfeys turida qaytaradigan metod. (GoF ro‘yxatida yo‘q, lekin juda ko‘p ishlatiladi.)"},
+   {"t":"Factory Method","d":"Ota-sinf yaratish uchun abstrakt metod e’lon qiladi, qaysi sinf obyekti yaratilishini esa voris sinflar hal qiladi."},
+   {"t":"Reyestrli fabrika","d":"Tur nomi → sinf lug‘ati. Yangi tur fabrikani o‘zgartirmasdan ro‘yxatga qo‘shiladi (Open/Closed tamoyili)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Singleton va Factory yaratuvchi namunalarini Java’da amalga oshirish, ularning variantlari va tuzoqlarini (ko‘p oqimlilik, global holat) amalda tahlil qilish hamda Python’da ekvivalent yechimlarni testlar bilan tekshirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter; JDK 17+ (Temurin yoki Oracle), IntelliJ IDEA (bepul rejim) yoki VS Code + Extension Pack for Java; shu sahifadagi Python (Pyodide) vidjetlari va simulyatorlar.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing (5 daqiqa).</li>
+    <li>Namunaviy topshiriq 1: <code>OyinSozlamalari</code> Singleton’ini Java’da yozing, ishga tushiring, natijani namunadagi bilan solishtiring.</li>
+    <li>«Xotira xaritasi» va «Poyga holati» simulyatorlarida ishlang: oddiy lazy Singleton’da ikki nusxa hosil qiling, so‘ng uni tuzating.</li>
+    <li>Namunaviy topshiriq 2: Simple Factory va Factory Method’ni Java’da yozing.</li>
+    <li>Sinov ishlarida natijani oldindan ayting, keyin tekshiring.</li>
+    <li>Mustaqil topshiriqlarni (7 ta) bajaring va <b>Tekshirish</b> tugmasi bilan testdan o‘tkazing; Boss level’ni yeching.</li>
+    <li>Hisobotni quyidagi shaklda tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Singleton’ning Java kodi (kamida 2 xil variant) va ishga tushirish natijasi (skrinshot)</li>
+    <li data-pts="1">Poyga holati simulyatorida ikki nusxa hosil bo‘lgan qadamlar ketma-ketligi va uning tuzatilishi</li>
+    <li data-pts="1">Simple Factory va Factory Method kodlari, UML sinf diagrammasi (qo‘lda yoki PlantUML)</li>
+    <li data-pts="1">Python topshiriqlari natijalari (yashil testlar skrinshoti) va 3–4 gaplik xulosa: qachon Singleton zararli?</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <figure class="fig">
+    <svg class="a16-svg" viewBox="0 0 660 200" role="img" aria-label="Singleton va Factory Method sxemasi">
+      <rect class="bx" x="10" y="20" width="230" height="120" rx="8"/>
+      <text x="125" y="40" text-anchor="middle">OyinSozlamalari</text>
+      <path class="ln" d="M10 48 H240 M10 88 H240"/>
+      <text x="20" y="66">- instance: OyinSozlamalari</text><text x="20" y="81">- ovoz: int</text>
+      <text x="20" y="106">- OyinSozlamalari()</text><text x="20" y="122">+ getInstance(): OyinSozlamalari</text>
+      <text class="sm" x="125" y="160" text-anchor="middle">«static» maydon va metod tagiga chiziladi</text>
+      <rect class="bx" x="330" y="10" width="140" height="50" rx="8"/><text x="400" y="30" text-anchor="middle">Lager (abstract)</text><text class="sm" x="400" y="48" text-anchor="middle">+ yollash(): Qahramon</text>
+      <rect class="bx2" x="510" y="10" width="140" height="50" rx="8"/><text x="580" y="30" text-anchor="middle">«interface»</text><text x="580" y="48" text-anchor="middle">Qahramon</text>
+      <rect class="bx" x="300" y="120" width="130" height="40" rx="8"/><text x="365" y="144" text-anchor="middle">ShimoliyLager</text>
+      <rect class="bx" x="440" y="120" width="110" height="40" rx="8"/><text x="495" y="144" text-anchor="middle">SehrliMinora</text>
+      <rect class="bx2" x="560" y="120" width="90" height="40" rx="8"/><text x="605" y="144" text-anchor="middle">Jangchi…</text>
+      <path class="ln" d="M365 120 V90 H400 V60 M495 120 V90 H400 M605 120 V60"/>
+      <path class="ln" d="M470 35 H510" stroke-dasharray="5 4"/>
+      <text class="sm" x="400" y="185" text-anchor="middle">voris lager qaysi Qahramon yaratilishini hal qiladi</text>
+    </svg>
+    <figcaption><b>16.1-rasm.</b> Chapda — Singleton (private konstruktor, statik nusxa), o‘ngda — Factory Method (Creator va Product ierarxiyalari).</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">16.1-jadval. Ikki namuna bir qarashda</div>
+  <table><thead><tr><th></th><th>Singleton</th><th>Factory (Simple / Method)</th></tr></thead><tbody>
+    <tr><td>Muammo</td><td>Obyekt butun dasturda yagona bo‘lishi kerak</td><td>Qaysi sinf yaratilishi mijozdan yashirilishi kerak</td></tr>
+    <tr><td>Asosiy usul</td><td>private konstruktor + statik nusxa + getInstance()</td><td>Umumiy interfeys + yaratuvchi metod (switch yoki override)</td></tr>
+    <tr><td>Hayotiy misol</td><td><code>Runtime.getRuntime()</code>, log yozuvchi, konfiguratsiya</td><td><code>List.of(...)</code>, <code>Calendar.getInstance()</code>, <code>NumberFormat.getInstance()</code></td></tr>
+    <tr><td>Xavfi</td><td>Yashirin global holat, testlash qiyin, ko‘p oqimlilik</td><td>Juda ko‘p kichik sinflar, fabrika «God» sinfga aylanishi</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Singleton’da konstruktor <code>private</code> bo‘ladi.","a":true,"e":"Aks holda istalgan joyda <code>new</code> qilib, ikkinchi nusxa yaratish mumkin bo‘lardi."},
+   {"s":"Factory Method’da yaratiladigan obyekt turini voris sinf belgilaydi.","a":true,"e":"Ota-sinf faqat abstrakt metod e’lon qiladi, override esa vorislarda."},
+   {"s":"<code>getInstance()</code> metodi nostatik bo‘lishi kerak.","a":false,"e":"Nusxa hali yo‘q paytda chaqirilishi kerak — demak u <code>static</code>."},
+   {"s":"Simple Factory GoF kitobidagi 23 namunadan biri.","a":false,"e":"GoF’da Factory Method va Abstract Factory bor; Simple Factory — amaliyotdagi idioma."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Singleton va Factory" data-sub="16-laboratoriya">
+  <h2>Singleton va Factory Pattern</h2>
+  <p class="lead-p">Ikkita namunaviy topshiriqni qadamma-qadam bajaramiz: avval Singleton, keyin Factory. Har birida avval Java kodi va uning haqiqiy natijasi, keyin xuddi shu g‘oya Python’da — brauzerda ishga tushirasiz.</p>
+
+  <h3>Namunaviy topshiriq 1. O‘yin sozlamalari — Singleton</h3>
+  <ol class="steps">
+    <li><div class="st-title">Konstruktorni yoping</div><p><code>private OyinSozlamalari()</code> — endi <code>new</code> faqat sinf ichida mumkin.</p></li>
+    <li><div class="st-title">Yagona nusxa uchun statik maydon</div><p><code>private static OyinSozlamalari instance;</code> — sinfga tegishli, obyektga emas.</p></li>
+    <li><div class="st-title">Kirish nuqtasi</div><p><code>public static synchronized getInstance()</code>: nusxa yo‘q bo‘lsa yaratadi, bor bo‘lsa o‘shani qaytaradi. <code>synchronized</code> ikki oqim bir vaqtda kirishini oldini oladi.</p></li>
+    <li><div class="st-title">Tekshiring</div><p>Ikki marta <code>getInstance()</code> chaqirib, <code>a == b</code> ni (havolalar tengligi) chiqaring. Konstruktor bir marta ishlaganini log orqali ko‘ring.</p></li>
+  </ol>
+  <div class="grid c2">
+    <div><pre class="code" data-lang="java"><span class="code-cap">OyinSozlamalari.java</span><span class="tk">public</span> <span class="tk">final</span> <span class="tk">class</span> <span class="tb">OyinSozlamalari</span> {
+    <span class="tk">private</span> <span class="tk">static</span> <span class="tb">OyinSozlamalari</span> instance;
+    <span class="tk">private</span> <span class="tk">static</span> <span class="tk">int</span> yaratildi = <span class="tn">0</span>;
+
+    <span class="tk">private</span> <span class="tb">String</span> til = <span class="ts">"uz"</span>;
+    <span class="tk">private</span> <span class="tk">int</span> ovoz = <span class="tn">70</span>;
+
+    <span class="tk">private</span> <span class="tb">OyinSozlamalari</span>() {
+        yaratildi++;
+        <span class="tb">System</span>.out.println("<span class="tb">Sozlamalar</span> yuklandi (<span class="ts">" + yaratildi + "</span>)");
+    }
+
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">synchronized</span> <span class="tb">OyinSozlamalari</span> getInstance() {
+        <span class="tk">if</span> (instance == <span class="tk">null</span>) {
+            instance = <span class="tk">new</span> <span class="tb">OyinSozlamalari</span>();
+        }
+        <span class="tk">return</span> instance;
+    }
+
+    <span class="tk">public</span> <span class="tb">String</span> getTil() { <span class="tk">return</span> til; }
+    <span class="tk">public</span> <span class="tk">void</span> setTil(<span class="tb">String</span> til) { <span class="tk">this</span>.til = til; }
+    <span class="tk">public</span> <span class="tk">int</span> getOvoz() { <span class="tk">return</span> ovoz; }
+    <span class="tk">public</span> <span class="tk">void</span> setOvoz(<span class="tk">int</span> ovoz) { <span class="tk">this</span>.ovoz = ovoz; }
+}</pre></div>
+    <div><pre class="code" data-lang="java"><span class="code-cap">Main.java</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">OyinSozlamalari</span> a = <span class="tb">OyinSozlamalari</span>.getInstance();
+        <span class="tb">OyinSozlamalari</span> b = <span class="tb">OyinSozlamalari</span>.getInstance();
+        a.setTil("en");          <span class="tc">// menyu oynasi</span>
+        b.setOvoz(<span class="tn">30</span>);           <span class="tc">// ovoz paneli</span>
+        <span class="tb">System</span>.out.println(a == b);
+        <span class="tb">System</span>.out.println(b.getTil() + <span class="ts">" "</span> + a.getOvoz());
+    }
+}</pre>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac *.java &amp;&amp; java Main</span></div><pre>Sozlamalar yuklandi (1)
+true
+en 30</pre></div>
+    <p style="font-size:.92rem">«yuklandi» faqat <b>bir marta</b> chiqdi; <code>a</code> orqali o‘zgartirilgan til <code>b</code> da ham ko‘rinadi — chunki bu bitta obyekt.</p></div>
+  </div>
+
+  <h3>Singleton’ning beshta varianti</h3>
+  <div class="tabs">
+    <div class="tab" data-label="Eager">
+      <pre class="code" data-lang="java"><span class="code-cap">sinf yuklanganda yaratiladi — oddiy va oqimlarga xavfsiz</span><span class="tk">public</span> <span class="tk">final</span> <span class="tk">class</span> <span class="tb">Logger</span> {
+    <span class="tk">private</span> <span class="tk">static</span> <span class="tk">final</span> <span class="tb">Logger</span> <span class="tb">INSTANCE</span> = <span class="tk">new</span> <span class="tb">Logger</span>();
+    <span class="tk">private</span> <span class="tb">Logger</span>() { }
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tb">Logger</span> getInstance() { <span class="tk">return</span> <span class="tb">INSTANCE</span>; }
+}</pre><p>Kamchiligi: nusxa kerak bo‘lmasa ham yaratiladi (og‘ir resurs bo‘lsa — isrof).</p>
+    </div>
+    <div class="tab" data-label="Lazy + synchronized">
+      <pre class="code" data-lang="java"><span class="code-cap">birinchi so‘rovda; har chaqiruvda qulf</span><span class="tk">public</span> <span class="tk">static</span> <span class="tk">synchronized</span> <span class="tb">Logger</span> getInstance() {
+    <span class="tk">if</span> (instance == <span class="tk">null</span>) instance = <span class="tk">new</span> <span class="tb">Logger</span>();
+    <span class="tk">return</span> instance;
+}</pre><p>To‘g‘ri, lekin har bir chaqiruv qulf oladi — juda tez-tez chaqirilsa sekinlashishi mumkin.</p>
+    </div>
+    <div class="tab" data-label="Double-checked locking">
+      <pre class="code" data-lang="java"><span class="code-cap">volatile shart!</span><span class="tk">private</span> <span class="tk">static</span> <span class="tk">volatile</span> <span class="tb">Logger</span> instance;
+
+<span class="tk">public</span> <span class="tk">static</span> <span class="tb">Logger</span> getInstance() {
+    <span class="tb">Logger</span> natija = instance;
+    <span class="tk">if</span> (natija == <span class="tk">null</span>) {                       <span class="tc">// 1-tekshiruv (qulfsiz)</span>
+        <span class="tk">synchronized</span> (<span class="tb">Logger</span>.<span class="tk">class</span>) {
+            natija = instance;
+            <span class="tk">if</span> (natija == <span class="tk">null</span>) {               <span class="tc">// 2-tekshiruv (qulf ichida)</span>
+                instance = natija = <span class="tk">new</span> <span class="tb">Logger</span>();
+            }
+        }
+    }
+    <span class="tk">return</span> natija;
+}</pre><p><code>volatile</code>siz boshqa oqim to‘liq qurilmagan obyektni ko‘rib qolishi mumkin (Java xotira modeli). Bu variant Java 5 dan beri to‘g‘ri ishlaydi.</p>
+    </div>
+    <div class="tab" data-label="Holder idiomasi">
+      <pre class="code" data-lang="java"><span class="code-cap">lazy + qulfsiz + xavfsiz</span><span class="tk">public</span> <span class="tk">final</span> <span class="tk">class</span> <span class="tb">Logger</span> {
+    <span class="tk">private</span> <span class="tb">Logger</span>() { }
+    <span class="tk">private</span> <span class="tk">static</span> <span class="tk">class</span> <span class="tb">Holder</span> {
+        <span class="tk">static</span> <span class="tk">final</span> <span class="tb">Logger</span> <span class="tb">INSTANCE</span> = <span class="tk">new</span> <span class="tb">Logger</span>();
+    }
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tb">Logger</span> getInstance() { <span class="tk">return</span> <span class="tb">Holder</span>.<span class="tb">INSTANCE</span>; }
+}</pre><p>Ichki <code>Holder</code> sinfi faqat <code>getInstance()</code> birinchi chaqirilganda yuklanadi; JVM sinf initsializatsiyasini oqimlarga xavfsiz bajaradi.</p>
+    </div>
+    <div class="tab" data-label="Enum">
+      <pre class="code" data-lang="java"><span class="code-cap">J. Bloch «Effective Java» tavsiyasi</span><span class="tk">public</span> <span class="tk">enum</span> <span class="tb">Logger</span> {
+    <span class="tb">INSTANCE</span>;
+    <span class="tk">public</span> <span class="tk">void</span> log(<span class="tb">String</span> xabar) { <span class="tb">System</span>.out.println(<span class="ts">"[LOG] "</span> + xabar); }
+}
+<span class="tc">// ishlatish: Logger.INSTANCE.log("Server ishga tushdi");</span></pre><p>Serializatsiya va reflection hujumlariga ham chidamli. Kamchiligi: boshqa sinfdan meros ololmaydi.</p>
+    </div>
+  </div>
+
+  <h3>Simulyator: xotira xaritasi</h3>
+  <p>Chapda — stekdagi o‘zgaruvchilar (havolalar), o‘ngda — heap’dagi obyektlar. Oddiy sinfda har <code>new</code> yangi obyekt yaratadi; Singleton’da esa barcha o‘zgaruvchilar <b>bitta</b> obyektga qaraydi.</p>
+  <div class="card" id="a16-heap">
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="btn sm a16-n" type="button">Qilich q = new Qilich()</button>
+      <button class="btn sm primary a16-s" type="button">OyinSozlamalari s = getInstance()</button>
+      <button class="btn sm a16-r" type="button">Tozalash</button>
+    </div>
+    <div class="g2">
+      <div class="box"><h5>Stek (o‘zgaruvchilar)</h5><div class="a16-st"></div></div>
+      <div class="box"><h5>Heap (obyektlar)</h5><div class="a16-hp"></div></div>
+    </div>
+    <p class="a16-iz" style="margin:8px 0 0;color:var(--text-2)"></p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a16-heap'); if(!w) return;
+    var vars=[], obs=[], sing=null, nq=0, ns=0;
+    function adr(){ return '@'+(0x1b6d3586+Math.floor(Math.random()*0xfffff)).toString(16); }
+    function chiz(yangi){
+      w.querySelector('.a16-st').innerHTML=vars.length?vars.map(function(v){return '<div class="v"><b>'+v.n+'</b> → '+v.a+'</div>';}).join(''):'<span style="color:var(--muted)">bo‘sh</span>';
+      w.querySelector('.a16-hp').innerHTML=obs.length?obs.map(function(o){ var k=vars.filter(function(v){return v.a===o.a;}).length; return '<span class="ob'+(o.s?' s':'')+(o.a===yangi?' yangi':'')+'">'+o.t+' '+o.a+'<br><small>havolalar: '+k+'</small></span>';}).join(''):'<span style="color:var(--muted)">bo‘sh</span>';
+      var q=obs.filter(function(o){return !o.s;}).length;
+      w.querySelector('.a16-iz').textContent='Qilich obyektlari: '+q+' · OyinSozlamalari obyektlari: '+(sing?1:0)+(ns>1?' — '+ns+' ta o‘zgaruvchi, lekin obyekt bitta! s1 == s2 → true':'');
+    }
+    w.querySelector('.a16-n').addEventListener('click',function(){ nq++; var a=adr(); obs.push({t:'Qilich',a:a}); vars.push({n:'q'+nq,a:a}); chiz(a); });
+    w.querySelector('.a16-s').addEventListener('click',function(){ ns++; var y=null; if(!sing){ sing=adr(); obs.push({t:'OyinSozlamalari',a:sing,s:true}); y=sing; } vars.push({n:'s'+ns,a:sing}); chiz(y); });
+    w.querySelector('.a16-r').addEventListener('click',function(){ vars=[];obs=[];sing=null;nq=0;ns=0; chiz(); });
+    chiz();
+  })();
+  </script>
+
+  <h3>Simulyator: poyga holati (race condition)</h3>
+  <p>Ikki oqim (masalan, ikki o‘yinchi bir vaqtda sozlamalarni ochdi) <code>getInstance()</code> ni bir vaqtda chaqiradi. Oqimlarni o‘zingiz navbatlab bajaring. <b>Topshiriq:</b> «Oddiy lazy» rejimida shunday tartib topingki, <b>ikki nusxa</b> yaratilsin. So‘ng «synchronized» va «Holder» rejimlarida buni takrorlab ko‘ring.</p>
+  <div class="card" id="a16-race">
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <label>Rejim: <select class="a16-m"><option value="lazy">Oddiy lazy (synchronized’siz)</option><option value="sync">synchronized getInstance()</option><option value="hold">Holder idiomasi</option></select></label>
+      <button class="btn sm primary a16-t1" type="button">T1: qadam</button>
+      <button class="btn sm primary a16-t2" type="button">T2: qadam</button>
+      <button class="btn sm a16-rr" type="button">Qayta</button>
+    </div>
+    <div class="g2">
+      <div class="box"><h5>Oqim T1</h5><pre class="a16-c1"></pre><div class="st a16-s1"></div></div>
+      <div class="box"><h5>Oqim T2</h5><pre class="a16-c2"></pre><div class="st a16-s2"></div></div>
+    </div>
+    <div class="st a16-sh"></div>
+    <div class="res a16-res" style="display:none"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a16-race'); if(!w) return;
+    var P={lazy:['if (instance == null) {','    instance = new Sozlamalar();','}','return instance;'],
+           sync:['synchronized: qulfni olish','if (instance == null) {','    instance = new Sozlamalar();','}','return instance;  // qulf bo‘shaydi'],
+           hold:['return Holder.INSTANCE;  // JVM bir marta yaratadi']};
+    var m, inst, sana, qulf, T;
+    function boshla(){ m=w.querySelector('.a16-m').value; inst=null; sana=0; qulf=null; T=[{pc:0,null_kordi:null,natija:null,blk:false},{pc:0,null_kordi:null,natija:null,blk:false}]; chiz(); w.querySelector('.a16-res').style.display='none'; }
+    function yangi(){ sana++; inst='#'+sana; }
+    function qadam(k){
+      var t=T[k], o=T[1-k]; if(t.natija) return;
+      var p=P[m];
+      if(m==='hold'){ if(!inst) yangi(); t.natija=inst; }
+      else if(m==='lazy'){
+        if(t.pc===0){ t.null_kordi=(inst===null); t.pc=t.null_kordi?1:3; }
+        else if(t.pc===1){ yangi(); t.pc=3; }
+        else if(t.pc===3){ t.natija=inst; }
+      } else {
+        if(t.pc===0){ if(qulf!==null && qulf!==k){ t.blk=true; } else { qulf=k; t.blk=false; t.pc=1; } }
+        else if(t.pc===1){ t.null_kordi=(inst===null); t.pc=t.null_kordi?2:4; }
+        else if(t.pc===2){ yangi(); t.pc=4; }
+        else if(t.pc===4){ t.natija=inst; qulf=null; if(o.blk){ o.blk=false; } }
+      }
+      chiz();
+      if(T[0].natija&&T[1].natija){ var r=w.querySelector('.a16-res'); r.style.display='block';
+        if(sana>1){ r.className='res bad a16-res'; r.textContent='✗ XATO: '+sana+' ta nusxa yaratildi! T1 → '+T[0].natija+', T2 → '+T[1].natija+'. Ikkala oqim ham «instance == null» ni ko‘rib ulgurdi.'; }
+        else { r.className='res ok a16-res'; r.textContent='✓ Bitta nusxa: T1 → '+T[0].natija+', T2 → '+T[1].natija+'.'+(m==='lazy'?' Bu safar omadingiz keldi — boshqa tartibni sinang!':''); } }
+    }
+    function kod(k){ var t=T[k], p=P[m]; return p.map(function(s,i){ var c=(!t.natija&&i===t.pc)?(t.blk?'blk':'on'):''; return '<span class="'+c+'">'+s.replace(/</g,'&lt;')+'</span>'; }).join(''); }
+    function hol(k){ var t=T[k]; return t.natija?'tugadi → '+t.natija:(t.blk?'BLOKLANGAN: qulf boshqa oqimda':(t.null_kordi===null?'':'instance == null ko‘rdi: '+t.null_kordi)); }
+    function chiz(){ w.querySelector('.a16-c1').innerHTML=kod(0); w.querySelector('.a16-c2').innerHTML=kod(1); w.querySelector('.a16-s1').textContent=hol(0); w.querySelector('.a16-s2').textContent=hol(1);
+      w.querySelector('.a16-sh').textContent='Umumiy holat: instance = '+(inst||'null')+' · yaratilgan nusxalar: '+sana+(m==='sync'?' · qulf: '+(qulf===null?'bo‘sh':'T'+(qulf+1)):''); }
+    w.querySelector('.a16-t1').addEventListener('click',function(){qadam(0);});
+    w.querySelector('.a16-t2').addEventListener('click',function(){qadam(1);});
+    w.querySelector('.a16-rr').addEventListener('click',boshla);
+    w.querySelector('.a16-m').addEventListener('change',boshla);
+    boshla();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Yechim kaliti</span><p>Oddiy lazy rejimda: <b>T1 qadam → T2 qadam → T1 qadam → T2 qadam</b>. Ikkala oqim ham <code>instance == null</code> ni <code>true</code> deb ko‘radi va ikkalasi ham <code>new</code> qiladi. Haqiqiy dasturda bu juda kam, tasodifiy holatda yuz beradi — shuning uchun bunday xatolarni topish juda qiyin.</p></div>
+
+  <h3>Python’da Singleton</h3>
+  <p>Python’da konstruktorni «private» qilib bo‘lmaydi, lekin obyekt yaratilishini boshqaradigan maxsus metod bor: <code>__new__</code>. U <code>__init__</code> dan oldin chaqiriladi va qaytargan obyekti <code>Sinf()</code> ifodasining natijasi bo‘ladi.</p>
+  <div class="w-py" data-title="Singleton: __new__ bilan" data-trace>
+  <script type="text/plain" class="kod">
+class OyinSozlamalari:
+    _instance = None
+    yaratildi = 0
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+            cls._instance.til = "uz"
+            cls._instance.ovoz = 70
+            cls.yaratildi += 1
+            print(f"Sozlamalar yuklandi ({cls.yaratildi})")
+        return cls._instance
+
+a = OyinSozlamalari()
+b = OyinSozlamalari()
+a.til = "en"
+b.ovoz = 30
+print(a is b)
+print(b.til, a.ovoz)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Qahramonlar fabrikasi — Simple Factory va Factory Method</h3>
+  <ol class="steps">
+    <li><div class="st-title">Umumiy interfeys</div><p><code>interface Qahramon { String nom(); int hujum(); }</code> — mijoz faqat shuni biladi.</p></li>
+    <li><div class="st-title">Aniq sinflar</div><p><code>Jangchi</code>, <code>Sehrgar</code>, <code>Kamonchi</code> interfeysni amalga oshiradi.</p></li>
+    <li><div class="st-title">Simple Factory</div><p><code>QahramonFactory.yarat(String tur)</code> — <code>switch</code> ifodasi bilan kerakli sinfni tanlaydi, noma’lum turda istisno tashlaydi.</p></li>
+    <li><div class="st-title">Factory Method</div><p>Abstrakt <code>Lager</code> sinfida <code>abstract Qahramon yollash()</code>; har bir voris lager o‘z askarini yaratadi, umumiy algoritm (<code>jangga()</code>) esa ota-sinfda.</p></li>
+  </ol>
+  <pre class="code" data-lang="java"><span class="code-cap">FactoryDemo.java</span><span class="tk">interface</span> <span class="tb">Qahramon</span> {
+    <span class="tb">String</span> nom();
+    <span class="tk">int</span> hujum();
+}
+
+<span class="tk">class</span> <span class="tb">Jangchi</span> <span class="tk">implements</span> <span class="tb">Qahramon</span> {
+    <span class="tk">public</span> <span class="tb">String</span> nom() { <span class="tk">return</span> "<span class="tb">Jangchi</span>"; }
+    <span class="tk">public</span> <span class="tk">int</span> hujum() { <span class="tk">return</span> <span class="tn">12</span>; }
+}
+<span class="tk">class</span> <span class="tb">Sehrgar</span> <span class="tk">implements</span> <span class="tb">Qahramon</span> {
+    <span class="tk">public</span> <span class="tb">String</span> nom() { <span class="tk">return</span> <span class="ts">"Sehrgar"</span>; }
+    <span class="tk">public</span> <span class="tk">int</span> hujum() { <span class="tk">return</span> <span class="tn">18</span>; }
+}
+<span class="tk">class</span> <span class="tb">Kamonchi</span> <span class="tk">implements</span> <span class="tb">Qahramon</span> {
+    <span class="tk">public</span> <span class="tb">String</span> nom() { <span class="tk">return</span> "<span class="tb">Kamonchi</span>"; }
+    <span class="tk">public</span> <span class="tk">int</span> hujum() { <span class="tk">return</span> <span class="tn">15</span>; }
+}
+
+<span class="tk">class</span> <span class="tb">QahramonFactory</span> {                                   <span class="tc">// Simple Factory</span>
+    <span class="tk">static</span> <span class="tb">Qahramon</span> yarat(<span class="tb">String</span> tur) {
+        <span class="tk">return</span> <span class="tk">switch</span> (tur.toLowerCase()) {
+            <span class="tk">case</span> "jangchi" -&gt; <span class="tk">new</span> <span class="tb">Jangchi</span>();
+            <span class="tk">case</span> <span class="ts">"sehrgar"</span> -&gt; <span class="tk">new</span> <span class="tb">Sehrgar</span>();
+            <span class="tk">case</span> "kamonchi" -&gt; <span class="tk">new</span> <span class="tb">Kamonchi</span>();
+            <span class="tk">default</span> -&gt; <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(<span class="ts">"Noma'lum tur: "</span> + tur);
+        };
+    }
+}
+
+<span class="tk">abstract</span> <span class="tk">class</span> <span class="tb">Lager</span> {                                    <span class="tc">// Factory Method: Creator</span>
+    <span class="tk">abstract</span> <span class="tb">Qahramon</span> yollash();                          <span class="tc">// fabrika metodi</span>
+    <span class="tk">void</span> jangga(<span class="tk">int</span> soni) {                               <span class="tc">// umumiy algoritm</span>
+        <span class="tk">int</span> kuch = <span class="tn">0</span>;
+        <span class="tk">for</span> (<span class="tk">int</span> i = <span class="tn">0</span>; i &lt; soni; i++) kuch += yollash().hujum();
+        <span class="tb">System</span>.out.println(getClass().getSimpleName() + <span class="ts">": "</span> + soni + <span class="ts">" ta askar, kuch = "</span> + kuch);
+    }
+}
+<span class="tk">class</span> <span class="tb">ShimoliyLager</span> <span class="tk">extends</span> <span class="tb">Lager</span> {
+    <span class="tb">Qahramon</span> yollash() { <span class="tk">return</span> <span class="tk">new</span> <span class="tb">Jangchi</span>(); }
+}
+<span class="tk">class</span> <span class="tb">SehrliMinora</span> <span class="tk">extends</span> <span class="tb">Lager</span> {
+    <span class="tb">Qahramon</span> yollash() { <span class="tk">return</span> <span class="tk">new</span> <span class="tb">Sehrgar</span>(); }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">FactoryDemo</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">String</span>[] buyurtma = {<span class="ts">"sehrgar"</span>, "<span class="tb">Jangchi</span><span class="ts">", "</span>kamonchi<span class="ts">", "</span>ajdar"};
+        <span class="tk">int</span> jami = <span class="tn">0</span>;
+        <span class="tk">for</span> (<span class="tb">String</span> tur : buyurtma) {
+            <span class="tk">try</span> {
+                <span class="tb">Qahramon</span> q = <span class="tb">QahramonFactory</span>.yarat(tur);
+                jami += q.hujum();
+                <span class="tb">System</span>.out.println(q.nom() + <span class="ts">" yaratildi, hujum = "</span> + q.hujum());
+            } <span class="tk">catch</span> (<span class="tb">IllegalArgumentException</span> e) {
+                <span class="tb">System</span>.out.println(<span class="ts">"Xato: "</span> + e.getMessage());
+            }
+        }
+        <span class="tb">System</span>.out.println(<span class="ts">"Jamoa hujumi: "</span> + jami);
+
+        <span class="tb">Lager</span>[] lagerlar = {<span class="tk">new</span> <span class="tb">ShimoliyLager</span>(), <span class="tk">new</span> <span class="tb">SehrliMinora</span>()};
+        lagerlar[<span class="tn">0</span>].jangga(<span class="tn">4</span>);
+        lagerlar[<span class="tn">1</span>].jangga(<span class="tn">2</span>);
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac FactoryDemo.java &amp;&amp; java FactoryDemo</span></div><pre>Sehrgar yaratildi, hujum = 18
+Jangchi yaratildi, hujum = 12
+Kamonchi yaratildi, hujum = 15
+Xato: Noma'lum tur: ajdar
+Jamoa hujumi: 45
+ShimoliyLager: 4 ta askar, kuch = 48
+SehrliMinora: 2 ta askar, kuch = 36</pre></div>
+  <p>E’tibor bering: <code>main()</code> hech qayerda <code>new Jangchi()</code> yozmaydi — u faqat <code>Qahramon</code> interfeysini biladi. «Jangchi» katta harf bilan yozilsa ham ishladi, chunki fabrika <code>toLowerCase()</code> qiladi. Java’ning o‘zida ham fabrikalar ko‘p: <code>List.of()</code>, <code>Integer.valueOf()</code>, <code>Calendar.getInstance()</code>.</p>
+  <div class="w-py" data-title="Python’da Simple Factory va Factory Method">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Qahramon(ABC):
+    @abstractmethod
+    def hujum(self): ...
+    def nom(self): return type(self).__name__
+
+class Jangchi(Qahramon):
+    def hujum(self): return 12
+class Sehrgar(Qahramon):
+    def hujum(self): return 18
+class Kamonchi(Qahramon):
+    def hujum(self): return 15
+
+def yarat(tur):                          # Simple Factory
+    turlar = {"jangchi": Jangchi, "sehrgar": Sehrgar, "kamonchi": Kamonchi}
+    sinf = turlar.get(tur.lower())
+    if sinf is None:
+        raise ValueError(f"Noma'lum tur: {tur}")
+    return sinf()
+
+class Lager(ABC):                        # Factory Method
+    @abstractmethod
+    def yollash(self): ...
+    def jangga(self, soni):
+        kuch = sum(self.yollash().hujum() for _ in range(soni))
+        print(f"{type(self).__name__}: {soni} ta askar, kuch = {kuch}")
+
+class ShimoliyLager(Lager):
+    def yollash(self): return Jangchi()
+class SehrliMinora(Lager):
+    def yollash(self): return Sehrgar()
+
+jami = 0
+for tur in ["sehrgar", "Jangchi", "kamonchi", "ajdar"]:
+    try:
+        q = yarat(tur)
+        jami += q.hujum()
+        print(f"{q.nom()} yaratildi, hujum = {q.hujum()}")
+    except ValueError as e:
+        print("Xato:", e)
+print("Jamoa hujumi:", jami)
+ShimoliyLager().jangga(4)
+SehrliMinora().jangga(2)
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Private konstruktor","task":"<p><code>Main.java</code> ga <code>OyinSozlamalari x = new OyinSozlamalari();</code> qatorini qo‘shing.</p>","predict":{"q":"Nima bo‘ladi?","o":["Ikkinchi nusxa yaratiladi","Kompilyatsiya xatosi","Runtime’da NullPointerException","getInstance() avtomatik chaqiriladi"],"a":1},"result":"<code>error: OyinSozlamalari() has private access in OyinSozlamalari</code>","why":"private konstruktorga sinfdan tashqarida murojaat qilib bo‘lmaydi — xato kompilyatsiya bosqichida ushlanadi.","more":"Python’da bunday himoya yo‘q — shuning uchun __new__ yoki modul darajasidagi obyekt ishlatiladi."},
+   {"t":"Eager Singleton qachon yaratiladi?","task":"<pre class=\"code\">class Logger {\n  static final Logger I = new Logger();\n  private Logger(){ System.out.println(\"Logger!\"); }\n  static void salom(){ System.out.println(\"salom\"); }\n}\n// main: Logger.salom();</pre>","predict":{"q":"Natija?","o":["salom","Logger! keyin salom","salom keyin Logger!","Hech narsa"],"a":1},"result":"<code>Logger!</code><br><code>salom</code>","why":"Statik metod chaqirilganda sinf initsializatsiya qilinadi va statik maydon (nusxa) yaratiladi — getInstance() chaqirilmagan bo‘lsa ham.","more":"Holder idiomasi aynan shuni oldini oladi: nusxa faqat getInstance() da yaratiladi."},
+   {"t":"Python __init__ tuzog‘i","task":"<pre class=\"code\">class S:\n    _i = None\n    def __new__(cls):\n        if cls._i is None:\n            cls._i = super().__new__(cls)\n        return cls._i\n    def __init__(self):\n        self.ovoz = 70\na = S(); a.ovoz = 30\nb = S()\nprint(a.ovoz)</pre>","predict":{"q":"Nima chiqadi?","o":["30","70","Xato","None"],"a":1},"result":"<code>70</code>","why":"<code>__new__</code> eski obyektni qaytaradi, lekin Python har safar <code>__init__</code> ni ham chaqiradi va u ovozni 70 ga qaytaradi!","more":"Boshlang‘ich qiymatlarni faqat birinchi yaratishda — __new__ ichida bering (yoki flag bilan tekshiring)."},
+   {"t":"Fabrika va switch","task":"<p><code>QahramonFactory.yarat(\"SEHRGAR\")</code> chaqirildi.</p>","predict":{"q":"Natija?","o":["IllegalArgumentException","Sehrgar obyekti","null","Kompilyatsiya xatosi"],"a":1},"result":"Sehrgar obyekti","why":"Fabrika kirishni <code>toLowerCase()</code> qiladi — bu ham fabrikaning afzalligi: normalizatsiya bitta joyda.","more":"Fabrikasiz har bir chaqiruv joyida buni takrorlash kerak bo‘lardi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. Har birida tayyor «haydovchi» kod bor — uni o‘zgartirmang, faqat sinf/funksiyalarni yozing. <code>input()</code> taklif matnisiz. Har birida <b>Tekshirish</b> tugmasini bosing.</p>
+
+  <div class="w-py" data-title="1. Logger Singleton (__new__)" data-stdin="3\nstart\nload\nquit" data-desc="Logger() har doim bitta obyektni qaytarsin. log(xabar) xabarni saqlaydi, hammasi() «1: start» ko‘rinishidagi ro‘yxat qaytaradi. Xabarlar a va b orqali navbat bilan yoziladi.">
+  <script type="text/plain" class="kod">
+class Logger:
+    _instance = None
+
+    def __new__(cls):
+        pass   # birinchi marta: obyekt yarating va _xabarlar = [] bering
+
+    def log(self, xabar):
+        pass
+
+    def hammasi(self):
+        pass
+
+# ---- haydovchi ----
+a = Logger()
+b = Logger()
+for i in range(int(input())):
+    (a if i % 2 == 0 else b).log(input())
+print(a is b)
+for satr in Logger().hammasi():
+    print(satr)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nstart\nload\nquit","out":"True\n1: start\n2: load\n3: quit"},{"in":"0","out":"True"},{"in":"2\nx\ny","out":"True\n1: x\n2: y"}]</script>
+  <script type="text/plain" class="yechim">
+class Logger:
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+            cls._instance._xabarlar = []
+        return cls._instance
+
+    def log(self, xabar):
+        self._xabarlar.append(xabar)
+
+    def hammasi(self):
+        return [f"{i}: {x}" for i, x in enumerate(self._xabarlar, 1)]
+
+a = Logger()
+b = Logger()
+for i in range(int(input())):
+    (a if i % 2 == 0 else b).log(input())
+print(a is b)
+for satr in Logger().hammasi():
+    print(satr)
+  </script></div>
+
+  <div class="w-py" data-title="2. Java uslubidagi get_instance()" data-stdin="4\nset til en\nget til\nnew\nget ovoz" data-desc="Sozlamalar.get_instance() yagona nusxani qaytaradi (birinchi chaqiruvda yaratadi). Nusxa mavjud bo‘lganda to‘g‘ridan-to‘g‘ri Sozlamalar() chaqirilsa RuntimeError(«Faqat get_instance() orqali!») tashlansin. Boshlang‘ich qiymatlar: til=uz, ovoz=70.">
+  <script type="text/plain" class="kod">
+class Sozlamalar:
+    _instance = None
+
+    def __init__(self):
+        pass
+
+    @classmethod
+    def get_instance(cls):
+        pass
+
+# ---- haydovchi ----
+s = Sozlamalar.get_instance()
+for _ in range(int(input())):
+    q = input().split()
+    if q[0] == "set":
+        Sozlamalar.get_instance().qiymatlar[q[1]] = q[2]
+        print("OK")
+    elif q[0] == "get":
+        print(s.qiymatlar.get(q[1], "yo‘q"))
+    elif q[0] == "new":
+        try:
+            Sozlamalar()
+            print("Yangi nusxa yaratildi")
+        except RuntimeError as e:
+            print("Xato:", e)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nset til en\nget til\nnew\nget ovoz","out":"OK\nen\nXato: Faqat get_instance() orqali!\n70"},{"in":"2\nget rang\nget til","out":"yo‘q\nuz"},{"in":"3\nset ovoz 10\nnew\nget ovoz","out":"OK\nXato: Faqat get_instance() orqali!\n10"}]</script>
+  <script type="text/plain" class="yechim">
+class Sozlamalar:
+    _instance = None
+
+    def __init__(self):
+        if Sozlamalar._instance is not None:
+            raise RuntimeError("Faqat get_instance() orqali!")
+        self.qiymatlar = {"til": "uz", "ovoz": "70"}
+
+    @classmethod
+    def get_instance(cls):
+        if cls._instance is None:
+            cls._instance = cls()
+        return cls._instance
+
+s = Sozlamalar.get_instance()
+for _ in range(int(input())):
+    q = input().split()
+    if q[0] == "set":
+        Sozlamalar.get_instance().qiymatlar[q[1]] = q[2]
+        print("OK")
+    elif q[0] == "get":
+        print(s.qiymatlar.get(q[1], "yo‘q"))
+    elif q[0] == "new":
+        try:
+            Sozlamalar()
+            print("Yangi nusxa yaratildi")
+        except RuntimeError as e:
+            print("Xato:", e)
+  </script></div>
+
+  <div class="w-py" data-title="3. Simple Factory: qahramonlar" data-stdin="3\njangchi Aziz\nSEHRGAR Malika\najdar Rustam" data-desc="yarat(tur, ism) — tur katta-kichik harfdan qat’i nazar Jangchi (hujum 12), Sehrgar (18) yoki Kamonchi (15) obyektini qaytaradi; str(obyekt) → «Aziz [Jangchi] hujum=12». Noma’lum tur: ValueError(«Noma’lum tur: ajdar»).">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    hujum = 0
+    def __init__(self, ism):
+        self.ism = ism
+    def __str__(self):
+        return f"{self.ism} [{type(self).__name__}] hujum={self.hujum}"
+
+class Jangchi(Qahramon):
+    hujum = 12
+# Sehrgar va Kamonchi sinflarini yozing
+
+def yarat(tur, ism):
+    pass
+
+# ---- haydovchi ----
+for _ in range(int(input())):
+    tur, ism = input().split()
+    try:
+        print(yarat(tur, ism))
+    except ValueError as e:
+        print("Xato:", e)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\njangchi Aziz\nSEHRGAR Malika\najdar Rustam","out":"Aziz [Jangchi] hujum=12\nMalika [Sehrgar] hujum=18\nXato: Noma’lum tur: ajdar"},{"in":"1\nKamonchi Olim","out":"Olim [Kamonchi] hujum=15"}]</script>
+  <script type="text/plain" class="yechim">
+class Qahramon:
+    hujum = 0
+    def __init__(self, ism):
+        self.ism = ism
+    def __str__(self):
+        return f"{self.ism} [{type(self).__name__}] hujum={self.hujum}"
+
+class Jangchi(Qahramon):
+    hujum = 12
+class Sehrgar(Qahramon):
+    hujum = 18
+class Kamonchi(Qahramon):
+    hujum = 15
+
+TURLAR = {"jangchi": Jangchi, "sehrgar": Sehrgar, "kamonchi": Kamonchi}
+
+def yarat(tur, ism):
+    sinf = TURLAR.get(tur.lower())
+    if sinf is None:
+        raise ValueError(f"Noma’lum tur: {tur}")
+    return sinf(ism)
+
+for _ in range(int(input())):
+    tur, ism = input().split()
+    try:
+        print(yarat(tur, ism))
+    except ValueError as e:
+        print("Xato:", e)
+  </script></div>
+
+  <div class="w-py" data-title="4. Reyestrli fabrika: transport" data-stdin="4\navtobus 7\nmetro 12\ntaksi 4\nsamolyot 900" data-desc="TransportFabrika.royxat(nom, sinf) yangi turni qo‘shadi, yarat(nom) obyektni qaytaradi (yo‘q bo‘lsa ValueError(«Transport yo‘q: nom»)). Darslik tariflari: Avtobus — 2000 so‘m (masofadan qat’i nazar), Metro — 2000, Taksi — 5000 + 2500 × km. Haydovchi kod sinflarni o‘zi ro‘yxatga oladi.">
+  <script type="text/plain" class="kod">
+class TransportFabrika:
+    def __init__(self):
+        self._turlar = {}
+    def royxat(self, nom, sinf):
+        pass
+    def yarat(self, nom):
+        pass
+
+class Avtobus:
+    def narx(self, km): return 2000
+# Metro va Taksi sinflarini yozing
+
+# ---- haydovchi ----
+f = TransportFabrika()
+f.royxat("avtobus", Avtobus)
+f.royxat("metro", Metro)
+f.royxat("taksi", Taksi)
+for _ in range(int(input())):
+    nom, km = input().split()
+    try:
+        print(f"{nom}: {f.yarat(nom).narx(int(km))} so‘m")
+    except ValueError as e:
+        print("Xato:", e)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\navtobus 7\nmetro 12\ntaksi 4\nsamolyot 900","out":"avtobus: 2000 so‘m\nmetro: 2000 so‘m\ntaksi: 15000 so‘m\nXato: Transport yo‘q: samolyot"},{"in":"1\ntaksi 0","out":"taksi: 5000 so‘m"}]</script>
+  <script type="text/plain" class="yechim">
+class TransportFabrika:
+    def __init__(self):
+        self._turlar = {}
+    def royxat(self, nom, sinf):
+        self._turlar[nom] = sinf
+    def yarat(self, nom):
+        if nom not in self._turlar:
+            raise ValueError(f"Transport yo‘q: {nom}")
+        return self._turlar[nom]()
+
+class Avtobus:
+    def narx(self, km): return 2000
+class Metro:
+    def narx(self, km): return 2000
+class Taksi:
+    def narx(self, km): return 5000 + 2500 * km
+
+f = TransportFabrika()
+f.royxat("avtobus", Avtobus)
+f.royxat("metro", Metro)
+f.royxat("taksi", Taksi)
+for _ in range(int(input())):
+    nom, km = input().split()
+    try:
+        print(f"{nom}: {f.yarat(nom).narx(int(km))} so‘m")
+    except ValueError as e:
+        print("Xato:", e)
+  </script></div>
+
+  <div class="w-py" data-title="5. Factory Method: hujjatlar" data-stdin="2\nrezyume Aziz\nhisobot Mart" data-desc="Abstrakt Hujjat sinfida yarat_sahifalar() fabrika metodi va tayyor chiqar() metodi bor. Rezyume sahifalari: «Shaxsiy ma’lumot», «Tajriba», «Ko‘nikmalar»; Hisobot: «Kirish», «Natijalar». chiqar() → «Rezyume (Aziz): 3 sahifa» va har bir sahifa « - nom» ko‘rinishida.">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Hujjat(ABC):
+    def __init__(self, sarlavha):
+        self.sarlavha = sarlavha
+
+    @abstractmethod
+    def yarat_sahifalar(self):
+        ...
+
+    def chiqar(self):                       # umumiy algoritm (o‘zgartirmang)
+        sahifalar = self.yarat_sahifalar()
+        print(f"{type(self).__name__} ({self.sarlavha}): {len(sahifalar)} sahifa")
+        for s in sahifalar:
+            print(" -", s)
+
+# Rezyume va Hisobot sinflarini yozing
+
+# ---- haydovchi ----
+turlar = {"rezyume": Rezyume, "hisobot": Hisobot}
+for _ in range(int(input())):
+    t, nom = input().split()
+    turlar[t](nom).chiqar()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\nrezyume Aziz\nhisobot Mart","out":"Rezyume (Aziz): 3 sahifa\n - Shaxsiy ma’lumot\n - Tajriba\n - Ko‘nikmalar\nHisobot (Mart): 2 sahifa\n - Kirish\n - Natijalar"},{"in":"1\nhisobot Yillik","out":"Hisobot (Yillik): 2 sahifa\n - Kirish\n - Natijalar"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class Hujjat(ABC):
+    def __init__(self, sarlavha):
+        self.sarlavha = sarlavha
+
+    @abstractmethod
+    def yarat_sahifalar(self):
+        ...
+
+    def chiqar(self):
+        sahifalar = self.yarat_sahifalar()
+        print(f"{type(self).__name__} ({self.sarlavha}): {len(sahifalar)} sahifa")
+        for s in sahifalar:
+            print(" -", s)
+
+class Rezyume(Hujjat):
+    def yarat_sahifalar(self):
+        return ["Shaxsiy ma’lumot", "Tajriba", "Ko‘nikmalar"]
+
+class Hisobot(Hujjat):
+    def yarat_sahifalar(self):
+        return ["Kirish", "Natijalar"]
+
+turlar = {"rezyume": Rezyume, "hisobot": Hisobot}
+for _ in range(int(input())):
+    t, nom = input().split()
+    turlar[t](nom).chiqar()
+  </script></div>
+
+  <div class="w-py" data-title="6. @singleton dekoratori" data-stdin="" data-desc="singleton(cls) dekoratori sinfni «o‘raydi»: dekoratsiyalangan nom chaqirilganda shu sinfning yagona nusxasi qaytsin (birinchi chaqiruvdagi argumentlar bilan yaratiladi). Har sinf uchun alohida nusxa!">
+  <script type="text/plain" class="kod">
+def singleton(cls):
+    pass
+
+# ---- haydovchi ----
+@singleton
+class Baza:
+    ulanishlar = 0
+    def __init__(self, url):
+        type(self).ulanishlar += 1     # Baza endi funksiya, shuning uchun type(self)
+        self.url = url
+
+@singleton
+class Kesh:
+    def __init__(self):
+        self.malumot = {}
+
+b1 = Baza("sqlite:///oyin.db")
+b2 = Baza("postgres://boshqa")
+k1, k2 = Kesh(), Kesh()
+k1.malumot["xp"] = 250
+print(b1 is b2, k1 is k2, b1 is k1)
+print(b2.url, b1.ulanishlar)
+print(k2.malumot["xp"])
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"True True False\nsqlite:///oyin.db 1\n250"}]</script>
+  <script type="text/plain" class="yechim">
+def singleton(cls):
+    nusxalar = {}
+    def ol(*args, **kwargs):
+        if cls not in nusxalar:
+            nusxalar[cls] = cls(*args, **kwargs)
+        return nusxalar[cls]
+    return ol
+
+@singleton
+class Baza:
+    ulanishlar = 0
+    def __init__(self, url):
+        type(self).ulanishlar += 1     # Baza endi funksiya, shuning uchun type(self)
+        self.url = url
+
+@singleton
+class Kesh:
+    def __init__(self):
+        self.malumot = {}
+
+b1 = Baza("sqlite:///oyin.db")
+b2 = Baza("postgres://boshqa")
+k1, k2 = Kesh(), Kesh()
+k1.malumot["xp"] = 250
+print(b1 is b2, k1 is k2, b1 is k1)
+print(b2.url, b1.ulanishlar)
+print(k2.malumot["xp"])
+  </script></div>
+
+  <div class="w-py" data-title="7. Keshlaydigan fabrika" data-stdin="5\ndaraxt yashil\ntosh kulrang\ndaraxt yashil\ndaraxt sariq\ntosh kulrang" data-desc="O‘yin xaritasida minglab daraxt va tosh bor. Fabrika ShaklFabrika.ol(tur, rang) bir xil (tur, rang) juftligi uchun avval yaratilgan obyektni qaytarsin (Flyweight g‘oyasi). Har so‘rovda «tur/rang -> #N» (N — obyekt tartib raqami), oxirida «Yaratildi: K, so‘rovlar: S».">
+  <script type="text/plain" class="kod">
+class Shakl:
+    soni = 0
+    def __init__(self, tur, rang):
+        Shakl.soni += 1
+        self.no = Shakl.soni
+        self.tur, self.rang = tur, rang
+
+class ShaklFabrika:
+    def __init__(self):
+        self._kesh = {}
+        self.sorovlar = 0
+    def ol(self, tur, rang):
+        pass
+
+# ---- haydovchi ----
+f = ShaklFabrika()
+for _ in range(int(input())):
+    tur, rang = input().split()
+    print(f"{tur}/{rang} -> #{f.ol(tur, rang).no}")
+print(f"Yaratildi: {Shakl.soni}, so‘rovlar: {f.sorovlar}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\ndaraxt yashil\ntosh kulrang\ndaraxt yashil\ndaraxt sariq\ntosh kulrang","out":"daraxt/yashil -> #1\ntosh/kulrang -> #2\ndaraxt/yashil -> #1\ndaraxt/sariq -> #3\ntosh/kulrang -> #2\nYaratildi: 3, so‘rovlar: 5"},{"in":"3\na b\na b\na b","out":"a/b -> #1\na/b -> #1\na/b -> #1\nYaratildi: 1, so‘rovlar: 3"}]</script>
+  <script type="text/plain" class="yechim">
+class Shakl:
+    soni = 0
+    def __init__(self, tur, rang):
+        Shakl.soni += 1
+        self.no = Shakl.soni
+        self.tur, self.rang = tur, rang
+
+class ShaklFabrika:
+    def __init__(self):
+        self._kesh = {}
+        self.sorovlar = 0
+    def ol(self, tur, rang):
+        self.sorovlar += 1
+        kalit = (tur, rang)
+        if kalit not in self._kesh:
+            self._kesh[kalit] = Shakl(tur, rang)
+        return self._kesh[kalit]
+
+f = ShaklFabrika()
+for _ in range(int(input())):
+    tur, rang = input().split()
+    print(f"{tur}/{rang} -> #{f.ol(tur, rang).no}")
+print(f"Yaratildi: {Shakl.soni}, so‘rovlar: {f.sorovlar}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Konstruktor <code>public</code> qolgan</td><td>Istalgan joyda <code>new</code> — Singleton buzilgan</td><td><code>private</code> konstruktor</td></tr>
+    <tr><td>Ko‘p oqimli dasturda oddiy lazy <code>getInstance()</code></td><td>Kam uchraydigan, takrorlanmaydigan «ikki nusxa» xatosi</td><td><code>synchronized</code>, holder idiomasi yoki enum</td></tr>
+    <tr><td>Double-checked locking’da <code>volatile</code> yo‘q</td><td>Yarim qurilgan obyekt ko‘rinishi mumkin</td><td><code>private static volatile</code></td></tr>
+    <tr><td>Hamma narsani Singleton qilish</td><td>Yashirin global holat, testlar bir-biriga ta’sir qiladi</td><td>Ko‘pincha DI orqali bitta obyekt uzatish yetarli</td></tr>
+    <tr><td>Python’da boshlang‘ich qiymat <code>__init__</code> da</td><td>Har <code>S()</code> chaqiruvida holat tiklanib ketadi</td><td>Qiymatni <code>__new__</code> da faqat birinchi marta bering</td></tr>
+    <tr><td>Fabrika noma’lum turda <code>null</code>/<code>None</code> qaytaradi</td><td>Xato keyinroq, boshqa joyda NullPointerException bo‘lib chiqadi</td><td>Darhol aniq istisno tashlang</td></tr>
+    <tr><td>Yangi tur uchun fabrika ichidagi <code>switch</code>ni har safar tahrirlash</td><td>OCP buziladi, fabrika shishib ketadi</td><td>Reyestrli fabrika yoki Factory Method</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: qahramonlar ustaxonasi</h3>
+    <p>Ikkala namunani birlashtiring. <code>Sozlama</code> — Singleton (<code>__new__</code>), boshlang‘ich <code>koef = 1</code>. <code>Fabrika.royxat(nom)</code> — <b>dekorator qaytaruvchi</b> klass-metod: sinfni reyestrga qo‘shadi va o‘zini qaytaradi; <code>Fabrika.yarat(tur, ism)</code> — obyekt yaratadi yoki <code>ValueError(f"Noma’lum tur: {tur}")</code>. Qahramon hujumi = <code>asosiy × Sozlama().koef</code> (koef o‘zgarsa, mavjud qahramonlar hujumi ham o‘zgaradi). Buyruqlar: <code>yarat TUR ISM</code>, <code>koef K</code>, <code>jamoa</code>. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Qahramonlar ustaxonasi" data-stdin="6\nyarat jangchi Aziz\nyarat sehrgar Malika\nyarat ajdar Rustam\njamoa\nkoef 2\njamoa" data-rows="20">
+    <script type="text/plain" class="kod">
+class Sozlama:
+    _i = None
+    def __new__(cls):
+        pass
+
+class Fabrika:
+    _turlar = {}
+
+    @classmethod
+    def royxat(cls, nom):
+        pass        # dekorator funksiyasini qaytaring
+
+    @classmethod
+    def yarat(cls, tur, ism):
+        pass
+
+class Qahramon:
+    asosiy = 0
+    def __init__(self, ism):
+        self.ism = ism
+    def hujum(self):
+        return self.asosiy * Sozlama().koef
+
+# ---- haydovchi (o‘zgartirmang) ----
+@Fabrika.royxat("jangchi")
+class Jangchi(Qahramon): asosiy = 12
+
+@Fabrika.royxat("sehrgar")
+class Sehrgar(Qahramon): asosiy = 18
+
+@Fabrika.royxat("kamonchi")
+class Kamonchi(Qahramon): asosiy = 15
+
+jamoa = []
+for _ in range(int(input())):
+    q = input().split()
+    if q[0] == "yarat":
+        try:
+            h = Fabrika.yarat(q[1], q[2])
+            jamoa.append(h)
+            print(f"{h.ism} ({type(h).__name__}) qo‘shildi")
+        except ValueError as e:
+            print("Xato:", e)
+    elif q[0] == "koef":
+        Sozlama().koef = int(q[1])
+        print("Koeffitsiyent:", Sozlama().koef)
+    elif q[0] == "jamoa":
+        for h in jamoa:
+            print(f"{h.ism}: {h.hujum()}")
+        print("Jami:", sum(h.hujum() for h in jamoa))
+print("Sozlama yagona:", Sozlama() is Sozlama())
+    </script>
+    <script type="application/json" class="testlar">[{"in":"6\nyarat jangchi Aziz\nyarat sehrgar Malika\nyarat ajdar Rustam\njamoa\nkoef 2\njamoa","out":"Aziz (Jangchi) qo‘shildi\nMalika (Sehrgar) qo‘shildi\nXato: Noma’lum tur: ajdar\nAziz: 12\nMalika: 18\nJami: 30\nKoeffitsiyent: 2\nAziz: 24\nMalika: 36\nJami: 60\nSozlama yagona: True","nom":"namuna"},{"in":"3\nkoef 3\nyarat kamonchi Olim\njamoa","out":"Koeffitsiyent: 3\nOlim (Kamonchi) qo‘shildi\nOlim: 45\nJami: 45\nSozlama yagona: True"},{"in":"1\njamoa","out":"Jami: 0\nSozlama yagona: True","nom":"bo‘sh jamoa"}]</script>
+    <script type="text/plain" class="yechim">
+class Sozlama:
+    _i = None
+    def __new__(cls):
+        if cls._i is None:
+            cls._i = super().__new__(cls)
+            cls._i.koef = 1
+        return cls._i
+
+class Fabrika:
+    _turlar = {}
+
+    @classmethod
+    def royxat(cls, nom):
+        def dekorator(sinf):
+            cls._turlar[nom] = sinf
+            return sinf
+        return dekorator
+
+    @classmethod
+    def yarat(cls, tur, ism):
+        if tur not in cls._turlar:
+            raise ValueError(f"Noma’lum tur: {tur}")
+        return cls._turlar[tur](ism)
+
+class Qahramon:
+    asosiy = 0
+    def __init__(self, ism):
+        self.ism = ism
+    def hujum(self):
+        return self.asosiy * Sozlama().koef
+
+@Fabrika.royxat("jangchi")
+class Jangchi(Qahramon): asosiy = 12
+
+@Fabrika.royxat("sehrgar")
+class Sehrgar(Qahramon): asosiy = 18
+
+@Fabrika.royxat("kamonchi")
+class Kamonchi(Qahramon): asosiy = 15
+
+jamoa = []
+for _ in range(int(input())):
+    q = input().split()
+    if q[0] == "yarat":
+        try:
+            h = Fabrika.yarat(q[1], q[2])
+            jamoa.append(h)
+            print(f"{h.ism} ({type(h).__name__}) qo‘shildi")
+        except ValueError as e:
+            print("Xato:", e)
+    elif q[0] == "koef":
+        Sozlama().koef = int(q[1])
+        print("Koeffitsiyent:", Sozlama().koef)
+    elif q[0] == "jamoa":
+        for h in jamoa:
+            print(f"{h.ism}: {h.hujum()}")
+        print("Jami:", sum(h.hujum() for h in jamoa))
+print("Sozlama yagona:", Sozlama() is Sozlama())
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Singleton’ning uchta majburiy elementi qaysilar?","o":["private konstruktor, private static nusxa, public static getInstance()","public konstruktor, static nusxa, final metod","abstract sinf, interfeys, getInstance()","private maydonlar, getter va setter"],"a":0,"e":"Aynan shu uchtasi yagona nusxani kafolatlaydi."},
+   {"q":"Lazy va oqimlarga xavfsiz, qulfsiz Singleton varianti?","o":["Holder idiomasi","Oddiy lazy","Eager","public static maydon"],"a":0,"e":"Ichki statik sinf faqat birinchi murojaatda yuklanadi; JVM buni xavfsiz bajaradi."},
+   {"q":"Factory Method namunasida yaratiladigan obyekt turini kim belgilaydi?","o":["Voris (konkret) Creator sinfi","Mijoz kodi new bilan","Product interfeysi","JVM"],"a":0,"e":"Ota-sinf abstrakt fabrika metodini e’lon qiladi, vorislar uni override qiladi."},
+   {"q":"Reyestrli fabrikaning asosiy afzalligi?","o":["Yangi tur qo‘shishda fabrika kodini o‘zgartirish shart emas (OCP)","Tezroq ishlaydi","Singleton’ni almashtiradi","Interfeys kerak emas"],"a":0,"e":"Tur → sinf lug‘atiga yangi yozuv qo‘shiladi, xolos."},
+   {"q":"Python’da Singleton’da boshlang‘ich qiymatni qayerda berish xavfsiz?","o":["__new__ ichida, faqat birinchi yaratishda","__init__ ichida","__str__ ichida","Global o‘zgaruvchida har safar"],"a":0,"e":"__init__ har S() chaqiruvida qayta ishlaydi va holatni tiklab yuboradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Singleton qanday muammoni hal qiladi? Uchta hayotiy misol keltiring.</summary><p>Sinfning yagona nusxasini va unga global kirishni ta’minlaydi. Misollar: konfiguratsiya, log yozuvchi, ulanishlar hovuzi; Java’da <code>Runtime.getRuntime()</code>.</p></details>
+    <details class="qa"><summary>Eager va lazy initsializatsiyaning farqi va afzalliklari?</summary><p>Eager — sinf yuklanganda yaratiladi (oddiy, xavfsiz, lekin kerak bo‘lmasa ham); lazy — birinchi so‘rovda (resurs tejaladi, lekin ko‘p oqimlilikka e’tibor kerak).</p></details>
+    <details class="qa"><summary>Nima uchun oddiy lazy Singleton ko‘p oqimli muhitda xavfli?</summary><p>Ikki oqim bir vaqtda <code>instance == null</code> ni rost deb ko‘rib, ikkalasi ham obyekt yaratishi mumkin (poyga holati).</p></details>
+    <details class="qa"><summary>Double-checked locking’da volatile nima uchun kerak?</summary><p>Obyekt to‘liq qurilmasidan oldin havola boshqa oqimga ko‘rinib qolishining (qayta tartiblash) oldini oladi.</p></details>
+    <details class="qa"><summary>Enum Singleton’ning afzalliklari nimada?</summary><p>JVM yagonalikni kafolatlaydi, oqimlarga xavfsiz, serializatsiya va reflection orqali ikkinchi nusxa yaratib bo‘lmaydi.</p></details>
+    <details class="qa"><summary>Simple Factory va Factory Method farqini tushuntiring.</summary><p>Simple Factory — bitta metod parametrga qarab sinf tanlaydi; Factory Method — ota-sinf abstrakt yaratuvchi metod e’lon qiladi, turini vorislar override orqali belgilaydi.</p></details>
+    <details class="qa"><summary>Factory mijoz kodini qanday soddalashtiradi?</summary><p>Mijoz faqat interfeysni biladi, aniq sinflar nomi va yaratish tafsilotlari (normalizatsiya, tekshiruv) bir joyga yig‘iladi.</p></details>
+    <details class="qa"><summary>Singleton qachon «anti-namuna» bo‘lib qoladi?</summary><p>Uni global o‘zgaruvchi o‘rnida ishlatsak: yashirin bog‘liqliklar paydo bo‘ladi, testlar umumiy holat sababli bir-biriga ta’sir qiladi, almashtirish qiyinlashadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Singleton Patternni amalga oshirish»</b> va <b>«Factory Patternni amalga oshirish»</b> (har biri 4 soat). Variantingiz bo‘yicha Java’da: (1) Singleton’ni ikki xil usulda (masalan, holder va enum) yozing va ko‘p oqimli sinov qiling (<code>ExecutorService</code> bilan 100 ta vazifa <code>getInstance()</code> chaqirsin, nusxalar sonini sanang); (2) mos Factory’ni (Simple yoki Factory Method) yozing; (3) UML sinf diagrammasini chizing.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Bank tizimi: Singleton — tranzaksiyalar jurnali; Factory — hisob turlari (jamg‘arma, joriy, valyuta).","Taksi xizmati: Singleton — tarif sozlamalari; Factory — avtomobil sinfi (ekonom, komfort, biznes).","Kutubxona: Singleton — katalog; Factory — nashr turlari (kitob, jurnal, elektron kitob).","Onlayn do‘kon: Singleton — savat xizmati; Factory — to‘lov usullari (Payme, Click, karta).","Mobil o‘yin: Singleton — ovoz menejeri; Factory — dushmanlar (goblin, ork, ajdar).","Universitet: Singleton — HEMIS ulanishi; Factory — foydalanuvchi rollari (talaba, o‘qituvchi, dekanat).","Logistika: Singleton — marshrut keshi; Factory — transport (yuk mashinasi, kema, samolyot) — Factory Method bilan.","Restoran: Singleton — buyurtmalar navbati; Factory — taomlar (osh, lag‘mon, somsa).","Bildirishnomalar: Singleton — sozlamalar; Factory — kanal (SMS, e-mail, Telegram).","Fayl eksporti: Singleton — eksport jurnali; Factory — format (CSV, JSON, XML).","Smart-uy: Singleton — markaziy kontroller; Factory — qurilmalar (chiroq, konditsioner, eshik qulfi).","Shaxmat: Singleton — o‘yin taxtasi; Factory — figuralar (piyoda, ot, fil, rux, farzin, shoh)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Singleton ikki usulda to‘g‘ri, ko‘p oqimli sinovda nusxa yagona</td><td>2</td></tr>
+    <tr><td>Factory interfeys orqali, noma’lum turda aniq istisno</td><td>1</td></tr>
+    <tr><td>UML sinf diagrammasi kodga mos</td><td>1</td></tr>
+    <tr><td>Kod toza, izohlangan, hisobot va xulosa bor</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Singleton</b>private konstruktor + statik nusxa + getInstance(): bitta obyekt, global kirish.</div>
+    <div><b>Variantlar</b>Eager, lazy+synchronized, DCL+volatile, holder, enum — kontekstga qarab tanlanadi.</div>
+    <div><b>Poyga holati</b>Oddiy lazy Singleton ko‘p oqimda ikki nusxa yaratishi mumkin.</div>
+    <div><b>Python</b><code>__new__</code> yoki dekorator; boshlang‘ich holat faqat birinchi yaratishda.</div>
+    <div><b>Simple Factory</b>Parametr bo‘yicha sinf tanlash bitta joyda; mijoz faqat interfeysni biladi.</div>
+    <div><b>Factory Method</b>Yaratishni voris sinflarga topshirish; umumiy algoritm ota-sinfda.</div>
+    <div><b>Reyestr</b>Yangi tur — yangi yozuv, fabrika kodi o‘zgarmaydi (OCP).</div>
+    <div><b>Me’yor</b>Singleton’ni global o‘zgaruvchi o‘rnida ishlatmang; ko‘pincha DI yetarli.</div>
+  </div>
+</section>

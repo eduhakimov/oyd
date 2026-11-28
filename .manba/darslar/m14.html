@@ -1,0 +1,884 @@
+<!--meta
+{
+  "lead": "Dasturchi kecha bitta qatorni «chiroyli» qildi — bugun ertalab hamyon ilovasida pul yechilganda balans <b>oshib</b> ketyapti. Bunday xatolarni foydalanuvchidan oldin tutadigan «qo‘riqchi» — <b>unit test</b>. Bu darsda JUnit 5 bilan OOP sinflarini testlashni, test yozib keyin kod yozish (TDD) siklini, xulq-atvorni o‘zgartirmasdan kodni tozalash — <b>refaktoring</b>ni va kod sifatini raqamlar bilan baholash mezonlarini o‘rganasiz. Barcha g‘oyalarni brauzerda Python unittest bilan sinaysiz.",
+  "goals": [
+    "test piramidasi darajalarini (unit, integratsion, E2E) farqlay olasiz",
+    "JUnit 5 da @Test, @BeforeEach, assertEquals, assertThrows va parametrli testlar yozib, natijasini o‘qiy olasiz",
+    "Arrange–Act–Assert tuzilmasida test yoza olasiz va soxta obyektlar (fake, stub, mock) vazifasini tushuntira olasiz",
+    "TDD ning «qizil – yashil – refaktoring» siklini qadamma-qadam bajara olasiz",
+    "kod hidlarini (code smells) tanib, Extract Method, Rename, Replace Magic Number, Replace Conditional with Polymorphism usullarini qo‘llay olasiz",
+    "kod sifatini ISO/IEC 25010 xususiyatlari va o‘lchanadigan metrikalar (qoplam, siklomatik murakkablik, takrorlanish) bilan baholay olasiz"
+  ],
+  "z": "Avval test, keyin ishonch",
+  "pyto": "Sehrgarning qoidasi: <b>testsiz refaktoring — ko‘zni bog‘lab qilich o‘ynatish</b>. Avval testlar yashil bo‘lsin, keyin kodni tozalang, keyin yana testlarni ishga tushiring. Qizil bo‘lsa — oxirgi o‘zgarishni qaytaring."
+}
+-->
+<style>
+  .m14-svg text{fill:var(--text);font-family:var(--f-mono);font-size:12px}
+  .m14-svg .sm{font-size:10.5px;fill:var(--text-2)}
+  #m14-tdd .faza{display:flex;gap:10px;margin:6px 0 10px;flex-wrap:wrap}
+  #m14-tdd .faza span{padding:5px 14px;border-radius:999px;border:1px solid var(--line-2);font:600 .85rem var(--f-mono);opacity:.45}
+  #m14-tdd .faza span.on{opacity:1}
+  #m14-tdd .faza .r.on{background:rgba(251,113,133,.25);border-color:var(--bad)}
+  #m14-tdd .faza .g.on{background:rgba(52,211,153,.25);border-color:var(--ok)}
+  #m14-tdd .faza .f.on{background:rgba(96,165,250,.25);border-color:var(--info)}
+  #m14-tdd .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:700px){#m14-tdd .g2{grid-template-columns:1fr}}
+  #m14-tdd pre{margin:0;min-height:150px}
+  #m14-tdd .tst{font:13px/1.7 var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:150px}
+  #m14-tdd .tst .ok{color:var(--ok)} #m14-tdd .tst .no{color:var(--bad)} #m14-tdd .tst .kut{color:var(--muted)}
+  #m14-tdd .bar{height:14px;border-radius:8px;background:var(--line);margin:10px 0;overflow:hidden}
+  #m14-tdd .bar i{display:block;height:100%;width:0;transition:width .4s,background .3s}
+  #m14-tdd .izoh{background:var(--surface-2);border-left:3px solid var(--accent);padding:8px 12px;border-radius:8px;margin:8px 0}
+  #m14-tdd .bash{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+
+<div class="hook"><b class="q">Nega Google, Uzum yoki Payme’da har kuni yuzlab o‘zgarish chiqadi-yu, ilova buzilmaydi?</b><p>Chunki har bir o‘zgarishdan keyin minglab avtomatik testlar bir necha daqiqada ishga tushadi. Qaysidir test qizarsa, o‘zgarish foydalanuvchiga yetib bormaydi. Testlar — kodning «immun tizimi», refaktoring esa uning «gigiyenasi». Bugun ikkalasini birga o‘rganamiz: avval sinfni testlaymiz, keyin testlar himoyasida uni tozalaymiz va oxirida «bu kod yaxshimi?» degan savolga raqamlar bilan javob beramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Unit test (modul testi)","d":"Dasturning eng kichik qismi — bitta sinf yoki metod — boshqa qismlardan ajratilgan holda tekshiriladigan avtomatik test."},
+   {"t":"Tasdiq (assertion)","d":"Kutilgan va haqiqiy natijani solishtiruvchi buyruq: <code>assertEquals(70000, h.getBalans())</code>. Mos kelmasa — test yiqiladi."},
+   {"t":"AAA (Arrange–Act–Assert)","d":"Test tuzilishi: tayyorlash (obyekt yaratish) → harakat (metodni chaqirish) → tekshirish (assert)."},
+   {"t":"JUnit 5 (Jupiter)","d":"Java’ning eng mashhur test freymvorki: <code>@Test</code>, <code>@BeforeEach</code>, <code>Assertions</code>. 2026-yil holatiga ko‘ra JUnit 6 ham chiqqan (Java 17+); bu darsdagi annotatsiya va tasdiqlar ikkalasida bir xil. C# da muqobili — NUnit, xUnit; Python’da — unittest, pytest."},
+   {"t":"Regressiya (regression)","d":"Oldin ishlagan funksiyaning yangi o‘zgarish tufayli buzilishi. Testlar uni darhol ushlaydi."},
+   {"t":"Test dubleri (test double)","d":"Haqiqiy bog‘liqlik o‘rnida ishlatiladigan soxta obyekt: fake, stub, mock, spy. Masalan, haqiqiy SMS o‘rniga ro‘yxatga yozuvchi «SMS»."},
+   {"t":"TDD (Test-Driven Development)","d":"Avval yiqiladigan test yoziladi (qizil), so‘ng uni o‘tkazadigan minimal kod (yashil), keyin kod tozalanadi (refaktoring)."},
+   {"t":"Refaktoring (refactoring)","d":"Kodning tashqi xulq-atvorini o‘zgartirmasdan ichki tuzilishini yaxshilash (M. Fowler ta’rifi)."},
+   {"t":"Kod hidi (code smell)","d":"Chuqurroq muammoga ishora qiluvchi belgi: uzun metod, katta sinf, takrorlangan kod, «sehrli» sonlar."},
+   {"t":"Test qoplami (code coverage)","d":"Testlar bajarilganda kodning qancha qatori/tarmog‘i ishga tushgani, foizda. Java’da JaCoCo, Python’da coverage.py o‘lchaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Testlash va refaktoring" data-sub="14.1-mavzu">
+  <h2>OOP dasturlarini testlash va refaktoring usullari ko‘rib chiqiladi</h2>
+  <p class="lead-p">OOP dasturida test qilinadigan «birlik» — odatda bitta sinf va uning ommaviy (public) metodlari. Biz sinfning <b>ichki</b> tuzilishini emas, uning <b>shartnomasini</b> tekshiramiz: «bunday kirishda bunday natija yoki bunday istisno bo‘lishi kerak». Aynan shu sababli yaxshi inkapsulyatsiyalangan sinfni testlash oson.</p>
+
+  <h3>Test piramidasi</h3>
+  <figure class="fig">
+    <svg class="m14-svg" viewBox="0 0 640 200" role="img" aria-label="Test piramidasi">
+      <polygon points="320,10 380,70 260,70" fill="rgba(251,113,133,.25)" stroke="#FB7185"/>
+      <polygon points="260,74 380,74 440,134 200,134" fill="rgba(251,191,36,.2)" stroke="#FBBF24"/>
+      <polygon points="200,138 440,138 500,195 140,195" fill="rgba(52,211,153,.2)" stroke="#34D399"/>
+      <text x="320" y="56" text-anchor="middle">E2E / UI</text>
+      <text x="320" y="110" text-anchor="middle">Integratsion</text>
+      <text x="320" y="172" text-anchor="middle">Unit testlar</text>
+      <text class="sm" x="455" y="45">kam, sekin, qimmat — butun tizim</text>
+      <text class="sm" x="455" y="105">o‘rtacha — sinflar + baza/tarmoq</text>
+      <text class="sm" x="510" y="170">ko‘p, millisekundlarda</text>
+      <text class="sm" x="10" y="45">brauzerda «To‘lash» bosiladi</text>
+      <text class="sm" x="10" y="105">Service + haqiqiy baza</text>
+      <text class="sm" x="10" y="170">Hamyon.yechish()</text>
+    </svg>
+    <figcaption><b>14.1-rasm.</b> Test piramidasi: asosni tez va arzon unit testlar tashkil qiladi, tepaga chiqqan sari testlar kamayadi, lekin «haqiqatga» yaqinlashadi.</figcaption>
+  </figure>
+
+  <h3>JUnit 5: birinchi test sinfi</h3>
+  <p>Test qilinadigan sinf — elektron hamyon. Uning shartnomasi: to‘ldirish va yechish summasi musbat bo‘lishi kerak, balansdan ortiq pul yechib bo‘lmaydi.</p>
+  <pre class="code" data-lang="java"><span class="code-cap">src/main/java/Hamyon.java</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">Hamyon</span> {
+    <span class="tk">private</span> <span class="tk">long</span> balans;
+
+    <span class="tk">public</span> <span class="tb">Hamyon</span>(<span class="tk">long</span> boshlangich) {
+        <span class="tk">if</span> (boshlangich &lt; <span class="tn">0</span>) <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>("<span class="tb">Manfiy</span> balans");
+        <span class="tk">this</span>.balans = boshlangich;
+    }
+
+    <span class="tk">public</span> <span class="tk">long</span> getBalans() { <span class="tk">return</span> balans; }
+
+    <span class="tk">public</span> <span class="tk">void</span> toldirish(<span class="tk">long</span> summa) {
+        <span class="tk">if</span> (summa &lt;= <span class="tn">0</span>) <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(<span class="ts">"Summa musbat bo'lishi kerak"</span>);
+        balans += summa;
+    }
+
+    <span class="tk">public</span> <span class="tk">void</span> yechish(<span class="tk">long</span> summa) {
+        <span class="tk">if</span> (summa &lt;= <span class="tn">0</span>) <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(<span class="ts">"Summa musbat bo'lishi kerak"</span>);
+        <span class="tk">if</span> (summa &gt; balans) <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalStateException</span>(<span class="ts">"Mablag' yetarli emas"</span>);
+        balans -= summa;
+    }
+}</pre>
+  <pre class="code" data-lang="java"><span class="code-cap">src/test/java/HamyonTest.java</span><span class="tk">import</span> org.junit.jupiter.api.<span class="tb">BeforeEach</span>;
+<span class="tk">import</span> org.junit.jupiter.api.<span class="tb">DisplayName</span>;
+<span class="tk">import</span> org.junit.jupiter.api.<span class="tb">Test</span>;
+<span class="tk">import</span> org.junit.jupiter.params.<span class="tb">ParameterizedTest</span>;
+<span class="tk">import</span> org.junit.jupiter.params.provider.<span class="tb">ValueSource</span>;
+
+<span class="tk">import</span> <span class="tk">static</span> org.junit.jupiter.api.<span class="tb">Assertions</span>.*;
+
+<span class="tk">class</span> <span class="tb">HamyonTest</span> {
+    <span class="tk">private</span> <span class="tb">Hamyon</span> h;
+
+    <span class="tb">@BeforeEach</span>
+    <span class="tk">void</span> tayyorla() {                         <span class="tc">// har testdan oldin YANGI hamyon</span>
+        h = <span class="tk">new</span> <span class="tb">Hamyon</span>(<span class="tn">100_000</span>);              <span class="tc">// Arrange</span>
+    }
+
+    <span class="tb">@Test</span>
+    <span class="tb">@DisplayName</span>("<span class="tb">To</span>'ldirish balansni oshiradi")
+    <span class="tk">void</span> toldirishBalansniOshiradi() {
+        h.toldirish(<span class="tn">50_000</span>);                  <span class="tc">// Act</span>
+        assertEquals(<span class="tn">150_000</span>, h.getBalans()); <span class="tc">// Assert</span>
+    }
+
+    <span class="tb">@Test</span>
+    <span class="tk">void</span> yechishBalansniKamaytiradi() {
+        h.yechish(<span class="tn">30_000</span>);
+        assertEquals(<span class="tn">70_000</span>, h.getBalans());
+    }
+
+    <span class="tb">@Test</span>
+    <span class="tk">void</span> yetarliMablagBolmasaXato() {
+        <span class="tb">IllegalStateException</span> ex = assertThrows(<span class="tb">IllegalStateException</span>.<span class="tk">class</span>,
+                () -&gt; h.yechish(<span class="tn">200_000</span>));
+        assertEquals(<span class="ts">"Mablag' yetarli emas"</span>, ex.getMessage());
+        assertEquals(<span class="tn">100_000</span>, h.getBalans());  <span class="tc">// balans o'zgarmagan</span>
+    }
+
+    <span class="tb">@ParameterizedTest</span>
+    <span class="tb">@ValueSource</span>(longs = {<span class="tn">0</span>, -<span class="tn">1</span>, -<span class="tn">5000</span>})
+    <span class="tk">void</span> notogriSummaRadEtiladi(<span class="tk">long</span> summa) {
+        assertThrows(<span class="tb">IllegalArgumentException</span>.<span class="tk">class</span>, () -&gt; h.toldirish(summa));
+    }
+}</pre>
+  <p>Testlarni <code>mvn test</code> buyrug‘i bilan ishga tushiramiz (loyihada <code>junit-jupiter</code> bog‘liqligi bo‘lishi kerak). Parametrli test 3 ta qiymat bilan 3 marta ishlaydi, shuning uchun jami <b>6 ta</b> test:</p>
+  <div class="tabs">
+    <div class="tab" data-label="Hammasi yashil">
+      <div class="term"><div class="tbar"><i></i><i></i><i></i><span>mvn test (Maven Surefire 3.x)</span></div><pre>[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running HamyonTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in HamyonTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------</pre></div>
+    </div>
+    <div class="tab" data-label="Regressiya: bitta test qizil">
+      <p>Endi kimdir <code>yechish()</code> dagi <code>balans -= summa</code> ni adashib <code>balans += summa</code> qildi deylik:</p>
+      <div class="term"><div class="tbar"><i></i><i></i><i></i><span>mvn test (stack trace qisqartirildi)</span></div><pre>[INFO] Running HamyonTest
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.061 s &lt;&lt;&lt; FAILURE! -- in HamyonTest
+[ERROR] HamyonTest.yechishBalansniKamaytiradi -- Time elapsed: 0.004 s &lt;&lt;&lt; FAILURE!
+org.opentest4j.AssertionFailedError: expected: &lt;70000&gt; but was: &lt;130000&gt;
+	at HamyonTest.yechishBalansniKamaytiradi(HamyonTest.java:27)
+
+[INFO]
+[INFO] Results:
+[INFO]
+[ERROR] Failures:
+[ERROR]   HamyonTest.yechishBalansniKamaytiradi:27 expected: &lt;70000&gt; but was: &lt;130000&gt;
+[INFO]
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------</pre></div>
+      <p>Xabar aniq: qaysi test (<code>yechishBalansniKamaytiradi</code>), qaysi qator (27), nima kutilgan (70000) va nima chiqdi (130000). <b>Failure</b> — assert bajarilmadi; <b>Error</b> esa testda kutilmagan istisno (masalan, <code>NullPointerException</code>) yuz berganini bildiradi. «Time elapsed» qiymatlari har safar boshqacha bo‘ladi.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">14.1-jadval. JUnit 5 ning eng kerakli vositalari</div>
+  <table><thead><tr><th>Vosita</th><th>Vazifasi</th><th>Python unittest muqobili</th></tr></thead><tbody>
+    <tr><td><code>@Test</code></td><td>Metodni test deb belgilaydi</td><td><code>test_</code> bilan boshlanadigan metod</td></tr>
+    <tr><td><code>@BeforeEach</code> / <code>@AfterEach</code></td><td>Har testdan oldin/keyin (tayyorlash, tozalash)</td><td><code>setUp()</code> / <code>tearDown()</code></td></tr>
+    <tr><td><code>@BeforeAll</code></td><td>Sinfdagi barcha testlardan oldin bir marta (static)</td><td><code>setUpClass()</code></td></tr>
+    <tr><td><code>assertEquals(kutilgan, haqiqiy)</code></td><td>Tenglik (tartib muhim: avval kutilgan!)</td><td><code>assertEqual(a, b)</code></td></tr>
+    <tr><td><code>assertTrue</code> / <code>assertFalse</code> / <code>assertNull</code></td><td>Mantiqiy shart, null</td><td><code>assertTrue</code>, <code>assertIsNone</code></td></tr>
+    <tr><td><code>assertThrows(Tur.class, () -&gt; ...)</code></td><td>Istisno tashlanishini tekshiradi va uni qaytaradi</td><td><code>with self.assertRaises(Tur):</code></td></tr>
+    <tr><td><code>assertAll(...)</code></td><td>Bir nechta tasdiqni birga tekshirib, hamma xatoni ko‘rsatadi</td><td><code>with self.subTest(...):</code></td></tr>
+    <tr><td><code>@ParameterizedTest</code> + <code>@ValueSource</code>/<code>@CsvSource</code></td><td>Bitta testni turli ma’lumotlar bilan</td><td><code>subTest</code> sikl ichida</td></tr>
+    <tr><td><code>@Disabled</code></td><td>Testni vaqtincha o‘chiradi (Skipped)</td><td><code>@unittest.skip</code></td></tr>
+  </tbody></table></div>
+
+  <h3>Xuddi shu testlar Python’da — brauzerda ishga tushiring</h3>
+  <div class="w-py" data-title="unittest: Hamyon" data-desc="Ishga tushiring: 4 ta test va «OK» chiqadi. So‘ng yechish() dagi -= ni += ga o‘zgartirib, qaysi test qizarishini kuzating.">
+  <script type="text/plain" class="kod">
+import unittest, sys
+
+class Hamyon:
+    def __init__(self, boshlangich):
+        if boshlangich < 0:
+            raise ValueError("Manfiy balans")
+        self._balans = boshlangich
+
+    @property
+    def balans(self):
+        return self._balans
+
+    def toldirish(self, summa):
+        if summa <= 0:
+            raise ValueError("Summa musbat bo‘lishi kerak")
+        self._balans += summa
+
+    def yechish(self, summa):
+        if summa <= 0:
+            raise ValueError("Summa musbat bo‘lishi kerak")
+        if summa > self._balans:
+            raise RuntimeError("Mablag‘ yetarli emas")
+        self._balans -= summa
+
+
+class HamyonTest(unittest.TestCase):
+    def setUp(self):                         # @BeforeEach
+        self.h = Hamyon(100_000)
+
+    def test_toldirish_balansni_oshiradi(self):
+        self.h.toldirish(50_000)
+        self.assertEqual(self.h.balans, 150_000)
+
+    def test_yechish_balansni_kamaytiradi(self):
+        self.h.yechish(30_000)
+        self.assertEqual(self.h.balans, 70_000)
+
+    def test_yetarli_mablag_bolmasa_xato(self):
+        with self.assertRaises(RuntimeError):
+            self.h.yechish(200_000)
+        self.assertEqual(self.h.balans, 100_000)
+
+    def test_notogri_summa(self):            # @ParameterizedTest o‘rnida
+        for s in (0, -1, -5000):
+            with self.subTest(summa=s):
+                with self.assertRaises(ValueError):
+                    self.h.toldirish(s)
+
+suite = unittest.TestLoader().loadTestsFromTestCase(HamyonTest)
+unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(suite)
+  </script></div>
+
+  <h3>Bog‘liqliklarni ajratish: test dublerlari</h3>
+  <p>Agar <code>BuyurtmaService</code> har buyurtmada haqiqiy SMS yuborsa, testlar pulli, sekin va ishonchsiz bo‘ladi. Yechim — bog‘liqlikni <b>interfeys</b> orqali konstruktordan berish (dependency injection) va testda uning o‘rniga soxta obyekt qo‘yish.</p>
+  <div class="table-wrap"><div class="cap">14.2-jadval. Test dublerlari turlari</div>
+  <table><thead><tr><th>Turi</th><th>Nima qiladi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Dummy</td><td>Faqat parametr o‘rnini to‘ldiradi, ishlatilmaydi</td><td><code>null</code> yoki bo‘sh obyekt</td></tr>
+    <tr><td>Stub</td><td>Oldindan berilgan javobni qaytaradi</td><td>Valyuta kursi doim 12 800</td></tr>
+    <tr><td>Fake</td><td>Soddalashtirilgan, lekin ishlaydigan amalga oshirish</td><td>Ma’lumotlar bazasi o‘rnida <code>HashMap</code></td></tr>
+    <tr><td>Mock</td><td>Qanday chaqirilganini yozib oladi va tekshiradi</td><td>«SMS aynan bir marta, shu raqamga ketdimi?»</td></tr>
+  </tbody></table></div>
+  <pre class="code" data-lang="java"><span class="code-cap">DI + fake obyekt (kutubxonasiz) va Mockito bilan</span><span class="tk">interface</span> <span class="tb">SmsShlyuz</span> { <span class="tk">void</span> yubor(<span class="tb">String</span> tel, <span class="tb">String</span> matn); }
+
+<span class="tk">class</span> <span class="tb">BuyurtmaService</span> {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">SmsShlyuz</span> sms;
+    <span class="tb">BuyurtmaService</span>(<span class="tb">SmsShlyuz</span> sms) { <span class="tk">this</span>.sms = sms; }     <span class="tc">// bog‘liqlik tashqaridan</span>
+    <span class="tk">void</span> rasmiylashtir(<span class="tb">String</span> tel, <span class="tk">long</span> summa) {
+        <span class="tc">// ... buyurtmani saqlash ...</span>
+        sms.yubor(tel, "<span class="tb">Buyurtma</span> qabul qilindi: <span class="ts">" + summa + "</span> so'm");
+    }
+}
+
+<span class="tk">class</span> <span class="tb">SoxtaSms</span> <span class="tk">implements</span> <span class="tb">SmsShlyuz</span> {                      <span class="tc">// FAKE</span>
+    <span class="tk">final</span> <span class="tb">List</span>&lt;<span class="tb">String</span>&gt; yuborilgan = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;();
+    <span class="tk">public</span> <span class="tk">void</span> yubor(<span class="tb">String</span> tel, <span class="tb">String</span> matn) { yuborilgan.add(tel + <span class="ts">": "</span> + matn); }
+}
+
+<span class="tb">@Test</span>
+<span class="tk">void</span> buyurtmadaSmsYuboriladi() {
+    <span class="tb">SoxtaSms</span> sms = <span class="tk">new</span> <span class="tb">SoxtaSms</span>();
+    <span class="tk">new</span> <span class="tb">BuyurtmaService</span>(sms).rasmiylashtir(<span class="ts">"+998901234567"</span>, <span class="tn">85_000</span>);
+    assertEquals(<span class="tb">List</span>.of("+<span class="tn">998901234567</span>: <span class="tb">Buyurtma</span> qabul qilindi: <span class="tn">85000</span> so'm"), sms.yuborilgan);
+}
+
+<span class="tb">@Test</span>
+<span class="tk">void</span> mockitoBilan() {                                      <span class="tc">// MOCK (Mockito kutubxonasi)</span>
+    <span class="tb">SmsShlyuz</span> sms = mock(<span class="tb">SmsShlyuz</span>.<span class="tk">class</span>);
+    <span class="tk">new</span> <span class="tb">BuyurtmaService</span>(sms).rasmiylashtir(<span class="ts">"+998901234567"</span>, <span class="tn">85_000</span>);
+    verify(sms, times(<span class="tn">1</span>)).yubor(eq(<span class="ts">"+998901234567"</span>), anyString());
+}</pre>
+
+  <h3>TDD: qizil → yashil → refaktoring</h3>
+  <p>Kent Beck ommalashtirgan TDD’da kod <b>test talab qilgani uchun</b> yoziladi. Har sikl bir necha daqiqa davom etadi: (1) yiqiladigan kichik test yozing — <b>qizil</b>; (2) uni o‘tkazadigan eng sodda kodni yozing — <b>yashil</b>; (3) testlar yashilligicha qolishiga ishonch hosil qilib, kodni tozalang — <b>refaktoring</b>. Quyidagi simulyatorda OTM baholash shkalasi (86–100 → 5, 71–85 → 4, 55–70 → 3, 0–54 → 2) uchun <code>baho(ball)</code> funksiyasini TDD bilan yozamiz. Har qadamda avval natijani bashorat qiling.</p>
+  <div class="card" id="m14-tdd">
+    <h4 style="margin-top:0">:ik-tekshir: TDD test-yuguruvchi simulyatori</h4>
+    <div class="faza"><span class="r">QIZIL</span><span class="g">YASHIL</span><span class="f">REFAKTORING</span><span class="m14-qd" style="opacity:1;border:none">1/9</span></div>
+    <div class="izoh m14-iz"></div>
+    <div class="g2">
+      <div><b>Kod (baho.py)</b><pre class="code m14-kod"></pre></div>
+      <div><b>Testlar</b><div class="tst m14-tst"></div></div>
+    </div>
+    <div class="bar"><i class="m14-bar"></i></div>
+    <div class="bash">
+      <span>Bashoratingiz:</span>
+      <button class="btn sm m14-p" type="button" data-p="r">Qizil bo‘ladi</button>
+      <button class="btn sm m14-p" type="button" data-p="g">Yashil bo‘ladi</button>
+      <button class="btn sm primary m14-run" type="button" disabled>Testlarni ishga tushirish</button>
+      <button class="btn sm m14-next" type="button" disabled>Keyingi qadam →</button>
+      <span class="m14-ball" style="font-family:var(--f-mono)"></span>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-tdd'); if(!w) return;
+    function V(){ throw new Error('ValueError'); }
+    var f0=function(){ return undefined; }, f1=function(){ return 5; },
+        f2=function(b){ return b>=86?5:4; },
+        f3=function(b){ return b>=86?5:b>=71?4:b>=55?3:2; },
+        f4=function(b){ if(b<0||b>100) V(); return f3(b); };
+    var T=[['baho(90) == 5',function(f){return f(90)===5;}],['baho(75) == 4',function(f){return f(75)===4;}],['baho(60) == 3',function(f){return f(60)===3;}],['baho(40) == 2',function(f){return f(40)===2;}],['baho(86) == 5 va baho(85) == 4',function(f){return f(86)===5&&f(85)===4;}],['baho(101) → ValueError',function(f){try{f(101);return false;}catch(e){return true;}}]];
+    var Q=[
+      {fz:'r',n:1,f:f0,k:'def baho(ball):\n    pass',iz:'<b>QIZIL.</b> Hali kod yo‘q — faqat birinchi testni yozdik. Funksiya None qaytaradi.'},
+      {fz:'g',n:1,f:f1,k:'def baho(ball):\n    return 5',iz:'<b>YASHIL.</b> Eng sodda kod: shunchaki 5 qaytaramiz. «Aldov»dek tuyuladi, lekin bu TDD qoidasi — ortiqcha kod yozmaslik.'},
+      {fz:'r',n:2,f:f1,k:'def baho(ball):\n    return 5',iz:'<b>QIZIL.</b> Ikkinchi test qo‘shildi: 75 ball → 4. Eski kod endi yetarli emas.'},
+      {fz:'g',n:2,f:f2,k:'def baho(ball):\n    if ball >= 86:\n        return 5\n    return 4',iz:'<b>YASHIL.</b> Bitta shart qo‘shdik — ikkala test o‘tishi kerak.'},
+      {fz:'r',n:5,f:f2,k:'def baho(ball):\n    if ball >= 86:\n        return 5\n    return 4',iz:'<b>QIZIL.</b> Uchta yangi test: 3 va 2 baholar hamda chegaraviy qiymatlar (86/85).'},
+      {fz:'g',n:5,f:f3,k:'def baho(ball):\n    if ball >= 86:\n        return 5\n    elif ball >= 71:\n        return 4\n    elif ball >= 55:\n        return 3\n    return 2',iz:'<b>YASHIL.</b> To‘liq shartlar zanjiri.'},
+      {fz:'r',n:6,f:f3,k:'def baho(ball):\n    if ball >= 86:\n        return 5\n    elif ball >= 71:\n        return 4\n    elif ball >= 55:\n        return 3\n    return 2',iz:'<b>QIZIL.</b> Validatsiya testi: 101 ball mavjud emas, ValueError kutilmoqda.'},
+      {fz:'g',n:6,f:f4,k:'def baho(ball):\n    if ball < 0 or ball > 100:\n        raise ValueError("0..100")\n    if ball >= 86:\n        return 5\n    elif ball >= 71:\n        return 4\n    elif ball >= 55:\n        return 3\n    return 2',iz:'<b>YASHIL.</b> Tekshiruv qo‘shildi.'},
+      {fz:'f',n:6,f:f4,k:'CHEGARALAR = [(86, 5), (71, 4), (55, 3)]\n\ndef baho(ball):\n    if not 0 <= ball <= 100:\n        raise ValueError("0..100")\n    for chegara, natija in CHEGARALAR:\n        if ball >= chegara:\n            return natija\n    return 2',iz:'<b>REFAKTORING.</b> «Sehrli sonlar» jadvalga chiqarildi, shart zanjiri sikl bilan almashdi. Xulq-atvor o‘zgarmasligi kerak — testlar yashil qolishi shart.'}
+    ];
+    var i=0, bash=null, ball=0, jami=0, tugadi=false;
+    function chiz(natija){
+      var q=Q[i];
+      ['r','g','f'].forEach(function(c){ w.querySelector('.faza .'+c).classList.toggle('on', c===q.fz); });
+      w.querySelector('.m14-qd').textContent=(i+1)+'/'+Q.length;
+      w.querySelector('.m14-iz').innerHTML=q.iz;
+      w.querySelector('.m14-kod').textContent=q.k;
+      var h=''; for(var j=0;j<q.n;j++){ var s=natija?natija[j]:null; h+='<div class="'+(s===null?'kut':s?'ok':'no')+'">'+(s===null?'·':s?'✓':'✗')+' test_'+(j+1)+': '+T[j][0]+'</div>'; }
+      w.querySelector('.m14-tst').innerHTML=h;
+    }
+    function holat(){ w.querySelector('.m14-run').disabled=(bash===null); w.querySelectorAll('.m14-p').forEach(function(b){ b.classList.toggle('primary', b.getAttribute('data-p')===bash); }); }
+    w.querySelectorAll('.m14-p').forEach(function(b){ b.addEventListener('click',function(){ if(tugadi||w.querySelector('.m14-next').disabled===false) return; bash=b.getAttribute('data-p'); holat(); }); });
+    w.querySelector('.m14-run').addEventListener('click',function(){
+      var q=Q[i], r=[], ok=0; for(var j=0;j<q.n;j++){ var t=false; try{ t=T[j][1](q.f); }catch(e){ t=false; } r.push(t); if(t) ok++; }
+      chiz(r); var hammasi=(ok===q.n), bar=w.querySelector('.m14-bar');
+      bar.style.width='100%'; bar.style.background=hammasi?'var(--ok)':'var(--bad)';
+      jami++; if((bash==='g')===hammasi) ball++;
+      w.querySelector('.m14-ball').textContent=ok+'/'+q.n+' o‘tdi · bashorat: '+ball+'/'+jami;
+      w.querySelector('.m14-run').disabled=true; w.querySelector('.m14-next').disabled=(i===Q.length-1);
+      if(i===Q.length-1){ tugadi=true; bash=null; holat(); } if(i===Q.length-1) w.querySelector('.m14-iz').innerHTML+='<br>:ik-kubok: Sikl tugadi! Funksiya to‘liq testlar bilan himoyalangan va toza.';
+    });
+    w.querySelector('.m14-next').addEventListener('click',function(){ i++; bash=null; w.querySelector('.m14-bar').style.width='0'; w.querySelector('.m14-next').disabled=true; chiz(null); holat(); });
+    chiz(null); holat();
+  })();
+  </script>
+
+  <h3>Refaktoring: kod hidlari va davolash usullari</h3>
+  <p>Martin Fowler ta’rifi bo‘yicha refaktoring — <b>kuzatiladigan xulq-atvorni saqlagan holda</b> ichki tuzilishni yaxshilash. Ya’ni refaktoringdan oldin ham, keyin ham barcha testlar yashil bo‘lishi kerak. Qachon? Yangi funksiya qo‘shishdan oldin («avval yo‘lni tekislang»), xatoni tuzatayotganda va kod ko‘rigida (code review). «Uch marta qoidasi»: bir xil kodni uchinchi marta yozayotgan bo‘lsangiz — ajratib oling.</p>
+  <div class="table-wrap"><div class="cap">14.3-jadval. Ko‘p uchraydigan kod hidlari va ularning «dorisi»</div>
+  <table><thead><tr><th>Kod hidi</th><th>Belgisi</th><th>Refaktoring usuli</th></tr></thead><tbody>
+    <tr><td>Uzun metod (Long Method)</td><td>Metod ekranga sig‘maydi, ichida izohli «bo‘limlar»</td><td>Extract Method — har bo‘limni nomli metodga</td></tr>
+    <tr><td>Katta sinf (Large Class)</td><td>Sinf hamma narsani qiladi (God object)</td><td>Extract Class — mas’uliyatlarni ajratish (SRP)</td></tr>
+    <tr><td>Takrorlangan kod (Duplicate Code)</td><td>Bir xil bo‘lak bir necha joyda</td><td>Extract Method / Pull Up Method (ota-sinfga)</td></tr>
+    <tr><td>Sehrli sonlar (Magic Numbers)</td><td><code>if (s &gt; 500000) s = s * 90 / 100</code></td><td>Replace Magic Number with Symbolic Constant</td></tr>
+    <tr><td>Uzun parametrlar ro‘yxati</td><td><code>yarat(ism, fam, yosh, tel, manzil, ...)</code></td><td>Introduce Parameter Object (record/DTO)</td></tr>
+    <tr><td>Tur bo‘yicha switch/if zanjiri</td><td><code>if (tur.equals("oltin")) ... else if ...</code> bir necha joyda</td><td>Replace Conditional with Polymorphism (yoki enum)</td></tr>
+    <tr><td>Tushunarsiz nomlar</td><td><code>f(t, s, k)</code>, <code>data2</code>, <code>tmp</code></td><td>Rename (IntelliJ: Shift+F6)</td></tr>
+    <tr><td>Begona qiziqish (Feature Envy)</td><td>Metod o‘z sinfidan ko‘ra boshqa sinf maydonlarini ko‘p ishlatadi</td><td>Move Method — tegishli sinfga ko‘chirish</td></tr>
+  </tbody></table></div>
+  <p>Quyida bitta metodga bir nechta usul qo‘llangan: <b>Rename</b>, <b>Replace Magic Number</b>, <b>Replace Conditional with Polymorphism</b> (enum’ga) va <b>Extract Method</b>. Ikkala versiya <b>bir xil natija</b> beradi — refaktoringning asosiy sharti shu.</p>
+  <div class="grid c2">
+    <div><pre class="code" data-lang="java"><span class="code-cap">OLDIN — Buyurtma.java</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">Buyurtma</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">long</span> hisobla(<span class="tb">String</span> t, <span class="tk">long</span> s, <span class="tk">int</span> k) {
+        <span class="tk">if</span> (t.equals(<span class="ts">"oddiy"</span>)) {
+            <span class="tk">if</span> (k &gt; <span class="tn">3</span>) <span class="tk">return</span> s - s * <span class="tn">5</span> / <span class="tn">100</span>;
+            <span class="tk">return</span> s;
+        } <span class="tk">else</span> <span class="tk">if</span> (t.equals(<span class="ts">"kumush"</span>)) {
+            <span class="tk">if</span> (k &gt; <span class="tn">3</span>) <span class="tk">return</span> s - s * <span class="tn">10</span> / <span class="tn">100</span>;
+            <span class="tk">return</span> s - s * <span class="tn">5</span> / <span class="tn">100</span>;
+        } <span class="tk">else</span> <span class="tk">if</span> (t.equals("oltin")) {
+            <span class="tk">return</span> s - s * <span class="tn">15</span> / <span class="tn">100</span>;
+        }
+        <span class="tk">return</span> -<span class="tn">1</span>;
+    }
+
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">System</span>.out.println(hisobla(<span class="ts">"oddiy"</span>, <span class="tn">200000</span>, <span class="tn">5</span>));
+        <span class="tb">System</span>.out.println(hisobla(<span class="ts">"kumush"</span>, <span class="tn">200000</span>, <span class="tn">1</span>));
+        <span class="tb">System</span>.out.println(hisobla("oltin", <span class="tn">1001</span>, <span class="tn">0</span>));
+    }
+}</pre></div>
+    <div><pre class="code" data-lang="java"><span class="code-cap">KEYIN — Buyurtma.java</span><span class="tk">enum</span> <span class="tb">MijozDarajasi</span> {
+    <span class="tb">ODDIY</span>(<span class="tn">0</span>, <span class="tn">5</span>), <span class="tb">KUMUSH</span>(<span class="tn">5</span>, <span class="tn">10</span>), <span class="tb">OLTIN</span>(<span class="tn">15</span>, <span class="tn">15</span>);
+
+    <span class="tk">private</span> <span class="tk">static</span> <span class="tk">final</span> <span class="tk">int</span> <span class="tb">FAOL_XARIDLAR_CHEGARASI</span> = <span class="tn">3</span>;
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tk">int</span> asosiyFoiz, faolMijozFoizi;
+
+    <span class="tb">MijozDarajasi</span>(<span class="tk">int</span> asosiyFoiz, <span class="tk">int</span> faolMijozFoizi) {
+        <span class="tk">this</span>.asosiyFoiz = asosiyFoiz;
+        <span class="tk">this</span>.faolMijozFoizi = faolMijozFoizi;
+    }
+
+    <span class="tk">int</span> chegirmaFoizi(<span class="tk">int</span> xaridlarSoni) {
+        <span class="tk">return</span> xaridlarSoni &gt; <span class="tb">FAOL_XARIDLAR_CHEGARASI</span>
+                ? faolMijozFoizi : asosiyFoiz;
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Buyurtma</span> {
+    <span class="tk">static</span> <span class="tk">long</span> yakuniyNarx(<span class="tb">MijozDarajasi</span> daraja, <span class="tk">long</span> summa, <span class="tk">int</span> xaridlarSoni) {
+        <span class="tk">long</span> chegirma = summa * daraja.chegirmaFoizi(xaridlarSoni) / <span class="tn">100</span>;
+        <span class="tk">return</span> summa - chegirma;
+    }
+
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">System</span>.out.println(yakuniyNarx(<span class="tb">MijozDarajasi</span>.<span class="tb">ODDIY</span>, <span class="tn">200000</span>, <span class="tn">5</span>));
+        <span class="tb">System</span>.out.println(yakuniyNarx(<span class="tb">MijozDarajasi</span>.<span class="tb">KUMUSH</span>, <span class="tn">200000</span>, <span class="tn">1</span>));
+        <span class="tb">System</span>.out.println(yakuniyNarx(<span class="tb">MijozDarajasi</span>.<span class="tb">OLTIN</span>, <span class="tn">1001</span>, <span class="tn">0</span>));
+    }
+}</pre></div>
+  </div>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>java Buyurtma — ikkala versiyada ham</span></div><pre>190000
+190000
+851</pre></div>
+  <p>E’tibor bering: yangi versiyada «noma’lum tur → −1» holati umuman yo‘q — <code>enum</code> tufayli noto‘g‘ri tur <b>kompilyatsiya paytida</b> rad etiladi. Yangi daraja (masalan, PLATINA) qo‘shish uchun endi bitta qator yetarli. IntelliJ IDEA’da bu usullarning ko‘pi avtomatlashtirilgan: <b>Ctrl+Alt+M</b> (Extract Method), <b>Ctrl+Alt+C</b> (Introduce Constant), <b>Ctrl+Alt+V</b> (Introduce Variable), <b>Shift+F6</b> (Rename) — Windows/Linux klaviatura sxemasi.</p>
+
+  <div class="w-trials" data-title="Bashorat qiling: test va refaktoring"><script type="application/json">
+  [{"t":"Kutilgan va haqiqiy","task":"<p>JUnit’da <code>assertEquals(h.getBalans(), 70_000)</code> yozildi (argumentlar almashgan), balans esa 130000.</p>","predict":{"q":"Xabar qanday chiqadi?","o":["expected: &lt;70000&gt; but was: &lt;130000&gt;","expected: &lt;130000&gt; but was: &lt;70000&gt;","Test o‘tadi","Kompilyatsiya xatosi"],"a":1},"result":"<code>expected: &lt;130000&gt; but was: &lt;70000&gt;</code>","why":"JUnit birinchi argumentni «kutilgan» deb hisoblaydi. Test baribir yiqiladi, lekin xabar chalg‘itadi.","more":"Qoida: <code>assertEquals(kutilgan, haqiqiy)</code>. Python unittest’da tartib majburiy emas, lekin xabar «first != second» ko‘rinishida chiqadi."},
+   {"t":"@BeforeEach nima uchun?","task":"<p>Testlar bitta umumiy <code>Hamyon</code> obyektini (<code>@BeforeAll</code> da bir marta yaratilgan) ishlatadi. Birinchi test 50 000 qo‘shadi.</p>","predict":{"q":"Ikkinchi test balansni 100 000 deb kutsa?","o":["Har doim o‘tadi","Testlar tartibiga qarab goh o‘tadi, goh yiqiladi","Har doim kompilyatsiya xatosi","JUnit buni taqiqlaydi"],"a":1},"result":"Testlar bir-biriga bog‘liq bo‘lib qoladi.","why":"JUnit test metodlari tartibini kafolatlamaydi. Umumiy holat (shared state) — «miltillovchi» (flaky) testlarning asosiy sababi.","more":"Har testga yangi obyekt: <code>@BeforeEach</code> yoki Python’da <code>setUp()</code>."},
+   {"t":"Refaktoring yoki yo‘q?","task":"<p>Dasturchi <code>s - s * 5 / 100</code> ni «qisqaroq» <code>s * 95 / 100</code> ga almashtirdi (long turida). s = 1001.</p>","predict":{"q":"Natijalar bir xilmi?","o":["Ha, matematik jihatdan bir xil","Yo‘q: 951 va 950","Yo‘q: kompilyatsiya xatosi","Ha, 950 va 950"],"a":1},"result":"1001 − 50 = <b>951</b>, lekin 95095 / 100 = <b>950</b>","why":"Butun sonli bo‘lishda kasr qismi tashlanadi — yaxlitlash joyi o‘zgardi. Bu endi refaktoring emas, xulq-atvor o‘zgarishi!","more":"Shuning uchun refaktoringdan keyin testlar majburiy — aynan chegaraviy qiymatlar (1001 kabi) bilan."},
+   {"t":"Test qoplami 100%","task":"<p>Testlar <code>baho()</code> funksiyasining barcha qatorlarini bajardi: qoplam 100%.</p>","predict":{"q":"Demak, funksiyada xato yo‘qmi?","o":["Ha, kafolat","Yo‘q, qoplam faqat qator bajarilganini ko‘rsatadi, natija to‘g‘ri tekshirilganini emas","Ha, agar JUnit 5 bo‘lsa","Qoplam 100% bo‘lishi mumkin emas"],"a":1},"result":"Qoplam — zarur, lekin yetarli shart emas.","why":"Assert’siz test ham qatorlarni «qoplaydi». Chegaraviy qiymatlar (85/86) sinalmagan bo‘lishi mumkin.","more":"Shu sababli mutatsion testlash (PIT) kabi usullar ham bor: kodni ataylab buzib, testlar buni sezadimi — tekshiriladi."}]
+  </script></div>
+
+  <h3>Laboratoriya 1: testlarni o‘zingiz yozing</h3>
+  <p><code>Inventar</code> sinfi berilgan. Uchta test metodini <b>AAA</b> tuzilmasida to‘ldiring. Tayyor «hisoblagich» qism har bir testda kamida bitta tasdiq (assert) borligini tekshiradi — bo‘sh test o‘tmaydi!</p>
+  <div class="w-py" data-title="Inventar uchun 3 ta test" data-rows="22" data-desc="Kutilgan natija oxirida: Ran 3 tests, OK va «Bo‘sh testlar: 0».">
+  <script type="text/plain" class="kod">
+import unittest, sys
+
+class Inventar:
+    def __init__(self, sigim):
+        self.sigim = sigim
+        self.buyumlar = []
+    def qosh(self, buyum):
+        if len(self.buyumlar) >= self.sigim:
+            raise OverflowError("Inventar to‘la")
+        self.buyumlar.append(buyum)
+    def ol(self, buyum):
+        self.buyumlar.remove(buyum)          # yo‘q bo‘lsa ValueError
+    def soni(self):
+        return len(self.buyumlar)
+
+# ---- tayyor qism: har testdagi tasdiqlarni sanaydi (o‘zgartirmang) ----
+class SanovchiTest(unittest.TestCase):
+    bosh = []
+    def _s(self): self._n = getattr(self, "_n", 0) + 1
+    def assertEqual(self, *a, **k): self._s(); return super().assertEqual(*a, **k)
+    def assertTrue(self, *a, **k): self._s(); return super().assertTrue(*a, **k)
+    def assertFalse(self, *a, **k): self._s(); return super().assertFalse(*a, **k)
+    def assertIn(self, *a, **k): self._s(); return super().assertIn(*a, **k)
+    def assertRaises(self, *a, **k): self._s(); return super().assertRaises(*a, **k)
+    def tearDown(self):
+        if getattr(self, "_n", 0) == 0: SanovchiTest.bosh.append(self._testMethodName)
+
+# ---- sizning testlaringiz ----
+class InventarTest(SanovchiTest):
+    def setUp(self):
+        self.inv = Inventar(2)
+
+    def test_qoshish_sonini_oshiradi(self):
+        pass   # Arrange tayyor; Act: qosh("qilich"); Assert: soni() == 1
+
+    def test_toliq_inventarga_qoshib_bolmaydi(self):
+        pass   # 2 ta buyum qo‘shing, 3-sida OverflowError kutiladi
+
+    def test_yoq_buyumni_olish_xato(self):
+        pass   # ol("qalqon") → ValueError
+
+unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(
+    unittest.TestLoader().loadTestsFromTestCase(InventarTest))
+print("Bo‘sh testlar:", len(SanovchiTest.bosh))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Ran 3 tests","OK","Bo‘sh testlar: 0"],"nom":"3 ta to‘liq test"}]</script>
+  <script type="text/plain" class="yechim">
+import unittest, sys
+
+class Inventar:
+    def __init__(self, sigim):
+        self.sigim = sigim
+        self.buyumlar = []
+    def qosh(self, buyum):
+        if len(self.buyumlar) >= self.sigim:
+            raise OverflowError("Inventar to‘la")
+        self.buyumlar.append(buyum)
+    def ol(self, buyum):
+        self.buyumlar.remove(buyum)
+    def soni(self):
+        return len(self.buyumlar)
+
+class SanovchiTest(unittest.TestCase):
+    bosh = []
+    def _s(self): self._n = getattr(self, "_n", 0) + 1
+    def assertEqual(self, *a, **k): self._s(); return super().assertEqual(*a, **k)
+    def assertTrue(self, *a, **k): self._s(); return super().assertTrue(*a, **k)
+    def assertFalse(self, *a, **k): self._s(); return super().assertFalse(*a, **k)
+    def assertIn(self, *a, **k): self._s(); return super().assertIn(*a, **k)
+    def assertRaises(self, *a, **k): self._s(); return super().assertRaises(*a, **k)
+    def tearDown(self):
+        if getattr(self, "_n", 0) == 0: SanovchiTest.bosh.append(self._testMethodName)
+
+class InventarTest(SanovchiTest):
+    def setUp(self):
+        self.inv = Inventar(2)
+
+    def test_qoshish_sonini_oshiradi(self):
+        self.inv.qosh("qilich")
+        self.assertEqual(self.inv.soni(), 1)
+
+    def test_toliq_inventarga_qoshib_bolmaydi(self):
+        self.inv.qosh("qilich")
+        self.inv.qosh("qalqon")
+        with self.assertRaises(OverflowError):
+            self.inv.qosh("kamon")
+
+    def test_yoq_buyumni_olish_xato(self):
+        with self.assertRaises(ValueError):
+            self.inv.ol("qalqon")
+
+unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(
+    unittest.TestLoader().loadTestsFromTestCase(InventarTest))
+print("Bo‘sh testlar:", len(SanovchiTest.bosh))
+  </script></div>
+
+  <h3>Laboratoriya 2: testlar qizil — sinfni tuzating</h3>
+  <p>Do‘kon savatchasi uchun testlar yozilgan va ular <b>to‘g‘ri</b>. Spetsifikatsiya: bir xil mahsulot qayta qo‘shilsa soni ortadi; jami = Σ narx × soni; jami <b>500 000 so‘m va undan ko‘p</b> bo‘lsa 10% chegirma, natija butun so‘m (<code>int</code>). Testlarni o‘zgartirmasdan sinfdagi 4 ta xatoni toping.</p>
+  <div class="w-py" data-bug data-title="Savat: 4 ta xato" data-rows="22" data-desc="Ishga tushiring, qaysi testlar FAIL bo‘lganini o‘qing va Savat sinfini tuzating. Maqsad: Ran 4 tests … OK.">
+  <script type="text/plain" class="kod">
+import unittest, sys
+
+class Savat:
+    def __init__(self):
+        self.mahsulotlar = {}            # nom -> [narx, soni]
+    def qosh(self, nom, narx, soni=1):
+        self.mahsulotlar[nom] = [narx, soni]
+    def jami(self):
+        s = 0
+        for narx, soni in self.mahsulotlar.values():
+            s += narx
+        if s > 500000:
+            s = s * 0.9
+        return s
+
+class SavatTest(unittest.TestCase):
+    def setUp(self):
+        self.s = Savat()
+    def test_narx_karra_son(self):
+        self.s.qosh("non", 5000, 2)
+        self.assertEqual(self.s.jami(), 10000)
+    def test_takror_qoshish(self):
+        self.s.qosh("suv", 3000)
+        self.s.qosh("suv", 3000)
+        self.assertEqual(self.s.jami(), 6000)
+    def test_chegirma_chegarada(self):
+        self.s.qosh("telefon", 500000)
+        self.assertEqual(self.s.jami(), 450000)
+        self.assertIsInstance(self.s.jami(), int)
+    def test_chegirmasiz(self):
+        self.s.qosh("quloqchin", 499000)
+        self.assertEqual(self.s.jami(), 499000)
+
+unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(
+    unittest.TestLoader().loadTestsFromTestCase(SavatTest))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Ran 4 tests","OK"],"nom":"4 ta test yashil"}]</script>
+  <script type="text/plain" class="yechim">
+import unittest, sys
+
+CHEGIRMA_CHEGARASI = 500000
+CHEGIRMA_FOIZI = 10
+
+class Savat:
+    def __init__(self):
+        self.mahsulotlar = {}
+    def qosh(self, nom, narx, soni=1):
+        if nom in self.mahsulotlar:
+            self.mahsulotlar[nom][1] += soni
+        else:
+            self.mahsulotlar[nom] = [narx, soni]
+    def jami(self):
+        s = sum(narx * soni for narx, soni in self.mahsulotlar.values())
+        if s >= CHEGIRMA_CHEGARASI:
+            s = s * (100 - CHEGIRMA_FOIZI) // 100
+        return s
+
+class SavatTest(unittest.TestCase):
+    def setUp(self):
+        self.s = Savat()
+    def test_narx_karra_son(self):
+        self.s.qosh("non", 5000, 2)
+        self.assertEqual(self.s.jami(), 10000)
+    def test_takror_qoshish(self):
+        self.s.qosh("suv", 3000)
+        self.s.qosh("suv", 3000)
+        self.assertEqual(self.s.jami(), 6000)
+    def test_chegirma_chegarada(self):
+        self.s.qosh("telefon", 500000)
+        self.assertEqual(self.s.jami(), 450000)
+        self.assertIsInstance(self.s.jami(), int)
+    def test_chegirmasiz(self):
+        self.s.qosh("quloqchin", 499000)
+        self.assertEqual(self.s.jami(), 499000)
+
+unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(
+    unittest.TestLoader().loadTestsFromTestCase(SavatTest))
+  </script></div>
+
+  <h3>Laboratoriya 3: xavfsiz refaktoring</h3>
+  <p>Yuqoridagi Java misolining Python’dagi «oldingi» versiyasi berilgan. Uni refaktoring qiling: funksiyani <code>yakuniy_narx(daraja, summa, xaridlar_soni)</code> deb nomlang, foizlarni jadval-lug‘atga chiqaring, «3» sonini nomli konstantaga aylantiring. <b>Xulq-atvor aynan saqlansin</b> — jumladan, yaxlitlash (1001 holatiga e’tibor!) va noma’lum daraja uchun −1.</p>
+  <div class="w-py" data-title="Refaktoring: chegirma" data-stdin="4\noddiy 200000 5\nkumush 200000 1\noltin 1001 0\nplatina 5000 9" data-rows="20">
+  <script type="text/plain" class="kod">
+def f(t, s, k):
+    if t == "oddiy":
+        if k > 3:
+            return s - s * 5 // 100
+        else:
+            return s
+    elif t == "kumush":
+        if k > 3:
+            return s - s * 10 // 100
+        else:
+            return s - s * 5 // 100
+    elif t == "oltin":
+        return s - s * 15 // 100
+    else:
+        return -1
+
+# ---- haydovchi kod: yangi nomni chaqiradi (o‘zgartirmang) ----
+for _ in range(int(input())):
+    daraja, summa, soni = input().split()
+    print(yakuniy_narx(daraja, int(summa), int(soni)))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\noddiy 200000 5\nkumush 200000 1\noltin 1001 0\nplatina 5000 9","out":"190000\n190000\n851\n-1","nom":"namuna"},{"in":"3\noddiy 1001 4\nkumush 1001 4\noddiy 1001 3","out":"951\n901\n1001","nom":"yaxlitlash va chegara (3 ta xarid)"},{"in":"2\noltin 99 10\nkumush 0 0","out":"85\n0"}]</script>
+  <script type="text/plain" class="yechim">
+FAOL_XARIDLAR_CHEGARASI = 3
+CHEGIRMALAR = {            # daraja: (oddiy foiz, faol mijoz foizi)
+    "oddiy": (0, 5),
+    "kumush": (5, 10),
+    "oltin": (15, 15),
+}
+
+def chegirma_foizi(daraja, xaridlar_soni):
+    asosiy, faol = CHEGIRMALAR[daraja]
+    return faol if xaridlar_soni > FAOL_XARIDLAR_CHEGARASI else asosiy
+
+def yakuniy_narx(daraja, summa, xaridlar_soni):
+    if daraja not in CHEGIRMALAR:
+        return -1
+    chegirma = summa * chegirma_foizi(daraja, xaridlar_soni) // 100
+    return summa - chegirma
+
+for _ in range(int(input())):
+    daraja, summa, soni = input().split()
+    print(yakuniy_narx(daraja, int(summa), int(soni)))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod sifati mezonlari" data-sub="14.2-mavzu">
+  <h2>Kod sifatini baholash mezonlari o‘rganiladi</h2>
+  <p class="lead-p">«Kodim yaxshi» — bu fikr. «Siklomatik murakkablik 6, test qoplami 87%, takrorlanish 1,2%» — bu o‘lchov. Sifatni ikki darajada baholaymiz: <b>xususiyatlar modeli</b> (dastur qanday bo‘lishi kerak) va <b>o‘lchanadigan metrikalar</b> (kod hozir qanday).</p>
+
+  <h3>ISO/IEC 25010: mahsulot sifati modeli</h3>
+  <div class="table-wrap"><div class="cap">14.4-jadval. ISO/IEC 25010 xususiyatlari (2011-yil tahriri — 8 ta; 2023-yil tahririda «Safety» qo‘shilib 9 ta bo‘lgan)</div>
+  <table><thead><tr><th>Xususiyat</th><th>Savol</th><th>OOP’dagi misol</th></tr></thead><tbody>
+    <tr><td>Funksional muvofiqlik</td><td>Kerakli ishni to‘g‘ri bajaradimi?</td><td>Unit testlar spetsifikatsiyaga mos</td></tr>
+    <tr><td>Samaradorlik (performance efficiency)</td><td>Tez va tejamkormi?</td><td>To‘g‘ri kolleksiya tanlovi (HashMap vs List qidiruvi)</td></tr>
+    <tr><td>Moslik (compatibility)</td><td>Boshqa tizimlar bilan ishlaydimi?</td><td>Interfeys orqali integratsiya</td></tr>
+    <tr><td>Foydalanish qulayligi (usability)</td><td>Foydalanuvchiga tushunarlimi?</td><td>GUI’da aniq xato xabarlari</td></tr>
+    <tr><td>Ishonchlilik (reliability)</td><td>Xatoga chidamlimi?</td><td>Istisnolarni to‘g‘ri qayta ishlash</td></tr>
+    <tr><td>Xavfsizlik (security)</td><td>Ma’lumot himoyalanganmi?</td><td>Inkapsulyatsiya, kiritishni tekshirish</td></tr>
+    <tr><td><b>Qo‘llab-quvvatlanuvchanlik (maintainability)</b></td><td>O‘zgartirish, testlash osonmi?</td><td>Modullik, qayta ishlatish, testlanuvchanlik — refaktoringning asosiy maqsadi</td></tr>
+    <tr><td>Ko‘chiriluvchanlik (portability)</td><td>Boshqa muhitga o‘tkazish osonmi?</td><td>JVM — «bir marta yoz, hamma joyda ishlat»</td></tr>
+  </tbody></table></div>
+
+  <h3>O‘lchanadigan metrikalar</h3>
+  <div class="table-wrap"><div class="cap">14.5-jadval. Kod sifati metrikalari va tavsiya etilgan chegaralar</div>
+  <table><thead><tr><th>Metrika</th><th>Nimani o‘lchaydi</th><th>Odatiy mo‘ljal</th><th>Vosita</th></tr></thead><tbody>
+    <tr><td>Test qoplami (line / branch coverage)</td><td>Testlar ishga tushirgan qatorlar/tarmoqlar ulushi</td><td>Yangi kodda ≥ 80% (SonarQube «Sonar way» standart sharti)</td><td>JaCoCo, coverage.py</td></tr>
+    <tr><td>Siklomatik murakkablik (McCabe)</td><td>Metoddagi mustaqil yo‘llar soni = qarorlar soni + 1</td><td>Metod uchun ≤ 10 (McCabe tavsiyasi)</td><td>PMD, SonarQube, radon</td></tr>
+    <tr><td>Metod/sinf uzunligi</td><td>Qatorlar soni</td><td>Metod — bir ekran; sinf — bitta mas’uliyat</td><td>Checkstyle</td></tr>
+    <tr><td>Bog‘liqlik (coupling, CBO)</td><td>Sinf nechta boshqa sinfga bog‘liq</td><td>Qanchalik kam — shunchalik yaxshi</td><td>SonarQube, JDepend</td></tr>
+    <tr><td>Bog‘lanishlilik (cohesion, LCOM)</td><td>Sinf metodlari bir xil maydonlar bilan ishlaydimi</td><td>Yuqori bog‘lanishlilik — yaxshi</td><td>CK metrics</td></tr>
+    <tr><td>Takrorlanish (duplication)</td><td>Takrorlangan qatorlar ulushi</td><td>Yangi kodda ≤ 3% («Sonar way»)</td><td>SonarQube, PMD CPD</td></tr>
+    <tr><td>Texnik qarz (technical debt)</td><td>Barcha kod hidlarini tuzatishga ketadigan taxminiy vaqt</td><td>Reyting A (qarz kichik)</td><td>SonarQube</td></tr>
+  </tbody></table></div>
+  <div class="callout def"><span class="ct">Siklomatik murakkablik</span><p>Thomas McCabe (1976) taklif qilgan metrika: <b>M = qaror nuqtalari soni + 1</b>. Qaror nuqtalari: <code>if</code>, <code>elif/else if</code>, <code>for</code>, <code>while</code>, <code>case</code>, <code>catch</code>, uchlik operator <code>?:</code> va har bir <code>&amp;&amp;</code>/<code>||</code>. M — shu metodni to‘liq tarmoqlar bo‘yicha sinash uchun kerak bo‘lgan testlarning minimal soni haqida ham tasavvur beradi.</p></div>
+  <p>Python’ning <code>ast</code> moduli kodni sintaksis daraxtiga aylantiradi — shu daraxtdagi qaror tugunlarini sanab, kichik «SonarQube» yasaymiz. Kodni o‘zgartirib, murakkablik qanday o‘zgarishini kuzating:</p>
+  <div class="w-py" data-title="Siklomatik murakkablik o‘lchagich" data-rows="24">
+  <script type="text/plain" class="kod">
+import ast
+
+KOD = '''
+def baho(ball):
+    if ball < 0 or ball > 100:
+        raise ValueError("0..100")
+    if ball >= 86:
+        return 5
+    elif ball >= 71:
+        return 4
+    elif ball >= 55:
+        return 3
+    return 2
+
+def jami(savat):
+    s = 0
+    for narx, soni in savat:
+        s += narx * soni
+    return s
+'''
+
+class Olchagich(ast.NodeVisitor):
+    QAROR = (ast.If, ast.For, ast.While, ast.IfExp, ast.ExceptHandler, ast.comprehension)
+    def __init__(self):
+        self.m = 1
+    def generic_visit(self, tugun):
+        if isinstance(tugun, self.QAROR):
+            self.m += 1
+        elif isinstance(tugun, ast.BoolOp):        # and / or
+            self.m += len(tugun.values) - 1
+        super().generic_visit(tugun)
+
+for f in ast.parse(KOD).body:
+    if isinstance(f, ast.FunctionDef):
+        o = Olchagich()
+        o.visit(f)
+        daraja = "oddiy" if o.m <= 5 else "o‘rtacha" if o.m <= 10 else "murakkab - refaktoring!"
+        print(f"{f.name}(): M = {o.m} ({daraja}), qatorlar: {f.end_lineno - f.lineno + 1}")
+  </script></div>
+
+  <h3>Sifat darvozasi (quality gate)</h3>
+  <p>Jamoalarda metrikalar avtomatik tekshiriladi: har bir o‘zgarish (pull request) uchun CI tizimi testlarni ishga tushiradi, SonarQube esa «sifat darvozasi» shartlarini tekshiradi. 2026-yil holatiga ko‘ra standart «Sonar way» darvozasi <b>yangi kod</b> uchun: qoplam ≥ 80%, takrorlanish ≤ 3%, ishonchlilik, xavfsizlik va qo‘llab-quvvatlanuvchanlik reytinglari A, barcha xavfsizlik «hotspot»lari ko‘rib chiqilgan bo‘lishi kerak. Shart bajarilmasa — o‘zgarish birlashtirilmaydi.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-kitob:</div><h4>O‘qiluvchanlik</h4><p>Ma’noli nomlar, qisqa metodlar, izoh «nima uchun»ni tushuntiradi, «nima»ni emas.</p></div>
+    <div class="feature"><div class="ic">:ik-pazl:</div><h4>Tamoyillar</h4><p>SOLID, DRY (takrorlama), KISS (sodda qil), YAGNI (kerak bo‘lmaguncha yozma).</p></div>
+    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Avtomatlashtirish</h4><p>Testlar + statik tahlil (SonarLint, Checkstyle, PMD, SpotBugs) + kod ko‘rigi.</p></div>
+  </div>
+
+  <div class="boss">
+    <h3>Boss: sifat darvozasi hakami</h3>
+    <p>Har sinf uchun metrikalar kiritiladi: <code>Nom qatorlar metodlar max_murakkablik qoplam</code>. Ball 100 dan boshlanadi: max murakkablik 10 dan oshsa — har ortiq birlik uchun −5; qoplam 80 dan kam bo‘lsa — har yetmagan foiz uchun −1; o‘rtacha metod uzunligi (qatorlar / metodlar) 30 dan katta bo‘lsa — −10. Ball 0 dan pastga tushmaydi. Reyting: ≥ 90 → A, ≥ 75 → B, ≥ 60 → C, ≥ 40 → D, aks holda E. Har sinf uchun <code>Nom: ball=X, reyting=Y</code>, oxirida barcha sinflar A yoki B bo‘lsa <code>Quality gate: OTDI</code>, aks holda <code>Quality gate: OTMADI</code>. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Quality gate" data-stdin="3\nHamyon 60 5 4 92\nSavat 240 6 13 70\nHisobot 900 10 31 5" data-rows="18">
+    <script type="text/plain" class="kod">
+n = int(input())
+for _ in range(n):
+    nom, qator, metod, murak, qoplam = input().split()
+    # davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"3\nHamyon 60 5 4 92\nSavat 240 6 13 70\nHisobot 900 10 31 5","out":"Hamyon: ball=100, reyting=A\nSavat: ball=65, reyting=C\nHisobot: ball=0, reyting=E\nQuality gate: OTMADI","nom":"namuna"},{"in":"2\nA 100 4 10 80\nB 310 10 11 79","out":"A: ball=100, reyting=A\nB: ball=84, reyting=B\nQuality gate: OTDI","nom":"chegaralar: 10 va 80; 31 qator/metod"},{"in":"1\nX 50 1 14 75","out":"X: ball=65, reyting=C\nQuality gate: OTMADI"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+hammasi_yaxshi = True
+for _ in range(n):
+    nom, qator, metod, murak, qoplam = input().split()
+    qator, metod, murak, qoplam = int(qator), int(metod), int(murak), int(qoplam)
+    ball = 100
+    if murak > 10:
+        ball -= (murak - 10) * 5
+    if qoplam < 80:
+        ball -= 80 - qoplam
+    if qator / metod > 30:
+        ball -= 10
+    ball = max(ball, 0)
+    if ball >= 90:
+        r = "A"
+    elif ball >= 75:
+        r = "B"
+    elif ball >= 60:
+        r = "C"
+    elif ball >= 40:
+        r = "D"
+    else:
+        r = "E"
+    if r not in ("A", "B"):
+        hammasi_yaxshi = False
+    print(f"{nom}: ball={ball}, reyting={r}")
+print("Quality gate:", "OTDI" if hammasi_yaxshi else "OTMADI")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Assert’siz test</td><td>Test doim yashil — hech narsani tekshirmaydi</td><td>Har testda kamida bitta mazmunli tasdiq</td></tr>
+    <tr><td>Testlar umumiy holatga bog‘liq</td><td>Tartibga qarab «miltillovchi» natija</td><td>Har testga yangi obyekt (<code>@BeforeEach</code>)</td></tr>
+    <tr><td>Bitta testda o‘nta narsani tekshirish</td><td>Yiqilganda sababini topish qiyin</td><td>Bitta test — bitta xulq-atvor, aniq nom</td></tr>
+    <tr><td>Private maydonlarni reflection bilan tekshirish</td><td>Refaktoring har safar testlarni buzadi</td><td>Ommaviy shartnomani (public metodlar) testlang</td></tr>
+    <tr><td>Haqiqiy baza/SMS/tarmoqqa murojaat qiluvchi «unit» test</td><td>Sekin, pullik, ishonchsiz</td><td>DI + fake/mock</td></tr>
+    <tr><td>Refaktoring va yangi funksiyani bitta o‘zgarishda qilish</td><td>Xato qayerdan kelganini bilib bo‘lmaydi</td><td>«Ikki shlyapa» qoidasi: yo refaktoring, yo funksiya</td></tr>
+    <tr><td>Qoplam foizini maqsad qilish</td><td>Foiz uchun ma’nosiz testlar yoziladi</td><td>Chegaraviy holatlar va xatolarni testlang</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Test piramidasi: ko‘p unit test, kamroq integratsion, eng kam E2E.</li>
+    <li>JUnit 5: <code>@Test</code>, <code>@BeforeEach</code>, <code>assertEquals(kutilgan, haqiqiy)</code>, <code>assertThrows</code>, <code>@ParameterizedTest</code>.</li>
+    <li>AAA: Arrange → Act → Assert. Bog‘liqliklar — DI va test dublerlari orqali.</li>
+    <li>TDD: qizil → yashil → refaktoring, kichik qadamlar bilan.</li>
+    <li>Refaktoring = xulq-atvor o‘zgarmaydi; testlarsiz refaktoring qilmang.</li>
+    <li>Sifat: ISO/IEC 25010 xususiyatlari + metrikalar (qoplam, McCabe M, takrorlanish) + quality gate.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-pul:</span><b>Bank ilovalari</b>Komissiya, chegirma, kurs hisoblari minglab parametrli testlar bilan himoyalanadi — bitta tiyin xatosi ham regressiya.</div>
+    <div><span class="e">:ik-sozlama:</span><b>CI/CD</b>GitHub Actions har push’da <code>mvn test</code> ni ishga tushiradi; qizil bo‘lsa — birlashtirish taqiqlanadi.</div>
+    <div><span class="e">:ik-oyin:</span><b>O‘yin balansi</b>Qahramon zarbasi, XP, daraja formulalari testlarda — balans o‘zgarsa darhol ko‘rinadi.</div>
+  </div>
+  <div class="w-match" data-title="Kod hidi va refaktoring usuli"><script type="application/json">
+  [["Bir xil 10 qator uch joyda","Extract Method"],["<code>if (s &gt;= 500000)</code>","Replace Magic Number with Constant"],["<code>if (tur == \"oltin\") … else if …</code> ko‘p joyda","Replace Conditional with Polymorphism"],["Metod boshqa sinf maydonlarini ko‘p ishlatadi","Move Method"],["7 ta parametrli konstruktor","Introduce Parameter Object"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="14-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Refaktoringning asosiy sharti qaysi?","o":["Tashqi xulq-atvor o‘zgarmasligi","Kod qisqarishi","Yangi funksiya qo‘shilishi","Tezlik oshishi"],"a":0,"e":"Fowler ta’rifi: kuzatiladigan xulq-atvorni saqlab, ichki tuzilishni yaxshilash."},
+   {"q":"JUnit 5 da har bir testdan oldin bajariladigan metod qaysi annotatsiya bilan belgilanadi?","o":["@BeforeEach","@BeforeAll","@Test","@Setup"],"a":0,"e":"@BeforeAll — barcha testlardan oldin bir marta (static)."},
+   {"q":"<code>assertEquals</code> argumentlari tartibi qanday?","o":["(kutilgan, haqiqiy)","(haqiqiy, kutilgan)","Farqi yo‘q, xabar ham bir xil","(xabar, kutilgan)"],"a":0,"e":"Tartib almashsa, xato xabari chalg‘itadi."},
+   {"q":"TDD siklining to‘g‘ri tartibi?","o":["Qizil → Yashil → Refaktoring","Yashil → Qizil → Refaktoring","Kod → Test → Hujjat","Refaktoring → Qizil → Yashil"],"a":0,"e":"Avval yiqiladigan test, keyin minimal kod, keyin tozalash."},
+   {"q":"Haqiqiy SMS shlyuzi o‘rniga chaqiruvlarni yozib olib, «bir marta chaqirildimi?» deb tekshiradigan dubler?","o":["Mock","Dummy","Stub","Fake baza"],"a":0,"e":"Mock o‘zaro ta’sirni (interaction) tekshiradi: <code>verify(sms, times(1))</code>."},
+   {"q":"<code>if (a &gt; 0 &amp;&amp; b &gt; 0) {...} else if (c) {...}</code> va bitta <code>for</code> bor metodning siklomatik murakkabligi?","o":["5","3","4","2"],"a":0,"e":"Qarorlar: if, &amp;&amp;, else if, for = 4; M = 4 + 1 = 5."},
+   {"q":"Test qoplami 100% bo‘lsa, bu nimani anglatadi?","o":["Barcha qatorlar testlar paytida bajarilgan, lekin xato yo‘qligini kafolatlamaydi","Kodda xato yo‘q","Refaktoring shart emas","Barcha chegaraviy holatlar sinalgan"],"a":0,"e":"Qoplam — zarur, ammo yetarli emas."},
+   {"q":"«Sehrli son» kod hidining dorisi?","o":["Nomli konstanta bilan almashtirish","Izoh yozish","Sonni o‘zgaruvchiga random bilan berish","Metodni uzaytirish"],"a":0,"e":"Replace Magic Number with Symbolic Constant."},
+   {"q":"ISO/IEC 25010 dagi qaysi xususiyat refaktoringning asosiy maqsadi hisoblanadi?","o":["Qo‘llab-quvvatlanuvchanlik (maintainability)","Moslik","Foydalanish qulayligi","Ko‘chiriluvchanlik"],"a":0,"e":"Refaktoring kodni o‘zgartirish va testlashni osonlashtiradi."},
+   {"q":"Maven natijasida <b>Errors: 1</b> nimani bildiradi?","o":["Testda kutilmagan istisno yuz berdi","Assert bajarilmadi","Test o‘tkazib yuborildi","Kompilyatsiya xatosi"],"a":0,"e":"Failures — assert yiqildi; Errors — kutilmagan istisno (masalan, NullPointerException)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Unit test nima va u integratsion testdan nimasi bilan farq qiladi?</summary><p>Unit test bitta sinf/metodni bog‘liqliklardan ajratilgan holda, tez tekshiradi; integratsion test bir nechta komponentni (masalan, servis + haqiqiy baza) birgalikda tekshiradi.</p></details>
+    <details class="qa"><summary>AAA tuzilmasini misol bilan tushuntiring.</summary><p>Arrange — <code>new Hamyon(100_000)</code>; Act — <code>h.yechish(30_000)</code>; Assert — <code>assertEquals(70_000, h.getBalans())</code>.</p></details>
+    <details class="qa"><summary>JUnit 5 ning asosiy annotatsiyalari va tasdiq metodlarini sanab bering.</summary><p>@Test, @BeforeEach, @AfterEach, @BeforeAll, @AfterAll, @DisplayName, @ParameterizedTest, @Disabled; assertEquals, assertTrue/False, assertNull, assertThrows, assertAll.</p></details>
+    <details class="qa"><summary>Stub, fake va mock farqi nimada?</summary><p>Stub — tayyor javob qaytaradi; fake — soddalashtirilgan, lekin ishlaydigan amalga oshirish; mock — chaqiruvlarni yozib olib, ularni tekshirishga imkon beradi.</p></details>
+    <details class="qa"><summary>Nima uchun dependency injection testlanuvchanlikni oshiradi?</summary><p>Bog‘liqlik konstruktor orqali interfeys turida berilsa, testda uni soxta obyekt bilan almashtirish mumkin — sinf kodi o‘zgarmaydi.</p></details>
+    <details class="qa"><summary>TDD siklini va uning foydalarini tushuntiring.</summary><p>Qizil (yiqiladigan test) → yashil (minimal kod) → refaktoring. Natijada har bir funksiya testlangan, dizayn sodda va testlanadigan bo‘ladi, regressiyalar darhol ko‘rinadi.</p></details>
+    <details class="qa"><summary>Refaktoring nima va u qachon qilinadi?</summary><p>Xulq-atvorni saqlab ichki tuzilishni yaxshilash. Yangi funksiya qo‘shishdan oldin, xato tuzatishda, kod ko‘rigida, takrorlanish uchinchi marta paydo bo‘lganda.</p></details>
+    <details class="qa"><summary>Beshta kod hidini va ularning refaktoring usullarini ayting.</summary><p>Uzun metod — Extract Method; katta sinf — Extract Class; takrorlanish — Extract/Pull Up Method; sehrli son — Constant; tur bo‘yicha switch — polimorfizm.</p></details>
+    <details class="qa"><summary>Siklomatik murakkablik qanday hisoblanadi va qanday chegara tavsiya etiladi?</summary><p>Qaror nuqtalari soni + 1 (if, for, while, case, catch, ?:, &amp;&amp;, ||). McCabe metod uchun 10 dan oshmaslikni tavsiya etgan.</p></details>
+    <details class="qa"><summary>Quality gate nima?</summary><p>Kod birlashtirilishidan oldin avtomatik tekshiriladigan sifat shartlari to‘plami (qoplam, takrorlanish, reytinglar). Shart bajarilmasa, o‘zgarish qabul qilinmaydi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Refaktoring usullarini o‘rganish»</b> (4 soat). Variantingizdagi «yomon» kodni Java’da yozing (yoki tayyor oling), avval unga JUnit 5 testlarini yozing (kamida 5 ta, shundan biri parametrli), so‘ng kamida 3 xil refaktoring usulini qo‘llang. Hisobotda: «oldin/keyin» kodi, qo‘llangan usullar nomi, testlar natijasi (<code>mvn test</code> chiqishi), oldin va keyingi siklomatik murakkablik.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Stipendiya hisoblovchi 60 qatorli bitta metod: GPA, ijtimoiy holat va faollik bo‘yicha if-zanjir.","Taksi tarifi: kunduzgi/tungi, shahar/shahar tashqarisi — sehrli sonlar bilan to‘la metod.","Kutubxona: kitob berish/qaytarish/jarima — bitta «God» sinf (Extract Class).","Mobil tarif: 3 xil tarif uchun takrorlangan hisob-kitob kodi (Extract Method / polimorfizm).","Qahramon zarbasi: sinf turi bo‘yicha switch (jangchi/sehrgar/kamonchi) — Replace Conditional with Polymorphism.","Talaba ro‘yxatdan o‘tishi: 8 parametrli konstruktor (Introduce Parameter Object / Builder).","Kommunal to‘lov: elektr, gaz, suv uchun bir xil tekshiruvlar uch joyda.","Valyuta ayirboshlash: kurslar kod ichida «qattiq yozilgan» (konstantalar va Map).","Imtihon natijalari: ball → baho, foiz, reyting bitta metodda (Extract Method).","Onlayn do‘kon savati: chegirma qoidalari va yetkazish narxi aralashgan metod.","Avtoturargoh: vaqt hisoblash va to‘lov mantiqi GUI tinglovchisi ichida (mantiqni modelga ko‘chirish).","Futbol turniri jadvali: ochko, gollar farqi, saralash bitta 80 qatorli metodda."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kamida 5 ta JUnit 5 testi (biri parametrli), hammasi yashil</td><td>2</td></tr>
+    <tr><td>Kamida 3 xil refaktoring usuli to‘g‘ri qo‘llangan va nomlangan</td><td>1</td></tr>
+    <tr><td>Xulq-atvor saqlangan: oldin va keyin bir xil testlar o‘tadi</td><td>1</td></tr>
+    <tr><td>Metrikalar taqqoslangan (murakkablik, uzunlik), hisobot tushunarli</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Test piramidasi</b>Asos — tez unit testlar; integratsion va E2E testlar kamroq.</div>
+    <div><b>JUnit 5</b>@Test, @BeforeEach, assertEquals(kutilgan, haqiqiy), assertThrows, @ParameterizedTest.</div>
+    <div><b>AAA va izolyatsiya</b>Arrange–Act–Assert; bog‘liqliklar DI va fake/mock bilan almashtiriladi.</div>
+    <div><b>TDD</b>Qizil → yashil → refaktoring: kod test talab qilgani uchun yoziladi.</div>
+    <div><b>Refaktoring</b>Xulq-atvor o‘zgarmaydi; testlar — xavfsizlik to‘ri.</div>
+    <div><b>Kod hidlari</b>Uzun metod, katta sinf, takrorlanish, sehrli son, tur bo‘yicha switch.</div>
+    <div><b>Sifat modeli</b>ISO/IEC 25010: maintainability — refaktoringning asosiy maqsadi.</div>
+    <div><b>Metrikalar</b>Qoplam, McCabe M ≤ 10, takrorlanish ≤ 3% — quality gate bilan avtomatik nazorat.</div>
+  </div>
+</section>

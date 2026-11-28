@@ -1,0 +1,916 @@
+<!--meta
+{
+  "lead": "O‘yinda «Yangi qahramon» tugmasini bosasiz — va bir zumda ismi, 1-darajasi, 100 HP va bo‘sh inventari bor tayyor qahramon paydo bo‘ladi. Uni «tug‘dirgan» kod — <b>konstruktor</b>. O‘yindan chiqqaningizda esa saqlash fayli yopilishi, server ulanishi uzilishi kerak — bu <b>resurslarni boshqarish</b>. Bu darsda obyektning tug‘ilishi va xayrlashuvini Java misolida o‘rganasiz, C++ destruktori bilan taqqoslaysiz va tushunchalarni shu sahifadagi Python’da sinab ko‘rasiz.",
+  "goals": [
+    "konstruktor nima ekanini, oddiy metoddan farqini va new operatori bilan qanday ishlashini tushuntira olasiz",
+    "standart, parametrsiz, parametrli va nusxa konstruktorlarini yozib, ularni this(...) bilan zanjirlay olasiz",
+    "maydon initsializatori, initsializatsiya bloki, static blok va konstruktorning bajarilish tartibini aniqlay olasiz",
+    "Java’da destruktor yo‘qligini, Garbage Collector qanday ishlashini va finalize() nima uchun eskirganini tushuntira olasiz",
+    "try-with-resources va AutoCloseable yordamida fayl, ulanish kabi resurslarni ishonchli yopa olasiz",
+    "C++ destruktori va RAII hamda Python’dagi __init__, __del__ va with konstruksiyasini Java bilan taqqoslay olasiz"
+  ],
+  "z": "Tug‘ilish va xayrlashuv",
+  "pyto": "Ikki oltin qoida: <b>1)</b> konstruktor obyektni «to‘liq tayyor» holda tug‘dirsin — yarim tayyor qahramon jangga chiqmasin. <b>2)</b> Resursni kim ochgan bo‘lsa, yopish ham uning zimmasida: Java’da <code>try (...)</code>, Python’da <code>with</code>, C++’da destruktor."
+}
+-->
+<div class="hook"><b class="q">Qahramon qanday tug‘iladi va qanday «o‘ladi»?</b><p>RPG o‘yinida yangi qahramon yaratdingiz: ism — «Alpomish», sinf — jangchi. Ekranda u allaqachon 100 HP, 1-daraja va qilich bilan turibdi. Hech kim «hp ni 100 qil» deb qo‘lda yozmadi — buni <b>konstruktor</b> bajardi. Endi teskari savol: qahramon o‘chirilganda u egallagan xotira kimga qaytadi? Saqlash fayli kim tomonidan yopiladi? C++’da bu ishni <b>destruktor</b> qiladi, Java’da esa destruktor umuman yo‘q — o‘rniga <b>Garbage Collector</b> va <b>try-with-resources</b> ishlaydi. Bugun obyekt hayotining ikki chekkasini — boshi va oxirini o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Konstruktor (constructor)","d":"Obyekt yaratilayotganda (<code>new</code>) avtomatik chaqiriladigan maxsus blok. Nomi sinf nomi bilan bir xil, qaytarish turi yo‘q. Vazifasi — obyektni boshlang‘ich holatga keltirish."},
+   {"t":"Standart konstruktor (default constructor)","d":"Sinfda birorta ham konstruktor yozilmasa, kompilyator o‘zi qo‘shadigan parametrsiz bo‘sh konstruktor. Bitta konstruktor yozsangiz — u yo‘qoladi."},
+   {"t":"Parametrli konstruktor","d":"Qiymatlarni argument sifatida qabul qiladigan konstruktor: <code>new Qahramon(\"Alpomish\", 100)</code>."},
+   {"t":"Konstruktorni qayta yuklash (overloading)","d":"Bitta sinfda parametrlari soni yoki turi bilan farqlanadigan bir nechta konstruktor."},
+   {"t":"this(...) zanjiri","d":"Konstruktor ichidan shu sinfning boshqa konstruktorini chaqirish. Java 24 gacha u konstruktordagi birinchi buyruq bo‘lishi shart (Java 25 da, JEP 513, undan oldin obyektga murojaat qilmaydigan oddiy buyruqlarga ruxsat berildi)."},
+   {"t":"Nusxa konstruktori (copy constructor)","d":"Shu sinfning boshqa obyektini qabul qilib, uning nusxasini yaratuvchi konstruktor. Java’da qo‘lda yoziladi, C++’da kompilyator ham yaratadi."},
+   {"t":"Initsializatsiya bloki","d":"Sinf ichidagi <code>{ ... }</code> (har bir obyekt uchun) yoki <code>static { ... }</code> (sinf yuklanganda bir marta) bloki."},
+   {"t":"Destruktor (destructor)","d":"Obyekt yo‘q qilinayotganda chaqiriladigan maxsus metod. C++’da <code>~Sinf()</code>. Java’da destruktor yo‘q."},
+   {"t":"Garbage Collector (GC, «axlat yig‘uvchi»)","d":"Hech qayerdan murojaat qilib bo‘lmaydigan obyektlar xotirasini avtomatik bo‘shatuvchi JVM qismi. Qachon ishlashini JVM o‘zi hal qiladi."},
+   {"t":"try-with-resources / AutoCloseable","d":"Java 7 dan beri: <code>try (Resurs r = ...) { }</code> — blok tugashi bilan <code>r.close()</code> albatta chaqiriladi. Resurs sinfi <code>AutoCloseable</code> interfeysini amalga oshiradi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Konstruktor turlari" data-sub="7.1-mavzu">
+  <h2>Konstruktorlarning turlari, obyektlarni boshlang‘ich holatga keltirish usullari o‘rganiladi</h2>
+  <p class="lead-p">2-ma’ruzada obyekt <code>new</code> bilan yaratilishini ko‘rdik. Endi <code>new</code> ichida nima bo‘lishini ochamiz: JVM xotiradan joy ajratadi, maydonlarni standart qiymatlar bilan to‘ldiradi va <b>konstruktor</b>ni chaqiradi. Konstruktor — obyektning «tug‘ruqxonasi».</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Konstruktor</strong> — sinf obyekti yaratilayotganda avtomatik chaqiriladigan, obyektning maydonlariga boshlang‘ich qiymat beruvchi maxsus a’zo. Java’da: nomi sinf nomi bilan <b>aynan bir xil</b>, <b>qaytarish turi yo‘q</b> (hatto <code>void</code> ham emas), faqat <code>new</code> orqali chaqiriladi.</p></div>
+
+<pre class="code"><span class="code-cap">Main.java — birinchi konstruktor</span><span class="tk">class</span> <span class="tb">Qahramon</span> {
+    <span class="tb">String</span> ism;
+    <span class="tk">int</span> daraja;
+    <span class="tk">int</span> hp;
+
+    <span class="tb">Qahramon</span>(<span class="tb">String</span> ism) {          <span class="tc">// konstruktor: nomi = sinf nomi, qaytarish turi yo‘q</span>
+        <span class="tk">this</span>.ism = ism;             <span class="tc">// this.ism — maydon, ism — parametr</span>
+        <span class="tk">this</span>.daraja = <span class="tn">1</span>;
+        <span class="tk">this</span>.hp = <span class="tn">100</span>;
+        <span class="tb">System</span>.out.println(ism + <span class="ts">" maydonga tushdi!"</span>);
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Qahramon</span> q = <span class="tk">new</span> <span class="tb">Qahramon</span>(<span class="ts">"Alpomish"</span>);
+        <span class="tb">System</span>.out.println(q.ism + <span class="ts">": "</span> + q.daraja + <span class="ts">"-daraja, "</span> + q.hp + <span class="ts">" HP"</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol (javac Main.java &amp;&amp; java Main)</span></div><pre>Alpomish maydonga tushdi!
+Alpomish: 1-daraja, 100 HP</pre></div>
+  <p><code>this.ism = ism</code> qatoriga e’tibor bering: parametr nomi maydon nomi bilan bir xil bo‘lsa, parametr maydonni «yashiradi». <code>this</code> — «hozir yaratilayotgan obyektning o‘zi» degani, shuning uchun <code>this.ism</code> — maydon, oddiy <code>ism</code> — parametr.</p>
+
+  <div class="table-wrap"><div class="cap">7.1-jadval. Konstruktor va oddiy metod farqi</div>
+  <table><thead><tr><th>Belgi</th><th>Konstruktor</th><th>Oddiy metod</th></tr></thead><tbody>
+    <tr><td>Nomi</td><td>Sinf nomi bilan aynan bir xil</td><td>Ixtiyoriy (odatda fe’l: <code>hujum()</code>)</td></tr>
+    <tr><td>Qaytarish turi</td><td>Yo‘q (hatto <code>void</code> ham yozilmaydi)</td><td>Majburiy: <code>void</code>, <code>int</code>, …</td></tr>
+    <tr><td>Qachon chaqiriladi</td><td>Faqat <code>new</code> paytida, bir marta</td><td>Istalgan vaqtda, istalgancha</td></tr>
+    <tr><td>Meros olinadimi</td><td>Yo‘q (lekin <code>super(...)</code> bilan chaqiriladi)</td><td>Ha (override qilish mumkin)</td></tr>
+    <tr><td>Modifikatorlar</td><td><code>public/protected/private</code>; <code>static</code>, <code>final</code>, <code>abstract</code> mumkin emas</td><td>Hammasi mumkin</td></tr>
+  </tbody></table></div>
+
+  <h3>1-tur. Standart (default) konstruktor</h3>
+  <p>Agar sinfda <b>birorta ham</b> konstruktor yozmasangiz, kompilyator o‘zi bo‘sh parametrsiz konstruktor qo‘shadi. Bunda maydonlar <b>standart qiymatlar</b>ni oladi: sonlar — <code>0</code>, <code>boolean</code> — <code>false</code>, <code>char</code> — <code>'\u0000'</code>, havola (obyekt) turlari — <code>null</code>.</p>
+<pre class="code"><span class="code-cap">Standart konstruktor va standart qiymatlar</span><span class="tk">class</span> <span class="tb">Buyum</span> {
+    <span class="tb">String</span> nom;        <span class="tc">// null</span>
+    <span class="tk">int</span> narx;          <span class="tc">// 0</span>
+    <span class="tk">double</span> ogirlik;    <span class="tc">// 0.0</span>
+    <span class="tk">boolean</span> sehrli;    <span class="tc">// false</span>
+    <span class="tc">// konstruktor yozilmagan — kompilyator Buyum() { } qo‘shadi</span>
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Buyum</span> b = <span class="tk">new</span> <span class="tb">Buyum</span>();
+        <span class="tb">System</span>.out.println(b.nom + <span class="ts">" | "</span> + b.narx + <span class="ts">" | "</span> + b.ogirlik + <span class="ts">" | "</span> + b.sehrli);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>null | 0 | 0.0 | false</pre></div>
+  <div class="callout warn"><span class="ct">Diqqat: «yo‘qolgan» konstruktor</span><p>Sinfga bitta parametrli konstruktor yozdingiz — kompilyator endi standart konstruktorni <b>qo‘shmaydi</b>. Shundan keyin <code>new Qahramon()</code> yozsangiz, dastur kompilyatsiya bo‘lmaydi. Parametrsiz variant ham kerak bo‘lsa, uni o‘zingiz yozing.</p></div>
+
+  <h3>2–3-tur. Parametrsiz va parametrli konstruktor, qayta yuklash</h3>
+  <p>Bitta sinfda bir nechta konstruktor bo‘lishi mumkin — ular parametrlar soni yoki turi bilan farqlanadi (<b>overloading</b>, 5-ma’ruzadagi compile-time polimorfizm). Takrorlanuvchi kodni yozmaslik uchun ular bir-birini <code>this(...)</code> orqali chaqiradi — eng to‘liq konstruktor «asosiy», qolganlari unga ishni topshiradi.</p>
+<pre class="code"><span class="code-cap">Konstruktorlar zanjiri: this(...)</span><span class="tk">class</span> <span class="tb">Qahramon</span> {
+    <span class="tk">private</span> <span class="tb">String</span> ism;
+    <span class="tk">private</span> <span class="tb">String</span> sinf;
+    <span class="tk">private</span> <span class="tk">int</span> hp;
+
+    <span class="tb">Qahramon</span>() {                              <span class="tc">// parametrsiz</span>
+        <span class="tk">this</span>(<span class="ts">"Nomsiz"</span>, <span class="ts">"Jangchi"</span>);            <span class="tc">// → 2 parametrli</span>
+        <span class="tb">System</span>.out.println(<span class="ts">"  [parametrsiz] tugadi"</span>);
+    }
+    <span class="tb">Qahramon</span>(<span class="tb">String</span> ism, <span class="tb">String</span> sinf) {       <span class="tc">// 2 parametrli</span>
+        <span class="tk">this</span>(ism, sinf, <span class="tn">100</span>);                 <span class="tc">// → 3 parametrli</span>
+        <span class="tb">System</span>.out.println(<span class="ts">"  [2 parametrli] tugadi"</span>);
+    }
+    <span class="tb">Qahramon</span>(<span class="tb">String</span> ism, <span class="tb">String</span> sinf, <span class="tk">int</span> hp) {   <span class="tc">// asosiy konstruktor</span>
+        <span class="tk">this</span>.ism = ism;
+        <span class="tk">this</span>.sinf = sinf;
+        <span class="tk">this</span>.hp = hp;
+        <span class="tb">System</span>.out.println(<span class="ts">"  [asosiy] "</span> + ism + <span class="ts">" ("</span> + sinf + <span class="ts">", "</span> + hp + <span class="ts">" HP)"</span>);
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">System</span>.out.println(<span class="ts">"1) new Qahramon()"</span>);
+        <span class="tk">new</span> <span class="tb">Qahramon</span>();
+        <span class="tb">System</span>.out.println(<span class="ts">"2) new Qahramon(\"Barchinoy\", \"Sehrgar\", 80)"</span>);
+        <span class="tk">new</span> <span class="tb">Qahramon</span>(<span class="ts">"Barchinoy"</span>, <span class="ts">"Sehrgar"</span>, <span class="tn">80</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>1) new Qahramon()
+  [asosiy] Nomsiz (Jangchi, 100 HP)
+  [2 parametrli] tugadi
+  [parametrsiz] tugadi
+2) new Qahramon("Barchinoy", "Sehrgar", 80)
+  [asosiy] Barchinoy (Sehrgar, 80 HP)</pre></div>
+  <p>Natijadagi tartibga qarang: chaqiruv <b>yuqoridan pastga</b> (parametrsiz → 2 parametrli → asosiy) boradi, lekin satrlar <b>teskari</b> chiqadi — chunki har bir konstruktor avval <code>this(...)</code> ni bajaradi, o‘z ishini esa undan keyin davom ettiradi. Bu xuddi qo‘ng‘iroqlar zanjiri: buvingiz onangizga, onangiz sizga topshiriq beradi — siz bajarib bo‘lgach, navbat onangizga qaytadi.</p>
+
+  <h3>4-tur. Nusxa konstruktori (copy constructor)</h3>
+  <p>Ba’zan mavjud obyektning <b>mustaqil nusxasi</b> kerak: masalan, o‘yinda «saqlash nuqtasi» — qahramonning hozirgi holatini nusxalab qo‘yish. Java’da buning uchun shu sinf obyektini qabul qiladigan konstruktor yoziladi. Ichida ro‘yxat (inventar) kabi o‘zgaruvchan obyekt bo‘lsa, uni ham <b>chuqur nusxalash</b> kerak, aks holda ikki qahramon bitta inventarni bo‘lishib qoladi.</p>
+<pre class="code"><span class="code-cap">Yuza va chuqur nusxa</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
+<span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">class</span> <span class="tb">Qahramon</span> {
+    <span class="tb">String</span> ism;
+    <span class="tb">List</span>&lt;<span class="tb">String</span>&gt; inventar = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;();
+
+    <span class="tb">Qahramon</span>(<span class="tb">String</span> ism) { <span class="tk">this</span>.ism = ism; }
+
+    <span class="tb">Qahramon</span>(<span class="tb">Qahramon</span> boshqa) {                          <span class="tc">// nusxa konstruktori</span>
+        <span class="tk">this</span>.ism = boshqa.ism;
+        <span class="tk">this</span>.inventar = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;(boshqa.inventar); <span class="tc">// CHUQUR nusxa</span>
+        <span class="tc">// this.inventar = boshqa.inventar;              // YUZA nusxa bo‘lardi</span>
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Qahramon</span> asl = <span class="tk">new</span> <span class="tb">Qahramon</span>(<span class="ts">"Alpomish"</span>);
+        asl.inventar.add(<span class="ts">"Qilich"</span>);
+        <span class="tb">Qahramon</span> saqlangan = <span class="tk">new</span> <span class="tb">Qahramon</span>(asl);      <span class="tc">// saqlash nuqtasi</span>
+        asl.inventar.add(<span class="ts">"Qalqon"</span>);
+        <span class="tb">System</span>.out.println(<span class="ts">"Asl:       "</span> + asl.inventar);
+        <span class="tb">System</span>.out.println(<span class="ts">"Saqlangan: "</span> + saqlangan.inventar);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>Asl:       [Qilich, Qalqon]
+Saqlangan: [Qilich]</pre></div>
+  <p>Agar izohdagi «yuza» variant ishlatilganda, ikkala qator ham <code>[Qilich, Qalqon]</code> chiqarar edi: ikki obyekt bitta <code>ArrayList</code> ga ko‘rsatib turgan bo‘lardi.</p>
+
+  <h3>5-tur. private konstruktor va record</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">private konstruktor</h4><p style="margin:0">Tashqaridan <code>new</code> qilishni taqiqlaydi. Ikki holatda kerak: faqat <code>static</code> metodlardan iborat yordamchi sinf (masalan, <code>java.lang.Math</code> obyektini yaratib bo‘lmaydi) va <b>Singleton</b> — butun dasturda bitta obyekt (12-ma’ruzada).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">record (Java 16+)</h4><p style="margin:0"><code>record Nuqta(int x, int y) { }</code> — kompilyator maydonlar, konstruktor, <code>equals</code>, <code>toString</code> ni o‘zi yaratadi. Tekshiruv uchun <b>ixcham konstruktor</b> yoziladi: <code>Nuqta { if (x &lt; 0) throw new IllegalArgumentException(); }</code>.</p></div>
+  </div>
+
+  <h3>Obyektni boshlang‘ich holatga keltirish usullari va ularning tartibi</h3>
+  <p>Maydonga qiymat berishning yagona joyi konstruktor emas. Java’da to‘rt joy bor va ular <b>qat’iy tartibda</b> bajariladi:</p>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">1</div><h4>static blok va static maydonlar</h4><p>Sinf <b>birinchi marta ishlatilganda</b>, butun dastur davomida faqat bir marta.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Standart qiymatlar</h4><p>Har bir <code>new</code> da: hamma maydon 0 / false / null.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Maydon initsializatorlari va { } bloklar</h4><p>Matnda yozilgan tartibda, yuqoridan pastga.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Konstruktor tanasi</h4><p>Eng oxirida. (Vorislikda undan ham oldin — ota sinf konstruktori.)</p></div>
+  </div>
+<pre class="code"><span class="code-cap">Initsializatsiya tartibi</span><span class="tk">class</span> <span class="tb">Ajdar</span> {
+    <span class="tk">static</span> <span class="tk">int</span> soni;
+    <span class="tk">static</span> { <span class="tb">System</span>.out.println(<span class="ts">"1) static blok: Ajdar sinfi yuklandi"</span>); }
+
+    <span class="tb">String</span> ism = ismBer();                                   <span class="tc">// maydon initsializatori</span>
+    { <span class="tb">System</span>.out.println(<span class="ts">"3) initsializatsiya bloki"</span>); }     <span class="tc">// obyekt bloki</span>
+
+    <span class="tb">Ajdar</span>(<span class="tb">String</span> ism) {
+        <span class="tb">System</span>.out.println(<span class="ts">"4) konstruktor: "</span> + ism);
+        <span class="tk">this</span>.ism = ism;
+        soni++;
+    }
+    <span class="tb">String</span> ismBer() {
+        <span class="tb">System</span>.out.println(<span class="ts">"2) maydon initsializatori"</span>);
+        <span class="tk">return</span> <span class="ts">"Nomsiz"</span>;
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">System</span>.out.println(<span class="ts">"main boshlandi"</span>);
+        <span class="tk">new</span> <span class="tb">Ajdar</span>(<span class="ts">"Smaug"</span>);
+        <span class="tk">new</span> <span class="tb">Ajdar</span>(<span class="ts">"Drogon"</span>);
+        <span class="tb">System</span>.out.println(<span class="ts">"Ajdarlar soni: "</span> + <span class="tb">Ajdar</span>.soni);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>main boshlandi
+1) static blok: Ajdar sinfi yuklandi
+2) maydon initsializatori
+3) initsializatsiya bloki
+4) konstruktor: Smaug
+2) maydon initsializatori
+3) initsializatsiya bloki
+4) konstruktor: Drogon
+Ajdarlar soni: 2</pre></div>
+  <p>Static blok <code>main boshlandi</code> dan <b>keyin</b> chiqdi: JVM sinfni oldindan emas, birinchi <code>new Ajdar(...)</code> paytida yuklaydi va tayyorlaydi. Ikkinchi ajdar uchun static blok qayta ishlamadi.</p>
+  <p>Vorislikda (4-ma’ruza) zanjirga yana bir halqa qo‘shiladi: har qanday konstruktorning birinchi ishi — ota sinf konstruktorini chaqirish (<code>super(...)</code>; yozilmasa, kompilyator <code>super()</code> ni o‘zi qo‘yadi). Shuning uchun <code>new Sehrgar()</code> da avval <code>Personaj</code> qismi, keyin <code>Sehrgar</code> qismi quriladi — uy poydevordan boshlab quriladi.</p>
+<pre class="code"><span class="code-cap">Vorislikda konstruktorlar tartibi</span><span class="tk">class</span> <span class="tb">Personaj</span> {
+    <span class="tb">Personaj</span>() { <span class="tb">System</span>.out.println(<span class="ts">"Personaj konstruktori"</span>); }
+}
+<span class="tk">class</span> <span class="tb">Sehrgar</span> <span class="tk">extends</span> <span class="tb">Personaj</span> {
+    <span class="tb">Sehrgar</span>() {
+        <span class="tc">// kompilyator bu yerga super(); ni o‘zi qo‘yadi</span>
+        <span class="tb">System</span>.out.println(<span class="ts">"Sehrgar konstruktori"</span>);
+    }
+}
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tk">new</span> <span class="tb">Sehrgar</span>();
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>Personaj konstruktori
+Sehrgar konstruktori</pre></div>
+
+  <div class="w-order" data-title="Obyekt qanday tug‘iladi? Tartibga keltiring" data-desc="new Ajdar(\"Smaug\") birinchi marta bajarilganda nimalar sodir bo‘ladi? Bosqichlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Sinf yuklanadi va <code>static { }</code> bloki bir marta bajariladi","JVM heap’dan obyekt uchun joy ajratadi","Barcha maydonlar standart qiymat oladi (0, false, null)","Ota sinf konstruktori (<code>super()</code>) bajariladi","Maydon initsializatorlari va <code>{ }</code> bloklari yozilish tartibida bajariladi","Konstruktor tanasi bajariladi","<code>new</code> tayyor obyektga havolani qaytaradi"]
+  </script></div>
+
+  <h3>Kompilyator rolida: konstruktor xatolarini toping</h3>
+  <p>Java’ni brauzerda ishga tushirib bo‘lmaydi, lekin kompilyator kabi «ko‘z» bilan o‘qishni mashq qilish mumkin. Har bir misolda <b>javac xato beradigan qatorni bosing</b>. Ehtiyot bo‘ling: bitta misolda xato kutilmagan joyda!</p>
+  <div class="card" id="m07-ce">
+    <style>
+      #m07-ce .ce-code{font:14px/1.75 var(--f-mono);background:var(--code-bg);border:1px solid var(--code-line);border-radius:12px;padding:10px 0;overflow:auto;color:#E6EAFF}
+      #m07-ce .ce-l{display:block;padding:0 14px;white-space:pre;cursor:pointer;border-left:3px solid transparent}
+      #m07-ce .ce-l:hover{background:rgba(255,255,255,.06)}
+      #m07-ce .ce-l.ok{background:rgba(52,211,153,.18);border-left-color:var(--ok)}
+      #m07-ce .ce-l.no{background:rgba(251,113,133,.16);border-left-color:var(--bad)}
+      #m07-ce .ce-n{display:inline-block;width:2.2em;color:#7A84A8;user-select:none}
+      #m07-ce .ce-msg{margin-top:10px;white-space:pre-wrap;font:13px/1.55 var(--f-mono);padding:10px 12px;border-radius:10px;background:#05080F;color:#FCA5A5;display:none}
+      #m07-ce .ce-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+      #m07-ce .ce-cnt{font-family:var(--f-mono);color:var(--muted)}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: Xato qaysi qatorda?</h4>
+    <p class="ce-task" style="margin-top:0"></p>
+    <div class="ce-code"></div>
+    <div class="ce-msg"></div>
+    <p class="ce-why"></p>
+    <div class="ce-bar"><button class="btn sm ce-prev" type="button">← Oldingi</button><span class="ce-cnt"></span><button class="btn sm primary ce-next" type="button">Keyingi →</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m07-ce'); if(!w) return;
+    var D=[
+      {t:"Parametrli konstruktor yozilgan sinf. Kompilyator qaysi qatorda to‘xtaydi?",
+       c:["class Qahramon {","    String ism;","    Qahramon(String ism) {","        this.ism = ism;","    }","}","public class Main {","    public static void main(String[] args) {","        Qahramon q = new Qahramon();","    }","}"],x:9,
+       m:"Main.java:9: error: constructor Qahramon in class Qahramon cannot be applied to given types;\n        Qahramon q = new Qahramon();\n                     ^\n  required: String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length",
+       w:"Parametrli konstruktor yozilgani uchun kompilyator standart Qahramon() ni qo‘shmadi. Yechim: parametrsiz konstruktorni ham yozing yoki new Qahramon(\"Ali\") deb chaqiring."},
+      {t:"Talaba «konstruktor» yozdi, lekin unga void qo‘shib qo‘ydi. Xato qayerda chiqadi?",
+       c:["class Qahramon {","    String ism;","    void Qahramon(String ism) {","        this.ism = ism;","    }","}","public class Main {","    public static void main(String[] args) {","        Qahramon q = new Qahramon(\"Ali\");","    }","}"],x:9,
+       m:"Main.java:9: error: constructor Qahramon in class Qahramon cannot be applied to given types;\n        Qahramon q = new Qahramon(\"Ali\");\n                     ^\n  required: no arguments\n  found:    String\n  reason: actual and formal argument lists differ in length",
+       w:"Tuzoq! 3-qator xato emas: void yozilgani uchun bu konstruktor emas, sinf nomi bilan atalgan ODDIY METOD bo‘lib qoldi. Konstruktor yo‘q — kompilyator standart Qahramon() ni qo‘shdi, u esa argument qabul qilmaydi."},
+      {t:"Konstruktorlar zanjiri. Qaysi qator qoidani buzadi?",
+       c:["class Qahramon {","    String ism;","    int hp;","    Qahramon(String ism, int hp) {","        this.ism = ism;","        this.hp = hp;","    }","    Qahramon() {","        System.out.println(\"Yangi qahramon\");","        this(\"Nomsiz\", 100);","    }","}"],x:10,
+       m:"Main.java:10: error: call to this must be first statement in constructor\n        this(\"Nomsiz\", 100);\n            ^",
+       w:"Java 24 gacha (shu jumladan Java 17 da) this(...) va super(...) konstruktorning birinchi buyrug‘i bo‘lishi shart. println ni this(...) dan keyinga o‘tkazing."},
+      {t:"Ota sinfda faqat parametrli konstruktor bor. Bola sinfdagi xato qayerda?",
+       c:["class Personaj {","    String ism;","    Personaj(String ism) { this.ism = ism; }","}","class Sehrgar extends Personaj {","    int mana;","    Sehrgar() {","        mana = 50;","    }","}"],x:7,
+       m:"Main.java:7: error: constructor Personaj in class Personaj cannot be applied to given types;\n    Sehrgar() {\n              ^\n  required: String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length",
+       w:"Sehrgar() ichiga kompilyator yashirin super(); qo‘yadi, lekin Personaj() mavjud emas. Yechim: Sehrgar() { super(\"Merlin\"); mana = 50; }"}
+    ];
+    var i=0, sol={};
+    var code=w.querySelector('.ce-code'), msg=w.querySelector('.ce-msg'), why=w.querySelector('.ce-why');
+    function draw(){
+      var d=D[i]; w.querySelector('.ce-task').textContent=(i+1)+'/'+D.length+'. '+d.t;
+      code.innerHTML=''; msg.style.display='none'; why.textContent='';
+      d.c.forEach(function(s,k){
+        var l=document.createElement('span'); l.className='ce-l';
+        var n=document.createElement('span'); n.className='ce-n'; n.textContent=(k+1);
+        l.appendChild(n); l.appendChild(document.createTextNode(s));
+        l.addEventListener('click',function(){
+          if(sol[i]!=null) return;
+          var ok=(k+1)===d.x; sol[i]=ok;
+          l.classList.add(ok?'ok':'no');
+          if(!ok) code.children[d.x-1].classList.add('ok');
+          msg.textContent=d.m; msg.style.display='block';
+          why.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: To‘g‘ri topdingiz!</b> ':'<b style="color:var(--bad)">:ik-xato: Bu qator emas.</b> ')+d.w;
+          upd();
+        });
+        code.appendChild(l);
+      });
+      if(sol[i]!=null){ code.children[d.x-1].classList.add('ok'); msg.textContent=d.m; msg.style.display='block'; why.textContent=d.w; }
+      upd();
+    }
+    function upd(){
+      var n=0,g=0; for(var k in sol){ n++; if(sol[k]) g++; }
+      w.querySelector('.ce-cnt').textContent='Topildi: '+g+' / '+D.length;
+      if(n===D.length && window.KG) window.KG.setScore('m07-ce',g,D.length,'Kompilyator rolida');
+    }
+    w.querySelector('.ce-prev').addEventListener('click',function(){ i=(i+D.length-1)%D.length; draw(); });
+    w.querySelector('.ce-next').addEventListener('click',function(){ i=(i+1)%D.length; draw(); });
+    draw();
+  })();
+  </script>
+
+  <h3>Java → Python ko‘prigi: __init__</h3>
+  <p>Python’da konstruktor vazifasini <code>__init__</code> metodi bajaradi (aniqrog‘i, obyektni <code>__new__</code> yaratadi, <code>__init__</code> esa boshlang‘ich holatga keltiradi). Python’da konstruktorni qayta yuklab bo‘lmaydi — bitta nomli faqat bitta metod bo‘ladi. Uning o‘rniga <b>standart argumentlar</b> va <code>@classmethod</code> bilan yozilgan <b>muqobil konstruktorlar</b> ishlatiladi. Java’dagi 3 ta konstruktorli <code>Qahramon</code>ni Python’da yozib ko‘ramiz:</p>
+  <div class="grid c2">
+<pre class="code"><span class="code-cap">Java: uchta konstruktor</span><span class="tb">Qahramon</span>()                          <span class="tc">// "Nomsiz", "Jangchi", 100</span>
+<span class="tb">Qahramon</span>(<span class="tb">String</span> ism, <span class="tb">String</span> sinf)   <span class="tc">// hp = 100</span>
+<span class="tb">Qahramon</span>(<span class="tb">String</span> ism, <span class="tb">String</span> sinf, <span class="tk">int</span> hp)
+<span class="tb">Qahramon</span>(<span class="tb">Qahramon</span> boshqa)           <span class="tc">// nusxa</span></pre>
+<pre class="code"><span class="code-cap">Python: bitta __init__ + classmethod</span><span class="tk">def</span> __init__(<span class="tb">self</span>, ism=<span class="ts">"Nomsiz"</span>, sinf=<span class="ts">"Jangchi"</span>, hp=<span class="tn">100</span>): ...
+
+<span class="tb">@classmethod</span>
+<span class="tk">def</span> nusxa(<span class="tb">cls</span>, boshqa): ...         <span class="tc"># muqobil konstruktor</span></pre>
+  </div>
+  <div class="w-py" data-title="Python’da konstruktorlar" data-desc="Ishga tushiring. Keyin q3 ni yaratishda hp=150 bering va natija qanday o‘zgarishini kuzating.">
+  <script type="text/plain" class="kod">
+import copy
+
+class Qahramon:
+    soni = 0                                  # Java'dagi static maydon
+
+    def __init__(self, ism="Nomsiz", sinf="Jangchi", hp=100):
+        self.ism = ism
+        self.sinf = sinf
+        self.hp = hp
+        self.inventar = []                    # har bir obyektga YANGI ro'yxat
+        Qahramon.soni += 1
+
+    @classmethod
+    def nusxa(cls, boshqa):                   # nusxa "konstruktori"
+        yangi = cls(boshqa.ism, boshqa.sinf, boshqa.hp)
+        yangi.inventar = copy.deepcopy(boshqa.inventar)
+        return yangi
+
+    @classmethod
+    def satrdan(cls, satr):                   # "Ism;Sinf;HP" satridan
+        ism, sinf, hp = satr.split(";")
+        return cls(ism, sinf, int(hp))
+
+    def __str__(self):
+        return f"{self.ism} ({self.sinf}, {self.hp} HP) {self.inventar}"
+
+q1 = Qahramon()
+q2 = Qahramon("Barchinoy", "Sehrgar")
+q3 = Qahramon.satrdan("Qorajon;Kamonchi;90")
+q2.inventar.append("Sehr tayoqchasi")
+q4 = Qahramon.nusxa(q2)
+q2.inventar.append("Eliksir")
+for q in (q1, q2, q3, q4):
+    print(q)
+print("Jami yaratildi:", Qahramon.soni)
+  </script></div>
+
+  <div class="w-trials" data-title="Bashorat qiling: konstruktorlar"><script type="application/json">
+  [{"t":"Zanjir tartibi","task":"<pre class=\"code\">class A {\n  A() { this(5); System.out.print(\"A \"); }\n  A(int x) { System.out.print(\"B\" + x + \" \"); }\n}\n// main: new A();</pre>","predict":{"q":"Konsolga nima chiqadi?","o":["A B5","B5 A","A","B5"],"a":1},"result":"<code>B5 A</code>","why":"<code>A()</code> avval <code>this(5)</code> ni bajaradi — u «B5 » ni chiqaradi; keyin boshqaruv <code>A()</code> ga qaytib, «A » chiqadi.","more":"this(...) har doim birinchi buyruq, shuning uchun «ichki» konstruktor matni doim oldin chiqadi."},
+   {"t":"Standart qiymatlar","task":"<pre class=\"code\">class Sandiq { int oltin; String egasi; boolean ochiq; }\n// main:\nSandiq s = new Sandiq();\nSystem.out.println(s.oltin + \" \" + s.egasi + \" \" + s.ochiq);</pre>","predict":{"q":"Natija?","o":["0 null false","Kompilyatsiya xatosi: maydonlar initsializatsiya qilinmagan","0  false","null null null"],"a":0},"result":"<code>0 null false</code>","why":"Obyekt <b>maydonlari</b> doim standart qiymat oladi. (Metod ichidagi <b>lokal</b> o‘zgaruvchilar esa olmaydi — ularni qiymatsiz ishlatish kompilyatsiya xatosi.)"},
+   {"t":"Vorislik va static","task":"<pre class=\"code\">class P { static { System.out.print(\"Ps \"); }\n          P() { System.out.print(\"P \"); } }\nclass S extends P { static { System.out.print(\"Ss \"); }\n          S() { System.out.print(\"S \"); } }\n// main: new S(); new S();</pre>","predict":{"q":"Natija?","o":["Ps Ss P S P S","Ps P Ss S Ps P Ss S","Ss Ps S P S P","P S P S"],"a":0},"result":"<code>Ps Ss P S P S</code>","why":"Bola sinfni yuklashdan oldin ota sinf yuklanadi: avval ikkala static blok (bir martadan), keyin har bir <code>new S()</code> da P va S konstruktorlari."},
+   {"t":"Yuza nusxa tuzog‘i","task":"<pre class=\"code\">int[] a = {1, 2, 3};\nint[] b = a;          // nusxa emas!\nb[0] = 99;\nSystem.out.println(a[0]);</pre>","predict":{"q":"a[0] = ?","o":["1","99","0","Xato"],"a":1},"result":"<code>99</code>","why":"<code>b = a</code> yangi massiv yaratmaydi — ikki o‘zgaruvchi bitta massivga ko‘rsatadi. Mustaqil nusxa uchun <code>a.clone()</code> yoki <code>Arrays.copyOf(a, a.length)</code>.","more":"Nusxa konstruktorida massiv/ro‘yxat maydonlarini aynan shu sababli yangidan yaratamiz."}]
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: qahramonni satrdan yaratish</h3>
+    <p>Bir qator kiritiladi: <code>Ism;Sinf;HP</code> (masalan, <code>Alpomish;Jangchi;120</code>). HP qismi bo‘sh bo‘lishi mumkin (<code>Barchinoy;Sehrgar;</code>) — unda 100 olinsin; sinf ham bo‘sh bo‘lsa — <code>Jangchi</code>. <code>Qahramon</code> sinfini standart argumentli <code>__init__</code> va <code>satrdan</code> classmethod bilan yozing va obyektni <code>Ism | Sinf | HP</code> ko‘rinishida chiqaring. <span class="xp">+30 XP</span></p>
+    <div class="w-py" data-title="Qahramon.satrdan" data-stdin="Alpomish;Jangchi;120">
+    <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, sinf="Jangchi", hp=100):
+        pass   # maydonlarni to'ldiring
+
+    @classmethod
+    def satrdan(cls, satr):
+        pass   # satrni ajrating, bo'sh qismlarni tashlab yuboring
+
+q = Qahramon.satrdan(input())
+print(f"{q.ism} | {q.sinf} | {q.hp}")
+    </script>
+    <script type="application/json" class="testlar">[{"in":"Alpomish;Jangchi;120","out":"Alpomish | Jangchi | 120","nom":"hammasi berilgan"},{"in":"Barchinoy;Sehrgar;","out":"Barchinoy | Sehrgar | 100","nom":"HP bo‘sh"},{"in":"Qorajon;;","out":"Qorajon | Jangchi | 100","nom":"sinf va HP bo‘sh"},{"in":"Ayoz;;75","out":"Ayoz | Jangchi | 75","nom":"faqat sinf bo‘sh"}]</script>
+    <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, sinf="Jangchi", hp=100):
+        self.ism = ism
+        self.sinf = sinf
+        self.hp = hp
+
+    @classmethod
+    def satrdan(cls, satr):
+        ism, sinf, hp = satr.split(";")
+        q = cls(ism)
+        if sinf:
+            q.sinf = sinf
+        if hp:
+            q.hp = int(hp)
+        return q
+
+q = Qahramon.satrdan(input())
+print(f"{q.ism} | {q.sinf} | {q.hp}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Resurslarni boshqarish" data-sub="7.2-mavzu">
+  <h2>Resurslarni boshqarish tamoyillari ko‘rib chiqiladi</h2>
+  <p class="lead-p">Obyekt tug‘ildi, ishladi. Endi u «o‘lishi» va egallagan narsalarini qaytarishi kerak. Bu narsalar — <b>resurslar</b>: xotira, ochiq fayllar, tarmoq ulanishlari, ma’lumotlar bazasi bilan aloqa, qulflar. Kutubxonadan olingan kitobni qaytarmasangiz, boshqa talaba ololmaydi — resurs bilan ham xuddi shunday.</p>
+
+  <div class="table-wrap"><div class="cap">7.2-jadval. Resurs turlari va ular «qaytarilmasa» nima bo‘ladi</div>
+  <table><thead><tr><th>Resurs</th><th>Misol</th><th>Qaytarilmasa…</th><th>Kim qaytaradi (Java)</th></tr></thead><tbody>
+    <tr><td>Xotira (heap)</td><td><code>new Qahramon()</code></td><td>Xotira to‘lib, <code>OutOfMemoryError</code></td><td>Garbage Collector — avtomatik</td></tr>
+    <tr><td>Fayl</td><td>saqlash fayli, log</td><td>Ma’lumot diskka yozilmay qoladi, OS fayl limitiga yetadi</td><td>Dasturchi: <code>close()</code></td></tr>
+    <tr><td>Tarmoq ulanishi</td><td>Payme/Click to‘lov API</td><td>Server ulanishlari tugaydi</td><td>Dasturchi: <code>close()</code></td></tr>
+    <tr><td>MB ulanishi</td><td>JDBC <code>Connection</code></td><td>Ulanishlar havzasi (pool) bo‘shaydi, sayt «qotadi»</td><td>Dasturchi: <code>close()</code></td></tr>
+    <tr><td>Qulf (lock)</td><td><code>ReentrantLock</code></td><td>Boshqa oqimlar abadiy kutadi (deadlock)</td><td>Dasturchi: <code>unlock()</code></td></tr>
+  </tbody></table></div>
+  <p>Asosiy tamoyil: <b>xotirani</b> zamonaviy tillarda avtomatika boshqaradi, <b>qolgan resurslarni</b> esa — dasturchi. Uchta til buni uch xil hal qiladi.</p>
+
+  <h3>C++: destruktor va RAII</h3>
+  <p>C++’da obyekt yo‘q qilinayotganda <b>destruktor</b> — <code>~SinfNomi()</code> — chaqiriladi. Muhimi: bu <b>aniq bir paytda</b> sodir bo‘ladi — lokal obyekt o‘z blokidan (<code>{ }</code>) chiqilganda yoki <code>new</code> bilan yaratilgan obyekt <code>delete</code> qilinganda. Bir blokdagi obyektlar yaratilish tartibiga <b>teskari</b> tartibda yo‘q qilinadi.</p>
+<pre class="code"><span class="code-cap">main.cpp — konstruktor va destruktor (C++)</span><span class="tk">#include &lt;iostream&gt;</span>
+<span class="tk">#include &lt;string&gt;</span>
+<span class="tk">using</span> <span class="tk">namespace</span> std;
+
+<span class="tk">class</span> <span class="tb">Qahramon</span> {
+    string ism;
+<span class="tk">public</span>:
+    <span class="tb">Qahramon</span>(string i) : ism(i) { cout &lt;&lt; ism &lt;&lt; <span class="ts">" tug‘ildi\n"</span>; }
+    ~<span class="tb">Qahramon</span>()                  { cout &lt;&lt; ism &lt;&lt; <span class="ts">" xayrlashdi\n"</span>; }   <span class="tc">// destruktor</span>
+};
+
+<span class="tk">int</span> main() {
+    <span class="tb">Qahramon</span> a(<span class="ts">"Alpomish"</span>);
+    {
+        <span class="tb">Qahramon</span> b(<span class="ts">"Barchinoy"</span>);
+        cout &lt;&lt; <span class="ts">"ichki blok tugayapti\n"</span>;
+    }                                   <span class="tc">// ← b shu yerda yo‘q qilinadi</span>
+    <span class="tb">Qahramon</span>* c = <span class="tk">new</span> <span class="tb">Qahramon</span>(<span class="ts">"Qorajon"</span>);
+    <span class="tk">delete</span> c;                           <span class="tc">// ← c ning destruktori shu yerda</span>
+    cout &lt;&lt; <span class="ts">"main tugayapti\n"</span>;
+    <span class="tk">return</span> <span class="tn">0</span>;
+}                                       <span class="tc">// ← a shu yerda yo‘q qilinadi</span></pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol (g++ main.cpp &amp;&amp; ./a.out)</span></div><pre>Alpomish tug‘ildi
+Barchinoy tug‘ildi
+ichki blok tugayapti
+Barchinoy xayrlashdi
+Qorajon tug‘ildi
+Qorajon xayrlashdi
+main tugayapti
+Alpomish xayrlashdi</pre></div>
+  <div class="callout def"><span class="ct">RAII</span><p><strong>RAII (Resource Acquisition Is Initialization)</strong> — «resursni olish = obyektni yaratish». Resurs konstruktorda olinadi, destruktorda qaytariladi. Obyekt blokdan chiqqanda resurs <b>albatta</b> qaytadi — hatto xato (exception) yuz bersa ham. C++ standart kutubxonasidagi <code>std::fstream</code>, <code>std::unique_ptr</code>, <code>std::lock_guard</code> shunday ishlaydi.</p></div>
+
+  <h3>Java: destruktor yo‘q — Garbage Collector bor</h3>
+  <p>Java’da <code>delete</code> ham, destruktor ham yo‘q. Obyektga hech qayerdan — lokal o‘zgaruvchilar, <code>static</code> maydonlar, boshqa «tirik» obyektlardan — yetib bo‘lmay qolsa, u <b>GC uchun nomzod</b> bo‘ladi. Bu boshlang‘ich nuqtalar <b>GC ildizlari</b> (GC roots) deyiladi. Garbage Collector ildizlardan boshlab yetib boriladigan obyektlarni belgilaydi (<b>mark</b>), qolganlarini o‘chiradi (<b>sweep</b>). Qachon ishlashini <b>JVM o‘zi hal qiladi</b>; <code>System.gc()</code> faqat iltimos, buyruq emas.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-ok:</div><h4>Afzalligi</h4><p>Xotira oqishi (memory leak) va «osilib qolgan havola» (dangling pointer) xatolarining katta qismi yo‘qoladi.</p></div>
+    <div class="feature"><div class="ic">:ik-ogoh:</div><h4>Kamchiligi</h4><p>Obyekt <b>qachon</b> o‘chirilishi noma’lum. Fayl yoki ulanishni GC’ga ishonib qoldirib bo‘lmaydi.</p></div>
+    <div class="feature"><div class="ic">:ik-aralash:</div><h4>Halqalar</h4><p>Ikki obyekt bir-biriga ko‘rsatsa ham, ildizlardan uzilgan bo‘lsa — GC ularni yig‘adi.</p></div>
+  </div>
+
+  <h3>Laboratoriya: Garbage Collector animatori</h3>
+  <p>Chapda — <code>main</code> metodining stek o‘zgaruvchilari (GC ildizlari), o‘ngda — heap’dagi obyektlar. <b>«Keyingi qadam»</b> bilan Java kodini satrma-satr bajaring. Istalgan paytda «axlat» deb o‘ylagan obyektlarni <b>bosib belgilang</b>, keyin <b>«GC ni ishga tushirish»</b> tugmasini bosing — GC avval tirik obyektlarni yashil rang bilan belgilaydi, so‘ng qolganlarini o‘chiradi va sizning bashoratingiz bilan solishtiradi.</p>
+  <div class="card" id="m07-gc">
+    <style>
+      #m07-gc .gc-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px}
+      @media (max-width:720px){#m07-gc .gc-g{grid-template-columns:1fr}}
+      #m07-gc ol.gc-code{margin:0;padding:8px 8px 8px 2.6em;background:var(--code-bg);border:1px solid var(--code-line);border-radius:12px;font:12.5px/1.65 var(--f-mono);color:#CBD5E1;max-height:330px;overflow:auto}
+      #m07-gc ol.gc-code li{padding:0 6px;border-radius:5px;white-space:pre-wrap}
+      #m07-gc ol.gc-code li.done{color:#7A84A8}
+      #m07-gc ol.gc-code li.cur{background:rgba(251,191,36,.22);color:#FDE68A}
+      #m07-gc svg.gc-svg{width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+      #m07-gc .gc-obj{cursor:pointer}
+      #m07-gc .gc-log{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:.95rem;min-height:3em}
+      #m07-gc .gc-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+      #m07-gc .gc-leg{font-size:.85rem;color:var(--muted);margin-top:6px}
+    </style>
+    <h4 style="margin-top:0">:ik-axlat: Heap va GC ildizlari</h4>
+    <div class="gc-g">
+      <ol class="gc-code"></ol>
+      <div><svg class="gc-svg" viewBox="0 0 560 330" role="img" aria-label="Stek va heap"></svg>
+      <div class="gc-leg">Sariq ramka — siz «axlat» deb belgilagan obyekt. Yashil — GC topgan tirik obyekt. Qizil — o‘chirilgan.</div></div>
+    </div>
+    <div class="gc-log">Boshlash uchun «Keyingi qadam» tugmasini bosing.</div>
+    <div class="gc-bar">
+      <button class="btn sm primary gc-next" type="button">Keyingi qadam ▶</button>
+      <button class="btn sm gc-run" type="button">:ik-axlat: GC ni ishga tushirish</button>
+      <button class="btn sm gc-reset" type="button">↺ Qaytadan</button>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m07-gc'); if(!w) return;
+    var NS='http://www.w3.org/2000/svg', svg=w.querySelector("svg.gc-svg"), log=w.querySelector('.gc-log'), ol=w.querySelector('.gc-code');
+    var VARS=['a','b','c','x','y'];
+    var POS={1:[250,50],2:[440,50],3:[250,165],4:[300,235],5:[480,290]};
+    var STEPS=[
+      {c:'Qahramon a = new Qahramon("Alpomish");',f:function(s){s.o[1]={n:'Alpomish',t:'Qahramon',r:{}};s.v.a=1;},m:'Heap’da Alpomish obyekti yaratildi, a unga ko‘rsatadi.'},
+      {c:'Qahramon b = new Qahramon("Barchinoy");',f:function(s){s.o[2]={n:'Barchinoy',t:'Qahramon',r:{}};s.v.b=2;},m:'Ikkinchi obyekt. Hozircha ikkalasi ham tirik.'},
+      {c:'a.dost = b;',f:function(s){s.o[1].r.dost=2;},m:'Alpomish obyektining dost maydoni Barchinoyga ko‘rsatadi.'},
+      {c:'b = null;',f:function(s){s.v.b=null;},m:'b endi hech narsaga ko‘rsatmaydi. Lekin Barchinoy hali tirik: a → dost orqali yetib boriladi!'},
+      {c:'Qahramon c = new Qahramon("Qorajon");',f:function(s){s.o[3]={n:'Qorajon',t:'Qahramon',r:{}};s.v.c=3;},m:'Uchinchi obyekt yaratildi.'},
+      {c:'c = a;',f:function(s){s.v.c=1;},m:'c endi Alpomishga ko‘rsatadi. Qorajonga hech kim ko‘rsatmaydi — u GC nomzodi.'},
+      {c:'a.dost = null;',f:function(s){delete s.o[1].r.dost;},m:'Barchinoyga oxirgi yo‘l ham uzildi — u ham nomzod.'},
+      {c:'Ajdar x = new Ajdar("Smaug");',f:function(s){s.o[4]={n:'Smaug',t:'Ajdar',r:{}};s.v.x=4;},m:'Ajdar obyekti.'},
+      {c:'Ajdar y = new Ajdar("Drogon");',f:function(s){s.o[5]={n:'Drogon',t:'Ajdar',r:{}};s.v.y=5;},m:'Ikkinchi ajdar.'},
+      {c:'x.dushman = y; y.dushman = x;',f:function(s){s.o[4].r.dushman=5;s.o[5].r.dushman=4;},m:'Ajdarlar bir-biriga ko‘rsatadi — halqa (cycle) hosil bo‘ldi.'},
+      {c:'x = null; y = null;',f:function(s){s.v.x=null;s.v.y=null;},m:'Ikkala ajdar bir-biriga ko‘rsatib turibdi, lekin ildizlardan (stekdan) ularga yo‘l yo‘q. Ular ham axlat!'},
+      {c:'a = null;',f:function(s){s.v.a=null;},m:'a null bo‘ldi, lekin Alpomish tirik: c hali unga ko‘rsatadi.'}
+    ];
+    var S,k,guess,busy;
+    function reset(){ S={o:{},v:{a:null,b:null,c:null,x:null,y:null},live:{},dead:{}}; k=0; guess={}; busy=false;
+      ol.innerHTML=''; STEPS.forEach(function(st){ var li=document.createElement('li'); li.textContent=st.c; ol.appendChild(li); });
+      log.textContent='Boshlash uchun «Keyingi qadam» tugmasini bosing.'; draw(); }
+    function E(t,a,txt){ var e=document.createElementNS(NS,t); for(var q in a) e.setAttribute(q,a[q]); if(txt!=null) e.textContent=txt; svg.appendChild(e); return e; }
+    function arrow(x1,y1,x2,y2,col,dash){
+      var dx=x2-x1, dy=y2-y1, L=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/L, uy=dy/L;
+      var ex=x2-ux*44, ey=y2-uy*28;
+      E('line',{x1:x1,y1:y1,x2:ex,y2:ey,stroke:col,'stroke-width':2,'stroke-dasharray':dash||''});
+      var a1=Math.atan2(ey-y1,ex-x1);
+      E('polygon',{points:ex+','+ey+' '+(ex-10*Math.cos(a1-0.4))+','+(ey-10*Math.sin(a1-0.4))+' '+(ex-10*Math.cos(a1+0.4))+','+(ey-10*Math.sin(a1+0.4)),fill:col});
+    }
+    function draw(){
+      while(svg.firstChild) svg.removeChild(svg.firstChild);
+      E('rect',{x:8,y:8,width:120,height:314,rx:12,fill:'rgba(96,165,250,.08)',stroke:'#60A5FA'});
+      E('text',{x:68,y:30,'text-anchor':'middle',fill:'#60A5FA','font-size':13,'font-weight':700},'STEK (main)');
+      E('text',{x:345,y:24,'text-anchor':'middle',fill:'#CBBFA4','font-size':13,'font-weight':700},'HEAP');
+      VARS.forEach(function(v,i){
+        var y=60+i*55; E('rect',{x:22,y:y-18,width:92,height:36,rx:8,fill:'#0B1020',stroke:'#60A5FA'});
+        E('text',{x:40,y:y+5,fill:'#FDE68A','font-size':15,'font-family':'monospace'},v);
+        var t=S.v[v]; E('text',{x:100,y:y+5,'text-anchor':'end',fill:t?'#34D399':'#7A84A8','font-size':12,'font-family':'monospace'},t?'●':'null');
+      });
+      Object.keys(S.o).forEach(function(id){ var o=S.o[id]; if(S.dead[id]==='gone') return; Object.keys(o.r).forEach(function(f){ var t=o.r[f]; if(!S.o[t]||S.dead[t]==='gone') return; var p=POS[id],q=POS[t];
+        var mut=Object.keys(S.o[t].r).some(function(ff){return S.o[t].r[ff]==id;}); var off=mut?(+id<+t?-7:7):0;
+        arrow(p[0]+off,p[1]+off,q[0]+off,q[1]+off,'#A78BFA'); E('text',{x:(p[0]+q[0])/2+off,y:(p[1]+q[1])/2-6+off,'text-anchor':'middle',fill:'#A78BFA','font-size':11},f); }); });
+      VARS.forEach(function(v,i){ var t=S.v[v]; if(t && S.o[t] && S.dead[t]!=='gone'){ var q=POS[t]; arrow(114,60+i*55,q[0],q[1],'#34D399'); } });
+      Object.keys(S.o).forEach(function(id){
+        if(S.dead[id]==='gone') return;
+        var o=S.o[id], p=POS[id], g=document.createElementNS(NS,'g'); g.setAttribute('class','gc-obj'); svg.appendChild(g);
+        var st='#CBBFA4', fill='rgba(255,255,255,.06)', sw=1.5, da='';
+        if(S.live[id]){ st='#34D399'; fill='rgba(52,211,153,.2)'; sw=3; }
+        if(S.dead[id]==='dying'){ st='#FB7185'; fill='rgba(251,113,133,.25)'; sw=3; }
+        if(guess[id]){ da='6 4'; if(!S.live[id]&&S.dead[id]!=='dying'){ st='#FBBF24'; sw=3; } }
+        var r=document.createElementNS(NS,'rect'); var at={x:p[0]-44,y:p[1]-28,width:88,height:56,rx:12,fill:fill,stroke:st,'stroke-width':sw,'stroke-dasharray':da}; for(var q in at) r.setAttribute(q,at[q]); g.appendChild(r);
+        var t1=document.createElementNS(NS,'text'); t1.setAttribute('x',p[0]); t1.setAttribute('y',p[1]-4); t1.setAttribute('text-anchor','middle'); t1.setAttribute('fill','#F5EEDC'); t1.setAttribute('font-size','13'); t1.setAttribute('font-weight','700'); t1.textContent=o.n; g.appendChild(t1);
+        var t2=document.createElementNS(NS,'text'); t2.setAttribute('x',p[0]); t2.setAttribute('y',p[1]+15); t2.setAttribute('text-anchor','middle'); t2.setAttribute('fill','#8E8270'); t2.setAttribute('font-size','11'); t2.textContent=o.t+(guess[id]?' · axlat?':''); g.appendChild(t2);
+        g.addEventListener('click',function(){ if(busy) return; guess[id]=!guess[id]; draw(); });
+      });
+      Array.prototype.forEach.call(ol.children,function(li,i){ li.className=i<k-1?'done':(i===k-1?'cur':''); });
+    }
+    function next(){ if(busy) return; if(k>=STEPS.length){ log.innerHTML=':ik-bayroq: Dastur tugadi. GC ni ishga tushiring yoki «Qaytadan» bosing.'; return; }
+      S.live={}; STEPS[k].f(S); log.textContent=(k+1)+'-qadam: '+STEPS[k].m; k++; draw(); }
+    function gc(){
+      if(busy) return; var ids=Object.keys(S.o).filter(function(id){return S.dead[id]!=='gone';});
+      if(!ids.length){ log.textContent='Heap bo‘sh — GC ga ish yo‘q.'; return; }
+      busy=true; S.live={};
+      var order=[], seen={}, qu=[];
+      VARS.forEach(function(v){ var t=S.v[v]; if(t&&!seen[t]&&S.dead[t]!=='gone'){ seen[t]=1; qu.push(t); } });
+      while(qu.length){ var id=qu.shift(); order.push(id); Object.keys(S.o[id].r).forEach(function(f){ var t=S.o[id].r[f]; if(!seen[t]&&S.dead[t]!=='gone'){ seen[t]=1; qu.push(t); } }); }
+      log.textContent='MARK: ildizlardan (stek o‘zgaruvchilaridan) boshlab tirik obyektlar belgilanmoqda…';
+      var i=0; (function step(){ if(i<order.length){ S.live[order[i]]=1; i++; draw(); setTimeout(step,450); return; }
+        var dead=ids.filter(function(id){return !seen[id];});
+        dead.forEach(function(id){ S.dead[id]='dying'; }); draw();
+        var togri=dead.filter(function(id){return guess[id];}).length, ortiqcha=ids.filter(function(id){return guess[id]&&seen[id];}).length;
+        var nom=dead.map(function(id){return S.o[id].n;}).join(', ')||'hech narsa';
+        log.innerHTML='SWEEP: o‘chiriladi — <b>'+nom+'</b>. Bashoratingiz: to‘g‘ri topilgan '+togri+' / '+dead.length+(ortiqcha?', tirik obyektni axlat deb belgilagansiz: '+ortiqcha:'')+'.'+(togri===dead.length&&!ortiqcha?' :ik-kubok: Siz GC dan qolishmaysiz!':'');
+        if(window.KG && k>=STEPS.length) window.KG.setScore('m07-gc',(togri===dead.length&&!ortiqcha)?1:0,1,'GC animatori');
+        setTimeout(function(){ dead.forEach(function(id){ S.dead[id]='gone'; delete guess[id]; }); S.live={}; busy=false; draw(); },1400);
+      })();
+    }
+    w.querySelector('.gc-next').addEventListener('click',next);
+    w.querySelector('.gc-run').addEventListener('click',gc);
+    w.querySelector('.gc-reset').addEventListener('click',reset);
+    reset();
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>HotSpot JVM heap’ni «avlodlar»ga bo‘ladi: yangi obyektlar <b>young</b> qismida tug‘iladi, ko‘p GC’dan omon qolganlari <b>old</b> qismga ko‘chadi. Sababi kuzatuv: obyektlarning aksariyati «yosh o‘ladi» (masalan, metod ichidagi vaqtinchalik satrlar). Java 9 dan beri standart yig‘uvchi — <b>G1</b>. <code>java -Xlog:gc Main</code> buyrug‘i GC qachon ishlaganini konsolga chiqaradi.</p></div>
+
+  <h3>finalize() — nima uchun undan voz kechildi?</h3>
+  <p>Java’ning dastlabki versiyalarida «destruktorga o‘xshash» <code>protected void finalize()</code> metodi bor edi: GC obyektni o‘chirishdan oldin uni chaqirishi <b>mumkin</b> edi. Amalda u yomon chiqdi:</p>
+  <ul class="checklist">
+    <li><b>Qachon</b> chaqirilishi noma’lum — sekundlardan keyin ham, soatlardan keyin ham; dastur tugaguncha umuman chaqirilmasligi ham mumkin.</li>
+    <li>GC’ni sekinlashtiradi: finalize’li obyekt kamida ikki GC siklidan omon qoladi.</li>
+    <li>Ichida obyektni yana «tiriltirish» (biror maydonga <code>this</code> ni yozish) mumkin edi — xavfli va chalkash.</li>
+    <li>Ichidagi xato (exception) jimgina yutib yuboriladi.</li>
+  </ul>
+  <p>Shu sabab <code>finalize()</code> <b>Java 9</b> da eskirgan (<code>@Deprecated</code>) deb belgilandi, <b>Java 18</b> da esa (JEP 421) kelajakda olib tashlanishi e’lon qilindi. Zaxira chora sifatida Java 9 dagi <code>java.lang.ref.Cleaner</code> bor, lekin asosiy yo‘l — resursni <b>aniq yopish</b>.</p>
+
+  <h3>try-with-resources va AutoCloseable</h3>
+  <p>Java 7 da paydo bo‘lgan bu konstruksiya — Java’ning RAII’ga eng yaqin javobi. Qavs ichida e’lon qilingan har bir resurs <code>AutoCloseable</code> interfeysini (yagona metodi — <code>close()</code>) amalga oshirishi shart. Blok qanday tugashidan qat’i nazar — oddiy, <code>return</code> bilan yoki xato bilan — <code>close()</code> chaqiriladi, bir nechta resurs bo‘lsa <b>teskari tartibda</b>.</p>
+<pre class="code"><span class="code-cap">Main.java — mash’al g‘orda</span><span class="tk">class</span> <span class="tb">Mashal</span> <span class="tk">implements</span> <span class="tb">AutoCloseable</span> {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> nom;
+    <span class="tb">Mashal</span>(<span class="tb">String</span> nom) {
+        <span class="tk">this</span>.nom = nom;
+        <span class="tb">System</span>.out.println(nom + <span class="ts">" yoqildi"</span>);
+    }
+    <span class="tk">void</span> yorit() { <span class="tb">System</span>.out.println(nom + <span class="ts">" g‘orni yoritmoqda"</span>); }
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tk">void</span> close() { <span class="tb">System</span>.out.println(nom + <span class="ts">" o‘chirildi"</span>); }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tk">try</span> (<span class="tb">Mashal</span> a = <span class="tk">new</span> <span class="tb">Mashal</span>(<span class="ts">"1-mash’al"</span>);
+             <span class="tb">Mashal</span> b = <span class="tk">new</span> <span class="tb">Mashal</span>(<span class="ts">"2-mash’al"</span>)) {
+            a.yorit();
+            b.yorit();
+        }                                   <span class="tc">// ← b.close(), keyin a.close()</span>
+        <span class="tb">System</span>.out.println(<span class="ts">"G‘ordan chiqdik"</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>1-mash’al yoqildi
+2-mash’al yoqildi
+1-mash’al g‘orni yoritmoqda
+2-mash’al g‘orni yoritmoqda
+2-mash’al o‘chirildi
+1-mash’al o‘chirildi
+G‘ordan chiqdik</pre></div>
+  <p>Endi blok ichida xato yuz bersa nima bo‘lishini ko‘ramiz. Diqqat: <code>close()</code> <b>catch</b> blokidan ham oldin ishlaydi.</p>
+<pre class="code"><span class="code-cap">Xato paytida ham resurs yopiladi</span><span class="tk">try</span> (<span class="tb">Mashal</span> m = <span class="tk">new</span> <span class="tb">Mashal</span>(<span class="ts">"Mash’al"</span>)) {
+    <span class="tb">System</span>.out.println(<span class="ts">"Ajdar hujum qildi!"</span>);
+    <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalStateException</span>(<span class="ts">"qahramon yiqildi"</span>);
+} <span class="tk">catch</span> (<span class="tb">IllegalStateException</span> e) {
+    <span class="tb">System</span>.out.println(<span class="ts">"catch: "</span> + e.getMessage());
+} <span class="tk">finally</span> {
+    <span class="tb">System</span>.out.println(<span class="ts">"finally"</span>);
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>Mash’al yoqildi
+Ajdar hujum qildi!
+Mash’al o‘chirildi
+catch: qahramon yiqildi
+finally</pre></div>
+  <div class="grid c2">
+<pre class="code"><span class="code-cap">Eski usul (Java 6): uzun va xatoga moyil</span><span class="tb">BufferedReader</span> r = <span class="tk">null</span>;
+<span class="tk">try</span> {
+    r = <span class="tk">new</span> <span class="tb">BufferedReader</span>(<span class="tk">new</span> <span class="tb">FileReader</span>(<span class="ts">"save.txt"</span>));
+    <span class="tb">System</span>.out.println(r.readLine());
+} <span class="tk">finally</span> {
+    <span class="tk">if</span> (r != <span class="tk">null</span>) {
+        r.close();       <span class="tc">// bu ham xato berishi mumkin!</span>
+    }
+}</pre>
+<pre class="code"><span class="code-cap">Zamonaviy usul (Java 7+)</span><span class="tk">try</span> (<span class="tb">BufferedReader</span> r = <span class="tb">Files</span>.newBufferedReader(
+                            <span class="tb">Path</span>.of(<span class="ts">"save.txt"</span>))) {
+    <span class="tb">System</span>.out.println(r.readLine());
+}
+<span class="tc">// r.close() avtomatik, hatto xato bo‘lsa ham</span>
+<span class="tc">// (10-laboratoriya ishida batafsil)</span></pre>
+  </div>
+
+  <h3>Java → Python ko‘prigi: __del__ va with</h3>
+  <p>Python’da (aniqrog‘i, standart CPython’da) har bir obyektning <b>havolalar hisoblagichi</b> (reference count) bor: hisoblagich 0 ga tushishi bilan obyekt o‘chiriladi va <code>__del__</code> metodi chaqiriladi. Shu sabab <code>__del__</code> C++ destruktoriga o‘xshab ko‘rinadi — lekin unga ham resurs yopishni ishonib bo‘lmaydi: halqali havolalar alohida yig‘uvchi bilan, kechroq tozalanadi, boshqa Python implementatsiyalarida (PyPy) esa vaqti umuman boshqacha. Python’ning try-with-resources’i — <code>with</code> operatori va <code>__enter__</code>/<code>__exit__</code> metodlari.</p>
+  <div class="w-py" data-title="__del__: hisoblagich nolga tushganda" data-desc="Ishga tushiring: «xayrlashdi» qaysi qatordan keyin chiqishiga e’tibor bering. Keyin del b qatorini o‘chirib ko‘ring.">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism):
+        self.ism = ism
+        print(f"{ism} tug'ildi")
+
+    def __del__(self):                       # "destruktor"ga o'xshash
+        print(f"{self.ism} xayrlashdi")
+
+a = Qahramon("Alpomish")
+b = a                                        # ikkinchi havola
+del a
+print("a o'chirildi, lekin b hali bor")
+del b                                        # oxirgi havola -> __del__
+print("Dastur oxiri")
+  </script></div>
+  <div class="w-py" data-title="with: Python’dagi try-with-resources" data-desc="Mashal sinfi Java’dagi AutoCloseable bilan bir xil ishlaydi. Xato bo‘lgan ikkinchi blokda ham «o‘chirildi» chiqishini kuzating.">
+  <script type="text/plain" class="kod">
+class Mashal:
+    def __init__(self, nom):
+        self.nom = nom
+        print(nom, "yoqildi")
+
+    def __enter__(self):                     # try ( ... ) qismi
+        return self
+
+    def __exit__(self, tur, qiymat, iz):     # close() vazifasi
+        print(self.nom, "o'chirildi")
+        return False                         # xatoni yutib yubormaymiz
+
+    def yorit(self):
+        print(self.nom, "g'orni yoritmoqda")
+
+with Mashal("1-mash'al") as a, Mashal("2-mash'al") as b:
+    a.yorit()
+    b.yorit()
+print("G'ordan chiqdik")
+print("---")
+try:
+    with Mashal("Mash'al") as m:
+        print("Ajdar hujum qildi!")
+        raise RuntimeError("qahramon yiqildi")
+except RuntimeError as e:
+    print("except:", e)
+finally:
+    print("finally")
+  </script></div>
+
+  <div class="table-wrap"><div class="cap">7.3-jadval. Uch tilda obyektning tug‘ilishi va xayrlashuvi</div>
+  <table><thead><tr><th></th><th>C++</th><th>Java</th><th>Python</th></tr></thead><tbody>
+    <tr><td>Konstruktor</td><td><code>Sinf(...)</code>, overloading bor</td><td><code>Sinf(...)</code>, overloading bor</td><td><code>__init__</code> (bitta), standart argumentlar, <code>@classmethod</code></td></tr>
+    <tr><td>Xotirani kim bo‘shatadi</td><td>Dasturchi (<code>delete</code>) yoki RAII</td><td>Garbage Collector</td><td>Havola hisoblagichi + halqa yig‘uvchi</td></tr>
+    <tr><td>«Destruktor»</td><td><code>~Sinf()</code> — aniq paytda</td><td>Yo‘q (<code>finalize()</code> eskirgan)</td><td><code>__del__</code> — kafolatsiz</td></tr>
+    <tr><td>Resursni ishonchli yopish</td><td>Destruktor (RAII)</td><td><code>try (...) { }</code> + <code>AutoCloseable</code></td><td><code>with</code> + <code>__enter__/__exit__</code></td></tr>
+  </tbody></table></div>
+
+  <div class="w-py" data-title="Topshiriq: to‘lov sessiyasi" data-desc="Payme’ga o‘xshash to‘lov sessiyasi. Birinchi qatorda foydalanuvchi ismi, ikkinchisida bo‘luvchi son kiritiladi. Sessiya sinfini yozing: with boshlanganda «Sessiya ochildi: ISM», tugaganda (xato bo‘lsa ham!) «Sessiya yopildi: ISM» chiqsin. Blok ichida 100000 // son natijasi «Har biriga: N» deb chiqariladi. Nolga bo‘lishda tashqi except «Xato: nolga bo‘lish» chiqarsin." data-stdin="Aziz\n4">
+  <script type="text/plain" class="kod">
+class Sessiya:
+    def __init__(self, ism):
+        self.ism = ism
+
+    # __enter__ va __exit__ ni yozing
+
+
+ism = input()
+son = int(input())
+try:
+    with Sessiya(ism):
+        print("Har biriga:", 100000 // son)
+except ZeroDivisionError:
+    print("Xato: nolga bo'lish")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Aziz\n4","out":"Sessiya ochildi: Aziz\nHar biriga: 25000\nSessiya yopildi: Aziz","nom":"oddiy holat"},{"in":"Malika\n0","out":"Sessiya ochildi: Malika\nSessiya yopildi: Malika\nXato: nolga bo'lish","nom":"xato bo‘lganda ham yopiladi"},{"in":"Bobur\n3","out":"Sessiya ochildi: Bobur\nHar biriga: 33333\nSessiya yopildi: Bobur","nom":"butun bo‘lish"}]</script>
+  <script type="text/plain" class="yechim">
+class Sessiya:
+    def __init__(self, ism):
+        self.ism = ism
+
+    def __enter__(self):
+        print("Sessiya ochildi:", self.ism)
+        return self
+
+    def __exit__(self, tur, qiymat, iz):
+        print("Sessiya yopildi:", self.ism)
+        return False
+
+
+ism = input()
+son = int(input())
+try:
+    with Sessiya(ism):
+        print("Har biriga:", 100000 // son)
+except ZeroDivisionError:
+    print("Xato: nolga bo'lish")
+  </script></div>
+
+  <div class="w-quiz" data-title="Tez tekshiruv: resurslar"><script type="application/json">
+  [{"q":"Java’da obyekt qachon GC uchun nomzod bo‘ladi?","o":["Unga GC ildizlaridan (stek, static maydonlar) hech qanday yo‘l qolmaganda","Uning metodi oxirgi marta chaqirilganda","<code>finalize()</code> chaqirilganda","Dastur 1 daqiqa ishlaganda"],"a":0,"e":"Yetib bo‘lmaslik (unreachability) — yagona mezon. Halqa hosil qilgan obyektlar ham ildizdan uzilgan bo‘lsa yig‘iladi."},
+   {"q":"<code>System.gc()</code> chaqirilsa nima bo‘ladi?","o":["JVM’ga GC ni ishga tushirish «tavsiya» qilinadi, lekin kafolat yo‘q","Barcha obyektlar darhol o‘chiriladi","Dastur to‘xtaydi","Kompilyatsiya xatosi"],"a":0,"e":"Bu faqat iltimos. JVM uni e’tiborsiz qoldirishi ham mumkin."},
+   {"q":"try-with-resources’da ikkita resurs e’lon qilingan: <code>try (A a = ...; B b = ...)</code>. Qaysi tartibda yopiladi?","o":["Avval b, keyin a","Avval a, keyin b","Bir vaqtda","Faqat a yopiladi"],"a":0,"e":"Teskari tartibda — xuddi C++ destruktorlari kabi: oxirgi ochilgan birinchi yopiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>public void Qahramon(String ism)</code></td><td>Bu konstruktor emas, oddiy metod; <code>new Qahramon("Ali")</code> kompilyatsiya bo‘lmaydi</td><td>Qaytarish turini olib tashlang: <code>public Qahramon(String ism)</code></td></tr>
+    <tr><td><code>ism = ism;</code> (konstruktor ichida)</td><td>Parametr o‘z-o‘ziga yoziladi, maydon <code>null</code> qoladi</td><td><code>this.ism = ism;</code></td></tr>
+    <tr><td>Parametrli konstruktor yozib, <code>new Qahramon()</code> chaqirish</td><td>«constructor … cannot be applied to given types»</td><td>Parametrsiz konstruktorni ham qo‘shing</td></tr>
+    <tr><td><code>this(...)</code> konstruktor o‘rtasida</td><td>«call to this must be first statement in constructor»</td><td>Uni birinchi qatorga o‘tkazing</td></tr>
+    <tr><td>Nusxa konstruktorida <code>this.list = boshqa.list</code></td><td>Ikki obyekt bitta ro‘yxatni bo‘lishadi</td><td><code>new ArrayList&lt;&gt;(boshqa.list)</code></td></tr>
+    <tr><td>Faylni <code>finalize()</code> yoki GC’ga ishonib ochiq qoldirish</td><td>Fayl yopilmaydi, ma’lumot yo‘qoladi</td><td><code>try (...) { }</code></td></tr>
+    <tr><td>Python: <code>def __init__(self, inventar=[])</code></td><td>Hamma obyekt <b>bitta</b> ro‘yxatni bo‘lishadi</td><td><code>inventar=None</code>, ichida <code>self.inventar = inventar or []</code> yoki <code>list(...)</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: umumiy inventar" data-desc="Ikki qahramon yaratiladi, har biriga bittadan buyum qo‘shiladi. Lekin ikkinchi qahramonda birinchisining buyumi ham paydo bo‘lyapti! Dasturda 2 ta xato bor (bittasi — ism chiqmasligi). Har bir qahramonning faqat o‘z buyumi chiqsin." data-stdin="Qilich\nKamon">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, inventar=[]):
+        ism = ism
+        self.inventar = inventar
+
+    def ol(self, buyum):
+        self.inventar.append(buyum)
+
+a = Qahramon("Alpomish")
+b = Qahramon("Barchinoy")
+a.ol(input())
+b.ol(input())
+print(a.ism, a.inventar)
+print(b.ism, b.inventar)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Qilich\nKamon","out":"Alpomish ['Qilich']\nBarchinoy ['Kamon']","nom":"Qilich / Kamon"},{"in":"Qalqon\nEliksir","out":"Alpomish ['Qalqon']\nBarchinoy ['Eliksir']","nom":"Qalqon / Eliksir"}]</script>
+  <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, inventar=None):
+        self.ism = ism
+        self.inventar = list(inventar) if inventar else []
+
+    def ol(self, buyum):
+        self.inventar.append(buyum)
+
+a = Qahramon("Alpomish")
+b = Qahramon("Barchinoy")
+a.ol(input())
+b.ol(input())
+print(a.ism, a.inventar)
+print(b.ism, b.inventar)
+  </script></div>
+  <div class="callout note"><span class="ct">Nega shunday?</span><p>Python’da standart qiymat <code>[]</code> funksiya <b>e’lon qilinganda bir marta</b> yaratiladi va barcha chaqiruvlarda qayta ishlatiladi. Java’da bunday tuzoq yo‘q: maydon initsializatori <code>List&lt;String&gt; inventar = new ArrayList&lt;&gt;();</code> har bir <code>new</code> da qaytadan bajariladi.</p></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Konstruktor: nomi = sinf nomi, qaytarish turi yo‘q, faqat <code>new</code> da chaqiriladi.</li>
+    <li>Konstruktor yozilmasa — standart konstruktor; bittasi yozilsa — u yo‘qoladi.</li>
+    <li><code>this(...)</code> / <code>super(...)</code> — birinchi buyruq. Zanjirda «ichki» konstruktor matni oldin chiqadi.</li>
+    <li>Tartib: static blok (bir marta) → standart qiymatlar → super() → maydon initsializatorlari va { } → konstruktor tanasi.</li>
+    <li>Java’da destruktor yo‘q: xotirani GC yig‘adi, qachonligi noma’lum; <code>finalize()</code> eskirgan.</li>
+    <li>Fayl, ulanish, qulf — <code>try (...) { }</code> bilan; yopilish teskari tartibda, catch’dan oldin.</li>
+    <li>C++: <code>~Sinf()</code> + RAII; Python: <code>__init__</code>, <code>with</code> (<code>__del__</code> ga ishonmang).</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-oyin:</span><b>O‘yinlar</b>«Yangi o‘yin» — konstruktor; saqlash nuqtasi — nusxa konstruktori; o‘yindan chiqishda saqlash faylini yopish — resurs boshqaruvi.</div>
+    <div><span class="e">:ik-pul:</span><b>To‘lov tizimlari</b>Payme/Click serverida har bir to‘lov MB ulanishini oladi va <code>try (...)</code> bilan albatta qaytaradi — aks holda bir necha daqiqada ulanishlar tugaydi.</div>
+    <div><span class="e">:ik-kitob:</span><b>ARM kutubxonasi</b>Kitob olish — resursni olish, qaytarish — <code>close()</code>. Qaytarilmagan kitob navbatdagi talabaga yetmaydi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Java konstruktori <code>void</code> qaytaradi.","a":false,"e":"Konstruktorda qaytarish turi umuman yozilmaydi. <code>void</code> yozilsa, u oddiy metodga aylanadi."},
+   {"s":"Sinfda bitta parametrli konstruktor bo‘lsa, kompilyator baribir parametrsiz konstruktorni ham qo‘shadi.","a":false,"e":"Standart konstruktor faqat birorta ham konstruktor yozilmaganda qo‘shiladi."},
+   {"s":"static initsializatsiya bloki har bir <code>new</code> da bajariladi.","a":false,"e":"U sinf yuklanganda faqat bir marta bajariladi. Har bir <code>new</code> da <code>{ }</code> (static’siz) blok bajariladi."},
+   {"s":"Bir-biriga ko‘rsatuvchi, lekin stekdan uzilgan ikki Java obyekti GC tomonidan yig‘ilishi mumkin.","a":true,"e":"Java GC havolalarni sanamaydi, ildizlardan yetib bo‘lishni tekshiradi — halqalar muammo emas."},
+   {"s":"try-with-resources’da <code>close()</code> catch blokidan keyin chaqiriladi.","a":false,"e":"Resurslar try bloki tugashi bilan, catch va finally’dan <b>oldin</b> yopiladi."},
+   {"s":"C++’da lokal obyekt destruktori u e’lon qilingan blok tugashi bilan chaqiriladi.","a":true,"e":"Bu deterministik (aniq vaqtli) yo‘q qilish — RAII’ning asosi."}]
+  </script></div>
+  <div class="w-match" data-title="Tushuncha va uning tavsifi"><script type="application/json">
+  [["<code>this(...)</code>","Shu sinfning boshqa konstruktorini chaqirish"],["<code>super(...)</code>","Ota sinf konstruktorini chaqirish"],["<code>~Qahramon()</code>","C++ destruktori"],["<code>AutoCloseable</code>","try-with-resources uchun interfeys"],["<code>finalize()</code>","Java 9 dan eskirgan «tozalash» metodi"],["<code>__exit__</code>","Python with bloki tugaganda chaqiriladi"],["<code>static { }</code>","Sinf yuklanganda bir marta bajariladi"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="7-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Quyidagilardan qaysi biri Java konstruktorining to‘g‘ri sarlavhasi (<code>Sehrgar</code> sinfida)?","o":["<code>public Sehrgar(String ism)</code>","<code>public void Sehrgar(String ism)</code>","<code>public static Sehrgar(String ism)</code>","<code>public Sehrgar Sehrgar(String ism)</code>"],"a":0,"e":"Konstruktorda qaytarish turi yo‘q va u static bo‘lolmaydi."},
+   {"q":"Sinfda faqat <code>Qahramon(String ism)</code> konstruktori bor. <code>new Qahramon()</code> nima beradi?","o":["Kompilyatsiya xatosi","ism = null bo‘lgan obyekt","ism = \"\" bo‘lgan obyekt","Ishlash vaqtida NullPointerException"],"a":0,"e":"Standart konstruktor qo‘shilmagan — kompilyator mos konstruktor topolmaydi."},
+   {"q":"<code>new Ajdar()</code> bajarilganda birinchi navbatda nima ishlaydi (sinf hali yuklanmagan)?","o":["static initsializatsiya bloki","Konstruktor tanasi","Maydon initsializatorlari","Obyekt initsializatsiya bloki { }"],"a":0,"e":"Sinf birinchi ishlatilganda yuklanadi va static blok bir marta bajariladi."},
+   {"q":"Nusxa konstruktorida ro‘yxat maydonini <code>this.inv = boshqa.inv;</code> deb nusxalash nimaga olib keladi?","o":["Ikki obyekt bitta ro‘yxatni bo‘lishadi (yuza nusxa)","Ro‘yxat chuqur nusxalanadi","Kompilyatsiya xatosi","Ro‘yxat bo‘shab qoladi"],"a":0,"e":"Faqat havola nusxalanadi. Chuqur nusxa uchun <code>new ArrayList&lt;&gt;(boshqa.inv)</code>."},
+   {"q":"<code>A() { this(1); System.out.print(\"X\"); }</code> va <code>A(int n) { System.out.print(\"Y\"); }</code>. <code>new A()</code> natijasi?","o":["YX","XY","X","Y"],"a":0,"e":"this(1) birinchi bajariladi (Y), keyin A() qolgan qismi (X)."},
+   {"q":"Java’da destruktor vazifasini qisman bajaradigan va hozir eskirgan metod qaysi?","o":["<code>finalize()</code>","<code>close()</code>","<code>dispose()</code>","<code>~Object()</code>"],"a":0,"e":"finalize() Java 9 da deprecated, Java 18 da (JEP 421) olib tashlanishga belgilangan."},
+   {"q":"try-with-resources’da ishlatiladigan sinf qaysi interfeysni amalga oshirishi kerak?","o":["<code>AutoCloseable</code> (yoki <code>Closeable</code>)","<code>Runnable</code>","<code>Serializable</code>","<code>Comparable</code>"],"a":0,"e":"Kompilyator resurs turi AutoCloseable ekanini tekshiradi. Closeable — uning IOException tashlovchi vorisi."},
+   {"q":"C++’da bitta blokda <code>A a; B b;</code> e’lon qilingan. Blok tugaganda destruktorlar tartibi?","o":["~B, keyin ~A","~A, keyin ~B","Tartib noma’lum","Faqat ~A"],"a":0,"e":"Lokal obyektlar yaratilishiga teskari tartibda yo‘q qilinadi."},
+   {"q":"Python’da Java’dagi try-with-resources’ga eng yaqin vosita qaysi?","o":["<code>with</code> operatori va <code>__enter__/__exit__</code>","<code>__del__</code> metodi","<code>gc.collect()</code>","<code>del</code> operatori"],"a":0,"e":"with bloki tugashi bilan __exit__ albatta chaqiriladi. __del__ ning vaqti kafolatlanmagan."},
+   {"q":"Qaysi holatda Java obyekti GC tomonidan yig‘ila OLMAYDI?","o":["Unga static maydon orqali havola bor bo‘lsa","Ikki obyekt bir-biriga ko‘rsatsa, lekin ildizlardan uzilgan bo‘lsa","Unga ko‘rsatgan o‘zgaruvchiga null berilgan bo‘lsa","U yaratilgan metod tugagan bo‘lsa"],"a":0,"e":"static maydonlar — GC ildizlari; ular orqali yetib boriladigan obyekt «tirik»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Konstruktor nima va u oddiy metoddan qanday farq qiladi?</summary><p>Obyekt yaratilayotganda (<code>new</code>) avtomatik chaqiriladigan, maydonlarga boshlang‘ich qiymat beruvchi a’zo. Nomi sinf nomi bilan bir xil, qaytarish turi yo‘q, meros olinmaydi, faqat bir marta chaqiriladi.</p></details>
+    <details class="qa"><summary>Standart konstruktor qachon mavjud bo‘ladi va maydonlar qanday qiymat oladi?</summary><p>Sinfda birorta ham konstruktor yozilmaganda kompilyator qo‘shadi. Maydonlar: sonlar 0, boolean false, char '\u0000', havolalar null.</p></details>
+    <details class="qa"><summary>Konstruktorlarni qayta yuklash va this(...) zanjiri nima uchun kerak?</summary><p>Obyektni turli ma’lumotlar to‘plami bilan yaratish uchun bir nechta konstruktor yoziladi; takrorlanuvchi kodni bitta «asosiy» konstruktorga to‘plash uchun qolganlari <code>this(...)</code> bilan unga murojaat qiladi. this(...) birinchi buyruq bo‘lishi shart.</p></details>
+    <details class="qa"><summary>Nusxa konstruktori nima? Yuza va chuqur nusxa farqi?</summary><p>Shu sinf obyektini qabul qilib, nusxasini yaratuvchi konstruktor. Yuza nusxada ichki obyektlarga havolalar nusxalanadi (bo‘lishiladi), chuqurda — ichki obyektlar ham yangidan yaratiladi.</p></details>
+    <details class="qa"><summary>Obyekt yaratilganda initsializatsiya qaysi tartibda bajariladi?</summary><p>Sinf birinchi ishlatilganda static maydonlar va static bloklar (bir marta); har bir new da: standart qiymatlar → super(...) → maydon initsializatorlari va { } bloklar (matn tartibida) → konstruktor tanasi.</p></details>
+    <details class="qa"><summary>Destruktor nima? Java’da nima uchun destruktor yo‘q?</summary><p>Obyekt yo‘q qilinayotganda chaqiriladigan metod (C++’da ~Sinf()). Java’da xotirani GC avtomatik boshqaradi, obyekt qachon yo‘q qilinishi noma’lum — shuning uchun aniq vaqtda ishlaydigan destruktor tushunchasi yo‘q.</p></details>
+    <details class="qa"><summary>Garbage Collector obyektni qanday «axlat» deb topadi?</summary><p>GC ildizlaridan (stekdagi lokal o‘zgaruvchilar, static maydonlar va h.k.) boshlab havolalar bo‘ylab yurib, yetib boriladigan obyektlarni belgilaydi (mark). Belgilanmaganlari — axlat, ular o‘chiriladi (sweep).</p></details>
+    <details class="qa"><summary>finalize() ning kamchiliklari nimada va uning o‘rniga nima ishlatiladi?</summary><p>Chaqirilish vaqti noma’lum (umuman chaqirilmasligi mumkin), GC’ni sekinlashtiradi, obyektni tiriltirish mumkin, xatolar yutiladi. Java 9 da eskirgan; o‘rniga try-with-resources + AutoCloseable, zaxira sifatida Cleaner.</p></details>
+    <details class="qa"><summary>try-with-resources qanday ishlaydi?</summary><p>Qavs ichida e’lon qilingan AutoCloseable resurslar blok qanday tugashidan qat’i nazar (oddiy, return, exception) avtomatik yopiladi — teskari tartibda, catch va finally bloklaridan oldin.</p></details>
+    <details class="qa"><summary>RAII tamoyilini tushuntiring va Java/Python’dagi muqobilini ayting.</summary><p>Resurs konstruktorda olinadi va destruktorda qaytariladi, obyektning umri resursning umriga teng. Java’da muqobili — try-with-resources, Python’da — with konstruksiyasi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«C++ da OOP tamoyillari»</b> (4 soat). Destruktor va RAII aynan C++’ning OOP tamoyillaridan biri, shuning uchun bu darsda u Java bilan taqqoslab o‘rganiladi.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi sinfni <b>Java</b>’da yozing: kamida 3 ta konstruktor (parametrsiz, to‘liq, nusxa), <code>this(...)</code> zanjiri, bitta static hisoblagich.</li>
+    <li>Resurs qismini <code>AutoCloseable</code> sifatida yozib, <code>main</code> da try-with-resources bilan ishlating; konsol natijasini ekran rasmi bilan ilova qiling.</li>
+    <li>Xuddi shu sinfni <b>C++</b>’da konstruktor va destruktor bilan yozing; destruktorlar chaqirilish tartibini izohlang.</li>
+    <li>Qisqa (1 bet) taqqoslash: C++ destruktori, Java GC + try-with-resources, Python <code>with</code>.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kitob (ARM kutubxonasi): nom, muallif, nusxalar soni. Resurs — «IjaraVarag‘i»: ochilganda «kitob berildi», yopilganda «kitob qaytarildi».",
+   "Qahramon (RPG): ism, sinf, HP, inventar ro‘yxati. Resurs — «SaqlashFayli»: ochilganda «o‘yin yuklandi», yopilganda «o‘yin saqlandi».",
+   "BankKarta (Uzcard/Humo): raqam, egasi, balans. Resurs — «BankSessiyasi» (Click’ga o‘xshash): ochilganda va yopilganda xabar.",
+   "Talaba: F.I.Sh., guruh, kurs, baholar ro‘yxati. Resurs — «HEMIS ulanishi»: ochilganda «tizimga kirildi», yopilganda «chiqildi».",
+   "MetroChipta: bekat, sana, qolgan safarlar. Resurs — «Turniket»: ochilganda «o‘tish ochiq», yopilganda «turniket yopildi».",
+   "Mahsulot (Uzum Market): nom, narx, ombordagi soni. Resurs — «Savat sessiyasi»: yopilganda savat tozalanadi.",
+   "Avtomobil: model, yil, yurgan masofa. Resurs — «Dvigatel»: ochilganda «o‘t oldi», yopilganda «o‘chirildi».",
+   "TelegramBot: nomi, token, obunachilar soni. Resurs — «Ulanish»: ochilganda «serverga ulandi», yopilganda «uzildi».",
+   "Ajdar (RPG): ism, olov kuchi, oltin xazinasi. Resurs — «G‘or eshigi»: ochilganda va yopilganda xabar; ikki eshik — teskari tartibni ko‘rsating.",
+   "Kurs (onlayn platforma): nom, darslar ro‘yxati, talabalar soni. Resurs — «Video oqimi»: ochilganda «efir boshlandi», yopilganda «efir tugadi».",
+   "Xona (yotoqxona): raqam, sig‘im, yashovchilar ro‘yxati. Resurs — «Kalit»: olinganda va topshirilganda xabar.",
+   "Buyurtma (yetkazib berish xizmati): raqam, manzil, taomlar ro‘yxati. Resurs — «Kuryer sessiyasi»: ochilganda «kuryer yo‘lga chiqdi», yopilganda «yetkazildi»."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Java sinfi: 3 ta konstruktor, this(...) zanjiri, nusxa konstruktori chuqur nusxa qiladi</td><td>2</td></tr>
+    <tr><td>AutoCloseable resurs va try-with-resources to‘g‘ri ishlatilgan, natija ekran rasmi bilan</td><td>1</td></tr>
+    <tr><td>C++ varianti: konstruktor/destruktor, chaqirilish tartibi izohlangan</td><td>1</td></tr>
+    <tr><td>Uch til taqqoslanishi aniq va mustaqil yozilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Konstruktor</b>Obyektni «to‘liq tayyor» holda tug‘diradi: nomi = sinf nomi, qaytarish turi yo‘q.</div>
+    <div><b>Turlari</b>Standart, parametrsiz, parametrli, nusxa; private (Singleton) va record’ning ixcham konstruktori.</div>
+    <div><b>this(...) / super(...)</b>Faqat birinchi buyruq; zanjirda ichki konstruktor oldin tugaydi.</div>
+    <div><b>Tartib</b>static (bir marta) → standart qiymatlar → super → initsializatorlar → konstruktor tanasi.</div>
+    <div><b>Resurslar</b>Xotira — avtomatika; fayl, ulanish, qulf — dasturchining zimmasida.</div>
+    <div><b>Java GC</b>Ildizlardan yetib bo‘lmaydigan obyektlarni yig‘adi; vaqti noma’lum; finalize() eskirgan.</div>
+    <div><b>try-with-resources</b>AutoCloseable resurslar teskari tartibda, catch’dan oldin, albatta yopiladi.</div>
+    <div><b>C++ va Python</b>C++: ~Sinf() + RAII. Python: __init__, with/__exit__; __del__ ga ishonmang.</div>
+  </div>
+</section>

@@ -1,0 +1,668 @@
+<!--meta
+{
+  "lead": "O‘yinda hech qachon shunchaki «qahramon» uchramaydi — har doim aniq Jangchi, Sehrgar yoki Kamonchi. «Qahramon» — bu <b>g‘oya</b>, shablon. Java’da bunday g‘oyalar <b>abstrakt sinf</b> bilan ifodalanadi. «Ucha oladi», «to‘lov qabul qiladi» kabi <b>qobiliyatlar</b> esa — <b>interfeys</b> bilan. Bu darsda ularning farqini, Python’dagi ekvivalentlarini (<code>abc.ABC</code>, <code>Protocol</code>) va katta tizimlarda nega ular asosiy «g‘isht» ekanini o‘rganasiz.",
+  "goals": [
+    "abstrakt sinf va abstrakt metodni e’lon qila olasiz va ulardan obyekt yaratib bo‘lmasligini tushuntira olasiz",
+    "Java’da interfeys yaratib, sinfga bir nechta interfeysni implements qila olasiz (default, static metodlar bilan)",
+    "abstrakt sinf va interfeysning farqlarini jadval asosida tushuntirib, vaziyatga qarab to‘g‘risini tanlay olasiz",
+    "Python’da abc.ABC va @abstractmethod, shuningdek typing.Protocol bilan xuddi shu g‘oyalarni ifodalay olasiz",
+    "«interfeysga dasturlash» tamoyili orqali katta tizimlarda kuchsiz bog‘lanish, plaginlar va jamoaviy ishning ahamiyatini tushuntira olasiz"
+  ],
+  "z": "Shartnoma — kodning konstitutsiyasi",
+  "pyto": "Abstrakt sinf — <b>yarim tayyor uy</b>: poydevor va devorlar bor, faqat ichini voris bezaydi. Interfeys — <b>shartnoma</b>: «men bu ishlarni qila olaman» degan va’da, qanday qilishi esa har kimning o‘z ishi. Shu ikki obrazni eslab qolsangiz, dars yarmi o‘zlashtirildi."
+}
+-->
+<div class="hook"><b class="q">Nega Uzum Market yangi to‘lov tizimini ulash uchun butun saytni qayta yozmaydi?</b><p>Chunki kassa kodi aniq bir to‘lov tizimini emas, <b>«to‘lov tizimi» shartnomasini</b> biladi: «summa ber — natija qaytar». Payme ham, Click ham, bank kartasi ham shu shartnomani o‘zicha bajaradi. Yangi tizim kelsa — shunchaki yangi sinf yoziladi va ulanadi, xuddi rozetkaga yangi vilka tiqilgandek. Java’da bunday shartnoma <b>interfeys</b> deyiladi, umumiy kodi bor shablon esa <b>abstrakt sinf</b>.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Atamani o‘zingiz ta’riflab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Abstraksiya (abstraction)","d":"Muhim xususiyatlarni ajratib, ikkinchi darajali tafsilotlarni yashirish. «Nima qiladi» ko‘rsatiladi, «qanday qiladi» yashiriladi."},
+   {"t":"Abstrakt sinf (abstract class)","d":"<code>abstract</code> bilan belgilangan, obyekti yaratilmaydigan sinf. Maydonlar, konstruktor, tayyor va abstrakt metodlarga ega bo‘lishi mumkin."},
+   {"t":"Abstrakt metod","d":"Tanasiz metod: <code>abstract double yuza();</code>. Har bir aniq (abstrakt bo‘lmagan) voris uni albatta yozishi shart."},
+   {"t":"Aniq sinf (concrete class)","d":"Barcha metodlari amalga oshirilgan, obyekti yaratiladigan oddiy sinf."},
+   {"t":"Interfeys (interface)","d":"Sinf bajarishi kerak bo‘lgan metodlar ro‘yxati — shartnoma. Java: <code>interface</code>, sinf uni <code>implements</code> qiladi."},
+   {"t":"implements","d":"Sinf interfeysni amalga oshirishini bildiradi. Bir sinf bir nechta interfeysni implements qila oladi."},
+   {"t":"default metod","d":"Java 8+ : interfeys ichidagi tanasi bor metod. Uni amalga oshiruvchi sinflar o‘zgartirmasa ham meros oladi."},
+   {"t":"Kontrakt (shartnoma)","d":"Interfeys yoki abstrakt metodlar ro‘yxati: chaqiruvchi nimaga ishonishi mumkinligini belgilaydi."},
+   {"t":"abc.ABC, @abstractmethod","d":"Python’da abstrakt sinf yaratish vositasi (abc moduli). Abstrakt metodi qolgan sinfdan obyekt yaratilsa — TypeError."},
+   {"t":"Kuchsiz bog‘lanish (loose coupling)","d":"Modullar bir-birining aniq sinfini emas, interfeysini bilishi. Bittasini almashtirish boshqalarga ta’sir qilmaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Abstrakt sinf va interfeys" data-sub="6.1-mavzu">
+  <h2>Abstrakt klasslar va interfeyslarning farqlari ko‘rib chiqiladi</h2>
+  <p class="lead-p">4–5-ma’ruzalarda <code>Qahramon</code> oddiy sinf edi va <code>new Qahramon("Ali")</code> deb yaratsa bo‘lardi. Lekin «shunchaki qahramon» o‘yinda ma’nosiz, uning <code>hujum()</code> metodi esa «oddiy zarba» degan sun’iy javob qaytarardi. To‘g‘risi — <code>Qahramon</code> ni <b>abstrakt</b> qilish.</p>
+
+  <h3>Abstrakt sinf: yarim tayyor shablon</h3>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Abstrakt sinf</strong> — <code>abstract</code> kalit so‘zi bilan e’lon qilingan, <b>obyekti yaratilmaydigan</b> sinf. U umumiy holat (maydonlar), konstruktor, tayyor metodlar va <b>abstrakt metodlar</b> — tanasiz, faqat e’lon qilingan metodlarni o‘z ichiga oladi. Abstrakt metodni har bir aniq voris sinf amalga oshirishi shart.</p></div>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">abstract</span> <span class="tk">class</span> Shakl {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> nom;
+
+    Shakl(<span class="tb">String</span> nom) {                  <span class="tc">// abstrakt sinfda konstruktor bo'ladi</span>
+        <span class="tk">this</span>.nom = nom;
+    }
+
+    <span class="tk">abstract</span> <span class="tk">double</span> yuza();              <span class="tc">// tanasiz: "nima" bor, "qanday" yo'q</span>
+
+    <span class="tb">String</span> tavsif() {                    <span class="tc">// tayyor metod abstrakt metodni chaqiradi</span>
+        <span class="tk">return</span> nom + <span class="ts">": yuza = "</span> + <span class="tb">Math</span>.round(yuza() * <span class="tn">100</span>) / <span class="tn">100.0</span>;
+    }
+}
+
+<span class="tk">class</span> Doira <span class="tk">extends</span> Shakl {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tk">double</span> r;
+    Doira(<span class="tk">double</span> r) { <span class="tk">super</span>(<span class="ts">"Doira"</span>); <span class="tk">this</span>.r = r; }
+    <span class="tb">@Override</span> <span class="tk">double</span> yuza() { <span class="tk">return</span> <span class="tb">Math</span>.PI * r * r; }
+}
+
+<span class="tk">class</span> Tortburchak <span class="tk">extends</span> Shakl {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tk">double</span> a, b;
+    Tortburchak(<span class="tk">double</span> a, <span class="tk">double</span> b) { <span class="tk">super</span>(<span class="ts">"To'rtburchak"</span>); <span class="tk">this</span>.a = a; <span class="tk">this</span>.b = b; }
+    <span class="tb">@Override</span> <span class="tk">double</span> yuza() { <span class="tk">return</span> a * b; }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Shakl[] shakllar = { <span class="tk">new</span> Doira(<span class="tn">1.5</span>), <span class="tk">new</span> Tortburchak(<span class="tn">3</span>, <span class="tn">4.5</span>) };
+        <span class="tk">for</span> (Shakl s : shakllar) {
+            <span class="tb">System</span>.out.println(s.tavsif());
+        }
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>natija</span></div><pre>Doira: yuza = 7.07
+To'rtburchak: yuza = 13.5</pre></div>
+  <p>Endi ikki «taqiqlangan» harakatni sinab ko‘raylik. Kompilyator ikkalasini ham ushlaydi:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">:ik-taqiq: Abstrakt sinf obyekti</h4>
+<pre class="code">Shakl s = <span class="tk">new</span> Shakl(<span class="ts">"?"</span>);</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac</span></div><pre>error: Shakl is abstract; cannot be instantiated</pre></div>
+    </div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">:ik-taqiq: Abstrakt metod yozilmagan</h4>
+<pre class="code"><span class="tk">class</span> Kvadrat <span class="tk">extends</span> Shakl {
+    Kvadrat() { <span class="tk">super</span>(<span class="ts">"Kvadrat"</span>); }
+    <span class="tc">// yuza() unutildi</span>
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac</span></div><pre>error: Kvadrat is not abstract and does not override abstract method yuza() in Shakl</pre></div>
+    </div>
+  </div>
+  <p>E’tibor bering: <code>tavsif()</code> — ota sinfda yozilgan tayyor metod, lekin u <code>yuza()</code> ni chaqiradi, uni esa hali hech kim yozmagan. Bu xavfsiz, chunki abstrakt sinf obyektini yaratib bo‘lmaydi — <code>tavsif()</code> faqat aniq voris obyektida chaqiriladi va dinamik bog‘lanish (5-ma’ruza) vorisning <code>yuza()</code> sini topadi. Bu usul <b>Template Method</b> (shablon metod) namunasi deyiladi — 12-ma’ruzada uni GoF xulq namunalari qatorida uchratasiz.</p>
+
+  <h3>Python’da: abc.ABC va @abstractmethod</h3>
+  <p>Java’da <code>abstract class Shakl</code> — Python’da <code>class Shakl(ABC)</code>; Java’da <code>abstract double yuza();</code> — Python’da <code>@abstractmethod</code> bezakli metod. Farq: Java xatoni <b>kompilyatsiyada</b> ushlaydi, Python esa — <b>obyekt yaratilayotgan paytda</b> (<code>TypeError</code>).</p>
+  <div class="w-py" data-title="Abstrakt sinf — Python’da" data-desc="Ishga tushiring. Keyin Kvadrat sinfiga yuza() metodini qo‘shib, xato yo‘qolishini ko‘ring.">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+import math
+
+class Shakl(ABC):                      # Java: abstract class Shakl
+    def __init__(self, nom):
+        self.nom = nom
+
+    @abstractmethod
+    def yuza(self):                    # Java: abstract double yuza();
+        ...
+
+    def tavsif(self):                  # tayyor metod
+        return f"{self.nom}: yuza = {round(self.yuza(), 2)}"
+
+
+class Doira(Shakl):
+    def __init__(self, r):
+        super().__init__("Doira")
+        self.r = r
+    def yuza(self):
+        return math.pi * self.r ** 2
+
+
+class Kvadrat(Shakl):
+    def __init__(self, a):
+        super().__init__("Kvadrat")
+        self.a = a
+    # yuza() unutildi!
+
+
+print(Doira(1.5).tavsif())
+
+for sinf, arg in [(Shakl, "?"), (Kvadrat, 4)]:
+    try:
+        sinf(arg)
+    except TypeError as e:
+        print(f"{sinf.__name__}: TypeError -> {e}")
+
+print(Shakl.__abstractmethods__)
+  </script></div>
+
+  <h3>Interfeys: qobiliyat shartnomasi</h3>
+  <p>Ba’zan umumiy <b>ota</b> emas, umumiy <b>qobiliyat</b> kerak bo‘ladi. O‘rdak, dron va ajdarho uchadi, lekin ular qarindosh emas: biri — qush, biri — qurilma, biri — maxluq. Java’da bitta ota sinf qoidasi bor (4-ma’ruza), shuning uchun «ucha oladi» qobiliyati <b>interfeys</b> bilan beriladi va bir sinf <b>bir nechta</b> interfeysni amalga oshira oladi.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Interfeys</strong> — sinf bajarishi shart bo‘lgan metodlar to‘plamini e’lon qiluvchi tur (shartnoma). Java’da interfeys metodlari sukut bo‘yicha <code>public abstract</code>, maydonlari — <code>public static final</code> (konstanta). Java 8 dan <code>default</code> va <code>static</code> metodlar, Java 9 dan <code>private</code> metodlar ham yozish mumkin. Sinf interfeysni <code>implements</code> kalit so‘zi bilan amalga oshiradi.</p></div>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">interface</span> Uchadigan {
+    <span class="tk">int</span> MAX_BALANDLIK = <span class="tn">1000</span>;                   <span class="tc">// public static final</span>
+    <span class="tk">void</span> uch();                                 <span class="tc">// public abstract</span>
+    <span class="tk">default</span> <span class="tb">String</span> holat() {                    <span class="tc">// Java 8+: tanasi bor</span>
+        <span class="tk">return</span> <span class="ts">"havoda, max "</span> + MAX_BALANDLIK + <span class="ts">" m"</span>;
+    }
+}
+
+<span class="tk">interface</span> Suzadigan {
+    <span class="tk">void</span> suz();
+}
+
+<span class="tk">class</span> Ordak <span class="tk">implements</span> Uchadigan, Suzadigan {   <span class="tc">// ikki interfeys!</span>
+    <span class="tb">@Override</span> <span class="tk">public</span> <span class="tk">void</span> uch() { <span class="tb">System</span>.out.println(<span class="ts">"Ordak qanot qoqdi"</span>); }
+    <span class="tb">@Override</span> <span class="tk">public</span> <span class="tk">void</span> suz() { <span class="tb">System</span>.out.println(<span class="ts">"Ordak ko'lda suzdi"</span>); }
+}
+
+<span class="tk">class</span> Dron <span class="tk">implements</span> Uchadigan {
+    <span class="tb">@Override</span> <span class="tk">public</span> <span class="tk">void</span> uch() { <span class="tb">System</span>.out.println(<span class="ts">"Dron parraklarini aylantirdi"</span>); }
+    <span class="tb">@Override</span> <span class="tk">public</span> <span class="tb">String</span> holat() { <span class="tk">return</span> <span class="ts">"havoda, batareya 80%"</span>; }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Uchadigan[] osmon = { <span class="tk">new</span> Ordak(), <span class="tk">new</span> Dron() };
+        <span class="tk">for</span> (Uchadigan u : osmon) {
+            u.uch();
+            <span class="tb">System</span>.out.println(<span class="ts">"  "</span> + u.holat());
+        }
+        Suzadigan s = <span class="tk">new</span> Ordak();
+        s.suz();
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>natija</span></div><pre>Ordak qanot qoqdi
+  havoda, max 1000 m
+Dron parraklarini aylantirdi
+  havoda, batareya 80%
+Ordak ko'lda suzdi</pre></div>
+  <div class="callout warn"><span class="ct">Diqqat: public</span><p>Interfeys metodlari doim <code>public</code>. Amalga oshiruvchi sinfda <code>public</code> so‘zini unutsangiz (<code>void uch() {…}</code>), metod paket darajasida qoladi va xato chiqadi: <code>attempting to assign weaker access privileges; was public</code>.</p></div>
+  <p>Sinf bir vaqtda ham meros olib, ham interfeyslarni amalga oshira oladi: <code>class Ajdarho extends Qahramon implements Uchadigan, Suzadigan</code>. Avval <code>extends</code> (bitta), keyin <code>implements</code> (bir nechta).</p>
+
+  <h3>Farqlar jadvali (Java 17)</h3>
+  <div class="table-wrap"><div class="cap">6.1-jadval. Abstrakt sinf va interfeys</div>
+  <table><thead><tr><th>Mezon</th><th>Abstrakt sinf</th><th>Interfeys</th></tr></thead><tbody>
+    <tr><td>Kalit so‘z</td><td><code>abstract class</code>, voris: <code>extends</code></td><td><code>interface</code>, sinf: <code>implements</code></td></tr>
+    <tr><td>Obyekt yaratish</td><td>mumkin emas</td><td>mumkin emas</td></tr>
+    <tr><td>Nechtasidan foydalanish mumkin</td><td>faqat <b>bitta</b></td><td><b>istalgancha</b></td></tr>
+    <tr><td>Maydonlar (holat)</td><td>istalgan: private, protected, o‘zgaruvchan</td><td>faqat <code>public static final</code> konstantalar</td></tr>
+    <tr><td>Konstruktor</td><td>bor (vorislar <code>super(...)</code> bilan chaqiradi)</td><td>yo‘q</td></tr>
+    <tr><td>Metodlar</td><td>abstrakt + oddiy, istalgan kirish darajasi</td><td>abstrakt + <code>default</code> + <code>static</code> + <code>private</code> (Java 9+)</td></tr>
+    <tr><td>Kirish darajasi</td><td>istalgan</td><td>metodlar sukut bo‘yicha <code>public</code></td></tr>
+    <tr><td>Munosabat</td><td>«is-a» — kim ekanligi</td><td>«can-do» — nima qila olishi</td></tr>
+    <tr><td>Qachon tanlanadi</td><td>yaqin qarindosh sinflar umumiy holat va kodga ega</td><td>bog‘liq bo‘lmagan sinflarga umumiy qobiliyat kerak</td></tr>
+    <tr><td>Misol</td><td><code>Shakl</code>, <code>Qahramon</code>, <code>java.io.InputStream</code></td><td><code>Comparable</code>, <code>Runnable</code>, <code>List</code></td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Java 8 dan keyin chegara xiralashdi</span><p>Interfeysga <code>default</code> metodlar qo‘shilgach, u ham «tayyor kod» saqlay oladi. Lekin asosiy farq qoldi: interfeysda <b>holat (o‘zgaruvchan maydon) va konstruktor yo‘q</b>, sinf esa faqat <b>bitta</b> abstrakt sinfdan meros oladi. Ikki interfeysda bir xil <code>default</code> metod bo‘lsa, sinf uni albatta o‘zi qayta yozishi kerak — kompilyator «olmos muammosi»ni shunday hal qiladi.</p></div>
+
+  <h3>Python’da «interfeys»: ABC yoki Protocol</h3>
+  <p>Python’da <code>interface</code> kalit so‘zi yo‘q. Ikki yo‘l bor: (1) barcha metodlari abstrakt bo‘lgan <code>ABC</code> — <b>nominal</b> (sinf undan aniq meros olishi kerak, Java’dagi <code>implements</code> ga o‘xshash); (2) <code>typing.Protocol</code> — <b>strukturaviy</b> (kerakli metodlari bor har qanday sinf mos, ya’ni rasmiylashtirilgan duck typing). Java’da <code>implements Uchadigan</code> yozilmasa sinf Uchadigan hisoblanmaydi — Python <code>Protocol</code> ida esa yozish shart emas.</p>
+  <div class="w-py" data-title="Interfeys — Python’da: ABC va Protocol" data-desc="Ordak ikki «interfeys»dan meros oladi (Java’dagi implements Uchadigan, Suzadigan). Dron esa Protocol bo‘yicha hech narsadan meros olmasdan ham mos keladi.">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+from typing import Protocol, runtime_checkable
+
+class Uchadigan(ABC):                 # Java: interface Uchadigan
+    MAX_BALANDLIK = 1000
+    @abstractmethod
+    def uch(self): ...
+    def holat(self):                  # Java: default metod
+        return f"havoda, max {self.MAX_BALANDLIK} m"
+
+class Suzadigan(ABC):
+    @abstractmethod
+    def suz(self): ...
+
+class Ordak(Uchadigan, Suzadigan):    # Java: implements Uchadigan, Suzadigan
+    def uch(self): print("Ordak qanot qoqdi")
+    def suz(self): print("Ordak ko'lda suzdi")
+
+o = Ordak()
+o.uch(); print(" ", o.holat()); o.suz()
+print(isinstance(o, Uchadigan), isinstance(o, Suzadigan))
+
+# Strukturaviy "interfeys": Protocol
+@runtime_checkable
+class Zaryadlanadigan(Protocol):
+    def zaryadlash(self, foiz: int) -> str: ...
+
+class Dron:                           # hech narsadan meros olmagan!
+    def zaryadlash(self, foiz):
+        return f"Dron {foiz}% gacha zaryadlandi"
+
+class Tosh:
+    pass
+
+for x in [Dron(), Tosh()]:
+    if isinstance(x, Zaryadlanadigan):
+        print(x.zaryadlash(80))
+    else:
+        print(type(x).__name__, "zaryadlanmaydi")
+  </script></div>
+
+  <div class="w-match" data-title="Xususiyat qaysi biriga tegishli? (Java)"><script type="application/json">
+  [["Konstruktor va private maydonlarga ega bo‘la oladi","Abstrakt sinf"],["Bir sinf bir nechtasini amalga oshira oladi","Interfeys"],["Maydonlari avtomatik public static final","Interfeys"],["Voris uni extends bilan oladi, faqat bittasini","Abstrakt sinf"],["Bog‘liq bo‘lmagan sinflarga umumiy qobiliyat beradi (can-do)","Interfeys"],["Yaqin qarindosh sinflarning umumiy holatini saqlaydi (is-a)","Abstrakt sinf"]]
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 6.1-mavzu"><script type="application/json">
+  [{"s":"Abstrakt sinfda konstruktor bo‘lishi mumkin.","a":true,"e":"Obyektini to‘g‘ridan-to‘g‘ri yaratib bo‘lmaydi, lekin voris konstruktori super(...) orqali uni chaqiradi."},
+   {"s":"Abstrakt sinfda faqat abstrakt metodlar bo‘ladi.","a":false,"e":"Oddiy (tayyor) metodlar ham, maydonlar ham bo‘lishi mumkin. Hatto birorta abstrakt metodsiz abstrakt sinf ham mumkin."},
+   {"s":"Java’da interfeysda <code>private int x;</code> maydoni e’lon qilish mumkin.","a":false,"e":"Interfeys maydonlari faqat public static final konstantalar."},
+   {"s":"Bir sinf bir vaqtda <code>extends</code> va <code>implements</code> ni ishlata oladi.","a":true,"e":"class Ajdarho extends Qahramon implements Uchadigan, Suzadigan."},
+   {"s":"Python’da abstrakt metodi qolgan sinf obyektini yaratsa, xato kompilyatsiya vaqtida chiqadi.","a":false,"e":"Python’da kompilyatsiya bosqichi yo‘q: TypeError obyekt yaratilayotgan paytda chiqadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Katta tizimlardagi o‘rni" data-sub="6.2-mavzu">
+  <h2>Ularning katta dasturiy tizimlarni yaratishdagi o‘rni tushuntiriladi</h2>
+  <p class="lead-p">10 qatorli dasturda interfeys ortiqcha ko‘rinadi. Lekin bank tizimi, Uzum yoki my.gov.uz kabi millionlab qatorli, o‘nlab jamoalar yozadigan tizimlarda ular <b>asosiy arxitektura vositasi</b> hisoblanadi. Nega?</p>
+
+  <h3>1. «Interfeysga dasturlang, implementatsiyaga emas»</h3>
+  <p>Bu tamoyil ham «Design Patterns» kitobidan (1994). Ma’nosi: o‘zgaruvchi, parametr va maydon turlarini iloji boricha <b>interfeys yoki abstrakt tur</b> qilib e’lon qiling. Java standart kutubxonasida buni har kuni ko‘rasiz:</p>
+<pre class="code"><span class="code-cap">interfeys turi — implementatsiyani bitta joyda almashtirish</span><span class="tk">import</span> java.util.*;
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">static</span> <span class="tk">int</span> jami(<span class="tb">List</span>&lt;<span class="tb">Integer</span>&gt; ballar) {      <span class="tc">// parametr turi - interfeys</span>
+        <span class="tk">int</span> s = <span class="tn">0</span>;
+        <span class="tk">for</span> (<span class="tk">int</span> b : ballar) s += b;
+        <span class="tk">return</span> s;
+    }
+
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">List</span>&lt;<span class="tb">Integer</span>&gt; a = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;(<span class="tb">List</span>.of(<span class="tn">85</span>, <span class="tn">92</span>, <span class="tn">78</span>));
+        <span class="tb">List</span>&lt;<span class="tb">Integer</span>&gt; b = <span class="tk">new</span> LinkedList&lt;&gt;(<span class="tb">List</span>.of(<span class="tn">60</span>, <span class="tn">70</span>));   <span class="tc">// boshqa implementatsiya</span>
+        <span class="tb">System</span>.out.println(jami(a));
+        <span class="tb">System</span>.out.println(jami(b));
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>natija</span></div><pre>255
+130</pre></div>
+  <p><code>jami()</code> metodi <code>ArrayList</code> nimaligini ham, <code>LinkedList</code> nimaligini ham bilmaydi — u faqat <code>List</code> shartnomasini biladi. Ertaga Java’da yangi, tezroq ro‘yxat paydo bo‘lsa, <code>jami()</code> o‘zgarmasdan u bilan ham ishlaydi.</p>
+
+  <h3>2. Plaginlar: tizimni o‘zgartirmasdan kengaytirish</h3>
+<pre class="code"><span class="code-cap">Main.java — to'lov tizimlari (o'quv misoli, foizlar shartli)</span><span class="tk">interface</span> TolovTizimi {
+    <span class="tb">String</span> nom();
+    <span class="tk">long</span> komissiya(<span class="tk">long</span> summa);                  <span class="tc">// so'mda</span>
+
+    <span class="tk">default</span> <span class="tb">String</span> chek(<span class="tk">long</span> summa) {            <span class="tc">// umumiy kod - bir joyda</span>
+        <span class="tk">long</span> k = komissiya(summa);
+        <span class="tk">return</span> nom() + <span class="ts">": "</span> + summa + <span class="ts">" + "</span> + k + <span class="ts">" = "</span> + (summa + k) + <span class="ts">" so'm"</span>;
+    }
+}
+
+<span class="tk">class</span> HamyonIlova <span class="tk">implements</span> TolovTizimi {
+    <span class="tk">public</span> <span class="tb">String</span> nom() { <span class="tk">return</span> <span class="ts">"Hamyon ilova"</span>; }
+    <span class="tk">public</span> <span class="tk">long</span> komissiya(<span class="tk">long</span> summa) { <span class="tk">return</span> <span class="tn">0</span>; }
+}
+
+<span class="tk">class</span> KartaOtkazma <span class="tk">implements</span> TolovTizimi {
+    <span class="tk">public</span> <span class="tb">String</span> nom() { <span class="tk">return</span> <span class="ts">"Karta-&gt;karta"</span>; }
+    <span class="tk">public</span> <span class="tk">long</span> komissiya(<span class="tk">long</span> summa) { <span class="tk">return</span> summa / <span class="tn">200</span>; }   <span class="tc">// 0.5%</span>
+}
+
+<span class="tk">class</span> Kassa {
+    <span class="tk">private</span> <span class="tk">final</span> TolovTizimi tizim;             <span class="tc">// faqat interfeysni biladi</span>
+    Kassa(TolovTizimi tizim) { <span class="tk">this</span>.tizim = tizim; }
+    <span class="tk">void</span> sotish(<span class="tk">long</span> summa) { <span class="tb">System</span>.out.println(tizim.chek(summa)); }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tk">new</span> Kassa(<span class="tk">new</span> HamyonIlova()).sotish(<span class="tn">120000</span>);
+        <span class="tk">new</span> Kassa(<span class="tk">new</span> KartaOtkazma()).sotish(<span class="tn">120000</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>natija</span></div><pre>Hamyon ilova: 120000 + 0 = 120000 so'm
+Karta-&gt;karta: 120000 + 600 = 120600 so'm</pre></div>
+  <p>Quyidagi simulyatorda <code>Kassa</code> sinfi qotirilgan — u <b>hech qachon o‘zgarmaydi</b>. Siz faqat qaysi «vilka» (implementatsiya) ulanishini tanlaysiz yoki yangi plagin qo‘shasiz.</p>
+
+  <div class="card" id="m06-pl">
+    <style>
+      #m06-pl .m06-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:700px){#m06-pl .m06-g{grid-template-columns:1fr}}
+      #m06-pl .m06-p{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+      #m06-pl .m06-p button.on{background:var(--accent);color:var(--bg)}
+      #m06-pl pre{margin:0;font-size:.82rem;min-height:9.5em}
+      #m06-pl .m06-qotir{border:1px dashed var(--line-2);border-radius:12px;padding:8px}
+      #m06-pl .m06-yangi{border:1px solid var(--accent-2);border-radius:12px;padding:8px;transition:background .4s}
+      #m06-pl .m06-yangi.flash{background:rgba(52,211,153,.15)}
+      #m06-pl .m06-log{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-family:var(--f-mono);font-size:.88rem;white-space:pre-wrap;max-height:12em;overflow:auto}
+      #m06-pl .m06-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      #m06-pl input{font:inherit;width:9em;background:var(--bg-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:4px 8px}
+      #m06-pl .m06-s{font-size:.82rem;color:var(--text-2);margin:0 0 4px}
+    </style>
+    <h4 style="margin-top:0">:ik-vilka: Plagin almashtirgich</h4>
+    <div class="m06-p"></div>
+    <div class="m06-g">
+      <div class="m06-qotir"><p class="m06-s">:ik-qulf: Kassa.java — o‘zgarmaydi</p><pre class="code">class Kassa {
+    private final TolovTizimi tizim;
+    Kassa(TolovTizimi tizim) {
+        this.tizim = tizim;
+    }
+    void sotish(long summa) {
+        System.out.println(
+            tizim.chek(summa));
+    }
+}</pre></div>
+      <div class="m06-yangi"><p class="m06-s">:ik-vilka: Ulangan implementatsiya</p><pre class="code m06-kod"></pre></div>
+    </div>
+    <div class="m06-row" style="margin-top:10px"><span>Summa:</span><input type="number" class="m06-sum" value="120000" min="0" step="1000" aria-label="summa"><button type="button" class="btn sm primary m06-sot">▶ kassa.sotish(summa)</button><button type="button" class="btn sm m06-add">+ Yangi plagin qo‘shish</button></div>
+    <div class="m06-log">Plaginni tanlang va sotishni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m06-pl'); if(!w) return;
+    var P=[
+      {s:"HamyonIlova",n:"Hamyon ilova",k:function(x){return 0;},f:"return 0;"},
+      {s:"KartaOtkazma",n:"Karta->karta",k:function(x){return Math.floor(x/200);},f:"return summa / 200;   // 0.5%"},
+      {s:"XalqaroKarta",n:"Xalqaro karta",k:function(x){return Math.floor(x*15/1000);},f:"return summa * 15 / 1000; // 1.5%"}
+    ];
+    var Q={s:"NaqdPul",n:"Naqd pul",k:function(x){return 0;},f:"return 0;   // komissiyasiz"};
+    var tanlangan=0, qoshildi=false;
+    var pb=w.querySelector('.m06-p'), kod=w.querySelector('.m06-kod'), log=w.querySelector('.m06-log'), box=w.querySelector('.m06-yangi');
+    function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+    function chiz(){
+      pb.innerHTML='';
+      P.forEach(function(p,i){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'+(i===tanlangan?' on':''); b.textContent='new '+p.s+'()'; b.addEventListener('click',function(){ tanlangan=i; chiz(); log.textContent='Ulandi: Kassa kassa = new Kassa(new '+p.s+'());'; }); pb.appendChild(b); });
+      var p=P[tanlangan];
+      kod.innerHTML=esc('class '+p.s+'\n        implements TolovTizimi {\n  public String nom() {\n    return "'+p.n+'";\n  }\n  public long komissiya(long summa) {\n    '+p.f+'\n  }\n}');
+      box.classList.add('flash'); setTimeout(function(){box.classList.remove('flash');},400);
+    }
+    w.querySelector('.m06-sot').addEventListener('click',function(){
+      var x=Math.max(0,Math.floor(Number(w.querySelector('.m06-sum').value)||0)), p=P[tanlangan], k=p.k(x);
+      log.textContent=':ik-ok: '+p.n+': '+x+' + '+k+' = '+(x+k)+" so'm\n"+'(Kassa.java’da bitta ham qator o‘zgarmadi)\n'+log.textContent.split('\n').slice(0,6).join('\n');
+    });
+    w.querySelector('.m06-add').addEventListener('click',function(){
+      if(qoshildi){ log.textContent=':ik-info: NaqdPul allaqachon qo‘shilgan. Haqiqiy tizimda ham shunday: yangi sinf yoziladi, eski kod tegilmaydi.'; return; }
+      qoshildi=true; P.push(Q); tanlangan=P.length-1; chiz();
+      log.textContent=':ik-plus: Yangi fayl: NaqdPul.java (implements TolovTizimi)\nKassa, TolovTizimi va boshqa plaginlar qayta kompilyatsiya qilinmadi — bu Ochiqlik/Yopiqlik tamoyili (SOLID, 11-ma’ruza).';
+    });
+    chiz();
+  })();
+  </script>
+
+  <h3>3. Jamoaviy ish va testlash</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-odamlar:</div><h4>Jamoalar orasidagi shartnoma</h4><p>Bir jamoa <code>TolovTizimi</code> ni ishlatadigan kassani, boshqasi — tizimlarning o‘zini yozadi. Interfeys oldindan kelishib olinadi va ikki jamoa <b>parallel</b> ishlaydi.</p></div>
+    <div class="feature"><div class="ic">:ik-tekshir:</div><h4>Soxta implementatsiya bilan test</h4><p>Kassani sinash uchun haqiqiy bankka ulanish shart emas: <code>class SoxtaTolov implements TolovTizimi</code> yoziladi (mock). Unit testlar — 14-ma’ruzada.</p></div>
+    <div class="feature"><div class="ic">:ik-baza:</div><h4>Standartlar</h4><p>JDBC’da <code>java.sql.Connection</code>, <code>Statement</code>, <code>ResultSet</code> — interfeyslar. PostgreSQL, MySQL drayverlari ularni amalga oshiradi; sizning kodingiz bazani almashtirganda deyarli o‘zgarmaydi.</p></div>
+  </div>
+
+  <h3>4. Abstrakt sinf + interfeys birga: qatlamli dizayn</h3>
+  <p>Katta tizimlarda ikkalasi ko‘pincha birga ishlaydi: <b>interfeys</b> tashqi shartnomani beradi, <b>abstrakt sinf</b> esa uni qisman amalga oshirib, vorislar uchun umumiy kodni saqlaydi (Java kutubxonasida <code>List</code> → <code>AbstractList</code> → <code>ArrayList</code> aynan shunday tuzilgan).</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 220" role="img" aria-label="Interfeys, abstrakt sinf va aniq sinflar qatlamlari">
+      <defs><marker id="m06-uch" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="none" stroke="#CBBFA4" stroke-width="1.3"/></marker></defs>
+      <g font-family="Fira Code, monospace" font-size="13" text-anchor="middle">
+        <rect x="230" y="12" width="220" height="44" rx="10" fill="#1D1035" stroke="#60A5FA" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="340" y="30" fill="#60A5FA" font-size="11">«interface»</text><text x="340" y="47" fill="#60A5FA">TolovTizimi</text>
+        <rect x="220" y="88" width="240" height="44" rx="10" fill="#1D1035" stroke="#FBBF24" stroke-width="2"/>
+        <text x="340" y="106" fill="#FBBF24" font-size="11">«abstract»</text><text x="340" y="123" fill="#FBBF24">KartaTizimiAsos</text>
+        <rect x="40" y="166" width="170" height="40" rx="10" fill="#1D1035" stroke="#34D399"/><text x="125" y="191" fill="#34D399">HamyonIlova</text>
+        <rect x="255" y="166" width="170" height="40" rx="10" fill="#1D1035" stroke="#34D399"/><text x="340" y="191" fill="#34D399">KartaOtkazma</text>
+        <rect x="470" y="166" width="170" height="40" rx="10" fill="#1D1035" stroke="#34D399"/><text x="555" y="191" fill="#34D399">XalqaroKarta</text>
+        <g stroke="#CBBFA4" stroke-width="1.5" fill="none" marker-end="url(#m06-uch)">
+          <line x1="340" y1="88" x2="340" y2="58" stroke-dasharray="5 4"/>
+          <path d="M125 166 V70 H226" stroke-dasharray="5 4"/>
+          <line x1="340" y1="166" x2="340" y2="134"/><line x1="555" y1="166" x2="400" y2="134"/>
+        </g>
+        <text x="600" y="72" fill="#8E8270" font-size="11">uzuq — implements</text>
+        <text x="600" y="90" fill="#8E8270" font-size="11">yaxlit — extends</text>
+      </g>
+    </svg>
+    <figcaption><b>6.1-rasm.</b> Interfeys (shartnoma) → abstrakt sinf (umumiy karta mantiqi: limit, tekshiruv) → aniq sinflar. HamyonIlova interfeysni to‘g‘ridan-to‘g‘ri amalga oshiradi.</figcaption>
+  </figure>
+
+  <div class="w-order" data-title="Katta tizimga yangi to‘lov usulini qo‘shish tartibi"><script type="application/json">
+  ["Jamoa TolovTizimi interfeysi (shartnomasi) bo‘yicha kelishib oladi","Yangi sinf yoziladi: class NaqdPul implements TolovTizimi","Interfeysning barcha abstrakt metodlari amalga oshiriladi (aks holda kompilyatsiya xatosi)","Yangi sinf soxta ma’lumotlar bilan alohida testlanadi","Obyekt yaratiladigan bitta joyda new NaqdPul() ulanadi","Kassa va boshqa modullar o‘zgarmasdan yangi usul bilan ishlaydi"]
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: kontraktni bajaring (Python)</h3>
+    <p>Abstrakt sinf <code>TolovTizimi</code> va kassa kodi tayyor. Ikkita aniq sinf yozing: <code>HamyonIlova</code> (nomi <code>Hamyon ilova</code>, komissiya 0) va <code>KartaOtkazma</code> (nomi <code>Karta-karta</code>, komissiya — summaning 0.5% i, butun qismi: <code>summa // 200</code>). Ikkalasi ham <code>nom()</code> va <code>komissiya(summa)</code> abstrakt metodlarini amalga oshirsin. <span class="xp">+40 XP</span></p>
+    <div class="w-py" data-title="TolovTizimi kontrakti" data-stdin="120000" data-rows="22">
+    <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class TolovTizimi(ABC):
+    @abstractmethod
+    def nom(self): ...
+
+    @abstractmethod
+    def komissiya(self, summa): ...
+
+    def chek(self, summa):              # Java'dagi default metod
+        k = self.komissiya(summa)
+        return f"{self.nom()}: {summa} + {k} = {summa + k} so'm"
+
+# HamyonIlova va KartaOtkazma sinflarini yozing
+
+
+summa = int(input())
+for t in [HamyonIlova(), KartaOtkazma()]:
+    print(t.chek(summa))
+try:
+    TolovTizimi()
+except TypeError:
+    print("Abstrakt sinfdan obyekt yaratilmaydi")
+    </script>
+    <script type="application/json" class="testlar">[{"in":"120000","out":"Hamyon ilova: 120000 + 0 = 120000 so'm\nKarta-karta: 120000 + 600 = 120600 so'm\nAbstrakt sinfdan obyekt yaratilmaydi"},{"in":"35999","out":"Hamyon ilova: 35999 + 0 = 35999 so'm\nKarta-karta: 35999 + 179 = 36178 so'm\nAbstrakt sinfdan obyekt yaratilmaydi"}]</script>
+    <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class TolovTizimi(ABC):
+    @abstractmethod
+    def nom(self): ...
+
+    @abstractmethod
+    def komissiya(self, summa): ...
+
+    def chek(self, summa):
+        k = self.komissiya(summa)
+        return f"{self.nom()}: {summa} + {k} = {summa + k} so'm"
+
+class HamyonIlova(TolovTizimi):
+    def nom(self):
+        return "Hamyon ilova"
+    def komissiya(self, summa):
+        return 0
+
+class KartaOtkazma(TolovTizimi):
+    def nom(self):
+        return "Karta-karta"
+    def komissiya(self, summa):
+        return summa // 200
+
+
+summa = int(input())
+for t in [HamyonIlova(), KartaOtkazma()]:
+    print(t.chek(summa))
+try:
+    TolovTizimi()
+except TypeError:
+    print("Abstrakt sinfdan obyekt yaratilmaydi")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>new Shakl()</code> (Shakl — abstrakt)</td><td><i>Shakl is abstract; cannot be instantiated</i></td><td>aniq voris obyektini yarating: <code>Shakl s = new Doira(2);</code></td></tr>
+    <tr><td>Abstrakt metod vorisda yozilmagan</td><td><i>… is not abstract and does not override abstract method …</i></td><td>metodni yozing yoki vorisni ham <code>abstract</code> qiling</td></tr>
+    <tr><td>Abstrakt metodga tana yozish: <code>abstract double yuza() { … }</code></td><td><i>abstract methods cannot have a body</i></td><td>nuqtali vergul bilan tugating: <code>abstract double yuza();</code></td></tr>
+    <tr><td>Interfeys metodini <code>public</code> siz amalga oshirish</td><td><i>attempting to assign weaker access privileges; was public</i></td><td><code>public void uch()</code></td></tr>
+    <tr><td><code>class A extends Uchadigan</code> (Uchadigan — interfeys)</td><td><i>no interface expected here</i></td><td><code>class A implements Uchadigan</code></td></tr>
+    <tr><td>Python: <code>@abstractmethod</code> bor, lekin sinf <code>ABC</code> dan meros olmagan</td><td>tekshiruv ishlamaydi — obyekt bemalol yaratiladi</td><td><code>class Shakl(ABC):</code></td></tr>
+    <tr><td>Hamma narsani interfeys qilish (bitta implementatsiyali «IXizmat»)</td><td>keraksiz murakkablik</td><td>interfeysni haqiqatan bir nechta implementatsiya yoki test kerak bo‘lganda kiriting</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: abstrakt transport" data-desc="Kodda 3 ta xato bor: biri — ABC bilan bog‘liq (abstrakt tekshiruv umuman ishlamayapti), biri — Taksi’da kontrakt bajarilmagan (metod nomi), biri — vorisda super chaqiruvi. Tuzating." data-stdin="10">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Transport:                           # 1-xato
+    def __init__(self, nom):
+        self.nom = nom
+
+    @abstractmethod
+    def narx(self, km): ...
+
+    def chek(self, km):
+        return f"{self.nom}: {km} km = {self.narx(km)} so'm"
+
+
+class Avtobus(Transport):
+    def __init__(self):
+        super().__init__("Avtobus")
+    def narx(self, km):
+        return 2000                        # masofaga bog'liq emas
+
+
+class Taksi(Transport):
+    def __init__(self):
+        self.nom = "Taksi"                 # 3-xato: ota konstruktori-chi?
+    def narh(self, km):                    # 2-xato
+        return 8000 + km * 2500
+
+
+km = int(input())
+for t in [Avtobus(), Taksi()]:
+    print(t.chek(km))
+try:
+    Transport("?")
+    print("XATO: abstrakt sinfdan obyekt yaratildi")
+except TypeError:
+    print("Transport abstrakt - obyekt yo'q")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10","out":"Avtobus: 10 km = 2000 so'm\nTaksi: 10 km = 33000 so'm\nTransport abstrakt - obyekt yo'q"},{"in":"3","out":"Avtobus: 3 km = 2000 so'm\nTaksi: 3 km = 15500 so'm\nTransport abstrakt - obyekt yo'q"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class Transport(ABC):
+    def __init__(self, nom):
+        self.nom = nom
+
+    @abstractmethod
+    def narx(self, km): ...
+
+    def chek(self, km):
+        return f"{self.nom}: {km} km = {self.narx(km)} so'm"
+
+
+class Avtobus(Transport):
+    def __init__(self):
+        super().__init__("Avtobus")
+    def narx(self, km):
+        return 2000
+
+
+class Taksi(Transport):
+    def __init__(self):
+        super().__init__("Taksi")
+    def narx(self, km):
+        return 8000 + km * 2500
+
+
+km = int(input())
+for t in [Avtobus(), Taksi()]:
+    print(t.chek(km))
+try:
+    Transport("?")
+    print("XATO: abstrakt sinfdan obyekt yaratildi")
+except TypeError:
+    print("Transport abstrakt - obyekt yo'q")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Abstrakt sinf: <code>abstract class</code>, obyekti yo‘q, holat + konstruktor + tayyor va abstrakt metodlar; faqat bittasidan <code>extends</code>.</li>
+    <li>Abstrakt metod tanasiz; aniq voris uni yozishi shart, aks holda kompilyatsiya xatosi.</li>
+    <li>Interfeys: shartnoma; metodlar public abstract (+ default, static, private), maydonlar — konstantalar; ko‘pini <code>implements</code> qilish mumkin.</li>
+    <li>is-a + umumiy holat → abstrakt sinf; can-do qobiliyat → interfeys.</li>
+    <li>Python: <code>class X(ABC)</code> + <code>@abstractmethod</code> (xato obyekt yaratishda); <code>Protocol</code> — strukturaviy interfeys.</li>
+    <li>Katta tizim: interfeysga dasturlash → plaginlar, parallel jamoalar, soxta obyektlar bilan test.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-vilka:</span><b>Rozetka</b>Rozetka — interfeys: dazmol ham, zaryadlovchi ham vilka standartiga mos kelsa ishlaydi.</div>
+    <div><span class="e">:ik-pul:</span><b>Uzum / Click</b>Kassa «to‘lov tizimi» shartnomasini biladi; yangi bank ulash — yangi sinf.</div>
+    <div><span class="e">:ik-bino:</span><b>my.gov.uz</b>Turli idoralar tizimlari kelishilgan interfeyslar (API) orqali ma’lumot almashadi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Abstrakt sinfda bitta ham abstrakt metod bo‘lmasligi mumkin.","a":true,"e":"Sinfni abstract deb belgilash faqat undan obyekt yaratishni taqiqlaydi."},
+   {"s":"Interfeysdagi <code>default</code> metodni amalga oshiruvchi sinf qayta yoza olmaydi.","a":false,"e":"Qayta yozish mumkin (Dron.holat() misolida ko‘rdingiz)."},
+   {"s":"<code>List&lt;Integer&gt; a = new ArrayList&lt;&gt;();</code> — interfeysga dasturlash namunasi.","a":true,"e":"O‘zgaruvchi turi — interfeys, implementatsiya bitta joyda tanlanadi."},
+   {"s":"Python’dagi <code>typing.Protocol</code> uchun sinf undan aniq meros olishi shart.","a":false,"e":"Protocol strukturaviy: kerakli metodlar bo‘lsa yetarli."},
+   {"s":"Abstrakt sinf turidagi o‘zgaruvchi e’lon qilish mumkin: <code>Shakl s = new Doira(2);</code>","a":true,"e":"Obyekt yaratib bo‘lmaydi, lekin havola turi sifatida ishlatish — polimorfizmning asosi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="6-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Abstrakt sinf haqida qaysi gap to‘g‘ri?","o":["Undan obyekt yaratib bo‘lmaydi, lekin konstruktori bo‘lishi mumkin","Undan obyekt yaratish mumkin","Unda faqat abstrakt metodlar bo‘ladi","U faqat interfeysdan meros oladi"],"a":0,"e":"Konstruktor vorislar tomonidan super(...) orqali chaqiriladi."},
+   {"q":"Java’da sinf nechta interfeysni implements qila oladi?","o":["Istalgancha","Faqat bitta","Ikkitagacha","Birorta ham — faqat extends"],"a":0,"e":"Ko‘p interfeys — Java’da «ko‘p vorislik»ning xavfsiz shakli."},
+   {"q":"Interfeysdagi <code>int MAX = 10;</code> maydoni aslida qanday?","o":["public static final","private","protected static","public, o‘zgaruvchan"],"a":0,"e":"Interfeys maydonlari doim konstanta."},
+   {"q":"<code>class Kvadrat extends Shakl {}</code> (Shakl’da abstrakt yuza() bor) — natija?","o":["Kompilyatsiya xatosi: Kvadrat is not abstract and does not override…","Kvadrat avtomatik abstrakt bo‘ladi","Ish vaqtida xato","yuza() 0 qaytaradi"],"a":0,"e":"Yoki metodni yozing, yoki Kvadrat’ni ham abstract qiling."},
+   {"q":"Java 8 dan interfeysga nima qo‘shildi?","o":["default va static metodlar","Konstruktorlar","private maydonlar","Ko‘p extends"],"a":0,"e":"Java 9 da private metodlar ham qo‘shildi."},
+   {"q":"Qaysi holatda abstrakt sinf interfeysdan yaxshiroq?","o":["Yaqin qarindosh sinflar umumiy holat (maydonlar) va kodga ega bo‘lsa","Bog‘liq bo‘lmagan sinflarga umumiy qobiliyat kerak bo‘lsa","Sinf bir nechta turga mansub bo‘lishi kerak bo‘lsa","Hech qachon"],"a":0,"e":"Holat va konstruktor faqat sinfda bo‘ladi."},
+   {"q":"Python’da abstrakt metodi amalga oshirilmagan sinf obyektini yaratsak?","o":["TypeError","AttributeError","Hech qanday xato yo‘q","SyntaxError"],"a":0,"e":"ABC mexanizmi obyekt yaratilishida TypeError beradi."},
+   {"q":"«Interfeysga dasturlang» tamoyilining asosiy foydasi?","o":["Implementatsiyani mijoz kodini o‘zgartirmasdan almashtirish mumkin","Dastur tezroq ishlaydi","Kod qisqaroq bo‘ladi","Xotira tejaladi"],"a":0,"e":"Kuchsiz bog‘lanish: kod shartnomaga bog‘liq, aniq sinfga emas."},
+   {"q":"<code>class Ajdarho extends Qahramon implements Uchadigan, Suzadigan</code> — to‘g‘rimi?","o":["Ha, avval extends (bitta), keyin implements (bir nechta)","Yo‘q, extends va implements birga bo‘lmaydi","Yo‘q, faqat bitta interfeys mumkin","Faqat Qahramon abstrakt bo‘lsa"],"a":0,"e":"Bu Java’da odatiy yozuv."},
+   {"q":"JDBC’dagi <code>java.sql.Connection</code> nima?","o":["Interfeys — uni har bir baza drayveri amalga oshiradi","Aniq sinf","Abstrakt sinf","Annotatsiya"],"a":0,"e":"Shu tufayli kod bazani almashtirganda deyarli o‘zgarmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Abstraksiya nima va u OOP’da qanday vositalar bilan ifodalanadi?</summary><p>Muhim xususiyatlarni ajratib, tafsilotlarni yashirish. Java’da abstrakt sinflar va interfeyslar, Python’da ABC va Protocol bilan.</p></details>
+    <details class="qa"><summary>Abstrakt sinf oddiy sinfdan nimasi bilan farq qiladi?</summary><p>abstract deb belgilanadi, obyekti yaratilmaydi, abstrakt (tanasiz) metodlarga ega bo‘lishi mumkin; vorislar ularni amalga oshirishi shart.</p></details>
+    <details class="qa"><summary>Nima uchun abstrakt sinfga konstruktor kerak?</summary><p>Umumiy maydonlarni (masalan, nom) initsializatsiya qilish uchun; vorislar super(...) orqali chaqiradi.</p></details>
+    <details class="qa"><summary>Interfeys nima? Uning a’zolari sukut bo‘yicha qanday?</summary><p>Shartnoma: metodlar public abstract, maydonlar public static final. Java 8+ da default va static, Java 9+ da private metodlar bo‘lishi mumkin.</p></details>
+    <details class="qa"><summary>Abstrakt sinf va interfeysning 5 ta farqini ayting.</summary><p>Bitta extends / ko‘p implements; holat bor / faqat konstantalar; konstruktor bor / yo‘q; istalgan kirish darajasi / public; is-a / can-do.</p></details>
+    <details class="qa"><summary>Ikki interfeysda bir xil default metod bo‘lsa nima bo‘ladi?</summary><p>Kompilyator xato beradi; sinf bu metodni o‘zi qayta yozishi va kerak bo‘lsa <code>A.super.metod()</code> orqali tanlashi kerak.</p></details>
+    <details class="qa"><summary>Python’da abstrakt sinf qanday yaratiladi?</summary><p>abc modulidan ABC dan meros olish va metodlarni @abstractmethod bilan bezash; abstrakt metodi qolgan sinf obyekti yaratilsa TypeError.</p></details>
+    <details class="qa"><summary>ABC va Protocol farqi nimada?</summary><p>ABC — nominal: sinf undan aniq meros olishi kerak. Protocol — strukturaviy: kerakli metodlari bor har qanday sinf mos (rasmiylashtirilgan duck typing).</p></details>
+    <details class="qa"><summary>«Interfeysga dasturlash» deganda nima tushuniladi?</summary><p>O‘zgaruvchi, parametr va maydon turlarini interfeys (abstrakt tur) qilib e’lon qilish; aniq sinf faqat obyekt yaratiladigan joyda ko‘rinadi.</p></details>
+    <details class="qa"><summary>Interfeyslar katta tizimda qanday foyda beradi? 3 ta misol.</summary><p>Plaginlar (yangi to‘lov tizimi — yangi sinf), parallel jamoaviy ishlash (shartnoma oldindan), testlash (soxta implementatsiya); misol: JDBC, Java Collections, to‘lov shlyuzlari.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Abstrakt sinflar misollari»</b> va <b>«Interfeyslar bilan ishlash»</b> (har biri 4 soat). Variantingiz bo‘yicha kichik tizimni Java’da loyihalang va yozing, so‘ng Python’dagi ekvivalentini tuzing.</p>
+  <ol class="num-list">
+    <li>Bitta abstrakt sinf (kamida 1 maydon, konstruktor, 1 tayyor va 2 abstrakt metod) va undan kamida 3 ta aniq voris.</li>
+    <li>Kamida 2 ta interfeys (biri <code>default</code> metodli); kamida bitta sinf ikkalasini ham amalga oshirsin.</li>
+    <li>Mijoz kod (masalan, <code>Boshqaruvchi</code>) faqat interfeys/abstrakt tur bilan ishlasin; yangi implementatsiyani mijoz kodini o‘zgartirmasdan qo‘shib ko‘rsating.</li>
+    <li>Python versiyasi: <code>ABC</code> + <code>@abstractmethod</code>, kamida bitta <code>Protocol</code>.</li>
+    <li>Hisobotda: UML sxema (interfeys — «interface», abstrakt — «abstract» belgilari bilan) va abstrakt sinf/interfeysni nima uchun tanlaganingiz.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Onlayn do‘kon: abstract Mahsulot (narx, chegirma()); interfeyslar Yetkaziladigan, Qaytariladigan; Kitob, Smartfon, Kiyim.","Bank: abstract Hisob (balans, foiz()); interfeyslar Otkazma, Kredit; Jamgarma, Joriy, Valyuta.","Transport: abstract Transport (nom, narx(km)); interfeyslar Elektr, Yolovchi; Avtobus, Metro, ElektroSamokat.","Ta’lim: abstract Kurs (soat, baholash()); interfeyslar Onlayn, Sertifikatli; Dasturlash, Dizayn, Til.","Tibbiyot: abstract Shifokor (ism, qabul()); interfeyslar Jarroh, Konsultant; Terapevt, Stomatolog, Pediatr.","Sport: abstract Sportchi (ism, ochko()); interfeyslar Jamoaviy, Olimpiya; Futbolchi, Kurashchi, Suzuvchi.","Ofis: abstract Qurilma (model, ishla()); interfeyslar Chop etadigan, Skanerlaydigan; Printer, Skaner, MFU.","O‘yin: abstract Maxluq (hp, hujum()); interfeyslar Uchadigan, Suzadigan; Ajdarho, Baliqodam, Grifon.","Bildirishnoma: abstract Xabar (matn, yuborish()); interfeyslar Shifrlangan, Rejalashtirilgan; SMS, Email, Push.","Smart uy: abstract Uskuna (xona, holat()); interfeyslar Yoqiladigan, Sozlanadigan; Chiroq, Konditsioner, Eshik.","Ovqat yetkazish: abstract Buyurtma (summa, narx()); interfeyslar Tezkor, Chegirmali; Pitsa, Osh, Burger.","Media: abstract MediaFayl (nom, ijro()); interfeyslar Yuklab olinadigan, Subtitrli; Film, Musiqa, Podkast."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Abstrakt sinf va vorislar to‘g‘ri, Java kodi kompilyatsiya qilinadi, natija ilova qilingan</td><td>2</td></tr>
+    <tr><td>Interfeyslar (default metod bilan), bir sinfda ikki interfeys</td><td>1</td></tr>
+    <tr><td>Mijoz kod faqat interfeys/abstrakt tur bilan ishlaydi, yangi implementatsiya qo‘shish namoyishi</td><td>1</td></tr>
+    <tr><td>Python versiyasi (ABC, Protocol) va UML sxema</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Abstrakt sinf</b>Yarim tayyor shablon: holat, konstruktor, tayyor va abstrakt metodlar; obyekti yo‘q.</div>
+    <div><b>Abstrakt metod</b>Tanasiz e’lon; aniq voris uni yozishi shart — kompilyator nazorat qiladi.</div>
+    <div><b>Interfeys</b>Shartnoma: public abstract metodlar, konstantalar, default/static/private metodlar.</div>
+    <div><b>Ko‘p turlilik</b>Bitta extends, istalgancha implements.</div>
+    <div><b>Tanlash</b>is-a + umumiy holat → abstrakt sinf; can-do → interfeys; ko‘pincha ikkalasi birga.</div>
+    <div><b>Python</b>ABC + @abstractmethod (TypeError obyekt yaratishda); Protocol — strukturaviy interfeys.</div>
+    <div><b>Katta tizimlar</b>Interfeysga dasturlash: plaginlar, parallel jamoalar, mock bilan testlash.</div>
+    <div><b>Keyingi qadam</b>Bu g‘oyalar SOLID (11-ma’ruza) va dizayn namunalarining (12-ma’ruza) poydevori.</div>
+  </div>
+</section>

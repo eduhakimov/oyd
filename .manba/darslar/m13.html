@@ -1,0 +1,860 @@
+<!--meta
+{
+  "lead": "Konsol dasturi yuqoridan pastga bajariladi va tugaydi. Telegram, Payme yoki o‘yin oynasi esa <b>kutadi</b>: siz tugmani bosmaguningizcha hech narsa qilmaydi. Bu darsda grafik interfeys (GUI) qanday qilib <b>obyektlar daraxti</b>dan qurilishini va <b>hodisalarga asoslangan</b> dasturlash modeli — hodisa manbai, hodisa obyekti, tinglovchi va hodisa sikli — qanday ishlashini Java Swing/JavaFX misollarida o‘rganasiz, so‘ng xuddi shu g‘oyani brauzerda Python’da sinab ko‘rasiz.",
+  "goals": [
+    "GUI ilovani komponentlar va konteynerlardan iborat obyektlar daraxti sifatida tushuntira olasiz",
+    "Swing va JavaFX ning asosiy sinflarini (JFrame, JPanel, JButton; Stage, Scene, Node) farqlay olasiz",
+    "joylashuv menejerlari (BorderLayout, FlowLayout, GridLayout) yordamida oynani loyihalay olasiz",
+    "hodisa manbai → hodisa obyekti → tinglovchi zanjirini va Observer namunasi bilan bog‘liqligini tushuntira olasiz",
+    "ActionListener’ni anonim sinf, lambda va metod havolasi ko‘rinishida yoza olasiz",
+    "hodisa sikli va EDT qoidasini (og‘ir ishni UI oqimida bajarmaslik) asoslab bera olasiz",
+    "tinglovchilar reyestrini Python’da mustaqil yozib, testdan o‘tkaza olasiz"
+  ],
+  "z": "Oyna kutadi, hodisa boshqaradi",
+  "pyto": "Salom, qahramon! Men Sehrgar — OOP olamidagi yo‘ldoshingizman. Bugungi sehr: dastur endi buyruq bermaydi, balki <b>tinglaydi</b>. Tugma — qo‘ng‘iroq, tinglovchi — uni eshitib yuguradigan soqchi. Pastdagi vidjetlarda tugmalarni bosib, «Og‘ir vazifa» bilan oynani ataylab muzlatib ko‘ring."
+}
+-->
+<style>
+  .m13-win{display:inline-block;max-width:100%;border:1px solid #8a93a6;border-radius:8px;overflow:hidden;background:#f3f3f3;color:#111;font:13px "Segoe UI",Tahoma,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.35);vertical-align:top}
+  .m13-win .m13-tb{display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #d6d9df;padding:6px 10px;font-size:12px}
+  .m13-win .m13-tb b{font-weight:600}
+  .m13-win .m13-tb span{display:flex;gap:14px;color:#444}
+  .m13-win .m13-body{padding:10px}
+  .m13-mx{display:inline-block;width:9px;height:9px;border:1.3px solid #444;vertical-align:middle}
+  .m13-win input[type=text]{font:inherit;padding:3px 5px;border:1px solid #7a7a7a;border-radius:2px;width:150px;background:#fff;color:#111}
+  .m13-win button{font:inherit;padding:4px 12px;border:1px solid #adadad;border-radius:3px;background:#e1e1e1;color:#111;cursor:pointer}
+  .m13-win button:hover{background:#e5f1fb;border-color:#0078d7}
+  .m13-win .m13-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .m13-win .m13-center{min-height:54px;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:8px;border:1px dashed #c9ccd3;border-radius:4px;background:#fafafa}
+  .m13-fx{background:#f4f4f4}
+  .m13-fx button{background:linear-gradient(#fdfdfd,#e2e2e2);border:1px solid #b5b5b5;border-radius:4px}
+  .m13-con{margin-top:10px}
+  .m13-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  .m13-ctl select,.m13-ctl input{font:inherit}
+  .m13-stage{background:#f0f0f0;color:#111;border:1px solid #8a93a6;border-radius:6px;padding:8px;min-height:170px;transition:width .2s;max-width:100%;box-sizing:border-box;font:13px "Segoe UI",sans-serif}
+  .m13-stage .b{background:#e1e1e1;border:1px solid #adadad;border-radius:3px;padding:6px 10px;text-align:center;white-space:nowrap}
+  .m13-stage.border{display:grid;grid-template-areas:"n n n" "w c e" "s s s";grid-template-columns:auto 1fr auto;grid-template-rows:auto 1fr auto;gap:5px;height:170px}
+  .m13-stage.flow{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:5px}
+  .m13-stage.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .m13-stage.box{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+  .m13-loop{display:grid;grid-template-columns:1fr 1.2fr 1.3fr;gap:12px}
+  @media (max-width:760px){.m13-loop{grid-template-columns:1fr}}
+  .m13-loop .col{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:150px}
+  .m13-loop h5{margin:0 0 8px;font:600 .8rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .m13-loop .ev{display:inline-block;margin:3px;padding:3px 8px;border-radius:999px;font:12px var(--f-mono);background:rgba(var(--accent-rgb),.18);border:1px solid var(--accent)}
+  .m13-loop .ev.og{background:rgba(251,113,133,.18);border-color:var(--bad)}
+  .m13-loop .ev.fon{background:rgba(52,211,153,.18);border-color:var(--ok)}
+  .m13-loop .edt{font:13px var(--f-mono);min-height:40px}
+  .m13-loop .bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}
+  .m13-loop .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s linear}
+  .m13-loop .log{font:12px/1.5 var(--f-mono);max-height:150px;overflow:auto;white-space:pre-wrap;color:var(--text-2)}
+  .m13-loop .ui{display:flex;align-items:center;gap:10px;margin-top:8px;font:12px var(--f-mono)}
+  .m13-loop .spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--ok)}
+  .m13-loop .spin.frozen{border-top-color:var(--bad)}
+  .m13-loop .btns{display:flex;flex-direction:column;gap:6px}
+  .m13-svg text{fill:var(--text);font-family:var(--f-mono);font-size:12px}
+  .m13-svg .bx{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.4}
+  .m13-svg .bx2{fill:var(--surface-2);stroke:var(--accent-2);stroke-width:1.4}
+  .m13-svg .ln{stroke:var(--line-2);stroke-width:1.5;fill:none}
+  .m13-svg .sm{font-size:10.5px;fill:var(--text-2)}
+</style>
+
+<div class="hook"><b class="q">Payme’da «To‘lash» tugmasini bosganingizda dasturning qaysi qatori ishlaydi?</b><p>Konsol dasturida javob oson: navbatdagi qator. GUI ilovada esa dastur ishga tushadi, oynani chizadi va… <b>kutib turadi</b>. U sizning harakatingizni — bosish, yozish, sichqonchani surish — <b>hodisa</b> (event) sifatida qabul qiladi va shu hodisaga «obuna bo‘lgan» kod bo‘lagini chaqiradi. Boshqacha aytganda, boshqaruv dasturchida emas, <b>foydalanuvchida</b>. Bugun bu «teskari boshqaruv»ni obyektlar tilida tushunib olamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"GUI (Graphical User Interface)","d":"Grafik foydalanuvchi interfeysi: oyna, tugma, menyu, matn maydoni orqali dastur bilan muloqot."},
+   {"t":"Komponent (component, widget)","d":"Interfeysning bitta elementi-obyekti: <code>JButton</code>, <code>JLabel</code>, <code>JTextField</code>. Har biri — sinf nusxasi."},
+   {"t":"Konteyner (container)","d":"Ichiga boshqa komponentlarni joylaydigan komponent: <code>JFrame</code>, <code>JPanel</code>; JavaFX’da <code>VBox</code>, <code>HBox</code>, <code>GridPane</code>."},
+   {"t":"Joylashuv menejeri (layout manager)","d":"Konteyner ichidagi komponentlarning o‘lchami va o‘rnini avtomatik hisoblaydigan obyekt: <code>BorderLayout</code>, <code>FlowLayout</code>, <code>GridLayout</code>."},
+   {"t":"Hodisa (event)","d":"Foydalanuvchi yoki tizim harakati haqidagi xabar-obyekt: tugma bosildi, klavish bosildi, oyna yopildi. Java’da <code>ActionEvent</code>, <code>MouseEvent</code>, <code>KeyEvent</code>."},
+   {"t":"Hodisa manbai (event source)","d":"Hodisani yuzaga keltiradigan obyekt — masalan, bosilgan <code>JButton</code>. <code>e.getSource()</code> uni qaytaradi."},
+   {"t":"Tinglovchi (listener, handler)","d":"Hodisaga javob beruvchi obyekt. Maxsus interfeysni amalga oshiradi: <code>ActionListener</code> → <code>actionPerformed(ActionEvent e)</code>."},
+   {"t":"Hodisa sikli (event loop)","d":"Hodisalar navbatidan birma-bir hodisa olib, tegishli tinglovchilarni chaqiruvchi cheksiz sikl. Swing’da uni EDT bajaradi."},
+   {"t":"EDT (Event Dispatch Thread)","d":"Swing’ning yagona UI oqimi: barcha chizish va tinglovchilar shu oqimda ishlaydi. Uni uzoq ish bilan band qilsangiz, oyna «qotadi»."},
+   {"t":"MVC (Model–View–Controller)","d":"Ma’lumot va mantiq (Model), ko‘rinish (View) va foydalanuvchi harakatlarini boshqaruvchi (Controller)ni ajratuvchi arxitektura namunasi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="OOP interfeys tamoyillari" data-sub="13.1-mavzu">
+  <h2>Obyektga yo‘naltirilgan interfeyslar yaratish tamoyillari tushuntiriladi</h2>
+  <p class="lead-p">GUI kutubxonalari OOP’ning eng yaxshi «darsligi» hisoblanadi: har bir tugma — obyekt, har bir oyna — konteyner-obyekt, har bir hodisa — obyekt, har bir tinglovchi — interfeysni amalga oshirgan obyekt. Shu bois oldingi ma’ruzalardagi vorislik, polimorfizm, interfeys va dizayn namunalari bu yerda bir joyga jamlanadi.</p>
+
+  <h3>Konsol dasturi va GUI dasturi: farq qayerda?</h3>
+  <div class="table-wrap"><div class="cap">13.1-jadval. Ikki xil boshqaruv modeli</div>
+  <table><thead><tr><th>Mezon</th><th>Konsol (ketma-ket) dastur</th><th>GUI (hodisaga asoslangan) dastur</th></tr></thead><tbody>
+    <tr><td>Kim boshqaradi?</td><td>Dastur: qaysi savolni qachon berishni o‘zi hal qiladi</td><td>Foydalanuvchi: qaysi tugmani qachon bosishni o‘zi tanlaydi</td></tr>
+    <tr><td>Bajarilish tartibi</td><td>Yuqoridan pastga, <code>main()</code> tugasa dastur tugaydi</td><td><code>main()</code> oynani ko‘rsatib tugaydi, dastur esa hodisa siklida yashaydi</td></tr>
+    <tr><td>Kiritish</td><td><code>Scanner.nextLine()</code> — dastur to‘xtab kutadi</td><td>Tinglovchi — kiritish bo‘lganda chaqiriladi (callback)</td></tr>
+    <tr><td>Kod tuzilishi</td><td>Bitta uzun ketma-ketlik</td><td>Ko‘plab kichik ishlovchilar (handler) + umumiy holat (model)</td></tr>
+    <tr><td>Hayotiy misol</td><td>Bankomatning qadamma-qadam menyusi</td><td>Telegram: istalgan chatni, istalgan paytda ochasiz</td></tr>
+  </tbody></table></div>
+
+  <h3>Interfeys — obyektlar daraxti</h3>
+  <p>Har qanday oyna <b>kompozitsiya</b>dan quriladi: oyna ichida panel, panel ichida tugma va yozuvlar. Bu «qism–butun» munosabati <b>Composite</b> namunasi deyiladi: konteyner ham komponent, shuning uchun konteyner ichiga boshqa konteyner qo‘yish mumkin. Oyna chizilganda u o‘z bolalariga «chiz» deydi, ular esa o‘z bolalariga — daraxt bo‘ylab rekursiya.</p>
+  <figure class="fig">
+    <svg class="m13-svg" viewBox="0 0 660 230" role="img" aria-label="Komponentlar daraxti">
+      <rect class="bx" x="250" y="10" width="160" height="34" rx="8"/><text x="330" y="32" text-anchor="middle">JFrame «Qahramon kartasi»</text>
+      <rect class="bx" x="70" y="80" width="200" height="34" rx="8"/><text x="170" y="102" text-anchor="middle">JPanel (NORTH, FlowLayout)</text>
+      <rect class="bx" x="410" y="80" width="190" height="34" rx="8"/><text x="505" y="102" text-anchor="middle">JLabel natija (CENTER)</text>
+      <rect class="bx2" x="10" y="160" width="120" height="34" rx="8"/><text x="70" y="182" text-anchor="middle">JLabel «Ism:»</text>
+      <rect class="bx2" x="145" y="160" width="120" height="34" rx="8"/><text x="205" y="182" text-anchor="middle">JTextField</text>
+      <rect class="bx2" x="280" y="160" width="130" height="34" rx="8"/><text x="345" y="182" text-anchor="middle">JButton «Yaratish»</text>
+      <path class="ln" d="M330 44 V62 H170 V80 M330 62 H505 V80 M170 114 V137 H70 V160 M170 137 H205 V160 M170 137 H345 V160"/>
+      <text class="sm" x="430" y="182">konteyner → bolalar → bolalar…</text>
+      <text class="sm" x="430" y="200">paint() daraxt bo‘ylab chaqiriladi</text>
+    </svg>
+    <figcaption><b>13.1-rasm.</b> Oyna — komponentlar daraxti (Composite namunasi). Ko‘k ramka — konteynerlar, yashil — oddiy komponentlar.</figcaption>
+  </figure>
+
+  <h3>Swing sinflar ierarxiyasi: vorislik ishda</h3>
+  <p>Swing kutubxonasida <code>JButton</code> to‘g‘ridan-to‘g‘ri yaratilgan sinf emas, balki uzun vorislik zanjirining oxiri. Shuning uchun har qanday tugmada <code>setEnabled()</code>, <code>setToolTipText()</code>, <code>setBackground()</code> kabi metodlar bor — ular ota-sinflardan meros.</p>
+  <pre class="code" data-lang="java"><span class="code-cap">vorislik zanjiri (javax.swing)</span>java.lang.<span class="tb">Object</span>
+  └─ java.awt.<span class="tb">Component</span>        <span class="tc">// o‘lcham, joylashuv, chizish, hodisalar</span>
+      └─ java.awt.<span class="tb">Container</span>    <span class="tc">// ichiga add() qilish mumkin</span>
+          └─ javax.swing.<span class="tb">JComponent</span>   <span class="tc">// ramka, tooltip, ikki qavatli bufer</span>
+              └─ javax.swing.<span class="tb">AbstractButton</span>  <span class="tc">// matn, ikonka, ActionListener</span>
+                  └─ javax.swing.<span class="tb">JButton</span></pre>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Java’da GUI uchun uchta asosiy texnologiya bor: <b>AWT</b> (1995, operatsion tizim vidjetlariga tayanadi), <b>Swing</b> (JDK 1.2 dan boshlab standart, komponentlarni Java o‘zi chizadi, <code>javax.swing</code>) va <b>JavaFX</b> (zamonaviy, CSS bilan bezaladi, JDK 11 dan boshlab JDK tarkibidan chiqarilib, alohida <b>OpenJFX</b> loyihasi sifatida tarqatiladi). C# dasturchilari esa WinForms yoki WPF ishlatadi — g‘oya bir xil.</p></div>
+
+  <h3>Birinchi Swing oyna</h3>
+  <p>Quyidagi dastur ism so‘raydi va «Yaratish» tugmasi bosilganda qahramon kartasini yangilaydi. Har bir qatorga izoh yozilgan — avval o‘qing, keyin o‘ngdagi jonli nusxada sinab ko‘ring.</p>
+  <pre class="code" data-lang="java"><span class="code-cap">QahramonOynasi.java</span><span class="tk">import</span> javax.swing.*;
+<span class="tk">import</span> java.awt.*;
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">QahramonOynasi</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tc">// Swing obyektlari faqat EDT oqimida yaratiladi</span>
+        <span class="tb">SwingUtilities</span>.invokeLater(() -&gt; {
+            <span class="tb">JFrame</span> oyna = <span class="tk">new</span> <span class="tb">JFrame</span>("<span class="tb">Qahramon</span> kartasi");
+            oyna.setDefaultCloseOperation(<span class="tb">JFrame</span>.<span class="tb">EXIT_ON_CLOSE</span>);
+            oyna.setLayout(<span class="tk">new</span> <span class="tb">BorderLayout</span>(<span class="tn">8</span>, <span class="tn">8</span>));
+
+            <span class="tb">JTextField</span> ismMaydon = <span class="tk">new</span> <span class="tb">JTextField</span>(<span class="tn">12</span>);
+            <span class="tb">JButton</span> tugma = <span class="tk">new</span> <span class="tb">JButton</span>(<span class="ts">"Yaratish"</span>);
+            <span class="tb">JLabel</span> natija = <span class="tk">new</span> <span class="tb">JLabel</span>("<span class="tb">Qahramon</span> hali yo‘q", <span class="tb">SwingConstants</span>.<span class="tb">CENTER</span>);
+
+            <span class="tb">JPanel</span> yuqori = <span class="tk">new</span> <span class="tb">JPanel</span>(<span class="tk">new</span> <span class="tb">FlowLayout</span>());
+            yuqori.add(<span class="tk">new</span> <span class="tb">JLabel</span>(<span class="ts">"Ism:"</span>));
+            yuqori.add(ismMaydon);
+            yuqori.add(tugma);
+
+            <span class="tc">// tinglovchi: tugma bosilganda shu lambda chaqiriladi</span>
+            tugma.addActionListener(e -&gt; {
+                <span class="tb">String</span> ism = ismMaydon.getText().trim();
+                natija.setText(ism.isEmpty() ? <span class="ts">"Ism bo‘sh!"</span> : <span class="ts">"Salom, "</span> + ism + <span class="ts">"! Daraja: 1"</span>);
+                <span class="tb">System</span>.out.println(<span class="ts">"Tugma bosildi: "</span> + ism);
+            });
+
+            oyna.add(yuqori, <span class="tb">BorderLayout</span>.<span class="tb">NORTH</span>);
+            oyna.add(natija, <span class="tb">BorderLayout</span>.<span class="tb">CENTER</span>);
+            oyna.setSize(<span class="tn">420</span>, <span class="tn">150</span>);
+            oyna.setLocationRelativeTo(<span class="tk">null</span>);   <span class="tc">// ekran markaziga</span>
+            oyna.setVisible(<span class="tk">true</span>);              <span class="tc">// shu qatorsiz oyna ko‘rinmaydi!</span>
+        });
+    }
+}</pre>
+  <div class="grid c2">
+    <div>
+      <p><b>Natija oynasi</b> (Windows 11, Swing «Metal» ko‘rinishining aniq nusxasi — u ham ishlaydi: ism yozib, tugmani bosing):</p>
+      <div class="m13-win" id="m13-w1">
+        <div class="m13-tb"><b>Qahramon kartasi</b><span>–&nbsp;&nbsp;<em class="m13-mx"></em>&nbsp;&nbsp;✕</span></div>
+        <div class="m13-body" style="width:400px;max-width:100%">
+          <div class="m13-row"><span>Ism:</span><input type="text" class="m13-in" aria-label="Ism"><button type="button" class="m13-go">Yaratish</button></div>
+          <div class="m13-center m13-out">Qahramon hali yo‘q</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p><b>Konsol</b> (oyna ochiq turganda <code>System.out</code> shu yerga yozadi):</p>
+      <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd — java QahramonOynasi</span></div><pre class="m13-term">C:\oyd&gt; javac -encoding UTF-8 QahramonOynasi.java
+C:\oyd&gt; java QahramonOynasi
+</pre></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-w1'); if(!w) return;
+    var inp=w.querySelector('.m13-in'), out=w.querySelector('.m13-out'), t=document.querySelector('.m13-term');
+    function bos(){ var s=inp.value.trim(); out.textContent = s ? 'Salom, '+s+'! Daraja: 1' : 'Ism bo‘sh!'; t.textContent += 'Tugma bosildi: '+s+'\n'; }
+    w.querySelector('.m13-go').addEventListener('click', bos);
+  })();
+  </script>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Kodda o‘zbekcha harflar (<code>‘</code>) bor, shuning uchun Java 17 da <code>javac -encoding UTF-8</code> bilan kompilyatsiya qiling (Java 18 dan boshlab UTF-8 standart bo‘ldi). Windows konsoli kirill/maxsus belgilarni buzib ko‘rsatishi mumkin — konsolga chiqariladigan matnlarda oddiy lotin harflaridan foydalaning.</p></div>
+
+  <h3>Joylashuv menejerlari: o‘lchamni hisoblashni obyektga topshiring</h3>
+  <p>Oyna o‘lchami o‘zgarganda tugmalar qayerga «ko‘chadi»? Buni piksel bilan qo‘lda hisoblash o‘rniga konteynerga <b>joylashuv menejeri</b> obyekti beriladi (<code>setLayout(...)</code>). Bu — <b>Strategy</b> namunasining klassik misoli: konteyner bir xil, joylashtirish algoritmi esa almashtiriladigan obyekt.</p>
+  <div class="table-wrap"><div class="cap">13.2-jadval. Eng ko‘p ishlatiladigan joylashuv menejerlari</div>
+  <table><thead><tr><th>Menejer</th><th>Qanday joylaydi</th><th>Qachon qulay</th><th>JavaFX muqobili</th></tr></thead><tbody>
+    <tr><td><code>BorderLayout</code></td><td>5 ta hudud: NORTH, SOUTH, EAST, WEST, CENTER (markaz qolgan joyni egallaydi)</td><td>Asosiy oyna karkasi: yuqorida menyu, markazda ish maydoni</td><td><code>BorderPane</code></td></tr>
+    <tr><td><code>FlowLayout</code></td><td>Chapdan o‘ngga qatorlab, joy yetmasa keyingi qatorga</td><td>Tugmalar qatori, kichik panel</td><td><code>FlowPane</code>, <code>HBox</code></td></tr>
+    <tr><td><code>GridLayout(r, c)</code></td><td>Bir xil o‘lchamli kataklar jadvali</td><td>Kalkulyator tugmalari, XO o‘yini</td><td><code>GridPane</code>, <code>TilePane</code></td></tr>
+    <tr><td><code>BoxLayout</code></td><td>Bitta ustun yoki qator</td><td>Shakl (forma) maydonlari ketma-ket</td><td><code>VBox</code> / <code>HBox</code></td></tr>
+    <tr><td><code>GridBagLayout</code></td><td>Turli o‘lchamli kataklar, cheklovlar obyekti bilan</td><td>Murakkab formalar</td><td><code>GridPane</code></td></tr>
+  </tbody></table></div>
+  <div class="card" id="m13-lay">
+    <h4 style="margin-top:0">:ik-olcham: Joylashuv laboratoriyasi</h4>
+    <div class="m13-ctl">
+      <label>Menejer: <select class="m13-ls">
+        <option value="border">BorderLayout</option><option value="flow">FlowLayout</option><option value="grid">GridLayout(2, 3)</option><option value="box">BoxLayout (Y_AXIS)</option>
+      </select></label>
+      <label>Oyna kengligi: <input type="range" class="m13-lw" min="180" max="520" value="420"></label>
+      <span class="m13-lwv" style="font-family:var(--f-mono)">420 px</span>
+    </div>
+    <div class="m13-stage border m13-st" style="width:420px"></div>
+    <pre class="code m13-lc" style="margin-top:10px"></pre>
+    <p class="m13-lt" style="margin:0;color:var(--text-2)"></p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-lay'); if(!w) return;
+    var st=w.querySelector('.m13-st'), sel=w.querySelector('.m13-ls'), rg=w.querySelector('.m13-lw');
+    var nom=['Menyu','Inventar','Xarita','Chat','O‘yin maydoni'], hud=['n','w','e','s','c'], hj=['NORTH','WEST','EAST','SOUTH','CENTER'];
+    var izoh={border:'CENTER qolgan barcha joyni egallaydi; kenglikni o‘zgartirsangiz faqat markaz kengayadi.',flow:'Joy yetmay qolsa tugmalar keyingi qatorga «oqib» o‘tadi — kenglikni 200 px ga tushirib ko‘ring.',grid:'Barcha kataklar bir xil o‘lchamda; oyna kengaysa hammasi teng cho‘ziladi.',box:'Komponentlar bitta ustunda, har biri o‘zining «afzal» o‘lchamida.'};
+    function chiz(){
+      var v=sel.value; st.className='m13-stage m13-st '+v; st.style.width=rg.value+'px'; w.querySelector('.m13-lwv').textContent=rg.value+' px';
+      st.innerHTML=''; nom.forEach(function(n,i){ var d=document.createElement('div'); d.className='b'; d.textContent=n; if(v==='border'){ d.style.gridArea=hud[i]; if(i===4){d.style.display='flex';d.style.alignItems='center';d.style.justifyContent='center';} } st.appendChild(d); });
+      var k;
+      if(v==='border'){ k='panel.setLayout(new BorderLayout(5, 5));\n'+nom.map(function(n,i){return 'panel.add(new JButton("'+n+'"), BorderLayout.'+hj[i]+');';}).join('\n'); }
+      else if(v==='flow'){ k='panel.setLayout(new FlowLayout(FlowLayout.CENTER, 5, 5));\n'+nom.map(function(n){return 'panel.add(new JButton("'+n+'"));';}).join('\n'); }
+      else if(v==='grid'){ k='panel.setLayout(new GridLayout(2, 3, 5, 5));\n'+nom.map(function(n){return 'panel.add(new JButton("'+n+'"));';}).join('\n'); }
+      else { k='panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));\n'+nom.map(function(n){return 'panel.add(new JButton("'+n+'"));';}).join('\n'); }
+      w.querySelector('.m13-lc').textContent=k; w.querySelector('.m13-lt').textContent=izoh[v];
+    }
+    sel.addEventListener('change',chiz); rg.addEventListener('input',chiz); chiz();
+  })();
+  </script>
+
+  <h3>OOP tamoyillari GUI’da</h3>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">:ik-qulf:</div><h4>Inkapsulyatsiya</h4><p>Oynadagi komponentlar <code>private</code> maydon bo‘ladi; tashqi kod <code>tugma.setText()</code> ni emas, <code>oyna.xpniKorsat(75)</code> kabi ma’noli metodni chaqiradi.</p></div>
+    <div class="feature"><div class="ic">:ik-pazl:</div><h4>Kompozitsiya &gt; vorislik</h4><p><code>class MeningOynam extends JFrame</code> ko‘p uchraydi, lekin <code>JFrame</code>ning 300 dan ortiq metodini meros olish shart emas. Yaxshiroq: oyna obyektini <b>ichida saqlash</b>.</p></div>
+    <div class="feature"><div class="ic">:ik-aralash:</div><h4>Polimorfizm</h4><p><code>panel.add(Component c)</code> har qanday komponentni qabul qiladi. O‘z vidjetingizni chizish uchun <code>paintComponent(Graphics g)</code> metodini <b>override</b> qilasiz.</p></div>
+    <div class="feature"><div class="ic">:ik-tarozi:</div><h4>Mas’uliyatni ajratish (MVC)</h4><p>Hisob-kitob (model) oynadan alohida sinfda turadi. Shunda uni test qilish va boshqa interfeysga (veb, mobil) ko‘chirish oson.</p></div>
+  </div>
+  <pre class="code" data-lang="java"><span class="code-cap">kompozitsiya: oyna ichida saqlanadi, mantiq alohida</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">XpOynasi</span> {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">JFrame</span> oyna = <span class="tk">new</span> <span class="tb">JFrame</span>(<span class="ts">"XP"</span>);
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">JLabel</span> xpYorliq = <span class="tk">new</span> <span class="tb">JLabel</span>(<span class="ts">"XP: 0"</span>);
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">Qahramon</span> model;            <span class="tc">// mantiq — alohida sinf</span>
+
+    <span class="tk">public</span> <span class="tb">XpOynasi</span>(<span class="tb">Qahramon</span> model) {
+        <span class="tk">this</span>.model = model;
+        <span class="tb">JButton</span> jang = <span class="tk">new</span> <span class="tb">JButton</span>("<span class="tb">Jang</span> (+<span class="tn">25</span> <span class="tb">XP</span>)");
+        jang.addActionListener(e -&gt; {
+            model.xpQosh(<span class="tn">25</span>);                  <span class="tc">// Controller: modelni o‘zgartiradi</span>
+            xpYorliq.setText(<span class="ts">"XP: "</span> + model.getXp());   <span class="tc">// View: yangilanadi</span>
+        });
+        oyna.add(xpYorliq, <span class="tb">BorderLayout</span>.<span class="tb">CENTER</span>);
+        oyna.add(jang, <span class="tb">BorderLayout</span>.<span class="tb">SOUTH</span>);
+        oyna.pack();
+    }
+
+    <span class="tk">public</span> <span class="tk">void</span> korsat() { oyna.setVisible(<span class="tk">true</span>); }
+}</pre>
+
+  <h3>Xuddi shu g‘oya JavaFX’da</h3>
+  <p>JavaFX’da atamalar «teatr»dan olingan: <b>Stage</b> (sahna — oyna), <b>Scene</b> (manzara — oyna ichidagi tarkib), <b>Node</b> (tugun — har bir element). Tinglovchi lambda ko‘rinishida <code>setOnAction(...)</code> orqali beriladi.</p>
+  <pre class="code" data-lang="java"><span class="code-cap">XpHisoblagich.java (JavaFX 17+)</span><span class="tk">import</span> javafx.application.<span class="tb">Application</span>;
+<span class="tk">import</span> javafx.geometry.<span class="tb">Insets</span>;
+<span class="tk">import</span> javafx.scene.<span class="tb">Scene</span>;
+<span class="tk">import</span> javafx.scene.control.<span class="tb">Button</span>;
+<span class="tk">import</span> javafx.scene.control.<span class="tb">Label</span>;
+<span class="tk">import</span> javafx.scene.layout.<span class="tb">VBox</span>;
+<span class="tk">import</span> javafx.stage.<span class="tb">Stage</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">XpHisoblagich</span> <span class="tk">extends</span> <span class="tb">Application</span> {
+    <span class="tk">private</span> <span class="tk">int</span> xp = <span class="tn">0</span>;
+
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tk">void</span> start(<span class="tb">Stage</span> stage) {
+        <span class="tb">Label</span> label = <span class="tk">new</span> <span class="tb">Label</span>(<span class="ts">"XP: 0"</span>);
+        <span class="tb">Button</span> jang = <span class="tk">new</span> <span class="tb">Button</span>("<span class="tb">Jang</span> qilish (+<span class="tn">25</span> <span class="tb">XP</span>)");
+        jang.setOnAction(e -&gt; {
+            xp += <span class="tn">25</span>;
+            label.setText(<span class="ts">"XP: "</span> + xp);
+            <span class="tb">System</span>.out.println(<span class="ts">"XP = "</span> + xp);
+        });
+        <span class="tb">VBox</span> ildiz = <span class="tk">new</span> <span class="tb">VBox</span>(<span class="tn">10</span>, label, jang);
+        ildiz.setPadding(<span class="tk">new</span> <span class="tb">Insets</span>(<span class="tn">16</span>));
+        stage.setScene(<span class="tk">new</span> <span class="tb">Scene</span>(ildiz, <span class="tn">260</span>, <span class="tn">110</span>));
+        stage.setTitle(<span class="ts">"XP hisoblagich"</span>);
+        stage.show();
+    }
+
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        launch(args);
+    }
+}</pre>
+  <div class="grid c2">
+    <div>
+      <div class="m13-win m13-fx" id="m13-w2">
+        <div class="m13-tb"><b>XP hisoblagich</b><span>–&nbsp;&nbsp;<em class="m13-mx"></em>&nbsp;&nbsp;✕</span></div>
+        <div class="m13-body" style="width:240px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+          <span class="m13-xp">XP: 0</span><button type="button" class="m13-xb">Jang qilish (+25 XP)</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="term"><div class="tbar"><i></i><i></i><i></i><span>konsol — 3 marta bosilgandan keyin</span></div><pre class="m13-t2">XP = 25
+XP = 50
+XP = 75</pre></div>
+      <p style="font-size:.9rem;color:var(--text-2)">Ishga tushirish (OpenJFX SDK yuklab olingan bo‘lsa): <code>java --module-path C:\javafx-sdk\lib --add-modules javafx.controls XpHisoblagich.java</code></p>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-w2'); if(!w) return; var xp=0, t=document.querySelector('.m13-t2'), birinchi=true;
+    w.querySelector('.m13-xb').addEventListener('click',function(){ xp+=25; w.querySelector('.m13-xp').textContent='XP: '+xp; if(birinchi){t.textContent='';birinchi=false;} t.textContent+=(t.textContent?'\n':'')+'XP = '+xp; });
+  })();
+  </script>
+
+  <h3>Brauzerda sinab ko‘ring: Python tkinter</h3>
+  <p>Java GUI kodini brauzerda ishga tushirib bo‘lmaydi, ammo Python’ning standart <b>tkinter</b> kutubxonasi xuddi shu modelda ishlaydi: <code>Tk()</code> — oyna (JFrame), <code>Label</code>/<code>Entry</code>/<code>Button</code> — komponentlar, <code>grid()</code> — joylashuv menejeri, <code>command=</code> — tinglovchi. Bu darslikda tkinter soddalashtirilgan ko‘rinishda brauzerning o‘zida chiziladi.</p>
+  <div class="w-py" data-title="tkinter: qahramon kartasi" data-desc="Ishga tushiring — pastda oyna paydo bo‘ladi. Ism yozib «Yaratish»ni, keyin bir necha marta «Jang»ni bosing.">
+  <script type="text/plain" class="kod">
+import tkinter as tk
+
+oyna = tk.Tk()
+oyna.title("Qahramon kartasi")
+
+xp = tk.IntVar(value=0)
+holat = tk.StringVar(value="Qahramon hali yo‘q")
+
+tk.Label(oyna, text="Ism:").grid(row=0, column=0, padx=4, pady=4)
+ism = tk.Entry(oyna, width=16)
+ism.grid(row=0, column=1, padx=4, pady=4)
+
+def yarat():                       # tinglovchi 1
+    nom = ism.get().strip()
+    holat.set(f"Salom, {nom}! Daraja: 1" if nom else "Ism bo‘sh!")
+
+def jang():                        # tinglovchi 2
+    xp.set(xp.get() + 25)
+    holat.set(f"XP: {xp.get()}")
+    print("XP =", xp.get())
+
+tk.Button(oyna, text="Yaratish", command=yarat).grid(row=0, column=2, padx=4)
+tk.Button(oyna, text="Jang (+25 XP)", command=jang).grid(row=1, column=2, padx=4, pady=4)
+tk.Label(oyna, textvariable=holat, fg="navy").grid(row=1, column=0, columnspan=2)
+
+oyna.mainloop()                    # hodisa sikli shu yerda boshlanadi
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 13.1-mavzu"><script type="application/json">
+  [{"s":"<code>JPanel</code> ichiga boshqa <code>JPanel</code> qo‘yish mumkin.","a":true,"e":"Konteyner ham komponent (Composite namunasi), shuning uchun ichma-ich joylash mumkin."},
+   {"s":"<code>setVisible(true)</code> chaqirilmasa ham oyna ekranda ko‘rinadi.","a":false,"e":"JFrame sukut bo‘yicha ko‘rinmas holda yaratiladi."},
+   {"s":"Joylashuv menejerini almashtirish — Strategy namunasiga misol.","a":true,"e":"Konteyner o‘zgarmaydi, joylashtirish algoritmi esa almashtiriladigan obyekt."},
+   {"s":"JavaFX’da oyna <code>Scene</code>, uning ichidagi tarkib esa <code>Stage</code> deyiladi.","a":false,"e":"Aksincha: Stage — oyna, Scene — tarkib, Node — har bir element."},
+   {"s":"<code>JButton</code> <code>setEnabled()</code> metodini ota-sinfdan meros oladi.","a":true,"e":"U <code>java.awt.Component</code> da e’lon qilingan va <code>JComponent</code> da qayta yozilgan."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Hodisalar modeli" data-sub="13.2-mavzu">
+  <h2>Hodisalarga asoslangan dasturlash modeli o‘rganiladi</h2>
+  <p class="lead-p">Hodisalarga asoslangan dasturlash (event-driven programming) — dastur oqimini foydalanuvchi harakatlari, taymerlar, tarmoq xabarlari kabi <b>hodisalar</b> belgilaydigan model. Java’da u <b>delegatsiya modeli</b> (delegation event model) deb ataladi: komponent hodisani o‘zi qayta ishlamaydi, uni ro‘yxatdan o‘tgan tinglovchilarga <b>topshiradi</b>.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><b>Delegatsiya modeli</b>da uch ishtirokchi bor: <b>hodisa manbai</b> (tugma) tinglovchilar ro‘yxatini saqlaydi; foydalanuvchi harakat qilganda manba <b>hodisa obyekti</b>ni (<code>ActionEvent</code>) yaratadi; so‘ng ro‘yxatdagi har bir <b>tinglovchi</b>ning interfeys metodini (<code>actionPerformed</code>) chaqiradi. Bu aynan <b>Observer</b> namunasi: manba — Subject, tinglovchi — Observer.</p></div>
+
+  <figure class="fig">
+    <svg class="m13-svg" viewBox="0 0 660 150" role="img" aria-label="Hodisa zanjiri">
+      <rect class="bx" x="10" y="45" width="130" height="56" rx="10"/><text x="75" y="70" text-anchor="middle">Foydalanuvchi</text><text class="sm" x="75" y="88" text-anchor="middle">sichqoncha / klaviatura</text>
+      <rect class="bx" x="180" y="45" width="140" height="56" rx="10"/><text x="250" y="70" text-anchor="middle">Hodisa manbai</text><text class="sm" x="250" y="88" text-anchor="middle">JButton «Hujum»</text>
+      <rect class="bx2" x="360" y="45" width="130" height="56" rx="10"/><text x="425" y="70" text-anchor="middle">ActionEvent</text><text class="sm" x="425" y="88" text-anchor="middle">getSource(), getWhen()</text>
+      <rect class="bx" x="530" y="10" width="120" height="40" rx="10"/><text x="590" y="35" text-anchor="middle">Tinglovchi 1</text>
+      <rect class="bx" x="530" y="60" width="120" height="40" rx="10"/><text x="590" y="85" text-anchor="middle">Tinglovchi 2</text>
+      <rect class="bx" x="530" y="110" width="120" height="34" rx="10"/><text x="590" y="132" text-anchor="middle">Tinglovchi 3</text>
+      <path class="ln" d="M140 73 H180 M320 73 H360 M490 73 L530 30 M490 73 L530 80 M490 73 L530 127"/>
+    </svg>
+    <figcaption><b>13.2-rasm.</b> Delegatsiya modeli: bitta manba — ko‘p tinglovchi. Tinglovchilar <code>addActionListener()</code> bilan «obuna bo‘ladi».</figcaption>
+  </figure>
+
+  <h3>Hodisa turlari va tinglovchi interfeyslari</h3>
+  <div class="table-wrap"><div class="cap">13.3-jadval. Swing’dagi asosiy hodisalar</div>
+  <table><thead><tr><th>Hodisa sinfi</th><th>Tinglovchi interfeysi</th><th>Metod(lar)</th><th>Qachon yuz beradi</th></tr></thead><tbody>
+    <tr><td><code>ActionEvent</code></td><td><code>ActionListener</code></td><td><code>actionPerformed</code></td><td>Tugma bosildi, matn maydonida Enter, menyu bandi tanlandi</td></tr>
+    <tr><td><code>MouseEvent</code></td><td><code>MouseListener</code></td><td><code>mouseClicked</code>, <code>mousePressed</code>, <code>mouseReleased</code>, <code>mouseEntered</code>, <code>mouseExited</code></td><td>Sichqoncha harakatlari</td></tr>
+    <tr><td><code>KeyEvent</code></td><td><code>KeyListener</code></td><td><code>keyPressed</code>, <code>keyReleased</code>, <code>keyTyped</code></td><td>Klavish bosildi/qo‘yib yuborildi</td></tr>
+    <tr><td><code>WindowEvent</code></td><td><code>WindowListener</code></td><td><code>windowClosing</code> va yana 6 ta</td><td>Oyna ochildi, yopilmoqda, kichraytirildi</td></tr>
+    <tr><td><code>ItemEvent</code></td><td><code>ItemListener</code></td><td><code>itemStateChanged</code></td><td>Belgilash katagi (checkbox), ro‘yxat tanlovi</td></tr>
+  </tbody></table></div>
+  <p><code>ActionListener</code>da bitta metod bor — u <b>funksional interfeys</b>, shuning uchun lambda bilan yoziladi. <code>MouseListener</code>da esa 5 ta metod: hammasini yozmaslik uchun bo‘sh tanali <b>adapter</b> sinfi (<code>MouseAdapter</code>) meros qilib olinadi va faqat keraklisi override qilinadi.</p>
+
+  <h3>Tinglovchini yozishning uch usuli</h3>
+  <div class="tabs">
+    <div class="tab" data-label="Alohida sinf">
+      <pre class="code" data-lang="java"><span class="code-cap">nomli sinf — qayta ishlatish mumkin</span><span class="tk">class</span> <span class="tb">HujumTinglovchi</span> <span class="tk">implements</span> <span class="tb">ActionListener</span> {
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tk">void</span> actionPerformed(<span class="tb">ActionEvent</span> e) {
+        <span class="tb">JButton</span> b = (<span class="tb">JButton</span>) e.getSource();
+        <span class="tb">System</span>.out.println(b.getText() + <span class="ts">" bosildi"</span>);
+    }
+}
+<span class="tc">// ...</span>
+hujum.addActionListener(<span class="tk">new</span> <span class="tb">HujumTinglovchi</span>());</pre>
+    </div>
+    <div class="tab" data-label="Anonim sinf">
+      <pre class="code" data-lang="java"><span class="code-cap">Java 8 gacha eng ko‘p uchragan uslub</span>hujum.addActionListener(<span class="tk">new</span> <span class="tb">ActionListener</span>() {
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tk">void</span> actionPerformed(<span class="tb">ActionEvent</span> e) {
+        <span class="tb">System</span>.out.println(e.getActionCommand() + <span class="ts">" bosildi"</span>);
+    }
+});
+
+panel.addMouseListener(<span class="tk">new</span> <span class="tb">MouseAdapter</span>() {   <span class="tc">// adapter: faqat keragini</span>
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tk">void</span> mouseClicked(<span class="tb">MouseEvent</span> e) {
+        <span class="tb">System</span>.out.println(<span class="ts">"Bosildi: x="</span> + e.getX() + <span class="ts">", y="</span> + e.getY());
+    }
+});</pre>
+    </div>
+    <div class="tab" data-label="Lambda / metod havolasi">
+      <pre class="code" data-lang="java"><span class="code-cap">Java 8+: qisqa va o‘qishli</span>hujum.addActionListener(e -&gt; <span class="tb">System</span>.out.println(<span class="ts">"Hujum bosildi"</span>));
+davolash.addActionListener(<span class="tk">this</span>::davola);   <span class="tc">// metod havolasi</span>
+
+<span class="tk">private</span> <span class="tk">void</span> davola(<span class="tb">ActionEvent</span> e) {
+    hp = <span class="tb">Math</span>.min(<span class="tn">100</span>, hp + <span class="tn">20</span>);
+    hpYorliq.setText(<span class="ts">"HP: "</span> + hp);
+}</pre>
+    </div>
+  </div>
+
+  <h3>O‘z hodisa manbaingizni yarating</h3>
+  <p>Hodisa modeli faqat GUI uchun emas. Quyidagi <code>Qahramon</code> sinfi daraja oshganda o‘z tinglovchilariga xabar beradi — ekran, sovg‘alar tizimi, yutuqlar jurnali bir-biridan bexabar holda ishlaydi.</p>
+  <pre class="code" data-lang="java"><span class="code-cap">HodisaDemo.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
+<span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">interface</span> <span class="tb">DarajaListener</span> {
+    <span class="tk">void</span> darajaOshdi(<span class="tk">int</span> yangiDaraja);
+}
+
+<span class="tk">class</span> <span class="tb">Qahramon</span> {
+    <span class="tk">private</span> <span class="tk">int</span> xp = <span class="tn">0</span>, daraja = <span class="tn">1</span>;
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">List</span>&lt;<span class="tb">DarajaListener</span>&gt; tinglovchilar = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;();
+
+    <span class="tk">void</span> addDarajaListener(<span class="tb">DarajaListener</span> l) { tinglovchilar.add(l); }
+
+    <span class="tk">void</span> xpQosh(<span class="tk">int</span> miqdor) {
+        xp += miqdor;
+        <span class="tk">while</span> (xp &gt;= daraja * <span class="tn">100</span>) {          <span class="tc">// keyingi darajaga daraja*100 XP kerak</span>
+            xp -= daraja * <span class="tn">100</span>;
+            daraja++;
+            <span class="tk">for</span> (<span class="tb">DarajaListener</span> l : tinglovchilar) l.darajaOshdi(daraja);
+        }
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">HodisaDemo</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Qahramon</span> q = <span class="tk">new</span> <span class="tb">Qahramon</span>();
+        q.addDarajaListener(d -&gt; <span class="tb">System</span>.out.println("[<span class="tb">Ekran</span>] <span class="tb">Yangi</span> daraja: " + d));
+        q.addDarajaListener(d -&gt; {
+            <span class="tk">if</span> (d % <span class="tn">2</span> == <span class="tn">0</span>) <span class="tb">System</span>.out.println("[<span class="tb">Sovg</span>'a] <span class="tb">Juft</span> daraja bonusi!");
+        });
+        q.xpQosh(<span class="tn">80</span>);
+        q.xpQosh(<span class="tn">50</span>);
+        q.xpQosh(<span class="tn">250</span>);
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>java HodisaDemo</span></div><pre>[Ekran] Yangi daraja: 2
+[Sovg'a] Juft daraja bonusi!
+[Ekran] Yangi daraja: 3</pre></div>
+  <p>Nega aynan shunday? 80 XP — daraja o‘zgarmaydi. +50 → 130 ≥ 100: daraja 2 (qoldiq 30), ikkala tinglovchi chaqiriladi. +250 → 280 ≥ 200: daraja 3 (qoldiq 80), faqat birinchi tinglovchi gapiradi. Endi xuddi shu dastur Python’da — qadamma-qadam bajarib, <code>tinglovchilar</code> ro‘yxatini kuzating:</p>
+  <div class="w-py" data-title="Python’da xuddi shu hodisa manbai" data-trace>
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self):
+        self.xp, self.daraja = 0, 1
+        self.tinglovchilar = []
+
+    def add_daraja_listener(self, f):
+        self.tinglovchilar.append(f)
+
+    def xp_qosh(self, miqdor):
+        self.xp += miqdor
+        while self.xp >= self.daraja * 100:
+            self.xp -= self.daraja * 100
+            self.daraja += 1
+            for f in self.tinglovchilar:
+                f(self.daraja)
+
+def bonus(d):
+    if d % 2 == 0:
+        print("[Sovg'a] Juft daraja bonusi!")
+
+q = Qahramon()
+q.add_daraja_listener(lambda d: print("[Ekran] Yangi daraja:", d))
+q.add_daraja_listener(bonus)
+q.xp_qosh(80)
+q.xp_qosh(50)
+q.xp_qosh(250)
+  </script></div>
+
+  <h3>Hodisa sikli va EDT: nega oyna «qotib qoladi»?</h3>
+  <p>Swing’da barcha hodisalar bitta <b>navbat</b>ga (event queue) tushadi. Bitta oqim — <b>EDT</b> — navbatdan hodisani oladi, tinglovchini chaqiradi, tinglovchi tugagach keyingisini oladi. Oynani qayta chizish (repaint) ham shu navbatdagi hodisa. Demak, agar tinglovchi 5 soniya fayl yuklasa yoki <code>Thread.sleep()</code> qilsa, shu 5 soniya davomida <b>oyna chizilmaydi va hech bir tugma ishlamaydi</b> — Windows sarlavhada «(Not Responding)» — «Javob bermayapti» deb yozadi.</p>
+  <div class="card" id="m13-loop">
+    <h4 style="margin-top:0">:ik-takror: Hodisa sikli vizualizatori</h4>
+    <p style="margin-top:0;color:var(--text-2)">Chapdagi tugmalar bilan hodisalar yarating. O‘rtada — navbat, o‘ngda — EDT qaysi tinglovchini bajarayotgani. «Og‘ir vazifa»ni bosib, aylanayotgan indikator (oyna chizilishi) to‘xtashini kuzating, so‘ng «SwingWorker» rejimini yoqib, farqni ko‘ring.</p>
+    <div class="m13-loop">
+      <div class="col"><h5>Foydalanuvchi</h5>
+        <div class="btns">
+          <button class="btn sm" type="button" data-e="click">Hujum tugmasi</button>
+          <button class="btn sm" type="button" data-e="key">Klavish: Enter</button>
+          <button class="btn sm" type="button" data-e="timer">Taymer (Timer)</button>
+          <button class="btn sm" type="button" data-e="og">Og‘ir vazifa (3 s)</button>
+          <label style="font-size:.85rem"><input type="checkbox" class="m13-sw"> SwingWorker (fon oqimi)</label>
+        </div>
+      </div>
+      <div class="col"><h5>Hodisalar navbati</h5><div class="m13-q"></div><h5 style="margin-top:10px">Fon oqimi</h5><div class="m13-bg" style="font:12px var(--f-mono);color:var(--text-2)">bo‘sh</div></div>
+      <div class="col"><h5>EDT</h5><div class="edt m13-cur">kutmoqda…</div><div class="bar"><i class="m13-pr"></i></div>
+        <div class="ui"><div class="spin m13-spin"></div><span class="m13-fps">Oyna chizilmoqda: 0 kadr</span></div>
+        <h5 style="margin-top:10px">Tinglovchilar jurnali</h5><div class="log m13-log"></div></div>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-e="tozala">Tozalash</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-loop'); if(!w) return;
+    var q=[], cur=null, ang=0, kadr=0, fon=null, sw=w.querySelector('.m13-sw');
+    var D={click:{n:'ActionEvent(Hujum)',t:500,l:'HujumListener.actionPerformed → HP: dushman −15'},key:{n:'KeyEvent(ENTER)',t:400,l:'KeyAdapter.keyPressed → chat xabari yuborildi'},timer:{n:'ActionEvent(Timer)',t:300,l:'Timer → mana +5 tiklandi'},og:{n:'ActionEvent(Yuklash)',t:3000,l:'YuklashListener → 3 s fayl o‘qildi (EDT band edi!)'},done:{n:'done()',t:300,l:'SwingWorker.done() → «Yuklandi» yozuvi ko‘rsatildi'},paint:{n:'PaintEvent',t:60,l:''}};
+    function log(s){ var L=w.querySelector('.m13-log'); L.textContent=s+'\n'+L.textContent; }
+    function qChiz(){ w.querySelector('.m13-q').innerHTML = q.length? q.map(function(e){return '<span class="ev'+(e==='og'?' og':e==='done'?' fon':'')+'">'+D[e].n+'</span>';}).join('') : '<span style="color:var(--muted);font-size:.85rem">bo‘sh</span>'; }
+    w.querySelectorAll('[data-e]').forEach(function(b){ b.addEventListener('click',function(){
+      var e=b.getAttribute('data-e');
+      if(e==='tozala'){ q=[]; w.querySelector('.m13-log').textContent=''; kadr=0; qChiz(); return; }
+      if(e==='og' && sw.checked){ q.push('click_sw'); D.click_sw={n:'ActionEvent(Yuklash)',t:150,l:'YuklashListener → SwingWorker.execute() (EDT darhol bo‘shadi)'}; }
+      else q.push(e);
+      qChiz();
+    });});
+    setInterval(function(){
+      if(cur){ cur.qoldi-=100; w.querySelector('.m13-pr').style.width=Math.min(100,100*(1-cur.qoldi/cur.t))+'%';
+        if(cur.qoldi<=0){ log(D[cur.e].l); if(cur.e==='click_sw'){ fon=3000; } cur=null; w.querySelector('.m13-cur').textContent='kutmoqda…'; w.querySelector('.m13-pr').style.width='0'; }
+      } else if(q.length){ var e=q.shift(); cur={e:e,t:D[e].t,qoldi:D[e].t}; w.querySelector('.m13-cur').textContent='bajarilmoqda: '+D[e].n; qChiz(); }
+      if(fon!==null){ fon-=100; w.querySelector('.m13-bg').textContent='doInBackground(): '+Math.max(0,(fon/1000)).toFixed(1)+' s qoldi'; if(fon<=0){ fon=null; w.querySelector('.m13-bg').textContent='bo‘sh'; q.push('done'); qChiz(); } }
+      var band = cur && cur.t>=3000;
+      var sp=w.querySelector('.m13-spin');
+      if(!band){ ang=(ang+36)%360; kadr++; sp.className='spin m13-spin'; w.querySelector('.m13-fps').textContent='Oyna chizilmoqda: '+kadr+' kadr'; }
+      else { sp.className='spin m13-spin frozen'; w.querySelector('.m13-fps').textContent='OYNA JAVOB BERMAYAPTI (Not responding)'; }
+      sp.style.transform='rotate('+ang+'deg)';
+    },100);
+    qChiz();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Qoida</span><p><b>Swing’ning ikki oltin qoidasi:</b> (1) komponentlarni faqat EDT’da yarating va o‘zgartiring (<code>SwingUtilities.invokeLater</code>); (2) 100 ms dan uzoq ishni (fayl, tarmoq, ma’lumotlar bazasi) EDT’da bajarmang — <code>SwingWorker</code>ning <code>doInBackground()</code> metodiga o‘tkazing, natijani esa <code>done()</code> da EDT’ga qaytaring. JavaFX’da ham xuddi shunday: <code>Platform.runLater()</code> va <code>Task</code>.</p></div>
+  <pre class="code" data-lang="java"><span class="code-cap">SwingWorker: og‘ir ish fon oqimida</span>yuklash.addActionListener(e -&gt; {
+    yuklash.setEnabled(<span class="tk">false</span>);
+    <span class="tk">new</span> <span class="tb">SwingWorker</span>&lt;<span class="tb">String</span>, <span class="tb">Void</span>&gt;() {
+        <span class="tb">@Override</span>
+        <span class="tk">protected</span> <span class="tb">String</span> doInBackground() <span class="tk">throws</span> <span class="tb">Exception</span> {   <span class="tc">// fon oqimi</span>
+            <span class="tb">Thread</span>.sleep(<span class="tn">3000</span>);                                 <span class="tc">// «og‘ir ish»</span>
+            <span class="tk">return</span> "<span class="tb">Yuklandi</span>: <span class="tn">42</span> ta qahramon";
+        }
+        <span class="tb">@Override</span>
+        <span class="tk">protected</span> <span class="tk">void</span> done() {                                 <span class="tc">// yana EDT</span>
+            <span class="tk">try</span> { holat.setText(get()); }
+            <span class="tk">catch</span> (<span class="tb">Exception</span> ex) { holat.setText(<span class="ts">"Xato: "</span> + ex.getMessage()); }
+            yuklash.setEnabled(<span class="tk">true</span>);
+        }
+    }.execute();
+});</pre>
+
+  <h3>Laboratoriya: tinglovchilar reyestrini o‘zingiz yozing</h3>
+  <p>Endi Swing ichida yashirin turgan mexanizmni Python’da quramiz. <code>Tugma</code> sinfi tinglovchilar ro‘yxatini saqlashi, <code>bos()</code> chaqirilganda esa har bir tinglovchiga <code>ActionEvent</code> obyektini uzatishi kerak. Pastdagi «haydovchi» (driver) kod tayyor — faqat uchta metodni to‘ldiring.</p>
+  <div class="w-py" data-title="Tugma va ActionListener" data-stdin="2" data-desc="Kirish: tugma necha marta bosilishi (n). Haydovchi kod n marta bosadi, so‘ng logger’ni olib tashlab yana bir marta bosadi. Namuna (n=2) — 5 qator natija.">
+  <script type="text/plain" class="kod">
+class ActionEvent:
+    def __init__(self, manba, buyruq):
+        self.manba = manba        # hodisa manbai (Tugma obyekti)
+        self.buyruq = buyruq      # action command (tugma nomi)
+
+class Tugma:
+    def __init__(self, nom):
+        self.nom = nom
+        self._tinglovchilar = []
+
+    def add_action_listener(self, f):
+        pass   # TODO: ro‘yxatga qo‘shing
+
+    def remove_action_listener(self, f):
+        pass   # TODO: ro‘yxatdan olib tashlang (bo‘lsa)
+
+    def bos(self):
+        pass   # TODO: ActionEvent yarating va har bir tinglovchini shu hodisa bilan chaqiring
+
+# ---- haydovchi kod (o‘zgartirmang) ----
+hisob = {"n": 0}
+def sanagich(e):
+    hisob["n"] += 1
+    print(f"{e.manba.nom}: {hisob['n']}-marta bosildi")
+def logger(e):
+    print(f"[log] {e.buyruq}")
+
+t = Tugma("Hujum")
+t.add_action_listener(sanagich)
+t.add_action_listener(logger)
+for _ in range(int(input())):
+    t.bos()
+t.remove_action_listener(logger)
+t.bos()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2","out":"Hujum: 1-marta bosildi\n[log] Hujum\nHujum: 2-marta bosildi\n[log] Hujum\nHujum: 3-marta bosildi","nom":"2 marta + logger’siz 1 marta"},{"in":"0","out":"Hujum: 1-marta bosildi","nom":"faqat logger’siz bosish"},{"in":"1","out":"Hujum: 1-marta bosildi\n[log] Hujum\nHujum: 2-marta bosildi"}]</script>
+  <script type="text/plain" class="yechim">
+class ActionEvent:
+    def __init__(self, manba, buyruq):
+        self.manba = manba
+        self.buyruq = buyruq
+
+class Tugma:
+    def __init__(self, nom):
+        self.nom = nom
+        self._tinglovchilar = []
+
+    def add_action_listener(self, f):
+        self._tinglovchilar.append(f)
+
+    def remove_action_listener(self, f):
+        if f in self._tinglovchilar:
+            self._tinglovchilar.remove(f)
+
+    def bos(self):
+        e = ActionEvent(self, self.nom)
+        for f in list(self._tinglovchilar):
+            f(e)
+
+hisob = {"n": 0}
+def sanagich(e):
+    hisob["n"] += 1
+    print(f"{e.manba.nom}: {hisob['n']}-marta bosildi")
+def logger(e):
+    print(f"[log] {e.buyruq}")
+
+t = Tugma("Hujum")
+t.add_action_listener(sanagich)
+t.add_action_listener(logger)
+for _ in range(int(input())):
+    t.bos()
+t.remove_action_listener(logger)
+t.bos()
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-boss: hodisa siklini yozing</h3>
+    <p><code>HodisaSikli</code> sinfi: <code>on(tur, f)</code> — tur uchun ishlovchini ro‘yxatga oladi (bitta turga bir nechta ishlovchi bo‘lishi mumkin), <code>post(tur, malumot)</code> — hodisani navbat oxiriga qo‘shadi, <code>run()</code> — navbat bo‘shaguncha birinchi hodisani olib, uning barcha ishlovchilarini <code>f(malumot)</code> ko‘rinishida chaqiradi. Ishlovchisi yo‘q tur uchun <code>(ishlovchisiz: TUR)</code> deb chiqaring. Ishlovchi ichida yangi hodisa <code>post</code> qilinsa, u ham navbat <b>oxiriga</b> tushadi. <span class="xp">+40 XP</span></p>
+    <div class="w-py" data-title="Hodisa sikli" data-stdin="4\nclick Hujum\nkey Enter\nscroll 3\nclick Davolash" data-rows="16">
+    <script type="text/plain" class="kod">
+from collections import deque
+
+class HodisaSikli:
+    def __init__(self):
+        self.navbat = deque()
+        self.ishlovchilar = {}     # tur -> [funksiyalar]
+
+    def on(self, tur, f):
+        pass
+
+    def post(self, tur, malumot=None):
+        pass
+
+    def run(self):
+        pass
+
+# ---- haydovchi kod (o‘zgartirmang) ----
+sikl = HodisaSikli()
+sikl.on("click", lambda m: print("Bosildi:", m))
+sikl.on("click", lambda m: sikl.post("repaint", m))
+sikl.on("key", lambda m: print("Klavish:", m))
+sikl.on("repaint", lambda m: print("Qayta chizildi:", m))
+for _ in range(int(input())):
+    tur, malumot = input().split()
+    sikl.post(tur, malumot)
+sikl.run()
+    </script>
+    <script type="application/json" class="testlar">[{"in":"4\nclick Hujum\nkey Enter\nscroll 3\nclick Davolash","out":"Bosildi: Hujum\nKlavish: Enter\n(ishlovchisiz: scroll)\nBosildi: Davolash\nQayta chizildi: Hujum\nQayta chizildi: Davolash","nom":"namuna: repaint navbat oxiriga"},{"in":"1\nkey A","out":"Klavish: A"},{"in":"2\nmove 5\nclick X","out":"(ishlovchisiz: move)\nBosildi: X\nQayta chizildi: X"}]</script>
+    <script type="text/plain" class="yechim">
+from collections import deque
+
+class HodisaSikli:
+    def __init__(self):
+        self.navbat = deque()
+        self.ishlovchilar = {}
+
+    def on(self, tur, f):
+        self.ishlovchilar.setdefault(tur, []).append(f)
+
+    def post(self, tur, malumot=None):
+        self.navbat.append((tur, malumot))
+
+    def run(self):
+        while self.navbat:
+            tur, malumot = self.navbat.popleft()
+            fs = self.ishlovchilar.get(tur)
+            if not fs:
+                print(f"(ishlovchisiz: {tur})")
+                continue
+            for f in fs:
+                f(malumot)
+
+sikl = HodisaSikli()
+sikl.on("click", lambda m: print("Bosildi:", m))
+sikl.on("click", lambda m: sikl.post("repaint", m))
+sikl.on("key", lambda m: print("Klavish:", m))
+sikl.on("repaint", lambda m: print("Qayta chizildi:", m))
+for _ in range(int(input())):
+    tur, malumot = input().split()
+    sikl.post(tur, malumot)
+sikl.run()
+    </script></div>
+  </div>
+
+  <div class="w-match" data-title="Hodisa va uning tinglovchisi"><script type="application/json">
+  [["Tugma bosildi","<code>ActionListener.actionPerformed</code>"],["Sichqoncha panel ustiga kirdi","<code>MouseListener.mouseEntered</code>"],["Klavish bosildi","<code>KeyListener.keyPressed</code>"],["Oyna yopilmoqda","<code>WindowListener.windowClosing</code>"],["Checkbox belgisi o‘zgardi","<code>ItemListener.itemStateChanged</code>"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>setVisible(true)</code> unutilgan</td><td>Dastur ishlaydi, lekin oyna ko‘rinmaydi</td><td>Barcha komponentlar qo‘shilgach, oxirida <code>setVisible(true)</code></td></tr>
+    <tr><td><code>setDefaultCloseOperation</code> berilmagan</td><td>Oyna yopiladi, ammo JVM ishlashda davom etadi (sukut: <code>HIDE_ON_CLOSE</code>)</td><td><code>JFrame.EXIT_ON_CLOSE</code></td></tr>
+    <tr><td>Tinglovchida <code>Thread.sleep()</code> yoki uzoq tarmoq so‘rovi</td><td>Oyna qotadi, tugmalar ishlamaydi</td><td><code>SwingWorker</code> / <code>javax.swing.Timer</code></td></tr>
+    <tr><td>Fon oqimidan <code>label.setText()</code></td><td>Kamdan-kam, tasodifiy chizish xatolari (Swing oqimga xavfsiz emas)</td><td><code>SwingUtilities.invokeLater(() -&gt; label.setText(...))</code></td></tr>
+    <tr><td><code>setVisible(true)</code> dan keyin <code>add()</code></td><td>Yangi komponent ko‘rinmaydi</td><td><code>revalidate(); repaint();</code> chaqiring</td></tr>
+    <tr><td>Bitta tinglovchini ikki marta qo‘shish</td><td>Bir bosishda ish ikki marta bajariladi (masalan, ikki marta to‘lov!)</td><td>Tinglovchini konstruktorda bir marta ro‘yxatdan o‘tkazing</td></tr>
+    <tr><td>Hamma mantiq tinglovchi ichida</td><td>Test qilib bo‘lmaydigan 300 qatorlik «spagetti»</td><td>Mantiqni model sinfiga chiqaring (MVC)</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: ikki marta ishlaydigan tugma" data-stdin="3" data-desc="To‘lov tugmasi n marta bosiladi. Har bosishda faqat BIR marta «To‘lov #k qabul qilindi» chiqishi kerak, oxirida «Jami: k». Dasturda 3 ta xato bor.">
+  <script type="text/plain" class="kod">
+class Tugma:
+    def __init__(self):
+        self.tinglovchilar = []
+    def add(self, f):
+        self.tinglovchilar.append(f)
+    def bos(self):
+        for f in self.tinglovchilar:
+            f
+
+jami = 0
+def tolov():
+    jami += 1
+    print(f"To‘lov #{jami} qabul qilindi")
+
+t = Tugma()
+t.add(tolov)
+t.add(tolov)
+for _ in range(int(input())):
+    t.bos()
+print("Jami:", jami)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3","out":"To‘lov #1 qabul qilindi\nTo‘lov #2 qabul qilindi\nTo‘lov #3 qabul qilindi\nJami: 3"},{"in":"1","out":"To‘lov #1 qabul qilindi\nJami: 1"}]</script>
+  <script type="text/plain" class="yechim">
+class Tugma:
+    def __init__(self):
+        self.tinglovchilar = []
+    def add(self, f):
+        if f not in self.tinglovchilar:
+            self.tinglovchilar.append(f)
+    def bos(self):
+        for f in self.tinglovchilar:
+            f()
+
+jami = 0
+def tolov():
+    global jami
+    jami += 1
+    print(f"To‘lov #{jami} qabul qilindi")
+
+t = Tugma()
+t.add(tolov)
+t.add(tolov)
+for _ in range(int(input())):
+    t.bos()
+print("Jami:", jami)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>GUI — komponentlar daraxti: konteyner ichida komponentlar (Composite). Joylashuvni layout manager hisoblaydi (Strategy).</li>
+    <li>Swing: <code>JFrame</code> → <code>JPanel</code> → <code>JButton/JLabel/JTextField</code>. JavaFX: <code>Stage</code> → <code>Scene</code> → <code>Node</code>.</li>
+    <li>Delegatsiya modeli: manba → hodisa obyekti → tinglovchi (Observer). <code>addXxxListener()</code> — obuna.</li>
+    <li><code>ActionListener</code> — funksional interfeys: lambda yoki metod havolasi bilan yoziladi; ko‘p metodli interfeyslar uchun Adapter sinflari.</li>
+    <li>Barcha UI ishi — EDT’da; og‘ir ish — <code>SwingWorker</code> (JavaFX: <code>Task</code>).</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-pul:</span><b>Payme / Click</b>«To‘lash» tugmasi — hodisa manbai. Bir bosishda ikki marta to‘lov ketmasligi uchun tugma darhol o‘chiriladi (<code>setEnabled(false)</code>).</div>
+    <div><span class="e">:ik-chat:</span><b>Telegram Desktop</b>Yangi xabar kelishi ham hodisa: tarmoq oqimi uni UI navbatiga qo‘yadi, chat oynasi esa qayta chiziladi.</div>
+    <div><span class="e">:ik-oyin:</span><b>O‘yinlar</b>O‘yin sikli ham hodisa sikli: har kadrda kiritish hodisalari o‘qiladi, holat yangilanadi, ekran chiziladi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"GUI dasturda <code>main()</code> metodi tugashi bilan dastur ham tugaydi.","a":false,"e":"<code>main()</code> oynani ko‘rsatib tugaydi, dastur esa EDT hodisa siklida yashashda davom etadi."},
+   {"s":"Bitta tugmaga bir nechta <code>ActionListener</code> qo‘shish mumkin.","a":true,"e":"Manba tinglovchilar ro‘yxatini saqlaydi va hammasini chaqiradi."},
+   {"s":"<code>MouseAdapter</code> — MouseListener’ning barcha metodlarini bo‘sh tana bilan amalga oshirgan sinf.","a":true,"e":"Shuning uchun undan meros olib, faqat kerakli metod override qilinadi."},
+   {"s":"Tinglovchi ichida 10 soniyalik hisob-kitob qilish oynaga ta’sir qilmaydi.","a":false,"e":"Tinglovchi EDT’da ishlaydi: 10 soniya davomida oyna chizilmaydi va javob bermaydi."},
+   {"s":"Hodisa modeli — Observer namunasining amaliy ko‘rinishi.","a":true,"e":"Manba — Subject, tinglovchi — Observer, <code>addActionListener</code> — attach."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="13-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Swing’da barcha komponentlarni yaratish va o‘zgartirish qaysi oqimda bajarilishi kerak?","o":["Event Dispatch Thread (EDT)","main oqimida","Istalgan fon oqimida","Garbage Collector oqimida"],"a":0,"e":"Swing oqimga xavfsiz emas — UI faqat EDT’da o‘zgartiriladi."},
+   {"q":"<code>ActionListener</code> interfeysida nechta abstrakt metod bor?","o":["1 ta — actionPerformed","2 ta","5 ta","Birorta ham yo‘q"],"a":0,"e":"Shuning uchun u funksional interfeys va lambda bilan yoziladi."},
+   {"q":"BorderLayout’da oyna kengaytirilganda qaysi hudud qo‘shimcha joyni egallaydi?","o":["CENTER","NORTH","EAST","Hammasi teng"],"a":0,"e":"Chekka hududlar afzal o‘lchamida qoladi, CENTER esa qolganini oladi."},
+   {"q":"Komponentlarning ichma-ich joylashuvi (panel ichida panel) qaysi dizayn namunasiga mos?","o":["Composite","Singleton","Factory Method","Adapter"],"a":0,"e":"Konteyner ham komponent — qism–butun daraxti."},
+   {"q":"JavaFX’da oynaning o‘zi qaysi sinf bilan ifodalanadi?","o":["Stage","Scene","Node","Pane"],"a":0,"e":"Stage — oyna, Scene — tarkib, Node — element."},
+   {"q":"<code>e.getSource()</code> nimani qaytaradi?","o":["Hodisani yuzaga keltirgan obyektni","Tinglovchi obyektni","Hodisa vaqtini","Oynani"],"a":0,"e":"Masalan, bosilgan JButton’ni — shu orqali bitta tinglovchi bir necha tugmaga xizmat qila oladi."},
+   {"q":"Tinglovchida 5 soniyalik fayl yuklash kerak. To‘g‘ri yechim qaysi?","o":["SwingWorker.doInBackground() da yuklash","Thread.sleep(5000) qo‘shish","Yuklashni actionPerformed ichida qoldirish","Oynani yopib qayta ochish"],"a":0,"e":"Og‘ir ish fon oqimida, natija done() orqali EDT’ga qaytariladi."},
+   {"q":"Swing’da <code>MouseListener</code>ning faqat <code>mouseClicked</code> metodi kerak bo‘lsa, eng qulay usul?","o":["MouseAdapter’dan meros olib, faqat mouseClicked’ni override qilish","Barcha 5 metodni bo‘sh yozish shart emas — interfeys o‘zi bo‘sh","ActionListener ishlatish","KeyAdapter ishlatish"],"a":0,"e":"Adapter sinflar aynan shu uchun bor."},
+   {"q":"<code>setDefaultCloseOperation</code> chaqirilmasa, oyna yopilganda nima bo‘ladi?","o":["Oyna yashiriladi, JVM ishlashda davom etadi","Dastur xato bilan to‘xtaydi","Oyna yopilmaydi","Kompyuter qayta yuklanadi"],"a":0,"e":"Sukut — HIDE_ON_CLOSE."},
+   {"q":"MVC’da tugma bosilishini qabul qilib, modelni o‘zgartiruvchi qism?","o":["Controller","View","Model","Repository"],"a":0,"e":"Controller kiritishni qabul qiladi, Model holatni saqlaydi, View ko‘rsatadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Konsol dasturi va GUI dasturining boshqaruv oqimi qanday farq qiladi?</summary><p>Konsol dasturi ketma-ket bajariladi va kiritishni o‘zi so‘raydi; GUI dasturi oynani ko‘rsatib, hodisa siklida foydalanuvchi harakatlarini kutadi va ularga tinglovchilar orqali javob beradi.</p></details>
+    <details class="qa"><summary>Komponent va konteyner farqi nima? Misollar keltiring.</summary><p>Komponent — interfeysning bitta elementi (JButton, JLabel). Konteyner — ichiga komponentlar joylanadigan komponent (JFrame, JPanel). Konteyner ham komponent bo‘lgani uchun ichma-ich joylash mumkin.</p></details>
+    <details class="qa"><summary>Joylashuv menejeri nima uchun kerak? Uchtasini tavsiflang.</summary><p>Komponentlar o‘lchami va o‘rnini oyna o‘lchamiga qarab avtomatik hisoblaydi. BorderLayout — 5 hudud; FlowLayout — qatorlab oqim; GridLayout — teng kataklar jadvali.</p></details>
+    <details class="qa"><summary>Swing va JavaFX ning asosiy farqlari qanday?</summary><p>Swing JDK tarkibida (javax.swing), komponentlari JFrame/JPanel/JButton; JavaFX zamonaviyroq, CSS bilan bezaladi, Stage/Scene/Node tuzilishiga ega va JDK 11 dan boshlab alohida (OpenJFX) tarqatiladi.</p></details>
+    <details class="qa"><summary>Delegatsiya hodisa modelining uch ishtirokchisini ayting.</summary><p>Hodisa manbai (tugma), hodisa obyekti (ActionEvent), tinglovchi (ActionListener’ni amalga oshirgan obyekt).</p></details>
+    <details class="qa"><summary>Hodisa modeli qaysi dizayn namunasiga asoslanadi va nima uchun?</summary><p>Observer: manba tinglovchilar ro‘yxatini saqlaydi va holat o‘zgarganda (hodisa yuz berganda) ularning hammasini xabardor qiladi; manba tinglovchilarning aniq sinflarini bilmaydi.</p></details>
+    <details class="qa"><summary>Adapter sinflari (MouseAdapter, WindowAdapter) nima uchun kerak?</summary><p>Ko‘p metodli tinglovchi interfeyslarning barcha metodlarini bo‘sh tana bilan amalga oshiradi; dasturchi faqat keraklisini override qiladi.</p></details>
+    <details class="qa"><summary>EDT nima va uni nega band qilib bo‘lmaydi?</summary><p>Swing’ning yagona UI oqimi: hodisalarni navbatdan olib tinglovchilarni chaqiradi va oynani chizadi. U uzoq ish bilan band bo‘lsa, oyna qayta chizilmaydi va harakatlarga javob bermaydi.</p></details>
+    <details class="qa"><summary>Tinglovchini yozishning uch usulini solishtiring.</summary><p>Nomli sinf — qayta ishlatiladi, lekin uzun; anonim sinf — joyida yoziladi, ko‘p metodli interfeyslar uchun ham mos; lambda/metod havolasi — eng qisqa, faqat funksional interfeyslar uchun.</p></details>
+    <details class="qa"><summary>GUI ilovada mantiqni nima uchun alohida sinfga chiqarish kerak?</summary><p>Mas’uliyatni ajratish (MVC): model sinfini oynasiz test qilish, qayta ishlatish va interfeysni almashtirish oson bo‘ladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«GUI dasturlash bo‘yicha loyiha»</b> (4 soat). Variantingiz bo‘yicha Java Swing (yoki JavaFX) da kichik oynali ilova yarating. Talablar: kamida 2 ta konteyner va 1 ta joylashuv menejeri, kamida 3 ta tinglovchi (shundan biri lambda, biri metod havolasi), mantiq alohida model sinfida, kiritish tekshiruvi (bo‘sh/noto‘g‘ri qiymat — <code>JOptionPane</code> xabari). Hisobotga: oyna skrinshoti, komponentlar daraxti chizmasi va kod.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Stipendiya kalkulyatori: o‘rtacha baho va oylik stipendiya kiritiladi, ustama foizi hisoblanadi.","Valyuta ayirboshlagich: summa, valyuta (JComboBox: USD, EUR, RUB) va natija yorlig‘i.","Qahramon yaratish formasi: ism, sinf (jangchi/sehrgar/kamonchi — JRadioButton), kuch/epchillik nuqtalarini taqsimlash.","Kafe buyurtmasi: taomlar ro‘yxati (JCheckBox) va jami narx avtomatik yangilanadi.","Taymer-pomodoro: 25 daqiqalik hisoblagich (javax.swing.Timer), Start/Pauza/Qayta.","Talabalar davomati: ism kiritib ro‘yxatga (JList) qo‘shish, belgilanganni o‘chirish.","BMI kalkulyatori: bo‘y va vazn, natija toifasi rangli yorliqda.","Mobil tarif tanlovchi: GB, daqiqa va SMS slayderlari (JSlider) — oylik narx.","Lug‘at-trenajor: inglizcha so‘z ko‘rsatiladi, tarjima kiritiladi, ball hisoblanadi.","Avtoturargoh hisoblagichi: kirish va chiqish vaqti, to‘lov summasi.","Metro yo‘l haqi: yo‘lovchi turi va safarlar soni, oylik xarajat.","XO (krestik-nolik) o‘yini: 3×3 GridLayout, g‘olibni aniqlash."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Oyna ishlaydi, barcha tugmalar kutilgan natijani beradi</td><td>2</td></tr>
+    <tr><td>Komponentlar daraxti va joylashuv menejerlari to‘g‘ri tanlangan</td><td>1</td></tr>
+    <tr><td>Tinglovchilar 3 xil usulda, mantiq alohida model sinfida</td><td>1</td></tr>
+    <tr><td>Kiritish tekshiruvi, EDT qoidasi (<code>invokeLater</code>), toza kod va hisobot</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Obyektlar daraxti</b>Oyna — konteyner, ichida komponentlar; konteyner ichida konteyner (Composite).</div>
+    <div><b>Layout manager</b>O‘lcham va o‘rinni hisoblash almashtiriladigan obyektga topshiriladi (Strategy).</div>
+    <div><b>Swing va JavaFX</b>JFrame/JPanel/JButton va Stage/Scene/Node — g‘oya bir xil, sintaksis turlicha.</div>
+    <div><b>Delegatsiya modeli</b>Manba → hodisa obyekti → tinglovchi; bu Observer namunasi.</div>
+    <div><b>Tinglovchi yozish</b>Nomli sinf, anonim sinf, lambda/metod havolasi; ko‘p metodlilar uchun Adapter.</div>
+    <div><b>Hodisa sikli</b>Navbatdan bittadan hodisa olinadi; bitta EDT barcha UI ishini bajaradi.</div>
+    <div><b>EDT qoidasi</b>UI faqat EDT’da, og‘ir ish — SwingWorker / Task’da.</div>
+    <div><b>MVC</b>Mantiq oynadan alohida — test qilinadi, qayta ishlatiladi.</div>
+  </div>
+</section>

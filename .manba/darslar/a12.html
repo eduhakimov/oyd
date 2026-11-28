@@ -1,0 +1,556 @@
+<!--meta
+{
+  "lead": "Qahramonning inventari, guruhdagi talabalar ro‘yxati, e-navbatdagi chiptalar, so‘zlar lug‘ati — bularning hammasi <b>kolleksiyalar</b>. Bugun Java Collection Framework’ning asosiy «qurollari» — <code>ArrayList</code>, <code>HashSet</code>, <code>TreeSet</code>, <code>HashMap</code>, <code>TreeMap</code>, <code>ArrayDeque</code> — bilan qo‘l bilan ishlaysiz, ularning ichki tartibini vizualizatorda ko‘rasiz va har birini Python’dagi ekvivalenti bilan avtomatik tekshiriladigan topshiriqlarda mustahkamlaysiz.",
+  "goals": [
+    "List, Set, Queue/Deque va Map interfeyslarining farqini va qachon qaysi biri kerakligini ayta olasiz",
+    "ArrayList, HashSet, LinkedHashSet, TreeSet, HashMap, TreeMap va ArrayDeque bilan asosiy amallarni Java’da yoza olasiz",
+    "Java kolleksiyalarining Python’dagi ekvivalentlarini (list, set, dict, deque) tanlay olasiz",
+    "takrorlarni olib tashlash, chastota sanash, guruhlash, navbat va to‘plam amallari masalalarini yecha olasiz",
+    "kolleksiyalar bilan ishlashdagi tipik xatolarni (remove(int), o‘zgarmas List.of, ConcurrentModificationException) oldini ola olasiz"
+  ],
+  "z": "Har narsaga o‘z sandig‘i",
+  "pyto": "Kolleksiya tanlashda uchta savol bering: <b>tartib muhimmi? takror bo‘lishi mumkinmi? kalit bo‘yicha qidiramanmi?</b> Javoblar sizni to‘g‘ri sinfga olib boradi."
+}
+-->
+<div class="hook"><b class="q">Nega «Ombor» ro‘yxatida bitta mahsulot uch marta chiqdi?</b><p>Yosh dasturchi do‘kon omboridagi mahsulotlarni <code>ArrayList</code>ga yig‘di. Bir mahsulot uch marta kirim qilingach, hisobotda uchta alohida qator paydo bo‘ldi, qidiruv esa 50 000 ta mahsulotda sekinlashib ketdi. Muammo kodda emas — <b>noto‘g‘ri «sandiq»</b> tanlangan. Takrorsiz to‘plam uchun <code>Set</code>, «nomi → soni» uchun <code>Map</code> kerak edi. Bugun har bir vazifaga to‘g‘ri kolleksiya tanlashni mashq qilamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Collection Framework","d":"<code>java.util</code> paketidagi kolleksiya interfeyslari (List, Set, Queue, Map) va ularning tayyor realizatsiyalari to‘plami."},
+   {"t":"List (ro‘yxat)","d":"Tartiblangan, indeksli, takrorlarga ruxsat beruvchi kolleksiya: <code>ArrayList</code>, <code>LinkedList</code>. Python’da — <code>list</code>."},
+   {"t":"Set (to‘plam)","d":"Takrorsiz elementlar: <code>HashSet</code> (tartibsiz), <code>LinkedHashSet</code> (qo‘shilish tartibi), <code>TreeSet</code> (saralangan). Python’da — <code>set</code>."},
+   {"t":"Map (lug‘at)","d":"«Kalit → qiymat» juftliklari; kalitlar takrorlanmaydi: <code>HashMap</code>, <code>TreeMap</code>. Python’da — <code>dict</code>."},
+   {"t":"Queue / Deque (navbat)","d":"FIFO navbat va ikki uchli navbat: <code>ArrayDeque</code>; stek sifatida ham ishlatiladi. Python’da — <code>collections.deque</code>."},
+   {"t":"Xesh-kod (hashCode)","d":"Obyektdan hisoblanadigan butun son; HashSet/HashMap elementni qaysi «savat»ga (bucket) qo‘yishni shu bilan aniqlaydi."},
+   {"t":"Wrapper sinf","d":"Primitivlarning obyekt ko‘rinishi: <code>int → Integer</code>. Kolleksiyalarda faqat obyektlar saqlanadi: <code>List&lt;Integer&gt;</code>, <code>List&lt;int&gt;</code> emas."},
+   {"t":"Murakkablik O(1), O(n), O(log n)","d":"Amal vaqtining element soniga bog‘liqligi: HashSet’da contains — o‘rtacha O(1), ArrayList’da — O(n), TreeSet’da — O(log n)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>Java Collection Framework’ning asosiy interfeys va sinflari bilan amaliy ishlash ko‘nikmasini shakllantirish; masala shartiga ko‘ra mos kolleksiyani tanlash; Java kodini va uning Python’dagi ekvivalentini yozib, natijalarini solishtirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p>Kompyuter, JDK 17+ (Java kodlari uchun), IntelliJ IDEA (bepul rejim) yoki VS Code (Extension Pack for Java). Python topshiriqlari shu sahifaning o‘zida ishlaydi — o‘rnatish shart emas.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>«Nazariy eslatma»ni o‘qing: kolleksiyalar ierarxiyasi va Java ↔ Python jadvali.</li>
+    <li>Uchta namunaviy topshiriqni Java’da (IDE’da) yozing va natijani sahifadagi natija bilan solishtiring; so‘ng Python variantini shu yerda ishga tushiring.</li>
+    <li>Kolleksiyalar vizualizatorida bir xil elementlarni to‘rt xil kolleksiyaga qo‘shib, tartib va takrorlar farqini kuzating.</li>
+    <li>Sinov ishlarida natijani avval bashorat qiling, keyin tekshiring.</li>
+    <li>7 ta mustaqil topshiriqni bajaring («Tekshirish» tugmasi barcha testlarni yashil qilishi kerak), so‘ng Boss level’ni yeching.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">Uchta namunaviy topshiriqning Java kodi va IDE’dagi natija ekrani</li>
+    <li data-pts="3">Mustaqil topshiriqlarning Python kodi va «Tekshirish» natijasi (barcha testlar yashil)</li>
+    <li data-pts="2">Har bir topshiriq uchun: qaysi Java kolleksiyasi mos kelishi va nima uchun (1–2 gap)</li>
+    <li data-pts="2">Boss level yechimi va xulosa: qaysi kolleksiyalarni ishlatdingiz, qanday xatoga duch keldingiz</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>9-ma’ruzada generik kolleksiyalar bilan tanishgansiz. Eslatma: kolleksiyalar ikki «oilaga» bo‘linadi — <code>Collection</code> (elementlar) va <code>Map</code> (kalit–qiymat juftliklari). <code>Map</code> <code>Collection</code> interfeysidan meros olmaydi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 230" role="img" aria-label="Java kolleksiyalar ierarxiyasi" style="color:var(--text)">
+      <defs><marker id="a12-tr" viewBox="0 0 14 14" refX="14" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L14,7 L1,13 z" style="fill:var(--bg)" stroke="currentColor" stroke-width="1.3"/></marker></defs>
+      <g font-family="Fira Code, monospace" font-size="12" fill="currentColor">
+        <g fill="none" stroke-width="1.8"><rect x="190" y="10" width="130" height="30" rx="6" stroke="#FBBF24"/><rect x="40" y="80" width="90" height="30" rx="6" stroke="#60A5FA"/><rect x="210" y="80" width="90" height="30" rx="6" stroke="#60A5FA"/><rect x="380" y="80" width="110" height="30" rx="6" stroke="#60A5FA"/><rect x="580" y="10" width="110" height="30" rx="6" stroke="#FBBF24"/></g>
+        <text x="255" y="30" text-anchor="middle" font-weight="700">Collection</text><text x="85" y="100" text-anchor="middle">List</text><text x="255" y="100" text-anchor="middle">Set</text><text x="435" y="100" text-anchor="middle">Queue/Deque</text><text x="635" y="30" text-anchor="middle" font-weight="700">Map</text>
+        <g stroke="currentColor" stroke-width="1.3" fill="none"><line x1="85" y1="80" x2="235" y2="41" marker-end="url(#a12-tr)"/><line x1="255" y1="80" x2="255" y2="41" marker-end="url(#a12-tr)"/><line x1="435" y1="80" x2="280" y2="41" marker-end="url(#a12-tr)"/></g>
+        <g fill="none" stroke="#34D399" stroke-width="1.5" stroke-dasharray="5 4"><rect x="10" y="160" width="100" height="26" rx="6"/><rect x="10" y="194" width="100" height="26" rx="6"/><rect x="150" y="160" width="100" height="26" rx="6"/><rect x="150" y="194" width="120" height="26" rx="6"/><rect x="280" y="160" width="90" height="26" rx="6"/><rect x="390" y="160" width="100" height="26" rx="6"/><rect x="390" y="194" width="120" height="26" rx="6"/><rect x="560" y="80" width="80" height="26" rx="6"/><rect x="650" y="80" width="68" height="26" rx="6"/></g>
+        <text x="60" y="178" text-anchor="middle">ArrayList</text><text x="60" y="212" text-anchor="middle">LinkedList</text><text x="200" y="178" text-anchor="middle">HashSet</text><text x="210" y="212" text-anchor="middle">LinkedHashSet</text><text x="325" y="178" text-anchor="middle">TreeSet</text><text x="440" y="178" text-anchor="middle">ArrayDeque</text><text x="450" y="212" text-anchor="middle">PriorityQueue</text><text x="600" y="98" text-anchor="middle">HashMap</text><text x="684" y="98" text-anchor="middle">TreeMap</text>
+        <g stroke="currentColor" stroke-width="1" opacity=".5"><line x1="60" y1="160" x2="80" y2="111"/><line x1="200" y1="160" x2="245" y2="111"/><line x1="325" y1="160" x2="270" y2="111"/><line x1="440" y1="160" x2="435" y2="111"/><line x1="600" y1="80" x2="625" y2="41"/><line x1="684" y1="80" x2="650" y2="41"/></g>
+      </g>
+    </svg>
+    <figcaption><b>12.1-rasm.</b> Interfeyslar (sariq/ko‘k) va ularning asosiy realizatsiyalari (yashil). Qoida: o‘zgaruvchini <b>interfeys</b> turida e’lon qiling: <code>List&lt;String&gt; l = new ArrayList&lt;&gt;();</code> (DIP!).</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">12.1-jadval. Java kolleksiyasi va uning Python’dagi ekvivalenti</div>
+  <table><thead><tr><th>Java</th><th>Xususiyati</th><th>Python</th><th>Asosiy amallar (Java → Python)</th></tr></thead><tbody>
+    <tr><td><code>ArrayList</code></td><td>tartib, indeks, takror bor</td><td><code>list</code></td><td><code>add / get(i) / set / remove</code> → <code>append / [i] / [i]= / remove</code></td></tr>
+    <tr><td><code>HashSet</code></td><td>takrorsiz, tartib kafolatlanmagan</td><td><code>set</code></td><td><code>add / contains / remove</code> → <code>add / in / discard</code></td></tr>
+    <tr><td><code>LinkedHashSet</code></td><td>takrorsiz, qo‘shilish tartibi</td><td><code>dict.fromkeys(...)</code></td><td>takrorni olib tashlab tartibni saqlash</td></tr>
+    <tr><td><code>TreeSet</code></td><td>takrorsiz, saralangan</td><td><code>sorted(set(...))</code></td><td><code>first() / last()</code> → <code>[0] / [-1]</code></td></tr>
+    <tr><td><code>HashMap</code></td><td>kalit → qiymat</td><td><code>dict</code></td><td><code>put / get / getOrDefault / containsKey</code> → <code>[k]= / [k] / get(k, d) / in</code></td></tr>
+    <tr><td><code>TreeMap</code></td><td>kalitlar saralangan</td><td><code>dict(sorted(d.items()))</code></td><td>kalit tartibida aylanish</td></tr>
+    <tr><td><code>ArrayDeque</code></td><td>navbat (FIFO) va stek (LIFO)</td><td><code>collections.deque</code></td><td><code>offer / poll / push / pop</code> → <code>append / popleft / append / pop</code></td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Python’da <code>dict</code> 3.7-versiyadan boshlab qo‘shilish tartibini rasman saqlaydi — ya’ni u Java’dagi <code>LinkedHashMap</code>ga yaqin. Python <code>set</code> esa, Java <code>HashSet</code> kabi, tartibni kafolatlamaydi. Ikkala tilda ham tartib muhim bo‘lsa — <b>aniq saralang</b>.</p></div>
+</section>
+
+<section class="sec" data-toc="Kolleksiyalar amaliyoti" data-sub="12-laboratoriya">
+  <h2>Collection Framework amaliyoti</h2>
+  <p class="lead-p">Uchta namunaviy topshiriq: har birida Java kodi va uning aniq natijasi, so‘ng Python’dagi «egizagi». Java kodini IDE’da terib chiqing — qo‘l bilan yozish sintaksisni tez o‘rgatadi.</p>
+
+  <h3>Namunaviy topshiriq 1. ArrayList: guruh ballari</h3>
+  <ol class="steps">
+    <li><div class="st-title">E’lon qiling</div><p><code>List&lt;Integer&gt; ballar = new ArrayList&lt;&gt;();</code> — chapda interfeys, o‘ngda realizatsiya; <code>int</code> emas, <code>Integer</code>.</p></li>
+    <li><div class="st-title">Qo‘shing va joyiga qo‘ying</div><p><code>add(x)</code> — oxiriga, <code>add(i, x)</code> — i-indeksga (keyingilari o‘ngga suriladi).</p></li>
+    <li><div class="st-title">Qiymat bo‘yicha o‘chiring</div><p><code>List&lt;Integer&gt;</code>da <code>remove(65)</code> — <b>65-indeksni</b> o‘chirishga urinadi! Qiymat uchun <code>remove(Integer.valueOf(65))</code>.</p></li>
+    <li><div class="st-title">Saralang va hisoblang</div><p><code>Collections.sort</code>, <code>Collections.max</code>, <code>size()</code>.</p></li>
+  </ol>
+  <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
+<span class="tk">import</span> java.util.<span class="tb">Collections</span>;
+<span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">List</span>&lt;<span class="tb">Integer</span>&gt; ballar = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;();
+        ballar.add(<span class="tn">78</span>);
+        ballar.add(<span class="tn">92</span>);
+        ballar.add(<span class="tn">65</span>);
+        ballar.add(<span class="tn">88</span>);
+        ballar.add(<span class="tn">1</span>, <span class="tn">70</span>);                    <span class="tc">// 1-indeksga qo‘shish</span>
+        <span class="tb">System</span>.out.println(ballar);
+        ballar.remove(<span class="tb">Integer</span>.valueOf(<span class="tn">65</span>));   <span class="tc">// qiymat bo‘yicha o‘chirish</span>
+        <span class="tb">Collections</span>.sort(ballar);
+        <span class="tb">System</span>.out.println(ballar);
+        <span class="tk">int</span> yigindi = <span class="tn">0</span>;
+        <span class="tk">for</span> (<span class="tk">int</span> b : ballar) yigindi += b;    <span class="tc">// avtomatik unboxing</span>
+        <span class="tb">System</span>.out.println(<span class="ts">"O‘rtacha: "</span> + yigindi / ballar.size());
+        <span class="tb">System</span>.out.println(<span class="ts">"Eng yuqori: "</span> + <span class="tb">Collections</span>.max(ballar) + <span class="ts">", soni: "</span> + ballar.size());
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>[78, 70, 92, 65, 88]
+[70, 78, 88, 92]
+O‘rtacha: 82
+Eng yuqori: 92, soni: 4</pre></div>
+  <div class="w-py" data-title="Python egizagi: list" data-desc="Natijani Java bilan solishtiring — sonlar ro‘yxati ikkala tilda bir xil ko‘rinishda chiqadi.">
+  <script type="text/plain" class="kod">
+ballar = []
+ballar.append(78)
+ballar.append(92)
+ballar.append(65)
+ballar.append(88)
+ballar.insert(1, 70)          # add(1, 70)
+print(ballar)
+ballar.remove(65)             # Python’da remove har doim QIYMAT bo‘yicha
+ballar.sort()                 # Collections.sort
+print(ballar)
+print("O‘rtacha:", sum(ballar) // len(ballar))
+print(f"Eng yuqori: {max(ballar)}, soni: {len(ballar)}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. TreeMap: so‘zlar chastotasi</h3>
+  <p>Matndagi har bir so‘z necha marta uchraganini sanaymiz. «So‘z → soni» — klassik <code>Map</code> vazifasi. <code>TreeMap</code> kalitlarni alifbo tartibida saqlaydi, shuning uchun natija har doim bir xil tartibda chiqadi (<code>HashMap</code>da tartib kafolatlanmaydi).</p>
+  <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">Map</span>;
+<span class="tk">import</span> java.util.<span class="tb">TreeMap</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">String</span> matn = <span class="ts">"olma nok olma uzum nok olma"</span>;
+        <span class="tb">Map</span>&lt;<span class="tb">String</span>, <span class="tb">Integer</span>&gt; sanoq = <span class="tk">new</span> <span class="tb">TreeMap</span>&lt;&gt;();          <span class="tc">// kalitlar alifbo tartibida</span>
+        <span class="tk">for</span> (<span class="tb">String</span> soz : matn.split(<span class="ts">" "</span>)) {
+            sanoq.put(soz, sanoq.getOrDefault(soz, <span class="tn">0</span>) + <span class="tn">1</span>);
+            <span class="tc">// qisqasi: sanoq.merge(soz, 1, Integer::sum);</span>
+        }
+        <span class="tb">System</span>.out.println(sanoq);
+        <span class="tb">System</span>.out.println(<span class="ts">"olma: "</span> + sanoq.get(<span class="ts">"olma"</span>));
+        <span class="tb">System</span>.out.println(<span class="ts">"anor bormi? "</span> + sanoq.containsKey(<span class="ts">"anor"</span>));
+        <span class="tk">for</span> (<span class="tb">Map</span>.Entry&lt;<span class="tb">String</span>, <span class="tb">Integer</span>&gt; e : sanoq.entrySet()) {
+            <span class="tb">System</span>.out.println(e.getKey() + <span class="ts">" -&gt; "</span> + <span class="ts">"*"</span>.repeat(e.getValue()));
+        }
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>{nok=2, olma=3, uzum=1}
+olma: 3
+anor bormi? false
+nok -&gt; **
+olma -&gt; ***
+uzum -&gt; *</pre></div>
+  <div class="w-py" data-title="Python egizagi: dict" data-desc="get(k, 0) — Java’dagi getOrDefault. Saralangan chiqish uchun sorted() ishlatamiz.">
+  <script type="text/plain" class="kod">
+matn = "olma nok olma uzum nok olma"
+sanoq = {}
+for soz in matn.split():
+    sanoq[soz] = sanoq.get(soz, 0) + 1
+print(dict(sorted(sanoq.items())))      # Python dict ko‘rinishi Java’dan farq qiladi
+print("olma:", sanoq["olma"])
+print("anor bormi?", "anor" in sanoq)
+for soz, n in sorted(sanoq.items()):
+    print(soz, "->", "*" * n)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. ArrayDeque: elektron navbat va «Orqaga» tugmasi</h3>
+  <p>Davlat xizmatlari markazidagi elektron navbat — <b>FIFO</b> (birinchi kelgan — birinchi chaqiriladi): <code>offer</code> oxiriga qo‘shadi, <code>poll</code> boshidan oladi. Brauzerning «Orqaga» tugmasi — <b>LIFO</b> (stek): <code>push</code> va <code>pop</code>. Ikkalasini ham bitta <code>ArrayDeque</code> bajaradi.</p>
+  <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayDeque</span>;
+<span class="tk">import</span> java.util.<span class="tb">Deque</span>;
+<span class="tk">import</span> java.util.<span class="tb">Queue</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Queue</span>&lt;<span class="tb">String</span>&gt; navbat = <span class="tk">new</span> <span class="tb">ArrayDeque</span>&lt;&gt;();
+        navbat.offer(<span class="ts">"A-001"</span>);
+        navbat.offer(<span class="ts">"A-002"</span>);
+        navbat.offer(<span class="ts">"B-001"</span>);
+        <span class="tb">System</span>.out.println(<span class="ts">"Navbatda: "</span> + navbat);
+        <span class="tb">System</span>.out.println(<span class="ts">"Chaqirildi: "</span> + navbat.poll());
+        <span class="tb">System</span>.out.println(<span class="ts">"Keyingisi: "</span> + navbat.peek());
+        <span class="tb">System</span>.out.println(<span class="ts">"Qoldi: "</span> + navbat.size());
+
+        <span class="tb">Deque</span>&lt;<span class="tb">String</span>&gt; tarix = <span class="tk">new</span> <span class="tb">ArrayDeque</span>&lt;&gt;();      <span class="tc">// stek sifatida</span>
+        tarix.push(<span class="ts">"bosh sahifa"</span>);
+        tarix.push(<span class="ts">"katalog"</span>);
+        tarix.push(<span class="ts">"mahsulot"</span>);
+        <span class="tb">System</span>.out.println(<span class="ts">"Orqaga: "</span> + tarix.pop() + <span class="ts">" -&gt; "</span> + tarix.peek());
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>Navbatda: [A-001, A-002, B-001]
+Chaqirildi: A-001
+Keyingisi: A-002
+Qoldi: 2
+Orqaga: mahsulot -&gt; katalog</pre></div>
+  <div class="w-py" data-title="Python egizagi: deque" data-desc="popleft() — poll(), navbat[0] — peek(). Stek uchun oddiy list ham yetarli: append va pop.">
+  <script type="text/plain" class="kod">
+from collections import deque
+
+navbat = deque()
+navbat.append("A-001")
+navbat.append("A-002")
+navbat.append("B-001")
+print("Navbatda:", list(navbat))
+print("Chaqirildi:", navbat.popleft())
+print("Keyingisi:", navbat[0])
+print("Qoldi:", len(navbat))
+
+tarix = []
+tarix.append("bosh sahifa")
+tarix.append("katalog")
+tarix.append("mahsulot")
+print("Orqaga:", tarix.pop(), "->", tarix[-1])
+  </script></div>
+
+  <h3>Laboratoriya: to‘rtta sandiq — bitta elementlar</h3>
+  <p>Bir xil elementlarni bir vaqtda to‘rt xil kolleksiyaga qo‘shing. Vizualizator Java’ning <b>haqiqiy</b> algoritmini takrorlaydi: <code>HashSet</code> uchun <code>String.hashCode()</code> hisoblanadi, savat (bucket) indeksi topiladi va elementlar aynan Java chiqaradigan tartibda ko‘rsatiladi. Kolleksiyalar ostida — <code>System.out.println</code> natijasi.</p>
+  <div class="card" id="a12-cv">
+    <style>
+      #a12-cv .cv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+      #a12-cv input[type=text],#a12-cv select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:10px;padding:6px 10px;font:14px var(--f-mono)}
+      #a12-cv input[type=text]{flex:1;min-width:150px}
+      #a12-cv .cv-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+      @media (max-width:700px){#a12-cv .cv-g{grid-template-columns:1fr}}
+      #a12-cv .cv-b{border:1px solid var(--line-2);border-radius:14px;padding:10px 12px;background:var(--surface-2)}
+      #a12-cv .cv-b h5{margin:0 0 4px;font:700 .95rem var(--f-mono);color:var(--accent)}
+      #a12-cv .cv-b p{margin:0 0 6px;font-size:.82rem;color:var(--text-2)}
+      #a12-cv .cv-items{display:flex;flex-wrap:wrap;gap:5px;min-height:30px}
+      #a12-cv .cv-items span{font:13px var(--f-mono);padding:3px 8px;border-radius:8px;background:var(--bg-2);border:1px solid var(--line-2)}
+      #a12-cv .cv-items span.dup{border-color:var(--warn);color:var(--warn)}
+      #a12-cv .cv-items span.hit{border-color:var(--ok);box-shadow:0 0 0 2px rgba(52,211,153,.35)}
+      #a12-cv .cv-out{margin-top:6px;font:12.5px var(--f-mono);color:#CFFFE3;background:var(--code-bg);border-radius:8px;padding:5px 8px;white-space:pre-wrap;word-break:break-all}
+      #a12-cv .cv-bk{margin-top:6px;font:11.5px/1.5 var(--f-mono);color:var(--text-2);white-space:pre-wrap}
+      #a12-cv .cv-log{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--code-bg);color:#CFFFE3;font:13px/1.6 var(--f-mono);white-space:pre-wrap;min-height:2.4em}
+    </style>
+    <h4 style="margin-top:0">:ik-quti: Kolleksiyalar vizualizatori</h4>
+    <div class="cv-row"><span>Element turi:</span><select class="cv-mode" aria-label="Element turi"><option value="S">String</option><option value="I">Integer</option></select><input type="text" class="cv-in" value="olma" aria-label="Element(lar), vergul bilan"><button class="btn sm primary cv-add" type="button">:ik-plus: add</button><button class="btn sm cv-rem" type="button">:ik-minus: remove</button><button class="btn sm cv-has" type="button">:ik-qidiruv: contains</button></div>
+    <div class="cv-row"><button class="btn sm cv-ex1" type="button">Namuna: mevalar</button><button class="btn sm cv-ex2" type="button">Namuna: sonlar</button><button class="btn sm cv-clr" type="button">:ik-axlat: clear</button><span style="font-size:.85rem;color:var(--muted)">Bir nechta elementni vergul bilan kiritish mumkin.</span></div>
+    <div class="cv-g">
+      <div class="cv-b"><h5>ArrayList</h5><p>Qo‘shilish tartibi, takrorlar saqlanadi. Python: <code>list</code></p><div class="cv-items cv-L"></div><div class="cv-out cv-oL"></div></div>
+      <div class="cv-b"><h5>LinkedHashSet</h5><p>Qo‘shilish tartibi, takrorsiz. Python: <code>dict.fromkeys()</code></p><div class="cv-items cv-K"></div><div class="cv-out cv-oK"></div></div>
+      <div class="cv-b"><h5>HashSet</h5><p>Takrorsiz, tartib — xesh-savatlar bo‘yicha. Python: <code>set</code> (tartibi boshqacha!)</p><div class="cv-items cv-H"></div><div class="cv-out cv-oH"></div><div class="cv-bk"></div></div>
+      <div class="cv-b"><h5>TreeSet</h5><p>Takrorsiz, saralangan (compareTo). Python: <code>sorted(set())</code></p><div class="cv-items cv-T"></div><div class="cv-out cv-oT"></div></div>
+    </div>
+    <div class="cv-log">// amallar natijasi shu yerda</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a12-cv'); if(!w) return;
+    function q(s){return w.querySelector(s);}
+    function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+    var mode='S', L=[], K=[], cap=16, log=[];
+    function jh(x){ if(mode==='I') return x|0; var h=0; for(var i=0;i<x.length;i++){ h=(Math.imul(31,h)+x.charCodeAt(i))|0; } return h; }
+    function idx(x){ var h=jh(x); return (h^(h>>>16))&(cap-1); }
+    function cmp(a,b){ return mode==='I'?a-b:(a<b?-1:a>b?1:0); }
+    function lit(x){ return mode==='I'?String(x):'"'+x+'"'; }
+    function hashOrder(){ return K.map(function(x,i){return {x:x,i:i,b:idx(x)};}).sort(function(a,b){return a.b-b.b||a.i-b.i;}); }
+    function chips(arr,cls,hit,dups){ return arr.map(function(x){var c=(dups&&dups[x]>1)?'dup':'';if(hit!==undefined&&hit!==null&&x===hit)c+=' hit';return '<span class="'+c+'">'+esc(x)+'</span>';}).join(''); }
+    function draw(hit){
+      var cnt={}; L.forEach(function(x){cnt[x]=(cnt[x]||0)+1;});
+      var H=hashOrder().map(function(o){return o.x;}), T=K.slice().sort(cmp);
+      q('.cv-L').innerHTML=chips(L,'',hit,cnt); q('.cv-K').innerHTML=chips(K,'',hit); q('.cv-H').innerHTML=chips(H,'',hit); q('.cv-T').innerHTML=chips(T,'',hit);
+      q('.cv-oL').textContent='['+L.join(', ')+']  size='+L.length;
+      q('.cv-oK').textContent='['+K.join(', ')+']  size='+K.length;
+      q('.cv-oH').textContent='['+H.join(', ')+']  size='+K.length;
+      q('.cv-oT').textContent='['+T.join(', ')+']  size='+K.length;
+      var bk={}; hashOrder().forEach(function(o){(bk[o.b]=bk[o.b]||[]).push(o.x+(mode==='S'?' (hash='+jh(o.x)+')':''));});
+      q('.cv-bk').textContent='Savatlar soni (capacity): '+cap+'\n'+Object.keys(bk).map(function(b){return '['+b+'] '+bk[b].join(' -> ');}).join('\n');
+      q('.cv-log').textContent=log.length?log.slice(-6).join('\n'):'// amallar natijasi shu yerda';
+    }
+    function parse(){
+      var a=q('.cv-in').value.split(',').map(function(s){return s.trim();}).filter(function(s){return s.length;});
+      if(mode==='I'){ for(var i=0;i<a.length;i++){ if(!/^-?\d{1,9}$/.test(a[i])){ log.push('// Xato: "'+a[i]+'" Integer emas'); draw(); return null; } } a=a.map(Number); }
+      return a;
+    }
+    function add(a){ a.forEach(function(x){
+      L.push(x); var yangi=K.indexOf(x)<0; if(yangi){K.push(x); while(K.length>cap*0.75) cap*=2;}
+      log.push('list.add('+lit(x)+') -> true;   set.add('+lit(x)+') -> '+yangi+(yangi?'':'  (takror, qo‘shilmadi)'));
+    }); draw(); }
+    q('.cv-add').addEventListener('click',function(){var a=parse(); if(a) add(a);});
+    q('.cv-rem').addEventListener('click',function(){var a=parse(); if(!a) return; a.forEach(function(x){
+      var i=L.indexOf(x), j=K.indexOf(x); if(i>=0) L.splice(i,1); if(j>=0) K.splice(j,1);
+      log.push('list.remove('+(mode==='I'?'Integer.valueOf('+x+')':lit(x))+') -> '+(i>=0)+';   set.remove('+lit(x)+') -> '+(j>=0)+(mode==='I'?'   // list.remove('+x+') — indeks bo‘yicha bo‘lardi!':''));
+    }); draw();});
+    q('.cv-has').addEventListener('click',function(){var a=parse(); if(!a||!a.length) return; var x=a[0], h=K.indexOf(x)>=0;
+      log.push('set.contains('+lit(x)+') -> '+h+(mode==='S'?'   // hash='+jh(x)+', savat ['+idx(x)+'] tekshirildi — O(1)':'')); draw(h?x:null);});
+    q('.cv-clr').addEventListener('click',function(){L=[];K=[];log=['list.clear(); set.clear();   // diqqat: HashSet savatlar sonini ('+cap+') kamaytirmaydi'];draw();});
+    q('.cv-mode').addEventListener('change',function(){mode=this.value;L=[];K=[];cap=16;log=['// Yangi kolleksiyalar: List<'+(mode==='I'?'Integer':'String')+'>, Set<'+(mode==='I'?'Integer':'String')+'>'];q('.cv-in').value=mode==='I'?'42':'olma';draw();});
+    q('.cv-ex1').addEventListener('click',function(){q('.cv-mode').value='S';mode='S';L=[];K=[];cap=16;log=[];add(['olma','nok','olma','uzum','anor','nok','behi']);});
+    q('.cv-ex2').addEventListener('click',function(){q('.cv-mode').value='I';mode='I';L=[];K=[];cap=16;log=[];add([42,7,100,7,23,16,3]);});
+    draw();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Nimani ko‘rdingiz?</span><p>«Namuna: sonlar»ni bosing: <code>HashSet</code> kichik sonlarni deyarli saralangandek chiqaradi — chunki <code>Integer</code>ning xesh-kodi sonning o‘zi, savat indeksi esa <code>son % 16</code> ga teng. Lekin 100 (savat 4) 7 dan oldin chiqadi! Bu «tasodifiy saralanish»ga hech qachon tayanmang. <code>TreeSet</code>da esa <code>String</code>lar <b>leksikografik</b> saralanadi: <code>"10" &lt; "9"</code>.</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"remove(int) tuzog‘i","task":"<pre class=\"code\">List&lt;Integer&gt; l = new ArrayList&lt;&gt;(List.of(10, 20, 30));\nl.remove(1);\nSystem.out.println(l);</pre>","predict":{"q":"Nima chiqadi?","o":["[10, 30]","[20, 30]","[10, 20, 30]","Xato"],"a":0},"result":"<code>[10, 30]</code>","why":"<code>remove(int index)</code> tanlandi — 1-indeksdagi 20 o‘chdi. 1 qiymatini o‘chirish uchun <code>remove(Integer.valueOf(1))</code>.","more":"Python’da <code>l.remove(1)</code> doim qiymat bo‘yicha, indeks uchun — <code>del l[1]</code> yoki <code>l.pop(1)</code>."},
+   {"t":"Set’ga takror qo‘shish","task":"<pre class=\"code\">Set&lt;String&gt; s = new HashSet&lt;&gt;();\nSystem.out.println(s.add(\"a\") + \" \" + s.add(\"a\") + \" \" + s.size());</pre>","predict":{"q":"Natija?","o":["true false 1","true true 2","true true 1","Xato"],"a":0},"result":"<code>true false 1</code>","why":"<code>add</code> element qo‘shilgan-qo‘shilmaganini <code>boolean</code> bilan qaytaradi. Takror qo‘shilmaydi."},
+   {"t":"Map’da kalit takrorlansa","task":"<pre class=\"code\">Map&lt;String, Integer&gt; m = new HashMap&lt;&gt;();\nm.put(\"x\", 1);\nSystem.out.println(m.put(\"x\", 2));\nSystem.out.println(m);</pre>","predict":{"q":"Ikki qatorda nima chiqadi?","o":["1 va {x=2}","null va {x=1, x=2}","2 va {x=2}","Xato"],"a":0},"result":"<code>1</code><br><code>{x=2}</code>","why":"Kalit takrorlanmaydi: yangi qiymat eskisini almashtiradi, <code>put</code> esa <b>eski</b> qiymatni qaytaradi."},
+   {"t":"O‘zgarmas ro‘yxat","task":"<pre class=\"code\">List&lt;String&gt; l = List.of(\"a\", \"b\");\nl.add(\"c\");</pre>","predict":{"q":"Nima bo‘ladi?","o":["UnsupportedOperationException","[a, b, c]","Kompilyatsiya xatosi","Hech narsa"],"a":0},"result":"<b>UnsupportedOperationException</b> (ish vaqtida)","why":"<code>List.of</code> o‘zgarmas (immutable) ro‘yxat qaytaradi. Kompilyator bunga e’tiroz bildirmaydi — xato faqat ishga tushganda.","more":"O‘zgaruvchan nusxa: <code>new ArrayList&lt;&gt;(List.of(\"a\", \"b\"))</code>."},
+   {"t":"for-each ichida o‘chirish","task":"<pre class=\"code\">List&lt;Integer&gt; l = new ArrayList&lt;&gt;(List.of(1, 2, 3, 4));\nfor (Integer x : l) {\n    if (x == 1) l.remove(x);\n}</pre>","predict":{"q":"Nima bo‘ladi?","o":["ConcurrentModificationException","[2, 3, 4]","[1, 3, 4]","Cheksiz sikl"],"a":0},"result":"<b>ConcurrentModificationException</b>","why":"Aylanish paytida ro‘yxat tuzilmasi o‘zgardi. To‘g‘ri usul: <code>l.removeIf(x -&gt; x == 1)</code> yoki <code>Iterator.remove()</code>.","more":"<code>removeIf</code> ichidagi <code>x -&gt; x == 1</code> — lambda ifoda; keyingi laboratoriya ishida batafsil."},
+   {"t":"TreeSet va satr-sonlar","task":"<pre class=\"code\">Set&lt;String&gt; t = new TreeSet&lt;&gt;(List.of(\"9\", \"100\", \"10\"));\nSystem.out.println(t);</pre>","predict":{"q":"Tartib qanday?","o":["[10, 100, 9]","[9, 10, 100]","[100, 10, 9]","[9, 100, 10]"],"a":0},"result":"<code>[10, 100, 9]</code>","why":"Satrlar belgi-belgi solishtiriladi: «1» &lt; «9». Sonlar kabi saralash uchun <code>TreeSet&lt;Integer&gt;</code> ishlating."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. Har birining sarlavhasida — Java’da qaysi kolleksiya mos kelishi. <code>input()</code> ni taklif matnisiz yozing; «Tekshirish» bir nechta test bilan sinaydi.</p>
+
+  <div class="w-py" data-title="1. Ballar statistikasi (ArrayList)" data-desc="Bitta qatorda probel bilan butun sonlar kiritiladi. Birinchi qatorda saralangan ro‘yxatni, ikkinchisida «min=.. max=.. ortacha=..» ni chiqaring (o‘rtacha — butun bo‘lish //)." data-stdin="78 92 65 88 70">
+  <script type="text/plain" class="kod">
+sonlar = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"78 92 65 88 70","out":"[65, 70, 78, 88, 92]\nmin=65 max=92 ortacha=78"},{"in":"5","out":"[5]\nmin=5 max=5 ortacha=5","nom":"bitta element"},{"in":"10 -4 10 3","out":"[-4, 3, 10, 10]\nmin=-4 max=10 ortacha=4","nom":"manfiy va takror"}]</script>
+  <script type="text/plain" class="yechim">
+sonlar = list(map(int, input().split()))
+sonlar.sort()
+print(sonlar)
+print(f"min={sonlar[0]} max={sonlar[-1]} ortacha={sum(sonlar) // len(sonlar)}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Takrorsiz mehmonlar (LinkedHashSet)" data-desc="To‘y mehmonlari ro‘yxati vergul bilan kiritiladi (bo‘sh joysiz). Takrorlarni olib tashlang, birinchi uchragan tartibni saqlang: «Aziz, Malika, Bobur» ko‘rinishida chiqaring, keyin «Takrorlar soni: N»." data-stdin="Aziz,Malika,Aziz,Bobur,Malika">
+  <script type="text/plain" class="kod">
+ismlar = input().split(",")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Aziz,Malika,Aziz,Bobur,Malika","out":"Aziz, Malika, Bobur\nTakrorlar soni: 2"},{"in":"Ali,Vali","out":"Ali, Vali\nTakrorlar soni: 0","nom":"takrorsiz"},{"in":"Sardor,Sardor,Sardor","out":"Sardor\nTakrorlar soni: 2","nom":"hammasi bir xil"}]</script>
+  <script type="text/plain" class="yechim">
+ismlar = input().split(",")
+noyob = list(dict.fromkeys(ismlar))
+print(", ".join(noyob))
+print("Takrorlar soni:", len(ismlar) - len(noyob))
+  </script></div>
+
+  <div class="w-py" data-title="3. So‘zlar chastotasi (TreeMap)" data-desc="Matn kiritiladi. So‘zlarni kichik harfga o‘tkazing va har birini «so‘z: soni» ko‘rinishida alifbo tartibida chiqaring." data-stdin="Olma nok olma uzum NOK olma">
+  <script type="text/plain" class="kod">
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Olma nok olma uzum NOK olma","out":"nok: 2\nolma: 3\nuzum: 1"},{"in":"java","out":"java: 1","nom":"bitta so‘z"},{"in":"b a c a B","out":"a: 2\nb: 2\nc: 1"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+sanoq = {}
+for soz in matn.lower().split():
+    sanoq[soz] = sanoq.get(soz, 0) + 1
+for soz in sorted(sanoq):
+    print(f"{soz}: {sanoq[soz]}")
+  </script></div>
+
+  <div class="w-py" data-title="4. Elektron navbat (ArrayDeque)" data-desc="Birinchi qatorda buyruqlar soni n, keyin n ta buyruq: «KEL A-001» — navbat oxiriga qo‘shish; «CHAQIR» — boshidagini chiqarib «Chaqirildi: A-001» yozish (navbat bo‘sh bo‘lsa — «Navbat bo‘sh»). Oxirida «Qoldi: A-002, B-001» yoki «Qoldi: -»." data-stdin="5\nKEL A-001\nKEL A-002\nCHAQIR\nKEL B-001\nCHAQIR">
+  <script type="text/plain" class="kod">
+from collections import deque
+navbat = deque()
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nKEL A-001\nKEL A-002\nCHAQIR\nKEL B-001\nCHAQIR","out":"Chaqirildi: A-001\nChaqirildi: A-002\nQoldi: B-001"},{"in":"3\nCHAQIR\nKEL C-007\nKEL C-008","out":"Navbat bo‘sh\nQoldi: C-007, C-008","nom":"bo‘sh navbatdan chaqirish"},{"in":"2\nKEL X-1\nCHAQIR","out":"Chaqirildi: X-1\nQoldi: -","nom":"oxirida bo‘sh"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import deque
+navbat = deque()
+n = int(input())
+for _ in range(n):
+    buyruq = input().split()
+    if buyruq[0] == "KEL":
+        navbat.append(buyruq[1])
+    elif navbat:
+        print("Chaqirildi:", navbat.popleft())
+    else:
+        print("Navbat bo‘sh")
+print("Qoldi:", ", ".join(navbat) if navbat else "-")
+  </script></div>
+
+  <div class="w-py" data-title="5. Ikki guruh (to‘plam amallari)" data-desc="Ikki qatorda ikki to‘garak a’zolari (probel bilan). Chiqaring: «Ikkalasida: …», «Faqat 1-da: …», «Jami noyob: N». Ismlar alifbo tartibida, vergul va probel bilan; bo‘sh bo‘lsa «-». Java’da: retainAll, removeAll, addAll." data-stdin="Aziz Malika Bobur\nMalika Sardor Aziz Kamola">
+  <script type="text/plain" class="kod">
+a = set(input().split())
+b = set(input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Aziz Malika Bobur\nMalika Sardor Aziz Kamola","out":"Ikkalasida: Aziz, Malika\nFaqat 1-da: Bobur\nJami noyob: 5"},{"in":"Ali Vali\nGani","out":"Ikkalasida: -\nFaqat 1-da: Ali, Vali\nJami noyob: 3","nom":"kesishma bo‘sh"},{"in":"Zuhra Anvar\nAnvar Zuhra","out":"Ikkalasida: Anvar, Zuhra\nFaqat 1-da: -\nJami noyob: 2","nom":"bir xil to‘plamlar"}]</script>
+  <script type="text/plain" class="yechim">
+a = set(input().split())
+b = set(input().split())
+def chiqar(s):
+    return ", ".join(sorted(s)) if s else "-"
+print("Ikkalasida:", chiqar(a & b))
+print("Faqat 1-da:", chiqar(a - b))
+print("Jami noyob:", len(a | b))
+  </script></div>
+
+  <div class="w-py" data-title="6. Guruhlarga ajratish (Map&lt;String, List&gt;)" data-desc="n, keyin n qatorda «ism guruh». Har bir guruh uchun «guruh: ism1, ism2» chiqaring; guruhlar alifbo tartibida, ismlar kiritilgan tartibda. Java’da: map.computeIfAbsent(guruh, k -&gt; new ArrayList&lt;&gt;()).add(ism)." data-stdin="4\nAziz KI-21\nMalika KI-22\nBobur KI-21\nSardor KI-23">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nAziz KI-21\nMalika KI-22\nBobur KI-21\nSardor KI-23","out":"KI-21: Aziz, Bobur\nKI-22: Malika\nKI-23: Sardor"},{"in":"3\nZ B\nY A\nX B","out":"A: Y\nB: Z, X","nom":"ismlar kiritilgan tartibda"},{"in":"1\nKamola MT-01","out":"MT-01: Kamola"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+guruhlar = {}
+for _ in range(n):
+    ism, guruh = input().split()
+    guruhlar.setdefault(guruh, []).append(ism)
+for g in sorted(guruhlar):
+    print(f"{g}: {', '.join(guruhlar[g])}")
+  </script></div>
+
+  <div class="w-py" data-title="7. Reyting: Top-3 (List + Comparator)" data-desc="n, keyin n qatorda «ism ball». Ball bo‘yicha kamayish tartibida, teng ballarda ism bo‘yicha alifbo tartibida eng yaxshi 3 tasini «1. Malika - 95» ko‘rinishida chiqaring (3 tadan kam bo‘lsa — borini)." data-stdin="5\nAziz 88\nMalika 95\nBobur 88\nSardor 70\nKamola 91">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nAziz 88\nMalika 95\nBobur 88\nSardor 70\nKamola 91","out":"1. Malika - 95\n2. Kamola - 91\n3. Aziz - 88"},{"in":"2\nVali 60\nAli 60","out":"1. Ali - 60\n2. Vali - 60","nom":"teng ball, 2 ta"},{"in":"4\nD 50\nC 70\nB 70\nA 90","out":"1. A - 90\n2. B - 70\n3. C - 70"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+royxat = []
+for _ in range(n):
+    ism, ball = input().split()
+    royxat.append((ism, int(ball)))
+royxat.sort(key=lambda t: (-t[1], t[0]))
+for i, (ism, ball) in enumerate(royxat[:3], 1):
+    print(f"{i}. {ism} - {ball}")
+  </script></div>
+  <div class="callout note"><span class="ct">Java’dagi yechim g‘oyasi</span><p>7-topshiriq Java’da: <code>royxat.sort(Comparator.comparingInt(Talaba::ball).reversed().thenComparing(Talaba::ism));</code> so‘ng <code>royxat.subList(0, Math.min(3, royxat.size()))</code>. Python’dagi <code>key=lambda t: (-t[1], t[0])</code> — xuddi shu ikki bosqichli solishtirish.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>List&lt;int&gt; l</code></td><td>Kompilyatsiya xatosi: generikda primitiv bo‘lmaydi</td><td><code>List&lt;Integer&gt; l</code></td></tr>
+    <tr><td><code>ArrayList&lt;String&gt; l = new ArrayList&lt;&gt;()</code> hamma joyda</td><td>Kod aniq realizatsiyaga bog‘lanadi</td><td><code>List&lt;String&gt; l = new ArrayList&lt;&gt;()</code></td></tr>
+    <tr><td><code>l.remove(5)</code> (<code>List&lt;Integer&gt;</code>da qiymatni o‘chirish niyatida)</td><td>5-indeks o‘chadi yoki <code>IndexOutOfBoundsException</code></td><td><code>l.remove(Integer.valueOf(5))</code></td></tr>
+    <tr><td><code>HashSet</code> chiqish tartibiga tayanish</td><td>Boshqa ma’lumot yoki Java versiyasida tartib o‘zgaradi</td><td><code>LinkedHashSet</code> yoki <code>TreeSet</code></td></tr>
+    <tr><td><code>map.get(k) + 1</code> (kalit yo‘q bo‘lishi mumkin)</td><td><code>NullPointerException</code> (null + 1)</td><td><code>getOrDefault(k, 0) + 1</code> yoki <code>merge</code></td></tr>
+    <tr><td>for-each ichida <code>remove</code></td><td><code>ConcurrentModificationException</code></td><td><code>removeIf</code> yoki <code>Iterator.remove()</code></td></tr>
+    <tr><td><code>==</code> bilan <code>Integer</code>larni solishtirish</td><td>127 dan katta sonlarda <code>false</code> bo‘lishi mumkin (kesh)</td><td><code>a.equals(b)</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: inventar hisobi" data-desc="Qahramon inventaridagi narsalarni sanovchi dasturda 3 ta xato bor. To‘g‘ri dastur narsalarni alifbo tartibida «narsa xN» ko‘rinishida chiqaradi." data-stdin="qilich,damlama,qalqon,damlama,damlama">
+  <script type="text/plain" class="kod">
+narsalar = input().split(",")
+sanoq = []
+for n in narsalar:
+    sanoq[n] = sanoq[n] + 1
+for n in sanoq:
+    print(f"{n} x{sanoq[n]}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"qilich,damlama,qalqon,damlama,damlama","out":"damlama x3\nqalqon x1\nqilich x1"},{"in":"kamon","out":"kamon x1"},{"in":"b,a,b","out":"a x1\nb x2"}]</script>
+  <script type="text/plain" class="yechim">
+narsalar = input().split(",")
+sanoq = {}
+for n in narsalar:
+    sanoq[n] = sanoq.get(n, 0) + 1
+for n in sorted(sanoq):
+    print(f"{n} x{sanoq[n]}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: ombor hisobi</h3>
+    <p>Kichik do‘kon ombori uchun buyruqlarni qayta ishlang. Birinchi qatorda buyruqlar soni n, keyin n ta buyruq:</p>
+    <ul>
+      <li><code>KIRIM nom son</code> — mahsulot qo‘shiladi;</li>
+      <li><code>CHIQIM nom son</code> — yetarli bo‘lsa ayiriladi; aks holda «<code>Xato: nom yetarli emas (bor: k)</code>» chiqariladi va ombor o‘zgarmaydi (mahsulot umuman yo‘q bo‘lsa, <code>bor: 0</code>);</li>
+      <li><code>HISOBOT</code> — soni 0 dan katta mahsulotlarni alifbo tartibida «<code>nom: son</code>» qilib chiqaradi; birorta ham bo‘lmasa — «<code>Ombor bo‘sh</code>».</li>
+    </ul>
+    <p>Java’da bu <code>TreeMap&lt;String, Integer&gt;</code> masalasi. Python’da <code>dict</code> + <code>sorted</code>. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Ombor" data-stdin="6\nKIRIM non 20\nKIRIM choy 5\nCHIQIM non 8\nCHIQIM choy 9\nKIRIM guruch 10\nHISOBOT" data-rows="18">
+    <script type="text/plain" class="kod">
+n = int(input())
+ombor = {}
+# buyruqlarni qayta ishlang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"6\nKIRIM non 20\nKIRIM choy 5\nCHIQIM non 8\nCHIQIM choy 9\nKIRIM guruch 10\nHISOBOT","out":"Xato: choy yetarli emas (bor: 5)\nchoy: 5\nguruch: 10\nnon: 12","nom":"asosiy holat"},{"in":"3\nHISOBOT\nCHIQIM shakar 1\nHISOBOT","out":"Ombor bo‘sh\nXato: shakar yetarli emas (bor: 0)\nOmbor bo‘sh","nom":"bo‘sh ombor"},{"in":"5\nKIRIM tuz 3\nCHIQIM tuz 3\nKIRIM tuz 2\nKIRIM un 1\nHISOBOT","out":"tuz: 2\nun: 1","nom":"nolga tushib, qayta kirim"},{"in":"4\nKIRIM olma 4\nCHIQIM olma 4\nKIRIM anor 1\nHISOBOT","out":"anor: 1","nom":"0 dona ko‘rsatilmaydi"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+ombor = {}
+for _ in range(n):
+    q = input().split()
+    if q[0] == "KIRIM":
+        ombor[q[1]] = ombor.get(q[1], 0) + int(q[2])
+    elif q[0] == "CHIQIM":
+        bor = ombor.get(q[1], 0)
+        if bor >= int(q[2]):
+            ombor[q[1]] = bor - int(q[2])
+        else:
+            print(f"Xato: {q[1]} yetarli emas (bor: {bor})")
+    elif q[0] == "HISOBOT":
+        bor = [k for k in sorted(ombor) if ombor[k] > 0]
+        if not bor:
+            print("Ombor bo‘sh")
+        for k in bor:
+            print(f"{k}: {ombor[k]}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Talabalar ID raqamlari takrorlanmasligi va o‘sish tartibida chiqishi kerak. Qaysi Java kolleksiyasi mos?","o":["TreeSet&lt;Integer&gt;","ArrayList&lt;Integer&gt;","HashSet&lt;Integer&gt;","ArrayDeque&lt;Integer&gt;"],"a":0,"e":"Takrorsiz + saralangan = TreeSet."},
+   {"q":"«Viloyat → aholi soni» ma’lumotini saqlash uchun nima kerak?","o":["Map&lt;String, Integer&gt;","List&lt;String&gt;","Set&lt;Integer&gt;","Queue&lt;String&gt;"],"a":0,"e":"Kalit–qiymat juftligi — Map."},
+   {"q":"Java’dagi <code>ArrayDeque</code> ning <code>poll()</code> metodiga Python’da nima mos keladi?","o":["deque.popleft()","list.pop()","set.pop()","dict.popitem()"],"a":0,"e":"poll — navbat boshidan olish."},
+   {"q":"<code>List&lt;Integer&gt; l = new ArrayList&lt;&gt;(List.of(5, 6, 7)); l.remove(Integer.valueOf(6));</code> dan keyin <code>l</code>?","o":["[5, 7]","[5, 6]","[6, 7]","Xato"],"a":0,"e":"Qiymat bo‘yicha o‘chirildi."},
+   {"q":"Nima uchun o‘zgaruvchi <code>List&lt;String&gt;</code> turida e’lon qilinadi, <code>ArrayList&lt;String&gt;</code> emas?","o":["Kod interfeysga bog‘lanadi va realizatsiyani almashtirish oson bo‘ladi","ArrayList tezroq ishlashi uchun","Aks holda kompilyatsiya xatosi bo‘ladi","Xotira tejash uchun"],"a":0,"e":"Bu DIP’ning kichik ko‘rinishi: abstraksiyaga bog‘lan."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Collection Framework’ning asosiy interfeyslari qaysilar?</summary><p><code>Collection</code> → <code>List</code>, <code>Set</code>, <code>Queue</code>/<code>Deque</code>; alohida — <code>Map</code>.</p></details>
+    <details class="qa"><summary>List va Set ning asosiy farqi nimada?</summary><p>List tartiblangan, indeksli va takrorlarga ruxsat beradi; Set takrorsiz, indeks yo‘q.</p></details>
+    <details class="qa"><summary>HashSet, LinkedHashSet va TreeSet qanday farqlanadi?</summary><p>HashSet — xesh-savatlar tartibi (kafolatsiz); LinkedHashSet — qo‘shilish tartibi; TreeSet — saralangan tartib.</p></details>
+    <details class="qa"><summary>HashMap va TreeMap qachon ishlatiladi?</summary><p>HashMap — tez qidiruv, tartib muhim emas; TreeMap — kalitlar saralangan tartibda kerak bo‘lsa.</p></details>
+    <details class="qa"><summary>ArrayDeque navbat va stek sifatida qanday ishlatiladi?</summary><p>Navbat: <code>offer</code> (oxiriga) va <code>poll</code> (boshidan); stek: <code>push</code> va <code>pop</code> (bir uchidan).</p></details>
+    <details class="qa"><summary>Nima uchun kolleksiyada <code>int</code> emas, <code>Integer</code> ishlatiladi?</summary><p>Generiklar faqat obyekt turlari bilan ishlaydi; <code>int</code> avtomatik ravishda <code>Integer</code>ga o‘raladi (autoboxing).</p></details>
+    <details class="qa"><summary><code>getOrDefault</code> va <code>merge</code> metodlari nima uchun kerak?</summary><p>Kalit yo‘q bo‘lganda <code>null</code> bilan ishlashning oldini olish va chastota sanashni qisqa yozish uchun.</p></details>
+    <details class="qa"><summary>ConcurrentModificationException qachon yuz beradi va undan qanday qochiladi?</summary><p>Kolleksiyani for-each bilan aylanayotganda uning tuzilmasini o‘zgartirsa. <code>removeIf</code> yoki <code>Iterator.remove()</code> ishlating.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Collection Frameworkni o‘rganish»</b> (4 soat). Variantingiz bo‘yicha Java dasturini yozing: kamida <b>uch xil</b> kolleksiya (List, Set yoki Map, Deque) ishlatilsin, har birining tanlanish sababi izohda yozilsin; dastur natijasining ekran rasmini ilova qiling.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kutubxona: kitoblar ro‘yxati (List), noyob mualliflar (TreeSet), «janr → kitoblar» (Map), ijaraga navbat (Deque).","Marketplace savatchasi: mahsulotlar (List), noyob kategoriyalar (Set), «mahsulot → soni» (Map), oxirgi ko‘rilganlar (stek).","Talabalar reytingi: ballar (List), noyob guruhlar (TreeSet), «guruh → o‘rtacha ball» (TreeMap), Top-5 ni saralash.","Telegram chat: xabarlar (List), noyob qatnashchilar (LinkedHashSet), «foydalanuvchi → xabarlar soni» (Map), o‘qilmagan xabarlar navbati.","Poliklinika: bemorlar navbati (Deque), shifokorlar (Set), «shifokor → qabuldagilar» (Map).","RPG inventari: narsalar (List), noyob artefaktlar (Set), «narsa → soni» (TreeMap), harakatlar tarixi (stek).","Avtoturargoh: kirgan mashinalar (List), noyob raqamlar (Set), «raqam → kirgan vaqt» (Map), chiqish navbati.","Futbol turniri: o‘yinlar (List), jamoalar (TreeSet), «jamoa → ochko» (Map), turnir jadvalini saralash.","Musiqa pleyeri: pleylist (List), noyob ijrochilar (Set), «janr → qo‘shiqlar» (Map), «keyingi qo‘shiqlar» navbati.","Lug‘at ilovasi: so‘zlar (TreeSet), «so‘z → tarjima» (TreeMap), qidiruv tarixi (Deque), takrorlash ro‘yxati (List).","Taksi xizmati: buyurtmalar navbati (Deque), bo‘sh haydovchilar (Set), «haydovchi → bajarilgan buyurtmalar» (Map).","Imtihon jadvali: fanlar (List), noyob auditoriyalar (TreeSet), «kun → imtihonlar» (TreeMap), qayta topshirish navbati."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dastur xatosiz ishlaydi, natija to‘g‘ri</td><td>2</td></tr>
+    <tr><td>Kamida uch xil kolleksiya to‘g‘ri tanlangan va izohda asoslangan</td><td>1</td></tr>
+    <tr><td>O‘zgaruvchilar interfeys turida e’lon qilingan, generiklar to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Kod toza, natija ekrani ilova qilingan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Uch savol</b>Tartib muhimmi? Takror bormi? Kalit bo‘yicha qidiruvmi? — javob kolleksiyani tanlaydi.</div>
+    <div><b>List</b>ArrayList ↔ list: tartib, indeks, takror.</div>
+    <div><b>Set</b>HashSet ↔ set; LinkedHashSet — tartib; TreeSet — saralash.</div>
+    <div><b>Map</b>HashMap ↔ dict; TreeMap — kalitlar saralangan; getOrDefault / merge.</div>
+    <div><b>Deque</b>ArrayDeque ↔ deque: offer/poll — navbat, push/pop — stek.</div>
+    <div><b>Interfeys turida</b>List&lt;String&gt; l = new ArrayList&lt;&gt;(); generikda Integer, int emas.</div>
+    <div><b>Tuzoqlar</b>remove(int), List.of o‘zgarmas, for-each ichida o‘chirish, HashSet tartibi.</div>
+  </div>
+</section>

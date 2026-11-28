@@ -1,0 +1,951 @@
+<!--meta
+{
+  "lead": "4-ma’ruzada vorislik, override va super mexanizmlarini ko‘rdingiz. Bugun ularni <b>qo‘llaysiz</b>: universitet tizimi (Shaxs → Talaba → Magistrant), xodimlar, transport, bank hisoblari va oxirida — kichik <b>RPG arena</b>. Java’da konstruktorlar zanjirini qadamma-qadam kuzatasiz, kompilyator xatolarini oldindan aytasiz, Python’da esa har bir ierarxiya avtomatik testlanadi.",
+  "goals": [
+    "masala shartidan «is-a» munosabatlarini ajratib, 2–3 pog‘onali sinflar ierarxiyasini loyihalay olasiz",
+    "Java’da extends, super(...), super.metod() va @Override bilan ierarxiyani yozib, natijasini oldindan ayta olasiz",
+    "Python’da xuddi shu ierarxiyani super().__init__() va super().metod() bilan yozib, testlardan o‘tkaza olasiz",
+    "final sinf/metod, private maydon va yo‘q konstruktor bilan bog‘liq kompilyatsiya xatolarini taniy olasiz",
+    "vorislik o‘rinsiz bo‘lgan joyda kompozitsiyani qo‘llay olasiz"
+  ],
+  "z": "Otadan meros — o‘zingdan hunar",
+  "pyto": "Har bir voris sinf yozishdan oldin ovoz chiqarib ayting: <b>«Magistrant — bu Talaba»</b>. Gap to‘g‘ri eshitilsa — <code>extends</code>. «Navbat — bu ro‘yxat» desangiz-u, ichingizda shubha uyg‘onsa — bu kompozitsiya vaqti."
+}
+-->
+<div class="hook"><b class="q">HEMIS tizimida talaba, magistrant va o‘qituvchi uchun nechta «ism-familiya» maydoni yozilgan?</b><p>Agar har bir sinfda alohida yozilganda — kamida uchta, va ularning har birida tekshiruv, formatlash, «pasport ma’lumotlari» kabi metodlar takrorlanardi. To‘g‘ri loyihalangan tizimda esa bitta <code>Shaxs</code> sinfi bor, qolganlari undan meros oladi. Bugun aynan shunday ierarxiyalarni o‘zingiz qurasiz — va har birini «buzib» ham ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"extends","d":"Java’da voris sinf e’loni: <code>class Talaba extends Shaxs</code>. Python’da: <code>class Talaba(Shaxs)</code>."},
+   {"t":"super(...)","d":"Ota konstruktorini chaqirish. Java’da konstruktorning birinchi operatori (Java 24 gacha; Java 25 dan undan oldin <code>this</code>ga tegmaydigan buyruqlar ham mumkin — JEP 513); Python’da <code>super().__init__(...)</code>."},
+   {"t":"super.metod()","d":"Ota sinfdagi metod versiyasini chaqirish — override qilingan metodni «kengaytirish» uchun."},
+   {"t":"protected","d":"Voris sinflar (va shu paket) ko‘ra oladigan a’zo. Python’da <code>_nom</code> kelishuvi shunga yaqin."},
+   {"t":"final sinf / metod","d":"<code>final class</code> — undan meros olib bo‘lmaydi (masalan, String). <code>final</code> metod — override qilib bo‘lmaydi."},
+   {"t":"Konstruktorlar zanjiri","d":"new Magistrant(...) → Talaba(...) → Shaxs(...) → Object(): tanalar yuqoridan pastga bajariladi."},
+   {"t":"Mixin (Python)","d":"Boshqa sinflarga bitta qobiliyat qo‘shish uchun yoziladigan kichik sinf; ko‘p vorislik bilan ulanadi. Java’da o‘rnini default metodli interfeys bosadi."},
+   {"t":"Kompozitsiya","d":"«has-a»: obyekt boshqa obyektni maydonda saqlab, unga ishni topshiradi. Vorislik o‘rinsiz bo‘lganda ishlatiladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Vorislik mexanizmini amalda qo‘llash: masala sohasidan sinflar ierarxiyasini ajratish, Java’da voris sinflar, konstruktorlar zanjiri va metodlarni qayta yozishni amalga oshirish, Python’da ekvivalent ierarxiyalarni yozish va testlash, vorislik va kompozitsiyani to‘g‘ri tanlash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter; JDK 17+ va IntelliJ IDEA (bepul rejim; yoki VS Code + Extension Pack for Java); terminalda <code>javac Main.java</code>, so‘ng <code>java Main</code>; IntelliJ’dagi <b>Diagrams → Show Diagram</b> (Ultimate) yoki qog‘oz/draw.io — UML sxema uchun; Python topshiriqlari — shu sahifada.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va isinish savollariga javob bering.</li>
+    <li>Namunaviy topshiriq: universitet ierarxiyasini Java’da yozing, natijani sahifadagi bilan solishtiring; konstruktorlar zanjiri animatorida <code>new Magistrant(...)</code> ni qadamma-qadam kuzating.</li>
+    <li>Sinov ishlarida kompilyatsiya xatolarini oldindan ayting.</li>
+    <li>7 ta mustaqil topshiriqni Python’da bajaring (avtomatik tekshiriladi), so‘ng Boss level — RPG arena.</li>
+    <li>2-topshiriq (Xodim → Menejer) ni Java’da ham yozing.</li>
+    <li>Hisobotni tayyorlang va Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Universitet ierarxiyasining UML sxemasi va Java kodi, konsol natijasi</li>
+    <li data-pts="1">Konstruktorlar zanjiri: <code>new Magistrant(...)</code> uchun chaqiruvlar tartibi (o‘z so‘zlaringiz bilan)</li>
+    <li data-pts="1">Python topshiriqlari: kod va testlar natijasi (ekran rasmi)</li>
+    <li data-pts="1">Xodim → Menejer ning Java versiyasi va natijasi</li>
+    <li data-pts="1">Xulosa: qaysi topshiriqda kompozitsiya to‘g‘riroq bo‘ldi va nega (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">5.1-jadval. Vorislik: Java → Python «lug‘ati»</div>
+  <table><thead><tr><th>Vazifa</th><th>Java</th><th>Python</th></tr></thead><tbody>
+    <tr><td>Voris sinf</td><td><code>class Talaba extends Shaxs</code></td><td><code>class Talaba(Shaxs):</code></td></tr>
+    <tr><td>Ota konstruktori</td><td><code>super(ism, yosh);</code> (birinchi qator)</td><td><code>super().__init__(ism, yosh)</code></td></tr>
+    <tr><td>Ota metodini kengaytirish</td><td><code>return super.malumot() + "…";</code></td><td><code>return super().malumot() + "…"</code></td></tr>
+    <tr><td>Override belgisi</td><td><code>@Override</code></td><td>yo‘q (shunchaki bir xil nom)</td></tr>
+    <tr><td>Vorislarga ochiq maydon</td><td><code>protected String ism;</code></td><td><code>self._ism</code> (kelishuv)</td></tr>
+    <tr><td>Merosni taqiqlash</td><td><code>final class</code>, <code>final</code> metod</td><td><code>typing.final</code> — faqat tekshiruvchi vositalar uchun</td></tr>
+    <tr><td>Turini tekshirish</td><td><code>x instanceof Talaba</code></td><td><code>isinstance(x, Talaba)</code></td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Java’da voris konstruktori ota konstruktorini chaqirmasa, kompilyator o‘zi <code>super()</code> qo‘shadi.","a":true,"e":"Argumentsiz super() qo‘shiladi — otada bunday konstruktor bo‘lmasa, xato."},
+   {"s":"Python’da voris <code>__init__</code> yozsa, ota <code>__init__</code> avtomatik chaqiriladi.","a":false,"e":"Yo‘q! super().__init__(...) ni o‘zingiz chaqirishingiz kerak."},
+   {"s":"Voris sinf otasining <code>private</code> maydoniga nomi bilan murojaat qila oladi.","a":false,"e":"private faqat o‘z sinfida ko‘rinadi; vorisga protected yoki getter kerak."},
+   {"s":"<code>String</code> sinfidan meros olib bo‘lmaydi.","a":true,"e":"java.lang.String — final sinf."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Vorislikni qo‘llash" data-sub="5.1-mavzu">
+  <h2>Vorislikni qo‘llash</h2>
+  <p class="lead-p">Namunaviy topshiriqni qadamma-qadam bajaramiz, so‘ng konstruktorlar zanjirini animatorda kuzatamiz va kompilyatorni «sinovdan» o‘tkazamiz.</p>
+
+  <h3>Namunaviy topshiriq: universitet ierarxiyasi (Java)</h3>
+  <p><b>Shart:</b> tizimda shaxslar (ism, yosh), talabalar (+ guruh, stipendiya 900 000 so‘m), magistrantlar (+ dissertatsiya mavzusi, stipendiya 300 000 so‘m ko‘proq) va o‘qituvchilar (+ kafedra) bor. Har biri o‘z <code>malumot()</code> satrini qaytaradi; umumiy qism takrorlanmasin.</p>
+  <ol class="steps">
+    <li><div class="st-title">is-a gaplari</div><p>Talaba — bu Shaxs ✓. Magistrant — bu Talaba ✓. O‘qituvchi — bu Shaxs ✓. O‘qituvchi — bu Talaba ✕. Demak ierarxiya: Shaxs → {Talaba → Magistrant, Oqituvchi}.</p></li>
+    <li><div class="st-title">Umumiyni yuqoriga</div><p><code>ism</code>, <code>yosh</code> va <code>malumot()</code> ning asosi — <code>Shaxs</code> da. <code>guruh</code> va <code>stipendiya()</code> — <code>Talaba</code> da (Magistrant ularni meros oladi).</p></li>
+    <li><div class="st-title">Konstruktorlar zanjiri</div><p>Har bir voris konstruktori o‘z maydonini o‘rnatishdan oldin <code>super(...)</code> bilan otasiga kerakli ma’lumotni uzatadi.</p></li>
+    <li><div class="st-title">Override + super</div><p><code>malumot()</code> ni har bir pog‘onada noldan yozmaymiz: <code>super.malumot()</code> + o‘z qo‘shimchamiz.</p></li>
+    <li><div class="st-title">Polimorfik tekshiruv</div><p>Hammasini <code>Shaxs[]</code> massiviga solib, bitta sikl bilan chiqaramiz.</p></li>
+  </ol>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">class</span> Shaxs {
+    <span class="tk">protected</span> <span class="tb">String</span> ism;
+    <span class="tk">protected</span> <span class="tk">int</span> yosh;
+
+    Shaxs(<span class="tb">String</span> ism, <span class="tk">int</span> yosh) {
+        <span class="tk">this</span>.ism = ism;
+        <span class="tk">this</span>.yosh = yosh;
+        <span class="tb">System</span>.out.println(<span class="ts">"[Shaxs] "</span> + ism);
+    }
+
+    <span class="tb">String</span> malumot() {
+        <span class="tk">return</span> ism + <span class="ts">", "</span> + yosh + <span class="ts">" yosh"</span>;
+    }
+}
+
+<span class="tk">class</span> Talaba <span class="tk">extends</span> Shaxs {
+    <span class="tk">protected</span> <span class="tb">String</span> guruh;
+
+    Talaba(<span class="tb">String</span> ism, <span class="tk">int</span> yosh, <span class="tb">String</span> guruh) {
+        <span class="tk">super</span>(ism, yosh);
+        <span class="tk">this</span>.guruh = guruh;
+        <span class="tb">System</span>.out.println(<span class="ts">"[Talaba] "</span> + guruh);
+    }
+
+    <span class="tb">@Override</span>
+    <span class="tb">String</span> malumot() {
+        <span class="tk">return</span> <span class="tk">super</span>.malumot() + <span class="ts">", guruh "</span> + guruh;
+    }
+
+    <span class="tk">int</span> stipendiya() { <span class="tk">return</span> <span class="tn">900000</span>; }
+}
+
+<span class="tk">class</span> Magistrant <span class="tk">extends</span> Talaba {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> mavzu;
+
+    Magistrant(<span class="tb">String</span> ism, <span class="tk">int</span> yosh, <span class="tb">String</span> guruh, <span class="tb">String</span> mavzu) {
+        <span class="tk">super</span>(ism, yosh, guruh);
+        <span class="tk">this</span>.mavzu = mavzu;
+        <span class="tb">System</span>.out.println(<span class="ts">"[Magistrant] "</span> + mavzu);
+    }
+
+    <span class="tb">@Override</span>
+    <span class="tb">String</span> malumot() {
+        <span class="tk">return</span> <span class="tk">super</span>.malumot() + <span class="ts">", mavzu: "</span> + mavzu;
+    }
+
+    <span class="tb">@Override</span>
+    <span class="tk">int</span> stipendiya() { <span class="tk">return</span> <span class="tk">super</span>.stipendiya() + <span class="tn">300000</span>; }
+}
+
+<span class="tk">class</span> Oqituvchi <span class="tk">extends</span> Shaxs {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> kafedra;
+
+    Oqituvchi(<span class="tb">String</span> ism, <span class="tk">int</span> yosh, <span class="tb">String</span> kafedra) {
+        <span class="tk">super</span>(ism, yosh);
+        <span class="tk">this</span>.kafedra = kafedra;
+        <span class="tb">System</span>.out.println(<span class="ts">"[Oqituvchi] "</span> + kafedra);
+    }
+
+    <span class="tb">@Override</span>
+    <span class="tb">String</span> malumot() {
+        <span class="tk">return</span> <span class="ts">"Ustoz "</span> + <span class="tk">super</span>.malumot() + <span class="ts">", "</span> + kafedra;
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Magistrant m = <span class="tk">new</span> Magistrant(<span class="ts">"Dilnoza"</span>, <span class="tn">23</span>, <span class="ts">"M-21"</span>, <span class="ts">"Neyron tarmoqlar"</span>);
+        <span class="tb">System</span>.out.println(<span class="ts">"---"</span>);
+        Oqituvchi o = <span class="tk">new</span> Oqituvchi(<span class="ts">"Bahodir"</span>, <span class="tn">41</span>, <span class="ts">"KI"</span>);
+        <span class="tb">System</span>.out.println(<span class="ts">"---"</span>);
+        Shaxs[] royxat = { m, o, <span class="tk">new</span> Talaba(<span class="ts">"Sardor"</span>, <span class="tn">19</span>, <span class="ts">"KI-24"</span>) };
+        <span class="tk">for</span> (Shaxs s : royxat) {
+            <span class="tb">System</span>.out.println(s.malumot());
+        }
+        <span class="tb">System</span>.out.println(m.stipendiya());
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main — natija</span></div><pre>[Shaxs] Dilnoza
+[Talaba] M-21
+[Magistrant] Neyron tarmoqlar
+---
+[Shaxs] Bahodir
+[Oqituvchi] KI
+---
+[Shaxs] Sardor
+[Talaba] KI-24
+Dilnoza, 23 yosh, guruh M-21, mavzu: Neyron tarmoqlar
+Ustoz Bahodir, 41 yosh, KI
+Sardor, 19 yosh, guruh KI-24
+1200000</pre></div>
+  <div class="callout tip"><span class="ct">E’tibor bering</span><p>«Sardor» konstruktorlari xabari <b>sikldan oldin</b> chiqdi: massiv initsializatori (<code>{ m, o, new Talaba(…) }</code>) sikl boshlanishidan oldin to‘liq hisoblanadi. <code>m.stipendiya()</code> esa <code>Talaba.stipendiya()</code> (900 000) ga 300 000 qo‘shdi.</p></div>
+
+  <p>Xuddi shu ierarxiya — Python’da. Natijani Java natijasi bilan qator-baqator solishtiring:</p>
+  <div class="w-py" data-title="Universitet ierarxiyasi — Python’da" data-desc="Java’dagi super(ism, yosh) — Python’da super().__init__(ism, yosh). Ishga tushiring, keyin Oqituvchi’ga stipendiya() yo‘qligini tekshirib ko‘ring: o.stipendiya() nima beradi?">
+  <script type="text/plain" class="kod">
+class Shaxs:
+    def __init__(self, ism, yosh):
+        self._ism = ism
+        self._yosh = yosh
+        print("[Shaxs]", ism)
+
+    def malumot(self):
+        return f"{self._ism}, {self._yosh} yosh"
+
+
+class Talaba(Shaxs):
+    def __init__(self, ism, yosh, guruh):
+        super().__init__(ism, yosh)
+        self._guruh = guruh
+        print("[Talaba]", guruh)
+
+    def malumot(self):
+        return super().malumot() + f", guruh {self._guruh}"
+
+    def stipendiya(self):
+        return 900000
+
+
+class Magistrant(Talaba):
+    def __init__(self, ism, yosh, guruh, mavzu):
+        super().__init__(ism, yosh, guruh)
+        self._mavzu = mavzu
+        print("[Magistrant]", mavzu)
+
+    def malumot(self):
+        return super().malumot() + f", mavzu: {self._mavzu}"
+
+    def stipendiya(self):
+        return super().stipendiya() + 300000
+
+
+class Oqituvchi(Shaxs):
+    def __init__(self, ism, yosh, kafedra):
+        super().__init__(ism, yosh)
+        self._kafedra = kafedra
+        print("[Oqituvchi]", kafedra)
+
+    def malumot(self):
+        return "Ustoz " + super().malumot() + f", {self._kafedra}"
+
+
+m = Magistrant("Dilnoza", 23, "M-21", "Neyron tarmoqlar")
+print("---")
+o = Oqituvchi("Bahodir", 41, "KI")
+print("---")
+royxat = [m, o, Talaba("Sardor", 19, "KI-24")]
+for s in royxat:
+    print(s.malumot())
+print(m.stipendiya())
+  </script></div>
+
+  <h3>Interaktiv: konstruktorlar zanjiri animatori</h3>
+  <p>Qaysi obyekt yaratilishini tanlang va <b>Qadam</b> tugmasini bosib boring. Chapda — <b>chaqiruvlar steki</b> (call stack): har bir <code>super(...)</code> yangi qavat qo‘shadi. O‘ngda — konsol. Tanalar qaysi tartibda bajarilishini kuzating.</p>
+  <div class="card" id="a05-zj">
+    <style>
+      #a05-zj .a05-top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #a05-zj .a05-top button.on{background:var(--accent);color:var(--bg)}
+      #a05-zj .a05-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:700px){#a05-zj .a05-g{grid-template-columns:1fr}}
+      #a05-zj .a05-stek{display:flex;flex-direction:column-reverse;gap:6px;min-height:13em;padding:8px;border:1px dashed var(--line-2);border-radius:12px;justify-content:flex-start}
+      #a05-zj .a05-fr{padding:7px 10px;border-radius:10px;font-family:var(--f-mono);font-size:.85rem;background:var(--bg-2);border:1px solid var(--line-2);animation:a05in .25s}
+      #a05-zj .a05-fr.faol{border-color:var(--accent);background:rgba(var(--accent-rgb),.18)}
+      @keyframes a05in{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+      #a05-zj .a05-kon{min-height:13em;padding:10px 12px;border-radius:12px;background:var(--code-bg);color:#E5E7EB;font-family:var(--f-mono);font-size:.85rem;white-space:pre-wrap}
+      #a05-zj .a05-iz{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);min-height:3em}
+      #a05-zj .a05-cap{font-size:.8rem;color:var(--text-2);margin:0 0 4px}
+    </style>
+    <h4 style="margin-top:0">:ik-qadam: Kim birinchi ishlaydi?</h4>
+    <div class="a05-top">
+      <button type="button" class="btn sm a05-ob" data-k="Magistrant">new Magistrant("Dilnoza", 23, "M-21", "Neyron tarmoqlar")</button>
+      <button type="button" class="btn sm a05-ob" data-k="Talaba">new Talaba("Sardor", 19, "KI-24")</button>
+      <button type="button" class="btn sm a05-ob" data-k="Oqituvchi">new Oqituvchi("Bahodir", 41, "KI")</button>
+    </div>
+    <div class="a05-g">
+      <div><p class="a05-cap">Chaqiruvlar steki (yuqorida — hozir bajarilayotgan)</p><div class="a05-stek"></div></div>
+      <div><p class="a05-cap">Konsol</p><div class="a05-kon"></div></div>
+    </div>
+    <div class="a05-iz">Obyektni tanlang.</div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn sm primary a05-q">Qadam ▸</button><button type="button" class="btn sm a05-av">▶ Avto</button><button type="button" class="btn sm a05-r">Boshidan</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a05-zj'); if(!w) return;
+    var OTA={Magistrant:"Talaba",Talaba:"Shaxs",Oqituvchi:"Shaxs",Shaxs:"Object",Object:null};
+    var ARG={Magistrant:'("Dilnoza", 23, "M-21", "Neyron tarmoqlar")',Talaba:'("Sardor", 19, "KI-24")',Oqituvchi:'("Bahodir", 41, "KI")'};
+    var CHIQ={
+      Magistrant:{Shaxs:"[Shaxs] Dilnoza",Talaba:"[Talaba] M-21",Magistrant:"[Magistrant] Neyron tarmoqlar"},
+      Talaba:{Shaxs:"[Shaxs] Sardor",Talaba:"[Talaba] KI-24"},
+      Oqituvchi:{Shaxs:"[Shaxs] Bahodir",Oqituvchi:"[Oqituvchi] KI"}};
+    var SUPER={Magistrant:"super(ism, yosh, guruh)",Talaba:"super(ism, yosh)",Oqituvchi:"super(ism, yosh)",Shaxs:"super()  // yashirin, kompilyator qo‘shgan"};
+    var stek=w.querySelector('.a05-stek'), kon=w.querySelector('.a05-kon'), iz=w.querySelector('.a05-iz');
+    var qadamlar=[], i=0, tanlangan=null, avto=null;
+    function tuz(k){
+      var z=[]; var x=k; while(x){ z.push(x); x=OTA[x]; }
+      var q=[];
+      z.forEach(function(c,j){
+        if(c==='Object') q.push({t:'push',c:c,m:'Object() — barcha sinflarning ildizi. Tanasi bo‘sh.'});
+        else q.push({t:'push',c:c,m:c+(j===0?ARG[k]:'(...)')+' chaqirildi. Birinchi ish: '+SUPER[c]+' — tanaga hali kirilmadi!'});
+      });
+      for(var j=z.length-1;j>=0;j--){
+        var c=z[j];
+        if(c==='Object'){ q.push({t:'pop',c:c,m:'Object() tugadi — boshqaruv Shaxs konstruktoriga qaytdi.'}); continue; }
+        q.push({t:'body',c:c,o:CHIQ[k][c],m:c+' tanasi bajarilmoqda: maydonlar o‘rnatiladi va xabar chiqadi.'});
+        q.push({t:'pop',c:c,m:c+' konstruktori tugadi'+(j>0?' — boshqaruv '+z[j-1]+' ga qaytdi.':' — new obyekt havolasini qaytaradi. Tayyor!')});
+      }
+      return q;
+    }
+    function ramka(){ var f=stek.querySelectorAll('.a05-fr'); f.forEach(function(x,n){ x.classList.toggle('faol',n===f.length-1); }); }
+    function qadam(){
+      if(!tanlangan){ iz.textContent='Avval obyektni tanlang.'; return; }
+      if(i>=qadamlar.length){ iz.textContent=':ik-ok: Tugadi. Tanalar tartibi: yuqoridan (Shaxs) pastga ('+tanlangan+'), chaqiruvlar esa aksincha — pastdan yuqoriga.'; to(); return; }
+      var s=qadamlar[i++];
+      if(s.t==='push'){ var d=document.createElement('div'); d.className='a05-fr'; d.textContent=s.c+'()'; stek.appendChild(d); }
+      else if(s.t==='body'){ kon.textContent+=s.o+'\n'; }
+      else { var f=stek.querySelectorAll('.a05-fr'); if(f.length) stek.removeChild(f[f.length-1]); }
+      ramka(); iz.textContent=(i)+'/'+qadamlar.length+': '+s.m;
+    }
+    function to(){ if(avto){ clearInterval(avto); avto=null; w.querySelector('.a05-av').textContent='▶ Avto'; } }
+    function boshla(k){ to(); tanlangan=k; qadamlar=tuz(k); i=0; stek.innerHTML=''; kon.textContent=''; iz.textContent='new '+k+ARG[k]+' — «Qadam» ni bosing.';
+      w.querySelectorAll('.a05-ob').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-k')===k); }); }
+    w.querySelectorAll('.a05-ob').forEach(function(b){ b.addEventListener('click',function(){ boshla(b.getAttribute('data-k')); }); });
+    w.querySelector('.a05-q').addEventListener('click',function(){ to(); qadam(); });
+    w.querySelector('.a05-r').addEventListener('click',function(){ if(tanlangan) boshla(tanlangan); });
+    w.querySelector('.a05-av').addEventListener('click',function(){
+      if(avto){ to(); return; }
+      if(!tanlangan) boshla('Magistrant');
+      if(i>=qadamlar.length) boshla(tanlangan);
+      this.textContent=':ik-pauza: To‘xtat'; avto=setInterval(function(){ if(i>=qadamlar.length){ qadam(); to(); } else qadam(); },900);
+    });
+    boshla('Magistrant');
+  })();
+  </script>
+
+  <h3>Sinov ishlari: kompilyator nima deydi?</h3>
+  <div class="w-trials" data-title="Java: kompilyatsiya bo‘ladimi?"><script type="application/json">
+  [{"t":"final sinfdan meros","task":"<pre class=\"code\">final class Admin { }\nclass SuperAdmin extends Admin { }</pre>","predict":{"q":"Natija?","o":["Kompilyatsiya xatosi","Muvaffaqiyatli kompilyatsiya","Ish vaqtida xato","Ogohlantirish"],"a":0},"result":"<b>error: cannot inherit from final Admin</b>","why":"final sinf ierarxiyaning «oxirgi bandi» — undan meros olinmaydi.","more":"Java’da String, Integer, Math — final sinflar. Bu xavfsizlik va o‘zgarmaslikni kafolatlaydi."},
+   {"t":"final metodni qayta yozish","task":"<pre class=\"code\">class Shaxs {\n  final String id() { return \"S-1\"; }\n}\nclass Talaba extends Shaxs {\n  @Override String id() { return \"T-1\"; }\n}</pre>","predict":{"q":"Natija?","o":["Kompilyatsiya xatosi","T-1 qaytaradi","S-1 qaytaradi","Ish vaqtida xato"],"a":0},"result":"<b>error: id() in Talaba cannot override id() in Shaxs</b><br><code>overridden method is final</code>","why":"final metodni vorislar o‘zgartira olmaydi — ota sinf muallifi uni «muhrlagan».","more":"Masalan, xavfsizlik tekshiruvi metodi final qilinadi, toki voris uni chetlab o‘tmasin."},
+   {"t":"Otaning private maydoni","task":"<pre class=\"code\">class Shaxs {\n  private String pasport = \"AB1234567\";\n}\nclass Talaba extends Shaxs {\n  void chop() { System.out.println(pasport); }\n}</pre>","predict":{"q":"Natija?","o":["Kompilyatsiya xatosi","AB1234567","null","Ish vaqtida xato"],"a":0},"result":"<b>error: pasport has private access in Shaxs</b>","why":"Maydon obyekt ichida bor, lekin private bo‘lgani uchun vorisga ko‘rinmaydi.","more":"Yechim: Shaxs’da protected maydon yoki public getter."},
+   {"t":"Yo‘q konstruktor","task":"<pre class=\"code\">class Shaxs {\n  Shaxs(String ism) { }\n}\nclass Talaba extends Shaxs {\n  Talaba() { System.out.println(\"Talaba\"); }\n}</pre>","predict":{"q":"Natija?","o":["Kompilyatsiya xatosi","«Talaba» chiqadi","Ish vaqtida NullPointerException","Shaxs avtomatik null bilan chaqiriladi"],"a":0},"result":"<b>error: constructor Shaxs in class Shaxs cannot be applied to given types;</b>","why":"Talaba() ga kompilyator yashirin super() qo‘shdi, lekin Shaxs’da argumentsiz konstruktor yo‘q.","more":"Tuzatish: <code>Talaba() { super(\"Noma’lum\"); … }</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq, oson → qiyin. Har birida ota sinf (yoki uning bir qismi) tayyor; siz voris sinflarni yozasiz. Pastdagi haydovchi kodni o‘zgartirmang. :ik-tekshir: Tekshirish — bir nechta kiritish bilan sinaydi.</p>
+
+  <div class="w-py" data-title="1. Hayvonlar ovozi (oddiy override)" data-desc="Hayvon sinfi tayyor. It (ovoz: «Vov!») va Mushuk (ovoz: «Miyov!») sinflarini yozing — faqat ovoz() ni qayta yozing, tanishtir() meros qolsin. Kiritish: hayvonlar soni va har biri uchun «tur ism»." data-stdin="3\nit Bobik\nmushuk Momiq\nit Rex">
+  <script type="text/plain" class="kod">
+class Hayvon:
+    def __init__(self, ism):
+        self.ism = ism
+    def ovoz(self):
+        return "..."
+    def tanishtir(self):
+        return f"{self.ism}: {self.ovoz()}"
+
+# It va Mushuk sinflarini yozing
+
+
+turlar = {"it": It, "mushuk": Mushuk}
+for _ in range(int(input())):
+    tur, ism = input().split()
+    print(turlar[tur](ism).tanishtir())
+print(issubclass(It, Hayvon), "tanishtir" in It.__dict__)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "3\nit Bobik\nmushuk Momiq\nit Rex", "out": "Bobik: Vov!\nMomiq: Miyov!\nRex: Vov!\nTrue False"}, {"in": "1\nmushuk Pishak", "out": "Pishak: Miyov!\nTrue False"}]</script>
+  <script type="text/plain" class="yechim">
+class Hayvon:
+    def __init__(self, ism):
+        self.ism = ism
+    def ovoz(self):
+        return "..."
+    def tanishtir(self):
+        return f"{self.ism}: {self.ovoz()}"
+
+class It(Hayvon):
+    def ovoz(self):
+        return "Vov!"
+
+class Mushuk(Hayvon):
+    def ovoz(self):
+        return "Miyov!"
+
+
+turlar = {"it": It, "mushuk": Mushuk}
+for _ in range(int(input())):
+    tur, ism = input().split()
+    print(turlar[tur](ism).tanishtir())
+print(issubclass(It, Hayvon), "tanishtir" in It.__dict__)
+  </script></div>
+
+  <div class="w-py" data-title="2. Xodim → Menejer (super bilan kengaytirish)" data-desc="Xodim(ism, stavka): oylik() = stavka. Menejer(ism, stavka, jamoa): oylik() = otaning oyligi + jamoadagi har bir kishi uchun 200000 (super().oylik() dan foydalaning!), __str__ esa otaning __str__ iga « (jamoa: N)» qo‘shsin." data-stdin="Aziz 6000000 4\nMalika 5000000 0">
+  <script type="text/plain" class="kod">
+class Xodim:
+    def __init__(self, ism, stavka):
+        self.ism = ism
+        self.stavka = stavka
+    def oylik(self):
+        return self.stavka
+    def __str__(self):
+        return f"{self.ism}: {self.oylik()} so'm"
+
+# Menejer sinfini yozing
+
+
+for _ in range(2):
+    ism, stavka, jamoa = input().split()
+    print(Menejer(ism, int(stavka), int(jamoa)))
+print(Xodim("Sardor", 4000000))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "Aziz 6000000 4\nMalika 5000000 0", "out": "Aziz: 6800000 so'm (jamoa: 4)\nMalika: 5000000 so'm (jamoa: 0)\nSardor: 4000000 so'm"}, {"in": "Bobur 7000000 10\nNodira 3000000 1", "out": "Bobur: 9000000 so'm (jamoa: 10)\nNodira: 3200000 so'm (jamoa: 1)\nSardor: 4000000 so'm"}]</script>
+  <script type="text/plain" class="yechim">
+class Xodim:
+    def __init__(self, ism, stavka):
+        self.ism = ism
+        self.stavka = stavka
+    def oylik(self):
+        return self.stavka
+    def __str__(self):
+        return f"{self.ism}: {self.oylik()} so'm"
+
+class Menejer(Xodim):
+    def __init__(self, ism, stavka, jamoa):
+        super().__init__(ism, stavka)
+        self.jamoa = jamoa
+    def oylik(self):
+        return super().oylik() + self.jamoa * 200000
+    def __str__(self):
+        return super().__str__() + f" (jamoa: {self.jamoa})"
+
+
+for _ in range(2):
+    ism, stavka, jamoa = input().split()
+    print(Menejer(ism, int(stavka), int(jamoa)))
+print(Xodim("Sardor", 4000000))
+  </script></div>
+
+  <div class="w-py" data-title="3. Transport tariflari" data-desc="Transport(nom): narx(km) — abstrakt emas, 0 qaytaradi; chek(km) tayyor. Avtobus: har doim 2000. Metro: har doim 2000, lekin km 0 bo‘lsa 0. Taksi(nom, boshlangich): boshlang‘ich + km × 2500. Har bir voris konstruktori super().__init__ orqali nom bersin (Avtobus — «Avtobus», Metro — «Metro»)." data-stdin="5\n0">
+  <script type="text/plain" class="kod">
+class Transport:
+    def __init__(self, nom):
+        self.nom = nom
+    def narx(self, km):
+        return 0
+    def chek(self, km):
+        return f"{self.nom}, {km} km: {self.narx(km)} so'm"
+
+# Avtobus, Metro, Taksi sinflarini yozing
+
+
+for km in [int(input()), int(input())]:
+    for t in [Avtobus(), Metro(), Taksi("Yandex Go", 7000)]:
+        print(t.chek(km))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "5\n0", "out": "Avtobus, 5 km: 2000 so'm\nMetro, 5 km: 2000 so'm\nYandex Go, 5 km: 19500 so'm\nAvtobus, 0 km: 2000 so'm\nMetro, 0 km: 0 so'm\nYandex Go, 0 km: 7000 so'm"}, {"in": "12\n1", "out": "Avtobus, 12 km: 2000 so'm\nMetro, 12 km: 2000 so'm\nYandex Go, 12 km: 37000 so'm\nAvtobus, 1 km: 2000 so'm\nMetro, 1 km: 2000 so'm\nYandex Go, 1 km: 9500 so'm"}]</script>
+  <script type="text/plain" class="yechim">
+class Transport:
+    def __init__(self, nom):
+        self.nom = nom
+    def narx(self, km):
+        return 0
+    def chek(self, km):
+        return f"{self.nom}, {km} km: {self.narx(km)} so'm"
+
+class Avtobus(Transport):
+    def __init__(self):
+        super().__init__("Avtobus")
+    def narx(self, km):
+        return 2000
+
+class Metro(Transport):
+    def __init__(self):
+        super().__init__("Metro")
+    def narx(self, km):
+        return 0 if km == 0 else 2000
+
+class Taksi(Transport):
+    def __init__(self, nom, boshlangich):
+        super().__init__(nom)
+        self.boshlangich = boshlangich
+    def narx(self, km):
+        return self.boshlangich + km * 2500
+
+
+for km in [int(input()), int(input())]:
+    for t in [Avtobus(), Metro(), Taksi("Yandex Go", 7000)]:
+        print(t.chek(km))
+  </script></div>
+
+  <div class="w-py" data-title="4. Jamg‘arma hisobi (ota tekshiruvini saqlab qolish)" data-desc="Hisob: yechish(s) balans yetmasa ValueError(&quot;Mablag' yetarli emas&quot;). JamgarmaHisob(balans, foiz): yechish() qo‘shimcha cheklov qo‘yadi — bir martada balansning yarmidan ko‘p yechib bo‘lmaydi (ValueError(&quot;Limitdan oshdi&quot;)), qolgan tekshiruv va ayirish uchun super().yechish(s) chaqirilsin. foiz_qosh() balansga foizni qo‘shadi (butun: balans * foiz // 100)." data-stdin="1000000 12\n4\nyech 300000\nyech 400000\nfoiz 0\nyech 2000000">
+  <script type="text/plain" class="kod">
+class Hisob:
+    def __init__(self, balans):
+        self.balans = balans
+    def yechish(self, s):
+        if s > self.balans:
+            raise ValueError("Mablag' yetarli emas")
+        self.balans -= s
+
+# JamgarmaHisob sinfini yozing
+
+
+b, f = map(int, input().split())
+h = JamgarmaHisob(b, f)
+for _ in range(int(input())):
+    buyruq, s = input().split()
+    try:
+        if buyruq == "yech":
+            h.yechish(int(s))
+        else:
+            h.foiz_qosh()
+        print("OK", h.balans)
+    except ValueError as e:
+        print("Xato:", e, h.balans)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "1000000 12\n4\nyech 300000\nyech 400000\nfoiz 0\nyech 2000000", "out": "OK 700000\nXato: Limitdan oshdi 700000\nOK 784000\nXato: Limitdan oshdi 784000"}, {"in": "100 10\n3\nyech 50\nyech 26\nyech 25", "out": "OK 50\nXato: Limitdan oshdi 50\nOK 25", "nom": "chegara: aynan yarmi"}]</script>
+  <script type="text/plain" class="yechim">
+class Hisob:
+    def __init__(self, balans):
+        self.balans = balans
+    def yechish(self, s):
+        if s > self.balans:
+            raise ValueError("Mablag' yetarli emas")
+        self.balans -= s
+
+class JamgarmaHisob(Hisob):
+    def __init__(self, balans, foiz):
+        super().__init__(balans)
+        self.foiz = foiz
+    def yechish(self, s):
+        if s > self.balans / 2:
+            raise ValueError("Limitdan oshdi")
+        super().yechish(s)
+    def foiz_qosh(self):
+        self.balans += self.balans * self.foiz // 100
+
+
+b, f = map(int, input().split())
+h = JamgarmaHisob(b, f)
+for _ in range(int(input())):
+    buyruq, s = input().split()
+    try:
+        if buyruq == "yech":
+            h.yechish(int(s))
+        else:
+            h.foiz_qosh()
+        print("OK", h.balans)
+    except ValueError as e:
+        print("Xato:", e, h.balans)
+  </script></div>
+
+  <div class="w-py" data-title="5. Uch pog‘ona: Shakl → To‘rtburchak → Kvadrat" data-desc="Tortburchak(a, b): yuza() va perimetr() ni yozing, __str__: «Tortburchak 3x4». Kvadrat(a) Tortburchak’dan meros olsin va super().__init__(a, a) chaqirsin — yuza() va perimetr() ni QAYTA YOZMANG; faqat __str__: «Kvadrat 5». Shakl.tavsif() tayyor." data-stdin="3 4\n5">
+  <script type="text/plain" class="kod">
+class Shakl:
+    def yuza(self):
+        return 0
+    def perimetr(self):
+        return 0
+    def tavsif(self):
+        return f"{self}: S={self.yuza()}, P={self.perimetr()}"
+
+# Tortburchak va Kvadrat sinflarini yozing
+
+
+a, b = map(int, input().split())
+k = int(input())
+for s in [Tortburchak(a, b), Kvadrat(k)]:
+    print(s.tavsif())
+print([c.__name__ for c in Kvadrat.__mro__])
+print("yuza" in Kvadrat.__dict__)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "3 4\n5", "out": "Tortburchak 3x4: S=12, P=14\nKvadrat 5: S=25, P=20\n['Kvadrat', 'Tortburchak', 'Shakl', 'object']\nFalse"}, {"in": "10 2\n1", "out": "Tortburchak 10x2: S=20, P=24\nKvadrat 1: S=1, P=4\n['Kvadrat', 'Tortburchak', 'Shakl', 'object']\nFalse"}]</script>
+  <script type="text/plain" class="yechim">
+class Shakl:
+    def yuza(self):
+        return 0
+    def perimetr(self):
+        return 0
+    def tavsif(self):
+        return f"{self}: S={self.yuza()}, P={self.perimetr()}"
+
+class Tortburchak(Shakl):
+    def __init__(self, a, b):
+        self.a = a
+        self.b = b
+    def yuza(self):
+        return self.a * self.b
+    def perimetr(self):
+        return 2 * (self.a + self.b)
+    def __str__(self):
+        return f"Tortburchak {self.a}x{self.b}"
+
+class Kvadrat(Tortburchak):
+    def __init__(self, a):
+        super().__init__(a, a)
+    def __str__(self):
+        return f"Kvadrat {self.a}"
+
+
+a, b = map(int, input().split())
+k = int(input())
+for s in [Tortburchak(a, b), Kvadrat(k)]:
+    print(s.tavsif())
+print([c.__name__ for c in Kvadrat.__mro__])
+print("yuza" in Kvadrat.__dict__)
+  </script></div>
+
+  <div class="w-py" data-title="6. Mixin: JSON qobiliyati (Python’ning ko‘p vorisligi)" data-desc="Java’da bunday «qo‘shimcha qobiliyat» default metodli interfeys bilan beriladi, Python’da esa mixin sinf bilan. JsonMixin yozing: json() metodi obyektning vars(self) lug‘atini kalitlar bo‘yicha saralab, «{kalit=qiymat, ...}» ko‘rinishida qaytarsin. Mahsulot(JsonMixin) va Talaba(Shaxs, JsonMixin) undan foydalansin." data-stdin="non 4000\nAziz 19">
+  <script type="text/plain" class="kod">
+class Shaxs:
+    def __init__(self, ism):
+        self.ism = ism
+
+# JsonMixin, Mahsulot(nom, narx) va Talaba(ism, yosh) yozing
+
+
+nom, narx = input().split()
+ism, yosh = input().split()
+print(Mahsulot(nom, int(narx)).json())
+t = Talaba(ism, int(yosh))
+print(t.json())
+print([c.__name__ for c in Talaba.__mro__])
+  </script>
+  <script type="application/json" class="testlar">[{"in": "non 4000\nAziz 19", "out": "{narx=4000, nom=non}\n{ism=Aziz, yosh=19}\n['Talaba', 'Shaxs', 'JsonMixin', 'object']"}, {"in": "choy 15000\nMalika 21", "out": "{narx=15000, nom=choy}\n{ism=Malika, yosh=21}\n['Talaba', 'Shaxs', 'JsonMixin', 'object']"}]</script>
+  <script type="text/plain" class="yechim">
+class Shaxs:
+    def __init__(self, ism):
+        self.ism = ism
+
+class JsonMixin:
+    def json(self):
+        juft = [f"{k}={v}" for k, v in sorted(vars(self).items())]
+        return "{" + ", ".join(juft) + "}"
+
+class Mahsulot(JsonMixin):
+    def __init__(self, nom, narx):
+        self.nom = nom
+        self.narx = narx
+
+class Talaba(Shaxs, JsonMixin):
+    def __init__(self, ism, yosh):
+        super().__init__(ism)
+        self.yosh = yosh
+
+
+nom, narx = input().split()
+ism, yosh = input().split()
+print(Mahsulot(nom, int(narx)).json())
+t = Talaba(ism, int(yosh))
+print(t.json())
+print([c.__name__ for c in Talaba.__mro__])
+  </script></div>
+
+  <div class="w-py" data-title="7. Vorislikdan kompozitsiyaga: Navbat" data-desc="class Navbat(list) — yomon g‘oya: navbatga sort(), insert(0, …) kabi «navbatni buzuvchi» metodlar meros qoladi. Navbat’ni kompozitsiya bilan yozing: ichida ro‘yxat saqlansin, faqat qosh(x), ol() (bo‘sh bo‘lsa ValueError(&quot;Navbat bo'sh&quot;)), __len__ bo‘lsin. Buyruqlar: «+ ism» yoki «-»." data-stdin="5\n+ Aziz\n+ Malika\n-\n-\n-">
+  <script type="text/plain" class="kod">
+class Navbat(list):          # vorislik - noto'g'ri tanlov
+    def qosh(self, x):
+        self.append(x)
+    def ol(self):
+        return self.pop(0)
+
+
+n = Navbat()
+for _ in range(int(input())):
+    b = input().split()
+    try:
+        if b[0] == "+":
+            n.qosh(b[1])
+            print("Navbatda:", len(n))
+        else:
+            print("Xizmat:", n.ol())
+    except ValueError as e:
+        print("Xato:", e)
+print(hasattr(n, "sort"), hasattr(n, "insert"), isinstance(n, list))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "5\n+ Aziz\n+ Malika\n-\n-\n-", "out": "Navbatda: 1\nNavbatda: 2\nXizmat: Aziz\nXizmat: Malika\nXato: Navbat bo'sh\nFalse False False"}, {"in": "4\n-\n+ Bobur\n+ Dilnoza\n-", "out": "Xato: Navbat bo'sh\nNavbatda: 1\nNavbatda: 2\nXizmat: Bobur\nFalse False False"}]</script>
+  <script type="text/plain" class="yechim">
+class Navbat:                # kompozitsiya: Navbatda ro'yxat BOR
+    def __init__(self):
+        self._items = []
+    def qosh(self, x):
+        self._items.append(x)
+    def ol(self):
+        if not self._items:
+            raise ValueError("Navbat bo'sh")
+        return self._items.pop(0)
+    def __len__(self):
+        return len(self._items)
+
+
+n = Navbat()
+for _ in range(int(input())):
+    b = input().split()
+    try:
+        if b[0] == "+":
+            n.qosh(b[1])
+            print("Navbatda:", len(n))
+        else:
+            print("Xizmat:", n.ol())
+    except ValueError as e:
+        print("Xato:", e)
+print(hasattr(n, "sort"), hasattr(n, "insert"), isinstance(n, list))
+  </script></div>
+
+  <h3>Ierarxiyani loyihalash: juftlang</h3>
+  <div class="w-match" data-title="Qaysi munosabat to‘g‘ri?"><script type="application/json">
+  [["Magistrant va Talaba","vorislik: class Magistrant extends Talaba"],["Navbat va ro‘yxat","kompozitsiya: Navbat ichida private List"],["Avtomobil va Dvigatel","kompozitsiya: Dvigatel dvigatel maydoni"],["Menejer va Xodim","vorislik: class Menejer extends Xodim"],["Talaba va «JSON’ga aylantirish» qobiliyati","interfeys (Java) / mixin (Python)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Vorisda otaning kodini nusxalash (super o‘rniga)</td><td>takror kod; ota o‘zgarsa voris eskirib qoladi</td><td><code>super.malumot() + …</code></td></tr>
+    <tr><td>Kvadrat’da yuza() ni qayta yozish (otaniki yetarli)</td><td>keraksiz kod, xato ehtimoli</td><td>faqat farq qiladigan metodni override qiling</td></tr>
+    <tr><td>Python: <code>super().__init__</code> ni chaqirmasdan maydonni ishlatish</td><td><code>AttributeError</code></td><td>voris <code>__init__</code> ining boshida <code>super().__init__(...)</code></td></tr>
+    <tr><td>Java: otada parametrli konstruktor, vorisda <code>super(...)</code> yo‘q</td><td><i>constructor … cannot be applied to given types</i></td><td><code>super(ism, yosh);</code></td></tr>
+    <tr><td>«Ota sinf hammasini biladi»: <code>if (this instanceof Magistrant)</code> otada</td><td>ota vorislarga bog‘lanib qoladi, yangi voris uchun otani o‘zgartirish kerak</td><td>farqni voris metodiga ko‘chiring (override)</td></tr>
+    <tr><td>Chuqur ierarxiya (6–7 pog‘ona)</td><td>tushunish va o‘zgartirish qiyin</td><td>2–3 pog‘ona + kompozitsiya/interfeyslar</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: telefon ierarxiyasi" data-desc="Uchta xato: (1) Smartfon konstruktorida ota konstruktori chaqirilmagan, (2) Smartfon.malumot() otaning kodini noto‘g‘ri chaqiradi, (3) Planshet noto‘g‘ri otadan meros olgan (Planshet — bu Smartfon emas, u Qurilma; lekin ekran va batareyasi bor). Kutilgan chiqishga qarang." data-stdin="Samsung\n85">
+  <script type="text/plain" class="kod">
+class Qurilma:
+    def __init__(self, brend, batareya):
+        self.brend = brend
+        self.batareya = batareya
+    def malumot(self):
+        return f"{self.brend}, batareya {self.batareya}%"
+
+
+class Smartfon(Qurilma):
+    def __init__(self, brend, batareya, sim):
+        self.sim = sim
+    def malumot(self):
+        return super.malumot() + f", SIM: {self.sim}"
+
+
+class Planshet(Smartfon):
+    def __init__(self, brend, batareya, dyuym):
+        super().__init__(brend, batareya, 0)
+        self.dyuym = dyuym
+    def malumot(self):
+        return super().malumot() + f", {self.dyuym} dyuym"
+
+
+brend = input(); b = int(input())
+print(Smartfon(brend, b, 2).malumot())
+print(Planshet(brend, b, 11).malumot())
+print(issubclass(Planshet, Smartfon))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Samsung\n85","out":"Samsung, batareya 85%, SIM: 2\nSamsung, batareya 85%, 11 dyuym\nFalse"},{"in":"Apple\n40","out":"Apple, batareya 40%, SIM: 2\nApple, batareya 40%, 11 dyuym\nFalse"}]</script>
+  <script type="text/plain" class="yechim">
+class Qurilma:
+    def __init__(self, brend, batareya):
+        self.brend = brend
+        self.batareya = batareya
+    def malumot(self):
+        return f"{self.brend}, batareya {self.batareya}%"
+
+
+class Smartfon(Qurilma):
+    def __init__(self, brend, batareya, sim):
+        super().__init__(brend, batareya)
+        self.sim = sim
+    def malumot(self):
+        return super().malumot() + f", SIM: {self.sim}"
+
+
+class Planshet(Qurilma):
+    def __init__(self, brend, batareya, dyuym):
+        super().__init__(brend, batareya)
+        self.dyuym = dyuym
+    def malumot(self):
+        return super().malumot() + f", {self.dyuym} dyuym"
+
+
+brend = input(); b = int(input())
+print(Smartfon(brend, b, 2).malumot())
+print(Planshet(brend, b, 11).malumot())
+print(issubclass(Planshet, Smartfon))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: RPG arena</h3>
+    <p>Ota sinf <code>Qahramon</code> tayyor: <code>hp</code>, <code>max_hp</code>, <code>qabul(zarar)</code> (hp 0 dan pastga tushmaydi), <code>tirik</code> va oddiy <code>hujum(nishon)</code> (5 zarar). Uchta voris yozing:</p>
+    <ul>
+      <li><code>Jangchi(ism, hp, kuch)</code> — hujumda nishonga <code>kuch</code> zarar: <code>"Alpomish qilich: Barchinoy -20"</code>.</li>
+      <li><code>Sehrgar(ism, hp, mana)</code> — mana ≥ 15 bo‘lsa, 15 mana sarflab 35 zarar: <code>"Barchinoy olov: Alpomish -35"</code>; aks holda <b>otaning oddiy hujumi</b> (<code>super().hujum(nishon)</code>).</li>
+      <li><code>Tabib(ism, hp)</code> — hujum o‘rniga nishonni 15 ga davolaydi (max_hp dan oshmasin): <code>"Tabib davoladi: Alpomish +15"</code> (haqiqatda qo‘shilgan miqdor).</li>
+    </ul>
+    <p>Haydovchi kod har bir yurish uchun natijani chiqaradi va o‘lganlarni e’lon qiladi. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="RPG arena" data-stdin="6\nAlpomish Barchinoy\nBarchinoy Alpomish\nBarchinoy Alpomish\nTabib Alpomish\nBarchinoy Alpomish\nAlpomish Barchinoy" data-rows="30">
+    <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, hp):
+        self.ism = ism
+        self.hp = hp
+        self.max_hp = hp
+
+    @property
+    def tirik(self):
+        return self.hp > 0
+
+    def qabul(self, zarar):
+        self.hp = max(0, self.hp - zarar)
+
+    def hujum(self, nishon):
+        nishon.qabul(5)
+        return f"{self.ism} oddiy zarba: {nishon.ism} -5"
+
+    def __str__(self):
+        return f"{self.ism}({self.hp}/{self.max_hp})"
+
+# Jangchi, Sehrgar, Tabib sinflarini yozing
+
+
+jamoa = [Jangchi("Alpomish", 100, 20), Sehrgar("Barchinoy", 70, 40), Tabib("Tabib", 50)]
+ism = {q.ism: q for q in jamoa}
+for _ in range(int(input())):
+    a, b = input().split()
+    hujumchi, nishon = ism[a], ism[b]
+    if not hujumchi.tirik:
+        print(f"{a} yiqilgan, yura olmaydi")
+        continue
+    if not nishon.tirik:
+        print(f"{b} allaqachon yiqilgan")
+        continue
+    print(hujumchi.hujum(nishon))
+    if not nishon.tirik:
+        print(f"{b} yiqildi!")
+print(" | ".join(str(q) for q in jamoa))
+    </script>
+    <script type="application/json" class="testlar">[{"in": "6\nAlpomish Barchinoy\nBarchinoy Alpomish\nBarchinoy Alpomish\nTabib Alpomish\nBarchinoy Alpomish\nAlpomish Barchinoy", "out": "Alpomish qilich: Barchinoy -20\nBarchinoy olov: Alpomish -35\nBarchinoy olov: Alpomish -35\nTabib davoladi: Alpomish +15\nBarchinoy oddiy zarba: Alpomish -5\nAlpomish qilich: Barchinoy -20\nAlpomish(40/100) | Barchinoy(30/70) | Tabib(50/50)", "nom": "mana tugaydi, Tabib davolaydi"}, {"in": "9\nTabib Alpomish\nBarchinoy Alpomish\nBarchinoy Alpomish\nBarchinoy Alpomish\nTabib Alpomish\nAlpomish Tabib\nAlpomish Tabib\nAlpomish Tabib\nTabib Alpomish", "out": "Tabib davoladi: Alpomish +0\nBarchinoy olov: Alpomish -35\nBarchinoy olov: Alpomish -35\nBarchinoy oddiy zarba: Alpomish -5\nTabib davoladi: Alpomish +15\nAlpomish qilich: Tabib -20\nAlpomish qilich: Tabib -20\nAlpomish qilich: Tabib -20\nTabib yiqildi!\nTabib yiqilgan, yura olmaydi\nAlpomish(40/100) | Barchinoy(70/70) | Tabib(0/50)", "nom": "max_hp chegarasi va yiqilish"}]</script>
+    <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, hp):
+        self.ism = ism
+        self.hp = hp
+        self.max_hp = hp
+
+    @property
+    def tirik(self):
+        return self.hp > 0
+
+    def qabul(self, zarar):
+        self.hp = max(0, self.hp - zarar)
+
+    def hujum(self, nishon):
+        nishon.qabul(5)
+        return f"{self.ism} oddiy zarba: {nishon.ism} -5"
+
+    def __str__(self):
+        return f"{self.ism}({self.hp}/{self.max_hp})"
+
+
+class Jangchi(Qahramon):
+    def __init__(self, ism, hp, kuch):
+        super().__init__(ism, hp)
+        self.kuch = kuch
+
+    def hujum(self, nishon):
+        nishon.qabul(self.kuch)
+        return f"{self.ism} qilich: {nishon.ism} -{self.kuch}"
+
+
+class Sehrgar(Qahramon):
+    def __init__(self, ism, hp, mana):
+        super().__init__(ism, hp)
+        self.mana = mana
+
+    def hujum(self, nishon):
+        if self.mana < 15:
+            return super().hujum(nishon)
+        self.mana -= 15
+        nishon.qabul(35)
+        return f"{self.ism} olov: {nishon.ism} -35"
+
+
+class Tabib(Qahramon):
+    def hujum(self, nishon):
+        oldin = nishon.hp
+        nishon.hp = min(nishon.max_hp, nishon.hp + 15)
+        return f"{self.ism} davoladi: {nishon.ism} +{nishon.hp - oldin}"
+
+
+jamoa = [Jangchi("Alpomish", 100, 20), Sehrgar("Barchinoy", 70, 40), Tabib("Tabib", 50)]
+ism = {q.ism: q for q in jamoa}
+for _ in range(int(input())):
+    a, b = input().split()
+    hujumchi, nishon = ism[a], ism[b]
+    if not hujumchi.tirik:
+        print(f"{a} yiqilgan, yura olmaydi")
+        continue
+    if not nishon.tirik:
+        print(f"{b} allaqachon yiqilgan")
+        continue
+    print(hujumchi.hujum(nishon))
+    if not nishon.tirik:
+        print(f"{b} yiqildi!")
+print(" | ".join(str(q) for q in jamoa))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Shaxs ← Talaba ← Magistrant. <code>new Magistrant(...)</code> da qaysi konstruktor TANASI birinchi tugaydi?","o":["Shaxs","Magistrant","Talaba","Hammasi bir vaqtda"],"a":0,"e":"Chaqiruvlar pastdan yuqoriga, tanalar esa yuqoridan pastga bajariladi."},
+   {"q":"Kvadrat(a) Tortburchak’dan meros olsa, qaysi biri eng to‘g‘ri konstruktor?","o":["super().__init__(a, a)","self.a = a; self.b = a (super’siz)","Tortburchak(a, a)","super().__init__(a)"],"a":0,"e":"Ota konstruktori maydonlarni o‘zi o‘rnatadi; voris faqat to‘g‘ri argumentlarni beradi."},
+   {"q":"<code>class Navbat(list)</code> ning asosiy kamchiligi nima?","o":["Navbatni buzadigan list metodlari (sort, insert…) meros qoladi","Ishlamaydi","Sekin ishlaydi","len() ishlamaydi"],"a":0,"e":"Navbat — bu ro‘yxat emas; unda ro‘yxat bor (has-a)."},
+   {"q":"Java’da <code>final</code> metod haqida qaysi gap to‘g‘ri?","o":["Vorislar uni override qila olmaydi","Uni chaqirib bo‘lmaydi","U avtomatik static bo‘ladi","Faqat final sinfda yoziladi"],"a":0,"e":"Xato matni: overridden method is final."},
+   {"q":"Python mixin’ining Java’dagi eng yaqin ekvivalenti?","o":["default metodli interfeys","abstrakt sinf","final sinf","ichki (inner) sinf"],"a":0,"e":"Java’da sinf bitta otadan meros oladi, qo‘shimcha qobiliyatlar interfeyslar orqali beriladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Masala shartidan sinflar ierarxiyasini qanday ajratasiz?</summary><p>Ob’ektlarni sanab, «X — bu Y» gaplarini tekshiraman; umumiy maydon va metodlarni eng yuqori umumiy sinfga chiqaraman, faqat farqlarni vorislarga qoldiraman.</p></details>
+    <details class="qa"><summary>super(...) va super.metod() qachon ishlatiladi?</summary><p>super(...) — voris konstruktorida ota maydonlarini o‘rnatish uchun; super.metod() — override qilingan metodda otaning xatti-harakatini kengaytirish uchun.</p></details>
+    <details class="qa"><summary>Konstruktorlar zanjirida chaqiruvlar va tanalar tartibi qanday?</summary><p>Chaqiruvlar: voris → ota → … → Object. Tanalar: Object → … → ota → voris (yuqoridan pastga).</p></details>
+    <details class="qa"><summary>final sinf va final metodning farqi nimada?</summary><p>final sinfdan meros olib bo‘lmaydi; final metodni override qilib bo‘lmaydi, lekin sinfning o‘zidan meros olish mumkin.</p></details>
+    <details class="qa"><summary>Nima uchun voris otaning private maydonini ko‘rmaydi va bu qanday hal qilinadi?</summary><p>private faqat o‘z sinfida ko‘rinadi (inkapsulyatsiya). protected maydon yoki ota sinfdagi getter/biznes-metod orqali.</p></details>
+    <details class="qa"><summary>Qachon vorislik o‘rniga kompozitsiya tanlanadi?</summary><p>«is-a» gapi noto‘g‘ri bo‘lganda (Navbat — ro‘yxat emas, Avtomobil — dvigatel emas) yoki otaning barcha metodlari vorisga mos kelmaganda.</p></details>
+    <details class="qa"><summary>Python’dagi mixin nima va Java’da u qanday ifodalanadi?</summary><p>Bitta qobiliyat beruvchi kichik sinf, ko‘p vorislik bilan ulanadi. Java’da — default metodli interfeys.</p></details>
+    <details class="qa"><summary>RPG arenada Sehrgar mana tugaganda nima uchun super().hujum() chaqiriladi?</summary><p>Ota sinfdagi oddiy hujum kodini takrorlamaslik uchun: voris o‘z xatti-harakatini faqat shart bajarilganda qo‘llaydi, aks holda otaning versiyasiga «qaytadi».</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Java OOP sintaksisini mustaqil o‘rganish»</b> (4 soat). Variantingizdagi ierarxiyani <b>Java’da</b> yozing va undagi sintaksis elementlarini izohlang: <code>extends</code>, <code>super(...)</code>, <code>super.metod()</code>, <code>@Override</code>, <code>protected</code>, <code>final</code>. Talablar: kamida 3 pog‘ona, kamida 4 sinf; har bir konstruktor xabar chiqarsin (zanjir ko‘rinsin); kamida bitta final metod va bitta kompozitsiya; <code>main</code> da ota tur massivi orqali polimorfik chiqarish. Konsol natijasini va UML sxemani ilova qiling.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kutubxona: Nashr → Kitob → Darslik; Nashr → Jurnal. Kompozitsiya: Kitob has-a Muallif.","Bank: Hisob → JamgarmaHisob → BolalarHisobi; Hisob → KreditHisob. Kompozitsiya: Hisob has-a Mijoz.","Transport: Transport → Avtobus → ElektrAvtobus; Transport → Taksi. Kompozitsiya: Transport has-a Haydovchi.","Kasalxona: Xodim → Shifokor → Jarroh; Xodim → Hamshira. Kompozitsiya: Shifokor has-a Kabinet.","Do‘kon: Mahsulot → Elektronika → Smartfon; Mahsulot → OziqOvqat. Kompozitsiya: Mahsulot has-a Ishlab chiqaruvchi.","O‘yin: Maxluq → Ajdarho → OlovAjdarho; Maxluq → Goblin. Kompozitsiya: Maxluq has-a Inventar.","Universitet: Shaxs → Xodim → Dekan; Shaxs → Talaba. Kompozitsiya: Dekan has-a Fakultet.","Sport: Sportchi → Futbolchi → Darvozabon; Sportchi → Tennischi. Kompozitsiya: Futbolchi has-a Jamoa.","Ko‘chmas mulk: Mulk → Uy → Kottej; Mulk → Ofis. Kompozitsiya: Mulk has-a Manzil.","Media: Fayl → Video → Film; Fayl → Audio. Kompozitsiya: Film has-a Subtitr.","Aviatsiya: Uchuvchi apparat → Samolyot → YolovchiSamolyoti; Uchuvchi apparat → Dron. Kompozitsiya: Samolyot has-a Dvigatel.","Restoran: Taom → IssiqTaom → Osh; Taom → Ichimlik. Kompozitsiya: Taom has-a Retsept."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Ierarxiya to‘g‘ri (is-a), 3 pog‘ona, kod kompilyatsiya qilinadi, natija ilova qilingan</td><td>2</td></tr>
+    <tr><td>super(...), super.metod(), @Override to‘g‘ri; konstruktorlar zanjiri ko‘rinadi</td><td>1</td></tr>
+    <tr><td>final metod va kompozitsiya asoslangan</td><td>1</td></tr>
+    <tr><td>UML sxema va sintaksis elementlari izohi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Loyihalash</b>«X — bu Y» gaplari bilan ierarxiyani tekshiring; umumiy — yuqoriga.</div>
+    <div><b>Zanjir</b>Chaqiruvlar pastdan yuqoriga, tanalar yuqoridan pastga.</div>
+    <div><b>super</b>Konstruktorda — ota maydonlari; metodda — ota xatti-harakatini kengaytirish.</div>
+    <div><b>Faqat farqni override</b>Kvadrat yuza() ni otadan oladi — qayta yozish shart emas.</div>
+    <div><b>final</b>Sinf — meros yo‘q; metod — override yo‘q.</div>
+    <div><b>Kompozitsiya</b>Navbat ro‘yxat emas — unda ro‘yxat bor.</div>
+    <div><b>Mixin / interfeys</b>Qo‘shimcha qobiliyat: Python’da mixin, Java’da default metodli interfeys.</div>
+  </div>
+</section>

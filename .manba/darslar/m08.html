@@ -1,0 +1,758 @@
+<!--meta
+{
+  "lead": "Payme’da do‘stingizga 50 000 so‘m yubormoqchisiz, lekin kartada 30 000 bor. Ilova yopilib ketmaydi — «Mablag‘ yetarli emas» deb xabar beradi va ishlashda davom etadi. Kutilmagan vaziyatni dastur yiqilmasdan «hazm qilish» mexanizmi — <b>istisnolarni qayta ishlash (exception handling)</b>. Bu darsda Java’da xatolar qanday «otiladi», chaqiruvlar steki bo‘ylab chaqiruvchilarga qanday uzatiladi, qanday ushlanadi va <code>finally</code> nima uchun har doim ishlashini o‘rganasiz.",
+  "goals": [
+    "istisno (exception) tushunchasini va uning xato kodlarini qaytarishdan afzalligini tushuntira olasiz",
+    "try, catch, finally, throw va throws kalit so‘zlarini to‘g‘ri qo‘llay olasiz",
+    "istisnoning chaqiruvlar steki bo‘ylab tarqalishini kuzatib, uni qaysi metod ushlashini oldindan ayta olasiz",
+    "Throwable ierarxiyasini, checked va unchecked istisnolar farqini hamda kompilyatorning «catch or declare» qoidasini tushuntira olasiz",
+    "o‘z istisno sinfingizni yaratib, unga qo‘shimcha ma’lumot joylay olasiz",
+    "Java’dagi mexanizmlarni Python’ning try/except/else/finally va raise konstruksiyalari bilan taqqoslab, brauzerda sinab ko‘ra olasiz"
+  ],
+  "z": "Yiqilma — ushlab ol",
+  "pyto": "Istisnoni <b>tushunadigan joyda</b> ushlang. Agar metod xatoni to‘g‘rilay olmasa — uni yuqoriga uzating (throws), lekin hech qachon bo‘sh <code>catch {}</code> bilan «yutib» yubormang: jim qolgan xato — eng qimmat xato."
+}
+-->
+<div class="hook"><b class="q">Nega bank ilovasi «qulab tushmaydi»?</b><p>Siz Click’da kommunal to‘lovni amalga oshiryapsiz. Shu bir soniyada o‘nlab narsa noto‘g‘ri ketishi mumkin: internet uzildi, karta muddati tugagan, summa maydoniga «50k» yozilgan, bank serveri javob bermadi. Agar dastur har bir shunday holatda yopilib ketsa, hech kim undan foydalanmas edi. Java bunday vaziyatlarni <b>istisno obyektlari</b> orqali boshqaradi: xato yuz bergan joy istisnoni «otadi» (<code>throw</code>), uni hal qila oladigan joy esa «ushlaydi» (<code>catch</code>). RPG tilida aytsak: tuzoqqa tushgan qahramon o‘lmaydi — uni jamoadoshi qutqaradi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Istisno (exception)","d":"Dastur bajarilishidagi g‘ayrioddiy holatni ifodalovchi obyekt. Java’da u <code>Throwable</code> sinfidan meros oladi va xato haqidagi ma’lumotni (turi, xabari, steki) olib yuradi."},
+   {"t":"throw","d":"Istisno obyektini «otish» operatori: <code>throw new IllegalArgumentException(\"...\")</code>. Shu zahoti joriy kod bajarilishi to‘xtaydi."},
+   {"t":"try / catch","d":"<code>try</code> — xato chiqishi mumkin bo‘lgan kod; <code>catch (Tur e)</code> — shu turdagi istisno ushlanganda bajariladigan kod."},
+   {"t":"finally","d":"try blokidan qanday chiqilishidan qat’i nazar (oddiy, return, istisno) bajariladigan blok. Odatda resurslarni bo‘shatish uchun."},
+   {"t":"throws","d":"Metod sarlavhasidagi e’lon: «bu metod shu checked istisnoni o‘zi ushlamaydi, chaqiruvchiga uzatadi». <code>void oqi() throws IOException</code>"},
+   {"t":"Chaqiruvlar steki (call stack)","d":"Hozir bajarilayotgan metodlar zanjiri: main → buyurtmaBer → tolovQil. Istisno ushlanmasa, stek bo‘ylab pastga — chaqiruvchilarga qarab tarqaladi."},
+   {"t":"Stack trace","d":"Istisno ushlanmaganda chiqadigan hisobot: istisno turi, xabari va u o‘tgan metodlar ro‘yxati qator raqamlari bilan."},
+   {"t":"Checked istisno","d":"<code>Exception</code> dan meros olgan, lekin <code>RuntimeException</code> dan emas (IOException, SQLException). Kompilyator ularni ushlash yoki throws bilan e’lon qilishni talab qiladi."},
+   {"t":"Unchecked istisno","d":"<code>RuntimeException</code> va uning vorislari (NullPointerException, ArithmeticException…) hamda <code>Error</code>. Kompilyator ularni majburlamaydi — odatda dasturchi xatosi."},
+   {"t":"Maxsus istisno (custom exception)","d":"Dasturchi yaratgan istisno sinfi: <code>class MablagYetarliEmasException extends Exception</code>. Soha xatosini aniq nomlash va qo‘shimcha ma’lumot berish uchun."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ushlash mexanizmlari" data-sub="8.1-mavzu">
+  <h2>Xatoliklarni ushlash va qayta ishlash mexanizmlari o‘rganiladi</h2>
+  <p class="lead-p">Dasturdagi xatolar uch xil bo‘ladi: <b>sintaktik</b> (kompilyator darhol aytadi), <b>mantiqiy</b> (dastur ishlaydi, lekin noto‘g‘ri natija beradi) va <b>bajarilish vaqtidagi</b> (runtime) — nolga bo‘lish, mavjud bo‘lmagan fayl, noto‘g‘ri formatdagi kiritma. Exception handling aynan uchinchi turdagi xatolar uchun.</p>
+
+  <h3>Ushlanmagan istisno: dastur qanday «yiqiladi»</h3>
+  <p>Talabalar ballarining o‘rtachasini hisoblovchi metod. Ikkinchi chaqiruvda ro‘yxat bo‘sh — nolga bo‘lish yuz beradi:</p>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">static</span> <span class="tk">int</span> ortacha(<span class="tk">int</span>[] ballar) {
+        <span class="tk">int</span> s = <span class="tn">0</span>;
+        <span class="tk">for</span> (<span class="tk">int</span> b : ballar) s += b;
+        <span class="tk">return</span> s / ballar.length;
+    }
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">System</span>.out.println(ortacha(<span class="tk">new</span> <span class="tk">int</span>[]{<span class="tn">90</span>, <span class="tn">70</span>}));
+        <span class="tb">System</span>.out.println(ortacha(<span class="tk">new</span> <span class="tk">int</span>[]{}));
+        <span class="tb">System</span>.out.println(<span class="ts">"Tugadi"</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol (javac Main.java, so‘ng java Main)</span></div><pre>80
+Exception in thread "main" java.lang.ArithmeticException: / by zero
+	at Main.ortacha(Main.java:5)
+	at Main.main(Main.java:9)</pre></div>
+  <p>Stack trace’ni pastdan yuqoriga o‘qing: <code>main</code> 9-qatorda <code>ortacha</code> ni chaqirdi, <code>ortacha</code> ning 5-qatorida <code>/ by zero</code> yuz berdi. Istisnoni hech kim ushlamagani uchun JVM dasturni to‘xtatdi — «Tugadi» chiqmadi.</p>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Butun sonni nolga bo‘lish <code>ArithmeticException</code> beradi, lekin <b>kasr</b> sonni nolga bo‘lish xato bermaydi: <code>10.0 / 0</code> natijasi <code>Infinity</code>, <code>0.0 / 0</code> esa <code>NaN</code> (IEEE 754 standarti bo‘yicha).</p></div>
+
+  <h3>Nega xato kodlari emas, istisnolar?</h3>
+  <p>C kabi eski tillarda funksiya xatoni maxsus qiymat bilan bildirardi: <code>-1</code>, <code>null</code>, <code>0</code>. Bu yondashuvning muammolari jadvalda:</p>
+  <div class="table-wrap"><div class="cap">8.1-jadval. Xato kodi va istisno</div>
+  <table><thead><tr><th>Mezon</th><th>Xato kodi (<code>return -1</code>)</th><th>Istisno (<code>throw</code>)</th></tr></thead><tbody>
+    <tr><td>E’tiborsiz qoldirish mumkinmi</td><td>Ha — tekshirishni unutish oson</td><td>Yo‘q — ushlanmasa dastur to‘xtaydi</td></tr>
+    <tr><td>Asosiy kod va xato kodi</td><td>Aralashib ketadi (har qatordan keyin <code>if</code>)</td><td>Ajratilgan: try — asosiy yo‘l, catch — xatolar</td></tr>
+    <tr><td>Ma’lumot</td><td>Faqat raqam</td><td>Turi, xabari, sababi, steki</td></tr>
+    <tr><td>Bir necha qatlamdan o‘tkazish</td><td>Har qatlam qo‘lda qaytaradi</td><td>Avtomatik, stek bo‘ylab tarqaladi</td></tr>
+    <tr><td>«Haqiqiy» qiymat bilan to‘qnashuv</td><td>−1 ham to‘g‘ri natija bo‘lishi mumkin</td><td>Yo‘q</td></tr>
+  </tbody></table></div>
+
+  <h3>try–catch: istisnoni ushlash</h3>
+  <p>To‘lov summasi foydalanuvchidan matn sifatida keladi. <code>Integer.parseInt</code> matn raqam bo‘lmasa <code>NumberFormatException</code> otadi; manfiy summani esa o‘zimiz <code>throw</code> bilan rad etamiz:</p>
+<pre class="code"><span class="code-cap">Main.java — to‘lov summasini tekshirish</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">String</span>[] kiritmalar = {<span class="ts">"50000"</span>, <span class="ts">"50k"</span>, <span class="ts">"-200"</span>};
+        <span class="tk">for</span> (<span class="tb">String</span> s : kiritmalar) {
+            <span class="tk">try</span> {
+                <span class="tk">int</span> summa = <span class="tb">Integer</span>.parseInt(s);           <span class="tc">// xato chiqishi mumkin</span>
+                <span class="tk">if</span> (summa &lt;= <span class="tn">0</span>) {
+                    <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(<span class="ts">"summa musbat bo‘lishi kerak: "</span> + summa);
+                }
+                <span class="tb">System</span>.out.println(<span class="ts">"To‘lov qabul qilindi: "</span> + summa + <span class="ts">" so‘m"</span>);
+            } <span class="tk">catch</span> (<span class="tb">NumberFormatException</span> e) {            <span class="tc">// aniqrog‘i — birinchi</span>
+                <span class="tb">System</span>.out.println(<span class="ts">"Raqam emas! "</span> + e.getMessage());
+            } <span class="tk">catch</span> (<span class="tb">IllegalArgumentException</span> e) {         <span class="tc">// umumiyrog‘i — keyin</span>
+                <span class="tb">System</span>.out.println(<span class="ts">"Noto‘g‘ri summa: "</span> + e.getMessage());
+            }
+        }
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>To‘lov qabul qilindi: 50000 so‘m
+Raqam emas! For input string: "50k"
+Noto‘g‘ri summa: summa musbat bo‘lishi kerak: -200</pre></div>
+  <ol class="steps">
+    <li><div class="st-title">Istisno otildi</div><p>try ichidagi qator istisno otsa, try’ning <b>qolgan qatorlari bajarilmaydi</b> — boshqaruv darhol catch’larga o‘tadi.</p></li>
+    <li><div class="st-title">Mos catch qidiriladi</div><p>catch bloklari <b>yuqoridan pastga</b> tekshiriladi. Birinchi mos kelgani (istisno turi shu tur yoki uning vorisi) bajariladi, qolganlari o‘tkazib yuboriladi.</p></li>
+    <li><div class="st-title">Tartib muhim</div><p><code>NumberFormatException</code> — <code>IllegalArgumentException</code> ning vorisi. Agar umumiy catch birinchi yozilsa, aniq catch’ga hech qachon navbat kelmaydi va javac «exception NumberFormatException has already been caught» deb xato beradi.</p></li>
+    <li><div class="st-title">Dastur davom etadi</div><p>catch bajarilgach, boshqaruv butun try–catch’dan keyingi qatorga o‘tadi — sikl keyingi kiritmaga o‘tdi.</p></li>
+  </ol>
+  <div class="callout tip"><span class="ct">Multi-catch (Java 7+)</span><p>Bir nechta turga bir xil munosabat bildirish kerak bo‘lsa: <code>catch (NumberFormatException | ArithmeticException e) { ... }</code>. Bunday turlar bir-birining vorisi bo‘lmasligi kerak.</p></div>
+
+  <h3>Istisnoning chaqiruvlar steki bo‘ylab tarqalishi</h3>
+  <p>Istisno otilgan metodda mos catch bo‘lmasa, metod <b>favqulodda tugaydi</b> va istisno uni chaqirgan metodga «tushadi». Bu jarayon <b>stekni yechish</b> (stack unwinding) deyiladi va mos catch topilguncha yoki <code>main</code> dan ham chiqib ketguncha davom etadi. Yo‘lda uchragan har bir <code>finally</code> bajariladi.</p>
+<pre class="code"><span class="code-cap">Main.java — tarqalish va finally</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">static</span> <span class="tk">void</span> kartaniTekshir(<span class="tb">String</span> karta) {
+        <span class="tk">if</span> (karta == <span class="tk">null</span>) {
+            <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(<span class="ts">"karta raqami yo‘q"</span>);
+        }
+        <span class="tb">System</span>.out.println(<span class="ts">"Karta: "</span> + karta);
+    }
+    <span class="tk">static</span> <span class="tk">void</span> tolovQil(<span class="tb">String</span> karta) {
+        <span class="tk">try</span> {
+            kartaniTekshir(karta);
+            <span class="tb">System</span>.out.println(<span class="ts">"To‘lov o‘tdi"</span>);
+        } <span class="tk">finally</span> {
+            <span class="tb">System</span>.out.println(<span class="ts">"tolovQil: finally"</span>);
+        }
+    }
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tk">try</span> {
+            tolovQil(<span class="ts">"8600 1234"</span>);
+            tolovQil(<span class="tk">null</span>);
+            <span class="tb">System</span>.out.println(<span class="ts">"Bu qator bajarilmaydi"</span>);
+        } <span class="tk">catch</span> (<span class="tb">IllegalArgumentException</span> e) {
+            <span class="tb">System</span>.out.println(<span class="ts">"main ushladi: "</span> + e.getMessage());
+        }
+        <span class="tb">System</span>.out.println(<span class="ts">"Dastur davom etmoqda"</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>Karta: 8600 1234
+To‘lov o‘tdi
+tolovQil: finally
+tolovQil: finally
+main ushladi: karta raqami yo‘q
+Dastur davom etmoqda</pre></div>
+  <p>Ikkinchi chaqiruvda <code>tolovQil</code> istisnoni ushlamadi, lekin uning <code>finally</code> bloki baribir ishladi — keyin istisno <code>main</code> ga tushdi va u yerda ushlandi.</p>
+
+  <h3>Laboratoriya: istisno stek bo‘ylab qanday «tushadi»?</h3>
+  <p>To‘rtta metod bir-birini chaqiradi: <code>main → buyurtmaBer → tolovQil → kartaniTekshir</code>. Eng yuqoridagi metod istisno otadi. Har bir metod uchun <b>catch</b> turini va <b>finally</b> bor-yo‘qligini tanlang, keyin <b>bashorat qiling</b>: istisnoni kim ushlaydi? So‘ng «Ishga tushirish» tugmasi bilan tekshiring. «Tasodifiy ssenariy» — tezkor mashq uchun.</p>
+  <div class="card" id="m08-st">
+    <style>
+      #m08-st .st-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+      #m08-st select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px;font:13px var(--f-mono)}
+      #m08-st .st-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+      @media (max-width:720px){#m08-st .st-g{grid-template-columns:1fr}}
+      #m08-st .st-fr{border:1px solid var(--line-2);border-radius:12px;padding:8px 10px;margin-bottom:8px;background:var(--surface);transition:all .3s}
+      #m08-st .st-fr b{font-family:var(--f-mono);color:var(--accent)}
+      #m08-st .st-fr .st-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:.9rem}
+      #m08-st .st-fr.act{border-color:#FBBF24;box-shadow:0 0 0 2px rgba(251,191,36,.35)}
+      #m08-st .st-fr.hit{border-color:#FB7185;background:rgba(251,113,133,.12)}
+      #m08-st .st-fr.catch{border-color:#34D399;background:rgba(52,211,153,.15)}
+      #m08-st .st-fr.gone{opacity:.35;text-decoration:line-through}
+      #m08-st .st-con{background:#05080F;border:1px solid var(--code-line);border-radius:12px;padding:10px 12px;font:12.5px/1.6 var(--f-mono);color:#CFFFE3;min-height:260px;white-space:pre-wrap}
+      #m08-st .st-con .e{color:#FCA5A5}
+      #m08-st .st-con .f{color:#FDE68A}
+      #m08-st .st-con .c{color:#6EE7B7}
+      #m08-st .st-res{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-qalqon: Istisno sayohati</h4>
+    <div class="st-top">
+      <span>Otiladigan istisno:</span>
+      <select class="st-ex">
+        <option>MablagYetarliEmasException</option>
+        <option>IllegalStateException</option>
+        <option>NullPointerException</option>
+      </select>
+      <span>Bashorat — kim ushlaydi?</span>
+      <select class="st-guess"><option>kartaniTekshir</option><option>tolovQil</option><option>buyurtmaBer</option><option>main</option><option>hech kim (dastur yiqiladi)</option></select>
+    </div>
+    <div class="st-g">
+      <div class="st-frames"></div>
+      <div class="st-con">Konsol</div>
+    </div>
+    <div class="st-res">Ierarxiya: <code>MablagYetarliEmasException extends Exception</code> (checked); <code>IllegalStateException</code> va <code>NullPointerException</code> — <code>RuntimeException</code> vorislari (unchecked).</div>
+    <div class="row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn sm primary st-run" type="button">▶ Ishga tushirish</button>
+      <button class="btn sm st-rnd" type="button">:ik-aralash: Tasodifiy ssenariy</button>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m08-st'); if(!w) return;
+    var F=['main','buyurtmaBer','tolovQil','kartaniTekshir'];
+    var CT=['—','MablagYetarliEmasException','IllegalStateException','RuntimeException','Exception'];
+    var FQ={'MablagYetarliEmasException':'MablagYetarliEmasException','IllegalStateException':'java.lang.IllegalStateException','NullPointerException':'java.lang.NullPointerException'};
+    var box=w.querySelector('.st-frames'), con=w.querySelector('.st-con'), res=w.querySelector('.st-res');
+    var cards=[], busy=false, runs=0, good=0;
+    for(var i=3;i>=0;i--){
+      var d=document.createElement('div'); d.className='st-fr';
+      d.innerHTML='<b>'+F[i]+'()</b>'+(i===3?' <small>— shu yerda <code>throw</code></small>':(i===0?' <small>— stek tubi</small>':''))+
+        '<div class="st-row"><span>catch (</span><select class="c"></select><span>e)</span><label><input type="checkbox" class="f"> finally</label></div>';
+      var sel=d.querySelector('select'); CT.forEach(function(c){ var o=document.createElement('option'); o.textContent=c; sel.appendChild(o); });
+      box.appendChild(d); cards[i]=d;
+    }
+    function isA(ex,c){ if(c==='Exception') return true; if(c==='RuntimeException') return ex!=='MablagYetarliEmasException'; return ex===c; }
+    function cfg(i){ return {c:cards[i].querySelector('select').value, f:cards[i].querySelector('.f').checked}; }
+    function line(t,cls){ var s=document.createElement('div'); if(cls) s.className=cls; s.textContent=t; con.appendChild(s); }
+    function run(){
+      if(busy) return; busy=true; con.innerHTML='';
+      cards.forEach(function(c){ c.className='st-fr'; });
+      var ex=w.querySelector('.st-ex').value, ev=[], h=-1, i, j;
+      for(i=0;i<4;i++) ev.push({i:i,k:'act',s:F[i]+'() chaqirildi'});
+      ev.push({i:3,k:'hit',s:'throw new '+ex+'(...)',c:'e'});
+      for(i=3;i>=0;i--){
+        var c=cfg(i);
+        if(c.c!=='—' && isA(ex,c.c)){ ev.push({i:i,k:'catch',s:F[i]+': catch ('+c.c+' e) — ushlandi!',c:'c'}); if(c.f) ev.push({i:i,k:'catch',s:F[i]+': finally',c:'f'}); h=i; break; }
+        if(c.f) ev.push({i:i,k:'hit',s:F[i]+': finally (istisno yo‘lda)',c:'f'});
+        ev.push({i:i,k:'gone',s:F[i]+'() favqulodda tugadi ↓',c:'e'});
+      }
+      if(h>=0){
+        ev.push({i:h,k:'catch',s:F[h]+'() ishini davom ettirdi va normal tugadi'});
+        for(j=h-1;j>=0;j--){ if(cfg(j).f) ev.push({i:j,k:'act',s:F[j]+': finally (normal yo‘l)',c:'f'}); ev.push({i:j,k:'act',s:F[j]+'() normal tugadi'}); }
+      } else {
+        ev.push({i:0,k:'gone',s:'Exception in thread "main" '+FQ[ex]+'\n\tat Main.kartaniTekshir(...)\n\tat Main.tolovQil(...)\n\tat Main.buyurtmaBer(...)\n\tat Main.main(...)',c:'e'});
+      }
+      var ans=h>=0?F[h]:'hech kim (dastur yiqiladi)', g=w.querySelector('.st-guess').value;
+      var n=0; (function step(){
+        if(n<ev.length){ var e=ev[n++]; cards[e.i].className='st-fr '+e.k; line(e.s,e.c); setTimeout(step,520); return; }
+        runs++; if(g===ans) good++;
+        var izoh=(g===ans?':ik-ok: Bashorat to‘g‘ri! ':':ik-xato: Bashorat noto‘g‘ri. ')+'Ushladi: <b>'+ans+'</b>. Hisob: '+good+' / '+runs+'.';
+        if(ex==='MablagYetarliEmasException') izoh+=' <br>Eslatma: bu <b>checked</b> istisno — uni ushlamagan har bir metod sarlavhasiga <code>throws MablagYetarliEmasException</code> yozilishi shart, aks holda dastur kompilyatsiya ham bo‘lmaydi.';
+        res.innerHTML=izoh; busy=false;
+        if(window.KG) window.KG.setScore('m08-st',Math.min(good,5),5,'Istisno sayohati (5 ta to‘g‘ri bashorat)');
+      })();
+    }
+    function rnd(){
+      if(busy) return;
+      w.querySelector('.st-ex').selectedIndex=Math.floor(Math.random()*3);
+      cards.forEach(function(c){ var s=c.querySelector('select'); s.selectedIndex=Math.random()<0.45?0:Math.floor(Math.random()*CT.length); c.querySelector('.f').checked=Math.random()<0.4; c.className='st-fr'; });
+      con.textContent='Yangi ssenariy. Bashorat qiling va ishga tushiring.'; res.textContent='Kim ushlaydi? Yuqoridagi ro‘yxatdan tanlang.';
+    }
+    w.querySelector('.st-run').addEventListener('click',run);
+    w.querySelector('.st-rnd').addEventListener('click',rnd);
+    cards[1].querySelector('select').value='Exception'; cards[2].querySelector('.f').checked=true;
+  })();
+  </script>
+
+  <h3>throw va throws: farqini adashtirmang</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">throw — harakat</h4><p style="margin:0">Metod <b>tanasida</b>, bitta istisno <b>obyektini</b> otadi: <code>throw new IllegalStateException("mana tugadi");</code> Undan keyingi qator bajarilmaydi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">throws — e’lon</h4><p style="margin:0">Metod <b>sarlavhasida</b>, istisno <b>turlarini</b> sanaydi: <code>void yukla() throws IOException, SQLException</code>. «Men buni ushlamayman — chaqiruvchi hal qilsin.»</p></div>
+  </div>
+  <p>Ba’zan istisnoni ushlab, o‘z qatlamingizga mosroq istisnoga <b>o‘rab</b> qayta otish kerak: <code>catch (SQLException e) { throw new TolovXatosi("Bazaga yozib bo‘lmadi", e); }</code>. Ikkinchi argument — <b>sabab</b> (cause); <code>e.getCause()</code> bilan asl xatoga qaytish mumkin, stack trace’da esa «Caused by:» qatori chiqadi.</p>
+
+  <h3>Java → Python ko‘prigi: try / except / else / finally</h3>
+  <div class="table-wrap"><div class="cap">8.2-jadval. Kalit so‘zlar ikki tilda</div>
+  <table><thead><tr><th>Java</th><th>Python</th><th>Izoh</th></tr></thead><tbody>
+    <tr><td><code>try { }</code></td><td><code>try:</code></td><td>Bir xil</td></tr>
+    <tr><td><code>catch (ValueError e)</code> o‘xshashi</td><td><code>except ValueError as e:</code></td><td>Python’da <code>as e</code> ixtiyoriy</td></tr>
+    <tr><td><code>catch (A | B e)</code></td><td><code>except (A, B) as e:</code></td><td>Kortej bilan</td></tr>
+    <tr><td>—</td><td><code>else:</code></td><td>Faqat istisno <b>bo‘lmasa</b> bajariladi — Java’da yo‘q</td></tr>
+    <tr><td><code>finally { }</code></td><td><code>finally:</code></td><td>Har doim</td></tr>
+    <tr><td><code>throw new X("...")</code></td><td><code>raise X("...")</code></td><td><code>new</code> yozilmaydi</td></tr>
+    <tr><td><code>throws IOException</code></td><td>—</td><td>Python’da checked istisno yo‘q</td></tr>
+    <tr><td><code>e.getMessage()</code></td><td><code>str(e)</code></td><td></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-title="Python’da to‘lov summasini tekshirish" data-desc="Java’dagi misolning aynan o‘zi. Ro‘yxatga yana bir kiritma qo‘shib ko‘ring, masalan \"0\" yoki \"12.5\".">
+  <script type="text/plain" class="kod">
+kiritmalar = ["50000", "50k", "-200"]
+for s in kiritmalar:
+    try:
+        summa = int(s)                       # ValueError chiqishi mumkin
+        if summa <= 0:
+            raise ValueError(f"summa musbat bo'lishi kerak: {summa}")
+    except ValueError as e:
+        print("Rad etildi:", e)
+    else:                                    # faqat xato BO'LMASA
+        print(f"To'lov qabul qilindi: {summa} so'm")
+    finally:
+        print("  (tekshiruv tugadi)")
+  </script></div>
+
+  <div class="w-py" data-title="Topshiriq: xavfsiz bo‘lish kalkulyatori" data-desc="Ikki qator kiritiladi: a va b. Agar ikkalasi ham butun son bo‘lsa, «Natija: a // b» chiqaring. Son bo‘lmasa — «Xato: butun son kiriting», b = 0 bo‘lsa — «Xato: nolga bo‘lib bo‘lmaydi». Har qanday holatda oxirida finally orqali «Hisob tugadi» chiqsin." data-stdin="17\n5">
+  <script type="text/plain" class="kod">
+a = input()
+b = input()
+# try / except / finally bilan yozing
+  </script>
+  <script type="application/json" class="testlar">[{"in":"17\n5","out":"Natija: 3\nHisob tugadi","nom":"oddiy holat"},{"in":"10\n0","out":"Xato: nolga bo'lib bo'lmaydi\nHisob tugadi","nom":"nolga bo‘lish"},{"in":"o'n\n2","out":"Xato: butun son kiriting\nHisob tugadi","nom":"son emas"},{"in":"-9\n2","out":"Natija: -5\nHisob tugadi","nom":"manfiy son"},{"in":"7\n2.5","out":"Xato: butun son kiriting\nHisob tugadi","nom":"kasr son"}]</script>
+  <script type="text/plain" class="yechim">
+a = input()
+b = input()
+try:
+    natija = int(a) // int(b)
+    print("Natija:", natija)
+except ValueError:
+    print("Xato: butun son kiriting")
+except ZeroDivisionError:
+    print("Xato: nolga bo'lib bo'lmaydi")
+finally:
+    print("Hisob tugadi")
+  </script></div>
+
+  <div class="w-trials" data-title="Bashorat qiling: Java’da boshqaruv oqimi"><script type="application/json">
+  [{"t":"Qaysi qatorlar bajariladi?","task":"<pre class=\"code\">try {\n    System.out.println(\"A\");\n    int x = 5 / 0;\n    System.out.println(\"B\");\n} catch (ArithmeticException e) {\n    System.out.println(\"C\");\n}\nSystem.out.println(\"D\");</pre>","predict":{"q":"Konsolda nima chiqadi?","o":["A B C D","A C D","A C","C D"],"a":1},"result":"<code>A</code>, <code>C</code>, <code>D</code> (har biri yangi qatorda)","why":"Istisno otilgan zahoti try’ning qolgan qismi (B) tashlab ketiladi, catch ishlaydi, so‘ng dastur try–catch’dan keyin davom etadi."},
+   {"t":"catch ichidagi yangi istisno","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"1\");\n} catch (RuntimeException e) {\n    System.out.println(\"catch-1\");\n    throw new IllegalStateException(\"2\");\n} catch (Exception e) {\n    System.out.println(\"catch-2\");\n} finally {\n    System.out.println(\"finally\");\n}</pre>","predict":{"q":"Nima bo‘ladi?","o":["catch-1, catch-2, finally","catch-1, finally, keyin IllegalStateException yuqoriga ketadi","catch-1, catch-2","Kompilyatsiya xatosi"],"a":1},"result":"<code>catch-1</code>, <code>finally</code>, so‘ng istisno chaqiruvchiga tarqaladi","why":"Bitta try’ning catch’lari faqat <b>try bloki</b>dagi istisnolarni ushlaydi. catch ichida otilgan istisno qo‘shni catch’ga tushmaydi — finally bajarilib, yuqoriga ketadi."},
+   {"t":"Massiv chegarasi","task":"<pre class=\"code\">int[] hp = new int[3];\ntry {\n    hp[3] = 100;\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.println(e.getMessage());\n}</pre>","predict":{"q":"getMessage() nima qaytaradi (Java 17)?","o":["Index 3 out of bounds for length 3","3","null","Array index out of range"],"a":0},"result":"<code>Index 3 out of bounds for length 3</code>","why":"3 elementli massivning indekslari 0, 1, 2. Java 11 dan beri xabar indeks va uzunlikni aniq ko‘rsatadi."},
+   {"t":"return va finally","task":"<pre class=\"code\">static int test() {\n    try {\n        System.out.println(\"try\");\n        return 1;\n    } finally {\n        System.out.println(\"finally\");\n    }\n}\n// main:\nSystem.out.println(\"natija: \" + test());</pre>","predict":{"q":"Natija?","o":["try / natija: 1","try / finally / natija: 1","try / natija: 1 / finally","finally / try / natija: 1"],"a":1},"result":"<code>try</code>, <code>finally</code>, <code>natija: 1</code>","why":"return qiymati (1) tayyorlanadi, lekin metoddan chiqishdan oldin finally bajariladi. «natija: » + test() — avval test() to‘liq bajariladi, so‘ng satr chiqadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Exception klasslari va finally" data-sub="8.2-mavzu">
+  <h2>Exception klasslari va finally blokining vazifasi tushuntiriladi</h2>
+  <p class="lead-p">Java’da istisno — oddiy obyekt, demak uning sinfi va sinflar ierarxiyasi bor. Barcha istisnolarning ajdodi — <code>java.lang.Throwable</code>. Ierarxiyani bilish ikki savolga javob beradi: qaysi catch qaysi istisnoni ushlaydi va kompilyator qaysilarini majburlaydi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 760 330" role="img" aria-label="Java istisnolar ierarxiyasi">
+      <g font-family="Fira Code, monospace" font-size="12" text-anchor="middle">
+        <g stroke="#8E8270" stroke-width="1.5" fill="none">
+          <path d="M380 46 V62 H150 V80"/><path d="M380 62 H520 V80"/>
+          <path d="M150 112 V128 H80 V150"/><path d="M150 128 H230 V150"/>
+          <path d="M520 112 V128 H380 V150"/><path d="M520 128 H650 V150"/>
+          <path d="M380 182 V198"/>
+          <path d="M650 182 V198"/>
+        </g>
+        <rect x="300" y="14" width="160" height="32" rx="8" fill="rgba(167,139,250,.18)" stroke="#A78BFA"/><text x="380" y="35" fill="#E9D5FF">Throwable</text>
+        <rect x="80" y="80" width="140" height="32" rx="8" fill="rgba(251,113,133,.15)" stroke="#FB7185"/><text x="150" y="101" fill="#FECDD3">Error</text>
+        <rect x="440" y="80" width="160" height="32" rx="8" fill="rgba(251,191,36,.15)" stroke="#FBBF24"/><text x="520" y="101" fill="#FDE68A">Exception</text>
+        <rect x="10" y="150" width="140" height="32" rx="8" fill="rgba(251,113,133,.08)" stroke="#FB7185"/><text x="80" y="171" fill="#FECDD3" font-size="11">OutOfMemoryError</text>
+        <rect x="160" y="150" width="140" height="32" rx="8" fill="rgba(251,113,133,.08)" stroke="#FB7185"/><text x="230" y="171" fill="#FECDD3" font-size="11">StackOverflowError</text>
+        <rect x="300" y="150" width="160" height="32" rx="8" fill="rgba(96,165,250,.15)" stroke="#60A5FA"/><text x="380" y="171" fill="#BFDBFE">RuntimeException</text>
+        <rect x="560" y="150" width="180" height="32" rx="8" fill="rgba(52,211,153,.15)" stroke="#34D399"/><text x="650" y="171" fill="#A7F3D0">IOException, SQLException…</text>
+        <g font-size="10.5" text-anchor="start" fill="#BFDBFE">
+          <rect x="250" y="198" width="270" height="118" rx="10" fill="rgba(96,165,250,.06)" stroke="#60A5FA" stroke-dasharray="5 4"/>
+          <text x="262" y="218">ArithmeticException</text>
+          <text x="262" y="236">NullPointerException</text>
+          <text x="262" y="254">IllegalArgumentException</text>
+          <text x="282" y="270">└ NumberFormatException</text>
+          <text x="262" y="288">IndexOutOfBoundsException</text>
+          <text x="282" y="304">└ ArrayIndexOutOfBoundsException</text>
+          <text x="420" y="218">IllegalStateException</text>
+          <text x="420" y="236">ClassCastException</text>
+        </g>
+        <g font-size="10.5" text-anchor="start" fill="#A7F3D0">
+          <rect x="545" y="198" width="205" height="118" rx="10" fill="rgba(52,211,153,.06)" stroke="#34D399" stroke-dasharray="5 4"/>
+          <text x="556" y="218">FileNotFoundException</text>
+          <text x="556" y="236">NoSuchFileException</text>
+          <text x="556" y="254">InterruptedException</text>
+          <text x="556" y="272">o‘zingizning istisnolaringiz</text>
+          <text x="556" y="290">(extends Exception)</text>
+        </g>
+        <text x="150" y="215" fill="#FB7185" font-size="11">Error — JVM muammosi,</text>
+        <text x="150" y="231" fill="#FB7185" font-size="11">odatda ushlanmaydi</text>
+        <text x="385" y="146" fill="#60A5FA" font-size="10" text-anchor="end">unchecked</text>
+        <text x="742" y="146" fill="#34D399" font-size="10" text-anchor="end">checked</text>
+      </g>
+    </svg>
+    <figcaption><b>8.1-rasm.</b> Java istisnolar ierarxiyasi: ko‘k — unchecked (RuntimeException vorislari), yashil — checked, qizil — Error</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">8.3-jadval. Uch oila</div>
+  <table><thead><tr><th>Oila</th><th>Misollar</th><th>Sababi</th><th>Kompilyator talabi</th></tr></thead><tbody>
+    <tr><td><b>Error</b></td><td>OutOfMemoryError, StackOverflowError</td><td>JVM yoki muhit darajasidagi jiddiy muammo</td><td>Yo‘q (ushlash tavsiya etilmaydi)</td></tr>
+    <tr><td><b>Unchecked</b> (RuntimeException)</td><td>NullPointerException, ArithmeticException, ArrayIndexOutOfBoundsException, IllegalArgumentException</td><td>Ko‘pincha dasturchi xatosi — tekshiruv bilan oldini olish mumkin</td><td>Yo‘q</td></tr>
+    <tr><td><b>Checked</b></td><td>IOException, FileNotFoundException, SQLException, InterruptedException</td><td>Tashqi muhit: fayl yo‘q, tarmoq uzildi — dasturchi nazoratidan tashqarida</td><td><b>Ha</b>: catch yoki throws</td></tr>
+  </tbody></table></div>
+
+  <h3>«Catch or declare» qoidasi</h3>
+  <p>Checked istisno otishi mumkin bo‘lgan metodni chaqirsangiz, kompilyator ikki yo‘ldan birini talab qiladi: uni <b>ushlash</b> (<code>try–catch</code>) yoki sarlavhaga <code>throws</code> yozib <b>chaqiruvchiga uzatish</b>. Aks holda dastur kompilyatsiya bo‘lmaydi:</p>
+<pre class="code"><span class="code-cap">Main.java — kompilyatsiya bo‘lmaydi</span><span class="tk">import</span> java.nio.file.<span class="tb">Files</span>;
+<span class="tk">import</span> java.nio.file.<span class="tb">Path</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">String</span> s = <span class="tb">Files</span>.readString(<span class="tb">Path</span>.of(<span class="ts">"save.txt"</span>));
+        <span class="tb">System</span>.out.println(s);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java</span></div><pre style="color:#FCA5A5">Main.java:6: error: unreported exception IOException; must be caught or declared to be thrown
+        String s = Files.readString(Path.of("save.txt"));
+                                   ^
+1 error</pre></div>
+  <div class="grid c2">
+<pre class="code"><span class="code-cap">1-yo‘l: ushlash</span><span class="tk">try</span> {
+    <span class="tb">String</span> s = <span class="tb">Files</span>.readString(<span class="tb">Path</span>.of(<span class="ts">"save.txt"</span>));
+    <span class="tb">System</span>.out.println(s);
+} <span class="tk">catch</span> (<span class="tb">IOException</span> e) {
+    <span class="tb">System</span>.out.println(<span class="ts">"Saqlash fayli o‘qilmadi: "</span> + e);
+}</pre>
+<pre class="code"><span class="code-cap">2-yo‘l: e’lon qilib uzatish</span><span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args)
+        <span class="tk">throws</span> <span class="tb">IOException</span> {
+    <span class="tb">String</span> s = <span class="tb">Files</span>.readString(<span class="tb">Path</span>.of(<span class="ts">"save.txt"</span>));
+    <span class="tb">System</span>.out.println(s);
+}
+<span class="tc">// fayl bo‘lmasa — stack trace bilan yiqiladi</span></pre>
+  </div>
+
+  <h3>Kompilyator rolida: checked istisno qoidalari</h3>
+  <p>Har bir misolda <b>javac xato beradigan qatorni bosing</b>.</p>
+  <div class="card" id="m08-ce">
+    <style>
+      #m08-ce .ce-code{font:14px/1.75 var(--f-mono);background:var(--code-bg);border:1px solid var(--code-line);border-radius:12px;padding:10px 0;overflow:auto;color:#E6EAFF}
+      #m08-ce .ce-l{display:block;padding:0 14px;white-space:pre;cursor:pointer;border-left:3px solid transparent}
+      #m08-ce .ce-l:hover{background:rgba(255,255,255,.06)}
+      #m08-ce .ce-l.ok{background:rgba(52,211,153,.18);border-left-color:var(--ok)}
+      #m08-ce .ce-l.no{background:rgba(251,113,133,.16);border-left-color:var(--bad)}
+      #m08-ce .ce-n{display:inline-block;width:2.2em;color:#7A84A8;user-select:none}
+      #m08-ce .ce-msg{margin-top:10px;white-space:pre-wrap;font:13px/1.55 var(--f-mono);padding:10px 12px;border-radius:10px;background:#05080F;color:#FCA5A5;display:none}
+      #m08-ce .ce-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+      #m08-ce .ce-cnt{font-family:var(--f-mono);color:var(--muted)}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: Xato qaysi qatorda?</h4>
+    <p class="ce-task" style="margin-top:0"></p>
+    <div class="ce-code"></div>
+    <div class="ce-msg"></div>
+    <p class="ce-why"></p>
+    <div class="ce-bar"><button class="btn sm ce-prev" type="button">← Oldingi</button><span class="ce-cnt"></span><button class="btn sm primary ce-next" type="button">Keyingi →</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m08-ce'); if(!w) return;
+    var D=[
+      {t:"catch bloklari tartibi. Qaysi qatorda xato?",
+       c:["import java.io.*;","public class Main {","    public static void main(String[] args) {","        try {","            FileReader r = new FileReader(\"save.txt\");","            r.close();","        } catch (IOException e) {","            System.out.println(\"Kiritish/chiqarish xatosi\");","        } catch (FileNotFoundException e) {","            System.out.println(\"Fayl topilmadi\");","        }","    }","}"],x:9,
+       m:"Main.java:9: error: exception FileNotFoundException has already been caught\n        } catch (FileNotFoundException e) {\n          ^\n1 error",
+       w:"FileNotFoundException — IOException ning vorisi. Yuqoridagi umumiy catch uni allaqachon ushlaydi, shuning uchun pastdagi catch’ga yetib bo‘lmaydi. Aniq turni birinchi yozing."},
+      {t:"Mag‘lubiyat xabarini kutish. Kompilyator nimadan norozi?",
+       c:["public class Main {","    static void kut() {","        System.out.println(\"Raund tugadi...\");","        Thread.sleep(1000);","    }","    public static void main(String[] args) {","        kut();","    }","}"],x:4,
+       m:"Main.java:4: error: unreported exception InterruptedException; must be caught or declared to be thrown\n        Thread.sleep(1000);\n                    ^\n1 error",
+       w:"Thread.sleep checked InterruptedException otishi mumkin. Yo try–catch bilan o‘rang, yo kut() sarlavhasiga throws InterruptedException yozing (unda main ham buni hal qilishi kerak bo‘ladi)."},
+      {t:"O‘z istisnosini otadigan metod. Xato qayerda?",
+       c:["public class Main {","    static void sehr(int mana) {","        if (mana < 10) {","            throw new Exception(\"Mana yetarli emas\");","        }","        System.out.println(\"Olov shari!\");","    }","    public static void main(String[] args) {","        sehr(5);","    }","}"],x:4,
+       m:"Main.java:4: error: unreported exception Exception; must be caught or declared to be thrown\n            throw new Exception(\"Mana yetarli emas\");\n            ^\n1 error",
+       w:"Exception — checked. Metod sarlavhasiga throws Exception qo‘shing yoki unchecked turni oting: throw new IllegalStateException(...)."},
+      {t:"Ortiqcha ehtiyotkorlik. Bu kod nega kompilyatsiya bo‘lmaydi?",
+       c:["import java.io.IOException;","public class Main {","    public static void main(String[] args) {","        try {","            int hp = 100 - 30;","            System.out.println(hp);","        } catch (IOException e) {","            System.out.println(\"Xato\");","        }","    }","}"],x:7,
+       m:"Main.java:7: error: exception IOException is never thrown in body of corresponding try statement\n        } catch (IOException e) {\n          ^\n1 error",
+       w:"Checked istisnoni faqat try ichida u haqiqatan otilishi mumkin bo‘lsa ushlash mumkin. (catch (Exception e) esa ruxsat etiladi — chunki u unchecked’larni ham qamraydi.)"}
+    ];
+    var i=0, sol={};
+    var code=w.querySelector('.ce-code'), msg=w.querySelector('.ce-msg'), why=w.querySelector('.ce-why');
+    function draw(){
+      var d=D[i]; w.querySelector('.ce-task').textContent=(i+1)+'/'+D.length+'. '+d.t;
+      code.innerHTML=''; msg.style.display='none'; why.textContent='';
+      d.c.forEach(function(s,k){
+        var l=document.createElement('span'); l.className='ce-l';
+        var n=document.createElement('span'); n.className='ce-n'; n.textContent=(k+1);
+        l.appendChild(n); l.appendChild(document.createTextNode(s));
+        l.addEventListener('click',function(){
+          if(sol[i]!=null) return;
+          var ok=(k+1)===d.x; sol[i]=ok;
+          l.classList.add(ok?'ok':'no');
+          if(!ok) code.children[d.x-1].classList.add('ok');
+          msg.textContent=d.m; msg.style.display='block';
+          why.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: To‘g‘ri topdingiz!</b> ':'<b style="color:var(--bad)">:ik-xato: Bu qator emas.</b> ')+d.w;
+          upd();
+        });
+        code.appendChild(l);
+      });
+      if(sol[i]!=null){ code.children[d.x-1].classList.add('ok'); msg.textContent=d.m; msg.style.display='block'; why.textContent=d.w; }
+      upd();
+    }
+    function upd(){
+      var n=0,g=0; for(var k in sol){ n++; if(sol[k]) g++; }
+      w.querySelector('.ce-cnt').textContent='Topildi: '+g+' / '+D.length;
+      if(n===D.length && window.KG) window.KG.setScore('m08-ce',g,D.length,'Kompilyator rolida');
+    }
+    w.querySelector('.ce-prev').addEventListener('click',function(){ i=(i+D.length-1)%D.length; draw(); });
+    w.querySelector('.ce-next').addEventListener('click',function(){ i=(i+1)%D.length; draw(); });
+    draw();
+  })();
+  </script>
+
+  <h3>Istisno obyektining metodlari</h3>
+  <div class="table-wrap"><div class="cap">8.4-jadval. Throwable’ning foydali metodlari</div>
+  <table><thead><tr><th>Metod</th><th>Nima qaytaradi</th><th>Misol natijasi</th></tr></thead><tbody>
+    <tr><td><code>getMessage()</code></td><td>Xabar matni</td><td><code>/ by zero</code></td></tr>
+    <tr><td><code>toString()</code></td><td>To‘liq sinf nomi + xabar</td><td><code>java.lang.ArithmeticException: / by zero</code></td></tr>
+    <tr><td><code>printStackTrace()</code></td><td>Stack trace’ni xatolar oqimiga (System.err) chiqaradi</td><td>«at Main.main(Main.java:9)» qatorlari</td></tr>
+    <tr><td><code>getCause()</code></td><td>O‘ralgan asl istisno yoki null</td><td>«Caused by:» qismi</td></tr>
+    <tr><td><code>getSuppressed()</code></td><td>try-with-resources’da close() paytida «bostirilgan» istisnolar</td><td>massiv</td></tr>
+  </tbody></table></div>
+
+  <h3>O‘z istisno sinfingizni yaratish</h3>
+  <p>Standart istisnolar umumiy: <code>IllegalArgumentException</code> «nimadir noto‘g‘ri» deydi xolos. Biznes mantiqdagi xatolar uchun ma’noli nom va qo‘shimcha ma’lumotli o‘z sinfingizni yozing. Qoida: chaqiruvchi tiklay oladigan holat — <code>extends Exception</code> (checked), dasturchi xatosi — <code>extends RuntimeException</code>.</p>
+<pre class="code"><span class="code-cap">Main.java — hamyon va maxsus istisno</span><span class="tk">class</span> <span class="tb">MablagYetarliEmasException</span> <span class="tk">extends</span> <span class="tb">Exception</span> {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tk">long</span> yetishmaydi;
+
+    <span class="tb">MablagYetarliEmasException</span>(<span class="tk">long</span> yetishmaydi) {
+        <span class="tk">super</span>(<span class="ts">"Mablag‘ yetarli emas, yana "</span> + yetishmaydi + <span class="ts">" so‘m kerak"</span>);
+        <span class="tk">this</span>.yetishmaydi = yetishmaydi;
+    }
+    <span class="tk">long</span> getYetishmaydi() { <span class="tk">return</span> yetishmaydi; }
+}
+
+<span class="tk">class</span> <span class="tb">Hamyon</span> {
+    <span class="tk">private</span> <span class="tk">long</span> balans;
+    <span class="tb">Hamyon</span>(<span class="tk">long</span> balans) { <span class="tk">this</span>.balans = balans; }
+
+    <span class="tk">void</span> tola(<span class="tk">long</span> summa) <span class="tk">throws</span> <span class="tb">MablagYetarliEmasException</span> {
+        <span class="tk">if</span> (summa &gt; balans) {
+            <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">MablagYetarliEmasException</span>(summa - balans);
+        }
+        balans -= summa;
+        <span class="tb">System</span>.out.println(summa + <span class="ts">" so‘m to‘landi, qoldiq: "</span> + balans);
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Hamyon</span> h = <span class="tk">new</span> <span class="tb">Hamyon</span>(<span class="tn">80_000</span>);
+        <span class="tk">long</span>[] tolovlar = {<span class="tn">30_000</span>, <span class="tn">70_000</span>, <span class="tn">50_000</span>};
+        <span class="tk">for</span> (<span class="tk">long</span> t : tolovlar) {
+            <span class="tk">try</span> {
+                h.tola(t);
+            } <span class="tk">catch</span> (<span class="tb">MablagYetarliEmasException</span> e) {
+                <span class="tb">System</span>.out.println(<span class="ts">"Rad etildi: "</span> + e.getMessage());
+            }
+        }
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>30000 so‘m to‘landi, qoldiq: 50000
+Rad etildi: Mablag‘ yetarli emas, yana 20000 so‘m kerak
+50000 so‘m to‘landi, qoldiq: 0</pre></div>
+  <p>E’tibor bering: konstruktor <code>super(xabar)</code> bilan xabarni ota sinfga beradi (7-ma’ruzadagi konstruktorlar zanjiri!), <code>getMessage()</code> esa aynan shu matnni qaytaradi. <code>80_000</code> — Java 7 dan beri sonlarni o‘qish uchun pastki chiziq bilan ajratish mumkin.</p>
+
+  <h3>finally blokining vazifasi</h3>
+  <p><code>finally</code> — «nima bo‘lsa ham bajarilsin» degan kafolat. U try oddiy tugaganda ham, catch ishlaganda ham, istisno ushlanmay yuqoriga ketayotganda ham, hatto try ichida <code>return</code> bo‘lsa ham bajariladi. Bajarilmaydigan holatlar juda kam: <code>System.exit()</code> chaqirilsa yoki JVM’ning o‘zi to‘xtab qolsa.</p>
+<pre class="code"><span class="code-cap">Main.java — sehr kitobi har doim yopiladi</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">static</span> <span class="tk">void</span> sehrQil(<span class="tk">int</span> mana) {
+        <span class="tb">System</span>.out.println(<span class="ts">"Sehr boshlandi (mana="</span> + mana + <span class="ts">")"</span>);
+        <span class="tk">try</span> {
+            <span class="tk">if</span> (mana &lt; <span class="tn">10</span>) <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalStateException</span>(<span class="ts">"mana yetarli emas"</span>);
+            <span class="tb">System</span>.out.println(<span class="ts">"Olov shari otildi!"</span>);
+        } <span class="tk">catch</span> (<span class="tb">IllegalStateException</span> e) {
+            <span class="tb">System</span>.out.println(<span class="ts">"Xato: "</span> + e.getMessage());
+        } <span class="tk">finally</span> {
+            <span class="tb">System</span>.out.println(<span class="ts">"Sehr kitobi yopildi"</span>);
+        }
+    }
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        sehrQil(<span class="tn">50</span>);
+        sehrQil(<span class="tn">3</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>Sehr boshlandi (mana=50)
+Olov shari otildi!
+Sehr kitobi yopildi
+Sehr boshlandi (mana=3)
+Xato: mana yetarli emas
+Sehr kitobi yopildi</pre></div>
+  <div class="callout warn"><span class="ct">finally ichida return yozmang</span><p><code>try { return 1; } finally { return 2; }</code> — metod <b>2</b> qaytaradi: finally’dagi return try’dagini «bosib ketadi». Yana yomoni — finally’dagi return ushlanmagan istisnoni ham jimgina yo‘q qiladi. finally faqat tozalash uchun.</p></div>
+  <div class="callout tip"><span class="ct">finally va try-with-resources</span><p>7-ma’ruzada ko‘rganimizdek, resurslarni yopish uchun zamonaviy Java’da <code>finally</code> o‘rniga <b>try-with-resources</b> afzal. finally esa resurs bo‘lmagan tozalash ishlari uchun qoladi: vaqtni o‘lchashni to‘xtatish, log yozish, holatni tiklash.</p></div>
+
+  <h3>Java → Python ko‘prigi: istisnolar ierarxiyasi va maxsus istisno</h3>
+  <p>Python’da ham istisnolar — sinflar ierarxiyasi: <code>BaseException → Exception → ArithmeticError → ZeroDivisionError</code>, <code>Exception → LookupError → IndexError / KeyError</code>, <code>Exception → OSError → FileNotFoundError</code>. Farqi — Python’da <b>checked istisno yo‘q</b>: hech qanday <code>throws</code> talab qilinmaydi. Maxsus istisno ham xuddi Java’dagidek <code>Exception</code> dan meros oladi.</p>
+  <div class="w-match" data-title="Java istisnosi va Python’dagi muqobili"><script type="application/json">
+  [["ArithmeticException (/ by zero)","ZeroDivisionError"],["NumberFormatException","ValueError"],["ArrayIndexOutOfBoundsException","IndexError"],["NullPointerException","AttributeError (None’ning atributi)"],["FileNotFoundException / NoSuchFileException","FileNotFoundError"],["ClassCastException","TypeError"]]
+  </script></div>
+  <div class="w-py" data-title="Topshiriq: hamyon va maxsus istisno" data-desc="Birinchi qatorda boshlang‘ich balans, ikkinchisida to‘lovlar soni n, keyingi n qatorda to‘lov summalari. MablagYetarliEmas(Exception) sinfini yozing: konstruktori yetishmaydigan summani oladi va xabarni «Mablag‘ yetarli emas, yana X so‘m kerak» qilib o‘rnatadi. Hamyon.tola() yetmasa shu istisnoni otsin; aks holda «S so‘m to‘landi, qoldiq: Q» chiqarsin. Asosiy kod istisnoni ushlab «Rad etildi: xabar» chiqarsin." data-stdin="80000\n3\n30000\n70000\n50000">
+  <script type="text/plain" class="kod">
+class MablagYetarliEmas(Exception):
+    pass   # konstruktorni yozing
+
+
+class Hamyon:
+    def __init__(self, balans):
+        self.balans = balans
+
+    def tola(self, summa):
+        pass   # yetmasa raise, aks holda balansdan ayiring
+
+
+h = Hamyon(int(input()))
+n = int(input())
+for _ in range(n):
+    summa = int(input())
+    # try / except bilan tola() ni chaqiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"80000\n3\n30000\n70000\n50000","out":"30000 so‘m to‘landi, qoldiq: 50000\nRad etildi: Mablag‘ yetarli emas, yana 20000 so‘m kerak\n50000 so‘m to‘landi, qoldiq: 0","nom":"Java misolidagi holat"},{"in":"1000\n2\n5000\n1000","out":"Rad etildi: Mablag‘ yetarli emas, yana 4000 so‘m kerak\n1000 so‘m to‘landi, qoldiq: 0","nom":"avval rad, keyin to‘lov"},{"in":"0\n1\n1","out":"Rad etildi: Mablag‘ yetarli emas, yana 1 so‘m kerak","nom":"bo‘sh hamyon"}]</script>
+  <script type="text/plain" class="yechim">
+class MablagYetarliEmas(Exception):
+    def __init__(self, yetishmaydi):
+        super().__init__(f"Mablag‘ yetarli emas, yana {yetishmaydi} so‘m kerak")
+        self.yetishmaydi = yetishmaydi
+
+
+class Hamyon:
+    def __init__(self, balans):
+        self.balans = balans
+
+    def tola(self, summa):
+        if summa > self.balans:
+            raise MablagYetarliEmas(summa - self.balans)
+        self.balans -= summa
+        print(f"{summa} so‘m to‘landi, qoldiq: {self.balans}")
+
+
+h = Hamyon(int(input()))
+n = int(input())
+for _ in range(n):
+    summa = int(input())
+    try:
+        h.tola(summa)
+    except MablagYetarliEmas as e:
+        print("Rad etildi:", e)
+  </script></div>
+
+  <div class="w-quiz" data-title="Tez tekshiruv: ierarxiya"><script type="application/json">
+  [{"q":"Qaysi istisno <b>checked</b>?","o":["IOException","NullPointerException","ArithmeticException","IllegalStateException"],"a":0,"e":"IOException Exception’dan meros oladi, lekin RuntimeException’dan emas — kompilyator uni catch yoki throws bilan hal qilishni talab qiladi."},
+   {"q":"<code>catch (RuntimeException e)</code> qaysi istisnoni ushlamaydi?","o":["FileNotFoundException","NumberFormatException","ArrayIndexOutOfBoundsException","NullPointerException"],"a":0,"e":"FileNotFoundException — IOException (checked) oilasidan, RuntimeException vorisi emas."},
+   {"q":"Maxsus istisno qachon <code>extends RuntimeException</code> qilinadi?","o":["U dasturchi xatosini bildirsa va chaqiruvchini majburlash kerak bo‘lmasa","Har doim — checked istisnolar eskirgan","Faqat fayllar bilan ishlaganda","Hech qachon"],"a":0,"e":"Tiklanishi mumkin bo‘lgan tashqi holatlar — checked; noto‘g‘ri argument, noto‘g‘ri holat — unchecked."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>catch (Exception e) { }</code> — bo‘sh catch</td><td>Xato jimgina yutiladi, keyin «nega ishlamayapti?» deb soatlab qidirasiz</td><td>Kamida log yozing yoki qayta oting</td></tr>
+    <tr><td>Umumiy catch aniqdan oldin</td><td>«exception … has already been caught» kompilyatsiya xatosi</td><td>Aniq turdan umumiyga: FileNotFound → IO → Exception</td></tr>
+    <tr><td>Hamma narsani <code>catch (Exception e)</code> bilan ushlash</td><td>Kutilmagan xatolar (NPE) ham «hazm» bo‘lib, sabab yashirinadi</td><td>Faqat hal qila oladigan turlarni ushlang</td></tr>
+    <tr><td>Istisnoni oqim boshqarish uchun ishlatish</td><td>Sekin va chalkash kod</td><td>Oddiy tekshiruv: <code>if (ro‘yxat.isEmpty())</code></td></tr>
+    <tr><td><code>throw new Exception()</code> xabarsiz</td><td>Stack trace’da sabab ko‘rinmaydi</td><td>Aniq xabar: nima, qaysi qiymat bilan</td></tr>
+    <tr><td><code>finally { return ...; }</code></td><td>Natija va istisnolar «bosib ketiladi»</td><td>finally’da faqat tozalash</td></tr>
+    <tr><td>Python: <code>except:</code> (turisiz)</td><td>Hatto Ctrl+C (KeyboardInterrupt) ham ushlanadi</td><td><code>except ValueError:</code> kabi aniq tur</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: noto‘g‘ri xabar" data-desc="Dastur yosh kiritilishini tekshiradi: son bo‘lmasa — «Yosh son bo‘lishi kerak», manfiy bo‘lsa — «Yosh manfiy bo‘lmaydi», to‘g‘ri bo‘lsa — «Qabul qilindi: N». Lekin manfiy yoshga ham «son emas» xabari chiqyapti, xato holatlarda esa ortiqcha «Qabul qilindi» qatori ham chiqyapti. 3 ta xatoni toping." data-stdin="-5">
+  <script type="text/plain" class="kod">
+class ManfiyYosh(Exception):
+    pass
+
+s = input()
+try:
+    yosh = int(s)
+    if yosh < 0:
+        raise ManfiyYosh("Yosh manfiy bo'lmaydi")
+except Exception:
+    print("Yosh son bo'lishi kerak")
+except ManfiyYosh as e:
+    print(e)
+finally:
+    print("Qabul qilindi:", s)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"-5","out":"Yosh manfiy bo'lmaydi","nom":"manfiy"},{"in":"abc","out":"Yosh son bo'lishi kerak","nom":"son emas"},{"in":"19","out":"Qabul qilindi: 19","nom":"to‘g‘ri yosh"}]</script>
+  <script type="text/plain" class="yechim">
+class ManfiyYosh(Exception):
+    pass
+
+s = input()
+try:
+    yosh = int(s)
+    if yosh < 0:
+        raise ManfiyYosh("Yosh manfiy bo'lmaydi")
+except ValueError:
+    print("Yosh son bo'lishi kerak")
+except ManfiyYosh as e:
+    print(e)
+else:
+    print("Qabul qilindi:", yosh)
+  </script></div>
+  <div class="callout note"><span class="ct">Java bilan farq</span><p>Python <code>except Exception</code> ni <code>except ManfiyYosh</code> dan oldin yozishga ruxsat beradi — xato faqat natijada ko‘rinadi. Java esa bunday kodni <b>kompilyatsiya qilmaydi</b> («has already been caught»). Bu — statik tipli tilning afzalliklaridan biri.</p></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Istisno — obyekt; <code>throw</code> otadi, <code>try–catch</code> ushlaydi, ushlanmasa stek bo‘ylab pastga tarqaladi.</li>
+    <li>catch’lar yuqoridan pastga tekshiriladi: aniq tur birinchi, umumiy keyin.</li>
+    <li><code>Throwable → Error | Exception → RuntimeException</code>.</li>
+    <li>Checked (Exception, lekin RuntimeException emas) — «catch or declare»; unchecked — majburiy emas.</li>
+    <li><code>throw</code> — tanada, obyekt; <code>throws</code> — sarlavhada, turlar.</li>
+    <li>finally — har doim (System.exit’dan tashqari); unda return yozmang.</li>
+    <li>Python: try/except/<b>else</b>/finally, raise; checked istisno yo‘q.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-pul:</span><b>Payme / Click</b>«Mablag‘ yetarli emas», «Karta muddati tugagan» — bular foydalanuvchiga ko‘rsatiladigan maxsus istisnolar natijasi.</div>
+    <div><span class="e">:ik-globus:</span><b>my.gov.uz</b>Server javob bermasa sahifa yiqilmaydi: «Xizmat vaqtincha mavjud emas» — tarmoq istisnosi ushlangan.</div>
+    <div><span class="e">:ik-oyin:</span><b>O‘yinlar</b>Saqlash fayli buzilgan bo‘lsa, o‘yin «Yangi o‘yin boshlash»ni taklif qiladi — IOException ushlanib, zaxira yo‘l tanlangan.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"try blokida istisno otilsa, try’ning qolgan qatorlari ham bajariladi.","a":false,"e":"Istisno otilgan zahoti boshqaruv catch’ga (yoki yuqoriga) o‘tadi."},
+   {"s":"NullPointerException — unchecked istisno.","a":true,"e":"U RuntimeException vorisi; kompilyator uni ushlashni talab qilmaydi."},
+   {"s":"Bitta try uchun bir nechta catch yozish mumkin.","a":true,"e":"Ular yuqoridan pastga tekshiriladi, birinchi mosi ishlaydi."},
+   {"s":"finally bloki faqat istisno yuz berganda bajariladi.","a":false,"e":"finally har doim bajariladi — istisno bo‘lsa ham, bo‘lmasa ham."},
+   {"s":"Python’da metod sarlavhasida qaysi istisnolarni otishini e’lon qilish shart.","a":false,"e":"Python’da checked istisno tushunchasi yo‘q."},
+   {"s":"<code>throws</code> kalit so‘zi metod tanasida istisno obyektini otadi.","a":false,"e":"Otuvchi — throw (tanada). throws — sarlavhadagi e’lon."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="8-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Java’dagi barcha istisno va xatolarning umumiy ota sinfi qaysi?","o":["Throwable","Exception","Error","RuntimeException"],"a":0,"e":"Throwable’dan Error va Exception tarmoqlanadi."},
+   {"q":"Qaysi biri checked istisno?","o":["FileNotFoundException","ArithmeticException","NumberFormatException","ClassCastException"],"a":0,"e":"FileNotFoundException → IOException → Exception (RuntimeException emas)."},
+   {"q":"<code>Integer.parseInt(\"12a\")</code> qaysi istisnoni otadi?","o":["NumberFormatException","ArithmeticException","IllegalStateException","IOException"],"a":0,"e":"Xabari: For input string: \"12a\"."},
+   {"q":"catch bloklarining to‘g‘ri tartibi qaysi?","o":["FileNotFoundException → IOException → Exception","Exception → IOException → FileNotFoundException","IOException → Exception → FileNotFoundException","Tartib ahamiyatsiz"],"a":0,"e":"Aniqdan umumiyga. Teskari tartib kompilyatsiya xatosi beradi."},
+   {"q":"Metod checked istisnoni o‘zi ushlamay, chaqiruvchiga uzatishi uchun nima yoziladi?","o":["Sarlavhada <code>throws TurNomi</code>","Tanada <code>throw TurNomi</code>","<code>finally</code> bloki","<code>catch (TurNomi e) { }</code>"],"a":0,"e":"«Catch or declare» qoidasining «declare» qismi."},
+   {"q":"<code>try { return 1; } finally { System.out.print(\"F\"); }</code> bajarilganda nima bo‘ladi?","o":["F chiqadi, keyin metod 1 qaytaradi","Metod 1 qaytaradi, F chiqmaydi","F chiqmaydi, kompilyatsiya xatosi","F chiqadi, metod 0 qaytaradi"],"a":0,"e":"finally return’dan oldin bajariladi."},
+   {"q":"Istisno hech qayerda ushlanmasa nima bo‘ladi?","o":["Stack trace chiqadi va dastur (oqim) to‘xtaydi","JVM uni e’tiborsiz qoldiradi","Kompilyator ogohlantiradi","finally bloklari bajarilmaydi"],"a":0,"e":"«Exception in thread \"main\" …» va metodlar ro‘yxati chiqadi."},
+   {"q":"Maxsus checked istisno sinfi qanday e’lon qilinadi?","o":["<code>class XatoMeniki extends Exception</code>","<code>class XatoMeniki extends RuntimeException</code>","<code>class XatoMeniki implements Throwable</code>","<code>interface XatoMeniki extends Exception</code>"],"a":0,"e":"Exception’dan (RuntimeException’dan emas) meros olgan sinf checked bo‘ladi. Throwable — sinf, interfeys emas."},
+   {"q":"Python’da Java’dagi <code>throw new X(\"m\")</code> qanday yoziladi?","o":["<code>raise X(\"m\")</code>","<code>throw X(\"m\")</code>","<code>raise new X(\"m\")</code>","<code>except X(\"m\")</code>"],"a":0,"e":"Python’da raise va new’siz konstruktor chaqiruvi."},
+   {"q":"Python’dagi <code>else</code> bloki (try … except … else) qachon bajariladi?","o":["try blokida istisno bo‘lmaganda","Istisno ushlanganda","Har doim","Istisno ushlanmaganda"],"a":0,"e":"else — «muvaffaqiyatli yo‘l» davomi; Java’da bevosita muqobili yo‘q."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Istisno (exception) nima va u xato kodini qaytarishdan nimasi bilan afzal?</summary><p>Bajarilish vaqtidagi g‘ayrioddiy holatni ifodalovchi obyekt. Uni e’tiborsiz qoldirib bo‘lmaydi, asosiy kod va xatolarni qayta ishlash kodi ajratiladi, turi/xabari/steki bilan boy ma’lumot beradi va qatlamlar bo‘ylab avtomatik tarqaladi.</p></details>
+    <details class="qa"><summary>try, catch va finally bloklarining vazifalarini tushuntiring.</summary><p>try — xato chiqishi mumkin bo‘lgan kod; catch — muayyan turdagi istisno ushlanganda bajariladigan kod; finally — try’dan qanday chiqilishidan qat’i nazar bajariladigan tozalash kodi.</p></details>
+    <details class="qa"><summary>Bir nechta catch bo‘lsa, qaysi biri bajariladi? Tartib nima uchun muhim?</summary><p>Yuqoridan pastga birinchi mos kelgani. Ota sinf catch’i oldin tursa, voris catch’i hech qachon ishlamaydi — Java buni kompilyatsiya xatosi deb hisoblaydi.</p></details>
+    <details class="qa"><summary>Istisnoning chaqiruvlar steki bo‘ylab tarqalishi qanday sodir bo‘ladi?</summary><p>Metodda mos catch bo‘lmasa, metod favqulodda tugaydi va istisno chaqiruvchi metodga o‘tadi; yo‘lda har bir finally bajariladi. Mos catch topilsa, dastur o‘sha metoddan davom etadi; main’da ham topilmasa — stack trace chiqib, oqim to‘xtaydi.</p></details>
+    <details class="qa"><summary>throw va throws farqi nimada?</summary><p>throw — metod tanasida istisno obyektini otuvchi operator; throws — metod sarlavhasida u chaqiruvchiga uzatishi mumkin bo‘lgan istisno turlarini e’lon qiluvchi kalit so‘z.</p></details>
+    <details class="qa"><summary>Java istisnolar ierarxiyasini chizing va asosiy tarmoqlarni izohlang.</summary><p>Throwable → Error (JVM muammolari: OutOfMemoryError, StackOverflowError) va Exception; Exception → RuntimeException (unchecked: NPE, ArithmeticException…) va qolgan checked istisnolar (IOException, SQLException…).</p></details>
+    <details class="qa"><summary>Checked va unchecked istisnolarning farqi va «catch or declare» qoidasi.</summary><p>Checked istisnolarni kompilyator nazorat qiladi: ularni otishi mumkin bo‘lgan kod yo try–catch ichida bo‘lishi, yo metod throws bilan e’lon qilishi kerak. Unchecked (RuntimeException, Error) uchun bunday talab yo‘q.</p></details>
+    <details class="qa"><summary>Maxsus istisno sinfi qanday yaratiladi va nima uchun kerak?</summary><p>Exception (checked) yoki RuntimeException (unchecked) dan meros olib, konstruktorda super(xabar) chaqiriladi; qo‘shimcha maydonlar qo‘shish mumkin. Soha xatolarini aniq nomlash va ushlashni osonlashtiradi.</p></details>
+    <details class="qa"><summary>finally qachon bajarilmasligi mumkin? Unda return yozish nega yomon?</summary><p>System.exit() chaqirilganda yoki JVM to‘xtab qolganda. finally’dagi return try/catch natijasini va ushlanmagan istisnoni bosib ketadi — xato yashirinadi.</p></details>
+    <details class="qa"><summary>Python va Java’da istisnolarni qayta ishlash qanday farq qiladi?</summary><p>Sintaksis (except/raise), Python’da else bloki bor, checked istisno va throws yo‘q, umumiy except aniqdan oldin yozilsa Python xato bermaydi — faqat mantiq buziladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Exception Handling mashqlari»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingiz bo‘yicha Java dasturi yozing: kamida bitta <b>maxsus checked</b> va bitta <b>maxsus unchecked</b> istisno sinfi, ko‘p catch’li try, finally bloki.</li>
+    <li>Istisnoni kamida <b>3 qatlamli</b> chaqiruvlar zanjiri bo‘ylab tarqating (masalan, main → xizmat → tekshiruvchi) va qaysi qatlamda ushlanishini izohlang.</li>
+    <li>Ushlanmagan istisnoning stack trace’ini ekran rasmiga oling va har bir qatorini tushuntiring.</li>
+    <li>Xuddi shu mantiqni Python’da (raise, try/except/else/finally) yozing va farqlarni 5–7 gapda yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Bank o‘tkazmasi: MablagYetarliEmasException (checked), NotogriKartaRaqamiException (unchecked, 16 xonali emas).",
+   "Imtihon tizimi: BallChegaradanTashqariException (0–100 dan tashqari), DavomatYetarliEmasException (checked).",
+   "RPG jangi: ManaYetarliEmasException (checked), OlikQahramonException (HP ≤ 0 bo‘lgan qahramon hujum qilsa, unchecked).",
+   "Metro chiptasi: BalansYetarliEmasException, ChiptaMuddatiOtganException.",
+   "Onlayn do‘kon (Uzum): OmbordaYoqException (checked), NotogriMiqdorException (0 yoki manfiy miqdor).",
+   "Kutubxona: KitobBandException (checked), KitobTopilmadiException (unchecked).",
+   "Avtoturargoh: JoyYoqException (checked), NotogriVaqtException (chiqish vaqti kirishdan oldin).",
+   "Taksi buyurtmasi: HaydovchiTopilmadiException (checked), NotogriManzilException (bo‘sh manzil).",
+   "Telegram bot: FoydalanuvchiBloklaganException (checked), XabarJudaUzunException (4096 belgidan ortiq).",
+   "Yotoqxona: XonaToliqException (checked), NotogriXonaRaqamiException.",
+   "Elektron navbat (my.gov.uz): NavbatYopiqException (checked), NotogriJShShIRException (14 xonali emas).",
+   "Sport musobaqasi: RoyxatYopilganException (checked), YoshChegarasiException (unchecked)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Maxsus checked va unchecked istisnolar to‘g‘ri e’lon qilingan, xabarlar ma’noli</td><td>2</td></tr>
+    <tr><td>catch tartibi to‘g‘ri, finally maqsadga muvofiq, 3 qatlamli tarqalish ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>Stack trace tahlili to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Python varianti va taqqoslash</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Istisno</b>G‘ayrioddiy holat haqidagi obyekt: turi, xabari, steki.</div>
+    <div><b>throw → catch</b>Otilgan istisno birinchi mos catch’gacha stek bo‘ylab pastga tarqaladi.</div>
+    <div><b>catch tartibi</b>Aniqdan umumiyga; teskarisi — kompilyatsiya xatosi.</div>
+    <div><b>Ierarxiya</b>Throwable → Error | Exception → RuntimeException.</div>
+    <div><b>Checked / unchecked</b>Checked — catch yoki throws majburiy; unchecked — dasturchi xatolari.</div>
+    <div><b>Maxsus istisno</b>extends Exception (tiklanadigan) yoki RuntimeException (dasturchi xatosi), super(xabar).</div>
+    <div><b>finally</b>Har doim bajariladi; faqat tozalash uchun; resurslar uchun — try-with-resources.</div>
+    <div><b>Python</b>try/except/else/finally, raise; checked istisno yo‘q.</div>
+  </div>
+</section>

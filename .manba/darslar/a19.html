@@ -1,0 +1,1442 @@
+<!--meta
+{
+  "lead": "Qahramoningiz jangda 120 zarba oldi — va HP si <b>−20</b> bo‘lib qoldi. O‘yinchilar buni darhol topadi, siz esa undan oldin topishingiz kerak. Bugun Java’da <b>JUnit 5</b> bilan unit testlar yozasiz: <code>@Test</code>, assertion’lar, <code>@BeforeEach</code>, parametrlangan testlar va test qamrovi (coverage). Test arenasida «mutant» xatolarni ovlaysiz, brauzerda esa Python’da o‘z mini test-freymvorkingizni qurasiz.",
+  "goals": [
+    "Maven loyihasiga JUnit 5 ni ulab, src/test/java papkasida test sinfi yarata olasiz",
+    "testni Arrange–Act–Assert (AAA) tuzilmasida yozib, assertEquals, assertTrue/False, assertThrows, assertAll dan to‘g‘ri foydalana olasiz",
+    "@BeforeEach / @AfterEach yordamida har bir test uchun toza holat (fixture) tayyorlay olasiz",
+    "@ParameterizedTest va @CsvSource bilan bitta testni ko‘p ma’lumotlar to‘plamida ishga tushira olasiz",
+    "chegaraviy va xato holatlarni (edge cases) topib, ular uchun test yoza olasiz",
+    "test qamrovi (line/branch coverage) va mutatsion test g‘oyasini tushuntira olasiz",
+    "test natijalari hisobotini (yashil/qizil) o‘qib, xatoni topa va tuzata olasiz"
+  ],
+  "z": "Yashil chiziq — tinch uyqu",
+  "pyto": "Sehrgarning maslahati: test — bu sinfingizga beriladigan <b>savol</b>. Yaxshi savol oddiy holatni emas, <b>chegarani</b> so‘raydi: 0, 1, maksimum, maksimumdan bitta ko‘p, manfiy son, bo‘sh satr, null. Agar testingiz hech qachon qizarmagan bo‘lsa — u hali hech narsani tekshirmagan bo‘lishi mumkin."
+}
+-->
+<div class="hook"><b class="q">Nega o‘yin chiqqan kuni HP manfiy bo‘lib qoldi?</b><p>Jamoa «Turon afsonalari» RPG o‘yinini tayyorladi. Dasturchi <code>hp = hp - zarba;</code> deb yozdi, qo‘lda bir-ikki marta o‘ynab ko‘rdi — hammasi joyida. Chiqqan kuni esa kuchli boss 120 zarba berdi va qahramonning HP si <b>−20</b> bo‘ldi: u «o‘lik», lekin davolash iksiri uni yana tiriltirib yubordi. Bitta qator test — <code>assertEquals(0, q.getHp())</code> — bu xatoni kod yozilgan daqiqadayoq ushlab qolardi. Bugun aynan shunday «qo‘riqchi» testlarni yozishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="10 ta atama"><script type="application/json">
+  [
+   {"t":"Unit test","d":"Dasturning eng kichik qismini (odatda bitta metod yoki sinfni) boshqalardan alohida, avtomatik tekshiruvchi kod. Millisekundlarda ishlaydi va istalgancha takrorlanadi."},
+   {"t":"JUnit 5 (Jupiter)","d":"Java uchun eng mashhur test freymvorki. Modullari: <b>Platform</b> (ishga tushiruvchi), <b>Jupiter</b> (yangi API: @Test, Assertions) va <b>Vintage</b> (eski JUnit 4 testlari uchun)."},
+   {"t":"@Test","d":"Metodni test sifatida belgilovchi annotatsiya (<code>org.junit.jupiter.api.Test</code>). JUnit bunday metodlarni o‘zi topib, ishga tushiradi."},
+   {"t":"Assertion (tasdiq)","d":"Kutilgan va haqiqiy natijani solishtiruvchi metod: <code>assertEquals(kutilgan, haqiqiy)</code>. Shart bajarilmasa — <code>AssertionFailedError</code>, test qizaradi."},
+   {"t":"AAA","d":"Arrange – Act – Assert: tayyorla (obyekt yarat), bajar (metodni chaqir), tasdiqla (natijani tekshir). Har bir testning klassik tuzilmasi."},
+   {"t":"@BeforeEach","d":"Har bir testdan <b>oldin</b> ishlaydigan metod. Odatda yangi obyekt (fixture) yaratadi, shunda testlar bir-biriga ta’sir qilmaydi."},
+   {"t":"@ParameterizedTest","d":"Bitta test metodini bir nechta ma’lumot to‘plami bilan ishga tushirish. Manbalar: @ValueSource, @CsvSource, @MethodSource va boshqalar."},
+   {"t":"Edge case (chegaraviy holat)","d":"Kirish ma’lumotining chekka qiymati: 0, 1, maksimum, maksimum+1, manfiy son, bo‘sh satr, null. Xatolarning aksariyati shu yerda yashaydi."},
+   {"t":"Test qamrovi (coverage)","d":"Testlar bajarilganda kodning necha foizi ishga tushganini ko‘rsatuvchi o‘lchov: qatorlar (line) va tarmoqlar (branch) bo‘yicha. Java’da — JaCoCo."},
+   {"t":"Mutatsion test","d":"Kodga ataylab kichik xato («mutant») kiritib, testlar uni ushlay olishini tekshirish. Ushlansa — mutant «o‘ldirildi». Java’da — PIT (pitest)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>JUnit 5 freymvorki yordamida OOP sinflari uchun unit testlar yozish, testlarni AAA tuzilmasida tashkil etish, fixture (@BeforeEach), parametrlangan testlar va istisnolarni tekshirish ko‘nikmalarini shakllantirish; test qamrovi va mutatsion test g‘oyasi orqali testlar sifatini baholashni o‘rganish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><ul><li>JDK 17 yoki 21 (1-laboratoriyada o‘rnatilgan)</li><li>IntelliJ IDEA (bepul rejim; yoki VS Code + Extension Pack for Java)</li><li>Maven 3.9+ (IntelliJ ichida tayyor) yoki Gradle</li><li>JUnit 5.10 (<code>junit-jupiter</code>; 2026-yil holatiga ko‘ra JUnit 6 ham chiqqan — bu darsdagi API ikkalasida bir xil), ixtiyoriy — JaCoCo plagini</li><li>Shu sahifadagi Python muhiti (brauzerda ishlaydigan topshiriqlar)</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Nazariy eslatma</div><p>Test piramidasi, AAA, JUnit annotatsiyalari va assertion’lar jadvali.</p></li>
+    <li><div class="st-title">Namunaviy topshiriq 1: Qahramon sinfi va QahramonTest</div><p>Kompyuteringizda Maven loyihasi, <code>mvn test</code> — yashil hisobot; keyin xato kiritib — qizil hisobotni o‘qish.</p></li>
+    <li><div class="st-title">Test arenasi</div><p>Qaysi testlar qaysi qatorlarni qamrashini va qaysi mutantlarni o‘ldirishini kuzating.</p></li>
+    <li><div class="st-title">Namunaviy topshiriq 2–3 (brauzerda)</div><p>Xuddi shu testlar Python’ning <code>unittest</code> modulida va o‘zimiz yozgan mini-freymvorkda.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar 1–7 va Boss</div><p>Har biri «Tekshirish» tugmasidan o‘tsin.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi talablar bo‘yicha rasmiylashtiring va Discord’dagi dars postiga yuboring.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, ish maqsadi, loyiha tuzilmasi (src/main/java va src/test/java daraxti)</li>
+    <li data-pts="1"><code>QahramonTest</code> kodi va <code>mvn test</code> natijasi: avval yashil, keyin ataylab kiritilgan xato bilan qizil (ekran rasmlari)</li>
+    <li data-pts="1">Kamida bitta parametrlangan test va bitta <code>assertThrows</code> testi o‘z sinfingiz uchun</li>
+    <li data-pts="1">Qamrov hisoboti (IntelliJ «Run with Coverage» yoki JaCoCo) va uning tahlili</li>
+    <li data-pts="1">Mustaqil topshiriqlar va Boss natijasi, xulosa: qaysi chegaraviy holatlarni topdingiz</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>14-ma’ruzada (Unit Testing va refaktoring) testlash nima uchun kerakligini ko‘rdik. Bugun — qo‘l ishi. Avval xaritani eslaymiz: testlar uch qavatli <b>piramida</b> hosil qiladi. Pastda — juda ko‘p, juda tez unit testlar; tepada — kam, sekin, lekin «haqiqiy» end-to-end testlar.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 640 250" role="img" aria-label="Test piramidasi: unit, integratsion, end-to-end">
+      <g font-family="Lora, serif" font-size="14" text-anchor="middle">
+        <polygon points="320,20 400,90 240,90" fill="#7C3AED" opacity=".85"/>
+        <text x="320" y="75" fill="#fff" font-weight="700">E2E</text>
+        <polygon points="240,95 400,95 470,160 170,160" fill="#9333EA" opacity=".7"/>
+        <text x="320" y="135" fill="#fff" font-weight="700">Integratsion</text>
+        <polygon points="165,165 475,165 545,235 95,235" fill="#F59E0B" opacity=".85"/>
+        <text x="320" y="206" fill="#1a1200" font-weight="700">Unit testlar (JUnit)</text>
+        <text x="560" y="60" fill="currentColor" font-size="12" text-anchor="start">sekin, qimmat</text>
+        <text x="560" y="78" fill="currentColor" font-size="12" text-anchor="start">soni kam</text>
+        <text x="560" y="205" fill="currentColor" font-size="12" text-anchor="start">ms da, arzon</text>
+        <text x="560" y="223" fill="currentColor" font-size="12" text-anchor="start">yuzlab–minglab</text>
+        <text x="80" y="60" fill="currentColor" font-size="12" text-anchor="end">brauzer, UI</text>
+        <text x="80" y="130" fill="currentColor" font-size="12" text-anchor="end">baza, fayl, tarmoq</text>
+        <text x="80" y="205" fill="currentColor" font-size="12" text-anchor="end">bitta sinf</text>
+      </g>
+    </svg>
+    <figcaption><b>19.1-rasm.</b> Test piramidasi: bugun eng pastki, eng keng qavat — unit testlar bilan ishlaymiz.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">19.1-jadval. JUnit 5 ning asosiy annotatsiyalari</div>
+  <table><thead><tr><th>Annotatsiya</th><th>Vazifasi</th><th>Python (unittest) muqobili</th></tr></thead><tbody>
+    <tr><td><code>@Test</code></td><td>metod — test</td><td><code>test_</code> bilan boshlanuvchi metod</td></tr>
+    <tr><td><code>@BeforeEach</code> / <code>@AfterEach</code></td><td>har bir testdan oldin / keyin</td><td><code>setUp()</code> / <code>tearDown()</code></td></tr>
+    <tr><td><code>@BeforeAll</code> / <code>@AfterAll</code></td><td>barcha testlardan bir marta oldin / keyin (<code>static</code> metod)</td><td><code>setUpClass()</code> / <code>tearDownClass()</code></td></tr>
+    <tr><td><code>@DisplayName("…")</code></td><td>hisobotdagi chiroyli nom</td><td>docstring</td></tr>
+    <tr><td><code>@Disabled("sabab")</code></td><td>testni vaqtincha o‘chirish</td><td><code>@unittest.skip("sabab")</code></td></tr>
+    <tr><td><code>@ParameterizedTest</code> + <code>@ValueSource</code> / <code>@CsvSource</code></td><td>bitta test — ko‘p ma’lumot</td><td><code>self.subTest(...)</code></td></tr>
+    <tr><td><code>@Nested</code></td><td>testlarni ichki sinflarga guruhlash</td><td>alohida <code>TestCase</code> sinflari</td></tr>
+  </tbody></table></div>
+
+  <div class="table-wrap"><div class="cap">19.2-jadval. Eng ko‘p ishlatiladigan assertion’lar (<code>org.junit.jupiter.api.Assertions</code>)</div>
+  <table><thead><tr><th>Metod</th><th>Qachon o‘tadi</th><th>Yiqilganda xabar</th></tr></thead><tbody>
+    <tr><td><code>assertEquals(kutilgan, haqiqiy)</code></td><td>teng bo‘lsa (<code>equals</code> bo‘yicha)</td><td><code>expected: &lt;0&gt; but was: &lt;-20&gt;</code></td></tr>
+    <tr><td><code>assertEquals(0.3, x, 1e-9)</code></td><td>double’lar farqi delta’dan kichik</td><td><code>expected: &lt;0.3&gt; but was: &lt;0.30000000000000004&gt;</code> (deltasiz)</td></tr>
+    <tr><td><code>assertTrue(shart)</code> / <code>assertFalse(shart)</code></td><td>shart true / false</td><td><code>expected: &lt;true&gt; but was: &lt;false&gt;</code></td></tr>
+    <tr><td><code>assertNull(x)</code> / <code>assertNotNull(x)</code></td><td>null / null emas</td><td><code>expected: not &lt;null&gt;</code></td></tr>
+    <tr><td><code>assertThrows(Tur.class, () -&gt; …)</code></td><td>lambda ichida shu turdagi istisno otilsa; istisnoni qaytaradi</td><td><code>Expected … to be thrown, but nothing was thrown.</code></td></tr>
+    <tr><td><code>assertAll(() -&gt; …, () -&gt; …)</code></td><td>hammasi o‘tsa; birinchisi yiqilsa ham qolganlarini tekshiradi</td><td><code>Multiple Failures (2 failures)</code></td></tr>
+    <tr><td><code>assertIterableEquals</code>, <code>assertArrayEquals</code></td><td>kolleksiya / massiv elementlari tartibi bilan teng</td><td>qaysi indeksda farq borligini aytadi</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Tartibni adashtirmang!</span><p>JUnit’da <b>avval kutilgan</b>, keyin haqiqiy qiymat yoziladi: <code>assertEquals(100, q.getHp())</code>. Teskari yozsangiz ham test ishlaydi, lekin yiqilganda xabar chalg‘itadi: «expected: &lt;-20&gt; but was: &lt;0&gt;» — go‘yo kod to‘g‘ri, test xato.</p></div>
+  <div class="w-tf" data-title="Isinish: 5 ta fikr"><script type="application/json">
+  [{"s":"JUnit 5 da test metodi <code>public</code> bo‘lishi shart.","a":false,"e":"JUnit 5 da test sinfi ham, test metodi ham paket darajasida (modifikatorsiz) bo‘lishi mumkin — faqat private bo‘lmasin. JUnit 4 da public shart edi."},
+   {"s":"<code>@BeforeEach</code> metodi butun test sinfi uchun faqat bir marta ishlaydi.","a":false,"e":"Bir marta ishlaydigani — @BeforeAll. @BeforeEach har bir test oldidan qayta ishlaydi."},
+   {"s":"Testlar bir-biriga bog‘liq bo‘lmasligi va istalgan tartibda ishlashi kerak.","a":true,"e":"JUnit testlar tartibini kafolatlamaydi. Har bir test o‘z holatini o‘zi tayyorlaydi (fixture)."},
+   {"s":"Kodning 100% qatorlari testlar bilan qamralgan bo‘lsa, unda xato yo‘q.","a":false,"e":"Qamrov — qator ishga tushganini bildiradi, natija to‘g‘ri tekshirilganini emas. Bugun arenada buni o‘z ko‘zingiz bilan ko‘rasiz."},
+   {"s":"<code>assertThrows</code> otilgan istisno obyektini qaytaradi, uning xabarini ham tekshirish mumkin.","a":true,"e":"<code>var e = assertThrows(...); assertEquals(\"…\", e.getMessage());</code>"}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Unit test yozish" data-sub="19.1-ish">
+  <h2>Unit test yozish</h2>
+  <p class="lead-p">Bugungi «qahramon» — RPG o‘yinidagi <code>Qahramon</code> sinfi: ismi, maksimal HP va joriy HP bor; zarba oladi, davolanadi. Biz uni «buzishga» urinadigan testlar yozamiz.</p>
+
+  <h3>Namunaviy topshiriq 1. Qahramon sinfi va uning birinchi testlari (Java, JUnit 5)</h3>
+  <ol class="steps">
+    <li><div class="st-title">Maven loyihasini yarating</div><p>IntelliJ: <i>New Project → Java → Build system: Maven</i>, GroupId <code>uz.adu.oyd</code>, ArtifactId <code>qahramonlar</code>. Maven papkalar tuzilmasi qat’iy: asosiy kod — <code>src/main/java</code>, testlar — <code>src/test/java</code>, paketlar bir xil.</p></li>
+    <li><div class="st-title">pom.xml ga JUnit 5 ni qo‘shing</div><p><code>junit-jupiter</code> «agregat» artefakti API, parametrlangan testlar va dvigatelni birga olib keladi. <code>scope test</code> — bu kutubxona faqat testlarda kerak, tayyor dasturga kirmaydi.</p></li>
+    <li><div class="st-title">Sinfni yozing</div><p><code>Qahramon</code> — inkapsulyatsiya qilingan maydonlar, konstruktorda validatsiya (7-ma’ruza), noto‘g‘ri argumentga <code>IllegalArgumentException</code> (9-laboratoriya).</p></li>
+    <li><div class="st-title">Test sinfini yarating</div><p>Sinf nomi ustida <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> → <i>Create New Test…</i> → JUnit5. IntelliJ <code>src/test/java/uz/adu/oyd/QahramonTest.java</code> ni yaratadi.</p></li>
+    <li><div class="st-title">Ishga tushiring</div><p>Yashil ▶ tugmasi (sinf yonida) yoki terminalda <code>mvn test</code>. Natija — yashil yoki qizil hisobot.</p></li>
+  </ol>
+
+  <div class="tabs">
+    <div class="tab" data-label="pom.xml (qism)">
+<pre class="code"><span class="code-cap">pom.xml — dependencies va build bo‘limlari</span>&lt;<span class="tk">dependencies</span>&gt;
+    &lt;<span class="tk">dependency</span>&gt;
+        &lt;<span class="tk">groupId</span>&gt;org.junit.jupiter&lt;/<span class="tk">groupId</span>&gt;
+        &lt;<span class="tk">artifactId</span>&gt;junit-jupiter&lt;/<span class="tk">artifactId</span>&gt;
+        &lt;<span class="tk">version</span>&gt;5.10.2&lt;/<span class="tk">version</span>&gt;
+        &lt;<span class="tk">scope</span>&gt;test&lt;/<span class="tk">scope</span>&gt;
+    &lt;/<span class="tk">dependency</span>&gt;
+&lt;/<span class="tk">dependencies</span>&gt;
+
+&lt;<span class="tk">build</span>&gt;
+    &lt;<span class="tk">plugins</span>&gt;
+        <span class="tc">&lt;!-- mvn test buyrug‘i testlarni shu plagin orqali ishga tushiradi --&gt;</span>
+        &lt;<span class="tk">plugin</span>&gt;
+            &lt;<span class="tk">groupId</span>&gt;org.apache.maven.plugins&lt;/<span class="tk">groupId</span>&gt;
+            &lt;<span class="tk">artifactId</span>&gt;maven-surefire-plugin&lt;/<span class="tk">artifactId</span>&gt;
+            &lt;<span class="tk">version</span>&gt;3.2.5&lt;/<span class="tk">version</span>&gt;
+        &lt;/<span class="tk">plugin</span>&gt;
+    &lt;/<span class="tk">plugins</span>&gt;
+&lt;/<span class="tk">build</span>&gt;</pre>
+<pre class="code"><span class="code-cap">Gradle ishlatsangiz — build.gradle</span>dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+test {
+    useJUnitPlatform()
+}</pre>
+    </div>
+    <div class="tab" data-label="Qahramon.java">
+<pre class="code"><span class="code-cap">src/main/java/uz/adu/oyd/Qahramon.java</span><span class="tk">package</span> uz.adu.oyd;
+
+<span class="tk">public</span> <span class="tk">class</span> Qahramon {
+    <span class="tk">private</span> <span class="tk">final</span> String ism;
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tk">int</span> maxHp;
+    <span class="tk">private</span> <span class="tk">int</span> hp;
+
+    <span class="tk">public</span> Qahramon(String ism, <span class="tk">int</span> maxHp) {
+        <span class="tk">if</span> (ism == <span class="tk">null</span> || ism.isBlank())
+            <span class="tk">throw</span> <span class="tk">new</span> IllegalArgumentException(<span class="ts">"Ism bo‘sh bo‘lmasligi kerak"</span>);
+        <span class="tk">if</span> (maxHp &lt;= <span class="tn">0</span>)
+            <span class="tk">throw</span> <span class="tk">new</span> IllegalArgumentException(<span class="ts">"maxHp musbat bo‘lishi kerak"</span>);
+        <span class="tk">this</span>.ism = ism;
+        <span class="tk">this</span>.maxHp = maxHp;
+        <span class="tk">this</span>.hp = maxHp;
+    }
+
+    <span class="tk">public</span> <span class="tk">void</span> zarbaOl(<span class="tk">int</span> zarba) {
+        <span class="tk">if</span> (zarba &lt; <span class="tn">0</span>)
+            <span class="tk">throw</span> <span class="tk">new</span> IllegalArgumentException(<span class="ts">"Zarba manfiy bo‘lishi mumkin emas"</span>);
+        hp = Math.max(<span class="tn">0</span>, hp - zarba);          <span class="tc">// HP hech qachon 0 dan pastga tushmaydi</span>
+    }
+
+    <span class="tk">public</span> <span class="tk">void</span> davolan(<span class="tk">int</span> miqdor) {
+        <span class="tk">if</span> (miqdor &lt; <span class="tn">0</span>)
+            <span class="tk">throw</span> <span class="tk">new</span> IllegalArgumentException(<span class="ts">"Davolash manfiy bo‘lishi mumkin emas"</span>);
+        <span class="tk">if</span> (!tirikmi()) <span class="tk">return</span>;                <span class="tc">// o‘lgan qahramon iksir bilan tirilmaydi</span>
+        hp = Math.min(maxHp, hp + miqdor);     <span class="tc">// maxHp dan oshmaydi</span>
+    }
+
+    <span class="tk">public</span> <span class="tk">boolean</span> tirikmi() { <span class="tk">return</span> hp &gt; <span class="tn">0</span>; }
+    <span class="tk">public</span> <span class="tk">int</span> getHp()       { <span class="tk">return</span> hp; }
+    <span class="tk">public</span> String getIsm()   { <span class="tk">return</span> ism; }
+}</pre>
+    </div>
+    <div class="tab" data-label="QahramonTest.java">
+<pre class="code"><span class="code-cap">src/test/java/uz/adu/oyd/QahramonTest.java</span><span class="tk">package</span> uz.adu.oyd;
+
+<span class="tk">import</span> org.junit.jupiter.api.BeforeEach;
+<span class="tk">import</span> org.junit.jupiter.api.DisplayName;
+<span class="tk">import</span> org.junit.jupiter.api.Test;
+<span class="tk">import</span> org.junit.jupiter.params.ParameterizedTest;
+<span class="tk">import</span> org.junit.jupiter.params.provider.CsvSource;
+
+<span class="tk">import</span> <span class="tk">static</span> org.junit.jupiter.api.Assertions.*;
+
+<span class="tk">class</span> QahramonTest {
+
+    <span class="tk">private</span> Qahramon q;
+
+    <span class="tb">@BeforeEach</span>
+    <span class="tk">void</span> setUp() {
+        q = <span class="tk">new</span> Qahramon(<span class="ts">"Alpomish"</span>, <span class="tn">100</span>);     <span class="tc">// har bir testdan oldin YANGI obyekt</span>
+    }
+
+    <span class="tb">@Test</span>
+    <span class="tb">@DisplayName</span>(<span class="ts">"Yangi qahramon to‘liq HP bilan tug‘iladi"</span>)
+    <span class="tk">void</span> yangiQahramonToliqHp() {
+        assertAll(
+            () -&gt; assertEquals(<span class="tn">100</span>, q.getHp()),
+            () -&gt; assertTrue(q.tirikmi()),
+            () -&gt; assertEquals(<span class="ts">"Alpomish"</span>, q.getIsm())
+        );
+    }
+
+    <span class="tb">@Test</span>
+    <span class="tk">void</span> zarbaHpniKamaytiradi() {
+        <span class="tc">// Arrange: q tayyor (setUp)</span>
+        q.zarbaOl(<span class="tn">30</span>);                         <span class="tc">// Act</span>
+        assertEquals(<span class="tn">70</span>, q.getHp());           <span class="tc">// Assert</span>
+    }
+
+    <span class="tb">@Test</span>
+    <span class="tk">void</span> hpManfiyBolmaydi() {
+        q.zarbaOl(<span class="tn">120</span>);
+        assertEquals(<span class="tn">0</span>, q.getHp(), <span class="ts">"HP manfiy bo‘lmasligi kerak"</span>);
+        assertFalse(q.tirikmi());
+    }
+
+    <span class="tb">@Test</span>
+    <span class="tk">void</span> davolashMaxHpdanOshmaydi() {
+        q.zarbaOl(<span class="tn">10</span>);
+        q.davolan(<span class="tn">50</span>);
+        assertEquals(<span class="tn">100</span>, q.getHp());
+    }
+
+    <span class="tb">@Test</span>
+    <span class="tk">void</span> manfiyZarbaXatoBeradi() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.<span class="tk">class</span>,
+                () -&gt; q.zarbaOl(-<span class="tn">5</span>));
+        assertEquals(<span class="ts">"Zarba manfiy bo‘lishi mumkin emas"</span>, e.getMessage());
+    }
+
+    <span class="tb">@ParameterizedTest</span>(name = <span class="ts">"zarba={0} -&gt; hp={1}"</span>)
+    <span class="tb">@CsvSource</span>({ <span class="ts">"0, 100"</span>, <span class="ts">"1, 99"</span>, <span class="ts">"99, 1"</span>, <span class="ts">"100, 0"</span>, <span class="ts">"150, 0"</span> })
+    <span class="tk">void</span> zarbaJadvali(<span class="tk">int</span> zarba, <span class="tk">int</span> kutilganHp) {
+        q.zarbaOl(zarba);
+        assertEquals(kutilganHp, q.getHp());
+    }
+}</pre>
+    </div>
+  </div>
+  <p>Diqqat qiling: 5 ta <code>@Test</code> metod va 5 qatorli <code>@CsvSource</code> — jami <b>10 ta test</b>. Parametrlangan testning har bir qatori alohida test hisoblanadi. Terminalda:</p>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Terminal — mvn test (hammasi yashil)</span></div><pre>C:\loyihalar\qahramonlar&gt; mvn test
+...
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running uz.adu.oyd.QahramonTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.061 s -- in uz.adu.oyd.QahramonTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------</pre></div>
+  <p>Endi «chiqish kunidagi» xatoni qaytaramiz: <code>zarbaOl</code> da <code>hp = Math.max(0, hp - zarba);</code> o‘rniga <code>hp = hp - zarba;</code> yozamiz va yana <code>mvn test</code>:</p>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Terminal — mvn test (2 ta test qizil)</span></div><pre>[INFO] Running uz.adu.oyd.QahramonTest
+[ERROR] Tests run: 10, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.074 s &lt;&lt;&lt; FAILURE! -- in uz.adu.oyd.QahramonTest
+[ERROR] uz.adu.oyd.QahramonTest.hpManfiyBolmaydi -- Time elapsed: 0.005 s &lt;&lt;&lt; FAILURE!
+org.opentest4j.AssertionFailedError: HP manfiy bo‘lmasligi kerak ==&gt; expected: &lt;0&gt; but was: &lt;-20&gt;
+	at uz.adu.oyd.QahramonTest.hpManfiyBolmaydi(QahramonTest.java:40)
+
+[ERROR] uz.adu.oyd.QahramonTest.zarbaJadvali(int, int)[5] -- Time elapsed: 0.002 s &lt;&lt;&lt; FAILURE!
+org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
+	at uz.adu.oyd.QahramonTest.zarbaJadvali(QahramonTest.java:62)
+
+[INFO]
+[INFO] Results:
+[INFO]
+[ERROR] Failures:
+[ERROR]   QahramonTest.hpManfiyBolmaydi:40 HP manfiy bo‘lmasligi kerak ==&gt; expected: &lt;0&gt; but was: &lt;-20&gt;
+[ERROR]   QahramonTest.zarbaJadvali:62 expected: &lt;0&gt; but was: &lt;-50&gt;
+[INFO]
+[ERROR] Tests run: 10, Failures: 2, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------</pre></div>
+  <div class="callout info"><span class="ct">Qizil hisobotni o‘qish — 3 savol</span><p><b>Qaysi test?</b> — <code>hpManfiyBolmaydi</code> va <code>zarbaJadvali[5]</code> (5-qator: <code>150, 0</code>). <b>Nima kutildi, nima keldi?</b> — 0 kutildi, −20 va −50 keldi. <b>Qayerda?</b> — <code>QahramonTest.java</code> ning ko‘rsatilgan qatori. Uchala savolga javob — xatoning manzili. <b>Failures</b> — assertion yiqildi (natija noto‘g‘ri); <b>Errors</b> — test kutilmagan istisno bilan to‘xtadi (masalan, <code>NullPointerException</code>).</p></div>
+  <p>IntelliJ’da xuddi shu natija daraxt ko‘rinishida chiqadi: yashil belgi — o‘tgan test, qizil — yiqilgan; yiqilgan test ustiga bossangiz, o‘ng tomonda <i>Expected / Actual</i> farqi va <i>Click to see difference</i> havolasi ko‘rinadi.</p>
+
+  <h3>Laboratoriya: test arenasi — qamrov va mutantlar</h3>
+  <p>Chapda <code>Qahramon</code> ning ikki metodi, o‘rtada 9 ta tayyor test. Testlarni tanlang va <b>Ishga tushirish</b>ni bosing: hisobot, qator va tarmoq qamrovi ko‘rinadi. So‘ng kodga «mutant» (kichik xato) kiriting — testlaringiz uni ushlaydimi? <b>Mutantlar jangi</b> tugmasi barcha 5 mutantni tanlangan testlarga qarshi ishga tushiradi. Savol: <b>eng kam</b> testlar bilan 100% qamrov va 5/5 mutantga erisha olasizmi?</p>
+  <div class="card" id="a19-ar">
+    <style>
+      #a19-ar .a19-g{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+      @media (max-width:760px){#a19-ar .a19-g{grid-template-columns:1fr}}
+      #a19-ar .a19-kod{margin:0;font-size:.82rem;line-height:1.55;white-space:pre;overflow-x:auto}
+      #a19-ar .a19-kod span{display:block;padding:0 6px;border-left:4px solid transparent}
+      #a19-ar .a19-kod span.y{background:rgba(52,211,153,.16);border-left-color:#34D399}
+      #a19-ar .a19-kod span.q{background:rgba(248,113,113,.16);border-left-color:#F87171}
+      #a19-ar .a19-kod span.s{background:rgba(250,204,21,.18);border-left-color:#FACC15}
+      #a19-ar .a19-kod span.m{text-decoration:line-through wavy #F87171}
+      #a19-ar .a19-kod i{font-style:normal;color:var(--muted);display:inline-block;width:2.2em}
+      #a19-ar .a19-t label{display:flex;gap:8px;align-items:flex-start;padding:5px 8px;border-radius:9px;cursor:pointer;font-size:.9rem}
+      #a19-ar .a19-t label:hover{background:var(--surface-2)}
+      #a19-ar .a19-t code{font-size:.8rem}
+      #a19-ar .a19-rep{margin-top:12px;border-radius:12px;border:1px solid var(--line);overflow:hidden;font-family:var(--f-mono);font-size:.84rem}
+      #a19-ar .a19-bar{padding:8px 12px;font-weight:700;color:#fff;background:#4B5563}
+      #a19-ar .a19-bar.ok{background:#15803D}#a19-ar .a19-bar.bad{background:#B91C1C}
+      #a19-ar .a19-rows{padding:8px 12px;max-height:260px;overflow:auto}
+      #a19-ar .a19-rows div{padding:2px 0}
+      #a19-ar .a19-rows .p{color:#34D399}#a19-ar .a19-rows .f{color:#F87171}
+      #a19-ar .a19-rows small{display:block;color:#FCA5A5;padding-left:22px}
+      #a19-ar .a19-mt{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:12px}
+      #a19-ar .a19-mt div{padding:8px 10px;border-radius:10px;border:1px solid var(--line);font-size:.85rem}
+      #a19-ar .a19-mt .k{border-color:#34D399}#a19-ar .a19-mt .t{border-color:#F87171}
+      #a19-ar .a19-cov{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-family:var(--f-mono);font-size:.88rem}
+      #a19-ar .a19-cov b{color:var(--accent)}
+      #a19-ar select{max-width:100%}
+    </style>
+    <h4 style="margin-top:0">:ik-qalqon: Test arenasi: Qahramon.zarbaOl / davolan</h4>
+    <div class="a19-g">
+      <div>
+        <pre class="code a19-kod"></pre>
+        <div class="row" style="margin-top:8px"><label style="font-size:.9rem">Mutant: <select class="a19-mut"></select></label></div>
+        <div class="a19-cov"></div>
+      </div>
+      <div class="a19-t"></div>
+    </div>
+    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+      <button class="btn sm primary a19-run" type="button">▶ Ishga tushirish</button>
+      <button class="btn sm a19-war" type="button">Mutantlar jangi (5 ta)</button>
+      <button class="btn sm a19-all" type="button">Hammasini belgilash</button>
+      <button class="btn sm a19-none" type="button">Tozalash</button>
+    </div>
+    <div class="a19-rep"><div class="a19-bar">Testlarni tanlang va ishga tushiring</div><div class="a19-rows"></div></div>
+    <div class="a19-mt"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a19-ar'); if(!w) return;
+    var KOD=[
+      [null,'public void zarbaOl(int zarba) {'],
+      ['L2','    if (zarba &lt; 0)'],
+      ['L3','        throw new IllegalArgumentException("Zarba manfiy...");'],
+      ['L4','    hp = Math.max(0, hp - zarba);'],
+      [null,'}'],
+      [null,'public void davolan(int miqdor) {'],
+      ['L7','    if (miqdor &lt; 0)'],
+      ['L8','        throw new IllegalArgumentException("Davolash manfiy...");'],
+      ['L9','    if (!tirikmi()) return;'],
+      ['L10','    hp = Math.min(maxHp, hp + miqdor);'],
+      [null,'}']
+    ];
+    var MUT=[
+      {id:'',n:'(mutantsiz, asl kod)'},
+      {id:'M1',n:'M1: Math.max olib tashlangan (hp = hp - zarba)',q:'L4'},
+      {id:'M2',n:'M2: davolash doim to‘liq (hp = maxHp)',q:'L10'},
+      {id:'M3',n:'M3: «o‘lik davolanmaydi» tekshiruvi o‘chirilgan',q:'L9'},
+      {id:'M4',n:'M4: manfiy zarba tekshiruvi o‘chirilgan',q:'L2'},
+      {id:'M5',n:'M5: zarba &lt; 0 o‘rniga zarba &lt;= 0',q:'L2'}
+    ];
+    // Qahramon modeli: mutant va qamrov yozuvi bilan
+    function Q(m,cov){
+      var o={hp:100,max:100};
+      o.tirik=function(){return o.hp>0;};
+      o.zarba=function(z){
+        cov.l.L2=1;
+        var sh = m==='M5' ? z<=0 : z<0;
+        if(m!=='M4'){ cov.b['L2'+(sh?'T':'F')]=1; if(sh){cov.l.L3=1; throw {tur:'IllegalArgumentException'};} }
+        else cov.b.L2F=1;
+        cov.l.L4=1; o.hp = m==='M1' ? o.hp-z : Math.max(0,o.hp-z);
+      };
+      o.davola=function(d){
+        cov.l.L7=1; var sh=d<0; cov.b['L7'+(sh?'T':'F')]=1;
+        if(sh){cov.l.L8=1; throw {tur:'IllegalArgumentException'};}
+        cov.l.L9=1;
+        if(m!=='M3'){ var t=!o.tirik(); cov.b['L9'+(t?'T':'F')]=1; if(t) return; }
+        cov.l.L10=1; o.hp = m==='M2' ? o.max : Math.min(o.max,o.hp+d);
+      };
+      return o;
+    }
+    function eq(k,h){ if(k!==h) throw {fail:'expected: &lt;'+k+'&gt; but was: &lt;'+h+'&gt;'}; }
+    function thr(f){ try{f();}catch(e){ if(e.tur) return; throw e; } throw {fail:'Expected IllegalArgumentException to be thrown, but nothing was thrown.'}; }
+    var T=[
+      {n:'yangiQahramonToliqHp',d:'yangi qahramon: hp == 100',f:function(q){eq(100,q.hp);}},
+      {n:'zarbaHpniKamaytiradi',d:'zarbaOl(30) → hp == 70',f:function(q){q.zarba(30);eq(70,q.hp);}},
+      {n:'hpManfiyBolmaydi',d:'zarbaOl(120) → hp == 0',f:function(q){q.zarba(120);eq(0,q.hp);}},
+      {n:'manfiyZarbaXatoBeradi',d:'zarbaOl(-5) → IllegalArgumentException',f:function(q){thr(function(){q.zarba(-5);});}},
+      {n:'nolZarbaHpniOzgartirmaydi',d:'zarbaOl(0) → hp == 100',f:function(q){q.zarba(0);eq(100,q.hp);}},
+      {n:'davolashMaxHpdanOshmaydi',d:'zarbaOl(10), davolan(50) → hp == 100',f:function(q){q.zarba(10);q.davola(50);eq(100,q.hp);}},
+      {n:'kichikDavolash',d:'zarbaOl(50), davolan(20) → hp == 70',f:function(q){q.zarba(50);q.davola(20);eq(70,q.hp);}},
+      {n:'olikDavolanmaydi',d:'zarbaOl(100), davolan(20) → hp == 0',f:function(q){q.zarba(100);q.davola(20);eq(0,q.hp);}},
+      {n:'manfiyDavolashXatoBeradi',d:'davolan(-1) → IllegalArgumentException',f:function(q){thr(function(){q.davola(-1);});}}
+    ];
+    var kod=w.querySelector('.a19-kod'), tl=w.querySelector('.a19-t'), sel=w.querySelector('.a19-mut');
+    MUT.forEach(function(m){ var o=document.createElement('option'); o.value=m.id; o.innerHTML=m.n; sel.appendChild(o); });
+    T.forEach(function(t,i){ var l=document.createElement('label'); l.innerHTML='<input type="checkbox" data-i="'+i+'"'+(i<3?' checked':'')+'><span><code>'+t.n+'()</code><br><small style="color:var(--text-2)">'+t.d+'</small></span>'; tl.appendChild(l); });
+    function chiz(cov){
+      var m=sel.value, mq=null; MUT.forEach(function(x){ if(x.id===m) mq=x.q; });
+      kod.innerHTML=KOD.map(function(r,i){
+        var c=''; if(cov&&r[0]){ c=cov.l[r[0]]?'y':'q'; if(cov.l[r[0]]&&/^L(2|7|9)$/.test(r[0])&&!(cov.b[r[0]+'T']&&cov.b[r[0]+'F'])) c='s'; }
+        if(mq&&r[0]===mq) c+=' m';
+        return '<span class="'+c+'"><i>'+(i+1)+'</i>'+r[1]+'</span>';
+      }).join('');
+    }
+    function tanlangan(){ return Array.prototype.filter.call(tl.querySelectorAll('input'),function(x){return x.checked;}).map(function(x){return T[+x.dataset.i];}); }
+    function yugur(ts,m){
+      var cov={l:{},b:{}}, res=[];
+      ts.forEach(function(t){ var q=Q(m,cov); try{ t.f(q); res.push({t:t,ok:true}); }catch(e){ res.push({t:t,ok:false,msg:e.fail||('Unexpected '+(e.tur||'xato'))}); } });
+      return {cov:cov,res:res};
+    }
+    function covMatn(cov){
+      var L=['L2','L3','L4','L7','L8','L9','L10'], B=['L2T','L2F','L7T','L7F','L9T','L9F'];
+      var l=L.filter(function(x){return cov.l[x];}).length, b=B.filter(function(x){return cov.b[x];}).length;
+      return 'Qator qamrovi: <b>'+l+'/7 ('+Math.round(l*100/7)+'%)</b> &nbsp; Tarmoq qamrovi: <b>'+b+'/6 ('+Math.round(b*100/6)+'%)</b>';
+    }
+    w.querySelector('.a19-run').addEventListener('click',function(){
+      var ts=tanlangan(), bar=w.querySelector('.a19-bar'), rows=w.querySelector('.a19-rows');
+      if(!ts.length){ bar.className='a19-bar'; bar.textContent='Hech bo‘lmasa bitta testni tanlang'; rows.innerHTML=''; return; }
+      var r=yugur(ts,sel.value), f=r.res.filter(function(x){return !x.ok;}).length;
+      bar.className='a19-bar '+(f?'bad':'ok');
+      bar.textContent=f?('✗ Tests failed: '+f+', passed: '+(ts.length-f)+' of '+ts.length+' tests'):('✓ Tests passed: '+ts.length+' of '+ts.length+' tests');
+      rows.innerHTML='<div>▾ QahramonTest</div>'+r.res.map(function(x){ return '<div class="'+(x.ok?'p':'f')+'">&nbsp;&nbsp;'+(x.ok?'✓ ':'✗ ')+x.t.n+'()</div>'+(x.ok?'':'<small>'+x.msg+'</small>'); }).join('');
+      chiz(r.cov); w.querySelector('.a19-cov').innerHTML=covMatn(r.cov)+(sel.value?'':'<br><span style="color:var(--text-2)">Yashil — bajarilgan, qizil — hech bir test yetib bormagan, sariq — shartning faqat bir tarmog‘i sinalgan.</span>');
+    });
+    w.querySelector('.a19-war').addEventListener('click',function(){
+      var ts=tanlangan(), box=w.querySelector('.a19-mt'); if(!ts.length){ box.innerHTML='<div>Avval testlarni tanlang.</div>'; return; }
+      var o=0, h=MUT.slice(1).map(function(m){
+        var r=yugur(ts,m.id), qotil=r.res.filter(function(x){return !x.ok;}).map(function(x){return x.t.n;});
+        if(qotil.length) o++;
+        return '<div class="'+(qotil.length?'k':'t')+'"><b>'+(qotil.length?'✓ o‘ldirildi':'✗ tirik qoldi')+'</b><br>'+m.n+(qotil.length?'<br><small>qotil: '+qotil[0]+'()</small>':'')+'</div>';
+      });
+      var asl=yugur(ts,''), cv=covMatn(asl.cov);
+      box.innerHTML='<div style="grid-column:1/-1"><b>Mutatsion ball: '+o+'/5</b> · '+cv+(o===5?' — zo‘r, test to‘plamingiz kuchli!':(asl.cov.l.L10&&asl.cov.l.L3&&asl.cov.l.L8&&o<5?' — qamrov yuqori, lekin ba’zi mutantlar tirik: qamrov ≠ sifat!':''))+'</div>'+h.join('');
+      chiz(asl.cov);
+    });
+    w.querySelector('.a19-all').addEventListener('click',function(){ tl.querySelectorAll('input').forEach(function(x){x.checked=true;}); });
+    w.querySelector('.a19-none').addEventListener('click',function(){ tl.querySelectorAll('input').forEach(function(x){x.checked=false;}); });
+    sel.addEventListener('change',function(){ chiz(null); });
+    chiz(null);
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Arenadan xulosa</span><p><code>yangiQahramon…</code>, <code>hpManfiy…</code>, <code>manfiyZarba…</code>, <code>davolashMax…</code>, <code>olikDavolanmaydi</code>, <code>manfiyDavolash…</code> — oltita test 100% qator va tarmoq qamrovini beradi. Lekin M2 (doim to‘liq davolash) va M5 (<code>&lt;</code> ↔ <code>&lt;=</code>) tirik qoladi! Ularni faqat <b>chegarani</b> so‘raydigan testlar — <code>kichikDavolash</code> (maxHp dan pastda davolash) va <code>nolZarba…</code> (aynan 0) — o‘ldiradi. Haqiqiy loyihalarda buni <b>PIT</b> (pitest.org) avtomatik qiladi.</p></div>
+
+  <h3>Namunaviy topshiriq 2. Xuddi shu testlar Python’da (unittest)</h3>
+  <p>Java brauzerda ishlamaydi, lekin g‘oya tilga bog‘liq emas. Python’ning standart <code>unittest</code> moduli JUnit’dan ilhomlangan (xUnit oilasi): <code>TestCase</code> sinfi, <code>setUp</code>, <code>assertEqual</code>, <code>assertRaises</code>. Ishga tushiring, so‘ng <code>zarba_ol</code> dagi <code>max(0, …)</code> ni olib tashlab qizil hisobotni ko‘ring.</p>
+  <div class="w-py" data-title="Namuna 2: unittest bilan QahramonTest" data-rows="22" data-desc="Ishga tushiring. Keyin zarba_ol ichida max(0, self.hp - zarba) ni self.hp - zarba ga almashtirib qayta ishga tushiring: qaysi testlar yiqildi?">
+  <script type="text/plain" class="kod">
+import sys, unittest
+
+class Qahramon:
+    def __init__(self, ism, max_hp):
+        if not ism or not ism.strip():
+            raise ValueError("Ism bo‘sh bo‘lmasligi kerak")
+        if max_hp <= 0:
+            raise ValueError("max_hp musbat bo‘lishi kerak")
+        self.ism, self.max_hp, self.hp = ism, max_hp, max_hp
+
+    def zarba_ol(self, zarba):
+        if zarba < 0:
+            raise ValueError("Zarba manfiy bo‘lishi mumkin emas")
+        self.hp = max(0, self.hp - zarba)
+
+    def davolan(self, miqdor):
+        if miqdor < 0:
+            raise ValueError("Davolash manfiy bo‘lishi mumkin emas")
+        if not self.tirikmi():
+            return
+        self.hp = min(self.max_hp, self.hp + miqdor)
+
+    def tirikmi(self):
+        return self.hp > 0
+
+
+class QahramonTest(unittest.TestCase):
+    def setUp(self):                          # @BeforeEach
+        self.q = Qahramon("Alpomish", 100)
+
+    def test_yangi_qahramon_toliq_hp(self):
+        self.assertEqual(self.q.hp, 100)
+        self.assertTrue(self.q.tirikmi())
+
+    def test_hp_manfiy_bolmaydi(self):
+        self.q.zarba_ol(120)
+        self.assertEqual(self.q.hp, 0, "HP manfiy bo‘lmasligi kerak")
+
+    def test_manfiy_zarba_xato_beradi(self):  # assertThrows
+        with self.assertRaises(ValueError) as ctx:
+            self.q.zarba_ol(-5)
+        self.assertEqual(str(ctx.exception), "Zarba manfiy bo‘lishi mumkin emas")
+
+    def test_zarba_jadvali(self):             # @ParameterizedTest + @CsvSource
+        for zarba, kutilgan in [(0, 100), (1, 99), (99, 1), (100, 0), (150, 0)]:
+            with self.subTest(zarba=zarba):
+                q = Qahramon("Test", 100)
+                q.zarba_ol(zarba)
+                self.assertEqual(q.hp, kutilgan)
+
+runner = unittest.TextTestRunner(stream=sys.stdout, verbosity=2)
+runner.run(unittest.defaultTestLoader.loadTestsFromTestCase(QahramonTest))
+  </script></div>
+  <div class="callout note"><span class="ct">E’tibor bering</span><p>Python’da argumentlar tartibi teskari odat: <code>assertEqual(haqiqiy, kutilgan)</code> ham, <code>(kutilgan, haqiqiy)</code> ham uchraydi — xabarda «first != second» deyiladi. JUnit’da esa tartib qat’iy: <b>expected, actual</b>. Va yana: <code>unittest</code> test metodlarini <b>alifbo tartibida</b> ishga tushiradi, JUnit 5 esa o‘z deterministik, lekin «ko‘rinmas» tartibida — shuning uchun testlar tartibga bog‘liq bo‘lmasligi kerak.</p></div>
+
+  <h3>Namunaviy topshiriq 3. JUnit qanday ishlaydi? O‘z mini-freymvorkimiz</h3>
+  <p>JUnit sehr emas. U (1) <code>@Test</code> belgilangan metodlarni <b>reflection</b> orqali topadi, (2) har biri uchun yangi test obyekti yaratib <code>@BeforeEach</code> ni chaqiradi, (3) testni ishga tushirib, <code>AssertionFailedError</code> ni «Failure», boshqa istisnolarni «Error» deb hisoblaydi. Python’da annotatsiya o‘rnini <b>dekorator</b> bajaradi. 30 qatorda o‘zimiznikini yozamiz:</p>
+  <div class="w-py" data-title="Namuna 3: mini JUnit" data-rows="20" data-desc="Ishga tushiring va natijani mvn test hisobotiga solishtiring. Keyin o‘zingiz bitta test qo‘shing.">
+  <script type="text/plain" class="kod">
+TESTLAR = []
+
+def test(f):                      # @Test annotatsiyasining o‘rnini bosadi
+    TESTLAR.append(f)
+    return f
+
+def assert_equals(kutilgan, haqiqiy, xabar=""):
+    if kutilgan != haqiqiy:
+        bosh = xabar + " ==> " if xabar else ""
+        raise AssertionError(f"{bosh}expected: <{kutilgan}> but was: <{haqiqiy}>")
+
+def ishga_tushir():
+    fail = err = 0
+    for t in TESTLAR:
+        try:
+            t()
+            print("  ✓", t.__name__)
+        except AssertionError as e:
+            fail += 1
+            print("  ✗", t.__name__, "FAILURE:", e)
+        except Exception as e:
+            err += 1
+            print("  ✗", t.__name__, "ERROR:", type(e).__name__, e)
+    print(f"Tests run: {len(TESTLAR)}, Failures: {fail}, Errors: {err}")
+
+# ---- tekshiriladigan kod ----
+def oltin_bolish(oltin, odam):    # o‘ljani jamoaga teng bo‘lish
+    return oltin // odam
+
+# ---- testlar ----
+@test
+def teng_bolinadi():
+    assert_equals(25, oltin_bolish(100, 4))
+
+@test
+def qoldiq_tashlanadi():
+    assert_equals(33, oltin_bolish(100, 3))
+
+@test
+def notogri_kutilgan():
+    assert_equals(34, oltin_bolish(100, 3), "yaxlitlash")
+
+@test
+def nolga_bolish():
+    oltin_bolish(100, 0)
+
+ishga_tushir()
+  </script></div>
+  <p>Natijada «Failures» va «Errors» ning farqi aniq ko‘rinadi: <code>notogri_kutilgan</code> — <b>failure</b> (natija kutilganga teng emas), <code>nolga_bolish</code> — <b>error</b> (test kutilmagan <code>ZeroDivisionError</code> bilan to‘xtadi). Yaxshi test <code>nolga_bolish</code> ni qanday yozardi? — <code>assertThrows</code> bilan: «0 ga bo‘lganda aynan shu xato chiqishi kerak».</p>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"double’larni solishtirish","task":"<pre class=\"code\">@Test\nvoid summa() {\n    assertEquals(0.3, 0.1 + 0.2);\n}</pre>","predict":{"q":"Test natijasi?","o":["O‘tadi","Yiqiladi","Kompilyatsiya xatosi","Skipped"],"a":1},"result":"<code>expected: &lt;0.3&gt; but was: &lt;0.30000000000000004&gt;</code>","why":"0.1 va 0.2 ikkilik sanoq tizimida aniq ifodalanmaydi, yig‘indi 0.30000000000000004 bo‘ladi.","more":"double uchun delta bilan: <code>assertEquals(0.3, 0.1 + 0.2, 1e-9)</code>. Pul uchun esa umuman double emas — <code>long</code> (tiyinlarda) yoki <code>BigDecimal</code>."},
+   {"t":"@BeforeEach necha marta?","task":"<pre class=\"code\">class T {\n    static int n = 0;\n    @BeforeEach void s() { n++; }\n    @Test void a() {}\n    @Test void b() {}\n    @Test void c() {}\n    @AfterAll static void oxir() { System.out.println(n); }\n}</pre>","predict":{"q":"Nima chiqadi?","o":["1","3","0","4"],"a":1},"result":"<code>3</code>","why":"@BeforeEach har bir testdan oldin ishlaydi: 3 ta test — 3 marta.","more":"@BeforeAll esa bir marta ishlaydi va static bo‘lishi shart (standart hayot siklida)."},
+   {"t":"Assert’siz test","task":"<pre class=\"code\">@Test\nvoid hpTekshir() {\n    Qahramon q = new Qahramon(\"Ali\", 100);\n    q.zarbaOl(500);\n    boolean ok = q.getHp() == 0;\n}</pre>","predict":{"q":"Agar zarbaOl xato ishlab, hp = -400 bo‘lsa, test…","o":["yiqiladi","o‘tadi (yashil)","Error beradi","o‘tkazib yuboriladi"],"a":1},"result":"Test <b>yashil</b> bo‘ladi","why":"Hech qanday assertion yo‘q — <code>ok</code> o‘zgaruvchisi shunchaki hisoblanib, tashlab yuborildi. JUnit faqat istisno otilsa testni yiqitadi.","more":"Bunday test — «yolg‘onchi qo‘riqchi». Har testda kamida bitta assert bo‘lsin: <code>assertEquals(0, q.getHp())</code>."},
+   {"t":"try/catch ichidagi test","task":"<pre class=\"code\">@Test\nvoid manfiyZarba() {\n    try {\n        q.zarbaOl(-5);\n    } catch (IllegalArgumentException e) {\n        assertEquals(\"Zarba manfiy...\", e.getMessage());\n    }\n}</pre>","predict":{"q":"Agar kodda tekshiruv o‘chirilib, istisno umuman otilmasa?","o":["Test yiqiladi","Test o‘tadi","Error","Kompilyatsiya xatosi"],"a":1},"result":"Test <b>o‘tadi</b> — xato sezilmaydi","why":"Istisno bo‘lmasa catch bloki ishlamaydi, assert ham bajarilmaydi — test jim tugaydi.","more":"To‘g‘risi — <code>assertThrows</code>: istisno bo‘lmasa, u o‘zi «Expected … to be thrown, but nothing was thrown.» deb yiqitadi."},
+   {"t":"Umumiy static holat","task":"<pre class=\"code\">class InventarTest {\n    static List&lt;String&gt; inv = new ArrayList&lt;&gt;();\n    @Test void qosh() { inv.add(\"qilich\"); assertEquals(1, inv.size()); }\n    @Test void bosh() { assertTrue(inv.isEmpty()); }\n}</pre>","predict":{"q":"Natija qanday?","o":["Ikkalasi doim o‘tadi","Natija testlar tartibiga bog‘liq","Ikkalasi doim yiqiladi","Kompilyatsiya xatosi"],"a":1},"result":"Agar <code>qosh</code> birinchi ishlasa — <code>bosh</code> yiqiladi; aks holda ikkalasi o‘tadi","why":"Static ro‘yxat testlar orasida bo‘lishiladi — testlar bir-biriga bog‘liq bo‘lib qoldi («flaky» testlar).","more":"Yechim: static emas, oddiy maydon va <code>@BeforeEach</code> da <code>inv = new ArrayList&lt;&gt;()</code>."}]
+  </script></div>
+  <div class="w-order" data-title="AAA tartibini tiklang" data-desc="Hamyondan pul yechish testining qatorlarini to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["@Test","void yechishBalansniKamaytiradi() {","    Hamyon h = new Hamyon();          // Arrange","    h.toldir(50_000);                  // Arrange","    h.yech(20_000);                    // Act","    assertEquals(30_000, h.getBalans()); // Assert","}"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. Har birida «o‘zgartirmang» deb belgilangan qism — tekshiruvchi kod; siz TODO joyini yozasiz. 1–4: test freymvorkining «ichki qismi»; 5–7: haqiqiy test yozish va TDD.</p>
+
+  <div class="w-py" data-title="1. assertEquals ni o‘zingiz yozing" data-desc="assert_equals(kutilgan, haqiqiy, xabar) teng bo‘lmaganda AssertionError ko‘tarsin. Xabar JUnit 5 formatida: xabar bo‘lsa «xabar ==> expected: &lt;K&gt; but was: &lt;H&gt;», bo‘sh bo‘lsa «expected: &lt;K&gt; but was: &lt;H&gt;»." data-stdin="3\n5;5;\n0;-20;HP manfiy bo‘lmasligi kerak\nali;Ali;">
+  <script type="text/plain" class="kod">
+def assert_equals(kutilgan, haqiqiy, xabar=""):
+    # TODO
+    pass
+
+# ---- o‘zgartirmang ----
+n = int(input())
+for _ in range(n):
+    k, h, x = input().split(";")
+    try:
+        assert_equals(k, h, x)
+        print("OK")
+    except AssertionError as e:
+        print("FAIL:", e)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\n5;5;\n0;-20;HP manfiy bo‘lmasligi kerak\nali;Ali;","out":"OK\nFAIL: HP manfiy bo‘lmasligi kerak ==> expected: <0> but was: <-20>\nFAIL: expected: <ali> but was: <Ali>"},{"in":"2\n100;100;to‘liq HP\n70;80;zarba","out":"OK\nFAIL: zarba ==> expected: <70> but was: <80>","nom":"xabar bor, lekin teng"},{"in":"1\n;x;","out":"FAIL: expected: <> but was: <x>","nom":"bo‘sh qiymat"}]</script>
+  <script type="text/plain" class="yechim">
+def assert_equals(kutilgan, haqiqiy, xabar=""):
+    if kutilgan != haqiqiy:
+        bosh = xabar + " ==> " if xabar else ""
+        raise AssertionError(f"{bosh}expected: <{kutilgan}> but was: <{haqiqiy}>")
+
+# ---- o‘zgartirmang ----
+n = int(input())
+for _ in range(n):
+    k, h, x = input().split(";")
+    try:
+        assert_equals(k, h, x)
+        print("OK")
+    except AssertionError as e:
+        print("FAIL:", e)
+  </script></div>
+
+  <div class="w-py" data-title="2. assertThrows ni o‘zingiz yozing" data-desc="assert_throws(tur, f): f() ni chaqiring. tur (yoki uning vorisi) ko‘tarilsa — o‘sha xato obyektini qaytaring. Boshqa turdagi xato — AssertionError «Unexpected exception type thrown, expected: &lt;TUR&gt; but was: &lt;HAQIQIY&gt;». Hech narsa ko‘tarilmasa — AssertionError «Expected TUR to be thrown, but nothing was thrown.» (TUR — sinf nomi, __name__)." data-stdin="4\nmanfiy ValueError\nkatta RuntimeError\nkalit ValueError\nnormal ValueError">
+  <script type="text/plain" class="kod">
+def assert_throws(tur, f):
+    # TODO
+    pass
+
+# ---- o‘zgartirmang ----
+class Hamyon:
+    def __init__(self):
+        self.balans = 0
+    def yech(self, s):
+        if s <= 0:
+            raise ValueError("Summa musbat bo‘lishi kerak")
+        if s > self.balans:
+            raise RuntimeError("Mablag‘ yetarli emas")
+        self.balans -= s
+
+holatlar = {"manfiy": lambda: Hamyon().yech(-5), "katta": lambda: Hamyon().yech(100),
+            "kalit": lambda: {}["x"], "normal": lambda: None}
+turlar = {"ValueError": ValueError, "RuntimeError": RuntimeError, "Exception": Exception}
+for _ in range(int(input())):
+    nom, t = input().split()
+    try:
+        e = assert_throws(turlar[t], holatlar[nom])
+        print("OK:", type(e).__name__, "-", e)
+    except AssertionError as a:
+        print("FAIL:", a)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nmanfiy ValueError\nkatta RuntimeError\nkalit ValueError\nnormal ValueError","out":"OK: ValueError - Summa musbat bo‘lishi kerak\nOK: RuntimeError - Mablag‘ yetarli emas\nFAIL: Unexpected exception type thrown, expected: <ValueError> but was: <KeyError>\nFAIL: Expected ValueError to be thrown, but nothing was thrown."},{"in":"2\nmanfiy Exception\nkatta ValueError","out":"OK: ValueError - Summa musbat bo‘lishi kerak\nFAIL: Unexpected exception type thrown, expected: <ValueError> but was: <RuntimeError>","nom":"voris tur qabul qilinadi"},{"in":"1\nnormal RuntimeError","out":"FAIL: Expected RuntimeError to be thrown, but nothing was thrown."}]</script>
+  <script type="text/plain" class="yechim">
+def assert_throws(tur, f):
+    try:
+        f()
+    except tur as e:
+        return e
+    except Exception as e:
+        raise AssertionError(f"Unexpected exception type thrown, expected: <{tur.__name__}> but was: <{type(e).__name__}>")
+    raise AssertionError(f"Expected {tur.__name__} to be thrown, but nothing was thrown.")
+
+# ---- o‘zgartirmang ----
+class Hamyon:
+    def __init__(self):
+        self.balans = 0
+    def yech(self, s):
+        if s <= 0:
+            raise ValueError("Summa musbat bo‘lishi kerak")
+        if s > self.balans:
+            raise RuntimeError("Mablag‘ yetarli emas")
+        self.balans -= s
+
+holatlar = {"manfiy": lambda: Hamyon().yech(-5), "katta": lambda: Hamyon().yech(100),
+            "kalit": lambda: {}["x"], "normal": lambda: None}
+turlar = {"ValueError": ValueError, "RuntimeError": RuntimeError, "Exception": Exception}
+for _ in range(int(input())):
+    nom, t = input().split()
+    try:
+        e = assert_throws(turlar[t], holatlar[nom])
+        print("OK:", type(e).__name__, "-", e)
+    except AssertionError as a:
+        print("FAIL:", a)
+  </script></div>
+
+  <div class="w-py" data-title="3. Mini test-runner: Failure va Error" data-desc="@test dekoratori funksiyani TESTLAR ro‘yxatiga qo‘shsin. ishga_tushir() har bir testni chaqirsin: o‘tsa «✓ nom», AssertionError bo‘lsa «✗ nom: FAIL (xabar)», boshqa xato bo‘lsa «✗ nom: ERROR (XatoTuri)». Oxirida «Tests run: N, Failures: F, Errors: E»." data-stdin="4\nqoshish ok\nayirish fail\nbolish error\nlugat kalit">
+  <script type="text/plain" class="kod">
+TESTLAR = []
+
+def test(f):
+    # TODO: f ni ro‘yxatga qo‘shing
+    return f
+
+def ishga_tushir():
+    # TODO
+    pass
+
+# ---- o‘zgartirmang: testlar kiritilgan ssenariydan yasaladi ----
+def yasash(nom, tur):
+    def t():
+        if tur == "fail":
+            assert 2 + 2 == 5, "2+2 5 emas"
+        elif tur == "error":
+            return 1 // 0
+        elif tur == "kalit":
+            return {}["qilich"]
+    t.__name__ = nom
+    return t
+
+for _ in range(int(input())):
+    test(yasash(*input().split()))
+ishga_tushir()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nqoshish ok\nayirish fail\nbolish error\nlugat kalit","out":"✓ qoshish\n✗ ayirish: FAIL (2+2 5 emas)\n✗ bolish: ERROR (ZeroDivisionError)\n✗ lugat: ERROR (KeyError)\nTests run: 4, Failures: 1, Errors: 2"},{"in":"2\na ok\nb ok","out":"✓ a\n✓ b\nTests run: 2, Failures: 0, Errors: 0"},{"in":"0","out":"Tests run: 0, Failures: 0, Errors: 0","nom":"test yo‘q"},{"in":"3\nx fail\ny fail\nz ok","out":"✗ x: FAIL (2+2 5 emas)\n✗ y: FAIL (2+2 5 emas)\n✓ z\nTests run: 3, Failures: 2, Errors: 0"}]</script>
+  <script type="text/plain" class="yechim">
+TESTLAR = []
+
+def test(f):
+    TESTLAR.append(f)
+    return f
+
+def ishga_tushir():
+    fail = err = 0
+    for t in TESTLAR:
+        try:
+            t()
+            print("✓", t.__name__)
+        except AssertionError as e:
+            fail += 1
+            print(f"✗ {t.__name__}: FAIL ({e})")
+        except Exception as e:
+            err += 1
+            print(f"✗ {t.__name__}: ERROR ({type(e).__name__})")
+    print(f"Tests run: {len(TESTLAR)}, Failures: {fail}, Errors: {err}")
+
+# ---- o‘zgartirmang: testlar kiritilgan ssenariydan yasaladi ----
+def yasash(nom, tur):
+    def t():
+        if tur == "fail":
+            assert 2 + 2 == 5, "2+2 5 emas"
+        elif tur == "error":
+            return 1 // 0
+        elif tur == "kalit":
+            return {}["qilich"]
+    t.__name__ = nom
+    return t
+
+for _ in range(int(input())):
+    test(yasash(*input().split()))
+ishga_tushir()
+  </script></div>
+
+  <div class="w-py" data-title="4. @BeforeEach va @AfterEach" data-desc="ishga_tushir_sinf(sinf): sinfdagi «test_» bilan boshlanuvchi metodlarni alifbo tartibida toping (sorted(dir(sinf))). Har bir test uchun YANGI obyekt yarating, setUp(), test, tearDown() ni chaqiring (test yiqilsa ham tearDown chaqirilsin). Keyin «✓ test_nom» yoki «✗ test_nom». Oxirida «O‘tdi: X/Y». Kirish: 1 yoki 2 — qaysi test sinfi." data-stdin="1">
+  <script type="text/plain" class="kod">
+def ishga_tushir_sinf(sinf):
+    # TODO
+    pass
+
+# ---- o‘zgartirmang ----
+class InventarTest:
+    def setUp(self):
+        print("  setUp"); self.inv = []
+    def tearDown(self):
+        print("  tearDown")
+    def test_bosh(self):
+        assert len(self.inv) == 0
+    def test_qosh(self):
+        self.inv.append("qilich"); assert self.inv == ["qilich"]
+    def test_xato(self):
+        assert len(self.inv) == 1, "inventar bo‘sh"
+
+class HamyonTest:
+    def setUp(self):
+        print("  setUp"); self.h = {"balans": 50}
+    def tearDown(self):
+        print("  tearDown")
+    def test_ol(self):
+        self.h["balans"] -= 20; assert self.h["balans"] == 30
+    def test_qayta_ol(self):
+        self.h["balans"] -= 20; assert self.h["balans"] == 30
+    def test_bolish(self):
+        x = 1 // 0
+
+ishga_tushir_sinf(InventarTest if input() == "1" else HamyonTest)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1","out":"  setUp\n  tearDown\n✓ test_bosh\n  setUp\n  tearDown\n✓ test_qosh\n  setUp\n  tearDown\n✗ test_xato\nO‘tdi: 2/3","nom":"InventarTest: har test yangi obyektda"},{"in":"2","out":"  setUp\n  tearDown\n✗ test_bolish\n  setUp\n  tearDown\n✓ test_ol\n  setUp\n  tearDown\n✓ test_qayta_ol\nO‘tdi: 2/3","nom":"HamyonTest: xatoda ham tearDown"}]</script>
+  <script type="text/plain" class="yechim">
+def ishga_tushir_sinf(sinf):
+    nomlar = [n for n in sorted(dir(sinf)) if n.startswith("test_")]
+    otdi = 0
+    for n in nomlar:
+        obj = sinf()
+        obj.setUp()
+        try:
+            getattr(obj, n)()
+            ok = True
+        except Exception:
+            ok = False
+        finally:
+            obj.tearDown()
+        if ok:
+            otdi += 1
+            print("✓", n)
+        else:
+            print("✗", n)
+    print(f"O‘tdi: {otdi}/{len(nomlar)}")
+
+# ---- o‘zgartirmang ----
+class InventarTest:
+    def setUp(self):
+        print("  setUp"); self.inv = []
+    def tearDown(self):
+        print("  tearDown")
+    def test_bosh(self):
+        assert len(self.inv) == 0
+    def test_qosh(self):
+        self.inv.append("qilich"); assert self.inv == ["qilich"]
+    def test_xato(self):
+        assert len(self.inv) == 1, "inventar bo‘sh"
+
+class HamyonTest:
+    def setUp(self):
+        print("  setUp"); self.h = {"balans": 50}
+    def tearDown(self):
+        print("  tearDown")
+    def test_ol(self):
+        self.h["balans"] -= 20; assert self.h["balans"] == 30
+    def test_qayta_ol(self):
+        self.h["balans"] -= 20; assert self.h["balans"] == 30
+    def test_bolish(self):
+        x = 1 // 0
+
+ishga_tushir_sinf(InventarTest if input() == "1" else HamyonTest)
+  </script></div>
+
+  <div class="w-py" data-title="5. Parametrlangan test (@CsvSource)" data-desc="baho() funksiyasini o‘zgartirmang — unda xato bor. Kirish: n, keyin n ta «ball, kutilgan» qator. Har biri uchun «[i] ball=B, kutilgan=K ✓» yoki «[i] ball=B, kutilgan=K ✗ (olindi: X)». Oxirida «Natija: o‘tdi X, yiqildi Y»." data-stdin="4\n90, 5\n86, 5\n71, 4\n54, 2">
+  <script type="text/plain" class="kod">
+def baho(ball):            # tekshiriladigan kod (o‘zgartirmang)
+    if ball > 86:
+        return 5
+    elif ball >= 71:
+        return 4
+    elif ball >= 55:
+        return 3
+    return 2
+
+# TODO: parametrlangan test-runner
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n90, 5\n86, 5\n71, 4\n54, 2","out":"[1] ball=90, kutilgan=5 ✓\n[2] ball=86, kutilgan=5 ✗ (olindi: 4)\n[3] ball=71, kutilgan=4 ✓\n[4] ball=54, kutilgan=2 ✓\nNatija: o‘tdi 3, yiqildi 1"},{"in":"3\n55, 3\n70, 3\n100, 5","out":"[1] ball=55, kutilgan=3 ✓\n[2] ball=70, kutilgan=3 ✓\n[3] ball=100, kutilgan=5 ✓\nNatija: o‘tdi 3, yiqildi 0"},{"in":"2\n0, 3\n87, 4","out":"[1] ball=0, kutilgan=3 ✗ (olindi: 2)\n[2] ball=87, kutilgan=4 ✗ (olindi: 5)\nNatija: o‘tdi 0, yiqildi 2"}]</script>
+  <script type="text/plain" class="yechim">
+def baho(ball):            # tekshiriladigan kod (o‘zgartirmang)
+    if ball > 86:
+        return 5
+    elif ball >= 71:
+        return 4
+    elif ball >= 55:
+        return 3
+    return 2
+
+n = int(input())
+otdi = yiqildi = 0
+for i in range(1, n + 1):
+    b, k = [int(x) for x in input().split(",")]
+    olindi = baho(b)
+    if olindi == k:
+        otdi += 1
+        print(f"[{i}] ball={b}, kutilgan={k} ✓")
+    else:
+        yiqildi += 1
+        print(f"[{i}] ball={b}, kutilgan={k} ✗ (olindi: {olindi})")
+print(f"Natija: o‘tdi {otdi}, yiqildi {yiqildi}")
+  </script></div>
+
+  <div class="w-py" data-title="6. Mutant ovi: chegaraviy testlarni toping" data-desc="TESTLAR ro‘yxatiga (ball, kutilgan_baho) juftliklarini yozing. Shartlar: to‘g‘ri baho() da hammasi o‘tsin va 6 ta mutantning har biri kamida bitta testda yiqilsin. Baho: 86 va undan yuqori — 5, 71–85 — 4, 55–70 — 3, qolgani — 2. Imkon qadar kam test bilan!">
+  <script type="text/plain" class="kod">
+TESTLAR = [
+    (95, 5),
+    (30, 2),
+    # TODO: chegaraviy qiymatlarni qo‘shing
+]
+
+# ---- o‘zgartirmang ----
+def yasa(a, b, c, d, e, f):
+    def baho(x):
+        if (x > a) if b else (x >= a): return 5
+        if (x > c) if d else (x >= c): return 4
+        if (x > e) if f else (x >= e): return 3
+        return 2
+    return baho
+TOGRI = yasa(86, 0, 71, 0, 55, 0)
+MUTANTLAR = [("ball > 86", yasa(86, 1, 71, 0, 55, 0)), ("ball >= 85", yasa(85, 0, 71, 0, 55, 0)),
+             ("ball > 71", yasa(86, 0, 71, 1, 55, 0)), ("ball >= 70", yasa(86, 0, 70, 0, 55, 0)),
+             ("ball > 55", yasa(86, 0, 71, 0, 55, 1)), ("ball >= 54", yasa(86, 0, 71, 0, 54, 0))]
+yiq = [t for t in TESTLAR if TOGRI(t[0]) != t[1]]
+print("To‘g‘ri kod: barcha testlar o‘tdi" if not yiq else f"To‘g‘ri kodda yiqilgan test: {yiq[0]}")
+olik = 0
+for i, (nom, m) in enumerate(MUTANTLAR, 1):
+    qotil = [t for t in TESTLAR if m(t[0]) != t[1]]
+    olik += bool(qotil)
+    print(f"Mutant {i} ({nom}):", "o‘ldirildi" if qotil else "tirik")
+print(f"Mutantlar: {olik}/6")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"To‘g‘ri kod: barcha testlar o‘tdi\nMutant 1 (ball > 86): o‘ldirildi\nMutant 2 (ball >= 85): o‘ldirildi\nMutant 3 (ball > 71): o‘ldirildi\nMutant 4 (ball >= 70): o‘ldirildi\nMutant 5 (ball > 55): o‘ldirildi\nMutant 6 (ball >= 54): o‘ldirildi\nMutantlar: 6/6","nom":"6 mutant o‘ldirilsin"}]</script>
+  <script type="text/plain" class="yechim">
+TESTLAR = [
+    (86, 5), (85, 4),
+    (71, 4), (70, 3),
+    (55, 3), (54, 2),
+]
+
+# ---- o‘zgartirmang ----
+def yasa(a, b, c, d, e, f):
+    def baho(x):
+        if (x > a) if b else (x >= a): return 5
+        if (x > c) if d else (x >= c): return 4
+        if (x > e) if f else (x >= e): return 3
+        return 2
+    return baho
+TOGRI = yasa(86, 0, 71, 0, 55, 0)
+MUTANTLAR = [("ball > 86", yasa(86, 1, 71, 0, 55, 0)), ("ball >= 85", yasa(85, 0, 71, 0, 55, 0)),
+             ("ball > 71", yasa(86, 0, 71, 1, 55, 0)), ("ball >= 70", yasa(86, 0, 70, 0, 55, 0)),
+             ("ball > 55", yasa(86, 0, 71, 0, 55, 1)), ("ball >= 54", yasa(86, 0, 71, 0, 54, 0))]
+yiq = [t for t in TESTLAR if TOGRI(t[0]) != t[1]]
+print("To‘g‘ri kod: barcha testlar o‘tdi" if not yiq else f"To‘g‘ri kodda yiqilgan test: {yiq[0]}")
+olik = 0
+for i, (nom, m) in enumerate(MUTANTLAR, 1):
+    qotil = [t for t in TESTLAR if m(t[0]) != t[1]]
+    olik += bool(qotil)
+    print(f"Mutant {i} ({nom}):", "o‘ldirildi" if qotil else "tirik")
+print(f"Mutantlar: {olik}/6")
+  </script></div>
+
+  <div class="w-py" data-title="7. TDD: testlardan o‘tadigan Hamyon yozing" data-rows="18" data-desc="Test-driven development: testlar tayyor, sinf yo‘q. Hamyon sinfini yozing: balans 0 dan boshlanadi; toldir(s) va yech(s) — s musbat bo‘lmasa ValueError(«Summa musbat bo‘lishi kerak»); balansdan ko‘p yechish — ValueError(«Mablag‘ yetarli emas»); otkaz(boshqa, s) — o‘tkazma; xato bo‘lsa ikkala hamyon o‘zgarmasin; tarix — amallar ro‘yxati, masalan [«+100», «-30»].">
+  <script type="text/plain" class="kod">
+class Hamyon:
+    # TODO
+    pass
+
+# ---- o‘zgartirmang: test to‘plami ----
+def xato_kutilgan(xabar, f):
+    try:
+        f()
+    except ValueError as e:
+        assert str(e) == xabar, f"xabar: {e}"
+        return
+    raise AssertionError("ValueError kutilgan edi")
+
+def t1(): assert Hamyon().balans == 0
+def t2():
+    h = Hamyon(); h.toldir(100); h.yech(30); assert h.balans == 70
+def t3(): xato_kutilgan("Summa musbat bo‘lishi kerak", lambda: Hamyon().toldir(0))
+def t4(): xato_kutilgan("Summa musbat bo‘lishi kerak", lambda: Hamyon().yech(-5))
+def t5():
+    h = Hamyon(); h.toldir(50)
+    xato_kutilgan("Mablag‘ yetarli emas", lambda: h.yech(51)); assert h.balans == 50
+def t6():
+    h = Hamyon(); h.toldir(50); h.yech(50); assert h.balans == 0
+def t7():
+    a, b = Hamyon(), Hamyon(); a.toldir(100); a.otkaz(b, 40)
+    assert (a.balans, b.balans) == (60, 40)
+def t8():
+    a, b = Hamyon(), Hamyon(); a.toldir(10)
+    xato_kutilgan("Mablag‘ yetarli emas", lambda: a.otkaz(b, 11))
+    assert (a.balans, b.balans) == (10, 0), "o‘tkazma yarim bajarildi"
+def t9():
+    h = Hamyon(); h.toldir(100); h.yech(30); assert h.tarix == ["+100", "-30"]
+def t10():
+    a, b = Hamyon(), Hamyon(); a.toldir(5); a.otkaz(b, 5)
+    assert a.tarix == ["+5", "-5"] and b.tarix == ["+5"]
+
+ok = 0
+for t in [t1, t2, t3, t4, t5, t6, t7, t8, t9, t10]:
+    try:
+        t(); ok += 1; print("✓", t.__name__)
+    except Exception as e:
+        print("✗", t.__name__, "-", type(e).__name__, e)
+print(f"Tests run: 10, passed: {ok}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"✓ t1\n✓ t2\n✓ t3\n✓ t4\n✓ t5\n✓ t6\n✓ t7\n✓ t8\n✓ t9\n✓ t10\nTests run: 10, passed: 10","nom":"10 ta test yashil"}]</script>
+  <script type="text/plain" class="yechim">
+class Hamyon:
+    def __init__(self):
+        self.balans = 0
+        self.tarix = []
+
+    @staticmethod
+    def _musbat(s):
+        if s <= 0:
+            raise ValueError("Summa musbat bo‘lishi kerak")
+
+    def toldir(self, s):
+        self._musbat(s)
+        self.balans += s
+        self.tarix.append(f"+{s}")
+
+    def yech(self, s):
+        self._musbat(s)
+        if s > self.balans:
+            raise ValueError("Mablag‘ yetarli emas")
+        self.balans -= s
+        self.tarix.append(f"-{s}")
+
+    def otkaz(self, boshqa, s):
+        self.yech(s)          # xato bo‘lsa shu yerda to‘xtaydi, hech narsa o‘zgarmaydi
+        boshqa.toldir(s)
+
+# ---- o‘zgartirmang: test to‘plami ----
+def xato_kutilgan(xabar, f):
+    try:
+        f()
+    except ValueError as e:
+        assert str(e) == xabar, f"xabar: {e}"
+        return
+    raise AssertionError("ValueError kutilgan edi")
+
+def t1(): assert Hamyon().balans == 0
+def t2():
+    h = Hamyon(); h.toldir(100); h.yech(30); assert h.balans == 70
+def t3(): xato_kutilgan("Summa musbat bo‘lishi kerak", lambda: Hamyon().toldir(0))
+def t4(): xato_kutilgan("Summa musbat bo‘lishi kerak", lambda: Hamyon().yech(-5))
+def t5():
+    h = Hamyon(); h.toldir(50)
+    xato_kutilgan("Mablag‘ yetarli emas", lambda: h.yech(51)); assert h.balans == 50
+def t6():
+    h = Hamyon(); h.toldir(50); h.yech(50); assert h.balans == 0
+def t7():
+    a, b = Hamyon(), Hamyon(); a.toldir(100); a.otkaz(b, 40)
+    assert (a.balans, b.balans) == (60, 40)
+def t8():
+    a, b = Hamyon(), Hamyon(); a.toldir(10)
+    xato_kutilgan("Mablag‘ yetarli emas", lambda: a.otkaz(b, 11))
+    assert (a.balans, b.balans) == (10, 0), "o‘tkazma yarim bajarildi"
+def t9():
+    h = Hamyon(); h.toldir(100); h.yech(30); assert h.tarix == ["+100", "-30"]
+def t10():
+    a, b = Hamyon(), Hamyon(); a.toldir(5); a.otkaz(b, 5)
+    assert a.tarix == ["+5", "-5"] and b.tarix == ["+5"]
+
+ok = 0
+for t in [t1, t2, t3, t4, t5, t6, t7, t8, t9, t10]:
+    try:
+        t(); ok += 1; print("✓", t.__name__)
+    except Exception as e:
+        print("✗", t.__name__, "-", type(e).__name__, e)
+print(f"Tests run: 10, passed: {ok}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>import org.junit.Test;</code> (JUnit 4) JUnit 5 loyihasida</td><td>test umuman topilmaydi yoki «No tests found»</td><td><code>import org.junit.jupiter.api.Test;</code></td></tr>
+    <tr><td>Test sinfi <code>src/main/java</code> da</td><td>JUnit kutubxonasi ko‘rinmaydi (scope test), kompilyatsiya xatosi</td><td>testlar — faqat <code>src/test/java</code>, xuddi shu paketda</td></tr>
+    <tr><td><code>assertEquals(q.getHp(), 0)</code></td><td>yiqilganda xabar teskari: «expected: &lt;-20&gt; but was: &lt;0&gt;»</td><td><code>assertEquals(0, q.getHp())</code> — avval kutilgan</td></tr>
+    <tr><td><code>assertEquals(0.3, a + b)</code> double bilan</td><td>yaxlitlash sababli yiqiladi</td><td><code>assertEquals(0.3, a + b, 1e-9)</code></td></tr>
+    <tr><td>Testda assert yo‘q yoki <code>try/catch</code> ichida</td><td>test hech qachon qizarmaydi — xatoni yashiradi</td><td>har testda assert; istisnoga — <code>assertThrows</code></td></tr>
+    <tr><td><code>static</code> umumiy holat, testlar bir-biriga bog‘liq</td><td>natija tartibga bog‘liq, «flaky» testlar</td><td><code>@BeforeEach</code> da yangi obyekt</td></tr>
+    <tr><td>Bitta testda 10 ta turli narsa tekshiriladi</td><td>qaysi xususiyat buzilgani noaniq</td><td>bitta test — bitta xatti-harakat; nomi buni aytsin</td></tr>
+    <tr><td>private metodni reflection bilan testlash</td><td>testlar ichki tuzilishga bog‘lanib, refaktoringda sinadi</td><td>public xatti-harakatni (API) testlang</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: Qahramon sinfidagi 3 ta xato" data-rows="16" data-desc="Test to‘plami tayyor va to‘g‘ri — o‘zgartirmang. Qahramon sinfida 3 ta xato bor: testlar qizil. Sinfni tuzating, toki 6 ta test ham yashil bo‘lsin.">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, max_hp):
+        self.ism, self.max_hp, self.hp = ism, max_hp, max_hp
+
+    def zarba_ol(self, zarba):
+        if zarba < 0:
+            raise ValueError("Zarba manfiy")
+        self.hp = self.hp - zarba
+
+    def davolan(self, miqdor):
+        if miqdor <= 0:
+            raise ValueError("Davolash manfiy")
+        self.hp = min(self.max_hp, self.hp + miqdor)
+
+    def tirikmi(self):
+        return self.hp > 0
+
+# ---- o‘zgartirmang: testlar ----
+def kutilgan_xato(f):
+    try:
+        f()
+    except ValueError:
+        return
+    raise AssertionError("ValueError kutilgan edi")
+
+def test_zarba():
+    q = Qahramon("A", 100); q.zarba_ol(30); assert q.hp == 70, q.hp
+def test_hp_manfiy_emas():
+    q = Qahramon("A", 100); q.zarba_ol(150); assert q.hp == 0, q.hp
+def test_nol_davolash():
+    q = Qahramon("A", 100); q.zarba_ol(10); q.davolan(0); assert q.hp == 90, q.hp
+def test_manfiy_davolash():
+    kutilgan_xato(lambda: Qahramon("A", 100).davolan(-1))
+def test_olik_tirilmaydi():
+    q = Qahramon("A", 100); q.zarba_ol(100); q.davolan(50); assert q.hp == 0, q.hp
+def test_max_hp():
+    q = Qahramon("A", 100); q.zarba_ol(5); q.davolan(50); assert q.hp == 100, q.hp
+
+for t in [test_zarba, test_hp_manfiy_emas, test_nol_davolash, test_manfiy_davolash, test_olik_tirilmaydi, test_max_hp]:
+    try:
+        t(); print("✓", t.__name__)
+    except Exception as e:
+        print("✗", t.__name__, "-", type(e).__name__, e)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"✓ test_zarba\n✓ test_hp_manfiy_emas\n✓ test_nol_davolash\n✓ test_manfiy_davolash\n✓ test_olik_tirilmaydi\n✓ test_max_hp","nom":"6 ta test yashil"}]</script>
+  <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, max_hp):
+        self.ism, self.max_hp, self.hp = ism, max_hp, max_hp
+
+    def zarba_ol(self, zarba):
+        if zarba < 0:
+            raise ValueError("Zarba manfiy")
+        self.hp = max(0, self.hp - zarba)          # 1-xato: HP manfiy bo‘lardi
+
+    def davolan(self, miqdor):
+        if miqdor < 0:                             # 2-xato: 0 ga davolash ruxsat
+            raise ValueError("Davolash manfiy")
+        if not self.tirikmi():                     # 3-xato: o‘lik tirilib qolardi
+            return
+        self.hp = min(self.max_hp, self.hp + miqdor)
+
+    def tirikmi(self):
+        return self.hp > 0
+
+# ---- o‘zgartirmang: testlar ----
+def kutilgan_xato(f):
+    try:
+        f()
+    except ValueError:
+        return
+    raise AssertionError("ValueError kutilgan edi")
+
+def test_zarba():
+    q = Qahramon("A", 100); q.zarba_ol(30); assert q.hp == 70, q.hp
+def test_hp_manfiy_emas():
+    q = Qahramon("A", 100); q.zarba_ol(150); assert q.hp == 0, q.hp
+def test_nol_davolash():
+    q = Qahramon("A", 100); q.zarba_ol(10); q.davolan(0); assert q.hp == 90, q.hp
+def test_manfiy_davolash():
+    kutilgan_xato(lambda: Qahramon("A", 100).davolan(-1))
+def test_olik_tirilmaydi():
+    q = Qahramon("A", 100); q.zarba_ol(100); q.davolan(50); assert q.hp == 0, q.hp
+def test_max_hp():
+    q = Qahramon("A", 100); q.zarba_ol(5); q.davolan(50); assert q.hp == 100, q.hp
+
+for t in [test_zarba, test_hp_manfiy_emas, test_nol_davolash, test_manfiy_davolash, test_olik_tirilmaydi, test_max_hp]:
+    try:
+        t(); print("✓", t.__name__)
+    except Exception as e:
+        print("✗", t.__name__, "-", type(e).__name__, e)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: Inventar sinfining qo‘riqchisi</h3>
+    <p>Bu safar sinf tayyor va to‘g‘ri — siz <b>test to‘plamini</b> yozasiz. Tekshiruvchi testlaringizni avval to‘g‘ri <code>Inventar</code> ga, so‘ng 5 ta mutantga qarshi ishga tushiradi. G‘alaba sharti: to‘g‘ri sinfda hamma testlar yashil, har bir mutant esa kamida bitta testda qizil. <span class="xp">+60 XP</span></p>
+    <p><b>Inventar qoidalari:</b> <code>Inventar(sigim)</code> — jami buyumlar soni sig‘imdan oshmaydi (aynan sig‘imgacha to‘ldirish mumkin); <code>qosh(nom, n)</code> — n musbat bo‘lmasa <code>ValueError</code>, sig‘im oshsa <code>OverflowError</code>, bir xil buyum soni qo‘shilib boradi; <code>ol(nom, n)</code> — yetarli bo‘lmasa <code>KeyError</code>, soni 0 ga tushsa buyum o‘chiriladi; <code>bormi(nom)</code>, <code>soni()</code>.</p>
+    <p><b>Maslahat:</b> har bir qoidaning <b>chegarasini</b> so‘rang: «aynan to‘la», «n = 0», «ikki marta qo‘shish», «hammasini olish», «bordan ko‘p olish». Har bir test funksiyasi <code>test_</code> bilan boshlansin va sinfni <code>K</code> parametri orqali olsin.</p>
+    <div class="w-py" data-title="Inventar uchun test to‘plami" data-rows="20">
+    <script type="text/plain" class="kod">
+def kutilgan(xato_turi, f):          # yordamchi: assertThrows
+    try:
+        f()
+    except xato_turi:
+        return
+    raise AssertionError(f"{xato_turi.__name__} kutilgan edi")
+
+def test_qoshish(K):
+    inv = K(5)
+    inv.qosh("qilich")
+    assert inv.bormi("qilich")
+    assert inv.soni() == 1
+
+# TODO: yana testlar yozing (test_ bilan boshlansin)
+
+
+# ---- o‘zgartirmang: to‘g‘ri sinf va mutantlar ----
+class Inventar:
+    def __init__(self, sigim=10):
+        self.sigim, self.b = sigim, {}
+    def soni(self):
+        return sum(self.b.values())
+    def qosh(self, nom, n=1):
+        if n <= 0: raise ValueError("n musbat bo‘lsin")
+        if self.soni() + n > self.sigim: raise OverflowError("Inventar to‘la")
+        self.b[nom] = self.b.get(nom, 0) + n
+    def ol(self, nom, n=1):
+        if self.b.get(nom, 0) < n: raise KeyError(nom)
+        self.b[nom] -= n
+        if self.b[nom] == 0: del self.b[nom]
+    def bormi(self, nom):
+        return nom in self.b
+
+class M1(Inventar):
+    def qosh(self, nom, n=1):
+        if n <= 0: raise ValueError
+        if self.soni() + n >= self.sigim: raise OverflowError
+        self.b[nom] = self.b.get(nom, 0) + n
+class M2(Inventar):
+    def qosh(self, nom, n=1):
+        if self.soni() + n > self.sigim: raise OverflowError
+        self.b[nom] = self.b.get(nom, 0) + n
+class M3(Inventar):
+    def qosh(self, nom, n=1):
+        if n <= 0: raise ValueError
+        if self.soni() + n > self.sigim: raise OverflowError
+        self.b[nom] = n
+class M4(Inventar):
+    def ol(self, nom, n=1):
+        if self.b.get(nom, 0) < n: raise KeyError(nom)
+        self.b[nom] -= n
+class M5(Inventar):
+    def ol(self, nom, n=1):
+        if nom not in self.b: raise KeyError(nom)
+        self.b[nom] -= n
+        if self.b[nom] == 0: del self.b[nom]
+
+TESTLAR = [f for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
+def yiqilganlar(K):
+    r = []
+    for t in TESTLAR:
+        try:
+            t(K)
+        except Exception:
+            r.append(t.__name__)
+    return r
+
+if not TESTLAR:
+    print("Test topilmadi")
+else:
+    y = yiqilganlar(Inventar)
+    print("To‘g‘ri sinf: barcha testlar o‘tdi" if not y else "To‘g‘ri sinfda yiqildi: " + ", ".join(y))
+    nomlar = ["aynan sig‘imgacha to‘ldirib bo‘lmaydi", "n = 0 ham qabul qilinadi", "bir xil buyum qo‘shilmaydi, ustiga yoziladi",
+              "soni 0 bo‘lsa ham buyum qoladi", "bordan ko‘p olish mumkin"]
+    olik = 0
+    for i, (M, nom) in enumerate(zip([M1, M2, M3, M4, M5], nomlar), 1):
+        q = yiqilganlar(M)
+        olik += bool(q)
+        print(f"M{i} ({nom}):", "o‘ldirildi" if q else "tirik")
+    print(f"Natija: {olik}/5 mutant o‘ldirildi")
+    </script>
+    <script type="application/json" class="testlar">[{"in":"","out":"To‘g‘ri sinf: barcha testlar o‘tdi\nM1 (aynan sig‘imgacha to‘ldirib bo‘lmaydi): o‘ldirildi\nM2 (n = 0 ham qabul qilinadi): o‘ldirildi\nM3 (bir xil buyum qo‘shilmaydi, ustiga yoziladi): o‘ldirildi\nM4 (soni 0 bo‘lsa ham buyum qoladi): o‘ldirildi\nM5 (bordan ko‘p olish mumkin): o‘ldirildi\nNatija: 5/5 mutant o‘ldirildi","nom":"5 mutantning hammasi o‘ldirilsin"}]</script>
+    <script type="text/plain" class="yechim">
+def kutilgan(xato_turi, f):          # yordamchi: assertThrows
+    try:
+        f()
+    except xato_turi:
+        return
+    raise AssertionError(f"{xato_turi.__name__} kutilgan edi")
+
+def test_qoshish(K):
+    inv = K(5)
+    inv.qosh("qilich")
+    assert inv.bormi("qilich")
+    assert inv.soni() == 1
+
+def test_aynan_sigimgacha(K):
+    inv = K(3)
+    inv.qosh("iksir", 3)
+    assert inv.soni() == 3
+    kutilgan(OverflowError, lambda: inv.qosh("tosh"))
+
+def test_nol_qoshib_bolmaydi(K):
+    kutilgan(ValueError, lambda: K(5).qosh("qalqon", 0))
+
+def test_bir_xil_buyum_qoshiladi(K):
+    inv = K(10)
+    inv.qosh("o‘q", 2)
+    inv.qosh("o‘q", 3)
+    assert inv.soni() == 5
+
+def test_hammasini_olsa_yoqoladi(K):
+    inv = K(5)
+    inv.qosh("kalit", 2)
+    inv.ol("kalit", 2)
+    assert not inv.bormi("kalit")
+
+def test_bordan_kop_olib_bolmaydi(K):
+    inv = K(5)
+    inv.qosh("oltin", 1)
+    kutilgan(KeyError, lambda: inv.ol("oltin", 2))
+
+
+# ---- o‘zgartirmang: to‘g‘ri sinf va mutantlar ----
+class Inventar:
+    def __init__(self, sigim=10):
+        self.sigim, self.b = sigim, {}
+    def soni(self):
+        return sum(self.b.values())
+    def qosh(self, nom, n=1):
+        if n <= 0: raise ValueError("n musbat bo‘lsin")
+        if self.soni() + n > self.sigim: raise OverflowError("Inventar to‘la")
+        self.b[nom] = self.b.get(nom, 0) + n
+    def ol(self, nom, n=1):
+        if self.b.get(nom, 0) < n: raise KeyError(nom)
+        self.b[nom] -= n
+        if self.b[nom] == 0: del self.b[nom]
+    def bormi(self, nom):
+        return nom in self.b
+
+class M1(Inventar):
+    def qosh(self, nom, n=1):
+        if n <= 0: raise ValueError
+        if self.soni() + n >= self.sigim: raise OverflowError
+        self.b[nom] = self.b.get(nom, 0) + n
+class M2(Inventar):
+    def qosh(self, nom, n=1):
+        if self.soni() + n > self.sigim: raise OverflowError
+        self.b[nom] = self.b.get(nom, 0) + n
+class M3(Inventar):
+    def qosh(self, nom, n=1):
+        if n <= 0: raise ValueError
+        if self.soni() + n > self.sigim: raise OverflowError
+        self.b[nom] = n
+class M4(Inventar):
+    def ol(self, nom, n=1):
+        if self.b.get(nom, 0) < n: raise KeyError(nom)
+        self.b[nom] -= n
+class M5(Inventar):
+    def ol(self, nom, n=1):
+        if nom not in self.b: raise KeyError(nom)
+        self.b[nom] -= n
+        if self.b[nom] == 0: del self.b[nom]
+
+TESTLAR = [f for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
+def yiqilganlar(K):
+    r = []
+    for t in TESTLAR:
+        try:
+            t(K)
+        except Exception:
+            r.append(t.__name__)
+    return r
+
+if not TESTLAR:
+    print("Test topilmadi")
+else:
+    y = yiqilganlar(Inventar)
+    print("To‘g‘ri sinf: barcha testlar o‘tdi" if not y else "To‘g‘ri sinfda yiqildi: " + ", ".join(y))
+    nomlar = ["aynan sig‘imgacha to‘ldirib bo‘lmaydi", "n = 0 ham qabul qilinadi", "bir xil buyum qo‘shilmaydi, ustiga yoziladi",
+              "soni 0 bo‘lsa ham buyum qoladi", "bordan ko‘p olish mumkin"]
+    olik = 0
+    for i, (M, nom) in enumerate(zip([M1, M2, M3, M4, M5], nomlar), 1):
+        q = yiqilganlar(M)
+        olik += bool(q)
+        print(f"M{i} ({nom}):", "o‘ldirildi" if q else "tirik")
+    print(f"Natija: {olik}/5 mutant o‘ldirildi")
+    </script></div>
+    <p style="margin-top:12px"><b>Java’da xuddi shu ish:</b> testlaringizni <code>InventarTest</code> ga ko‘chiring (<code>assertThrows(OverflowError…)</code> o‘rniga o‘zingizning <code>InventarTolaException</code> ingiz) va <code>pitest-maven</code> plagini bilan <code>mvn org.pitest:pitest-maven:mutationCoverage</code> ni ishga tushiring — PIT xuddi shunday «killed / survived» hisobotini HTML ko‘rinishida beradi.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Testlar — <code>src/test/java</code> da, <code>@Test</code> — <code>org.junit.jupiter.api</code> paketidan.</li>
+    <li>AAA: tayyorla → bajar → tasdiqla. Bitta test — bitta xatti-harakat.</li>
+    <li><code>assertEquals(kutilgan, haqiqiy)</code>; double — delta bilan; istisno — <code>assertThrows</code>.</li>
+    <li><code>@BeforeEach</code> — har testga yangi fixture; testlar bir-biriga bog‘liq emas.</li>
+    <li>Chegaralar: 0, 1, max, max+1, manfiy, bo‘sh, null — parametrlangan test bilan.</li>
+    <li>Qamrov ≠ sifat. Mutantlarni o‘ldira oladigan testlar — kuchli testlar.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-pul:</span><b>Payme / Click</b>To‘lov tizimlarida «summa 0 yoki manfiy», «balansdan ko‘p» kabi holatlar uchun minglab avtomatik testlar har bir o‘zgarishdan keyin ishlaydi.</div>
+    <div><span class="e">:ik-oyin:</span><b>O‘yin studiyalari</b>Jang formulasi (zarba, himoya, kritik zarba) unit testlar bilan qo‘riqlanadi: balans o‘zgarsa, qaysi qoida buzilgani darhol ko‘rinadi.</div>
+    <div><span class="e">:ik-server:</span><b>CI (GitHub Actions)</b>Keyingi laboratoriyada ko‘rasiz: har bir push’dan keyin <code>mvn test</code> avtomatik ishlaydi, qizil testli kod asosiy tarmoqqa qo‘shilmaydi.</div>
+  </div>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"<code>assertEquals(0, q.getHp())</code> yiqilib, hisobotda «expected: &lt;0&gt; but was: &lt;-20&gt;» chiqdi. Bu nimani bildiradi?","o":["Kod 0 qaytarishi kerak edi, lekin −20 qaytardi","Test 0 ni noto‘g‘ri kutgan","Kompilyatsiya xatosi","Test o‘tkazib yuborilgan"],"a":0,"e":"Birinchi argument — kutilgan qiymat, ikkinchisi — kodning haqiqiy natijasi."},
+   {"q":"Har bir testdan oldin yangi <code>Qahramon</code> obyekti yaratish uchun qaysi annotatsiya?","o":["@BeforeEach","@BeforeAll","@Test","@AfterEach"],"a":0,"e":"@BeforeEach har bir test oldidan; @BeforeAll — bir marta, static."},
+   {"q":"Metod manfiy argumentda <code>IllegalArgumentException</code> otishini qanday tekshirasiz?","o":["<code>assertThrows(IllegalArgumentException.class, () -&gt; q.zarbaOl(-5))</code>","<code>assertEquals(IllegalArgumentException, q.zarbaOl(-5))</code>","<code>try { q.zarbaOl(-5); } catch (Exception e) {}</code>","<code>assertFalse(q.zarbaOl(-5))</code>"],"a":0,"e":"assertThrows istisno bo‘lmasa yoki boshqa tur bo‘lsa testni yiqitadi va istisnoni qaytaradi."},
+   {"q":"<code>@ParameterizedTest</code> + 5 qatorli <code>@CsvSource</code> va yana 3 ta oddiy <code>@Test</code>. Hisobotda «Tests run» nechta?","o":["8","4","5","1"],"a":0,"e":"Parametrlangan testning har bir qatori alohida test: 5 + 3 = 8."},
+   {"q":"Testlar kodning 100% qatorini qamraydi, lekin mutant (<code>&lt;</code> → <code>&lt;=</code>) tirik qoldi. Nima qilish kerak?","o":["Chegaraviy qiymat (masalan, aynan 0) uchun test qo‘shish","Qamrov 100% — boshqa hech narsa kerak emas","Mutantni o‘chirish","assertTrue ni assertEquals ga almashtirish"],"a":0,"e":"&lt; va &lt;= faqat chegaraviy qiymatda farq qiladi — aynan shu qiymatni tekshiruvchi test kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Unit test nima va u integratsion testdan nimasi bilan farq qiladi?</summary><p>Unit test bitta kichik birlikni (metod, sinf) tashqi tizimlarsiz (baza, tarmoq, fayl) tekshiradi; tez va izolyatsiyalangan. Integratsion test bir nechta komponentning birga ishlashini (masalan, servis + haqiqiy baza) tekshiradi.</p></details>
+    <details class="qa"><summary>JUnit 5 qanday modullardan iborat?</summary><p>JUnit Platform (testlarni topish va ishga tushirish, IDE/Maven bilan bog‘lanish), JUnit Jupiter (yangi dasturlash modeli: @Test, Assertions, kengaytmalar), JUnit Vintage (JUnit 3/4 testlarini ishga tushirish uchun).</p></details>
+    <details class="qa"><summary>AAA tuzilmasini misol bilan tushuntiring.</summary><p>Arrange — <code>Hamyon h = new Hamyon(); h.toldir(50_000);</code>, Act — <code>h.yech(20_000);</code>, Assert — <code>assertEquals(30_000, h.getBalans());</code>. Bo‘limlar orasini bo‘sh qator bilan ajratish o‘qishni osonlashtiradi.</p></details>
+    <details class="qa"><summary>@BeforeEach va @BeforeAll farqi nimada?</summary><p>@BeforeEach — har bir testdan oldin (yangi fixture), @BeforeAll — butun sinf uchun bir marta, static metod bo‘lishi kerak (masalan, og‘ir resursni bir marta tayyorlash).</p></details>
+    <details class="qa"><summary>Failure va Error qanday farqlanadi?</summary><p>Failure — assertion bajarilmadi (natija kutilganga teng emas). Error — test kutilmagan istisno bilan to‘xtadi (NullPointerException, ArithmeticException va h.k.).</p></details>
+    <details class="qa"><summary>Parametrlangan test nima uchun kerak? Qaysi manbalar bor?</summary><p>Bir xil mantiqni ko‘p ma’lumotda takrorlamaslik uchun. Manbalar: @ValueSource (bitta qiymatlar), @CsvSource (bir nechta ustun), @CsvFileSource (CSV fayl), @MethodSource (metod qaytargan oqim), @EnumSource.</p></details>
+    <details class="qa"><summary>Chegaraviy holatlarga misollar keltiring.</summary><p>Son uchun: 0, 1, −1, maksimum, maksimum+1; satr uchun: bo‘sh, faqat bo‘shliq, juda uzun, null; kolleksiya uchun: bo‘sh, bitta element, to‘la; sana uchun: 29-fevral, yil oxiri.</p></details>
+    <details class="qa"><summary>Line coverage va branch coverage farqi nimada?</summary><p>Line — qaysi qatorlar kamida bir marta bajarilgan; branch — har bir shartning ikkala natijasi (true va false) sinalganmi. <code>if (x &lt; 0) return;</code> qatori bitta test bilan «qamralishi» mumkin, lekin tarmoqlarning yarmi sinalmagan bo‘ladi.</p></details>
+    <details class="qa"><summary>Mutatsion test nima va u nimani o‘lchaydi?</summary><p>Kodga kichik o‘zgartirishlar (mutantlar: <code>&lt;</code> → <code>&lt;=</code>, <code>+</code> → <code>-</code>, shartni o‘chirish) kiritib, testlar ularni ushlay olishini tekshirish. O‘ldirilgan mutantlar ulushi testlarning haqiqiy «kuchini» ko‘rsatadi.</p></details>
+    <details class="qa"><summary>TDD sikli qanday?</summary><p>Red → Green → Refactor: avval yiqiladigan test yoziladi, keyin uni o‘tkazadigan eng sodda kod, so‘ng testlar yashil qolgan holda kod tozalanadi (refaktoring).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«JUnit/NUnit bilan testlash»</b> (4 soat). Variantingizdagi sinfni Java’da yozing va JUnit 5 bilan to‘liq test to‘plamini tuzing (C# ni tanlasangiz — NUnit: <code>[Test]</code>, <code>[SetUp]</code>, <code>[TestCase]</code>, <code>Assert.That</code>).</p>
+  <ol class="num-list">
+    <li>Sinf: kamida 4 ta public metod, validatsiya va o‘z istisno sinfingiz.</li>
+    <li>Testlar: kamida 10 ta, shu jumladan 1 ta <code>@ParameterizedTest</code>, 2 ta <code>assertThrows</code>, 1 ta <code>assertAll</code>; har bir test nomi xatti-harakatni aytsin.</li>
+    <li>Qamrov hisoboti (IntelliJ yoki JaCoCo): kamida 90% qator qamrovi; qamralmagan joylar tahlili.</li>
+    <li>Ixtiyoriy (+bonus): PIT bilan mutatsion hisobot.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["BankHisobi: toldir, yech, otkaz, foiz qo‘shish; minus balans va limitlar uchun testlar.",
+   "Savat (onlayn do‘kon): mahsulot qo‘shish/o‘chirish, miqdor, promokod, jami summa; bo‘sh savat va manfiy miqdor holatlari.",
+   "Kutubxona kitob ijarasi: berish, qaytarish, kechikish jarimasi (kunlar bo‘yicha), limit 3 ta kitob.",
+   "Qahramon va Jang: hujum, himoya, kritik zarba (tasodifiylikni Random seed bilan boshqarib testlang).",
+   "Taymer / Pomodoro: boshlash, pauza, davom, tugash; vaqtni Clock orqali soxtalashtirib testlash.",
+   "Parol tekshiruvchi: uzunlik, katta/kichik harf, raqam, maxsus belgi, taqiqlangan so‘zlar — parametrlangan testlar.",
+   "Matritsa sinfi: qo‘shish, ko‘paytirish, transponirlash, o‘lchamlar mos kelmasa istisno.",
+   "Navbat (elektron navbat tizimi): navbat olish, chaqirish, VIP ustuvorlik, bo‘sh navbatdan chaqirish.",
+   "Kasr (Fraction): qisqartirish, qo‘shish, bo‘lish, maxraj 0 — istisno, equals/hashCode.",
+   "Avtoturargoh: kirish/chiqish vaqti bo‘yicha to‘lov, tungi tarif, to‘la turargoh holati.",
+   "Talaba reytingi: baholar qo‘shish, o‘rtacha, GPA ga o‘tkazish (chegaraviy ballar 55/71/86).",
+   "Valyuta konvertori: kurslar jadvali, yaxlitlash (BigDecimal), noma’lum valyuta — istisno."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Sinf to‘g‘ri ishlaydi, validatsiya va o‘z istisnosi bor</td><td>1</td></tr>
+    <tr><td>Testlar talab qilingan turlarni o‘z ichiga oladi, barchasi yashil</td><td>2</td></tr>
+    <tr><td>Chegaraviy va xato holatlar qamrab olingan, qamrov ≥ 90%</td><td>1</td></tr>
+    <tr><td>Test nomlari, AAA tuzilmasi, hisobot va xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Unit test</b>Bitta sinf yoki metodni avtomatik, tez va izolyatsiyada tekshiradi; har o‘zgarishdan keyin qayta ishlaydi.</div>
+    <div><b>JUnit 5</b>pom.xml da junit-jupiter (scope test), testlar src/test/java da, <code>mvn test</code> yoki IDE’dagi ▶.</div>
+    <div><b>AAA</b>Arrange → Act → Assert; bitta test — bitta xatti-harakat, nomi uni aytadi.</div>
+    <div><b>Assertion’lar</b>assertEquals (kutilgan birinchi), delta bilan double, assertThrows, assertAll.</div>
+    <div><b>Fixture</b>@BeforeEach — har testga yangi obyekt; static umumiy holatdan qoching.</div>
+    <div><b>Parametrlar</b>@ParameterizedTest + @CsvSource — chegaraviy qiymatlar jadvali bitta metodda.</div>
+    <div><b>Hisobot</b>Failures — natija noto‘g‘ri, Errors — kutilmagan istisno; qizil satr xatoning manzilini aytadi.</div>
+    <div><b>Sifat</b>Qamrov qaysi kod ishlaganini, mutatsion test esa testlar xatoni ushlay olishini ko‘rsatadi.</div>
+  </div>
+</section>

@@ -1,0 +1,906 @@
+<!--meta
+{
+  "lead": "Markaziy bank dollar kursini e’lon qildi — bir zumda bank ilovalari, Telegram botlar va SMS xizmatlari yangi raqamni ko‘rsatadi. Markaziy bank ularning har birini alohida «bilmaydi»: ular shunchaki <b>obuna bo‘lgan</b>. Bu laboratoriyada <b>Observer</b> (kuzatuvchi) namunasini Java’da qo‘lda va standart <code>PropertyChangeSupport</code> bilan yozasiz, push va pull modellarini animatsiyada solishtirasiz, so‘ng 7 ta topshiriq va futbol jonli efiri boss-loyihasini Python’da bajarasiz.",
+  "goals": [
+    "Subject va Observer rollarini, attach/detach/notify amallarini tushuntira olasiz",
+    "Observer namunasini Java’da interfeys orqali va java.beans.PropertyChangeSupport bilan amalga oshira olasiz",
+    "push va pull modellari hamda klassik Observer va Publish/Subscribe (event bus) farqini ko‘rsata olasiz",
+    "xabar berish paytida obunani bekor qilish, takroriy obuna va «o‘zgarmagan qiymat» kabi tuzoqlarni hal qila olasiz",
+    "mavzu (topic) bo‘yicha obuna bo‘ladigan hodisalar shinasini yoza olasiz",
+    "Observer’ni Python’da yozib, avtomatik testlardan o‘tkaza olasiz"
+  ],
+  "z": "Obuna bo‘l — xabar o‘zi keladi",
+  "pyto": "Qal’a minorasida qo‘ng‘iroq bor. Qo‘ng‘iroqchi kim eshitishini bilmaydi — u faqat chaladi. Novvoy, soqchi va jarchi esa o‘zi uchun kerakli ishni qiladi. Observer’ning butun sehri shu: <b>xabar beruvchi tinglovchilarning sinfini bilmaydi</b>, faqat ularning interfeysini biladi."
+}
+-->
+<style>
+  #a17-ps .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  #a17-ps .ctl input[type=number]{width:110px;font:inherit;padding:4px 6px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+  #a17-ps svg{width:100%;height:auto;background:var(--surface-2);border:1px solid var(--line);border-radius:12px}
+  #a17-ps svg text{fill:var(--text);font-family:var(--f-mono);font-size:12px}
+  #a17-ps svg .sm{font-size:10.5px;fill:var(--text-2)}
+  #a17-ps .ob{cursor:pointer}
+  #a17-ps .ob rect{fill:var(--surface);stroke:var(--accent-2);stroke-width:1.5}
+  #a17-ps .ob:hover rect{stroke:var(--bad)}
+  #a17-ps .ln{stroke:var(--line-2);stroke-width:1.4;stroke-dasharray:4 4}
+  #a17-ps .log{margin-top:10px;font:12.5px/1.6 var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;max-height:170px;overflow:auto;white-space:pre-wrap}
+  .a17-svg text{fill:var(--text);font-family:var(--f-mono);font-size:11.5px}
+  .a17-svg .sm{font-size:10.5px;fill:var(--text-2)}
+  .a17-svg .bx{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.3}
+  .a17-svg .bx2{fill:var(--surface-2);stroke:var(--accent-2);stroke-width:1.3}
+  .a17-svg .ln{stroke:var(--line-2);stroke-width:1.4;fill:none}
+</style>
+
+<div class="hook"><b class="q">YouTube’da «qo‘ng‘iroqcha»ni bosganingizda nima bo‘ladi?</b><p>Siz kanal egasining «xabar beriladiganlar ro‘yxati»ga qo‘shilasiz. Yangi video chiqqanda kanal ro‘yxatni boshidan oxirigacha aylanib, har biriga bildirishnoma jo‘natadi. Kanal sizning telefoningiz qanday ekanini, bildirishnomani qanday ko‘rsatishini bilmaydi — bu sizning ilovangizning ishi. Bu g‘oya dasturlashda shunchalik ko‘p uchraydiki (GUI tugmalari, Excel formulalari, React holati, birja kotirovkalari), unga alohida nom berilgan: <b>Observer</b>.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Observer (kuzatuvchi) namunasi","d":"Obyektlar orasida «biri-ko‘pga» bog‘lanish: bitta obyekt (Subject) holati o‘zgarganda unga bog‘liq barcha obyektlar avtomatik xabardor qilinadi (GoF, xulq-atvor namunasi)."},
+   {"t":"Subject (Publisher, Observable)","d":"Kuzatiladigan obyekt: kuzatuvchilar ro‘yxatini saqlaydi, ularni qo‘shadi/olib tashlaydi va xabar beradi."},
+   {"t":"Observer (Subscriber, Listener)","d":"Xabar oluvchi obyekt: umumiy interfeysni (masalan, <code>yangilandi(...)</code>) amalga oshiradi."},
+   {"t":"attach / detach / notify","d":"Obuna qilish, obunani bekor qilish, barcha obunachilarga xabar berish. Java’da odatda <code>addXxxListener</code>, <code>removeXxxListener</code>, <code>fireXxx</code>."},
+   {"t":"Push modeli","d":"Subject o‘zgargan ma’lumotni xabar bilan birga yuboradi: <code>yangilandi(\"USD\", 12930)</code>."},
+   {"t":"Pull modeli","d":"Subject faqat «o‘zgardim» deydi, kuzatuvchi kerakli ma’lumotni o‘zi so‘rab oladi: <code>yangilandi(subject)</code> → <code>subject.getUsd()</code>."},
+   {"t":"Publish/Subscribe (hodisalar shinasi)","d":"Nashr qiluvchi va obunachilar orasida vositachi (event bus, broker) bo‘ladi; obuna mavzu (topic) bo‘yicha. Ular bir-birini umuman bilmaydi."},
+   {"t":"Bo‘sh bog‘lanish (loose coupling)","d":"Subject kuzatuvchilarning aniq sinflarini bilmaydi — yangi kuzatuvchi qo‘shish Subject kodini o‘zgartirmaydi (Open/Closed)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Observer xulq-atvor namunasini Java’da (qo‘lda va <code>java.beans</code> vositalari bilan) amalga oshirish, push/pull modellari va Publish/Subscribe yondashuvini taqqoslash, tipik xatolarni aniqlash va Python’da testlanadigan yechimlar yaratish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter; JDK 17+, IntelliJ IDEA (bepul rejim) yoki VS Code; shu sahifadagi Python (Pyodide) vidjetlari va «Obuna animatori».</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va UML sxemani daftaringizga chizing.</li>
+    <li>Namunaviy topshiriq 1: «Valyuta kursi» Subject’ini Java’da yozing va natijani tekshiring.</li>
+    <li>Obuna animatorida push va pull rejimlarini sinang; obunachini o‘chirib, xabar kimga bormasligini kuzating.</li>
+    <li>Namunaviy topshiriq 2: <code>PropertyChangeSupport</code> bilan qahramon HP kuzatuvini yozing.</li>
+    <li>Sinov ishlarida natijani oldindan ayting.</li>
+    <li>7 ta mustaqil topshiriq va Boss level’ni Python’da bajarib, <b>Tekshirish</b> tugmasi bilan testdan o‘tkazing.</li>
+    <li>Hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Observer’ning UML sinf diagrammasi (Subject, Observer interfeysi, kamida 2 ta konkret kuzatuvchi)</li>
+    <li data-pts="1">«Valyuta kursi» Java kodi va konsol natijasi (skrinshot)</li>
+    <li data-pts="1">PropertyChangeSupport misoli va push/pull modellarining 3 ta farqi (jadval)</li>
+    <li data-pts="1">Python topshiriqlari va Boss natijalari (yashil testlar skrinshoti), qisqa xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <figure class="fig">
+    <svg class="a17-svg" viewBox="0 0 660 210" role="img" aria-label="Observer UML">
+      <rect class="bx" x="10" y="10" width="250" height="110" rx="8"/>
+      <text x="135" y="30" text-anchor="middle">ValyutaKursi (Subject)</text>
+      <path class="ln" d="M10 38 H260 M10 62 H260"/>
+      <text x="20" y="55">- kuzatuvchilar: List&lt;KursKuzatuvchi&gt;</text>
+      <text x="20" y="80">+ obunaBol(k)</text><text x="20" y="96">+ obunaniBekorQil(k)</text><text x="20" y="112">+ setUsd(kurs)  // notify</text>
+      <rect class="bx2" x="380" y="10" width="270" height="60" rx="8"/>
+      <text x="515" y="30" text-anchor="middle">«interface» KursKuzatuvchi</text>
+      <text x="390" y="55">+ yangilandi(valyuta, kurs)</text>
+      <rect class="bx2" x="330" y="140" width="100" height="40" rx="8"/><text x="380" y="164" text-anchor="middle">BankIlovasi</text>
+      <rect class="bx2" x="445" y="140" width="100" height="40" rx="8"/><text x="495" y="164" text-anchor="middle">TelegramBot</text>
+      <rect class="bx2" x="560" y="140" width="90" height="40" rx="8"/><text x="605" y="164" text-anchor="middle">SmsXizmat</text>
+      <path class="ln" d="M260 40 H380"/><text class="sm" x="270" y="34">1 → *</text>
+      <path class="ln" stroke-dasharray="5 4" d="M380 140 V110 H515 V70 M495 140 V110 M605 140 V110 H515"/>
+      <text class="sm" x="135" y="150" text-anchor="middle">Subject faqat interfeysni biladi:</text>
+      <text class="sm" x="135" y="166" text-anchor="middle">for (k : kuzatuvchilar) k.yangilandi(...)</text>
+    </svg>
+    <figcaption><b>17.1-rasm.</b> Observer namunasining sinf diagrammasi. Uzuq chiziqlar — interfeysni amalga oshirish (realization).</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">17.1-jadval. Klassik Observer va Publish/Subscribe</div>
+  <table><thead><tr><th>Mezon</th><th>Observer</th><th>Publish/Subscribe</th></tr></thead><tbody>
+    <tr><td>Kim kimni biladi?</td><td>Subject kuzatuvchilar ro‘yxatini (interfeys orqali) saqlaydi</td><td>Nashriyotchi ham, obunachi ham faqat vositachini (shina/broker) biladi</td></tr>
+    <tr><td>Obuna nimaga?</td><td>Aniq obyektga</td><td>Mavzu (topic) yoki hodisa turiga</td></tr>
+    <tr><td>Bajarilish</td><td>Odatda sinxron, bitta jarayonda</td><td>Ko‘pincha asinxron, hatto turli serverlarda (Kafka, RabbitMQ)</td></tr>
+    <tr><td>Java’dagi misol</td><td>Swing <code>addActionListener</code>, <code>PropertyChangeSupport</code></td><td>Spring <code>ApplicationEventPublisher</code>, JMS, Kafka</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Eskirgan API</span><p>Java’da <code>java.util.Observable</code> sinfi va <code>java.util.Observer</code> interfeysi bor, lekin ular <b>Java 9 dan beri deprecated</b> (eskirgan): Observable — sinf (interfeys emas), shuning uchun boshqa sinfdan meros olgan Subject undan foydalana olmaydi, xabarlar tartibi va oqimlar xavfsizligi aniqlanmagan. O‘rniga o‘z interfeysingiz, <code>java.beans.PropertyChangeSupport</code> yoki reaktiv oqimlar (<code>java.util.concurrent.Flow</code>) tavsiya etiladi.</p></div>
+</section>
+
+<section class="sec" data-toc="Observer Pattern" data-sub="17-laboratoriya">
+  <h2>Observer Pattern</h2>
+  <p class="lead-p">Ikki namunaviy topshiriq: avval Observer’ni qo‘lda (o‘z interfeysimiz bilan), keyin Java standart kutubxonasidagi tayyor vosita bilan. Oralig‘ida — obunalarni «jonli» ko‘rsatuvchi animator.</p>
+
+  <h3>Namunaviy topshiriq 1. Valyuta kursi va uning kuzatuvchilari</h3>
+  <ol class="steps">
+    <li><div class="st-title">Observer interfeysi</div><p><code>interface KursKuzatuvchi { void yangilandi(String valyuta, int kurs); }</code> — bitta metod, demak lambda bilan ham yozsa bo‘ladi.</p></li>
+    <li><div class="st-title">Subject</div><p><code>ValyutaKursi</code>: <code>List&lt;KursKuzatuvchi&gt;</code>, <code>obunaBol</code>, <code>obunaniBekorQil</code>. <code>setUsd()</code> holatni o‘zgartirib, hammaga xabar beradi (push).</p></li>
+    <li><div class="st-title">O‘zgarmagan qiymat</div><p>Kurs avvalgisiga teng bo‘lsa — xabar yubormaymiz. Aks holda obunachilar «spam» oladi.</p></li>
+    <li><div class="st-title">Kuzatuvchilar</div><p>Bank ilovasi, Telegram bot (oldingi kursni eslab, o‘sish/tushishni ko‘rsatadi) va lambda ko‘rinishidagi SMS ogohlantirish.</p></li>
+  </ol>
+  <pre class="code" data-lang="java"><span class="code-cap">KursDemo.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
+<span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">interface</span> <span class="tb">KursKuzatuvchi</span> {
+    <span class="tk">void</span> yangilandi(<span class="tb">String</span> valyuta, <span class="tk">int</span> kurs);
+}
+
+<span class="tk">class</span> <span class="tb">ValyutaKursi</span> {                                        <span class="tc">// Subject</span>
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">List</span>&lt;<span class="tb">KursKuzatuvchi</span>&gt; kuzatuvchilar = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;();
+    <span class="tk">private</span> <span class="tk">int</span> usd;
+
+    <span class="tk">void</span> obunaBol(<span class="tb">KursKuzatuvchi</span> k) { kuzatuvchilar.add(k); }
+    <span class="tk">void</span> obunaniBekorQil(<span class="tb">KursKuzatuvchi</span> k) { kuzatuvchilar.remove(k); }
+
+    <span class="tk">void</span> setUsd(<span class="tk">int</span> yangi) {
+        <span class="tk">if</span> (yangi == usd) <span class="tk">return</span>;                           <span class="tc">// o'zgarmasa xabar yo'q</span>
+        usd = yangi;
+        <span class="tk">for</span> (<span class="tb">KursKuzatuvchi</span> k : kuzatuvchilar) k.yangilandi(<span class="ts">"USD"</span>, usd);   <span class="tc">// push</span>
+    }
+}
+
+<span class="tk">class</span> <span class="tb">BankIlovasi</span> <span class="tk">implements</span> <span class="tb">KursKuzatuvchi</span> {
+    <span class="tk">public</span> <span class="tk">void</span> yangilandi(<span class="tb">String</span> v, <span class="tk">int</span> kurs) {
+        <span class="tb">System</span>.out.println("[<span class="tb">Bank</span>] <span class="tn">1</span> <span class="ts">" + v + "</span> = <span class="ts">" + kurs + "</span> so'm");
+    }
+}
+
+<span class="tk">class</span> <span class="tb">TelegramBot</span> <span class="tk">implements</span> <span class="tb">KursKuzatuvchi</span> {
+    <span class="tk">private</span> <span class="tk">int</span> oldingi = <span class="tn">0</span>;
+    <span class="tk">public</span> <span class="tk">void</span> yangilandi(<span class="tb">String</span> v, <span class="tk">int</span> kurs) {
+        <span class="tb">String</span> belgi = oldingi == <span class="tn">0</span> ? <span class="ts">""</span> : (kurs &gt; oldingi ? <span class="ts">" (+)"</span> : <span class="ts">" (-)"</span>);
+        <span class="tb">System</span>.out.println(<span class="ts">"[Bot] "</span> + v + <span class="ts">": "</span> + kurs + belgi);
+        oldingi = kurs;
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">KursDemo</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">ValyutaKursi</span> markaziyBank = <span class="tk">new</span> <span class="tb">ValyutaKursi</span>();
+        <span class="tb">BankIlovasi</span> bank = <span class="tk">new</span> <span class="tb">BankIlovasi</span>();
+        markaziyBank.obunaBol(bank);
+        markaziyBank.obunaBol(<span class="tk">new</span> <span class="tb">TelegramBot</span>());
+        markaziyBank.obunaBol((v, k) -&gt; {                   <span class="tc">// lambda-kuzatuvchi</span>
+            <span class="tk">if</span> (k &gt; <span class="tn">12900</span>) <span class="tb">System</span>.out.println(<span class="ts">"[SMS] Diqqat! "</span> + v + " <span class="tn">12900</span> dan oshdi");
+        });
+
+        markaziyBank.setUsd(<span class="tn">12850</span>);
+        markaziyBank.setUsd(<span class="tn">12850</span>);                          <span class="tc">// o'zgarmadi</span>
+        markaziyBank.setUsd(<span class="tn">12930</span>);
+        markaziyBank.obunaniBekorQil(bank);
+        markaziyBank.setUsd(<span class="tn">12880</span>);
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac KursDemo.java &amp;&amp; java KursDemo</span></div><pre>[Bank] 1 USD = 12850 so'm
+[Bot] USD: 12850
+[Bank] 1 USD = 12930 so'm
+[Bot] USD: 12930 (+)
+[SMS] Diqqat! USD 12900 dan oshdi
+[Bot] USD: 12880 (-)</pre></div>
+  <p>Ikkinchi <code>setUsd(12850)</code> hech narsa chiqarmadi (qiymat o‘zgarmadi); obunasi bekor qilingan bank oxirgi xabarni olmadi. Kurslar — o‘quv misoli uchun shartli raqamlar.</p>
+
+  <h3>Simulyator: obuna animatori</h3>
+  <p>Chapda — Subject (Markaziy bank), o‘ngda — kuzatuvchilar. Kurs kiriting va «E’lon qilish»ni bosing: xabar har bir obunachiga «uchib» boradi. Kuzatuvchini bosib, obunani bekor qiling. <b>Pull</b> rejimida Subject faqat «o‘zgardim» deydi va har bir kuzatuvchi qiymatni o‘zi so‘raydi — strelkalar sonini solishtiring.</p>
+  <div class="card" id="a17-ps">
+    <div class="ctl">
+      <label>Kurs: <input type="number" class="a17-k" value="12930" step="10"></label>
+      <button class="btn sm primary a17-pub" type="button">E’lon qilish (notify)</button>
+      <label><input type="radio" name="a17-m" value="push" checked> push</label>
+      <label><input type="radio" name="a17-m" value="pull"> pull</label>
+    </div>
+    <div class="ctl">
+      <span>Obuna qilish:</span>
+      <button class="btn sm a17-add" type="button" data-t="Bank ilovasi">Bank ilovasi</button>
+      <button class="btn sm a17-add" type="button" data-t="Telegram bot">Telegram bot</button>
+      <button class="btn sm a17-add" type="button" data-t="SMS xizmati">SMS xizmati</button>
+      <button class="btn sm a17-add" type="button" data-t="Grafik">Grafik</button>
+      <button class="btn sm a17-add" type="button" data-t="Hamyon">Hamyon</button>
+    </div>
+    <svg viewBox="0 0 600 300" class="a17-sv" role="img" aria-label="Obuna animatori"></svg>
+    <div class="log a17-log">Jurnal bo‘sh.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a17-ps'); if(!w) return;
+    var sv=w.querySelector('.a17-sv'), NS='http://www.w3.org/2000/svg', obs=[], qiymat=null, band=false, xabarlar=0;
+    var S={x:100,y:150};
+    function el(t,a,p){ var e=document.createElementNS(NS,t); for(var k in a) e.setAttribute(k,a[k]); (p||sv).appendChild(e); return e; }
+    function log(s){ var L=w.querySelector('.a17-log'); if(L.textContent==='Jurnal bo‘sh.') L.textContent=''; L.textContent=s+'\n'+L.textContent; }
+    function poz(i){ var n=obs.length; return {x:470,y: n===1?150: 40+i*(220/(n-1))}; }
+    function chiz(){
+      sv.innerHTML='';
+      obs.forEach(function(o,i){ var p=poz(i); el('line',{x1:S.x+55,y1:S.y,x2:p.x-60,y2:p.y,'class':'ln'}); });
+      var g=el('g',{}); el('circle',{cx:S.x,cy:S.y,r:52,fill:'rgba(251,191,36,.15)',stroke:'#FBBF24','stroke-width':2},g);
+      var t1=el('text',{x:S.x,y:S.y-6,'text-anchor':'middle'},g); t1.textContent='Markaziy bank';
+      var t2=el('text',{x:S.x,y:S.y+12,'text-anchor':'middle','class':'sm'},g); t2.textContent='USD = '+(qiymat===null?'—':qiymat);
+      var t3=el('text',{x:S.x,y:S.y+28,'text-anchor':'middle','class':'sm'},g); t3.textContent='obunachilar: '+obs.length;
+      obs.forEach(function(o,i){ var p=poz(i); var gg=el('g',{'class':'ob'}); el('rect',{x:p.x-60,y:p.y-20,width:120,height:40,rx:9},gg);
+        var a=el('text',{x:p.x,y:p.y-3,'text-anchor':'middle'},gg); a.textContent=o.t; var b=el('text',{x:p.x,y:p.y+13,'text-anchor':'middle','class':'sm'},gg); b.textContent=o.v===null?'hali xabar yo‘q':'oldi: '+o.v;
+        var tt=el('title',{},gg); tt.textContent='Bosing — obunani bekor qilish';
+        gg.addEventListener('click',function(){ if(band) return; obs.splice(obs.indexOf(o),1); log('detach: '+o.t+' obunani bekor qildi'); chiz(); }); });
+      if(!obs.length){ var e=el('text',{x:470,y:150,'text-anchor':'middle','class':'sm'}); e.textContent='Hali obunachi yo‘q — yuqoridan qo‘shing'; }
+    }
+    function uch(x1,y1,x2,y2,rang,dt,tugadi){ var c=el('circle',{cx:x1,cy:y1,r:7,fill:rang}); var t0=Date.now();
+      var tm=setInterval(function(){ var k=Math.min(1,(Date.now()-t0)/dt); c.setAttribute('cx',x1+(x2-x1)*k); c.setAttribute('cy',y1+(y2-y1)*k); if(k>=1){ clearInterval(tm); c.remove(); tugadi&&tugadi(); } },16); }
+    w.querySelectorAll('.a17-add').forEach(function(b){ b.addEventListener('click',function(){ if(band) return; var t=b.getAttribute('data-t');
+      if(obs.some(function(o){return o.t===t;})){ log('attach: '+t+' allaqachon obuna (takroriy obuna rad etildi)'); return; }
+      if(obs.length>=5) return; obs.push({t:t,v:null}); log('attach: '+t+' obuna bo‘ldi'); chiz(); }); });
+    w.querySelector('.a17-pub').addEventListener('click',function(){
+      if(band) return; var k=parseInt(w.querySelector('.a17-k').value,10); if(isNaN(k)) return;
+      if(k===qiymat){ log('notify yo‘q: kurs o‘zgarmadi ('+k+')'); return; }
+      qiymat=k; chiz(); var m=w.querySelector('input[name=a17-m]:checked').value; band=true; var qoldi=obs.length, strel=0;
+      if(!qoldi){ log('notify: obunachi yo‘q — xabar hech kimga ketmadi'); band=false; return; }
+      log('notify('+m+'): '+qoldi+' ta obunachiga');
+      obs.forEach(function(o,i){ var p=poz(i); setTimeout(function(){
+        if(m==='push'){ strel++; uch(S.x+55,S.y,p.x-60,p.y,'#FBBF24',700,function(){ o.v=k; log('  '+o.t+'.yangilandi("USD", '+k+')'); fin(); }); }
+        else { strel+=3; uch(S.x+55,S.y,p.x-60,p.y,'#A78BFA',600,function(){ uch(p.x-60,p.y,S.x+55,S.y,'#60A5FA',600,function(){ uch(S.x+55,S.y,p.x-60,p.y,'#FBBF24',600,function(){ o.v=k; log('  '+o.t+'.yangilandi(subject) → subject.getUsd() = '+k); fin(); }); }); }); }
+      }, i*150); });
+      function fin(){ qoldi--; if(qoldi===0){ band=false; xabarlar+=strel; chiz(); log('Tugadi. Bu e’londa xabarlar (strelkalar): '+strel+(m==='pull'?' — pull ko‘proq, lekin kuzatuvchi faqat keraklisini so‘raydi':'')); } }
+    });
+    obs=[{t:'Bank ilovasi',v:null},{t:'Telegram bot',v:null},{t:'SMS xizmati',v:null}]; chiz();
+  })();
+  </script>
+  <div class="table-wrap"><div class="cap">17.2-jadval. Push va pull modellari</div>
+  <table><thead><tr><th></th><th>Push</th><th>Pull</th></tr></thead><tbody>
+    <tr><td>Xabar tarkibi</td><td>O‘zgargan ma’lumotning o‘zi</td><td>Faqat «o‘zgardim» va Subject’ga havola</td></tr>
+    <tr><td>Afzalligi</td><td>Tez, kuzatuvchi Subject’ni bilishi shart emas</td><td>Kuzatuvchi faqat o‘ziga keraklisini oladi; interfeys o‘zgarmaydi</td></tr>
+    <tr><td>Kamchiligi</td><td>Ortiqcha ma’lumot yuborilishi, interfeys tez-tez o‘zgaradi</td><td>Qo‘shimcha murojaatlar; kuzatuvchi Subject’ga bog‘lanadi</td></tr>
+    <tr><td>Misol</td><td><code>yangilandi("USD", 12930)</code></td><td><code>yangilandi(stansiya)</code> → <code>stansiya.getHarorat()</code></td></tr>
+  </tbody></table></div>
+
+  <h3>Namunaviy topshiriq 2. PropertyChangeSupport — tayyor Observer</h3>
+  <p>Java’ning <code>java.beans</code> paketida Observer’ning tayyor, ishonchli amalga oshirilishi bor. U kuzatuvchilar ro‘yxatini o‘zi yuritadi va <b>eski va yangi qiymat teng bo‘lsa xabar yubormaydi</b>.</p>
+  <pre class="code" data-lang="java"><span class="code-cap">HpDemo.java</span><span class="tk">import</span> java.beans.<span class="tb">PropertyChangeListener</span>;
+<span class="tk">import</span> java.beans.<span class="tb">PropertyChangeSupport</span>;
+
+<span class="tk">class</span> <span class="tb">Qahramon</span> {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">PropertyChangeSupport</span> pcs = <span class="tk">new</span> <span class="tb">PropertyChangeSupport</span>(<span class="tk">this</span>);
+    <span class="tk">private</span> <span class="tk">int</span> hp = <span class="tn">100</span>;
+
+    <span class="tk">void</span> addListener(<span class="tb">PropertyChangeListener</span> l) { pcs.addPropertyChangeListener(l); }
+
+    <span class="tk">void</span> zarbaOl(<span class="tk">int</span> zarar) {
+        <span class="tk">int</span> eski = hp;
+        hp = <span class="tb">Math</span>.max(<span class="tn">0</span>, hp - zarar);
+        pcs.firePropertyChange(<span class="ts">"hp"</span>, eski, hp);    <span class="tc">// eski == yangi bo'lsa yuborilmaydi</span>
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">HpDemo</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Qahramon</span> q = <span class="tk">new</span> <span class="tb">Qahramon</span>();
+        q.addListener(e -&gt; <span class="tb">System</span>.out.println(
+                e.getPropertyName() + <span class="ts">": "</span> + e.getOldValue() + <span class="ts">" -&gt; "</span> + e.getNewValue()));
+        q.addListener(e -&gt; {
+            <span class="tk">if</span> ((<span class="tb">Integer</span>) e.getNewValue() == <span class="tn">0</span>) <span class="tb">System</span>.out.println("<span class="tb">O</span>'yin tugadi!");
+        });
+        q.zarbaOl(<span class="tn">30</span>);
+        q.zarbaOl(<span class="tn">80</span>);
+        q.zarbaOl(<span class="tn">10</span>);                             <span class="tc">// 0 -&gt; 0: xabar yo'q</span>
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac HpDemo.java &amp;&amp; java HpDemo</span></div><pre>hp: 100 -&gt; 70
+hp: 70 -&gt; 0
+O'yin tugadi!</pre></div>
+  <p>Xuddi shu g‘oya Python’da: <code>@property</code> setter qiymat o‘zgarganda kuzatuvchilarni chaqiradi. Qadamma-qadam bajarib, <code>_kuzatuvchilar</code> ro‘yxati va chaqiruvlar tartibini kuzating.</p>
+  <div class="w-py" data-title="Python: kuzatiladigan xususiyat" data-trace>
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self):
+        self._hp = 100
+        self._kuzatuvchilar = []
+
+    def add_listener(self, f):
+        self._kuzatuvchilar.append(f)
+
+    @property
+    def hp(self):
+        return self._hp
+
+    @hp.setter
+    def hp(self, yangi):
+        eski, self._hp = self._hp, max(0, yangi)
+        if eski != self._hp:                      # o‘zgarmasa xabar yo‘q
+            for f in self._kuzatuvchilar:
+                f("hp", eski, self._hp)
+
+def ekran(nom, eski, yangi):
+    print(f"{nom}: {eski} -> {yangi}")
+
+def oyin_tugashi(nom, eski, yangi):
+    if yangi == 0:
+        print("O'yin tugadi!")
+
+q = Qahramon()
+q.add_listener(ekran)
+q.add_listener(oyin_tugashi)
+q.hp -= 30
+q.hp -= 80
+q.hp -= 10
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Ikki marta obuna","task":"<p><code>markaziyBank.obunaBol(bank)</code> ikki marta chaqirildi (ro‘yxat — <code>ArrayList</code>), so‘ng <code>setUsd(12850)</code>.</p>","predict":{"q":"«[Bank]» qatori necha marta chiqadi?","o":["1","2","0","Xato"],"a":1},"result":"2 marta","why":"ArrayList takrorlarga ruxsat beradi — bank ro‘yxatda ikki marta.","more":"Yechim: <code>if (!kuzatuvchilar.contains(k)) add(k)</code> yoki <code>LinkedHashSet</code>. Bir marta <code>remove(k)</code> faqat bitta nusxani o‘chiradi!"},
+   {"t":"Xabar paytida obunani bekor qilish","task":"<p>Kuzatuvchi <code>yangilandi()</code> ichida <code>subject.obunaniBekorQil(this)</code> chaqiradi. Subject esa <code>for (K k : kuzatuvchilar)</code> bilan aylanmoqda.</p>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi joyida","ConcurrentModificationException","Kuzatuvchi ikki marta xabar oladi","Kompilyatsiya xatosi"],"a":1},"result":"<b>ConcurrentModificationException</b>","why":"Ro‘yxat aylanish (iteratsiya) paytida o‘zgartirildi.","more":"Yechim: nusxa ustida aylanish (<code>new ArrayList&lt;&gt;(kuzatuvchilar)</code>) yoki <code>CopyOnWriteArrayList</code>. Python’da xato chiqmaydi, lekin keyingi kuzatuvchi <b>tushib qoladi</b> — bu yanada xavfli!"},
+   {"t":"Lambda’ni bekor qilish","task":"<pre class=\"code\">s.obunaBol((v, k) -&gt; log(k));\ns.obunaniBekorQil((v, k) -&gt; log(k));</pre>","predict":{"q":"Obuna bekor bo‘ladimi?","o":["Ha","Yo‘q — bu ikki xil obyekt","Kompilyatsiya xatosi","Faqat Java 21 da"],"a":1},"result":"Yo‘q, lambda ro‘yxatda qoladi.","why":"Har bir lambda ifodasi alohida obyekt; <code>remove()</code> uni <code>equals</code> bilan topa olmaydi.","more":"Lambda’ni o‘zgaruvchida saqlang va aynan o‘shani bekor qiling."},
+   {"t":"Tartib","task":"<p>Uchta kuzatuvchi A, B, C tartibida qo‘shildi. B ichida istisno (exception) chiqdi, Subject uni ushlamaydi.</p>","predict":{"q":"C xabar oladimi?","o":["Ha","Yo‘q","Faqat push modelda","Tasodifiy"],"a":1},"result":"Yo‘q — istisno <code>for</code> siklini to‘xtatadi.","why":"Bitta «yomon» kuzatuvchi qolganlarini xabarsiz qoldiradi.","more":"Ishonchli Subject har bir chaqiruvni <code>try/catch</code> ichida bajaradi va xatoni log qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq oson → qiyin. Haydovchi kodni o‘zgartirmang, faqat kerakli sinf va metodlarni yozing. <code>input()</code> taklifsiz.</p>
+
+  <div class="w-py" data-title="1. Telegram kanal" data-stdin="6\nobuna Aziz\nobuna Malika\nobuna Aziz\npost Dars 9:00 da\nbekor Aziz\npost Lab topshirildi" data-desc="Kanal: obuna(o) — takroriy obunani e’tiborsiz qoldiradi; bekor(o) — obuna bo‘lmaganni ham xatosiz o‘tkazib yuboradi; post(matn) — har bir obunachining yangilash(kanal_nomi, matn) metodini obuna tartibida chaqiradi.">
+  <script type="text/plain" class="kod">
+class Kanal:
+    def __init__(self, nom):
+        self.nom = nom
+        self._obunachilar = []
+    def obuna(self, o):
+        pass
+    def bekor(self, o):
+        pass
+    def post(self, matn):
+        pass
+
+class Obunachi:
+    def __init__(self, ism):
+        self.ism = ism
+    def yangilash(self, kanal, matn):
+        print(f"{self.ism} <- [{kanal}] {matn}")
+
+# ---- haydovchi ----
+k = Kanal("OYD_news")
+odamlar = {}
+for _ in range(int(input())):
+    buyruq, qolgan = input().split(maxsplit=1)
+    if buyruq == "post":
+        k.post(qolgan)
+    else:
+        o = odamlar.setdefault(qolgan, Obunachi(qolgan))
+        k.obuna(o) if buyruq == "obuna" else k.bekor(o)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\nobuna Aziz\nobuna Malika\nobuna Aziz\npost Dars 9:00 da\nbekor Aziz\npost Lab topshirildi","out":"Aziz <- [OYD_news] Dars 9:00 da\nMalika <- [OYD_news] Dars 9:00 da\nMalika <- [OYD_news] Lab topshirildi","nom":"takroriy obuna va bekor qilish"},{"in":"3\nbekor Olim\npost Salom\nobuna Olim","out":"","nom":"obunachisiz post, noma’lumni bekor qilish"},{"in":"2\nobuna Zuhra\npost Imtihon 5-yanvar","out":"Zuhra <- [OYD_news] Imtihon 5-yanvar"}]</script>
+  <script type="text/plain" class="yechim">
+class Kanal:
+    def __init__(self, nom):
+        self.nom = nom
+        self._obunachilar = []
+    def obuna(self, o):
+        if o not in self._obunachilar:
+            self._obunachilar.append(o)
+    def bekor(self, o):
+        if o in self._obunachilar:
+            self._obunachilar.remove(o)
+    def post(self, matn):
+        for o in list(self._obunachilar):
+            o.yangilash(self.nom, matn)
+
+class Obunachi:
+    def __init__(self, ism):
+        self.ism = ism
+    def yangilash(self, kanal, matn):
+        print(f"{self.ism} <- [{kanal}] {matn}")
+
+k = Kanal("OYD_news")
+odamlar = {}
+for _ in range(int(input())):
+    buyruq, qolgan = input().split(maxsplit=1)
+    if buyruq == "post":
+        k.post(qolgan)
+    else:
+        o = odamlar.setdefault(qolgan, Obunachi(qolgan))
+        k.obuna(o) if buyruq == "obuna" else k.bekor(o)
+  </script></div>
+
+  <div class="w-py" data-title="2. Ob-havo stansiyasi (pull)" data-stdin="4\n18\n24\n21\n9" data-desc="Stansiya.olchov(t) haroratni saqlaydi va kuzatuvchilarning yangilash(stansiya) metodini chaqiradi (pull: qiymatni kuzatuvchi stansiya.harorat dan o‘zi oladi). Statistika har o‘lchovdan keyin «min=.. max=.. o‘rtacha=..» chiqaradi (o‘rtacha 1 xona aniqlikda).">
+  <script type="text/plain" class="kod">
+class Stansiya:
+    def __init__(self):
+        self.harorat = None
+        self._kuzatuvchilar = []
+    def qosh(self, k):
+        self._kuzatuvchilar.append(k)
+    def olchov(self, t):
+        pass
+
+class JoriyEkran:
+    def yangilash(self, stansiya):
+        print(f"Hozir: {stansiya.harorat}°C")
+
+class Statistika:
+    def __init__(self):
+        self.qiymatlar = []
+    def yangilash(self, stansiya):
+        pass
+
+# ---- haydovchi ----
+s = Stansiya()
+s.qosh(JoriyEkran())
+s.qosh(Statistika())
+for _ in range(int(input())):
+    s.olchov(int(input()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n18\n24\n21\n9","out":"Hozir: 18°C\nmin=18 max=18 o‘rtacha=18.0\nHozir: 24°C\nmin=18 max=24 o‘rtacha=21.0\nHozir: 21°C\nmin=18 max=24 o‘rtacha=21.0\nHozir: 9°C\nmin=9 max=24 o‘rtacha=18.0"},{"in":"2\n-3\n4","out":"Hozir: -3°C\nmin=-3 max=-3 o‘rtacha=-3.0\nHozir: 4°C\nmin=-3 max=4 o‘rtacha=0.5"}]</script>
+  <script type="text/plain" class="yechim">
+class Stansiya:
+    def __init__(self):
+        self.harorat = None
+        self._kuzatuvchilar = []
+    def qosh(self, k):
+        self._kuzatuvchilar.append(k)
+    def olchov(self, t):
+        self.harorat = t
+        for k in list(self._kuzatuvchilar):
+            k.yangilash(self)
+
+class JoriyEkran:
+    def yangilash(self, stansiya):
+        print(f"Hozir: {stansiya.harorat}°C")
+
+class Statistika:
+    def __init__(self):
+        self.qiymatlar = []
+    def yangilash(self, stansiya):
+        self.qiymatlar.append(stansiya.harorat)
+        q = self.qiymatlar
+        print(f"min={min(q)} max={max(q)} o‘rtacha={round(sum(q) / len(q), 1)}")
+
+s = Stansiya()
+s.qosh(JoriyEkran())
+s.qosh(Statistika())
+for _ in range(int(input())):
+    s.olchov(int(input()))
+  </script></div>
+
+  <div class="w-py" data-title="3. Hodisalar shinasi (Pub/Sub)" data-stdin="4\npub buyurtma 1001\npub tolov 1001\npub buyurtma 1002\npub chegirma 5" data-desc="Shina.sub(mavzu, f) — mavzuga obuna; «*» mavzusiga obuna bo‘lgan funksiya BARCHA xabarlarni oladi. pub(mavzu, malumot) avval shu mavzu obunachilarini, keyin «*» obunachilarini f(mavzu, malumot) ko‘rinishida chaqiradi va nechta obunachiga yetganini qaytaradi. Obunachisi yo‘q xabar uchun haydovchi «(hech kim olmadi)» chiqaradi.">
+  <script type="text/plain" class="kod">
+class Shina:
+    def __init__(self):
+        self._obunalar = {}
+    def sub(self, mavzu, f):
+        pass
+    def pub(self, mavzu, malumot):
+        pass   # nechta funksiya chaqirilganini qaytaring
+
+# ---- haydovchi ----
+shina = Shina()
+shina.sub("buyurtma", lambda m, d: print(f"Ombor: {d}-buyurtmani yig‘ish"))
+shina.sub("buyurtma", lambda m, d: print(f"SMS: buyurtma #{d} qabul qilindi"))
+shina.sub("tolov", lambda m, d: print(f"Buxgalteriya: #{d} to‘landi"))
+for _ in range(int(input())):
+    _, mavzu, malumot = input().split()
+    if mavzu == "tolov" and malumot == "1001":
+        shina.sub("*", lambda m, d: print(f"Audit: {m}/{d}"))
+    if shina.pub(mavzu, malumot) == 0:
+        print("(hech kim olmadi)")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\npub buyurtma 1001\npub tolov 1001\npub buyurtma 1002\npub chegirma 5","out":"Ombor: 1001-buyurtmani yig‘ish\nSMS: buyurtma #1001 qabul qilindi\nBuxgalteriya: #1001 to‘landi\nAudit: tolov/1001\nOmbor: 1002-buyurtmani yig‘ish\nSMS: buyurtma #1002 qabul qilindi\nAudit: buyurtma/1002\nAudit: chegirma/5","nom":"«*» obunasi o‘rtada qo‘shiladi"},{"in":"2\npub chegirma 10\npub tolov 7","out":"(hech kim olmadi)\nBuxgalteriya: #7 to‘landi"}]</script>
+  <script type="text/plain" class="yechim">
+class Shina:
+    def __init__(self):
+        self._obunalar = {}
+    def sub(self, mavzu, f):
+        self._obunalar.setdefault(mavzu, []).append(f)
+    def pub(self, mavzu, malumot):
+        oluvchilar = list(self._obunalar.get(mavzu, []))
+        if mavzu != "*":
+            oluvchilar += self._obunalar.get("*", [])
+        for f in oluvchilar:
+            f(mavzu, malumot)
+        return len(oluvchilar)
+
+shina = Shina()
+shina.sub("buyurtma", lambda m, d: print(f"Ombor: {d}-buyurtmani yig‘ish"))
+shina.sub("buyurtma", lambda m, d: print(f"SMS: buyurtma #{d} qabul qilindi"))
+shina.sub("tolov", lambda m, d: print(f"Buxgalteriya: #{d} to‘landi"))
+for _ in range(int(input())):
+    _, mavzu, malumot = input().split()
+    if mavzu == "tolov" and malumot == "1001":
+        shina.sub("*", lambda m, d: print(f"Audit: {m}/{d}"))
+    if shina.pub(mavzu, malumot) == 0:
+        print("(hech kim olmadi)")
+  </script></div>
+
+  <div class="w-py" data-bug data-title="4. Bir martalik obunachi (bug hunt)" data-stdin="3" data-desc="once(f) bilan qo‘shilgan kuzatuvchi birinchi xabardan keyin o‘zini o‘zi bekor qiladi. Lekin hozir undan keyingi kuzatuvchi birinchi xabarni OLMAYAPTI. Ishga tushiring, sababini toping va tuzating (2 ta xato).">
+  <script type="text/plain" class="kod">
+class Subject:
+    def __init__(self):
+        self.k = []
+    def on(self, f):
+        self.k.append(f)
+    def off(self, f):
+        self.k.remove(f)
+    def once(self, f):
+        def bir_marta(x):
+            self.off(bir_marta)
+            f(x)
+        self.on(bir_marta)
+    def emit(self, x):
+        for f in self.k:
+            f(x)
+
+s = Subject()
+s.on(lambda x: print("Doimiy A:", x))
+s.once(lambda x: print("Bir martalik:", x))
+s.on(lambda x: print("Doimiy B:", x))
+for i in range(1, int(input()) + 1):
+    s.emit(i)
+s.off(print)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3","out":"Doimiy A: 1\nBir martalik: 1\nDoimiy B: 1\nDoimiy A: 2\nDoimiy B: 2\nDoimiy A: 3\nDoimiy B: 3"},{"in":"1","out":"Doimiy A: 1\nBir martalik: 1\nDoimiy B: 1"}]</script>
+  <script type="text/plain" class="yechim">
+class Subject:
+    def __init__(self):
+        self.k = []
+    def on(self, f):
+        self.k.append(f)
+    def off(self, f):
+        if f in self.k:
+            self.k.remove(f)
+    def once(self, f):
+        def bir_marta(x):
+            self.off(bir_marta)
+            f(x)
+        self.on(bir_marta)
+    def emit(self, x):
+        for f in list(self.k):
+            f(x)
+
+s = Subject()
+s.on(lambda x: print("Doimiy A:", x))
+s.once(lambda x: print("Bir martalik:", x))
+s.on(lambda x: print("Doimiy B:", x))
+for i in range(1, int(input()) + 1):
+    s.emit(i)
+s.off(print)
+  </script></div>
+
+  <div class="w-py" data-title="5. Hisoblagich: bitta model, ikki ko‘rinish (MVC)" data-stdin="6\n+\n+\n+\n-\nreset\n-" data-desc="Model (Hisoblagich) qiymati 0..10 oralig‘ida. «+» va «-» qiymatni o‘zgartiradi (chegaradan chiqmaydi), «reset» — 0. Qiymat haqiqatan o‘zgargandagina ko‘rinishlarga xabar beriladi. SonView: «Son: x», BarView: «[###.......]» (x ta # va 10-x ta nuqta).">
+  <script type="text/plain" class="kod">
+class Hisoblagich:
+    def __init__(self):
+        self.qiymat = 0
+        self._korinishlar = []
+    def qosh_korinish(self, v):
+        self._korinishlar.append(v)
+    def _ornat(self, yangi):
+        pass   # chegaralang, o‘zgargan bo‘lsa har bir v.chiz(self.qiymat)
+    def oshir(self): self._ornat(self.qiymat + 1)
+    def kamaytir(self): self._ornat(self.qiymat - 1)
+    def nol(self): self._ornat(0)
+
+class SonView:
+    def chiz(self, x):
+        print("Son:", x)
+
+class BarView:
+    def chiz(self, x):
+        pass
+
+# ---- haydovchi (Controller) ----
+m = Hisoblagich()
+m.qosh_korinish(SonView())
+m.qosh_korinish(BarView())
+amal = {"+": m.oshir, "-": m.kamaytir, "reset": m.nol}
+for _ in range(int(input())):
+    amal[input()]()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\n+\n+\n+\n-\nreset\n-","out":"Son: 1\n[#.........]\nSon: 2\n[##........]\nSon: 3\n[###.......]\nSon: 2\n[##........]\nSon: 0\n[..........]","nom":"0 da «-» — o‘zgarish yo‘q"},{"in":"12\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\nreset","out":"Son: 1\n[#.........]\nSon: 2\n[##........]\nSon: 3\n[###.......]\nSon: 4\n[####......]\nSon: 5\n[#####.....]\nSon: 6\n[######....]\nSon: 7\n[#######...]\nSon: 8\n[########..]\nSon: 9\n[#########.]\nSon: 10\n[##########]\nSon: 0\n[..........]","nom":"10 dan oshmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+class Hisoblagich:
+    def __init__(self):
+        self.qiymat = 0
+        self._korinishlar = []
+    def qosh_korinish(self, v):
+        self._korinishlar.append(v)
+    def _ornat(self, yangi):
+        yangi = max(0, min(10, yangi))
+        if yangi != self.qiymat:
+            self.qiymat = yangi
+            for v in self._korinishlar:
+                v.chiz(self.qiymat)
+    def oshir(self): self._ornat(self.qiymat + 1)
+    def kamaytir(self): self._ornat(self.qiymat - 1)
+    def nol(self): self._ornat(0)
+
+class SonView:
+    def chiz(self, x):
+        print("Son:", x)
+
+class BarView:
+    def chiz(self, x):
+        print("[" + "#" * x + "." * (10 - x) + "]")
+
+m = Hisoblagich()
+m.qosh_korinish(SonView())
+m.qosh_korinish(BarView())
+amal = {"+": m.oshir, "-": m.kamaytir, "reset": m.nol}
+for _ in range(int(input())):
+    amal[input()]()
+  </script></div>
+
+  <div class="w-py" data-title="6. Birja ogohlantirishi (chegarani kesib o‘tish)" data-stdin="6\n95\n101\n104\n99\n100\n120" data-desc="Aksiya narxi o‘zgaradi; Ogohlantiruvchi(chegara) faqat narx chegarani KESIB O‘TGANDA xabar beradi: pastdan (≤ chegara) yuqoriga (> chegara) — «nom: chegara X dan oshdi (narx)», yuqoridan pastga — «nom: chegara X dan tushdi (narx)». Boshlang‘ich narx 100.">
+  <script type="text/plain" class="kod">
+class Aksiya:
+    def __init__(self, narx):
+        self.narx = narx
+        self._k = []
+    def obuna(self, k):
+        self._k.append(k)
+    def yangi_narx(self, narx):
+        eski, self.narx = self.narx, narx
+        for k in self._k:
+            k.yangilash(eski, narx)
+
+class Ogohlantiruvchi:
+    def __init__(self, nom, chegara):
+        self.nom, self.chegara = nom, chegara
+    def yangilash(self, eski, yangi):
+        pass
+
+# ---- haydovchi ----
+a = Aksiya(100)
+a.obuna(Ogohlantiruvchi("Investor", 100))
+a.obuna(Ogohlantiruvchi("Robot", 110))
+for _ in range(int(input())):
+    a.yangi_narx(int(input()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\n95\n101\n104\n99\n100\n120","out":"Investor: chegara 100 dan oshdi (101)\nInvestor: chegara 100 dan tushdi (99)\nInvestor: chegara 100 dan oshdi (120)\nRobot: chegara 110 dan oshdi (120)","nom":"faqat kesib o‘tishda"},{"in":"3\n111\n110\n111","out":"Investor: chegara 100 dan oshdi (111)\nRobot: chegara 110 dan oshdi (111)\nRobot: chegara 110 dan tushdi (110)\nRobot: chegara 110 dan oshdi (111)","nom":"aynan chegarada"}]</script>
+  <script type="text/plain" class="yechim">
+class Aksiya:
+    def __init__(self, narx):
+        self.narx = narx
+        self._k = []
+    def obuna(self, k):
+        self._k.append(k)
+    def yangi_narx(self, narx):
+        eski, self.narx = self.narx, narx
+        for k in self._k:
+            k.yangilash(eski, narx)
+
+class Ogohlantiruvchi:
+    def __init__(self, nom, chegara):
+        self.nom, self.chegara = nom, chegara
+    def yangilash(self, eski, yangi):
+        if eski <= self.chegara < yangi:
+            print(f"{self.nom}: chegara {self.chegara} dan oshdi ({yangi})")
+        elif yangi <= self.chegara < eski:
+            print(f"{self.nom}: chegara {self.chegara} dan tushdi ({yangi})")
+
+a = Aksiya(100)
+a.obuna(Ogohlantiruvchi("Investor", 100))
+a.obuna(Ogohlantiruvchi("Robot", 110))
+for _ in range(int(input())):
+    a.yangi_narx(int(input()))
+  </script></div>
+
+  <div class="w-py" data-title="7. Xatoga chidamli Subject" data-stdin="2" data-desc="Uchta kuzatuvchidan ikkinchisi doim istisno tashlaydi. Subject.notify(x) har bir kuzatuvchini try/except ichida chaqirsin: xato bo‘lsa «[xato] NOM: xabar» chiqarsin va qolganlarini to‘xtatmasin; oxirida muvaffaqiyatli chaqiruvlar sonini qaytarsin. Kuzatuvchi nomi — funksiya nomi (f.__name__).">
+  <script type="text/plain" class="kod">
+class Subject:
+    def __init__(self):
+        self._k = []
+    def on(self, f):
+        self._k.append(f)
+    def notify(self, x):
+        pass
+
+# ---- haydovchi ----
+def ekran(x): print("Ekran:", x)
+def buzuq(x): raise ValueError("bazaga ulanib bo‘lmadi")
+def log(x): print("Log:", x)
+
+s = Subject()
+for f in (ekran, buzuq, log):
+    s.on(f)
+for i in range(1, int(input()) + 1):
+    print("Yetkazildi:", s.notify(i * 10))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2","out":"Ekran: 10\n[xato] buzuq: bazaga ulanib bo‘lmadi\nLog: 10\nYetkazildi: 2\nEkran: 20\n[xato] buzuq: bazaga ulanib bo‘lmadi\nLog: 20\nYetkazildi: 2"},{"in":"0","out":""}]</script>
+  <script type="text/plain" class="yechim">
+class Subject:
+    def __init__(self):
+        self._k = []
+    def on(self, f):
+        self._k.append(f)
+    def notify(self, x):
+        ok = 0
+        for f in list(self._k):
+            try:
+                f(x)
+                ok += 1
+            except Exception as e:
+                print(f"[xato] {f.__name__}: {e}")
+        return ok
+
+def ekran(x): print("Ekran:", x)
+def buzuq(x): raise ValueError("bazaga ulanib bo‘lmadi")
+def log(x): print("Log:", x)
+
+s = Subject()
+for f in (ekran, buzuq, log):
+    s.on(f)
+for i in range(1, int(input()) + 1):
+    print("Yetkazildi:", s.notify(i * 10))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Xabar berish paytida ro‘yxatni o‘zgartirish</td><td>Java: ConcurrentModificationException; Python: kuzatuvchi jimgina tushib qoladi</td><td>Nusxa ustida aylanish yoki <code>CopyOnWriteArrayList</code></td></tr>
+    <tr><td>Takroriy obuna</td><td>Bir hodisaga ikki marta reaksiya (ikki SMS, ikki to‘lov)</td><td>Qo‘shishdan oldin tekshirish yoki to‘plam (set)</td></tr>
+    <tr><td>Obunani bekor qilmaslik</td><td>Xotira sizib chiqishi (lapsed listener): yopilgan oyna ham xabar olib yashayveradi</td><td>Yopilishda <code>remove...Listener</code>; zarur bo‘lsa zaif havolalar (weak reference)</td></tr>
+    <tr><td>Qiymat o‘zgarmasa ham xabar yuborish</td><td>Ortiqcha qayta chizish, «spam», ba’zan cheksiz sikl</td><td><code>if (eski != yangi)</code> — PropertyChangeSupport buni o‘zi qiladi</td></tr>
+    <tr><td>Kuzatuvchi ichida Subject’ni o‘zgartirish</td><td>Xabarlar kaskadi, cheksiz rekursiya</td><td>Qayta kirishdan himoya yoki hodisani navbatga qo‘yish</td></tr>
+    <tr><td>Bitta kuzatuvchining istisnosi</td><td>Qolgan kuzatuvchilar xabar olmaydi</td><td>Har chaqiruvni <code>try/catch</code> bilan o‘rash</td></tr>
+    <tr><td><code>java.util.Observable</code>dan foydalanish</td><td>Deprecated API, meros cheklovi</td><td>O‘z interfeysingiz yoki <code>PropertyChangeSupport</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: futbol jonli efiri</h3>
+    <p>Superliga o‘yini jonli efirda. <code>Match</code> — mavzu bo‘yicha obuna qilinadigan Subject: <code>obuna(tur, f)</code>, <code>xabar(tur, malumot)</code> — avval shu tur obunachilarini, keyin <code>"*"</code> obunachilarini <code>f(malumot)</code> bilan chaqiradi. <code>Tablo</code> — chaqiriladigan (<code>__call__</code>) kuzatuvchi: har golda hisobni yangilab, <code>Tablo: UY x:y MEHMON</code> chiqaradi. Bot va Statistika tayyor. Birinchi qatorda jamoalar, keyin n ta hodisa: <code>gol JAMOA O‘YINCHI DAQIQA</code>, <code>sariq …</code>, <code>qizil …</code>, <code>tugadi</code>. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Futbol jonli efiri" data-stdin="Paxtakor Nasaf\n5\ngol Paxtakor Aliyev 23\nsariq Nasaf Rahimov 40\ngol Nasaf Ergashev 55\nqizil Nasaf Rahimov 71\ntugadi" data-rows="22">
+    <script type="text/plain" class="kod">
+class Match:
+    def __init__(self, uy, mehmon):
+        self.uy, self.mehmon = uy, mehmon
+
+    def obuna(self, tur, f):
+        pass
+
+    def xabar(self, tur, malumot):
+        pass
+
+class Tablo:
+    def __init__(self, match):
+        self.match = match
+
+    def __call__(self, m):
+        pass
+
+# ---- haydovchi (o‘zgartirmang) ----
+def bot(m):
+    if m["tur"] == "gol":
+        print(f"BOT: GOL! {m['daqiqa']}' {m['oyinchi']} ({m['jamoa']})")
+    else:
+        print(f"BOT: Qizil kartochka! {m['daqiqa']}' {m['oyinchi']}")
+
+class Statistika:
+    def __init__(self):
+        self.s = {"gol": 0, "sariq": 0, "qizil": 0}
+    def __call__(self, m):
+        if m["tur"] in self.s:
+            self.s[m["tur"]] += 1
+        if m["tur"] == "tugadi":
+            print(f"Statistika: gollar={self.s['gol']}, sariq={self.s['sariq']}, qizil={self.s['qizil']}")
+
+uy, mehmon = input().split()
+match = Match(uy, mehmon)
+match.obuna("gol", Tablo(match))
+match.obuna("gol", bot)
+match.obuna("qizil", bot)
+match.obuna("*", Statistika())
+for _ in range(int(input())):
+    q = input().split()
+    if q[0] == "tugadi":
+        match.xabar("tugadi", {"tur": "tugadi"})
+    else:
+        tur, jamoa, oyinchi, daqiqa = q
+        match.xabar(tur, {"tur": tur, "jamoa": jamoa, "oyinchi": oyinchi, "daqiqa": int(daqiqa)})
+    </script>
+    <script type="application/json" class="testlar">[{"in":"Paxtakor Nasaf\n5\ngol Paxtakor Aliyev 23\nsariq Nasaf Rahimov 40\ngol Nasaf Ergashev 55\nqizil Nasaf Rahimov 71\ntugadi","out":"Tablo: Paxtakor 1:0 Nasaf\nBOT: GOL! 23' Aliyev (Paxtakor)\nTablo: Paxtakor 1:1 Nasaf\nBOT: GOL! 55' Ergashev (Nasaf)\nBOT: Qizil kartochka! 71' Rahimov\nStatistika: gollar=2, sariq=1, qizil=1","nom":"namuna"},{"in":"Bunyodkor Navbahor\n3\ngol Navbahor Karimov 10\ngol Navbahor Karimov 80\ntugadi","out":"Tablo: Bunyodkor 0:1 Navbahor\nBOT: GOL! 10' Karimov (Navbahor)\nTablo: Bunyodkor 0:2 Navbahor\nBOT: GOL! 80' Karimov (Navbahor)\nStatistika: gollar=2, sariq=0, qizil=0","nom":"mehmon jamoa gollari"},{"in":"A B\n2\nsariq A X 5\ntugadi","out":"Statistika: gollar=0, sariq=1, qizil=0","nom":"golsiz o‘yin"}]</script>
+    <script type="text/plain" class="yechim">
+class Match:
+    def __init__(self, uy, mehmon):
+        self.uy, self.mehmon = uy, mehmon
+        self._obunalar = {}
+
+    def obuna(self, tur, f):
+        self._obunalar.setdefault(tur, []).append(f)
+
+    def xabar(self, tur, malumot):
+        for f in list(self._obunalar.get(tur, [])) + list(self._obunalar.get("*", [])):
+            f(malumot)
+
+class Tablo:
+    def __init__(self, match):
+        self.match = match
+        self.hisob = {match.uy: 0, match.mehmon: 0}
+
+    def __call__(self, m):
+        if m["tur"] != "gol":
+            return
+        self.hisob[m["jamoa"]] += 1
+        u, me = self.match.uy, self.match.mehmon
+        print(f"Tablo: {u} {self.hisob[u]}:{self.hisob[me]} {me}")
+
+def bot(m):
+    if m["tur"] == "gol":
+        print(f"BOT: GOL! {m['daqiqa']}' {m['oyinchi']} ({m['jamoa']})")
+    else:
+        print(f"BOT: Qizil kartochka! {m['daqiqa']}' {m['oyinchi']}")
+
+class Statistika:
+    def __init__(self):
+        self.s = {"gol": 0, "sariq": 0, "qizil": 0}
+    def __call__(self, m):
+        if m["tur"] in self.s:
+            self.s[m["tur"]] += 1
+        if m["tur"] == "tugadi":
+            print(f"Statistika: gollar={self.s['gol']}, sariq={self.s['sariq']}, qizil={self.s['qizil']}")
+
+uy, mehmon = input().split()
+match = Match(uy, mehmon)
+match.obuna("gol", Tablo(match))
+match.obuna("gol", bot)
+match.obuna("qizil", bot)
+match.obuna("*", Statistika())
+for _ in range(int(input())):
+    q = input().split()
+    if q[0] == "tugadi":
+        match.xabar("tugadi", {"tur": "tugadi"})
+    else:
+        tur, jamoa, oyinchi, daqiqa = q
+        match.xabar(tur, {"tur": tur, "jamoa": jamoa, "oyinchi": oyinchi, "daqiqa": int(daqiqa)})
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Observer namunasida Subject kuzatuvchilar haqida nimani biladi?","o":["Faqat ularning umumiy interfeysini","Ularning aniq sinflarini","Hech narsani — ro‘yxat ham saqlamaydi","Ularning ichki maydonlarini"],"a":0,"e":"Bo‘sh bog‘lanish: yangi kuzatuvchi Subject kodini o‘zgartirmaydi."},
+   {"q":"Pull modelida kuzatuvchi ma’lumotni qanday oladi?","o":["Subject’dan o‘zi so‘raydi (getter orqali)","Xabar bilan birga keladi","Global o‘zgaruvchidan","Fayldan"],"a":0,"e":"Subject faqat «o‘zgardim» deydi va o‘ziga havolani beradi."},
+   {"q":"Java’da <code>for</code> sikli bilan kuzatuvchilarga xabar berilayotganda biri o‘zini <code>remove</code> qilsa?","o":["ConcurrentModificationException","Hech narsa bo‘lmaydi","Kompilyatsiya xatosi","Barcha kuzatuvchilar o‘chadi"],"a":0,"e":"Yechim — nusxa ustida aylanish yoki CopyOnWriteArrayList."},
+   {"q":"PropertyChangeSupport.firePropertyChange(\"hp\", 0, 0) chaqirilsa?","o":["Hech kimga xabar yuborilmaydi","Barcha tinglovchilar chaqiriladi","Istisno tashlanadi","Faqat birinchi tinglovchi chaqiriladi"],"a":0,"e":"Eski va yangi qiymat teng (va null emas) — hodisa yuborilmaydi."},
+   {"q":"Klassik Observer’dan Publish/Subscribe’ning asosiy farqi?","o":["Oraliqda vositachi (shina/broker) bor, obuna mavzu bo‘yicha","Pub/Sub’da kuzatuvchi bo‘lmaydi","Observer faqat GUI’da ishlaydi","Farqi yo‘q"],"a":0,"e":"Pub/Sub’da tomonlar bir-birini umuman bilmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Observer namunasi qanday muammoni hal qiladi?</summary><p>Bitta obyekt holati o‘zgarganda unga bog‘liq ko‘plab obyektlarni, ularning sinflariga bog‘lanmagan holda, avtomatik xabardor qilish.</p></details>
+    <details class="qa"><summary>Subject’ning uchta asosiy amalini ayting.</summary><p>attach (obuna qilish), detach (obunani bekor qilish), notify (barcha obunachilarga xabar berish).</p></details>
+    <details class="qa"><summary>Push va pull modellarini taqqoslang.</summary><p>Push — ma’lumot xabar bilan yuboriladi (tez, lekin ortiqcha bo‘lishi mumkin); pull — kuzatuvchi kerakli ma’lumotni o‘zi so‘raydi (moslashuvchan, lekin qo‘shimcha murojaat).</p></details>
+    <details class="qa"><summary>Nima uchun java.util.Observable deprecated qilingan?</summary><p>U sinf (interfeys emas) — meros cheklovi; xabarlar tartibi va oqimlar xavfsizligi aniqlanmagan, hodisa modeli juda sodda. Java 9 dan eskirgan deb belgilangan.</p></details>
+    <details class="qa"><summary>«Lapsed listener» muammosi nima?</summary><p>Obunasi bekor qilinmagan kuzatuvchi Subject ro‘yxatida qolib, keraksiz bo‘lsa ham xotiradan tozalanmaydi va xabar olishda davom etadi.</p></details>
+    <details class="qa"><summary>Xabar berish paytida obunani bekor qilish muammosini qanday hal qilasiz?</summary><p>Kuzatuvchilar ro‘yxatining nusxasi ustida aylanish yoki CopyOnWriteArrayList ishlatish.</p></details>
+    <details class="qa"><summary>Observer va Swing hodisa modeli qanday bog‘liq?</summary><p>Swing komponentlari — Subject, tinglovchilar — Observer; <code>addActionListener</code> — attach, tugma bosilishi — notify.</p></details>
+    <details class="qa"><summary>Observer’ni MVC’da qanday ishlatiladi?</summary><p>Model — Subject, View’lar — kuzatuvchilar: model o‘zgarganda barcha ko‘rinishlar avtomatik yangilanadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Observer Patternni qo‘llash»</b> (4 soat). Variantingiz bo‘yicha Java’da Subject va kamida 3 ta turli kuzatuvchi yarating (biri lambda bo‘lsin). Talablar: takroriy obunadan himoya, xabar paytida obunani bekor qilishda xatosiz ishlash, qiymat o‘zgarmasa xabar yubormaslik, kuzatuvchi istisnosi boshqalarga ta’sir qilmasligi. Bonus: xuddi shu vazifani <code>PropertyChangeSupport</code> bilan qayta yozing.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Valyuta kurslari: bank ilovasi, ayirboshlash shoxobchasi tablosi, keskin o‘zgarishda SMS.","Ob-havo stansiyasi: joriy ekran, kunlik statistika, «yomg‘ir kutilmoqda» ogohlantirishi.","Onlayn auksion: lot narxi; ishtirokchilar, raqobatchi oshirganda bildirishnoma, auksion tarixi jurnali.","Talaba baholari (HEMIS): baho qo‘yilganda talaba, ota-ona va dekanatga xabar (past baho uchun alohida).","Yetkazib berish: buyurtma holati (qabul, yo‘lda, yetkazildi) — mijoz, kuryer, operator.","Futbol jonli hisob: tablo, statistika, push-bildirishnoma xizmati.","Aqlli uy: harorat datchigi — konditsioner, isitish, mobil ilova.","Birja: aksiya narxi — chegaradan kesib o‘tganda ogohlantirish, grafik, portfel qiymati.","O‘yin: qahramon HP — sog‘liq paneli, ovoz effekti, «o‘yin tugadi» oynasi.","Kutubxona: kitob qaytarildi — navbatdagi kitobxon, katalog, statistika.","Avtobus kuzatuvi: avtobus bekatga yaqinlashdi — bekat tablosi, ilova, dispetcher.","YouTube-kanal: yangi video — obunachilar, tavsiyalar tizimi, analitika."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Subject va 3 ta kuzatuvchi interfeys orqali to‘g‘ri ishlaydi</td><td>2</td></tr>
+    <tr><td>Takroriy obuna, xabar paytida bekor qilish, o‘zgarmagan qiymat holatlari hal qilingan</td><td>1</td></tr>
+    <tr><td>Kuzatuvchi istisnosi boshqalarni to‘xtatmaydi</td><td>1</td></tr>
+    <tr><td>UML diagramma, toza kod va hisobot</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Biri-ko‘pga</b>Subject holati o‘zgarsa, barcha obunachilar avtomatik xabardor bo‘ladi.</div>
+    <div><b>Bo‘sh bog‘lanish</b>Subject faqat interfeysni biladi; yangi kuzatuvchi — yangi sinf, eski kod o‘zgarmaydi.</div>
+    <div><b>Push va pull</b>Ma’lumotni yuborish yoki kuzatuvchining o‘zi so‘rashi.</div>
+    <div><b>Java vositalari</b>O‘z interfeysingiz, PropertyChangeSupport; java.util.Observable — deprecated.</div>
+    <div><b>Pub/Sub</b>Vositachi shina va mavzu bo‘yicha obuna; tomonlar bir-birini bilmaydi.</div>
+    <div><b>Tuzoqlar</b>Iteratsiya paytida o‘zgartirish, takroriy obuna, bekor qilinmagan obuna, istisnolar.</div>
+    <div><b>Hamma joyda</b>Swing tinglovchilari, MVC, valyuta kurslari, jonli efirlar — bitta g‘oya.</div>
+  </div>
+</section>

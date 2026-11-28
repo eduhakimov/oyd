@@ -1,0 +1,678 @@
+<!--meta
+{
+  "lead": "O‘yinni o‘chirib yoqsangiz ham qahramoningiz 7-darajada qoladi, Telegram chatlar tarixini eslab qoladi, HEMIS baholarni yo‘qotmaydi. Sababi — ma’lumot operativ xotirada emas, <b>fayl</b>da saqlanadi. Bugun Java’ning zamonaviy <code>java.nio.file</code> API’si (<code>Path</code>, <code>Files</code>) va klassik <code>BufferedReader</code>/<code>BufferedWriter</code> bilan fayl yozish va o‘qishni, fayl xatolarini ushlashni o‘rganasiz, «Fayl ko‘rsatkichi» animatorida <code>readLine()</code> ichini ko‘rasiz va 7 ta topshiriqni Python’ning <code>open()</code>, <code>with</code>, <code>csv</code> va <code>io.StringIO</code> vositalari bilan brauzerda bajarasiz.",
+  "goals": [
+    "Path va Files sinflari bilan fayl yaratish, qayta yozish, oxiriga qo‘shish va to‘liq o‘qishni bajara olasiz",
+    "BufferedReader.readLine() siklini (null — fayl oxiri) va BufferedWriter.newLine() ni try-with-resources ichida qo‘llay olasiz",
+    "NoSuchFileException, IOException kabi fayl istisnolarini ushlab, foydalanuvchiga tushunarli xabar bera olasiz",
+    "matn kodirovkasi (UTF-8) muammosini va Java 18 dagi o‘zgarishni tushuntira olasiz",
+    "CSV ko‘rinishidagi ma’lumotlarni faylga yozib, qayta o‘qib tahlil qila olasiz",
+    "Python’da open() rejimlari (r, w, a, x), with, csv, json va io.StringIO bilan fayl topshiriqlarini bajara olasiz"
+  ],
+  "z": "Xotira o‘chadi — fayl qoladi",
+  "pyto": "Fayl bilan ishlashning uch qoidasi: <b>1)</b> har doim <code>try (...)</code> / <code>with</code> — fayl albatta yopilsin; <b>2)</b> kodirovkani aniq ayting — UTF-8; <b>3)</b> «fayl bor» deb ishonmang — <code>NoSuchFileException</code> ni kuting."
+}
+-->
+<div class="hook"><b class="q">«Saqlash» tugmasi bosilganda nima bo‘ladi?</b><p>RPG o‘yinida «Saqlash»ni bosdingiz. Bir soniyada qahramon ismi, darajasi, oltini va inventari diskdagi kichik faylga yozildi. Ertaga o‘yin shu faylni o‘qib, hammasini tiklaydi. Agar fayl o‘chib ketgan bo‘lsa-chi? Yoki yozish paytida svet o‘chib qolsa? Yoki faylda o‘zbekcha «‘» belgisi «?» bo‘lib qolsa? Fayllar bilan ishlash — faqat yozish va o‘qish emas, balki shu kutilmagan holatlarga tayyor turish ham.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Path","d":"<code>java.nio.file.Path</code> — fayl yoki papka manzili: <code>Path.of(\"saves\", \"slot1.txt\")</code>. O‘zi faylni ochmaydi, faqat yo‘lni ifodalaydi."},
+   {"t":"Files","d":"<code>java.nio.file.Files</code> — fayllar ustida static metodlar: <code>readString</code>, <code>readAllLines</code>, <code>writeString</code>, <code>write</code>, <code>exists</code>, <code>size</code>, <code>delete</code>, <code>newBufferedReader</code>…"},
+   {"t":"BufferedReader","d":"Faylni bloklab (bufer bilan) o‘qiydi. <code>readLine()</code> navbatdagi qatorni yangi qator belgisisiz qaytaradi, fayl tugasa — <code>null</code>."},
+   {"t":"BufferedWriter","d":"Bufer orqali yozadi: <code>write(\"...\")</code>, <code>newLine()</code>. Ma’lumot diskka <code>flush()</code> yoki <code>close()</code> paytida tushadi."},
+   {"t":"Kodirovka (charset)","d":"Belgilarni baytlarga aylantirish qoidasi. Universal standart — <b>UTF-8</b>: «o‘», «sh», «’» ham to‘g‘ri saqlanadi."},
+   {"t":"StandardOpenOption","d":"Faylni ochish rejimlari: <code>CREATE</code>, <code>APPEND</code> (oxiriga qo‘shish), <code>TRUNCATE_EXISTING</code> (tozalab yozish), <code>CREATE_NEW</code> (faqat yangi)."},
+   {"t":"Nisbiy va mutlaq yo‘l","d":"<code>save.txt</code> — joriy papkaga nisbatan; <code>C:\\Users\\Aziz\\save.txt</code> yoki <code>/home/aziz/save.txt</code> — mutlaq. <code>path.toAbsolutePath()</code>."},
+   {"t":"CSV","d":"Comma-Separated Values: har qator — yozuv, ustunlar vergul (yoki nuqtali vergul) bilan ajratilgan matn fayli. Excel ham ocha oladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Java’da matnli fayllarni yaratish, yozish, oxiriga qo‘shish va o‘qish (<code>Files</code>, <code>BufferedReader</code>, <code>BufferedWriter</code>), fayl yo‘llari bilan ishlash va fayl istisnolarini qayta ishlash ko‘nikmalarini hosil qilish; xuddi shu amallarni Python’da bajarish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter, <b>JDK 17+</b>, IntelliJ IDEA / VS Code, matn muharriri (Notepad++ yoki VS Code — fayl kodirovkasini ko‘rish uchun). Brauzerdagi Python vidjetlari fayllarni <b>virtual xotiradagi</b> fayl tizimiga yozadi: ular sahifa yangilanguncha saqlanadi.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing, 7-ma’ruzadagi try-with-resources’ni eslang.</li>
+    <li>Uchta namunaviy topshiriqni IDE’da bajaring; yaratilgan fayllarni loyiha papkasida topib, muharrirda oching.</li>
+    <li>«Fayl ko‘rsatkichi» animatorida uchala faylni <code>readLine()</code> va <code>read()</code> bilan o‘qib chiqing.</li>
+    <li>Sinov ishlarini bashorat bilan bajaring.</li>
+    <li>7 ta mustaqil topshiriq va «Boss level»ni Python’da bajaring.</li>
+    <li>Hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, ish maqsadi, loyihaning joriy papkasi (<code>Path.of("").toAbsolutePath()</code> natijasi)</li>
+    <li data-pts="2">Namunaviy topshiriqlar kodi, konsol natijasi va yaratilgan fayllarning muharrirdagi ko‘rinishi</li>
+    <li data-pts="1">Mavjud bo‘lmagan faylni o‘qish tajribasi: ushlangan va ushlanmagan holatlardagi natija</li>
+    <li data-pts="1">O‘zbekcha matnli faylni UTF-8 va boshqa kodirovkada ochish tajribasi (ekran rasmi)</li>
+    <li data-pts="2">Mustaqil topshiriqlar (Python kodi va testlar natijasi)</li>
+    <li data-pts="1">Xulosa: Files.readAllLines va BufferedReader qachon tanlanadi (5–7 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">10.1-jadval. Java’da fayl bilan ishlashning asosiy usullari</div>
+  <table><thead><tr><th>Vazifa</th><th>Qisqa usul (<code>Files</code>)</th><th>Oqimli usul (katta fayllar uchun)</th></tr></thead><tbody>
+    <tr><td>Butun faylni o‘qish</td><td><code>Files.readString(p)</code> (Java 11)</td><td>—</td></tr>
+    <tr><td>Qatorlar ro‘yxati</td><td><code>Files.readAllLines(p)</code></td><td><code>BufferedReader.readLine()</code> sikli yoki <code>Files.lines(p)</code></td></tr>
+    <tr><td>Yozish (qayta)</td><td><code>Files.writeString(p, s)</code>, <code>Files.write(p, qatorlar)</code></td><td><code>Files.newBufferedWriter(p)</code></td></tr>
+    <tr><td>Oxiriga qo‘shish</td><td><code>Files.writeString(p, s, StandardOpenOption.APPEND)</code></td><td><code>newBufferedWriter(p, CREATE, APPEND)</code></td></tr>
+    <tr><td>Mavjudmi / hajmi / o‘chirish</td><td><code>Files.exists(p)</code>, <code>Files.size(p)</code>, <code>Files.deleteIfExists(p)</code></td><td></td></tr>
+    <tr><td>Papka</td><td><code>Files.createDirectories(p)</code>, <code>Files.list(p)</code></td><td></td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Kodirovka: UTF-8 ni aniq ayting</span><p><code>Files</code> sinfining metodlari sukut bo‘yicha <b>doim UTF-8</b> ishlatadi. Eski <code>FileReader</code>/<code>FileWriter</code> esa Java 17 gacha (shu jumladan 17 da ham) operatsion tizimning standart kodirovkasini oladi — Windows’da bu ko‘pincha UTF-8 emas, va «o‘» belgilari buzilishi mumkin. Java 18 dan (JEP 400) standart kodirovka hamma joyda UTF-8. Ishonchli yo‘l: <code>new FileReader(f, StandardCharsets.UTF_8)</code> yoki <code>Files</code> metodlari.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>Path.of(\"save.txt\")</code> yozilishi bilan disk’da fayl yaratiladi.","a":false,"e":"Path — faqat manzil. Faylni <code>Files.writeString</code>, <code>Files.createFile</code> kabi metodlar yaratadi."},
+   {"s":"<code>readLine()</code> fayl oxirida bo‘sh satr <code>\"\"</code> qaytaradi.","a":false,"e":"Fayl oxirida <code>null</code>. Bo‘sh satr — faylda haqiqatan bo‘sh qator borligini bildiradi."},
+   {"s":"<code>Files.writeString(p, s)</code> fayl mavjud bo‘lsa, uni tozalab qayta yozadi.","a":true,"e":"Sukut bo‘yicha CREATE + TRUNCATE_EXISTING + WRITE. Oxiriga qo‘shish uchun APPEND bering."},
+   {"s":"Mavjud bo‘lmagan faylni <code>Files.readAllLines</code> bilan o‘qisa, <code>NoSuchFileException</code> otiladi.","a":true,"e":"U IOException vorisi (checked), shuning uchun catch yoki throws kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Fayllar bilan ishlash" data-sub="10-laboratoriya">
+  <h2>Fayllar bilan ishlash</h2>
+  <p class="lead-p">Uchta namunaviy topshiriq. Java dasturlari loyihaning joriy papkasida fayl yaratadi — natijalar aynan ko‘rsatilgandek bo‘ladi. Har biridan keyin Python’dagi ishlaydigan nusxasi.</p>
+
+  <h3>Namunaviy topshiriq 1. O‘yinni saqlash va yuklash</h3>
+  <p><b>Shart:</b> ikki qahramon <code>ism;daraja;oltin</code> ko‘rinishida <code>save.txt</code> ga yozilsin: birinchisi — faylni yaratib, ikkinchisi — oxiriga qo‘shib. So‘ng fayl o‘qilib, har bir qator chiroyli chiqarilsin va fayl hajmi ko‘rsatilsin.</p>
+  <ol class="steps">
+    <li><div class="st-title">Yozish</div><p><code>Files.writeString(fayl, matn)</code> — fayl bo‘lmasa yaratadi, bo‘lsa <b>tozalab</b> yozadi.</p></li>
+    <li><div class="st-title">Qo‘shish</div><p>Uchinchi argument <code>StandardOpenOption.APPEND</code> — mavjud matnni saqlab, oxiriga yozadi.</p></li>
+    <li><div class="st-title">O‘qish va ajratish</div><p><code>Files.readAllLines</code> → <code>List&lt;String&gt;</code>; har qator <code>split(";")</code> bilan ustunlarga bo‘linadi.</p></li>
+    <li><div class="st-title">throws IOException</div><p>Barcha <code>Files</code> metodlari checked <code>IOException</code> otishi mumkin; bu namunada uni <code>main</code> sarlavhasida e’lon qildik.</p></li>
+  </ol>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.io.<span class="tb">IOException</span>;
+<span class="tk">import</span> java.nio.file.*;
+<span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) <span class="tk">throws</span> <span class="tb">IOException</span> {
+        <span class="tb">Path</span> fayl = <span class="tb">Path</span>.of(<span class="ts">"save.txt"</span>);
+        <span class="tb">Files</span>.writeString(fayl, <span class="ts">"Alpomish;7;1200\n"</span>);
+        <span class="tb">Files</span>.writeString(fayl, <span class="ts">"Barchinoy;9;3400\n"</span>, <span class="tb">StandardOpenOption</span>.<span class="tb">APPEND</span>);
+
+        <span class="tb">List</span>&lt;<span class="tb">String</span>&gt; qatorlar = <span class="tb">Files</span>.readAllLines(fayl);
+        <span class="tb">System</span>.out.println(<span class="ts">"Qatorlar soni: "</span> + qatorlar.size());
+        <span class="tk">for</span> (<span class="tb">String</span> q : qatorlar) {
+            <span class="tb">String</span>[] p = q.split(<span class="ts">";"</span>);
+            <span class="tb">System</span>.out.println(p[<span class="tn">0</span>] + <span class="ts">" — "</span> + p[<span class="tn">1</span>] + <span class="ts">"-daraja, "</span> + p[<span class="tn">2</span>] + <span class="ts">" oltin"</span>);
+        }
+        <span class="tb">System</span>.out.println(<span class="ts">"Hajmi: "</span> + <span class="tb">Files</span>.size(fayl) + <span class="ts">" bayt"</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>Qatorlar soni: 2
+Alpomish — 7-daraja, 1200 oltin
+Barchinoy — 9-daraja, 3400 oltin
+Hajmi: 33 bayt</pre></div>
+  <p>Hajm: «Alpomish;7;1200» — 15 belgi + yangi qator = 16 bayt, «Barchinoy;9;3400» — 16 + 1 = 17 bayt. Jami 33. Lotin harflari va raqamlar UTF-8 da 1 baytdan; «‘» yoki «’» kabi belgilar esa 3 baytdan joy oladi.</p>
+  <div class="w-py" data-title="Python nusxasi: saqlash va yuklash" data-desc="Fayl brauzerning virtual fayl tizimiga yoziladi. "w" ni "a" ga almashtirib, bir necha marta ishga tushiring — qatorlar soni qanday o‘zgaradi?">
+  <script type="text/plain" class="kod">
+import os
+
+with open("save.txt", "w", encoding="utf-8") as f:       # yaratish / tozalab yozish
+    f.write("Alpomish;7;1200\n")
+with open("save.txt", "a", encoding="utf-8") as f:       # oxiriga qo'shish
+    f.write("Barchinoy;9;3400\n")
+
+with open("save.txt", encoding="utf-8") as f:            # "r" - sukut bo'yicha
+    qatorlar = f.read().splitlines()
+print("Qatorlar soni:", len(qatorlar))
+for q in qatorlar:
+    ism, daraja, oltin = q.split(";")
+    print(f"{ism} — {daraja}-daraja, {oltin} oltin")
+print("Hajmi:", os.path.getsize("save.txt"), "bayt")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. BufferedReader bilan qatorma-qator o‘qish</h3>
+  <p><b>Shart:</b> kvestlar ro‘yxati faylini raqamlab chiqaring. Fayl yo‘q bo‘lsa, dastur yiqilmasin — tushunarli xabar bersin. Katta fayllarni (masalan, 2 GB log) <code>readAllLines</code> bilan butunlay xotiraga yuklash mumkin emas — <code>BufferedReader</code> esa bir vaqtda faqat bitta qatorni ushlaydi.</p>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.io.<span class="tb">BufferedReader</span>;
+<span class="tk">import</span> java.io.<span class="tb">IOException</span>;
+<span class="tk">import</span> java.nio.file.*;
+<span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">static</span> <span class="tk">void</span> oqi(<span class="tb">String</span> nom) {
+        <span class="tk">try</span> (<span class="tb">BufferedReader</span> r = <span class="tb">Files</span>.newBufferedReader(<span class="tb">Path</span>.of(nom))) {
+            <span class="tb">String</span> qator;
+            <span class="tk">int</span> n = <span class="tn">0</span>;
+            <span class="tk">while</span> ((qator = r.readLine()) != <span class="tk">null</span>) {      <span class="tc">// null — fayl oxiri</span>
+                n++;
+                <span class="tb">System</span>.out.println(n + <span class="ts">": "</span> + qator);
+            }
+            <span class="tb">System</span>.out.println(<span class="ts">"Jami: "</span> + n + <span class="ts">" qator"</span>);
+        } <span class="tk">catch</span> (<span class="tb">NoSuchFileException</span> e) {
+            <span class="tb">System</span>.out.println(<span class="ts">"Fayl topilmadi: "</span> + e.getMessage());
+        } <span class="tk">catch</span> (<span class="tb">IOException</span> e) {
+            <span class="tb">System</span>.out.println(<span class="ts">"O‘qish xatosi: "</span> + e);
+        }
+    }
+
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) <span class="tk">throws</span> <span class="tb">IOException</span> {
+        <span class="tb">Files</span>.write(<span class="tb">Path</span>.of(<span class="ts">"quest.txt"</span>), <span class="tb">List</span>.of(<span class="ts">"Ajdarni top"</span>, <span class="ts">"Sandiqni och"</span>, <span class="ts">"Qishloqqa qayt"</span>));
+        oqi(<span class="ts">"quest.txt"</span>);
+        oqi(<span class="ts">"yoq.txt"</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>1: Ajdarni top
+2: Sandiqni och
+3: Qishloqqa qayt
+Jami: 3 qator
+Fayl topilmadi: yoq.txt</pre></div>
+  <div class="callout info"><span class="ct"><code>while ((qator = r.readLine()) != null)</code> qanday o‘qiladi?</span><p>Avval ichki qavs: <code>readLine()</code> natijasi <code>qator</code> ga yoziladi. Tayinlash ifodasining qiymati — yozilgan qiymatning o‘zi, u <code>null</code> bilan solishtiriladi. Bu Java’dagi eng mashhur «idioma»lardan biri — uni yod oling.</p></div>
+
+  <h3>Laboratoriya: fayl ko‘rsatkichi</h3>
+  <p>Fayl ichida «ko‘rsatkich» (cursor) bor: har bir o‘qish uni oldinga suradi. Faylni tanlang va <code>read()</code> (bitta belgi) yoki <code>readLine()</code> (bitta qator) tugmalarini bosing — o‘ngda metodlar <b>aynan nima qaytarishi</b> chiqadi. <code>↵</code> — yangi qator belgisi <code>\n</code>.</p>
+  <div class="card" id="a10-fp">
+    <style>
+      #a10-fp .fp-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+      #a10-fp select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px;font:13px var(--f-mono)}
+      #a10-fp .fp-g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
+      @media (max-width:720px){#a10-fp .fp-g{grid-template-columns:1fr}}
+      #a10-fp .fp-file{background:var(--code-bg);border:1px solid var(--code-line);border-radius:12px;padding:12px;font:15px/2 var(--f-mono);color:#E6EAFF;min-height:150px;word-break:break-all}
+      #a10-fp .fp-file span{display:inline-block;min-width:.62em;text-align:center;border-radius:4px}
+      #a10-fp .fp-file span.rd{color:#6B7280}
+      #a10-fp .fp-file span.cur{background:#FBBF24;color:#140A26}
+      #a10-fp .fp-file span.nl{color:#60A5FA}
+      #a10-fp .fp-file .eof{display:inline-block;padding:0 6px;border-radius:4px;border:1px dashed #FB7185;color:#FB7185;font-size:12px}
+      #a10-fp .fp-file .eof.cur{background:#FB7185;color:#140A26}
+      #a10-fp .fp-log{background:#05080F;border:1px solid var(--code-line);border-radius:12px;padding:10px 12px;font:12.5px/1.6 var(--f-mono);color:#CFFFE3;min-height:150px;max-height:260px;overflow:auto;white-space:pre-wrap}
+      #a10-fp .fp-log .n{color:#FCA5A5}
+      #a10-fp .fp-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+      #a10-fp .fp-info{margin-top:8px;font-size:.9rem;color:var(--text-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-hujjat: BufferedReader ichida</h4>
+    <div class="fp-top"><span>Fayl:</span><select class="fp-sel"><option value="0">quest.txt (3 qator)</option><option value="1">bosh_qatorli.txt</option><option value="2">oxirida ↵ yo‘q.txt</option><option value="3">bo‘sh.txt (0 bayt)</option></select></div>
+    <div class="fp-g">
+      <div class="fp-file"></div>
+      <div class="fp-log"></div>
+    </div>
+    <div class="fp-info"></div>
+    <div class="fp-bar">
+      <button class="btn sm primary fp-line" type="button">readLine()</button>
+      <button class="btn sm fp-ch" type="button">read()</button>
+      <button class="btn sm fp-all" type="button">▶ while (readLine() != null) sikli</button>
+      <button class="btn sm fp-re" type="button">↺ Qayta ochish</button>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a10-fp'); if(!w) return;
+    var F=["Ajdarni top\nSandiqni och\nQishloqqa qayt\n","Kirish\n\nXulosa\n","Qilich\nQalqon","" ];
+    var NOTE=["Har bir qator ↵ bilan tugaydi — Files.write shunday yozadi.","2-qator bo‘sh: readLine() uni \"\" (bo‘sh satr) sifatida qaytaradi — bu null EMAS!","Oxirgi qatordan keyin ↵ yo‘q, lekin readLine() baribir \"Qalqon\" ni qaytaradi.","Bo‘sh fayl: birinchi readLine() darhol null qaytaradi, sikl bir marta ham aylanmaydi."];
+    var s, pos, busy=false, cnt=0;
+    function q(x){ return w.querySelector(x); }
+    function open_(){ s=F[+q('.fp-sel').value]; pos=0; q('.fp-log').innerHTML=''; log('BufferedReader r = Files.newBufferedReader(Path.of(...));'); q('.fp-info').textContent=NOTE[+q('.fp-sel').value]; draw(); }
+    function draw(){
+      var h=q('.fp-file'); h.innerHTML='';
+      for(var i=0;i<s.length;i++){ var c=s[i], e=document.createElement('span'); e.textContent=(c==='\n'?'↵':c); if(c==='\n') e.className='nl'; if(i<pos) e.className+=' rd'; if(i===pos) e.className+=' cur'; h.appendChild(e); if(c==='\n') h.appendChild(document.createElement('br')); }
+      var eof=document.createElement('span'); eof.className='eof'+(pos>=s.length?' cur':''); eof.textContent='EOF'; h.appendChild(eof);
+    }
+    function log(t,cls){ var d=document.createElement('div'); if(cls) d.className=cls; d.textContent=t; var L=q('.fp-log'); L.appendChild(d); L.scrollTop=L.scrollHeight; }
+    function rl(){
+      if(pos>=s.length){ log('r.readLine() → null','n'); return null; }
+      var j=s.indexOf('\n',pos), t;
+      if(j<0){ t=s.slice(pos); pos=s.length; } else { t=s.slice(pos,j); pos=j+1; }
+      log('r.readLine() → "'+t+'"'); draw(); return t;
+    }
+    function rc(){
+      if(pos>=s.length){ log('r.read() → -1','n'); return; }
+      var c=s[pos]; pos++; log('r.read() → '+c.charCodeAt(0)+'   ('+(c==='\n'?"'\\n'":"'"+c+"'")+')'); draw();
+    }
+    q('.fp-line').addEventListener('click',function(){ if(!busy) rl(); });
+    q('.fp-ch').addEventListener('click',function(){ if(!busy) rc(); });
+    q('.fp-re').addEventListener('click',function(){ if(!busy) open_(); });
+    q('.fp-sel').addEventListener('change',function(){ if(!busy) open_(); });
+    q('.fp-all').addEventListener('click',function(){
+      if(busy) return; open_(); busy=true; var n=0;
+      (function step(){ var t=rl(); if(t===null){ log('Jami: '+n+' qator — sikl tugadi'); busy=false; cnt++; if(window.KG && cnt>=4) window.KG.setScore('a10-fp',1,1,'Fayl ko‘rsatkichi'); return; } n++; log('  '+n+': '+t); setTimeout(step,650); })();
+    });
+    open_();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 3. BufferedWriter, papka va CSV tahlili</h3>
+  <p><b>Shart:</b> <code>hisobot</code> papkasida <code>ballar.csv</code> faylini yarating (sarlavha + 3 talaba), so‘ng faylni o‘qib, 86 va undan yuqori ball olganlarni sanang.</p>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.io.<span class="tb">BufferedWriter</span>;
+<span class="tk">import</span> java.io.<span class="tb">IOException</span>;
+<span class="tk">import</span> java.nio.file.*;
+<span class="tk">import</span> java.util.stream.<span class="tb">Stream</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) <span class="tk">throws</span> <span class="tb">IOException</span> {
+        <span class="tb">Path</span> papka = <span class="tb">Files</span>.createDirectories(<span class="tb">Path</span>.of(<span class="ts">"hisobot"</span>));   <span class="tc">// bor bo‘lsa — xato yo‘q</span>
+        <span class="tb">Path</span> p = papka.resolve(<span class="ts">"ballar.csv"</span>);                        <span class="tc">// hisobot/ballar.csv</span>
+
+        <span class="tb">String</span>[][] data = {{<span class="ts">"Aziz"</span>, <span class="ts">"86"</span>}, {<span class="ts">"Malika"</span>, <span class="ts">"95"</span>}, {<span class="ts">"Bobur"</span>, <span class="ts">"71"</span>}};
+        <span class="tk">try</span> (<span class="tb">BufferedWriter</span> w = <span class="tb">Files</span>.newBufferedWriter(p)) {
+            w.write(<span class="ts">"ism,ball"</span>);
+            w.newLine();
+            <span class="tk">for</span> (<span class="tb">String</span>[] r : data) {
+                w.write(r[<span class="tn">0</span>] + <span class="ts">","</span> + r[<span class="tn">1</span>]);
+                w.newLine();
+            }
+        }                                                             <span class="tc">// close() → diskka yozildi</span>
+
+        <span class="tk">long</span> yuqori;
+        <span class="tk">try</span> (<span class="tb">Stream</span>&lt;<span class="tb">String</span>&gt; qatorlar = <span class="tb">Files</span>.lines(p)) {
+            yuqori = qatorlar.skip(<span class="tn">1</span>)                                 <span class="tc">// sarlavhani tashlab</span>
+                             .map(s -&gt; s.split(<span class="ts">","</span>))
+                             .filter(a -&gt; <span class="tb">Integer</span>.parseInt(a[<span class="tn">1</span>]) &gt;= <span class="tn">86</span>)
+                             .count();
+        }
+        <span class="tb">System</span>.out.println(<span class="ts">"Fayl: "</span> + p.getFileName() + <span class="ts">", papka: "</span> + p.getParent());
+        <span class="tb">System</span>.out.println(<span class="ts">"86 va undan yuqori: "</span> + yuqori + <span class="ts">" ta"</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>Fayl: ballar.csv, papka: hisobot
+86 va undan yuqori: 2 ta</pre></div>
+  <p><code>Files.lines</code> qatorlarni «oqim» (Stream) sifatida dangasa (lazy) o‘qiydi — fayl ochiq qoladi, shuning uchun u ham try-with-resources ichida. <code>map</code>, <code>filter</code> ichidagi <code>s -&gt; ...</code> — lambda ifodalar; ular 13-laboratoriya ishida batafsil o‘rganiladi.</p>
+  <div class="w-py" data-title="Python nusxasi: csv moduli" data-desc="csv moduli vergul, qo‘shtirnoq ichidagi vergul kabi nozik holatlarni o‘zi hal qiladi. Ma’lumotlarga yangi talaba qo‘shib ko‘ring.">
+  <script type="text/plain" class="kod">
+import csv, os
+
+os.makedirs("hisobot", exist_ok=True)                  # Files.createDirectories
+yol = os.path.join("hisobot", "ballar.csv")             # papka.resolve(...)
+
+data = [("Aziz", 86), ("Malika", 95), ("Bobur", 71)]
+with open(yol, "w", encoding="utf-8", newline="") as f:
+    yoz = csv.writer(f)
+    yoz.writerow(["ism", "ball"])
+    yoz.writerows(data)
+
+with open(yol, encoding="utf-8", newline="") as f:
+    yuqori = sum(1 for qator in csv.DictReader(f) if int(qator["ball"]) >= 86)
+print(f"Fayl: {os.path.basename(yol)}, papka: {os.path.dirname(yol)}")
+print("86 va undan yuqori:", yuqori, "ta")
+print(open(yol, encoding="utf-8").read())
+  </script></div>
+
+  <div class="table-wrap"><div class="cap">10.2-jadval. Python open() rejimlari va Java muqobillari</div>
+  <table><thead><tr><th>Python</th><th>Ma’nosi</th><th>Fayl yo‘q bo‘lsa</th><th>Java (<code>Files</code>)</th></tr></thead><tbody>
+    <tr><td><code>"r"</code></td><td>O‘qish (sukut)</td><td>FileNotFoundError</td><td><code>readAllLines</code>, <code>newBufferedReader</code> → NoSuchFileException</td></tr>
+    <tr><td><code>"w"</code></td><td>Tozalab yozish</td><td>Yaratadi</td><td><code>writeString(p, s)</code></td></tr>
+    <tr><td><code>"a"</code></td><td>Oxiriga qo‘shish</td><td>Yaratadi</td><td><code>writeString(p, s, CREATE, APPEND)</code></td></tr>
+    <tr><td><code>"x"</code></td><td>Faqat yangi fayl</td><td>Yaratadi (bor bo‘lsa FileExistsError)</td><td><code>CREATE_NEW</code> (bor bo‘lsa FileAlreadyExistsException)</td></tr>
+    <tr><td><code>"rb"</code>, <code>"wb"</code></td><td>Ikkilik (bayt) rejim</td><td></td><td><code>readAllBytes</code>, <code>write(p, byte[])</code></td></tr>
+  </tbody></table></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"APPEND’siz ikki marta yozish","task":"<pre class=\"code\">Path p = Path.of(\"log.txt\");\nFiles.writeString(p, \"birinchi\\n\");\nFiles.writeString(p, \"ikkinchi\\n\");\nSystem.out.println(Files.readAllLines(p));</pre>","predict":{"q":"Natija?","o":["[birinchi, ikkinchi]","[ikkinchi]","[birinchi]","Xato: fayl band"],"a":1},"result":"<code>[ikkinchi]</code>","why":"Ikkinchi writeString faylni tozalab qayta yozdi (TRUNCATE_EXISTING). Saqlab qolish uchun StandardOpenOption.APPEND kerak."},
+   {"t":"close() unutilsa","task":"<pre class=\"code\">BufferedWriter w = Files.newBufferedWriter(Path.of(\"a.txt\"));\nw.write(\"Salom\");\n// w.close() yo'q, dastur shu yerda tugadi\n// keyin a.txt hajmi?</pre>","predict":{"q":"a.txt da nima bo‘ladi?","o":["Salom","Bo‘sh fayl (0 bayt)","Fayl umuman yaratilmaydi","Xato chiqadi"],"a":1},"result":"Odatda <b>bo‘sh fayl</b>","why":"Fayl ochilishi bilan yaratildi, lekin «Salom» buferda qoldi: flush()/close() chaqirilmadi va JVM tugashida bufer avtomatik bo‘shatilmaydi. try-with-resources aynan shu xatodan saqlaydi."},
+   {"t":"readAllLines va oxirgi bo‘sh qator","task":"<pre class=\"code\">Files.writeString(p, \"a\\nb\\n\\n\");\nSystem.out.println(Files.readAllLines(p).size());</pre>","predict":{"q":"Nechta qator?","o":["2","3","4","Xato"],"a":1},"result":"<code>3</code> — <code>[a, b, ]</code>","why":"Matn «a↵b↵↵»: qatorlar «a», «b» va bo‘sh «». Oxirgi ↵ dan keyin yangi qator boshlanmaydi."},
+   {"t":"Nisbiy yo‘l qayerga yozadi?","task":"<pre class=\"code\">Files.writeString(Path.of(\"natija.txt\"), \"OK\");</pre>","predict":{"q":"Fayl qayerda paydo bo‘ladi?","o":["Har doim Hujjatlar papkasida","Java dasturi ishga tushirilgan joriy papkada (IntelliJ’da — loyiha papkasi)","Main.java turgan papkada, har doim","C:\\ diskning ildizida"],"a":1},"result":"Joriy ishchi papkada (<code>System.getProperty(\"user.dir\")</code>)","why":"Nisbiy yo‘l joriy ishchi papkaga nisbatan hisoblanadi. IntelliJ IDEA sukut bo‘yicha loyiha papkasidan ishga tushiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq: har birida dastur avval faylga yozadi, keyin uni o‘qiydi — natija ekranga chiqadi va testlar uni tekshiradi. Fayllar brauzerning virtual xotirasida yaratiladi. Har doim <code>with open(..., encoding="utf-8")</code> ishlating.</p>
+
+  <div class="w-py" data-title="1. Kvestlar jurnali" data-desc="1-qatorda n, keyin n ta kvest nomi. Ularni kvestlar.txt fayliga (har biri yangi qatorda, «w» rejimida) yozing. So‘ng faylni QAYTA OCHIB o‘qing va «1. nom» ko‘rinishida raqamlab chiqaring, oxirida «Jami: n ta kvest»." data-stdin="3\nAjdarni top\nSandiqni och\nQishloqqa qayt">
+  <script type="text/plain" class="kod">
+n = int(input())
+kvestlar = [input() for _ in range(n)]
+# 1) faylga yozing
+# 2) faylni qayta o'qib chiqaring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nAjdarni top\nSandiqni och\nQishloqqa qayt","out":"1. Ajdarni top\n2. Sandiqni och\n3. Qishloqqa qayt\nJami: 3 ta kvest","nom":"namuna"},{"in":"1\nO‘rmonni kezib chiq","out":"1. O‘rmonni kezib chiq\nJami: 1 ta kvest","nom":"o‘zbekcha belgilar"},{"in":"0","out":"Jami: 0 ta kvest","nom":"bo‘sh jurnal"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+kvestlar = [input() for _ in range(n)]
+with open("kvestlar.txt", "w", encoding="utf-8") as f:
+    for k in kvestlar:
+        f.write(k + "\n")
+with open("kvestlar.txt", encoding="utf-8") as f:
+    oqilgan = f.read().splitlines()
+for i, k in enumerate(oqilgan, 1):
+    print(f"{i}. {k}")
+print(f"Jami: {len(oqilgan)} ta kvest")
+  </script></div>
+
+  <div class="w-py" data-title="2. Jang logi: «a» rejimi" data-desc="Avval log.txt ga «w» bilan «=== Jang boshlandi ===» yozing. Keyin har bir kiritilgan voqeani («stop» gacha) alohida with open(..., «a») bilan oxiriga qo‘shing. Oxirida faylning oxirgi 3 qatorini chiqaring (3 tadan kam bo‘lsa — hammasini) va «Qatorlar: N»." data-stdin="Alpomish hujum qildi\nAjdar olov purkadi\nBarchinoy davoladi\nAjdar yiqildi\nstop">
+  <script type="text/plain" class="kod">
+with open("log.txt", "w", encoding="utf-8") as f:
+    f.write("=== Jang boshlandi ===\n")
+while (v := input()) != "stop":
+    pass   # "a" rejimida qo'shing
+# oxirgi 3 qatorni va qatorlar sonini chiqaring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Alpomish hujum qildi\nAjdar olov purkadi\nBarchinoy davoladi\nAjdar yiqildi\nstop","out":"Ajdar olov purkadi\nBarchinoy davoladi\nAjdar yiqildi\nQatorlar: 5","nom":"namuna"},{"in":"Duel boshlandi\nstop","out":"=== Jang boshlandi ===\nDuel boshlandi\nQatorlar: 2","nom":"qisqa log"},{"in":"stop","out":"=== Jang boshlandi ===\nQatorlar: 1","nom":"voqeasiz"}]</script>
+  <script type="text/plain" class="yechim">
+with open("log.txt", "w", encoding="utf-8") as f:
+    f.write("=== Jang boshlandi ===\n")
+while (v := input()) != "stop":
+    with open("log.txt", "a", encoding="utf-8") as f:
+        f.write(v + "\n")
+with open("log.txt", encoding="utf-8") as f:
+    qatorlar = f.read().splitlines()
+for q in qatorlar[-3:]:
+    print(q)
+print("Qatorlar:", len(qatorlar))
+  </script></div>
+
+  <div class="w-py" data-title="3. Ballar CSV statistikasi" data-desc="«ism,ball» qatorlari kiritiladi («stop» — tugash). Ularni sarlavhali (ism,ball) ballar.csv fayliga csv.writer bilan yozing, so‘ng csv.DictReader bilan o‘qib: «Talabalar: n», «O‘rtacha: X» (1 xona aniqlikda), «Eng yuqori: ism (ball)» (tenglikda — birinchi uchragani) chiqaring." data-stdin="Aziz,86\nMalika,95\nBobur,71\nstop">
+  <script type="text/plain" class="kod">
+import csv
+
+qatorlar = []
+while (s := input()) != "stop":
+    qatorlar.append(s.split(","))
+# yozing, keyin DictReader bilan o'qing
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Aziz,86\nMalika,95\nBobur,71\nstop","out":"Talabalar: 3\nO‘rtacha: 84.0\nEng yuqori: Malika (95)","nom":"namuna"},{"in":"Ali,90\nVali,90\nstop","out":"Talabalar: 2\nO‘rtacha: 90.0\nEng yuqori: Ali (90)","nom":"tenglik"},{"in":"Sardor,55\nstop","out":"Talabalar: 1\nO‘rtacha: 55.0\nEng yuqori: Sardor (55)","nom":"bitta talaba"}]</script>
+  <script type="text/plain" class="yechim">
+import csv
+
+qatorlar = []
+while (s := input()) != "stop":
+    qatorlar.append(s.split(","))
+with open("ballar.csv", "w", encoding="utf-8", newline="") as f:
+    yoz = csv.writer(f)
+    yoz.writerow(["ism", "ball"])
+    yoz.writerows(qatorlar)
+with open("ballar.csv", encoding="utf-8", newline="") as f:
+    talabalar = [(r["ism"], int(r["ball"])) for r in csv.DictReader(f)]
+print("Talabalar:", len(talabalar))
+print(f"O‘rtacha: {sum(b for _, b in talabalar) / len(talabalar):.1f}")
+eng = max(talabalar, key=lambda t: t[1])
+print(f"Eng yuqori: {eng[0]} ({eng[1]})")
+  </script></div>
+
+  <div class="w-py" data-title="4. Fayl bormi? (FileNotFoundError)" data-desc="Dastur «a10_papka» papkasini tozalab qayta yaratadi va unga 2 ta fayl yozadi (kodda tayyor). Keyin har qatorda fayl nomi kiritiladi («stop» gacha). Har bir fayl uchun «nom: N qator» chiqaring; fayl yo‘q bo‘lsa — «nom: topilmadi». os.path.exists ishlatmang — try/except bilan yozing (Java’dagi NoSuchFileException’ni ushlash kabi)." data-stdin="quest.txt\nyoq.txt\nbosh.txt\nstop">
+  <script type="text/plain" class="kod">
+import os, shutil
+
+shutil.rmtree("a10_papka", ignore_errors=True)
+os.makedirs("a10_papka")
+with open("a10_papka/quest.txt", "w", encoding="utf-8") as f:
+    f.write("Ajdarni top\nSandiqni och\nQishloqqa qayt\n")
+open("a10_papka/bosh.txt", "w", encoding="utf-8").close()
+
+while (nom := input()) != "stop":
+    pass   # try / except FileNotFoundError
+  </script>
+  <script type="application/json" class="testlar">[{"in":"quest.txt\nyoq.txt\nbosh.txt\nstop","out":"quest.txt: 3 qator\nyoq.txt: topilmadi\nbosh.txt: 0 qator","nom":"namuna"},{"in":"bosh.txt\nqahramon.txt\nquest.txt\nstop","out":"bosh.txt: 0 qator\nqahramon.txt: topilmadi\nquest.txt: 3 qator","nom":"boshqa tartib"}]</script>
+  <script type="text/plain" class="yechim">
+import os, shutil
+
+shutil.rmtree("a10_papka", ignore_errors=True)
+os.makedirs("a10_papka")
+with open("a10_papka/quest.txt", "w", encoding="utf-8") as f:
+    f.write("Ajdarni top\nSandiqni och\nQishloqqa qayt\n")
+open("a10_papka/bosh.txt", "w", encoding="utf-8").close()
+
+while (nom := input()) != "stop":
+    try:
+        with open("a10_papka/" + nom, encoding="utf-8") as f:
+            n = len(f.read().splitlines())
+        print(f"{nom}: {n} qator")
+    except FileNotFoundError:
+        print(f"{nom}: topilmadi")
+  </script></div>
+  <div class="callout note"><span class="ct">Katta-kichik harf</span><p>Brauzerdagi virtual fayl tizimi (Linux kabi) <code>Quest.txt</code> va <code>quest.txt</code> ni farqlaydi. Windows’da esa ular bitta fayl. Java’da ham xuddi shunday — bu operatsion tizimga bog‘liq.</p></div>
+
+  <div class="w-py" data-title="5. Sozlamalar fayli: io.StringIO" data-desc="io.StringIO — xotiradagi «fayl»: unga open() bilan ochilgan fayl kabi ishlov beriladi (Java’dagi new BufferedReader(new StringReader(s)) muqobili). «stop» gacha kiritilgan qatorlarni bitta StringIO ga yig‘ing va undan qatorma-qator o‘qing: bo‘sh va # bilan boshlangan qatorlarni tashlab, «kalit = qiymat» juftliklarini (bo‘sh joylarni tozalab) lug‘atga yig‘ing. Natija: kalitlar alifbo tartibida «kalit: qiymat», oxirida «Sozlamalar: n»." data-stdin="# o'yin sozlamalari\nqiyinlik = qattiq\n\novoz=70\ntil = uz\nstop">
+  <script type="text/plain" class="kod">
+import io
+
+matn = []
+while (s := input()) != "stop":
+    matn.append(s)
+fayl = io.StringIO("\n".join(matn))
+# fayl dan qatorma-qator o'qing (for qator in fayl: ...)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"# o'yin sozlamalari\nqiyinlik = qattiq\n\novoz=70\ntil = uz\nstop","out":"ovoz: 70\nqiyinlik: qattiq\ntil: uz\nSozlamalar: 3","nom":"namuna"},{"in":"#faqat izoh\nstop","out":"Sozlamalar: 0","nom":"faqat izoh"},{"in":"b=2\na = 1\nb = 3\nstop","out":"a: 1\nb: 3\nSozlamalar: 2","nom":"takror kalit — oxirgisi"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+
+matn = []
+while (s := input()) != "stop":
+    matn.append(s)
+fayl = io.StringIO("\n".join(matn))
+sozlama = {}
+for qator in fayl:
+    qator = qator.strip()
+    if not qator or qator.startswith("#"):
+        continue
+    kalit, qiymat = qator.split("=", 1)
+    sozlama[kalit.strip()] = qiymat.strip()
+for k in sorted(sozlama):
+    print(f"{k}: {sozlama[k]}")
+print("Sozlamalar:", len(sozlama))
+  </script></div>
+
+  <div class="w-py" data-title="6. wc: qator, so‘z, belgi" data-desc="Linux’dagi wc buyrug‘ining kichik nusxasi. «stop» gacha kiritilgan matnni matn.txt ga yozing, so‘ng faylni o‘qib: «Qatorlar: Q», «So‘zlar: S», «Belgilar: B» (yangi qator belgilari hisobga olinmaydi, bo‘sh joylar hisoblanadi) va «Eng uzun qator: N-qator» (tenglikda — birinchisi) chiqaring." data-stdin="Alpomish Boysundan chiqdi\nYo'l uzoq edi\nBarchinoy kutardi\nstop">
+  <script type="text/plain" class="kod">
+qatorlar = []
+while (s := input()) != "stop":
+    qatorlar.append(s)
+# faylga yozing va qayta o'qib hisoblang
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Alpomish Boysundan chiqdi\nYo'l uzoq edi\nBarchinoy kutardi\nstop","out":"Qatorlar: 3\nSo‘zlar: 8\nBelgilar: 55\nEng uzun qator: 1-qator","nom":"namuna"},{"in":"a\nbb\ncc\nstop","out":"Qatorlar: 3\nSo‘zlar: 3\nBelgilar: 5\nEng uzun qator: 2-qator","nom":"tenglikda birinchisi"},{"in":"bir  ikki   uch\nstop","out":"Qatorlar: 1\nSo‘zlar: 3\nBelgilar: 15\nEng uzun qator: 1-qator","nom":"ko‘p bo‘sh joy"}]</script>
+  <script type="text/plain" class="yechim">
+qatorlar = []
+while (s := input()) != "stop":
+    qatorlar.append(s)
+with open("matn.txt", "w", encoding="utf-8") as f:
+    f.write("\n".join(qatorlar) + "\n")
+with open("matn.txt", encoding="utf-8") as f:
+    q = f.read().splitlines()
+print("Qatorlar:", len(q))
+print("So‘zlar:", sum(len(x.split()) for x in q))
+print("Belgilar:", sum(len(x) for x in q))
+eng = max(range(len(q)), key=lambda i: len(q[i]))
+print(f"Eng uzun qator: {eng + 1}-qator")
+  </script></div>
+
+  <div class="w-py" data-title="7. Filtrlab nusxalash (grep)" data-desc="1-qatorda qidiriladigan so‘z, keyin «stop» gacha log qatorlari. Qatorlarni server.log ga yozing. So‘ng server.log ni o‘qing va so‘z uchragan qatorlarni (katta-kichik harf farqsiz) xatolar.log ga yozing — ikkala fayl bitta with bilan ochilsin. Oxirida xatolar.log mazmunini va «Topildi: n» chiqaring." data-stdin="error\n10:01 INFO server ishga tushdi\n10:02 ERROR baza ulanmadi\n10:03 INFO qayta urinish\n10:04 Error vaqt tugadi\nstop">
+  <script type="text/plain" class="kod">
+soz = input().lower()
+qatorlar = []
+while (s := input()) != "stop":
+    qatorlar.append(s)
+# server.log ga yozing
+# with open("server.log") as kirish, open("xatolar.log", "w") as chiqish: ...
+  </script>
+  <script type="application/json" class="testlar">[{"in":"error\n10:01 INFO server ishga tushdi\n10:02 ERROR baza ulanmadi\n10:03 INFO qayta urinish\n10:04 Error vaqt tugadi\nstop","out":"10:02 ERROR baza ulanmadi\n10:04 Error vaqt tugadi\nTopildi: 2","nom":"namuna"},{"in":"warn\nhammasi joyida\nstop","out":"Topildi: 0","nom":"hech narsa topilmadi"}]</script>
+  <script type="text/plain" class="yechim">
+soz = input().lower()
+qatorlar = []
+while (s := input()) != "stop":
+    qatorlar.append(s)
+with open("server.log", "w", encoding="utf-8") as f:
+    for q in qatorlar:
+        f.write(q + "\n")
+n = 0
+with open("server.log", encoding="utf-8") as kirish, open("xatolar.log", "w", encoding="utf-8") as chiqish:
+    for q in kirish:
+        if soz in q.lower():
+            chiqish.write(q)
+            n += 1
+with open("xatolar.log", encoding="utf-8") as f:
+    print(f.read(), end="")
+print("Topildi:", n)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Faylni yopmaslik (<code>close()</code> yo‘q)</td><td>Ma’lumot buferda qoladi, fayl band bo‘lib qoladi</td><td>try-with-resources / with</td></tr>
+    <tr><td><code>writeString</code> ni log uchun APPEND’siz ishlatish</td><td>Har safar eski yozuvlar o‘chadi</td><td><code>StandardOpenOption.APPEND</code> / <code>"a"</code></td></tr>
+    <tr><td>Kodirovkani ko‘rsatmaslik (<code>new FileReader(f)</code>, Java 17)</td><td>«o‘» o‘rniga «oâ€˜» kabi «kraker»lar</td><td><code>StandardCharsets.UTF_8</code> yoki <code>Files</code></td></tr>
+    <tr><td><code>readLine()</code> ni <code>""</code> bilan solishtirish</td><td>Bo‘sh qatorda sikl to‘xtaydi yoki fayl oxirida NPE</td><td><code>!= null</code></td></tr>
+    <tr><td>Windows yo‘li: <code>"C:\new\test.txt"</code></td><td><code>\n</code> va <code>\t</code> — maxsus belgilar!</td><td><code>"C:\\new\\test.txt"</code> yoki <code>Path.of("C:", "new", "test.txt")</code></td></tr>
+    <tr><td>Katta faylni <code>readAllLines</code> bilan o‘qish</td><td><code>OutOfMemoryError</code></td><td><code>BufferedReader</code> / <code>Files.lines</code></td></tr>
+    <tr><td>Python: <code>f.readline()</code> natijasidagi <code>\n</code> ni unutish</td><td>Taqqoslash har doim False</td><td><code>.rstrip("\n")</code> yoki <code>splitlines()</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: yo‘qolgan rekordlar" data-desc="Har bir kiritilgan rekord («stop» gacha) rekordlar.txt ga qo‘shiladi, keyin fayldan o‘qib eng yuqori ball topiladi. Dastur faqat oxirgi rekordni ko‘ryapti va noto‘g‘ri maksimum beryapti. 3 ta xatoni toping. To‘g‘ri natija: «Rekordlar: n» va «Eng yuqori: B»." data-stdin="90\n700\n85\nstop">
+  <script type="text/plain" class="kod">
+open("rekordlar.txt", "w").close()
+while (s := input()) != "stop":
+    with open("rekordlar.txt", "w") as f:
+        f.write(s + "\n")
+with open("rekordlar.txt") as f:
+    ballar = f.readlines()
+print("Rekordlar:", len(ballar))
+print("Eng yuqori:", max(ballar))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"90\n700\n85\nstop","out":"Rekordlar: 3\nEng yuqori: 700","nom":"namuna"},{"in":"5\n40\nstop","out":"Rekordlar: 2\nEng yuqori: 40","nom":"satr sifatida 5 > 40 tuzog‘i"}]</script>
+  <script type="text/plain" class="yechim">
+open("rekordlar.txt", "w", encoding="utf-8").close()
+while (s := input()) != "stop":
+    with open("rekordlar.txt", "a", encoding="utf-8") as f:
+        f.write(s + "\n")
+with open("rekordlar.txt", encoding="utf-8") as f:
+    ballar = [int(x) for x in f.read().splitlines()]
+print("Rekordlar:", len(ballar))
+print("Eng yuqori:", max(ballar))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: saqlash slotlari menejeri</h3>
+    <p>O‘yinning saqlash tizimini yozing. Har bir slot — <code>slotlar/slot_N.json</code> fayli (json moduli bilan). Buyruqlar («stop» gacha): <code>saqla N ism daraja oltin</code> → «Slot N saqlandi»; <code>yukla N</code> → «Slot N: ism, daraja-daraja, oltin oltin» yoki «Slot N bo‘sh»; <code>royxat</code> → mavjud slot raqamlari o‘sish tartibida «Slotlar: 1, 3» (bo‘lmasa «Slotlar: yo‘q»); <code>ochir N</code> → «Slot N o‘chirildi» yoki «Slot N bo‘sh». N — 1 dan 5 gacha; boshqacha bo‘lsa yoki son bo‘lmasa — «Noto‘g‘ri slot». Daraja/oltin son bo‘lmasa — «Noto‘g‘ri ma’lumot». <span class="xp">+60 XP</span></p>
+    <p><b>Maslahat:</b> FileNotFoundError va ValueError ni ushlang; slotlar ro‘yxati uchun <code>os.listdir</code>. Kodning boshidagi tozalash qatorlari har ishga tushirishni «toza o‘yin» qiladi — ularni o‘zgartirmang.</p>
+    <div class="w-py" data-title="Saqlash slotlari" data-stdin="royxat\nsaqla 3 Alpomish 7 1200\nsaqla 1 Barchinoy 9 3400\nyukla 3\nyukla 2\nroyxat\nochir 3\nochir 3\nsaqla 9 Ayoz 1 0\nsaqla 2 Ayoz bir 0\nroyxat\nstop" data-rows="18">
+    <script type="text/plain" class="kod">
+import os, json, shutil
+
+shutil.rmtree("slotlar", ignore_errors=True)    # toza o'yin
+os.makedirs("slotlar")
+
+def yol(n):
+    return f"slotlar/slot_{n}.json"
+
+while (s := input()) != "stop":
+    q = s.split()
+    # buyruqlarni bajaring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"royxat\nsaqla 3 Alpomish 7 1200\nsaqla 1 Barchinoy 9 3400\nyukla 3\nyukla 2\nroyxat\nochir 3\nochir 3\nsaqla 9 Ayoz 1 0\nsaqla 2 Ayoz bir 0\nroyxat\nstop","out":"Slotlar: yo‘q\nSlot 3 saqlandi\nSlot 1 saqlandi\nSlot 3: Alpomish, 7-daraja, 1200 oltin\nSlot 2 bo‘sh\nSlotlar: 1, 3\nSlot 3 o‘chirildi\nSlot 3 bo‘sh\nNoto‘g‘ri slot\nNoto‘g‘ri ma’lumot\nSlotlar: 1","nom":"to‘liq ssenariy"},{"in":"saqla 2 A 1 1\nsaqla 2 B 5 50\nyukla 2\nyukla x\nstop","out":"Slot 2 saqlandi\nSlot 2 saqlandi\nSlot 2: B, 5-daraja, 50 oltin\nNoto‘g‘ri slot","nom":"slotni qayta yozish"}]</script>
+    <script type="text/plain" class="yechim">
+import os, json, shutil
+
+shutil.rmtree("slotlar", ignore_errors=True)    # toza o'yin
+os.makedirs("slotlar")
+
+def yol(n):
+    return f"slotlar/slot_{n}.json"
+
+def slot(x):
+    n = int(x)
+    if not 1 <= n <= 5:
+        raise ValueError("slot")
+    return n
+
+while (s := input()) != "stop":
+    q = s.split()
+    buyruq = q[0]
+    if buyruq == "royxat":
+        nomlar = sorted(int(f[5:-5]) for f in os.listdir("slotlar") if f.startswith("slot_"))
+        print("Slotlar:", ", ".join(map(str, nomlar)) if nomlar else "yo‘q")
+        continue
+    try:
+        n = slot(q[1])
+    except ValueError:
+        print("Noto‘g‘ri slot")
+        continue
+    if buyruq == "saqla":
+        try:
+            data = {"ism": q[2], "daraja": int(q[3]), "oltin": int(q[4])}
+        except ValueError:
+            print("Noto‘g‘ri ma’lumot")
+            continue
+        with open(yol(n), "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False)
+        print(f"Slot {n} saqlandi")
+    elif buyruq == "yukla":
+        try:
+            with open(yol(n), encoding="utf-8") as f:
+                d = json.load(f)
+            print(f"Slot {n}: {d['ism']}, {d['daraja']}-daraja, {d['oltin']} oltin")
+        except FileNotFoundError:
+            print(f"Slot {n} bo‘sh")
+    elif buyruq == "ochir":
+        try:
+            os.remove(yol(n))
+            print(f"Slot {n} o‘chirildi")
+        except FileNotFoundError:
+            print(f"Slot {n} bo‘sh")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Faylning oxiriga matn qo‘shish uchun Java’da qaysi chaqiruv to‘g‘ri?","o":["<code>Files.writeString(p, s, StandardOpenOption.APPEND)</code>","<code>Files.writeString(p, s)</code>","<code>Files.readString(p, APPEND)</code>","<code>Path.of(p).append(s)</code>"],"a":0,"e":"APPEND’siz writeString faylni tozalab yozadi. (Fayl bo‘lmasa, CREATE ham qo‘shing.)"},
+   {"q":"<code>BufferedReader.readLine()</code> fayl tugaganda nima qaytaradi?","o":["null","\"\" (bo‘sh satr)","-1","EOFException otadi"],"a":0,"e":"-1 ni read() qaytaradi; readLine() — null."},
+   {"q":"Nega <code>Files.lines(p)</code> ni try-with-resources ichida ishlatish kerak?","o":["U faylni ochiq ushlab turuvchi dangasa oqim qaytaradi","Aks holda kompilyatsiya xatosi","U faylni o‘chirib yuboradi","U faqat bitta qatorni o‘qiydi"],"a":0,"e":"Stream yopilganda fayl ham yopiladi."},
+   {"q":"Mavjud bo‘lmagan faylni <code>Files.readAllLines</code> o‘qisa qaysi istisno chiqadi?","o":["NoSuchFileException","NullPointerException","FileExistsException","ArrayIndexOutOfBoundsException"],"a":0,"e":"java.nio.file.NoSuchFileException — IOException vorisi."},
+   {"q":"Python’da Java’dagi <code>CREATE_NEW</code> rejimining muqobili?","o":["<code>open(p, \"x\")</code>","<code>open(p, \"w\")</code>","<code>open(p, \"a\")</code>","<code>open(p, \"r+\")</code>"],"a":0,"e":"\"x\" — faqat yangi fayl; bor bo‘lsa FileExistsError."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Path va Files sinflarining vazifasi nima?</summary><p>Path — fayl tizimidagi manzilni ifodalaydi (faylni ochmaydi); Files — shu manzil bo‘yicha o‘qish, yozish, nusxalash, o‘chirish, tekshirish kabi static metodlar to‘plami.</p></details>
+    <details class="qa"><summary>Files.readAllLines va BufferedReader’ning farqi?</summary><p>readAllLines butun faylni bir zumda xotiraga ro‘yxat sifatida yuklaydi — kichik fayllar uchun qulay. BufferedReader qatorma-qator o‘qiydi va bir vaqtda faqat bitta qatorni ushlaydi — katta fayllar uchun.</p></details>
+    <details class="qa"><summary>readLine() siklini yozing va izohlang.</summary><p><code>while ((qator = r.readLine()) != null) { ... }</code> — har iteratsiyada qator o‘qiladi, o‘zgaruvchiga yoziladi va null (fayl oxiri) bilan solishtiriladi.</p></details>
+    <details class="qa"><summary>Faylga yozishda qanday rejimlar bor?</summary><p>Tozalab yozish (sukut: CREATE, TRUNCATE_EXISTING, WRITE), oxiriga qo‘shish (APPEND), faqat yangi fayl (CREATE_NEW). Python’da: "w", "a", "x".</p></details>
+    <details class="qa"><summary>BufferedWriter’da yozilgan ma’lumot qachon diskka tushadi?</summary><p>Bufer to‘lganda, flush() yoki close() chaqirilganda. Shu sabab try-with-resources majburiy darajada muhim.</p></details>
+    <details class="qa"><summary>Kodirovka muammosi nima va uni qanday oldini olasiz?</summary><p>Matn bir kodirovkada yozilib, boshqasida o‘qilsa, maxsus belgilar buziladi. UTF-8 ni aniq ko‘rsatish (StandardCharsets.UTF_8, encoding="utf-8") yoki UTF-8 ishlatadigan Files metodlaridan foydalanish kerak. Java 18 dan standart kodirovka UTF-8.</p></details>
+    <details class="qa"><summary>Fayl bilan ishlashda qaysi istisnolar chiqishi mumkin?</summary><p>NoSuchFileException / FileNotFoundException (fayl yo‘q), AccessDeniedException (ruxsat yo‘q), FileAlreadyExistsException, MalformedInputException (kodirovka mos emas), umumiy IOException; Files.lines stream ichida — UncheckedIOException.</p></details>
+    <details class="qa"><summary>Nisbiy va mutlaq yo‘l farqi nima?</summary><p>Mutlaq yo‘l ildizdan to‘liq manzil; nisbiy yo‘l joriy ishchi papkaga (user.dir) nisbatan hisoblanadi. toAbsolutePath() nisbiyni mutlaqqa aylantiradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«File I/O amaliyoti»</b> (4 soat). Variantingiz bo‘yicha Java dasturi yozing: ma’lumotlarni <b>CSV faylga yozadi</b> (BufferedWriter), <b>qayta o‘qiydi</b> (BufferedReader yoki Files), hisobot faylini <b>APPEND</b> rejimida to‘ldiradi va barcha fayl xatolarini try-with-resources + catch bilan qayta ishlaydi. Python’da ham xuddi shuni bajaring.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Guruh jurnali: talabalar va baholar CSV; o‘rtacha ball va «a’lochilar.txt» hisoboti.",
+   "Do‘kon ombori: mahsulot,narx,soni; tugayotgan (soni &lt; 5) mahsulotlar ro‘yxati faylga.",
+   "RPG saqlash: qahramonlar CSV; eng kuchli 3 tasi «top.txt» ga, har saqlashda «log.txt» ga APPEND.",
+   "Kutubxona: kitob,muallif,yil; 2000-yildan keyingi kitoblar alohida faylga.",
+   "Kommunal to‘lovlar: oy,svet,gaz,suv; yillik jami va eng qimmat oy hisoboti.",
+   "Sport musobaqasi: ishtirokchi,natija (soniya); saralangan natijalar jadvali faylga.",
+   "Telegram eksport: vaqt,muallif,xabar; eng faol 3 muallif statistikasi.",
+   "Metro: bekat,yo‘lovchilar; eng gavjum bekat va jami yo‘lovchilar hisoboti.",
+   "Shaxsiy byudjet: sana,kategoriya,summa; kategoriyalar bo‘yicha jami (TreeMap) faylga.",
+   "Ob-havo: sana,harorat; o‘rtacha, min, max va sovuq kunlar (&lt; 0) soni.",
+   "Taksi safarlari: haydovchi,masofa,narx; har bir haydovchining jami daromadi.",
+   "Server logi: vaqt,daraja,xabar; faqat ERROR qatorlarini «xatolar.log» ga ajratish va sanash."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>CSV yozish va o‘qish to‘g‘ri, UTF-8, try-with-resources</td><td>2</td></tr>
+    <tr><td>APPEND rejimidagi hisobot/log ishlaydi</td><td>1</td></tr>
+    <tr><td>Fayl xatolari (yo‘q fayl, noto‘g‘ri qator) qayta ishlangan</td><td>1</td></tr>
+    <tr><td>Python varianti va fayllarning ekran rasmlari</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Path + Files</b>Manzil va amallar: readString, readAllLines, writeString, write, exists, size.</div>
+    <div><b>Rejimlar</b>Sukut — tozalab yozish; APPEND — qo‘shish; CREATE_NEW — faqat yangi. Python: w, a, x.</div>
+    <div><b>BufferedReader</b>while ((q = r.readLine()) != null) — katta fayllar uchun; null — fayl oxiri.</div>
+    <div><b>BufferedWriter</b>write + newLine; ma’lumot close()/flush() da diskka tushadi.</div>
+    <div><b>try-with-resources</b>Har qanday ochilgan fayl yoki oqim albatta yopilsin.</div>
+    <div><b>Istisnolar</b>NoSuchFileException, IOException — checked; ushlang va tushunarli xabar bering.</div>
+    <div><b>UTF-8</b>Kodirovkani aniq ayting; Files metodlari va Java 18+ — UTF-8.</div>
+    <div><b>Python</b>with open(..., encoding="utf-8"), csv, json, io.StringIO, FileNotFoundError.</div>
+  </div>
+</section>

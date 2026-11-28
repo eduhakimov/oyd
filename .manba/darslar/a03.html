@@ -1,0 +1,714 @@
+<!--meta
+{
+  "lead": "2-laboratoriyada obyekt yaratib, maydonlarini birma-bir to‘ldirgandik: <code>q.ism = …; q.hp = …;</code>. Bitta qatorni unutsangiz — qahramon <code>ism = null</code>, <code>hp = 0</code> bilan «o‘lik tug‘iladi». Bugun bu muammoni <b>konstruktorlar</b> bilan hal qilamiz: parametrli, qayta yuklangan (overloading), bir-birini <code>this(…)</code> bilan chaqiruvchi va nusxa konstruktorlarini yozasiz, konstruktor zanjirini simulyatorda qadamma-qadam kuzatasiz va xuddi shuni Python’dagi <code>__init__</code> va <code>@classmethod</code> bilan takrorlaysiz.",
+  "goals": [
+    "konstruktor qoidalarini (nomi, qaytaruvchi tur yo‘qligi, new bilan chaqirilishi) va standart konstruktor qachon yo‘qolishini tushuntira olasiz",
+    "parametrli va qayta yuklangan konstruktorlarni yozib, kerakli variant qanday tanlanishini ayta olasiz",
+    "this(…) zanjiri bilan takrorlanuvchi kodni bitta asosiy konstruktorga yig‘a olasiz",
+    "konstruktorda qiymatlarni tekshirib, noto‘g‘ri obyekt yaratilishiga yo‘l qo‘ymay olasiz",
+    "nusxa konstruktori va static hisoblagich (ID) bilan ishlay olasiz",
+    "Python’da __init__ (standart argumentlar bilan) va @classmethod muqobil konstruktorlarini yoza olasiz"
+  ],
+  "z": "Qahramon to‘g‘ri tug‘ilsin",
+  "pyto": "Konstruktorning bitta vazifasi bor: <b>obyekt yaratilgan zahoti uni to‘g‘ri holatga keltirish</b>. Agar noto‘g‘ri qiymat berilsa — obyektni umuman yaratmaslik (istisno tashlash). Yarim tayyor obyekt — kelajakdagi xato."
+}
+-->
+<div class="hook"><b class="q">Nega Payme’da kartani «raqamsiz» qo‘shib bo‘lmaydi?</b><p>Ilova sizdan karta raqami, amal qilish muddatini so‘raydi va tekshiradi — faqat shundan keyin «karta» obyekti paydo bo‘ladi. Dasturlashda bu vazifani <b>konstruktor</b> bajaradi: u obyekt tug‘ilayotgan paytda zarur ma’lumotlarni talab qiladi va tekshiradi. Konstruktori yaxshi yozilgan sinfdan <b>noto‘g‘ri obyekt yaratishning iloji yo‘q</b>.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Konstruktor","d":"Obyekt yaratilganda (<code>new</code> bilan) avtomatik chaqiriladigan maxsus metod. Nomi sinf nomi bilan bir xil, qaytaruvchi turi yo‘q (hatto void ham emas)."},
+   {"t":"Standart konstruktor (default)","d":"Sinfda birorta ham konstruktor yozilmasa, kompilyator qo‘shadigan parametrsiz konstruktor. Bitta konstruktor yozsangiz — u <b>yo‘qoladi</b>."},
+   {"t":"Parametrli konstruktor","d":"Boshlang‘ich qiymatlarni argument sifatida oladi: <code>new Qahramon(\"Aziz\", 100)</code>."},
+   {"t":"Konstruktorlarni qayta yuklash (overloading)","d":"Bir sinfda parametrlari (soni, turi yoki tartibi) har xil bo‘lgan bir nechta konstruktor. Kompilyator argumentlarga qarab kerakligini tanlaydi."},
+   {"t":"this(…) zanjiri","d":"Bir konstruktordan shu sinfning boshqa konstruktorini chaqirish. Takrorlanuvchi kod bitta «asosiy» konstruktorda qoladi."},
+   {"t":"Nusxa konstruktori","d":"Shu sinfning boshqa obyektini olib, undan yangi, mustaqil nusxa yaratuvchi konstruktor: <code>new Qahramon(boshqa)</code>."},
+   {"t":"Initsializatsiya tartibi","d":"Java’da: standart qiymatlar → maydon initsializatorlari va initsializatsiya bloklari (yozilish tartibida) → konstruktor tanasi."},
+   {"t":"__init__ va @classmethod","d":"Python’da obyekt holatini sozlovchi metod — <code>__init__</code>; muqobil konstruktorlar <code>@classmethod</code> bilan yoziladi: <code>Qahramon.matndan(\"Aziz;80\")</code>."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Java’da turli xil konstruktorlarni (parametrsiz, parametrli, qayta yuklangan, nusxa) yozish, ularni <code>this(…)</code> zanjiri bilan bog‘lash, konstruktorda kiruvchi ma’lumotni tekshirish va obyektlarni noyob identifikator bilan yaratish; Python’dagi mos mexanizmlar bilan taqqoslash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">JDK 21, IntelliJ IDEA (<code>Alt + Insert → Constructor</code> yordamchisi); shu sahifadagi konstruktor zanjiri simulyatori va Python vidjetlari; mustaqil ish uchun — C++ kompilyatori (g++ / MSVC) yoki onlayn kompilyator.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing; konstruktor qoidalari bo‘yicha isinish testini bajaring.</li>
+    <li>Namunaviy topshiriq 1: standart konstruktor «yo‘qolishi»ni IntelliJ’da o‘zingiz takrorlang.</li>
+    <li>Namunaviy topshiriq 2: to‘rt konstruktorli Qahramon sinfini yozing, simulyatorda zanjirni kuzating va natijani IDE’da solishtiring.</li>
+    <li>Namunaviy topshiriq 3: Python’dagi <code>__init__</code> va <code>@classmethod</code> ni sinab ko‘ring.</li>
+    <li>Sinov ishlari, mustaqil topshiriqlar (8 ta) va Boss level.</li>
+    <li>Hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul; konstruktor qoidalarining qisqa konspekti (5–6 band)</li>
+    <li data-pts="1">«Yo‘qolgan standart konstruktor» xatosi: kod, javac xabari va tuzatilgan varianti</li>
+    <li data-pts="1">To‘rt konstruktorli Qahramon sinfi, Main va konsol natijasi (chaqiruv tartibi izohlangan)</li>
+    <li data-pts="1">Initsializatsiya tartibi tajribasi (maydon → blok → konstruktor) natijasi</li>
+    <li data-pts="1">Mustaqil topshiriqlar va Boss level natijalari</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">1-jadval. Konstruktor qoidalari (Java)</div>
+  <table><thead><tr><th>Qoida</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Nomi sinf nomi bilan aynan bir xil</td><td><code>class Qahramon { Qahramon(…) { … } }</code></td></tr>
+    <tr><td>Qaytaruvchi tur yozilmaydi (void ham)</td><td><code>public Qahramon(String ism)</code> — to‘g‘ri; <code>public void Qahramon(…)</code> — bu <b>oddiy metod</b> bo‘lib qoladi!</td></tr>
+    <tr><td>Faqat <code>new</code> orqali chaqiriladi</td><td><code>new Qahramon("Aziz")</code>; <code>q.Qahramon("Aziz")</code> — xato</td></tr>
+    <tr><td>Konstruktor yozilmasa — kompilyator parametrsiz standart konstruktorni qo‘shadi</td><td><code>new Qahramon()</code> ishlaydi</td></tr>
+    <tr><td>Bitta konstruktor yozilsa — standart konstruktor qo‘shilmaydi</td><td>Kerak bo‘lsa, parametrsiz konstruktorni o‘zingiz yozing</td></tr>
+    <tr><td>Qayta yuklash mumkin (har xil parametrlar)</td><td><code>Qahramon(String)</code>, <code>Qahramon(String, int)</code></td></tr>
+    <tr><td><code>this(…)</code> — boshqa konstruktorni chaqirish; konstruktor tanasining boshida yoziladi (Java 24 gacha; Java 25 da JEP 513 undan oldin <code>this</code>ga tegmaydigan buyruqlarga ruxsat beradi)</td><td><code>this(ism, 100);</code></td></tr>
+    <tr><td>Access modifier qo‘yish mumkin</td><td><code>private Qahramon()</code> — tashqaridan yaratishni taqiqlaydi (Singleton, 16-laboratoriya)</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">2-jadval. Bir g‘oya — to‘rt til</div>
+  <table><thead><tr><th></th><th>Java</th><th>C#</th><th>C++</th><th>Python</th></tr></thead><tbody>
+    <tr><td>Konstruktor</td><td><code>Qahramon(String ism)</code></td><td><code>public Qahramon(string ism)</code></td><td><code>Qahramon(std::string ism)</code></td><td><code>def __init__(self, ism)</code></td></tr>
+    <tr><td>Qayta yuklash</td><td>bor</td><td>bor</td><td>bor</td><td>yo‘q (standart argumentlar, @classmethod)</td></tr>
+    <tr><td>Boshqa konstruktorni chaqirish</td><td><code>this(…)</code></td><td><code>: this(…)</code></td><td>delegatsiya <code>: Qahramon(…)</code></td><td><code>self.__init__(…)</code> (kam ishlatiladi)</td></tr>
+    <tr><td>Destruktor</td><td>yo‘q (GC)</td><td>finalizer (kam)</td><td><code>~Qahramon()</code></td><td><code>__del__</code></td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Java’da konstruktorning qaytaruvchi turi <code>void</code> bo‘ladi.","a":false,"e":"Konstruktorda qaytaruvchi tur umuman yozilmaydi. void yozsangiz — u oddiy metodga aylanadi."},
+   {"s":"Sinfda <code>Qahramon(String ism)</code> konstruktori bo‘lsa, <code>new Qahramon()</code> ham ishlayveradi.","a":false,"e":"Bitta konstruktor yozilgach, kompilyator standart konstruktorni qo‘shmaydi."},
+   {"s":"Bir sinfda bir nechta konstruktor bo‘lishi mumkin.","a":true,"e":"Parametrlari farq qilsa — bu konstruktorlarni qayta yuklash."},
+   {"s":"Python’da bitta sinfda ikkita <code>__init__</code> yozilsa, ikkalasi ham ishlaydi.","a":false,"e":"Oxirgisi birinchisini «yopib» qo‘yadi. Python’da qayta yuklash yo‘q."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Konstruktorlar" data-sub="3-laboratoriya">
+  <h2>Konstruktorlar bilan ishlash</h2>
+  <p class="lead-p">Uch namunaviy topshiriq: standart konstruktorning yo‘qolishi → to‘rt konstruktorli sinf va this(…) zanjiri → Python’dagi muqobillar.</p>
+
+  <h3>Namunaviy topshiriq 1. «Yo‘qolgan» standart konstruktor</h3>
+  <ol class="steps">
+    <li><div class="st-title">Konstruktorsiz sinf</div><p><code>class Qahramon { String ism; int hp; }</code> — <code>new Qahramon()</code> ishlaydi: kompilyator yashirin ravishda <code>Qahramon() {}</code> ni qo‘shgan.</p></li>
+    <li><div class="st-title">Parametrli konstruktor qo‘shamiz</div><p><code>Qahramon(String ism) { this.ism = ism; this.hp = 100; }</code> — endi standart konstruktor <b>qo‘shilmaydi</b>.</p></li>
+    <li><div class="st-title">Eski kod buziladi</div><p>Main’dagi <code>new Qahramon()</code> qatori kompilyatsiya qilinmaydi.</p></li>
+    <li><div class="st-title">Ikki xil yechim</div><p>Yoki Main’ni <code>new Qahramon("Aziz")</code> ga o‘zgartiring, yoki parametrsiz konstruktorni o‘zingiz yozing: <code>Qahramon() { this("Nomsiz"); }</code>.</p></li>
+  </ol>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java</span></div><pre>Main.java:3: error: constructor Qahramon in class Qahramon cannot be applied to given types;
+        Qahramon q = new Qahramon();
+                     ^
+  required: String
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+1 error</pre></div>
+  <p>Xabarni o‘qishni o‘rganing: <b>required</b> — konstruktor nimani kutadi, <b>found</b> — siz nima berdingiz, <b>reason</b> — nega mos kelmadi.</p>
+
+  <h3>Namunaviy topshiriq 2. To‘rt konstruktor va this(…) zanjiri</h3>
+  <ol class="steps">
+    <li><div class="st-title">Bitta asosiy konstruktor</div><p>Eng to‘liq konstruktor <code>Qahramon(String ism, String tur, int hp)</code> barcha ishni bajaradi: tekshiradi, ID beradi, maydonlarni to‘ldiradi.</p></li>
+    <li><div class="st-title">Qisqa konstruktorlar — «yo‘naltiruvchilar»</div><p><code>Qahramon(String ism, String tur)</code> → <code>this(ism, tur, 100)</code>; <code>Qahramon(String ism)</code> → <code>this(ism, "Jangchi")</code>. Tekshiruv kodi bir joyda qoladi.</p></li>
+    <li><div class="st-title">Nusxa konstruktori</div><p><code>Qahramon(Qahramon b)</code> boshqa qahramondan yangi obyekt yasaydi (ID yangi bo‘ladi). Bir sinf ichida boshqa obyektning private maydonlari (<code>b.ism</code>) ko‘rinadi.</p></li>
+    <li><div class="st-title">Noyob ID</div><p><code>private static int keyingiId</code> — sinfga tegishli hisoblagich; har yangi obyekt <code>keyingiId++</code> ni oladi, <code>final int id</code> esa keyin o‘zgarmaydi.</p></li>
+  </ol>
+  <div class="grid c2">
+    <div><pre class="code jv"><span class="code-cap">Qahramon.java</span>public class Qahramon {
+    private static int keyingiId = 1;   // sinfga tegishli hisoblagich
+    private final int id;
+    private String ism, tur;
+    private int hp;
+
+    public Qahramon(String ism, String tur, int hp) {     // asosiy
+        if (hp &lt;= 0) throw new IllegalArgumentException("hp musbat bo'lishi kerak");
+        this.id = keyingiId++;
+        this.ism = ism; this.tur = tur; this.hp = hp;
+        System.out.println("[3 param] " + ism + " yaratildi");
+    }
+    public Qahramon(String ism, String tur) {
+        this(ism, tur, 100);                    // standart hp
+        System.out.println("[2 param] hp = 100");
+    }
+    public Qahramon(String ism) {
+        this(ism, "Jangchi");                   // standart tur
+        System.out.println("[1 param] tur = Jangchi");
+    }
+    public Qahramon(Qahramon b) {               // nusxa konstruktori
+        this(b.ism + "-klon", b.tur, b.hp);
+    }
+
+    @Override
+    public String toString() {
+        return "#" + id + " " + ism + " (" + tur + ", HP " + hp + ")";
+    }
+}</pre></div>
+    <div><pre class="code jv"><span class="code-cap">Main.java</span>public class Main {
+    public static void main(String[] args) {
+        Qahramon a = new Qahramon("Aziz");
+        Qahramon b = new Qahramon("Malika", "Sehrgar", 80);
+        Qahramon c = new Qahramon(b);
+        System.out.println(a);
+        System.out.println(b);
+        System.out.println(c);
+    }
+}</pre>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Run: Main</span></div><pre>[3 param] Aziz yaratildi
+[2 param] hp = 100
+[1 param] tur = Jangchi
+[3 param] Malika yaratildi
+[3 param] Malika-klon yaratildi
+#1 Aziz (Jangchi, HP 100)
+#2 Malika (Sehrgar, HP 80)
+#3 Malika-klon (Sehrgar, HP 80)</pre></div>
+    <div class="callout note"><span class="ct">Diqqat: tartib</span><p><code>new Qahramon("Aziz")</code> da birinchi bo‘lib <b>[3 param]</b> chiqadi! Chunki 1-parametrli konstruktor darhol <code>this(…)</code> ni chaqiradi, u esa yana <code>this(…)</code> ni — eng ichkaridagi konstruktor birinchi tugaydi, so‘ng boshqaruv orqaga qaytadi.</p></div></div>
+  </div>
+
+  <h3>Konstruktor zanjiri simulyatori</h3>
+  <p><code>new</code> chaqiruvini tanlang va «Keyingi qadam» bilan bajaring. Chapda — kod (joriy qator yoritiladi), o‘rtada — chaqiruvlar steki (eng tepadagi hozir ishlayotgan konstruktor), o‘ngda — yaratilayotgan obyekt maydonlari va <code>static keyingiId</code>.</p>
+  <div class="card" id="a03-init">
+    <style>
+      #a03-init .a03-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+      #a03-init select{font:13px var(--f-mono);padding:6px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text)}
+      #a03-init .a03-g{display:grid;grid-template-columns:1.6fr .9fr 1fr;gap:10px}
+      @media (max-width:820px){#a03-init .a03-g{grid-template-columns:1fr}}
+      #a03-init pre{margin:0;font-size:11.5px;line-height:1.55;overflow:auto}
+      #a03-init pre span{display:block;padding:0 5px;border-radius:4px;white-space:pre-wrap;word-break:break-word}
+      #a03-init pre span.on{background:rgba(251,191,36,.25)}
+      #a03-init .a03-col{border:1px solid var(--line-2);border-radius:12px;padding:10px;min-height:150px}
+      #a03-init .a03-col h5{margin:0 0 8px;font:700 .8rem var(--f-mono);color:var(--text-2);text-transform:uppercase;letter-spacing:.05em}
+      #a03-init .a03-fr{font:12px var(--f-mono);padding:6px 8px;margin-bottom:5px;border-radius:8px;background:var(--surface-2);border-left:3px solid var(--line-2)}
+      #a03-init .a03-fr.top{border-left-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+      #a03-init .a03-f{font:12.5px/1.7 var(--f-mono)}
+      #a03-init .a03-f b.ch{color:var(--accent)}
+      #a03-init .a03-out{margin-top:10px;font:12.5px/1.55 var(--f-mono);padding:8px 10px;border-radius:10px;background:var(--code-bg);color:#CFFFE3;min-height:24px;white-space:pre-wrap}
+      #a03-init .a03-out .er{color:#FB7185}
+      #a03-init .a03-z{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+    </style>
+    <h4 style="margin-top:0">:ik-qadam: Tug‘ilish marosimi: konstruktor zanjiri</h4>
+    <div class="a03-top">
+      <select class="a03-sc" aria-label="chaqiruv">
+        <option value="A">new Qahramon("Aziz")</option>
+        <option value="B">new Qahramon("Bobur", "Kamonchi")</option>
+        <option value="C">new Qahramon("Malika", "Sehrgar", 80)</option>
+        <option value="D">new Qahramon(b)   // b = #1 Malika</option>
+        <option value="E">new Qahramon("Dev", "Ork", -5)</option>
+      </select>
+      <button class="btn sm primary a03-nx" type="button">:ik-oldinga: Keyingi qadam</button>
+      <button class="btn sm a03-rs" type="button">:ik-takror: Boshidan</button>
+      <span class="a03-cnt" style="font:600 .85rem var(--f-mono);color:var(--text-2)"></span>
+    </div>
+    <div class="a03-g">
+      <pre class="code a03-code"></pre>
+      <div class="a03-col"><h5>Chaqiruvlar steki</h5><div class="a03-st"></div></div>
+      <div class="a03-col"><h5>Yangi obyekt (uyum)</h5><div class="a03-f"></div></div>
+    </div>
+    <div class="a03-out"></div>
+    <div class="a03-z"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a03-init'); if(!w) return;
+    var CODE=['public class Qahramon {','    private static int keyingiId = 1;','    private final int id;','    private String ism, tur;','    private int hp;','','    Qahramon(String ism, String tur, int hp) {','        if (hp <= 0) throw new IllegalArgumentException(...);','        this.id = keyingiId++;','        this.ism = ism; this.tur = tur; this.hp = hp;','        System.out.println("[3 param] " + ism + " yaratildi");','    }','    Qahramon(String ism, String tur) {','        this(ism, tur, 100);','        System.out.println("[2 param] hp = 100");','    }','    Qahramon(String ism) {','        this(ism, "Jangchi");','        System.out.println("[1 param] tur = Jangchi");','    }','    Qahramon(Qahramon b) {','        this(b.ism + "-klon", b.tur, b.hp);','    }','}'];
+    var S, st, f, out, kid, ch;
+    function snap(line,z){ S.push({line:line,st:st.slice(),f:JSON.parse(JSON.stringify(f)),out:out.slice(),kid:kid,ch:ch.slice(),z:z}); ch=[]; }
+    function k3(ism,tur,hp,qayerdan){
+      st.push('Qahramon(String, String, int)\n  ism="'+ism+'", tur="'+tur+'", hp='+hp);
+      snap(6,qayerdan?qayerdan+' → 3 parametrli asosiy konstruktor ishga tushdi. Avval yashirin <code>super()</code> (Object konstruktori) chaqiriladi, maydon initsializatorlari bajariladi (bu sinfda yo‘q).':'Kompilyator argumentlarga qarab 3 parametrli (String, String, int) konstruktorni tanladi. Avval yashirin <code>super()</code> — Object konstruktori.');
+      if(hp<=0){
+        snap(7,'Tekshiruv: <code>hp &lt;= 0</code> — rost! Istisno tashlanadi.');
+        out.push({t:'Exception in thread "main" java.lang.IllegalArgumentException: hp musbat bo\'lishi kerak',e:1});
+        st=['main()']; f.gc=1;
+        snap(7,'Istisno barcha konstruktorlardan va main’dan «otilib chiqdi», dastur to‘xtadi. Yarim tayyor obyektga hech kim havola olmadi — u GC uchun axlat. <b>keyingiId oshmadi</b>, chunki tekshiruv ID berishdan oldin turibdi: :ik-kubok: noto‘g‘ri qahramon tug‘ilmadi!');
+        return false;
+      }
+      snap(7,'Tekshiruv: <code>hp &lt;= 0</code> — yolg‘on, davom etamiz.');
+      f.id=kid; kid++; ch=['id']; snap(8,'<code>this.id = keyingiId++</code>: obyekt ID = '+f.id+' oldi, static hisoblagich '+kid+' ga oshdi (u barcha obyektlar uchun bitta).');
+      f.ism='"'+ism+'"'; f.tur='"'+tur+'"'; f.hp=hp; ch=['ism','tur','hp']; snap(9,'Maydonlar to‘ldirildi. <code>this.ism</code> — maydon, <code>ism</code> — parametr.');
+      out.push({t:'[3 param] '+ism+' yaratildi'}); snap(10,'Konsolga yozildi.');
+      st.pop(); snap(11,'3 parametrli konstruktor tugadi — stekdan chiqdi.'+(st.length>1?' Boshqaruv uni chaqirgan konstruktorga qaytadi.':''));
+      return true;
+    }
+    function k2(ism,tur,qayerdan){
+      st.push('Qahramon(String, String)\n  ism="'+ism+'", tur="'+tur+'"'); snap(12,qayerdan||'Kompilyator (String, String) konstruktorni tanladi.');
+      snap(13,'<code>this(ism, tur, 100)</code> — 2 parametrli konstruktor o‘z tanasini bajarmasdan oldin asosiy konstruktorga ishni topshiradi.');
+      if(!k3(ism,tur,100,'2 parametrli konstruktordan')) return false;
+      out.push({t:'[2 param] hp = 100'}); snap(14,'Endi 2 parametrli konstruktorning qolgan qismi bajariladi.');
+      st.pop(); snap(15,'2 parametrli konstruktor tugadi.');
+      return true;
+    }
+    function k1(ism){
+      st.push('Qahramon(String)\n  ism="'+ism+'"'); snap(16,'Kompilyator bitta String argumentli konstruktorni tanladi.');
+      snap(17,'<code>this(ism, "Jangchi")</code> — standart tur bilan keyingi konstruktorga.');
+      if(!k2(ism,'Jangchi','1 parametrli konstruktordan chaqirildi.')) return false;
+      out.push({t:'[1 param] tur = Jangchi'}); snap(18,'1 parametrli konstruktorning qolgan qismi — eng oxirida!');
+      st.pop(); snap(19,'Zanjir tugadi.');
+      return true;
+    }
+    function qur(sc){
+      S=[]; st=['main()']; f={id:0,ism:'null',tur:'null',hp:0}; out=[]; kid=1; ch=[];
+      if(sc==='D'){ kid=2; }
+      var nm={A:'a',B:'q',C:'b',D:'c',E:'q'}[sc];
+      snap(-1,'<code>new</code>: uyumda joy ajratildi, maydonlar standart qiymatda (id=0, ism=null, tur=null, hp=0).'+(sc==='D'?' Mavjud obyekt b = #1 Malika (Sehrgar, HP 80), shuning uchun keyingiId = 2.':''));
+      var ok;
+      if(sc==='A') ok=k1('Aziz');
+      else if(sc==='B') ok=k2('Bobur','Kamonchi');
+      else if(sc==='C') ok=k3('Malika','Sehrgar',80);
+      else if(sc==='E') ok=k3('Dev','Ork',-5);
+      else { st.push('Qahramon(Qahramon b)\n  b = #1 Malika'); snap(20,'Argument turi Qahramon — nusxa konstruktori tanlandi.'); snap(21,'<code>this(b.ism + "-klon", b.tur, b.hp)</code> — b ning private maydonlari ko‘rinadi, chunki biz shu sinf ichidamiz.'); ok=k3('Malika-klon','Sehrgar',80,'Nusxa konstruktoridan'); if(ok){ st.pop(); snap(22,'Nusxa konstruktori tugadi. Yangi obyekt b dan mustaqil: o‘z ID si bor.'); } }
+      if(ok){ snap(-1,'<code>new</code> havolani qaytardi: <code>'+nm+'</code> → #'+f.id+'. :ik-kubok: Obyekt to‘liq va to‘g‘ri holatda tug‘ildi.'); }
+    }
+    var i=0;
+    function chiz(){
+      var s=S[i];
+      w.querySelector('.a03-code').innerHTML=CODE.map(function(l,j){ return '<span class="'+(j===s.line?'on':'')+'">'+(l.replace(/&/g,'&amp;').replace(/</g,'&lt;')||' ')+'</span>'; }).join('');
+      w.querySelector('.a03-st').innerHTML=s.st.slice().reverse().map(function(x,j){ return '<div class="a03-fr'+(j===0&&s.st.length>1?' top':'')+'">'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')+'</div>'; }).join('');
+      var ff=s.f; w.querySelector('.a03-f').innerHTML=(ff.gc?'<span style="color:var(--bad)">havolasiz — GC axlati</span><br>':'')+['id','ism','tur','hp'].map(function(k){ return (s.ch.indexOf(k)>=0?'<b class="ch">':'<b>')+k+'</b> = '+ff[k]; }).join('<br>')+'<br><br><span style="color:var(--text-2)">static keyingiId = '+s.kid+'</span>';
+      w.querySelector('.a03-out').innerHTML='konsol:\n'+s.out.map(function(o){ return o.e?'<span class="er">'+o.t.replace(/</g,'&lt;')+'</span>':o.t.replace(/</g,'&lt;'); }).join('\n');
+      w.querySelector('.a03-z').innerHTML=s.z;
+      w.querySelector('.a03-cnt').textContent=(i+1)+' / '+S.length;
+    }
+    function boshla(){ qur(w.querySelector('.a03-sc').value); i=0; chiz(); }
+    w.querySelector('.a03-sc').addEventListener('change',boshla);
+    w.querySelector('.a03-nx').addEventListener('click',function(){ if(i<S.length-1){ i++; chiz(); } });
+    w.querySelector('.a03-rs').addEventListener('click',boshla);
+    boshla();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 3. Python’da: __init__, standart argumentlar va @classmethod</h3>
+  <p><b>Java’da shunday — Python’da mana bunday.</b> Python’da konstruktorlarni qayta yuklash yo‘q: ikkinchi <code>__init__</code> birinchisini o‘chirib yuboradi. Uning o‘rniga ikki vosita bor: <b>standart argumentlar</b> (<code>tur="Jangchi"</code>) — Java’dagi <code>this(…)</code> zanjirining o‘rnini bosadi, va <b>@classmethod</b> muqobil konstruktorlar — masalan, satrdan yoki boshqa obyektdan yaratish.</p>
+  <div class="w-py" data-title="Python: bitta __init__ — ko‘p yo‘l" data-desc="Ishga tushiring va natijani Java variantidagi bilan solishtiring. So‘ng Qahramon(«Dev», «Ork», -5) qatorini qo‘shib ko‘ring.">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    _keyingi_id = 1                         # Java: private static int keyingiId
+
+    def __init__(self, ism, tur="Jangchi", hp=100):   # standart argumentlar
+        if hp <= 0:
+            raise ValueError("hp musbat bo'lishi kerak")
+        self.id = Qahramon._keyingi_id
+        Qahramon._keyingi_id += 1
+        self.ism, self.tur, self.hp = ism, tur, hp
+
+    @classmethod
+    def matndan(cls, satr):                 # muqobil konstruktor: "Aziz;Sehrgar;80"
+        ism, tur, hp = satr.split(";")
+        return cls(ism, tur, int(hp))
+
+    @classmethod
+    def nusxa(cls, boshqa):                 # Java'dagi nusxa konstruktori
+        return cls(boshqa.ism + "-klon", boshqa.tur, boshqa.hp)
+
+    def __str__(self):
+        return f"#{self.id} {self.ism} ({self.tur}, HP {self.hp})"
+
+
+a = Qahramon("Aziz")                        # Java: new Qahramon("Aziz")
+b = Qahramon("Malika", "Sehrgar", 80)
+c = Qahramon.nusxa(b)                       # Java: new Qahramon(b)
+d = Qahramon.matndan("Bobur;Kamonchi;90")
+e = Qahramon("Zilola", hp=70)               # nomlangan argument - Java'da yo'q
+for q in (a, b, c, d, e):
+    print(q)
+  </script></div>
+
+  <h3>Sinov ishlari</h3>
+  <div class="w-trials" data-title="Avval bashorat, keyin IDE’da tekshiring"><script type="application/json">
+  [{"t":"Konstruktorga void yozildi","task":"<pre class=\"code\">public class Qahramon {\n    String ism;\n    public void Qahramon(String ism) { this.ism = ism; }\n}\n// main:\nQahramon q = new Qahramon(\"Aziz\");</pre>","predict":{"q":"javac nima deydi?","o":["Xatosiz, q.ism = \"Aziz\"","error: constructor Qahramon in class Qahramon cannot be applied to given types; (required: no arguments, found: String)","error: void constructor","Xatosiz, lekin q.ism = null"],"a":1},"result":"<pre class=\"code\">error: constructor Qahramon in class Qahramon cannot be applied to given types;\n  required: no arguments\n  found:    String\n  reason: actual and formal argument lists differ in length</pre>","why":"<code>void</code> tufayli <code>Qahramon(String)</code> — oddiy metod (nomi sinf nomiga o‘xshab qolgan, xolos). Konstruktor yozilmagani uchun faqat standart parametrsiz konstruktor bor.","more":"IntelliJ bunday metodni «Method name is the same as class name» deb ogohlantiradi."},
+   {"t":"Initsializatsiya tartibi","task":"<pre class=\"code\">class A {\n    int x = 5;\n    { System.out.println(\"blok: x=\" + x); x = 10; }\n    A() { System.out.println(\"konstruktor: x=\" + x); x = 20; }\n}\n// main:\nA a = new A();\nSystem.out.println(\"main: x=\" + a.x);</pre>","predict":{"q":"Konsolda qanday tartibda nima chiqadi?","o":["konstruktor: x=5, blok: x=10, main: x=20","blok: x=5, konstruktor: x=10, main: x=20","blok: x=0, konstruktor: x=5, main: x=20","main: x=5"],"a":1},"result":"<pre class=\"code\">blok: x=5\nkonstruktor: x=10\nmain: x=20</pre>","why":"Tartib: standart qiymat (0) → maydon initsializatori (5) va initsializatsiya bloklari (yozilish tartibida) → konstruktor tanasi.","more":"Initsializatsiya bloklari kam ishlatiladi; odatda hamma narsa konstruktorda yoziladi."},
+   {"t":"this unutilgan konstruktor","task":"<pre class=\"code\">public class Qahramon {\n    String ism;\n    Qahramon(String ism) { ism = ism; }\n}\n// main:\nSystem.out.println(new Qahramon(\"Aziz\").ism);</pre>","predict":{"q":"Natija?","o":["Aziz","null","Kompilyatsiya xatosi","\"\""],"a":1},"result":"<code>null</code>","why":"Parametr <code>ism</code> maydonni to‘sib qo‘ygan: <code>ism = ism</code> parametrni o‘ziga tenglaydi, maydon standart null qiymatida qoladi.","more":"<code>this.ism = ism;</code> — IntelliJ’ning «Generate → Constructor» yordamchisi aynan shunday yozadi."},
+   {"t":"Bir-birini chaqiruvchi konstruktorlar","task":"<pre class=\"code\">Qahramon(String ism) { this(ism, 100); }\nQahramon(String ism, int hp) { this(ism); }</pre>","predict":{"q":"Nima bo‘ladi?","o":["StackOverflowError ishlash vaqtida","Kompilyatsiya xatosi: recursive constructor invocation","Ikkalasi navbat bilan ishlaydi","hp = 100 bo‘ladi"],"a":1},"result":"<code>error: recursive constructor invocation</code>","why":"Kompilyator konstruktorlar bir-birini cheksiz chaqirishini oldindan aniqlaydi va dasturni ishga tushirmaydi.","more":"Zanjirning oxirida albatta o‘zi ish bajaradigan (this(…) siz) asosiy konstruktor bo‘lishi kerak."},
+   {"t":"Static hisoblagich","task":"<pre class=\"code\">// yuqoridagi to‘rt konstruktorli Qahramon\nQahramon a = new Qahramon(\"A\");\nQahramon b = new Qahramon(a);\nQahramon c = new Qahramon(b);\nSystem.out.println(c);</pre>","predict":{"q":"c ning toString() natijasi?","o":["#3 A-klon-klon (Jangchi, HP 100)","#1 A (Jangchi, HP 100)","#3 A-klon (Jangchi, HP 100)","#2 A-klon-klon (Jangchi, HP 100)"],"a":0},"result":"<code>#3 A-klon-klon (Jangchi, HP 100)</code>","why":"Har bir yangi obyekt (nusxa ham) yangi ID oladi: 1, 2, 3. Ism har nusxada «-klon» bilan uzayadi.","more":"Konsolda bundan oldin konstruktorlar chiqargan «[3 param] …» qatorlari ham bo‘ladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–3: Java konstruktorlari bo‘yicha (juftlash, tartiblash, xato topish). 4–8: xuddi shu g‘oyalarni Python’da yozib, avtomatik testdan o‘tkazasiz.</p>
+
+  <div class="w-match" data-title="1. Konstruktor turi va misoli"><script type="application/json">
+  [["Standart (kompilyator qo‘shgan)","Sinfda konstruktor yo‘q, lekin <code>new Qahramon()</code> ishlaydi"],["Parametrli","<code>Qahramon(String ism, int hp)</code>"],["Qayta yuklangan","Bir sinfda <code>Qahramon(String)</code> va <code>Qahramon(String, int)</code>"],["Nusxa konstruktori","<code>Qahramon(Qahramon boshqa)</code>"],["this(…) zanjiri","<code>Qahramon(String ism) { this(ism, 100); }</code>"],["private konstruktor","Tashqaridan <code>new</code> taqiqlangan — faqat sinf o‘zi yaratadi"]]
+  </script></div>
+
+  <div class="w-order" data-title="2. Chiqish tartibi" data-desc="new Qahramon(&quot;Aziz&quot;) bajarilganda (to‘rt konstruktorli sinf) konsolga chiqadigan qatorlarni va main’dagi println natijasini to‘g‘ri tartibga qo‘ying."><script type="application/json">
+  ["<code>[3 param] Aziz yaratildi</code>","<code>[2 param] hp = 100</code>","<code>[1 param] tur = Jangchi</code>","<code>#1 Aziz (Jangchi, HP 100)</code> — main’dagi <code>System.out.println(a)</code>"]
+  </script></div>
+
+  <div class="w-quiz" data-title="3. Kompilyatsiya xatosini toping"><script type="application/json">
+  [{"q":"<pre class=\"code\">class Talaba {\n    String ism; int kurs;\n    Talaba(String ism, int kurs) { this.ism = ism; this.kurs = kurs; }\n}\n// main:\nTalaba t = new Talaba(\"Aziz\");</pre>","o":["constructor Talaba … cannot be applied to given types (required: String,int; found: String)","kurs avtomatik 0 bo‘ladi","NullPointerException","Xatosiz"],"a":0,"e":"Bitta argumentli konstruktor yo‘q. Yoki ikki argument bering, yoki <code>Talaba(String ism) { this(ism, 1); }</code> qo‘shing."},
+   {"q":"<pre class=\"code\">Qahramon q = new Qahramon(\"Aziz\");\nq.Qahramon(\"Malika\");</pre>","o":["error: cannot find symbol (method Qahramon(String))","Ism Malika ga o‘zgaradi","Yangi obyekt yaratiladi","Xatosiz"],"a":0,"e":"Konstruktorni metod kabi chaqirib bo‘lmaydi — u faqat new bilan ishlaydi."},
+   {"q":"<pre class=\"code\">class Sana {\n    private final int yil;\n    Sana() { }\n}</pre>","o":["error: variable yil might not have been initialized","Xatosiz, yil = 0","Ogohlantirish","error: missing return statement"],"a":0,"e":"final maydon har bir konstruktorda aniq bir marta qiymat olishi shart. (Konstruktor umuman yozilmaganda javac boshqacharoq yozadi: <code>variable yil not initialized in the default constructor</code>.)"},
+   {"q":"Qaysi konstruktorlar to‘plami <b>bir sinfda birga</b> bo‘la olmaydi?","o":["<code>Q(String ism)</code> va <code>Q(String tur)</code>","<code>Q(String ism)</code> va <code>Q(int hp)</code>","<code>Q()</code> va <code>Q(String ism)</code>","<code>Q(String a, int b)</code> va <code>Q(int b, String a)</code>"],"a":0,"e":"Parametr <b>nomlari</b> emas, turlari va tartibi hisobga olinadi: ikkalasi ham (String) — <code>error: constructor Q(String) is already defined</code>."}]
+  </script></div>
+
+  <div class="w-py" data-title="4. Standart argumentlar va tekshiruv" data-desc="Qahramon(ism, tur=«Jangchi», hp=100) — hp ≤ 0 bo‘lsa ValueError(«hp musbat bo‘lishi kerak»). __str__: «ISM (TUR, HP N)». Kiritish: n, so‘ng n qator — 1, 2 yoki 3 ta qiymat (ism [tur [hp]])." data-stdin="4\nAziz\nBobur Kamonchi\nMalika Sehrgar 80\nDev Ork -5">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    pass
+
+
+for _ in range(int(input())):
+    q = input().split()
+    if len(q) == 3:
+        q[2] = int(q[2])
+    try:
+        print(Qahramon(*q))
+    except ValueError as e:
+        print("Xato:", e)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nAziz\nBobur Kamonchi\nMalika Sehrgar 80\nDev Ork -5","out":"Aziz (Jangchi, HP 100)\nBobur (Kamonchi, HP 100)\nMalika (Sehrgar, HP 80)\nXato: hp musbat bo‘lishi kerak"},{"in":"1\nZ Tank 0","out":"Xato: hp musbat bo‘lishi kerak","nom":"chegara 0"}]</script>
+  <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, tur="Jangchi", hp=100):
+        if hp <= 0:
+            raise ValueError("hp musbat bo‘lishi kerak")
+        self.ism = ism
+        self.tur = tur
+        self.hp = hp
+
+    def __str__(self):
+        return f"{self.ism} ({self.tur}, HP {self.hp})"
+
+
+for _ in range(int(input())):
+    q = input().split()
+    if len(q) == 3:
+        q[2] = int(q[2])
+    try:
+        print(Qahramon(*q))
+    except ValueError as e:
+        print("Xato:", e)
+  </script></div>
+
+  <div class="w-py" data-title="5. Muqobil konstruktor: satrdan" data-desc="Talaba(ism, guruh, ball) sinfiga @classmethod matndan(satr) qo‘shing: «Aziz,301,87» → Talaba. Kiritish: n, so‘ng n satr. Chiqish: «ISM (GURUH): BALL»; oxirida eng yuqori ball egasi «Eng yaxshi: ISM»." data-stdin="3\nAziz,301,87\nMalika,302,95\nBobur,301,74">
+  <script type="text/plain" class="kod">
+class Talaba:
+    def __init__(self, ism, guruh, ball):
+        self.ism = ism
+        self.guruh = guruh
+        self.ball = ball
+
+    # @classmethod matndan(cls, satr) ni yozing
+
+
+royxat = [Talaba.matndan(input()) for _ in range(int(input()))]
+for t in royxat:
+    print(f"{t.ism} ({t.guruh}): {t.ball}")
+print("Eng yaxshi:", max(royxat, key=lambda t: t.ball).ism)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nAziz,301,87\nMalika,302,95\nBobur,301,74","out":"Aziz (301): 87\nMalika (302): 95\nBobur (301): 74\nEng yaxshi: Malika"},{"in":"1\nSardor,115,100","out":"Sardor (115): 100\nEng yaxshi: Sardor"}]</script>
+  <script type="text/plain" class="yechim">
+class Talaba:
+    def __init__(self, ism, guruh, ball):
+        self.ism = ism
+        self.guruh = guruh
+        self.ball = ball
+
+    @classmethod
+    def matndan(cls, satr):
+        ism, guruh, ball = satr.split(",")
+        return cls(ism, guruh, int(ball))
+
+
+royxat = [Talaba.matndan(input()) for _ in range(int(input()))]
+for t in royxat:
+    print(f"{t.ism} ({t.guruh}): {t.ball}")
+print("Eng yaxshi:", max(royxat, key=lambda t: t.ball).ism)
+  </script></div>
+
+  <div class="w-py" data-title="6. Nusxa: mustaqil inventar" data-desc="Qahramon(ism) da inventar ro‘yxati bor. @classmethod nusxa(boshqa) — ismi «ISM-klon» bo‘lgan, inventari ASL ro‘yxatning NUSXASI bo‘lgan yangi qahramon qaytarsin (bir xil ro‘yxat emas!). Kiritish: asl qahramonga beriladigan buyum, keyin klonga beriladigan buyum." data-stdin="qilich\nkamon">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism):
+        self.ism = ism
+        self.inventar = []
+
+    # @classmethod nusxa(cls, boshqa) ni yozing
+
+
+a = Qahramon("Aziz")
+a.inventar.append(input())
+b = Qahramon.nusxa(a)
+b.inventar.append(input())
+print(a.ism, a.inventar)
+print(b.ism, b.inventar)
+print("bir xil ro‘yxatmi:", a.inventar is b.inventar)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"qilich\nkamon","out":"Aziz ['qilich']\nAziz-klon ['qilich', 'kamon']\nbir xil ro‘yxatmi: False"},{"in":"zelye\nqalqon","out":"Aziz ['zelye']\nAziz-klon ['zelye', 'qalqon']\nbir xil ro‘yxatmi: False"}]</script>
+  <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism):
+        self.ism = ism
+        self.inventar = []
+
+    @classmethod
+    def nusxa(cls, boshqa):
+        yangi = cls(boshqa.ism + "-klon")
+        yangi.inventar = list(boshqa.inventar)
+        return yangi
+
+
+a = Qahramon("Aziz")
+a.inventar.append(input())
+b = Qahramon.nusxa(a)
+b.inventar.append(input())
+print(a.ism, a.inventar)
+print(b.ism, b.inventar)
+print("bir xil ro‘yxatmi:", a.inventar is b.inventar)
+  </script></div>
+
+  <div class="w-py" data-title="7. Noyob ID (static hisoblagich)" data-desc="Buyurtma(mahsulot, summa) yaratilganda avtomatik ID oladi: «UZ-1001», «UZ-1002», … (sinf atributi orqali). @classmethod jami() yaratilgan buyurtmalar sonini qaytarsin. Kiritish: n, so‘ng n qator «mahsulot summa»." data-stdin="3\nQuloqchin 189000\nDaftar 7000\nSichqoncha 95000">
+  <script type="text/plain" class="kod">
+class Buyurtma:
+    pass
+
+
+for _ in range(int(input())):
+    m, s = input().split()
+    b = Buyurtma(m, int(s))
+    print(b.id, b.mahsulot, b.summa)
+print("Jami buyurtmalar:", Buyurtma.jami())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nQuloqchin 189000\nDaftar 7000\nSichqoncha 95000","out":"UZ-1001 Quloqchin 189000\nUZ-1002 Daftar 7000\nUZ-1003 Sichqoncha 95000\nJami buyurtmalar: 3"},{"in":"1\nKitob 45000","out":"UZ-1001 Kitob 45000\nJami buyurtmalar: 1"}]</script>
+  <script type="text/plain" class="yechim">
+class Buyurtma:
+    _soni = 0
+
+    def __init__(self, mahsulot, summa):
+        Buyurtma._soni += 1
+        self.id = f"UZ-{1000 + Buyurtma._soni}"
+        self.mahsulot = mahsulot
+        self.summa = summa
+
+    @classmethod
+    def jami(cls):
+        return cls._soni
+
+
+for _ in range(int(input())):
+    m, s = input().split()
+    b = Buyurtma(m, int(s))
+    print(b.id, b.mahsulot, b.summa)
+print("Jami buyurtmalar:", Buyurtma.jami())
+  </script></div>
+
+  <div class="w-py" data-title="8. Karta: konstruktorda tekshiruv" data-desc="Karta(raqam, egasi) konstruktori: raqam bo‘sh joylarsiz 16 ta raqam bo‘lishi kerak (bo‘sh joylar olib tashlanadi), aks holda ValueError(«karta raqami 16 xonali bo‘lishi kerak»); egasi kamida 2 belgidan iborat bo‘lsin (chetidagi bo‘sh joylarsiz) — aks holda ValueError(«egasi ko‘rsatilmagan»). __str__ — «EGASI: 8600 **** **** 1234» (o‘rtadagi 8 raqam yashiriladi). Kiritish: n, so‘ng har karta uchun 2 qator (raqam, egasi)." data-stdin="3\n8600 1234 5678 9012\nAziz Karimov\n8600 12\nMalika\n9860 0000 1111 2222\nA">
+  <script type="text/plain" class="kod">
+class Karta:
+    pass
+
+
+for _ in range(int(input())):
+    raqam, egasi = input(), input()
+    try:
+        print(Karta(raqam, egasi))
+    except ValueError as e:
+        print("Xato:", e)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\n8600 1234 5678 9012\nAziz Karimov\n8600 12\nMalika\n9860 0000 1111 2222\nA","out":"Aziz Karimov: 8600 **** **** 9012\nXato: karta raqami 16 xonali bo‘lishi kerak\nXato: egasi ko‘rsatilmagan"},{"in":"1\n860012345678901A\nBobur","out":"Xato: karta raqami 16 xonali bo‘lishi kerak","nom":"harf aralashgan"}]</script>
+  <script type="text/plain" class="yechim">
+class Karta:
+    def __init__(self, raqam, egasi):
+        r = raqam.replace(" ", "")
+        if len(r) != 16 or not r.isdigit():
+            raise ValueError("karta raqami 16 xonali bo‘lishi kerak")
+        if len(egasi.strip()) < 2:
+            raise ValueError("egasi ko‘rsatilmagan")
+        self.raqam = r
+        self.egasi = egasi.strip()
+
+    def __str__(self):
+        return f"{self.egasi}: {self.raqam[:4]} **** **** {self.raqam[-4:]}"
+
+
+for _ in range(int(input())):
+    raqam, egasi = input(), input()
+    try:
+        print(Karta(raqam, egasi))
+    except ValueError as e:
+        print("Xato:", e)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Konstruktorga <code>void</code> yozish</td><td>U oddiy metodga aylanadi; <code>new X(…)</code> ishlamaydi</td><td>Qaytaruvchi tursiz: <code>public X(…)</code></td></tr>
+    <tr><td>Parametrli konstruktor qo‘shib, <code>new X()</code> ni qoldirish</td><td><code>cannot be applied to given types</code></td><td>Parametrsiz konstruktorni ham yozing yoki chaqiruvni o‘zgartiring</td></tr>
+    <tr><td><code>ism = ism;</code></td><td>Maydon null/0 bo‘lib qoladi</td><td><code>this.ism = ism;</code></td></tr>
+    <tr><td>Tekshiruvni maydonga yozgandan keyin qilish</td><td>Xato bo‘lsa ham ID «sarflanadi», qisman to‘ldirilgan holat</td><td>Avval tekshiring, keyin o‘zgartiring</td></tr>
+    <tr><td>Har bir konstruktorda bir xil kodni takrorlash</td><td>Bir joyni tuzatib, boshqasini unutish</td><td><code>this(…)</code> bilan bitta asosiy konstruktor</td></tr>
+    <tr><td>Python: <code>def __int__</code> yoki <code>def _init_</code></td><td><code>TypeError: Qahramon() takes no arguments</code></td><td>Ikki tomonida ikkitadan pastki chiziq: <code>__init__</code></td></tr>
+    <tr><td>Python: <code>def __init__(self, inventar=[])</code></td><td>Barcha obyektlar bitta ro‘yxatni bo‘lishadi</td><td><code>inventar=None</code> va ichida <code>[]</code> yaratish</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: «tug‘ilmagan» qahramon" data-desc="Python konstruktorida 3 ta xato bor: nom xato yozilgan, standart argument sifatida o‘zgaruvchan ro‘yxat ishlatilgan va __init__ qiymat qaytaryapti. Tuzating: natija namunadagidek bo‘lsin." data-rows="14">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __int__(self, ism, inventar=[]):
+        self.ism = ism
+        self.inventar = inventar
+        return self
+
+
+a = Qahramon("Aziz")
+b = Qahramon("Malika")
+a.inventar.append("qilich")
+print(a.ism, a.inventar)
+print(b.ism, b.inventar)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Aziz ['qilich']\nMalika []"}]</script>
+  <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, inventar=None):
+        self.ism = ism
+        self.inventar = [] if inventar is None else inventar
+
+
+a = Qahramon("Aziz")
+b = Qahramon("Malika")
+a.inventar.append("qilich")
+print(a.ism, a.inventar)
+print(b.ism, b.inventar)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: noto‘g‘ri sana tug‘ilmasin</h3>
+    <p><code>Sana(kun, oy, yil)</code> sinfi: konstruktor sanani tekshiradi (oy 1–12, kun shu oydagi kunlar soni doirasida, kabisa yili: 4 ga bo‘linadi, lekin 100 ga bo‘linsa — faqat 400 ga ham bo‘linsa), xato bo‘lsa <code>ValueError</code>. <code>@classmethod matndan("27.11.2026")</code> — muqobil konstruktor. <code>keyingi_kun()</code> — <b>yangi</b> Sana obyektini qaytaradi. <code>__str__</code> — <code>KK.OO.YYYY</code>. Kiritish: n, so‘ng n satr. Har biri uchun <code>SANA -> KEYINGI</code> yoki <code>SATR: noto‘g‘ri sana</code>. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Sana" data-stdin="6\n27.11.2026\n28.02.2024\n28.02.2026\n31.12.2026\n31.04.2026\n29.02.2100" data-rows="26">
+    <script type="text/plain" class="kod">
+class Sana:
+    pass
+
+
+for _ in range(int(input())):
+    satr = input().strip()
+    try:
+        s = Sana.matndan(satr)
+        print(f"{s} -> {s.keyingi_kun()}")
+    except ValueError:
+        print(f"{satr}: noto‘g‘ri sana")
+    </script>
+    <script type="application/json" class="testlar">[{"in":"6\n27.11.2026\n28.02.2024\n28.02.2026\n31.12.2026\n31.04.2026\n29.02.2100","out":"27.11.2026 -> 28.11.2026\n28.02.2024 -> 29.02.2024\n28.02.2026 -> 01.03.2026\n31.12.2026 -> 01.01.2027\n31.04.2026: noto‘g‘ri sana\n29.02.2100: noto‘g‘ri sana"},{"in":"3\n29.02.2000\n1.9.1991\n12-05-2026","out":"29.02.2000 -> 01.03.2000\n01.09.1991 -> 02.09.1991\n12-05-2026: noto‘g‘ri sana","nom":"2000 kabisa, format"},{"in":"2\n00.05.2026\n15.13.2026","out":"00.05.2026: noto‘g‘ri sana\n15.13.2026: noto‘g‘ri sana","nom":"0-kun, 13-oy"}]</script>
+    <script type="text/plain" class="yechim">
+class Sana:
+    def __init__(self, kun, oy, yil):
+        if yil < 1 or not 1 <= oy <= 12 or not 1 <= kun <= Sana.oy_kunlari(oy, yil):
+            raise ValueError("noto‘g‘ri sana")
+        self.kun, self.oy, self.yil = kun, oy, yil
+
+    @staticmethod
+    def kabisami(yil):
+        return (yil % 4 == 0 and yil % 100 != 0) or yil % 400 == 0
+
+    @staticmethod
+    def oy_kunlari(oy, yil):
+        if oy == 2:
+            return 29 if Sana.kabisami(yil) else 28
+        return 30 if oy in (4, 6, 9, 11) else 31
+
+    @classmethod
+    def matndan(cls, satr):
+        k, o, y = satr.split(".")
+        return cls(int(k), int(o), int(y))
+
+    def keyingi_kun(self):
+        k, o, y = self.kun + 1, self.oy, self.yil
+        if k > Sana.oy_kunlari(o, y):
+            k, o = 1, o + 1
+            if o > 12:
+                o, y = 1, y + 1
+        return Sana(k, o, y)
+
+    def __str__(self):
+        return f"{self.kun:02d}.{self.oy:02d}.{self.yil}"
+
+
+for _ in range(int(input())):
+    satr = input().strip()
+    try:
+        s = Sana.matndan(satr)
+        print(f"{s} -> {s.keyingi_kun()}")
+    except ValueError:
+        print(f"{satr}: noto‘g‘ri sana")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Java konstruktorining nomi qanday bo‘ladi?","o":["Sinf nomi bilan aynan bir xil","Har doim init","Har doim constructor","Ixtiyoriy"],"a":0,"e":"Masalan, Qahramon sinfida — Qahramon(…)."},
+   {"q":"Kompilyator standart (parametrsiz) konstruktorni qachon qo‘shadi?","o":["Sinfda birorta ham konstruktor yozilmaganda","Har doim","Sinfda private maydon bo‘lsa","Hech qachon"],"a":0,"e":"Bitta konstruktor yozilsa — standart konstruktor qo‘shilmaydi."},
+   {"q":"<code>this(ism, 100);</code> qatori nima qiladi?","o":["Shu sinfning boshqa (String, int) konstruktorini chaqiradi","Yangi obyekt yaratib qaytaradi","Maydonga 100 yozadi","Ota sinf konstruktorini chaqiradi"],"a":0,"e":"Ota sinf konstruktori — super(…) (4-ma’ruza)."},
+   {"q":"Python’da Java’dagi konstruktorlarni qayta yuklashning o‘rnini nima bosadi?","o":["Standart argumentlar va @classmethod muqobil konstruktorlar","Ikkita __init__","__new__ ni har doim qayta yozish","Python’da obyekt yaratib bo‘lmaydi"],"a":0,"e":"Ikkinchi __init__ birinchisini yopib qo‘yadi."},
+   {"q":"Konstruktorda noto‘g‘ri qiymat kelsa, eng to‘g‘ri yo‘l qaysi?","o":["Istisno tashlab, obyekt yaratilishini to‘xtatish","Xatoni e’tiborsiz qoldirish","Maydonga null yozish","Konsolga yozib, davom etish"],"a":0,"e":"Shunda noto‘g‘ri holatdagi obyekt umuman paydo bo‘lmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Konstruktor nima va u oddiy metoddan qanday farq qiladi?</summary><p>Obyekt yaratilganda new orqali avtomatik chaqiriladigan maxsus metod; nomi sinf nomi, qaytaruvchi turi yo‘q, oddiy metod kabi obyektga chaqirib bo‘lmaydi.</p></details>
+    <details class="qa"><summary>Standart konstruktor qachon mavjud va qachon «yo‘qoladi»?</summary><p>Sinfda konstruktor yozilmasa kompilyator qo‘shadi; birorta konstruktor yozilsa qo‘shmaydi.</p></details>
+    <details class="qa"><summary>Konstruktorlarni qayta yuklash nima? Kompilyator qaysi biri chaqirilishini qanday aniqlaydi?</summary><p>Parametrlari soni/turi/tartibi har xil bo‘lgan bir nechta konstruktor. Kompilyator new dagi argumentlar turiga eng mos keladiganini tanlaydi.</p></details>
+    <details class="qa"><summary>this(…) chaqiruvining afzalligi va qoidasi qanday?</summary><p>Takrorlanuvchi kodni bitta asosiy konstruktorga yig‘adi; konstruktor tanasining boshida yoziladi va konstruktorlar bir-birini cheksiz chaqirmasligi kerak.</p></details>
+    <details class="qa"><summary>Nusxa konstruktori nima uchun kerak?</summary><p>Mavjud obyektdan mustaqil yangi obyekt yaratish uchun (oddiy <code>b = a</code> faqat havolani nusxalaydi). Ichki ro‘yxatlar ham nusxalanishi kerak.</p></details>
+    <details class="qa"><summary>Java’da obyekt initsializatsiyasi qanday tartibda bajariladi?</summary><p>Standart qiymatlar → (super konstruktor) → maydon initsializatorlari va initsializatsiya bloklari yozilish tartibida → konstruktor tanasi.</p></details>
+    <details class="qa"><summary>static hisoblagich yordamida noyob ID qanday beriladi?</summary><p>Sinfga tegishli <code>static int keyingiId</code> har konstruktorda <code>id = keyingiId++</code> bilan oshiriladi; id odatda final.</p></details>
+    <details class="qa"><summary>Python’da muqobil konstruktor qanday yoziladi?</summary><p><code>@classmethod</code> bilan: birinchi parametr <code>cls</code>, ichida <code>return cls(…)</code>. Masalan, <code>Sana.matndan("27.11.2026")</code>.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«C++ da OOP tamoyillari»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi sinfni Java’da yozing: kamida 3 ta qayta yuklangan konstruktor (<code>this(…)</code> zanjiri bilan), nusxa konstruktori, konstruktorda tekshiruv va static ID hisoblagichi.</li>
+    <li>Xuddi shu sinfni C++ da yozing: standart, parametrli (initsializatorlar ro‘yxati <code>: ism(ism), hp(hp)</code> bilan) va nusxa konstruktori hamda destruktor <code>~Sinf()</code> (u obyekt yo‘q qilinganda xabar chiqarsin). <code>main</code> da obyektlar qaysi tartibda yaratilib, qaysi tartibda yo‘q qilinishini kuzating.</li>
+    <li>Java va C++ konstruktor/destruktor mexanizmlarini taqqoslovchi jadval tuzing (kamida 6 qator: standart konstruktor, delegatsiya, nusxalash, xotira bo‘shatish, destruktor, istisno).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Qahramon (ism, tur, hp): tur standart «Jangchi», hp standart 100.","BankKarta (raqam, egasi, balans): balans standart 0, raqam 16 xonali.","Talaba (ism, guruh, kurs): kurs standart 1, kurs 1..4 tekshiruvi.","Mahsulot (nom, narx, soni): soni standart 1, narx musbat.","Telefon (model, xotira, narx): xotira standart 128 GB.","Kitob (nom, muallif, yil): yil 1450..2026 oralig‘ida.","Avtomobil (marka, model, yil, probeg): probeg standart 0.","Vaqt (soat, daqiqa, soniya): soniya standart 0, chegaralar tekshiruvi.","Kasr (surat, maxraj): maxraj standart 1, maxraj ≠ 0, qisqartirib saqlash.","Nuqta3D (x, y, z): z standart 0, nusxa konstruktori.","Uchburchak (a, b, c): mavjudlik shartini tekshirish, teng tomonli uchun 1 parametrli konstruktor.","Film (nom, janr, davomiylik): janr standart «drama», davomiylik musbat."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Java: qayta yuklangan konstruktorlar, this(…) zanjiri, tekshiruv, ID — to‘g‘ri ishlaydi</td><td>2</td></tr>
+    <tr><td>C++: konstruktorlar, initsializatorlar ro‘yxati, nusxa konstruktori va destruktor</td><td>1</td></tr>
+    <tr><td>Obyektlarning yaratilish/yo‘q qilinish tartibi kuzatilgan va izohlangan</td><td>1</td></tr>
+    <tr><td>Java ↔ C++ taqqoslash jadvali</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Konstruktor</b>Sinf nomi, qaytaruvchi tursiz, faqat new orqali; vazifasi — obyektni to‘g‘ri holatga keltirish.</div>
+    <div><b>Standart konstruktor</b>Faqat konstruktor yozilmaganda bor; bittasi yozilsa — yo‘qoladi.</div>
+    <div><b>Qayta yuklash</b>Har xil parametrlar; kompilyator argumentlarga qarab tanlaydi.</div>
+    <div><b>this(…)</b>Bitta asosiy konstruktor, qolganlari unga yo‘naltiradi; eng ichkaridagi birinchi tugaydi.</div>
+    <div><b>Tekshiruv</b>Avval tekshir, keyin yoz; noto‘g‘ri qiymat — istisno, obyekt tug‘ilmaydi.</div>
+    <div><b>Nusxa va ID</b>Nusxa konstruktori mustaqil obyekt yaratadi; static hisoblagich noyob ID beradi.</div>
+    <div><b>Tartib</b>Standart qiymat → initsializator/blok → konstruktor tanasi.</div>
+    <div><b>Python</b>Bitta __init__ + standart argumentlar + @classmethod muqobil konstruktorlar.</div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var KW=/^(public|private|protected|class|static|void|new|return|if|else|for|while|do|int|double|boolean|char|long|float|byte|short|this|null|true|false|extends|implements|interface|abstract|final|package|import|try|catch|finally|throw|throws|var|record|super|switch|case|break|continue|enum|instanceof)$/;
+  var TB=/^(String|System|Math|Object|Integer|Double|Scanner|ArrayList|List|IllegalArgumentException)$/;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function boya(t){
+    var re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?[dDfFlL]?\b)|(@?[A-Za-z_]\w*)/g, out='', last=0, m;
+    while((m=re.exec(t))){ out+=esc(t.slice(last,m.index)); var s=m[0], c='';
+      if(m[1]) c='tc'; else if(m[2]) c='ts'; else if(m[3]) c='tn'; else if(KW.test(s)) c='tk'; else if(TB.test(s)||s.charAt(0)==='@') c='tb';
+      out+=c?'<span class="'+c+'">'+esc(s)+'</span>':esc(s); last=re.lastIndex; }
+    return out+esc(t.slice(last));
+  }
+  document.querySelectorAll('pre.code.jv').forEach(function(p){
+    var cap=p.querySelector('.code-cap'), h=cap?cap.outerHTML:''; if(cap) cap.parentNode.removeChild(cap);
+    p.innerHTML=h+boya(p.textContent);
+  });
+})();
+</script>

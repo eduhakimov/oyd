@@ -1,0 +1,760 @@
+<!--meta
+{
+  "lead": "O‘yindagi Jangchi, Sehrgar va Kamonchining ismi, sog‘lig‘i (HP) va yurishi bir xil — farqi faqat hujumida. Har birini noldan yozsak, bitta xatoni uch joyda tuzatamiz. <b>Vorislik</b> (inheritance) umumiy qismni bitta ota sinfga yig‘ib, voris sinflarga faqat o‘ziga xos narsalarni yozish imkonini beradi. Bu darsda Java’da <code>extends</code>, <code>@Override</code>, <code>super</code>, C#’da <code>base</code> va ularning Python’dagi ekvivalentlarini — shu sahifaning o‘zida ishlab ko‘rasiz.",
+  "goals": [
+    "sinflar ierarxiyasini (ota, voris, ajdod, avlod) chizib, «is-a» va «has-a» munosabatlarini farqlay olasiz",
+    "Java’da extends, Python’da class B(A) bilan voris sinf yarata olasiz va meros qolgan a’zolarni aniqlay olasiz",
+    "kodni qayta foydalanish usullarini (vorislik, kompozitsiya) taqqoslab, vaziyatga mosini tanlay olasiz",
+    "metodni qayta yozish (override) qoidalarini va @Override annotatsiyasining vazifasini tushuntira olasiz",
+    "super(...), super.metod() (Java), base (C#) va super().__init__() (Python) yordamida ota sinf kodini chaqira olasiz",
+    "konstruktorlar zanjiri qaysi tartibda bajarilishini oldindan ayta olasiz"
+  ],
+  "z": "Ota yozadi — voris foydalanadi",
+  "pyto": "Bu fan Java’ga tayanadi, lekin Java brauzerda ishlamaydi. Shuning uchun qoida shunday: <b>Java kodini o‘qiymiz va natijasini oldindan aytamiz</b>, so‘ng <b>xuddi shu g‘oyani Python’da</b> shu sahifada ishga tushiramiz. Kompyuteringizda JDK 17+ bo‘lsa, Java misollarini ham albatta o‘zingiz ishlatib ko‘ring."
+}
+-->
+<div class="hook"><b class="q">Nega Telegram’da «Rasm», «Video» va «Ovozli xabar» bir xil tugmalar bilan o‘chiriladi?</b><p>Chunki ularning hammasi — <b>xabar</b>. Har bir xabarning yuboruvchisi, vaqti va «o‘chirish», «tahrirlash», «javob berish» amallari bor. Dasturchilar bu umumiy qismni bir marta — <code>Xabar</code> sinfida yozadi, <code>RasmXabar</code>, <code>VideoXabar</code> esa undan <b>meros oladi</b> va faqat o‘z farqini (rasmni ko‘rsatish, videoni ijro etish) qo‘shadi. Bugungi darsning bosh g‘oyasi shu: <b>umumiyni — otaga, xususiyni — vorisga</b>.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Vorislik (inheritance)","d":"Yangi sinf mavjud sinfning maydon va metodlarini o‘zlashtirib olishi. Java: <code>class B extends A</code>, Python: <code>class B(A)</code>."},
+   {"t":"Ota sinf (superclass, base class)","d":"Meros beruvchi sinf. Java’da superclass, C#’da base class deyiladi. Masalan, <code>Qahramon</code>."},
+   {"t":"Voris sinf (subclass, derived class)","d":"Meros oluvchi sinf: <code>Jangchi extends Qahramon</code>. Ota sinfdagi hamma narsa + o‘zining qo‘shimchalari."},
+   {"t":"Sinflar ierarxiyasi","d":"Sinflarning «ota — voris» bog‘lanishlaridan tuzilgan daraxt. Java’da ildizi doim <code>Object</code>."},
+   {"t":"«is-a» munosabati","d":"«Jangchi — bu Qahramon». Vorislik faqat shu gap mantiqan to‘g‘ri bo‘lganda qo‘llanadi."},
+   {"t":"«has-a» munosabati (kompozitsiya)","d":"«Qahramonda Inventar bor». Bir obyekt boshqasini maydon sifatida saqlaydi — vorislik emas."},
+   {"t":"Override (qayta yozish)","d":"Voris sinfda ota metodini xuddi shu nom va parametrlar bilan yangidan yozish. Chaqirilganda vorisniki ishlaydi."},
+   {"t":"@Override","d":"Java annotatsiyasi: «bu metod ota metodini qayta yozadi». Nomda xato bo‘lsa, kompilyator darhol xato beradi."},
+   {"t":"super / base","d":"Ota sinfga murojaat: <code>super(...)</code> — ota konstruktori, <code>super.metod()</code> — ota metodi. C#’da <code>base</code>, Python’da <code>super()</code>."},
+   {"t":"Konstruktorlar zanjiri","d":"Voris obyekt yaratilganda avval eng yuqoridagi ota konstruktori, keyin pastga qarab har bir voris konstruktori ishlaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ierarxiya va qayta foydalanish" data-sub="4.1-mavzu">
+  <h2>Sinflar ierarxiyasi va kodni qayta foydalanish usullari ko‘rib chiqiladi</h2>
+  <p class="lead-p">Oldingi darslarda sinf va obyekt yaratishni, maydonlarni <code>private</code> qilib yashirishni o‘rgandingiz. Endi sinflar bir-biri bilan <b>qarindosh</b> bo‘ladi: biri ikkinchisidan meros oladi.</p>
+
+  <h3>Muammo: nusxa ko‘chirilgan kod</h3>
+  <p>Kichik RPG o‘yin yozyapmiz. Vorisliksiz har bir qahramon sinfi o‘zining <code>ism</code>, <code>hp</code> maydonlari va <code>yurish()</code> metodini qaytadan yozadi:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">:ik-xato: Vorisliksiz</h4>
+<pre class="code"><span class="code-cap">Jangchi.java va Sehrgar.java</span><span class="tk">class</span> Jangchi {
+    <span class="tb">String</span> ism; <span class="tk">int</span> hp;    <span class="tc">// takror</span>
+    <span class="tk">int</span> kuch;
+    <span class="tk">void</span> yurish() { ... }  <span class="tc">// takror</span>
+}
+<span class="tk">class</span> Sehrgar {
+    <span class="tb">String</span> ism; <span class="tk">int</span> hp;    <span class="tc">// takror</span>
+    <span class="tk">int</span> mana;
+    <span class="tk">void</span> yurish() { ... }  <span class="tc">// takror</span>
+}</pre>
+    <p style="margin:0">Yangi talab: «yurganda energiya kamaysin». Endi uni <b>har bir</b> sinfda tuzatish kerak. Bittasini unutsangiz — bag.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-ok: Vorislik bilan</h4>
+<pre class="code"><span class="code-cap">umumiy qism bir joyda</span><span class="tk">class</span> Qahramon {
+    <span class="tb">String</span> ism; <span class="tk">int</span> hp;
+    <span class="tk">void</span> yurish() { ... }  <span class="tc">// bir marta</span>
+}
+<span class="tk">class</span> Jangchi <span class="tk">extends</span> Qahramon {
+    <span class="tk">int</span> kuch;              <span class="tc">// faqat farq</span>
+}
+<span class="tk">class</span> Sehrgar <span class="tk">extends</span> Qahramon {
+    <span class="tk">int</span> mana;              <span class="tc">// faqat farq</span>
+}</pre>
+    <p style="margin:0">O‘zgarish bitta joyda — <code>Qahramon</code> da qilinadi va barcha vorislarga avtomatik o‘tadi.</p></div>
+  </div>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Vorislik (inheritance)</strong> — yangi sinfni mavjud sinf asosida yaratish mexanizmi: voris sinf ota sinfning maydon va metodlarini o‘zlashtiradi, yangi a’zolar qo‘shadi va kerak bo‘lsa ota metodlarini qayta yozadi. Bu — OOP ning to‘rt ustunidan biri (abstraksiya, inkapsulyatsiya, <b>vorislik</b>, polimorfizm).</p></div>
+
+  <h3>Birinchi ierarxiya: Java’da extends</h3>
+  <p>Java’da voris sinf <code>extends</code> (kengaytiradi) kalit so‘zi bilan e’lon qilinadi. Pastdagi dasturni diqqat bilan o‘qing: <code>Jangchi</code> va <code>Sehrgar</code> sinflarida <code>yurish()</code> va <code>holat()</code> yozilmagan, lekin ular ishlaydi.</p>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">class</span> Qahramon {
+    <span class="tk">protected</span> <span class="tb">String</span> ism;
+    <span class="tk">protected</span> <span class="tk">int</span> hp;
+
+    Qahramon(<span class="tb">String</span> ism, <span class="tk">int</span> hp) {
+        <span class="tk">this</span>.ism = ism;
+        <span class="tk">this</span>.hp = hp;
+    }
+
+    <span class="tk">void</span> yurish() {
+        <span class="tb">System</span>.out.println(ism + <span class="ts">" oldinga yurdi"</span>);
+    }
+
+    <span class="tb">String</span> holat() {
+        <span class="tk">return</span> ism + <span class="ts">" [HP: "</span> + hp + <span class="ts">"]"</span>;
+    }
+}
+
+<span class="tk">class</span> Jangchi <span class="tk">extends</span> Qahramon {
+    <span class="tk">int</span> kuch;
+
+    Jangchi(<span class="tb">String</span> ism, <span class="tk">int</span> hp, <span class="tk">int</span> kuch) {
+        <span class="tk">super</span>(ism, hp);          <span class="tc">// ota konstruktori</span>
+        <span class="tk">this</span>.kuch = kuch;
+    }
+
+    <span class="tk">void</span> qilichUrish() {
+        <span class="tb">System</span>.out.println(ism + <span class="ts">" qilich urdi: -"</span> + kuch + <span class="ts">" HP"</span>);
+    }
+}
+
+<span class="tk">class</span> Sehrgar <span class="tk">extends</span> Qahramon {
+    <span class="tk">int</span> mana;
+
+    Sehrgar(<span class="tb">String</span> ism, <span class="tk">int</span> hp, <span class="tk">int</span> mana) {
+        <span class="tk">super</span>(ism, hp);
+        <span class="tk">this</span>.mana = mana;
+    }
+
+    <span class="tk">void</span> olovSochish() {
+        mana -= <span class="tn">20</span>;
+        <span class="tb">System</span>.out.println(ism + <span class="ts">" olov sochdi! Mana qoldi: "</span> + mana);
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Jangchi j = <span class="tk">new</span> Jangchi(<span class="ts">"Alpomish"</span>, <span class="tn">120</span>, <span class="tn">25</span>);
+        Sehrgar s = <span class="tk">new</span> Sehrgar(<span class="ts">"Barchinoy"</span>, <span class="tn">80</span>, <span class="tn">100</span>);
+        j.yurish();              <span class="tc">// Qahramon'dan meros</span>
+        j.qilichUrish();         <span class="tc">// Jangchi'ning o'zi</span>
+        s.yurish();
+        s.olovSochish();
+        <span class="tb">System</span>.out.println(j.holat());
+        <span class="tb">System</span>.out.println(s.holat());
+        <span class="tb">System</span>.out.println(j <span class="tk">instanceof</span> Qahramon);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main — natija</span></div><pre>Alpomish oldinga yurdi
+Alpomish qilich urdi: -25 HP
+Barchinoy oldinga yurdi
+Barchinoy olov sochdi! Mana qoldi: 80
+Alpomish [HP: 120]
+Barchinoy [HP: 80]
+true</pre></div>
+  <div class="callout tip"><span class="ct">Java’ni kompyuterda ishga tushirish</span><p>JDK 17 yoki undan yangisini o‘rnating (Oracle JDK, Eclipse Temurin yoki IntelliJ IDEA ichidagi JDK). Kodni <code>Main.java</code> fayliga saqlang va terminalda <code>javac Main.java</code>, so‘ng <code>java Main</code> deb yozing. (<code>java Main.java</code> — bitta fayl rejimi fayldagi <b>birinchi</b> sinfni ishga tushiradi; bu misollarda birinchi sinf <code>main</code> metodsiz, shuning uchun ikki bosqichli usul ishonchliroq.) Bir faylda bir nechta sinf bo‘lishi mumkin, lekin <code>public</code> faqat <code>main</code> metodi bor sinf bo‘lsin. IntelliJ IDEA yoki VS Code’da ▶ tugmasi ham yetarli.</p></div>
+
+  <p>Endi <b>aynan shu ierarxiyani Python’da</b> ishga tushiramiz. Java’da <code>class Jangchi extends Qahramon</code> — Python’da <code>class Jangchi(Qahramon)</code>; Java’da <code>super(ism, hp)</code> — Python’da <code>super().__init__(ism, hp)</code>.</p>
+  <div class="w-py" data-title="Java’dagi ierarxiya — Python’da" data-desc="Ishga tushiring va natijani yuqoridagi Java natijasi bilan solishtiring. Keyin Kamonchi sinfini o‘zingiz qo‘shib ko‘ring.">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, hp):
+        self.ism = ism
+        self.hp = hp
+
+    def yurish(self):
+        print(f"{self.ism} oldinga yurdi")
+
+    def holat(self):
+        return f"{self.ism} [HP: {self.hp}]"
+
+
+class Jangchi(Qahramon):              # Java: extends Qahramon
+    def __init__(self, ism, hp, kuch):
+        super().__init__(ism, hp)     # Java: super(ism, hp);
+        self.kuch = kuch
+
+    def qilich_urish(self):
+        print(f"{self.ism} qilich urdi: -{self.kuch} HP")
+
+
+class Sehrgar(Qahramon):
+    def __init__(self, ism, hp, mana):
+        super().__init__(ism, hp)
+        self.mana = mana
+
+    def olov_sochish(self):
+        self.mana -= 20
+        print(f"{self.ism} olov sochdi! Mana qoldi: {self.mana}")
+
+
+j = Jangchi("Alpomish", 120, 25)
+s = Sehrgar("Barchinoy", 80, 100)
+j.yurish()
+j.qilich_urish()
+s.yurish()
+s.olov_sochish()
+print(j.holat())
+print(s.holat())
+print(isinstance(j, Qahramon))        # Java: j instanceof Qahramon
+print(issubclass(Sehrgar, Qahramon))
+print([k.__name__ for k in Jangchi.__mro__])
+  </script></div>
+  <p>Oxirgi qator <b>MRO</b> (Method Resolution Order — metod qidirish tartibi) ni chiqaradi: <code>['Jangchi', 'Qahramon', 'object']</code>. Python metodni avval obyektning o‘z sinfidan, topmasa — otasidan, keyin bobosidan qidiradi. Java ham xuddi shunday qiladi, faqat ildiz sinf <code>Object</code> deb ataladi.</p>
+
+  <h3>Ierarxiya daraxti va atamalar</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 680 250" role="img" aria-label="Qahramonlar sinf ierarxiyasi">
+      <defs><marker id="m04-uch" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="none" stroke="#FBBF24" stroke-width="1.4"/></marker></defs>
+      <g font-family="Fira Code, monospace" font-size="14" text-anchor="middle">
+        <g stroke="#FBBF24" stroke-width="1.6" fill="none" marker-end="url(#m04-uch)">
+          <line x1="340" y1="88" x2="340" y2="58"/>
+          <line x1="140" y1="150" x2="320" y2="114"/><line x1="340" y1="150" x2="340" y2="116"/><line x1="540" y1="150" x2="360" y2="114"/>
+          <line x1="140" y1="212" x2="140" y2="178"/>
+        </g>
+        <rect x="270" y="20" width="140" height="36" rx="9" fill="#1D1035" stroke="#8E8270"/><text x="340" y="43" fill="#CBBFA4">Object</text>
+        <rect x="260" y="82" width="160" height="34" rx="9" fill="#1D1035" stroke="#FBBF24" stroke-width="2"/><text x="340" y="104" fill="#FBBF24">Qahramon</text>
+        <rect x="75" y="146" width="130" height="32" rx="9" fill="#1D1035" stroke="#34D399"/><text x="140" y="167" fill="#34D399">Jangchi</text>
+        <rect x="275" y="146" width="130" height="32" rx="9" fill="#1D1035" stroke="#60A5FA"/><text x="340" y="167" fill="#60A5FA">Sehrgar</text>
+        <rect x="475" y="146" width="130" height="32" rx="9" fill="#1D1035" stroke="#FB7185"/><text x="540" y="167" fill="#FB7185">Kamonchi</text>
+        <rect x="75" y="208" width="130" height="32" rx="9" fill="#1D1035" stroke="#34D399" stroke-dasharray="4 3"/><text x="140" y="229" fill="#34D399">Paladin</text>
+        <text x="610" y="38" font-size="12" fill="#8E8270">ildiz</text>
+        <text x="250" y="228" font-size="12" fill="#8E8270" text-anchor="start">strelka: «voris → ota» (UML)</text>
+      </g>
+    </svg>
+    <figcaption><b>4.1-rasm.</b> Qahramonlar ierarxiyasi. UML’da strelka vorisdan otaga qaratiladi va uchi bo‘sh uchburchak bo‘ladi.</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">4.1-jadval. Ierarxiya atamalari (4.1-rasm bo‘yicha)</div>
+  <table><thead><tr><th>Atama</th><th>Ma’nosi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Bevosita ota (direct superclass)</td><td>extends dan keyin yozilgan sinf</td><td><code>Paladin</code> ning otasi — <code>Jangchi</code></td></tr>
+    <tr><td>Ajdod (ancestor)</td><td>ierarxiyada yuqoridagi istalgan sinf</td><td><code>Paladin</code> ajdodlari: Jangchi, Qahramon, Object</td></tr>
+    <tr><td>Avlod (descendant)</td><td>pastdagi istalgan sinf</td><td><code>Qahramon</code> avlodlari: 4 ta sinf</td></tr>
+    <tr><td>Aka-uka sinflar (siblings)</td><td>umumiy otaga ega sinflar</td><td>Jangchi, Sehrgar, Kamonchi</td></tr>
+    <tr><td>Ildiz (root)</td><td>hech kimdan meros olmagan sinf</td><td>Java: <code>Object</code>, Python: <code>object</code></td></tr>
+  </tbody></table></div>
+
+  <h3>Interaktiv: ierarxiya tadqiqotchisi</h3>
+  <p>Daraxtdagi istalgan sinfni bosing. Pastda uning <b>barcha</b> a’zolari chiqadi: qaysi biri sinfning o‘zida yangi yozilgan, qaysi biri otadan <b>meros</b> qolgan va qaysi biri <b>qayta yozilgan (override)</b>. Eng qiziq savol: <code>Kamonchi</code> uchun <code>hujum()</code> qayerdan keladi?</p>
+  <div class="card" id="m04-ier">
+    <style>
+      #m04-ier svg.m04-d{width:100%;max-width:680px;display:block;margin:0 auto}
+      #m04-ier .m04-n{cursor:pointer}
+      #m04-ier .m04-n rect{fill:var(--bg-2);stroke:var(--line-2);stroke-width:1.5;transition:all .2s}
+      #m04-ier .m04-n text{fill:var(--text);font:600 14px var(--f-mono);text-anchor:middle;pointer-events:none}
+      #m04-ier .m04-n.zanjir rect{stroke:var(--accent-2);stroke-width:2}
+      #m04-ier .m04-n.tanlangan rect{fill:rgba(var(--accent-rgb),.22);stroke:var(--accent);stroke-width:3}
+      #m04-ier .m04-n:focus{outline:none}
+      #m04-ier .m04-n:focus rect{stroke:var(--accent)}
+      #m04-ier svg.m04-d line{stroke:var(--line-2);stroke-width:1.5}
+      #m04-ier .m04-yol{font-family:var(--f-mono);font-size:.92rem;margin:8px 0;color:var(--text-2)}
+      #m04-ier table{width:100%;border-collapse:collapse;font-size:.92rem}
+      #m04-ier td,#m04-ier th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+      #m04-ier .m04-b{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.78rem;font-weight:700;white-space:nowrap}
+      #m04-ier .m04-yangi{background:rgba(52,211,153,.18);color:var(--ok)}
+      #m04-ier .m04-meros{background:rgba(96,165,250,.18);color:var(--info)}
+      #m04-ier .m04-over{background:rgba(251,113,133,.18);color:var(--bad)}
+    </style>
+    <h4 style="margin-top:0">:ik-xarita: Ierarxiya tadqiqotchisi</h4>
+    <svg class="m04-d" viewBox="0 0 680 210" role="group" aria-label="Bosiladigan sinf ierarxiyasi">
+      <line x1="340" y1="44" x2="340" y2="74"/><line x1="340" y1="106" x2="130" y2="136"/><line x1="340" y1="106" x2="340" y2="136"/><line x1="340" y1="106" x2="550" y2="136"/><line x1="130" y1="168" x2="130" y2="174"/>
+      <g class="m04-n" data-k="Object" tabindex="0" role="button"><rect x="270" y="10" width="140" height="34" rx="9"/><text x="340" y="32">Object</text></g>
+      <g class="m04-n" data-k="Qahramon" tabindex="0" role="button"><rect x="260" y="72" width="160" height="34" rx="9"/><text x="340" y="94">Qahramon</text></g>
+      <g class="m04-n" data-k="Jangchi" tabindex="0" role="button"><rect x="65" y="134" width="130" height="34" rx="9"/><text x="130" y="156">Jangchi</text></g>
+      <g class="m04-n" data-k="Sehrgar" tabindex="0" role="button"><rect x="275" y="134" width="130" height="34" rx="9"/><text x="340" y="156">Sehrgar</text></g>
+      <g class="m04-n" data-k="Kamonchi" tabindex="0" role="button"><rect x="485" y="134" width="130" height="34" rx="9"/><text x="550" y="156">Kamonchi</text></g>
+      <g class="m04-n" data-k="Paladin" tabindex="0" role="button"><rect x="65" y="172" width="130" height="34" rx="9"/><text x="130" y="194">Paladin</text></g>
+    </svg>
+    <div class="m04-yol"></div>
+    <div class="table-wrap" style="margin:0"><table><thead><tr><th>A’zo</th><th>Holati</th><th>Qaysi kod ishlaydi</th></tr></thead><tbody class="m04-tb"></tbody></table></div>
+    <p class="m04-izoh" style="margin:10px 0 0;color:var(--text-2)"></p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-ier'); if(!w) return;
+    var K={
+      Object:{ota:null,a:{"toString()":"Sinf nomi va xesh: Qahramon@1b6d3586","equals(Object o)":"Ikki havola bitta obyektmi?","hashCode()":"Obyektning xesh-kodi"}},
+      Qahramon:{ota:"Object",a:{"ism, hp (maydon)":"Har bir qahramonning ismi va sog‘lig‘i","yurish()":"«… oldinga yurdi»","holat()":"«Ism [HP: …]»","hujum()":"«… oddiy zarba berdi»","toString()":"«Qahramon(ism)»"}},
+      Jangchi:{ota:"Qahramon",a:{"kuch (maydon)":"Zarba kuchi","hujum()":"«… qilich bilan urdi»","qalqonKotarish()":"Himoyani oshiradi"}},
+      Sehrgar:{ota:"Qahramon",a:{"mana (maydon)":"Sehr energiyasi","hujum()":"«… olov sochdi»","olovSochish()":"Mana sarflaydi"}},
+      Kamonchi:{ota:"Qahramon",a:{"oqlar (maydon)":"O‘qlar soni","nishonOlish()":"Aniqlikni oshiradi"}},
+      Paladin:{ota:"Jangchi",a:{"hujum()":"super.hujum() + «muqaddas nur»","davolash()":"HP ni tiklaydi"}}
+    };
+    var tugun=w.querySelectorAll('.m04-n');
+    function zanjir(k){ var z=[]; while(k){ z.push(k); k=K[k].ota; } return z; }
+    function tanla(k){
+      var z=zanjir(k), qator=[], korildi={};
+      tugun.forEach(function(g){ g.classList.toggle('tanlangan',g.getAttribute('data-k')===k); g.classList.toggle('zanjir',z.indexOf(g.getAttribute('data-k'))>0); });
+      w.querySelector('.m04-yol').textContent='Qidirish yo‘li (MRO): '+z.join(' → ');
+      z.forEach(function(sinf,i){
+        Object.keys(K[sinf].a).forEach(function(nom){
+          if(korildi[nom]) return; korildi[nom]=1;
+          var ajdodda=null; for(var j=i+1;j<z.length;j++){ if(K[z[j]].a[nom]){ ajdodda=z[j]; break; } }
+          var holat;
+          if(i===0 && ajdodda) holat='<span class="m04-b m04-over">override</span> asl: '+ajdodda;
+          else if(i===0) holat='<span class="m04-b m04-yangi">yangi</span> shu sinfda';
+          else holat='<span class="m04-b m04-meros">meros</span> ← '+sinf;
+          qator.push('<tr><td><code>'+nom+'</code></td><td>'+holat+'</td><td>'+sinf+': '+K[sinf].a[nom]+'</td></tr>');
+        });
+      });
+      w.querySelector('.m04-tb').innerHTML=qator.join('');
+      var iz='';
+      if(k==='Kamonchi') iz=':ik-info: Kamonchi hujum() ni qayta yozmagan — shuning uchun Qahramon.hujum() ishlaydi: «… oddiy zarba berdi». Meros qolgan metod — tayyor, lekin «umumiy» xatti-harakat.';
+      else if(k==='Paladin') iz=':ik-info: Paladin.hujum() Jangchi.hujum() ni qayta yozadi, lekin super.hujum() orqali uni ham chaqiradi: «… qilich bilan urdi + muqaddas nur». toString() esa ikki pog‘ona yuqoridan — Qahramon’dan keladi.';
+      else if(k==='Object') iz=':ik-info: Java’da extends yozilmagan har bir sinf avtomatik ravishda Object’dan meros oladi. Shuning uchun har qanday obyektda toString(), equals(), hashCode() bor.';
+      else if(k==='Qahramon') iz=':ik-info: Qahramon toString() ni qayta yozgan (Object’dagi «Qahramon@1b6d3586» o‘rniga chiroyli matn). equals() va hashCode() esa Object’dan meros.';
+      else iz=':ik-info: '+k+' — Qahramon’ning bevosita vorisi. hujum() ni o‘ziga moslab qayta yozgan, yurish() va holat() esa meros.';
+      w.querySelector('.m04-izoh').textContent=iz;
+    }
+    tugun.forEach(function(g){
+      g.addEventListener('click',function(){ tanla(g.getAttribute('data-k')); });
+      g.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tanla(g.getAttribute('data-k')); } });
+    });
+    tanla('Kamonchi');
+  })();
+  </script>
+
+  <h3>Java va Python’da vorislik qoidalari</h3>
+  <div class="table-wrap"><div class="cap">4.2-jadval. To‘rt tilda vorislik sintaksisi</div>
+  <table><thead><tr><th>Imkoniyat</th><th>Java</th><th>C#</th><th>Python</th><th>C++</th></tr></thead><tbody>
+    <tr><td>Voris e’lon qilish</td><td><code>class B extends A</code></td><td><code>class B : A</code></td><td><code>class B(A):</code></td><td><code>class B : public A</code></td></tr>
+    <tr><td>Bir nechta ota sinf</td><td>yo‘q (faqat bitta)</td><td>yo‘q (faqat bitta)</td><td>bor: <code>class C(A, B)</code></td><td>bor</td></tr>
+    <tr><td>Ildiz sinf</td><td><code>Object</code></td><td><code>object</code> (System.Object)</td><td><code>object</code></td><td>yo‘q</td></tr>
+    <tr><td>Merosni taqiqlash</td><td><code>final class</code></td><td><code>sealed class</code></td><td>til darajasida yo‘q</td><td><code>final</code> (C++11)</td></tr>
+    <tr><td>Ota konstruktorini chaqirish</td><td><code>super(...)</code></td><td><code>: base(...)</code></td><td><code>super().__init__(...)</code></td><td>initsializatsiya ro‘yxatida <code>A(...)</code></td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Java’da faqat bitta ota</span><p><code>class Paladin extends Jangchi, Sehrgar</code> — Java’da <b>kompilyatsiya xatosi</b>. Sinflar bo‘yicha ko‘p vorislik «olmos muammosi» (diamond problem) tufayli taqiqlangan: ikki otada bir xil metod bo‘lsa, qaysi biri olinadi? Java bu muammoni <b>interfeyslar</b> bilan hal qiladi — ularni 6-ma’ruzada o‘rganasiz. Python esa ko‘p vorislikka ruxsat beradi va ziddiyatni MRO tartibi bilan yechadi.</p></div>
+  <p>Voris nimani meros oladi? Java’da <code>public</code> va <code>protected</code> a’zolar voris uchun to‘g‘ridan-to‘g‘ri ochiq. <code>private</code> maydonlar ham obyekt ichida <b>mavjud</b>, lekin voris ularga nomi bilan murojaat qila olmaydi — faqat ota sinfning getter/setter metodlari orqali (3-ma’ruzadagi inkapsulyatsiya!). Konstruktorlar esa <b>meros qolmaydi</b>: har bir sinf o‘z konstruktorini yozadi va <code>super(...)</code> bilan otanikini chaqiradi.</p>
+
+  <h3>Kodni qayta foydalanishning ikki yo‘li: vorislik va kompozitsiya</h3>
+  <p>Vorislik — kodni qayta ishlatishning yagona yo‘li emas. Ko‘pincha <b>kompozitsiya</b> (composition — tarkib) yaxshiroq: obyekt boshqa obyektni <b>maydon sifatida saqlaydi</b> va unga ishni topshiradi. Tekshirish usuli oddiy — gapni ovoz chiqarib ayting:</p>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">is-a</div><h4>Vorislik</h4><p>«Jangchi <b>— bu</b> Qahramon» — to‘g‘ri. «Elektromobil — bu Avtomobil» — to‘g‘ri. Demak <code>extends</code>.</p></div>
+    <div class="feature"><div class="ic">has-a</div><h4>Kompozitsiya</h4><p>«Qahramonda Inventar <b>bor</b>». «Avtomobilda Dvigatel bor». Inventar qahramon emas! Demak — maydon.</p></div>
+  </div>
+<pre class="code"><span class="code-cap">kompozitsiya: Qahramon "has-a" Inventar</span><span class="tk">class</span> Inventar {
+    <span class="tk">private</span> <span class="tk">int</span> tilla;
+    <span class="tk">void</span> qosh(<span class="tk">int</span> n) { tilla += n; }
+    <span class="tk">int</span> getTilla() { <span class="tk">return</span> tilla; }
+}
+
+<span class="tk">class</span> Qahramon {
+    <span class="tk">protected</span> <span class="tb">String</span> ism;
+    <span class="tk">private</span> <span class="tk">final</span> Inventar sumka = <span class="tk">new</span> Inventar();   <span class="tc">// has-a</span>
+
+    Qahramon(<span class="tb">String</span> ism) { <span class="tk">this</span>.ism = ism; }
+
+    <span class="tk">void</span> xazinaTopdi(<span class="tk">int</span> n) {
+        sumka.qosh(n);                                 <span class="tc">// ishni topshirish</span>
+        <span class="tb">System</span>.out.println(ism + <span class="ts">": +"</span> + n + <span class="ts">" tilla, jami "</span> + sumka.getTilla());
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Qahramon q = <span class="tk">new</span> Qahramon(<span class="ts">"Alpomish"</span>);
+        q.xazinaTopdi(<span class="tn">30</span>);
+        q.xazinaTopdi(<span class="tn">15</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>natija</span></div><pre>Alpomish: +30 tilla, jami 30
+Alpomish: +15 tilla, jami 45</pre></div>
+  <div class="table-wrap"><div class="cap">4.3-jadval. Qayta foydalanish usullarini taqqoslash</div>
+  <table><thead><tr><th>Mezon</th><th>Vorislik (extends)</th><th>Kompozitsiya (maydon)</th></tr></thead><tbody>
+    <tr><td>Munosabat</td><td>is-a («— bu»)</td><td>has-a («— da bor»)</td></tr>
+    <tr><td>Bog‘lanish kuchi</td><td>kuchli: ota o‘zgarsa, barcha vorislar ta’sirlanadi</td><td>kuchsiz: faqat ochiq metodlar orqali</td></tr>
+    <tr><td>Qachon tanlanadi</td><td>umumiy xatti-harakat + polimorfizm kerak bo‘lsa</td><td>tayyor funksionallikni «ijaraga olish» kerak bo‘lsa</td></tr>
+    <tr><td>Ish vaqtida almashtirish</td><td>mumkin emas (ota kompilyatsiyada belgilangan)</td><td>mumkin (maydonga boshqa obyekt qo‘yiladi)</td></tr>
+    <tr><td>Misol (hayotdan)</td><td>Click’da «To‘lov» → «KommunalTo‘lov», «MobilTo‘lov»</td><td>Telegram bot’da <code>Bot</code> ichida <code>BazaUlanish</code></td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Mashhur tamoyil</span><p>«Design Patterns» kitobi mualliflari (Gamma va boshq., 1994) maslahati: <b>«Vorislikdan ko‘ra kompozitsiyani afzal ko‘ring»</b> (favor composition over inheritance). Bu vorislik yomon degani emas — u faqat haqiqiy «is-a» munosabati uchun.</p></div>
+
+  <div class="w-match" data-title="is-a yoki has-a? Juftlang"><script type="application/json">
+  [["Talaba — Shaxs","vorislik: class Talaba extends Shaxs"],["Avtobusda Haydovchi bor","kompozitsiya: Haydovchi haydovchi maydoni"],["UzumKarta — BankKarta","vorislik: class UzumKarta extends BankKarta"],["Telefonda Batareya bor","kompozitsiya: Batareya batareya maydoni"],["Kvadrat va Doira — Shakl","vorislik: ikkalasi extends Shakl"]]
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 4.1-mavzu"><script type="application/json">
+  [{"s":"Java’da sinf bir vaqtda ikki sinfdan <code>extends</code> qila oladi.","a":false,"e":"Java’da sinflar bo‘yicha faqat bitta ota bo‘ladi. Ko‘p turlilik interfeyslar orqali beriladi."},
+   {"s":"<code>extends</code> yozilmagan Java sinfi ham <code>Object</code> dan meros oladi.","a":true,"e":"Shuning uchun har bir obyektda toString(), equals(), hashCode() bor."},
+   {"s":"Konstruktorlar ham boshqa metodlar kabi meros qoladi.","a":false,"e":"Konstruktorlar meros qolmaydi; voris o‘z konstruktorini yozadi va super(...) bilan otanikini chaqiradi."},
+   {"s":"«Mashinada g‘ildirak bor» — bu vorislik uchun yaxshi misol.","a":false,"e":"Bu has-a munosabati — kompozitsiya. G‘ildirak mashina emas."},
+   {"s":"Python’da <code>class C(A, B):</code> yozish mumkin.","a":true,"e":"Python ko‘p vorislikni qo‘llaydi; metod qidirish tartibi MRO bilan aniqlanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Override va super/base" data-sub="4.2-mavzu">
+  <h2>Override va super/base mexanizmlari misollar bilan tushuntiriladi</h2>
+  <p class="lead-p">Meros qolgan metod doim ham mos kelmaydi: <code>Qahramon.hujum()</code> «oddiy zarba» beradi, lekin Sehrgar olov sochishi kerak. Voris ota metodini <b>qayta yozadi (override)</b> — va xohlasa, <code>super</code> orqali otaning eski versiyasidan ham foydalanadi.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Metodni qayta yozish (overriding)</strong> — voris sinfda ota sinf metodini <b>xuddi shu nom, xuddi shu parametrlar ro‘yxati</b> va mos qaytish turi bilan yangidan e’lon qilish. Obyekt ustida metod chaqirilganda, <b>obyektning haqiqiy sinfidagi</b> versiya ishlaydi.</p></div>
+
+  <h3>Override + super.metod() + konstruktorlar zanjiri</h3>
+  <p>Quyidagi dasturda uch pog‘onali ierarxiya bor. Har bir konstruktor ekranga xabar chiqaradi — natijani oldindan aytishga urinib ko‘ring, keyin pastdagi konsol bilan solishtiring.</p>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">class</span> Qahramon {
+    <span class="tk">protected</span> <span class="tb">String</span> ism;
+
+    Qahramon(<span class="tb">String</span> ism) {
+        <span class="tk">this</span>.ism = ism;
+        <span class="tb">System</span>.out.println(<span class="ts">"Qahramon konstruktori: "</span> + ism);
+    }
+
+    <span class="tb">String</span> hujum() {
+        <span class="tk">return</span> ism + <span class="ts">" oddiy zarba berdi"</span>;
+    }
+
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tb">String</span> toString() {          <span class="tc">// Object.toString() ni qayta yozamiz</span>
+        <span class="tk">return</span> <span class="ts">"Qahramon("</span> + ism + <span class="ts">")"</span>;
+    }
+}
+
+<span class="tk">class</span> Jangchi <span class="tk">extends</span> Qahramon {
+    Jangchi(<span class="tb">String</span> ism) {
+        <span class="tk">super</span>(ism);                     <span class="tc">// 1) avval ota quriladi</span>
+        <span class="tb">System</span>.out.println(<span class="ts">"Jangchi konstruktori"</span>);
+    }
+
+    <span class="tb">@Override</span>
+    <span class="tb">String</span> hujum() {
+        <span class="tk">return</span> ism + <span class="ts">" qilich bilan urdi"</span>;
+    }
+}
+
+<span class="tk">class</span> Paladin <span class="tk">extends</span> Jangchi {
+    Paladin(<span class="tb">String</span> ism) {
+        <span class="tk">super</span>(ism);
+        <span class="tb">System</span>.out.println(<span class="ts">"Paladin konstruktori"</span>);
+    }
+
+    <span class="tb">@Override</span>
+    <span class="tb">String</span> hujum() {
+        <span class="tk">return</span> <span class="tk">super</span>.hujum() + <span class="ts">" + muqaddas nur"</span>;   <span class="tc">// otaning versiyasi + qo'shimcha</span>
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Paladin p = <span class="tk">new</span> Paladin(<span class="ts">"Shiroq"</span>);
+        <span class="tb">System</span>.out.println(p.hujum());
+        <span class="tb">System</span>.out.println(p);          <span class="tc">// println avtomatik toString() chaqiradi</span>
+        Qahramon q = <span class="tk">new</span> Qahramon(<span class="ts">"Ali"</span>);
+        <span class="tb">System</span>.out.println(q.hujum());
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>natija</span></div><pre>Qahramon konstruktori: Shiroq
+Jangchi konstruktori
+Paladin konstruktori
+Shiroq qilich bilan urdi + muqaddas nur
+Qahramon(Shiroq)
+Qahramon konstruktori: Ali
+Ali oddiy zarba berdi</pre></div>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Konstruktorlar — yuqoridan pastga</h4><p><code>new Paladin(...)</code> avval <code>Qahramon</code>, keyin <code>Jangchi</code>, oxirida <code>Paladin</code> konstruktori tanasini bajaradi. Uy poydevordan quriladi.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Metod — pastdan yuqoriga qidiriladi</h4><p><code>p.hujum()</code> avval <code>Paladin</code> da qidiriladi — topildi. <code>super.hujum()</code> esa qidiruvni <b>bir pog‘ona yuqoridan</b> boshlaydi.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>toString() — eng yaqin ajdoddan</h4><p>Paladin va Jangchi toString() ni yozmagan, shuning uchun Qahramon’niki ishlaydi.</p></div>
+  </div>
+
+  <h3>Xuddi shu zanjir — Python’da, qadamma-qadam</h3>
+  <p>Vizualizatorda har bir <code>__init__</code> ga qachon kirilishini kuzating. E’tibor bering: Python’da <code>super().__init__()</code> chaqiruvi <b>siz yozgan joyda</b> bajariladi — Java’dagidek majburiy «birinchi qator» qoidasi yo‘q, lekin odatda uni birinchi qatorga yozish to‘g‘ri amaliyot.</p>
+  <div class="w-trace" data-title="Konstruktorlar zanjiri (Python)">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism):
+        self.ism = ism
+        print("Qahramon konstruktori:", ism)
+
+    def hujum(self):
+        return self.ism + " oddiy zarba berdi"
+
+
+class Jangchi(Qahramon):
+    def __init__(self, ism):
+        super().__init__(ism)
+        print("Jangchi konstruktori")
+
+    def hujum(self):
+        return self.ism + " qilich bilan urdi"
+
+
+class Paladin(Jangchi):
+    def __init__(self, ism):
+        super().__init__(ism)
+        print("Paladin konstruktori")
+
+    def hujum(self):
+        return super().hujum() + " + muqaddas nur"
+
+
+p = Paladin("Shiroq")
+print(p.hujum())
+  </script></div>
+
+  <h3>Override qoidalari (Java)</h3>
+  <div class="table-wrap"><div class="cap">4.4-jadval. Qachon override qilish mumkin va qachon yo‘q</div>
+  <table><thead><tr><th>Qoida</th><th>Mumkin ✓</th><th>Mumkin emas ✕</th></tr></thead><tbody>
+    <tr><td>Nom va parametrlar ro‘yxati aynan bir xil</td><td><code>String hujum()</code> → <code>String hujum()</code></td><td><code>hujum(int kuch)</code> — bu override emas, <b>overloading</b> (5-ma’ruza)</td></tr>
+    <tr><td>Qaytish turi bir xil yoki voris tur (kovariant)</td><td><code>Qahramon klon()</code> → <code>Jangchi klon()</code></td><td><code>String hujum()</code> → <code>int hujum()</code></td></tr>
+    <tr><td>Kirish darajasi kamaytirilmaydi</td><td><code>protected</code> → <code>public</code></td><td><code>public</code> → <code>private</code></td></tr>
+    <tr><td><code>final</code> metod</td><td>—</td><td>qayta yozib bo‘lmaydi</td></tr>
+    <tr><td><code>static</code> metod</td><td>—</td><td>override bo‘lmaydi, faqat «yashiriladi» (hiding)</td></tr>
+    <tr><td><code>private</code> metod</td><td>—</td><td>vorisga ko‘rinmaydi; bir xil nomli metod — yangi metod</td></tr>
+  </tbody></table></div>
+
+  <h3>@Override — kichik yozuv, katta himoya</h3>
+  <p><code>@Override</code> majburiy emas, lekin u kompilyatorga «men ota metodini qayta yozyapman» deydi. Nomda bitta harf xato bo‘lsa, annotatsiyasiz kod <b>jimgina</b> yangi metod yaratadi va siz soatlab «nega mening metodim ishlamayapti?» deb qidirasiz. Annotatsiya bilan esa xato darhol chiqadi:</p>
+<pre class="code"><span class="code-cap">Sehrgar.java</span><span class="tk">class</span> Sehrgar <span class="tk">extends</span> Qahramon {
+    Sehrgar(<span class="tb">String</span> ism) { <span class="tk">super</span>(ism); }
+
+    <span class="tb">@Override</span>
+    <span class="tb">String</span> hujumm() {                  <span class="tc">// xato: ikki 'm'</span>
+        <span class="tk">return</span> ism + <span class="ts">" olov sochdi"</span>;
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac — kompilyatsiya xatosi</span></div><pre>Sehrgar.java:4: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+1 error</pre></div>
+
+  <h3>super(...) qoidalari</h3>
+  <ul>
+    <li>Voris konstruktorida <code>super(...)</code> ham, <code>this(...)</code> ham yozilmasa, kompilyator o‘zi <b>argumentsiz</b> <code>super()</code> qo‘shadi.</li>
+    <li>Agar otada argumentsiz konstruktor yo‘q bo‘lsa (masalan, faqat <code>Qahramon(String ism)</code> bor), voris konstruktori <code>super(ism)</code> ni aniq chaqirishi shart, aks holda kompilyatsiya xatosi: <code>constructor Qahramon in class Qahramon cannot be applied to given types</code>.</li>
+    <li>Java 17–24 da <code>super(...)</code> konstruktorning <b>birinchi</b> operatori bo‘lishi shart. Java 25 (JEP 513) undan oldin oddiy tekshiruvlar yozishga ruxsat beradi, lekin yaratilayotgan obyektga (<code>this</code> metodlariga) <code>super(...)</code> gacha baribir murojaat qilib bo‘lmaydi.</li>
+    <li><code>super.metod()</code> — istalgan metod ichida yozilishi mumkin va faqat <b>bir pog‘ona yuqoriga</b> qaraydi: <code>super.super.hujum()</code> degan yozuv yo‘q.</li>
+  </ul>
+
+  <h3>C#’da: virtual, override va base</h3>
+  <p>Fan dasturida «super/base» deb ikkala til tilga olingan. C#’da g‘oya xuddi shu, ammo ikki farq bor: (1) ota metod <b>ochiqchasiga</b> <code>virtual</code> deb belgilanishi, voris esa <code>override</code> kalit so‘zini yozishi <b>shart</b>; (2) ota sinfga murojaat <code>super</code> emas, <code>base</code>.</p>
+<pre class="code"><span class="code-cap">Program.cs (C# 10+)</span><span class="tk">class</span> Qahramon
+{
+    <span class="tk">protected</span> <span class="tk">string</span> ism;
+    <span class="tk">public</span> Qahramon(<span class="tk">string</span> ism) { <span class="tk">this</span>.ism = ism; }
+    <span class="tk">public</span> <span class="tk">virtual</span> <span class="tk">string</span> Hujum() =&gt; ism + <span class="ts">" oddiy zarba berdi"</span>;
+}
+
+<span class="tk">class</span> Jangchi : Qahramon                         <span class="tc">// Java: extends</span>
+{
+    <span class="tk">public</span> Jangchi(<span class="tk">string</span> ism) : <span class="tk">base</span>(ism) { }   <span class="tc">// Java: super(ism)</span>
+    <span class="tk">public</span> <span class="tk">override</span> <span class="tk">string</span> Hujum() =&gt; <span class="tk">base</span>.Hujum() + <span class="ts">", keyin qilich urdi"</span>;
+}
+
+<span class="tk">class</span> Program
+{
+    <span class="tk">static</span> <span class="tk">void</span> Main()
+    {
+        Qahramon q = <span class="tk">new</span> Jangchi(<span class="ts">"Alpomish"</span>);
+        <span class="tb">System</span>.<span class="tb">Console</span>.WriteLine(q.Hujum());
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>dotnet run — natija</span></div><pre>Alpomish oddiy zarba berdi, keyin qilich urdi</pre></div>
+  <div class="table-wrap"><div class="cap">4.5-jadval. Override va ota sinfga murojaat — tillar bo‘yicha</div>
+  <table><thead><tr><th></th><th>Java</th><th>C#</th><th>Python</th></tr></thead><tbody>
+    <tr><td>Ota metod qayta yozilishi mumkinmi?</td><td>ha, sukut bo‘yicha (final bo‘lmasa)</td><td>faqat <code>virtual</code> / <code>abstract</code> bo‘lsa</td><td>ha, har doim</td></tr>
+    <tr><td>Voris metodda belgi</td><td><code>@Override</code> (tavsiya)</td><td><code>override</code> (majburiy)</td><td>yo‘q (3.12+ da <code>@typing.override</code> — faqat tekshiruvchi vositalar uchun)</td></tr>
+    <tr><td>Ota metodni chaqirish</td><td><code>super.hujum()</code></td><td><code>base.Hujum()</code></td><td><code>super().hujum()</code></td></tr>
+    <tr><td>Ota konstruktorini chaqirish</td><td><code>super(ism);</code></td><td><code>: base(ism)</code></td><td><code>super().__init__(ism)</code></td></tr>
+  </tbody></table></div>
+
+  <div class="w-trials" data-title="Java: natijani oldindan ayting"><script type="application/json">
+  [{"t":"Override qilinmagan metod","task":"<pre class=\"code\">class A { String nom() { return \"A\"; } }\nclass B extends A { }\n// main:\nB b = new B();\nSystem.out.println(b.nom());</pre>","predict":{"q":"Nima chiqadi?","o":["A","B","Kompilyatsiya xatosi","null"],"a":0},"result":"<code>A</code>","why":"B da nom() yo‘q — qidiruv otaga ko‘tariladi va A.nom() ishlaydi.","more":"Python’da ham xuddi shunday: MRO bo‘yicha birinchi topilgan metod chaqiriladi."},
+   {"t":"super bilan kengaytirish","task":"<pre class=\"code\">class A { String nom() { return \"A\"; } }\nclass B extends A {\n  @Override String nom() { return super.nom() + \"B\"; }\n}\nclass C extends B {\n  @Override String nom() { return \"C\" + super.nom(); }\n}\n// main:\nSystem.out.println(new C().nom());</pre>","predict":{"q":"Natija?","o":["CAB","ABC","CBA","C"],"a":0},"result":"<code>CAB</code>","why":"C.nom() = \"C\" + B.nom(); B.nom() = A.nom() + \"B\" = \"AB\". Jami: \"C\" + \"AB\" = \"CAB\".","more":"super.nom() har doim bir pog‘ona yuqoriga — B dan A ga, C dan B ga — qaraydi."},
+   {"t":"Konstruktorlar tartibi","task":"<pre class=\"code\">class A { A() { System.out.print(\"1\"); } }\nclass B extends A { B() { System.out.print(\"2\"); } }\nclass C extends B { C() { System.out.print(\"3\"); } }\n// main:\nnew C();</pre>","predict":{"q":"Ekranda nima ko‘rinadi?","o":["123","321","3","13"],"a":0},"result":"<code>123</code>","why":"Har bir konstruktorga kompilyator yashirin super() qo‘shadi. Shuning uchun ota tanasi har doim voris tanasidan oldin bajariladi.","more":"Bu yashirin super() faqat otada argumentsiz konstruktor bo‘lsa ishlaydi."},
+   {"t":"Override emas, overload","task":"<pre class=\"code\">class A { String f(int x) { return \"A.int\"; } }\nclass B extends A { String f(double x) { return \"B.double\"; } }\n// main:\nB b = new B();\nSystem.out.println(b.f(5));</pre>","predict":{"q":"Nima chiqadi?","o":["A.int","B.double","Kompilyatsiya xatosi","5"],"a":0},"result":"<code>A.int</code>","why":"Parametr turlari har xil (int va double) — demak B.f override emas, balki yangi (overload) metod. B da ikkala f bor, 5 esa int — aniq mos keladigani A.f(int).","more":"Agar B.f ustiga @Override yozilganida, kompilyator xatoni darhol ko‘rsatgan bo‘lardi."}]
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: Kamonchi sinfi (Python)</h3>
+    <p><code>Qahramon</code> sinfi tayyor. Uning vorisi <code>Kamonchi</code> ni yozing: konstruktori <code>(ism, hp, oqlar)</code> qabul qiladi, ism va hp ni <code>super().__init__</code> orqali otaga beradi, <code>oqlar</code> ni o‘zida saqlaydi. <code>hujum()</code> metodi otaning natijasiga <code> va N ta o‘q otdi</code> qo‘shib qaytarsin (<code>super().hujum()</code> dan foydalaning). Pastdagi «haydovchi» kodni o‘zgartirmang. <span class="xp">+30 XP</span></p>
+    <div class="w-py" data-title="Kamonchi: super() bilan" data-stdin="Arslon\n12" data-rows="16">
+    <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, hp):
+        self.ism = ism
+        self.hp = hp
+
+    def hujum(self):
+        return f"{self.ism} oddiy zarba berdi"
+
+
+# Kamonchi sinfini shu yerga yozing
+
+
+ism = input()
+oqlar = int(input())
+k = Kamonchi(ism, 90, oqlar)
+print(k.hujum())
+print(k.hp, k.oqlar, isinstance(k, Qahramon))
+    </script>
+    <script type="application/json" class="testlar">[{"in":"Arslon\n12","out":"Arslon oddiy zarba berdi va 12 ta o‘q otdi\n90 12 True","nom":"Arslon, 12"},{"in":"Nodira\n3","out":"Nodira oddiy zarba berdi va 3 ta o‘q otdi\n90 3 True","nom":"Nodira, 3"}]</script>
+    <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, hp):
+        self.ism = ism
+        self.hp = hp
+
+    def hujum(self):
+        return f"{self.ism} oddiy zarba berdi"
+
+
+class Kamonchi(Qahramon):
+    def __init__(self, ism, hp, oqlar):
+        super().__init__(ism, hp)
+        self.oqlar = oqlar
+
+    def hujum(self):
+        return super().hujum() + f" va {self.oqlar} ta o‘q otdi"
+
+
+ism = input()
+oqlar = int(input())
+k = Kamonchi(ism, 90, oqlar)
+print(k.hujum())
+print(k.hp, k.oqlar, isinstance(k, Qahramon))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Java: otada faqat <code>Qahramon(String)</code> bor, vorisda <code>super(...)</code> yozilmagan</td><td>kompilyatsiya xatosi: <i>constructor Qahramon … cannot be applied to given types</i></td><td>voris konstruktorida <code>super(ism);</code></td></tr>
+    <tr><td>Python: vorisning <code>__init__</code> ida <code>super().__init__(...)</code> unutilgan</td><td><code>AttributeError: … has no attribute 'ism'</code> — ota maydonlari yaratilmagan</td><td><code>super().__init__(ism, hp)</code></td></tr>
+    <tr><td>Metod nomida xato (<code>hujumm</code>), <code>@Override</code> yo‘q</td><td>jim xato: ota metodi ishlayveradi</td><td>har doim <code>@Override</code> yozing</td></tr>
+    <tr><td>Override’da kirish darajasini pasaytirish (<code>public</code> → <code>protected</code>)</td><td>kompilyatsiya xatosi: <i>attempting to assign weaker access privileges</i></td><td>bir xil yoki kengroq daraja</td></tr>
+    <tr><td>Python: <code>super.hujum()</code> (qavssiz)</td><td><code>AttributeError</code> — <code>super</code> bu yerda sinf, obyekt emas</td><td><code>super().hujum()</code></td></tr>
+    <tr><td>«has-a» ni vorislik bilan yozish: <code>class Mashina extends Dvigatel</code></td><td>mantiqsiz ierarxiya, keraksiz metodlar meros qoladi</td><td>kompozitsiya: <code>private Dvigatel dvigatel;</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: Click to‘lovlari" data-desc="To‘lov ierarxiyasida 3 ta xato bor: biri — super chaqiruvida, biri — override nomida, biri — super’ning yozilishida. Tuzating: test barcha qatorlar aynan namunadagidek chiqishini tekshiradi." data-stdin="150000">
+  <script type="text/plain" class="kod">
+class Tolov:
+    def __init__(self, summa):
+        self.summa = summa
+
+    def komissiya(self):
+        return self.summa // 100            # 1%
+
+    def chek(self):
+        return f"Summa: {self.summa}, komissiya: {self.komissiya()}"
+
+
+class KommunalTolov(Tolov):
+    def __init__(self, summa, hisob):
+        self.hisob = hisob                  # 1-xato shu yerda
+
+    def komisiya(self):                     # 2-xato: nomga qarang
+        return 0                            # kommunal to‘lov komissiyasiz
+
+    def chek(self):
+        return super.chek() + f", hisob: {self.hisob}"
+
+
+summa = int(input())
+print(Tolov(summa).chek())
+print(KommunalTolov(summa, "AN-1207").chek())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"150000","out":"Summa: 150000, komissiya: 1500\nSumma: 150000, komissiya: 0, hisob: AN-1207"},{"in":"9900","out":"Summa: 9900, komissiya: 99\nSumma: 9900, komissiya: 0, hisob: AN-1207"}]</script>
+  <script type="text/plain" class="yechim">
+class Tolov:
+    def __init__(self, summa):
+        self.summa = summa
+
+    def komissiya(self):
+        return self.summa // 100
+
+    def chek(self):
+        return f"Summa: {self.summa}, komissiya: {self.komissiya()}"
+
+
+class KommunalTolov(Tolov):
+    def __init__(self, summa, hisob):
+        super().__init__(summa)
+        self.hisob = hisob
+
+    def komissiya(self):
+        return 0
+
+    def chek(self):
+        return super().chek() + f", hisob: {self.hisob}"
+
+
+summa = int(input())
+print(Tolov(summa).chek())
+print(KommunalTolov(summa, "AN-1207").chek())
+  </script></div>
+  <p>Diqqat qiling: <code>Tolov.chek()</code> ichidagi <code>self.komissiya()</code> chaqiruvi <b>voris obyektda</b> vorisning <code>komissiya()</code> sini ishlatadi. Ota sinf kodi «bilmagan holda» voris xatti-harakatini chaqiradi — bu keyingi darsning mavzusi, <b>polimorfizm</b>ning birinchi ko‘rinishi.</p>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Vorislik: umumiy — otaga, xususiy — vorisga. Java <code>extends</code>, C# <code>:</code>, Python <code>class B(A)</code>.</li>
+    <li>Faqat «is-a» bo‘lsa vorislik; «has-a» bo‘lsa — kompozitsiya (maydon).</li>
+    <li>Java’da bitta ota sinf, ildiz — <code>Object</code>; Python’da ko‘p vorislik va MRO.</li>
+    <li>Override: nom + parametrlar bir xil; kirish darajasi kamaymaydi; final/static/private qayta yozilmaydi; har doim <code>@Override</code>.</li>
+    <li><code>super(...)</code> / <code>base(...)</code> / <code>super().__init__()</code> — ota konstruktori; <code>super.m()</code> / <code>base.M()</code> / <code>super().m()</code> — ota metodi.</li>
+    <li>Konstruktorlar yuqoridan pastga bajariladi, metod esa pastdan yuqoriga qidiriladi.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-chat:</span><b>Telegram</b><code>Xabar</code> → <code>RasmXabar</code>, <code>VideoXabar</code>, <code>OvozliXabar</code>: o‘chirish va javob berish — meros, ko‘rsatish usuli — override.</div>
+    <div><span class="e">:ik-pul:</span><b>Payme / Click</b><code>Tolov</code> → <code>KommunalTolov</code>, <code>MobilTolov</code>, <code>JarimaTolov</code>: chek umumiy, komissiya hisobi turlicha.</div>
+    <div><span class="e">:ik-oyin:</span><b>O‘yinlar</b>Unity va Godot’da har bir o‘yin obyekti umumiy bazaviy sinfdan meros oladi va o‘z yangilanish metodini qayta yozadi.</div>
+  </div>
+  <div class="w-order" data-title="new Paladin(...) bajarilish tartibi" data-desc="Hodisalarni sodir bo‘lish tartibida joylashtiring."><script type="application/json">
+  ["Paladin konstruktori chaqiriladi va darhol super(ism) ga o‘tadi","Jangchi konstruktori super(ism) ga o‘tadi","Qahramon konstruktori (Object() dan keyin) ism ni o‘rnatadi va xabar chiqaradi","Jangchi konstruktori tanasining qolgan qismi bajariladi","Paladin konstruktori tanasining qolgan qismi bajariladi","new tayyor obyektga havolani qaytaradi"]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"<code>@Override</code> yozilmasa, Java override’ni umuman qabul qilmaydi.","a":false,"e":"Annotatsiya ixtiyoriy; u faqat xatolarni kompilyatsiya vaqtida ushlash uchun. Lekin uni har doim yozish — yaxshi odat."},
+   {"s":"C#’da ota metod <code>virtual</code> bo‘lmasa, uni <code>override</code> qilib bo‘lmaydi.","a":true,"e":"C#’da metodlar sukut bo‘yicha virtual emas; Java’da esa aksincha."},
+   {"s":"<code>super.hujum()</code> ierarxiyaning eng yuqorisidagi hujum() ni chaqiradi.","a":false,"e":"Faqat bevosita ota sinfdan boshlab qidiradi (bir pog‘ona yuqori)."},
+   {"s":"Python’da <code>super().__init__()</code> unutilsa, ota sinf maydonlari yaratilmaydi.","a":true,"e":"Python ota __init__ ni avtomatik chaqirmaydi — buni siz yozishingiz kerak."},
+   {"s":"Java’da <code>private</code> metodni vorisda override qilish mumkin.","a":false,"e":"private metod vorisga ko‘rinmaydi; vorisdagi bir xil nomli metod — mutlaqo yangi metod."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="4-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Java’da voris sinf qaysi kalit so‘z bilan e’lon qilinadi?","o":["extends","implements","inherits","super"],"a":0,"e":"class B extends A. implements — interfeyslar uchun (6-ma’ruza)."},
+   {"q":"Qaysi juftlik vorislikka (is-a) mos keladi?","o":["Talaba — Shaxs","Kompyuter — Protsessor","Kutubxona — Kitob","Avtobus — Yo‘lovchi"],"a":0,"e":"«Talaba — bu Shaxs». Qolganlarida «— da bor» (has-a) munosabati."},
+   {"q":"<code>class C extends A, B {}</code> Java’da nima beradi?","o":["Kompilyatsiya xatosi","C ikki otadan meros oladi","Faqat A dan meros oladi","Ish vaqtida xato"],"a":0,"e":"Java’da sinflar bo‘yicha ko‘p vorislik yo‘q."},
+   {"q":"Override uchun qaysi shart majburiy?","o":["Nom va parametrlar ro‘yxati bir xil","Faqat nom bir xil","@Override annotatsiyasi","Metod public bo‘lishi"],"a":0,"e":"Parametrlar farq qilsa — bu overloading. @Override ixtiyoriy, lekin tavsiya etiladi."},
+   {"q":"<code>new C()</code> da A ← B ← C ierarxiyasining konstruktor tanalari qaysi tartibda bajariladi?","o":["A, B, C","C, B, A","Faqat C","B, A, C"],"a":0,"e":"Har bir konstruktor avval super() ni chaqiradi, shuning uchun eng yuqoridagi ota birinchi tugaydi."},
+   {"q":"C#’da Java’dagi <code>super.Hujum()</code> qanday yoziladi?","o":["base.Hujum()","parent.Hujum()","super().Hujum()","this.base.Hujum()"],"a":0,"e":"C#’da ota sinfga murojaat — base."},
+   {"q":"Python’da ota konstruktorini to‘g‘ri chaqirish qaysi?","o":["super().__init__(ism)","super.__init__(ism)","super(ism)","Qahramon(ism)"],"a":0,"e":"super() — proksi obyekt qaytaradi, so‘ng uning __init__ i chaqiriladi."},
+   {"q":"Vorisda <code>public</code> metodni <code>private</code> qilib override qilsa nima bo‘ladi (Java)?","o":["Kompilyatsiya xatosi","Ishlaydi, metod yashiriladi","Ishlaydi, ogohlantirish chiqadi","Ish vaqtida xato"],"a":0,"e":"Override’da kirish darajasini kamaytirish taqiqlangan."},
+   {"q":"<code>@Override</code> annotatsiyasining asosiy foydasi nima?","o":["Nom yoki parametrlardagi xatoni kompilyatsiyada ushlaydi","Metodni tezroq ishlatadi","Metodni final qiladi","Override’ni majburiy qiladi"],"a":0,"e":"Agar metod hech narsani qayta yozmasa, kompilyator «method does not override…» xatosini beradi."},
+   {"q":"«Favor composition over inheritance» tamoyili nimani anglatadi?","o":["Faqat haqiqiy is-a bo‘lsa vorislik, aks holda obyektni maydon qilib saqlash","Vorislikni umuman ishlatmaslik","Har doim abstrakt sinf yozish","Faqat Python’da kompozitsiya ishlatish"],"a":0,"e":"Kompozitsiya kuchsizroq bog‘lanish beradi; vorislik — faqat mantiqan to‘g‘ri «— bu» munosabati uchun."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Vorislik nima va u qanday muammoni hal qiladi?</summary><p>Yangi sinfni mavjud sinf asosida yaratish mexanizmi. Takrorlanuvchi kodni (maydon va metodlarni) bitta ota sinfga yig‘ib, o‘zgarishlarni bir joyda qilish imkonini beradi (DRY).</p></details>
+    <details class="qa"><summary>Ota, voris, ajdod va avlod sinflarni misol bilan tushuntiring.</summary><p>Object ← Qahramon ← Jangchi ← Paladin ierarxiyasida Paladin’ning otasi — Jangchi, ajdodlari — Jangchi, Qahramon, Object; Qahramon’ning avlodlari — Jangchi, Paladin va boshqalar.</p></details>
+    <details class="qa"><summary>«is-a» va «has-a» munosabatlarining farqi nimada?</summary><p>is-a — «B bu A» (vorislik): Talaba — Shaxs. has-a — «B da A bor» (kompozitsiya, maydon): Mashinada Dvigatel bor.</p></details>
+    <details class="qa"><summary>Nega Java’da sinflar bo‘yicha ko‘p vorislik yo‘q?</summary><p>«Olmos muammosi» tufayli: ikki otada bir xil metod bo‘lsa, qaysi biri meros olinishi noaniq. Java buni interfeyslar orqali hal qiladi; Python esa MRO qoidasi bilan.</p></details>
+    <details class="qa"><summary>Override qilishning asosiy qoidalarini ayting.</summary><p>Nom va parametrlar bir xil; qaytish turi bir xil yoki kovariant; kirish darajasi kamaymaydi; final, static, private metodlar qayta yozilmaydi.</p></details>
+    <details class="qa"><summary>@Override annotatsiyasi nima uchun kerak?</summary><p>Kompilyatorga metod ota metodini qayta yozishi kerakligini aytadi; nom yoki parametrlarda xato bo‘lsa, kompilyatsiya xatosi chiqadi.</p></details>
+    <details class="qa"><summary>super(...) va super.metod() ning farqi nimada?</summary><p>super(...) — ota konstruktorini chaqiradi (faqat konstruktor ichida); super.metod() — ota sinfdagi metod versiyasini chaqiradi (istalgan metodda).</p></details>
+    <details class="qa"><summary>Konstruktorlar zanjiri qanday ishlaydi?</summary><p>Voris obyekt yaratilganda har bir konstruktor avval otasinikini chaqiradi; natijada tanalar yuqoridan (Object) pastga qarab bajariladi.</p></details>
+    <details class="qa"><summary>C#’da override Java’dan nimasi bilan farq qiladi?</summary><p>C#’da ota metod virtual (yoki abstract) bo‘lishi va voris metodda override kalit so‘zi yozilishi shart; ota sinfga murojaat base orqali.</p></details>
+    <details class="qa"><summary>Python’da super().__init__() unutilsa nima bo‘ladi?</summary><p>Ota sinf __init__ i bajarilmaydi, uning maydonlari yaratilmaydi va ularga murojaatda AttributeError chiqadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Python OOP xususiyatlari»</b> (4 soat). Bu darsda uni vorislik nuqtai nazaridan bajarasiz: variantingizdagi ierarxiyani <b>Java’da</b> va <b>Python’da</b> yozing, ikki tilning farqlarini (super, MRO, ko‘p vorislik, @Override) jadvalda taqqoslang.</p>
+  <ol class="num-list">
+    <li>Ierarxiyani UML ko‘rinishida chizing (kamida 1 ota va 3 ta voris, bitta «nevara» sinf).</li>
+    <li>Java’da yozing: ota konstruktori <code>super(...)</code> bilan chaqirilsin, kamida bitta metod <code>@Override</code> bilan qayta yozilsin va unda <code>super.metod()</code> ishlatilsin; <code>main</code> natijasini konsoldan nusxalang.</li>
+    <li>Xuddi shuni Python’da yozing; <code>__mro__</code> ni chiqaring va Java natijasi bilan bir xil ekanini ko‘rsating.</li>
+    <li>Kamida bitta joyda vorislik o‘rniga kompozitsiya ishlating va nima uchun shunday qilganingizni yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Transport: Transport → Avtobus, Taksi, Metro; Taksi → ElektroTaksi. Override: yolHaqi().","Xodim: Xodim → Dasturchi, Dizayner, Menejer; Dasturchi → TeamLead. Override: oylik().","Hisob: BankHisob → JamgarmaHisob, KreditHisob, ValyutaHisob; JamgarmaHisob → BolalarHisobi. Override: foizHisobla().","Xabar: Xabar → MatnXabar, RasmXabar, OvozliXabar; RasmXabar → Albom. Override: korsat().","Hayvon: Hayvon → It, Mushuk, Qush; Qush → Totiqush. Override: ovozChiqar().","Mahsulot: Mahsulot → OziqOvqat, Elektronika, Kiyim; Elektronika → Smartfon. Override: narxQQS().","Shaxs: Shaxs → Talaba, Oqituvchi, Xodim; Talaba → Magistrant. Override: malumot().","Fayl: Fayl → Rasm, Video, Hujjat; Video → Film. Override: hajmMB().","Buyurtma: Buyurtma → YetkazibBerish, OlibKetish, Bron; YetkazibBerish → TezkorYetkazish. Override: narx().","Sport: Sportchi → Futbolchi, Kurashchi, Shaxmatchi; Futbolchi → Darvozabon. Override: reyting().","Bino: Bino → Uy, Maktab, Shifoxona; Uy → KopQavatliUy. Override: soliq().","Qurilma: Qurilma → Printer, Skaner, Router; Printer → RangliPrinter. Override: holat()."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Java kodi xatosiz kompilyatsiya qilinadi, natija konsol nusxasi bilan berilgan</td><td>2</td></tr>
+    <tr><td>super(...), @Override va super.metod() to‘g‘ri ishlatilgan</td><td>1</td></tr>
+    <tr><td>Python versiyasi va MRO chiqishi, Java bilan taqqoslash jadvali</td><td>1</td></tr>
+    <tr><td>UML diagramma va kompozitsiya qo‘llanishining asoslanishi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Vorislik</b>Umumiy kod — ota sinfda, xususiy — vorisda. O‘zgarish bir joyda.</div>
+    <div><b>Sintaksis</b>Java <code>extends</code>, C# <code>:</code>, Python <code>class B(A)</code>, C++ <code>: public A</code>.</div>
+    <div><b>Ierarxiya</b>Java’da bitta ota va ildiz Object; Python’da ko‘p vorislik va MRO.</div>
+    <div><b>is-a / has-a</b>«— bu» bo‘lsa vorislik, «— da bor» bo‘lsa kompozitsiya.</div>
+    <div><b>Override</b>Nom va parametrlar bir xil, kirish darajasi kamaymaydi; @Override yozing.</div>
+    <div><b>super / base</b>Ota konstruktori va ota metodini chaqirish; faqat bir pog‘ona yuqoriga.</div>
+    <div><b>Zanjir</b>Konstruktorlar yuqoridan pastga, metod qidiruvi pastdan yuqoriga.</div>
+    <div><b>Keyingi qadam</b>Ota sinf havolasi orqali voris metodining chaqirilishi — polimorfizm (5-ma’ruza).</div>
+  </div>
+</section>

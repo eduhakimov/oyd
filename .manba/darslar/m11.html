@@ -1,0 +1,683 @@
+<!--meta
+{
+  "lead": "Kod ishlayapti — bu hali yaxshi kod degani emas. Yaxshi kodga yangi talab qo‘shish oson, yomon kodda esa bitta o‘zgarish o‘nta joyni buzadi. Bugun «toza arxitektura»ning beshta ustuni — <b>SOLID</b> tamoyillarini Java misollarida ko‘rasiz, Python’da sinab ko‘rasiz va <b>SOLID detektori</b> o‘yinida buzilishlarni ovlaysiz.",
+  "goals": [
+    "SOLID qisqartmasidagi har bir tamoyilni (SRP, OCP, LSP, ISP, DIP) o‘z so‘zlaringiz bilan tushuntira olasiz",
+    "Java kodida tamoyil buzilishini topib, uni qaysi tamoyil ekanini asoslay olasiz",
+    "buzilgan kodni interfeys, vorislik va kompozitsiya yordamida qayta loyihalay olasiz",
+    "kod «hidlari» (code smells), bog‘liqlik (coupling) va bog‘lanishlilik (cohesion) tushunchalarini qo‘llay olasiz",
+    "yangi funksiyani mavjud kodni o‘zgartirmasdan qo‘shiladigan kengaytiriladigan tizim yarata olasiz"
+  ],
+  "z": "Kod ham qal’adek mustahkam",
+  "pyto": "SOLID — qonun emas, kompas. Har bir tamoyil bitta savolga javob beradi: «Ertaga talab o‘zgarsa, men nechta faylni ochishim kerak bo‘ladi?» Javob «bitta» bo‘lsa — siz to‘g‘ri yo‘ldasiz."
+}
+-->
+<div class="hook"><b class="q">Nega 3 qatorli o‘zgarish uchun 3 kun ketdi?</b><p>Kichik startap «Click’dan tashqari Payme orqali ham to‘lovni qo‘shing» degan topshiriq oldi. Dasturchi qarasa — to‘lov mantiqi bitta 2000 qatorli <code>BuyurtmaManager</code> sinfida, u bazaga ham yozadi, SMS ham yuboradi, PDF chek ham yasaydi. Bir joyni o‘zgartirsa, boshqa joyi buziladi. Bunday kodni dasturchilar «spagetti» deyishadi. SOLID — spagettining oldini oladigan beshta qoida. Ularni bilgan dasturchi Payme’ni <b>bitta yangi sinf</b> bilan qo‘shadi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"SOLID","d":"Obyektga yo‘naltirilgan loyihalashning 5 tamoyili qisqartmasi: SRP, OCP, LSP, ISP, DIP. Robert C. Martin (Uncle Bob) jamlagan."},
+   {"t":"SRP (Single Responsibility)","d":"Yagona mas’uliyat: sinfning o‘zgarishi uchun faqat <b>bitta sabab</b> bo‘lishi kerak."},
+   {"t":"OCP (Open/Closed)","d":"Ochiq-yopiqlik: sinf kengaytirish uchun ochiq, o‘zgartirish uchun yopiq bo‘lishi kerak."},
+   {"t":"LSP (Liskov Substitution)","d":"Liskov o‘rniga qo‘yish: voris sinf obyekti ota-sinf obyekti o‘rnida dasturni buzmasdan ishlashi kerak."},
+   {"t":"ISP (Interface Segregation)","d":"Interfeyslarni ajratish: mijoz o‘zi ishlatmaydigan metodlarga bog‘liq bo‘lmasligi kerak — kichik, aniq interfeyslar."},
+   {"t":"DIP (Dependency Inversion)","d":"Bog‘liqlik inversiyasi: yuqori darajadagi modullar aniq sinflarga emas, <b>abstraksiyalarga</b> (interfeyslarga) bog‘liq bo‘lsin."},
+   {"t":"Bog‘liqlik (coupling)","d":"Modullarning bir-biriga qanchalik bog‘langanligi. Maqsad — <b>past</b> bog‘liqlik."},
+   {"t":"Bog‘lanishlilik (cohesion)","d":"Bitta sinf ichidagi a’zolarning bir maqsadga qanchalik xizmat qilishi. Maqsad — <b>yuqori</b> bog‘lanishlilik."},
+   {"t":"Kod hidi (code smell)","d":"Kodda chuqurroq loyiha muammosidan darak beruvchi belgi: juda uzun metod, «hamma narsani biluvchi» sinf, takror kod."},
+   {"t":"Bog‘liqlikni kiritish (Dependency Injection)","d":"Obyekt o‘ziga kerakli boshqa obyektlarni o‘zi yaratmasdan, tashqaridan (konstruktor orqali) olishi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Beshta tamoyil" data-sub="11.1-mavzu">
+  <h2>SOLID tamoyillarining har biri misollar orqali tushuntiriladi</h2>
+  <p class="lead-p">SOLID — beshta tamoyilning bosh harflari. Har birini bir xil sxemada o‘rganamiz: <b>hayotiy o‘xshatish → buzilgan Java kodi → tuzatilgan Java kodi va natijasi → xuddi shu g‘oya Python’da</b>.</p>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Tamoyillarni Robert C. Martin 2000-yilda «Design Principles and Design Patterns» maqolasida jamlagan, <b>SOLID</b> qisqartmasini esa keyinroq Michael Feathers taklif qilgan. Ba’zi tamoyillar undan ham eski: ochiq-yopiqlik g‘oyasi Bertrand Meyer’ning «Object-Oriented Software Construction» kitobidan (1988), o‘rniga qo‘yish tamoyili esa Barbara Liskov’ning 1987-yildagi ma’ruzasidan kelib chiqqan. Liskov 2008-yilda Tyuring mukofotiga sazovor bo‘lgan.</p></div>
+  <div class="table-wrap"><div class="cap">11.1-jadval. SOLID bir qarashda</div>
+  <table><thead><tr><th>Harf</th><th>Tamoyil</th><th>Bir jumlada</th><th>Buzilish belgisi</th></tr></thead><tbody>
+    <tr><td><b>S</b></td><td>Single Responsibility</td><td>Bitta sinf — bitta vazifa</td><td>Sinf nomida «Manager», «Util», «va»; 1000+ qator</td></tr>
+    <tr><td><b>O</b></td><td>Open/Closed</td><td>Yangi imkoniyat — yangi kod, eski kodni tahrirlamasdan</td><td>Tur bo‘yicha uzun <code>if/else</code> yoki <code>switch</code></td></tr>
+    <tr><td><b>L</b></td><td>Liskov Substitution</td><td>Voris ota-sinf va’dasini buzmaydi</td><td>Override qilingan metod <code>throw</code> qiladi yoki «hech narsa qilmaydi»</td></tr>
+    <tr><td><b>I</b></td><td>Interface Segregation</td><td>Ko‘p kichik interfeys bitta «semiz» interfeysdan yaxshi</td><td>Bo‘sh yoki <code>UnsupportedOperationException</code> metodlar</td></tr>
+    <tr><td><b>D</b></td><td>Dependency Inversion</td><td>Interfeysga bog‘lan, aniq sinfga emas</td><td>Xizmat sinfi ichida <code>new MySqlBaza()</code>, <code>new SmsYuboruvchi()</code></td></tr>
+  </tbody></table></div>
+
+  <h3>S — Yagona mas’uliyat tamoyili (SRP)</h3>
+  <p><b>O‘xshatish:</b> universitetda dekan ham, buxgalter ham, qorovul ham bitta odam bo‘lsa-chi? Buxgalteriya qoidasi o‘zgarsa, «dekan» ham qayta o‘qishi kerak. Har bir rol — alohida odam. Kodda ham shunday: <b>sinfni o‘zgartirishga faqat bitta sabab bo‘lsin</b>.</p>
+  <pre class="code"><span class="code-cap">Buzilgan: Stipendiya.java</span><span class="tk">class</span> Stipendiya {
+    <span class="tk">int</span> hisobla(<span class="tk">int</span> ball) { <span class="tc">/* dekanat qoidalari */</span> }       <span class="tc">// 1-sabab: qoidalar o‘zgaradi</span>
+    <span class="tk">void</span> bazagaYoz(<span class="tb">String</span> ism, <span class="tk">int</span> summa) { <span class="tc">/* SQL */</span> }     <span class="tc">// 2-sabab: baza o‘zgaradi</span>
+    <span class="tb">String</span> hisobotHtml() { <span class="tc">/* &lt;table&gt;... */</span> }              <span class="tc">// 3-sabab: dizayn o‘zgaradi</span>
+}</pre>
+  <p>Uchta mas’uliyat — uchta o‘zgarish sababi. HTML dizaynini o‘zgartirgan dasturchi tasodifan hisoblash qoidasini buzib qo‘yishi mumkin. Tuzatamiz: har bir mas’uliyat — alohida sinf.</p>
+  <pre class="code"><span class="code-cap">Tuzatilgan: Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
+<span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        StipendiyaHisoblagich h = <span class="tk">new</span> StipendiyaHisoblagich();
+        StipendiyaOmbori ombor = <span class="tk">new</span> StipendiyaOmbori();
+        ombor.saqla(<span class="ts">"Aziz"</span>, h.hisobla(<span class="tn">92</span>));
+        ombor.saqla(<span class="ts">"Malika"</span>, h.hisobla(<span class="tn">78</span>));
+        ombor.saqla(<span class="ts">"Bobur"</span>, h.hisobla(<span class="tn">60</span>));
+        <span class="tk">new</span> Hisobot().chiqar(ombor.hammasi());
+    }
+}
+
+<span class="tk">class</span> StipendiyaHisoblagich {           <span class="tc">// faqat qoidalar (summalar shartli)</span>
+    <span class="tk">int</span> hisobla(<span class="tk">int</span> ball) {
+        <span class="tk">if</span> (ball &gt;= <span class="tn">86</span>) <span class="tk">return</span> 900_000;
+        <span class="tk">if</span> (ball &gt;= <span class="tn">71</span>) <span class="tk">return</span> 700_000;
+        <span class="tk">return</span> <span class="tn">0</span>;
+    }
+}
+
+<span class="tk">class</span> StipendiyaOmbori {                <span class="tc">// faqat saqlash</span>
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">List</span>&lt;<span class="tb">String</span>&gt; yozuvlar = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;();
+    <span class="tk">void</span> saqla(<span class="tb">String</span> ism, <span class="tk">int</span> summa) { yozuvlar.add(ism + <span class="ts">": "</span> + summa + <span class="ts">" so‘m"</span>); }
+    <span class="tb">List</span>&lt;<span class="tb">String</span>&gt; hammasi() { <span class="tk">return</span> yozuvlar; }
+}
+
+<span class="tk">class</span> Hisobot {                         <span class="tc">// faqat ko‘rinish</span>
+    <span class="tk">void</span> chiqar(<span class="tb">List</span>&lt;<span class="tb">String</span>&gt; qatorlar) {
+        <span class="tk">for</span> (<span class="tb">String</span> q : qatorlar) <span class="tb">System</span>.out.println(<span class="ts">"- "</span> + q);
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>- Aziz: 900000 so‘m
+- Malika: 700000 so‘m
+- Bobur: 0 so‘m</pre></div>
+  <div class="w-py" data-title="SRP Python’da" data-desc="Hisobot formatini o‘zgartiring (masalan, «* » bilan boshlang) — hisoblash sinfiga tegmasdan.">
+  <script type="text/plain" class="kod">
+class StipendiyaHisoblagich:
+    def hisobla(self, ball):
+        if ball >= 86:
+            return 900_000
+        if ball >= 71:
+            return 700_000
+        return 0
+
+class StipendiyaOmbori:
+    def __init__(self):
+        self.yozuvlar = []
+    def saqla(self, ism, summa):
+        self.yozuvlar.append(f"{ism}: {summa} so‘m")
+
+class Hisobot:
+    def chiqar(self, qatorlar):
+        for q in qatorlar:
+            print("-", q)
+
+h, ombor = StipendiyaHisoblagich(), StipendiyaOmbori()
+for ism, ball in [("Aziz", 92), ("Malika", 78), ("Bobur", 60)]:
+    ombor.saqla(ism, h.hisobla(ball))
+Hisobot().chiqar(ombor.yozuvlar)
+  </script></div>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>SRP «sinfda bitta metod bo‘lsin» degani emas! <code>StipendiyaOmbori</code>da <code>saqla</code>, <code>hammasi</code>, <code>ochir</code> bo‘lishi mumkin — ularning hammasi <b>bitta mas’uliyatga</b> (saqlashga) xizmat qiladi. Mezon — o‘zgarish sababi soni.</p></div>
+
+  <h3>O — Ochiq-yopiqlik tamoyili (OCP)</h3>
+  <p><b>O‘xshatish:</b> telefoningizga yangi ilova o‘rnatish uchun operatsion tizimni qayta yozmaysiz — u <b>kengaytirish uchun ochiq</b>, lekin <b>o‘zgartirish uchun yopiq</b>. Kodda ham: yangi mijoz turi, yangi to‘lov usuli qo‘shilsa, mavjud, sinovdan o‘tgan kod tahrirlanmasligi kerak.</p>
+  <pre class="code"><span class="code-cap">Buzilgan</span><span class="tk">int</span> chegirmaliNarx(<span class="tb">String</span> tur, <span class="tk">int</span> narx) {
+    <span class="tk">if</span> (tur.equals(<span class="ts">"oddiy"</span>))  <span class="tk">return</span> narx;
+    <span class="tk">else</span> <span class="tk">if</span> (tur.equals(<span class="ts">"talaba"</span>)) <span class="tk">return</span> narx * <span class="tn">90</span> / <span class="tn">100</span>;
+    <span class="tk">else</span> <span class="tk">if</span> (tur.equals(<span class="ts">"VIP"</span>))    <span class="tk">return</span> narx * <span class="tn">80</span> / <span class="tn">100</span>;
+    <span class="tc">// yangi tur = shu metodni yana tahrirlash, yana test, yana xavf</span>
+    <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(tur);
+}</pre>
+  <pre class="code"><span class="code-cap">Tuzatilgan: Main.java</span><span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">List</span>&lt;Chegirma&gt; turlar = <span class="tb">List</span>.of(<span class="tk">new</span> OddiyMijoz(), <span class="tk">new</span> TalabaMijoz(), <span class="tk">new</span> VipMijoz());
+        <span class="tk">int</span> narx = 200_000;
+        <span class="tk">for</span> (Chegirma c : turlar) {
+            <span class="tb">System</span>.out.println(c.nomi() + <span class="ts">": "</span> + c.qolla(narx));
+        }
+    }
+}
+
+<span class="tk">interface</span> Chegirma {                    <span class="tc">// kengaytirish nuqtasi</span>
+    <span class="tb">String</span> nomi();
+    <span class="tk">int</span> qolla(<span class="tk">int</span> narx);
+}
+
+<span class="tk">class</span> OddiyMijoz <span class="tk">implements</span> Chegirma {
+    <span class="tk">public</span> <span class="tb">String</span> nomi() { <span class="tk">return</span> <span class="ts">"Oddiy"</span>; }
+    <span class="tk">public</span> <span class="tk">int</span> qolla(<span class="tk">int</span> narx) { <span class="tk">return</span> narx; }
+}
+
+<span class="tk">class</span> TalabaMijoz <span class="tk">implements</span> Chegirma {
+    <span class="tk">public</span> <span class="tb">String</span> nomi() { <span class="tk">return</span> <span class="ts">"Talaba"</span>; }
+    <span class="tk">public</span> <span class="tk">int</span> qolla(<span class="tk">int</span> narx) { <span class="tk">return</span> narx * <span class="tn">90</span> / <span class="tn">100</span>; }
+}
+
+<span class="tk">class</span> VipMijoz <span class="tk">implements</span> Chegirma {   <span class="tc">// yangi tur = yangi sinf, eski kod tegilmagan</span>
+    <span class="tk">public</span> <span class="tb">String</span> nomi() { <span class="tk">return</span> <span class="ts">"VIP"</span>; }
+    <span class="tk">public</span> <span class="tk">int</span> qolla(<span class="tk">int</span> narx) { <span class="tk">return</span> narx * <span class="tn">80</span> / <span class="tn">100</span>; }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>Oddiy: 200000
+Talaba: 180000
+VIP: 160000</pre></div>
+  <p>Python’da interfeys rolini oddiy ota-sinf (yoki <code>ABC</code>) bajaradi. Pastdagi kodga <b>o‘zingiz</b> yangi mijoz turini qo‘shing: <code>Pensioner</code> — 15% chegirma. E’tibor bering: ro‘yxatdan tashqari hech qaysi eski qator o‘zgarmaydi.</p>
+  <div class="w-py" data-title="OCP: yangi tur qo‘shing" data-desc="Pensioner sinfini yozing va ro‘yxatga qo‘shing. Natijada «Pensioner: 170000» chiqishi kerak.">
+  <script type="text/plain" class="kod">
+class Chegirma:
+    nomi = "?"
+    def qolla(self, narx):
+        raise NotImplementedError
+
+class OddiyMijoz(Chegirma):
+    nomi = "Oddiy"
+    def qolla(self, narx):
+        return narx
+
+class TalabaMijoz(Chegirma):
+    nomi = "Talaba"
+    def qolla(self, narx):
+        return narx * 90 // 100
+
+class VipMijoz(Chegirma):
+    nomi = "VIP"
+    def qolla(self, narx):
+        return narx * 80 // 100
+
+# shu yerga Pensioner sinfini yozing
+
+for c in [OddiyMijoz(), TalabaMijoz(), VipMijoz()]:
+    print(f"{c.nomi}: {c.qolla(200_000)}")
+  </script></div>
+
+  <h3>L — Liskov o‘rniga qo‘yish tamoyili (LSP)</h3>
+  <p><b>O‘xshatish:</b> sizga «quvvatlagich» kerak. Do‘kondan istalgan ishlab chiqaruvchining quvvatlagichini olsangiz, u rozetkaga tushishi va telefonni zaryadlashi kerak. Agar «quvvatlagich» deb sotilgan narsa rozetkaga ulanganda portlasa — u quvvatlagich <b>emas</b>. Kodda: <b>voris sinf ota-sinf o‘rniga qo‘yilganda dastur to‘g‘ri ishlashda davom etishi kerak</b>.</p>
+  <pre class="code"><span class="code-cap">Buzilgan: Main.java</span><span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">List</span>&lt;Qush&gt; qushlar = <span class="tb">List</span>.of(<span class="tk">new</span> Burgut(), <span class="tk">new</span> Pingvin());
+        <span class="tk">for</span> (Qush q : qushlar) {
+            q.uch();
+        }
+    }
+}
+<span class="tk">class</span> Qush {
+    <span class="tk">void</span> uch() { <span class="tb">System</span>.out.println(getClass().getSimpleName() + <span class="ts">" uchdi"</span>); }
+}
+<span class="tk">class</span> Burgut <span class="tk">extends</span> Qush { }
+<span class="tk">class</span> Pingvin <span class="tk">extends</span> Qush {
+    <span class="tb">@Override</span>
+    <span class="tk">void</span> uch() { <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">UnsupportedOperationException</span>(<span class="ts">"Pingvin ucha olmaydi!"</span>); }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>Burgut uchdi
+Exception in thread "main" java.lang.UnsupportedOperationException: Pingvin ucha olmaydi!
+	at Pingvin.uch(Main.java:17)
+	at Main.main(Main.java:7)</pre></div>
+  <p>Kompilyator hech narsa demadi — xato faqat <b>ishga tushganda</b> chiqdi. <code>Qush</code> «men ucha olaman» deb va’da bergan, <code>Pingvin</code> esa va’dani buzdi. Muammo pingvinda emas, <b>ierarxiyada</b>: «har bir qush uchadi» degan model noto‘g‘ri. Tuzatamiz: umumiy xulq — <code>harakat()</code>, uchish qobiliyati — alohida interfeys.</p>
+  <pre class="code"><span class="code-cap">Tuzatilgan: Main.java</span><span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">List</span>&lt;Qush&gt; qushlar = <span class="tb">List</span>.of(<span class="tk">new</span> Burgut(), <span class="tk">new</span> Pingvin());
+        <span class="tk">for</span> (Qush q : qushlar) {
+            q.harakat();                 <span class="tc">// har qanday Qush o‘rniga qo‘yilsa ham ishlaydi</span>
+        }
+    }
+}
+<span class="tk">abstract</span> <span class="tk">class</span> Qush { <span class="tk">abstract</span> <span class="tk">void</span> harakat(); }
+<span class="tk">interface</span> Uchuvchi { <span class="tk">void</span> uch(); }
+
+<span class="tk">class</span> Burgut <span class="tk">extends</span> Qush <span class="tk">implements</span> Uchuvchi {
+    <span class="tb">@Override</span> <span class="tk">void</span> harakat() { uch(); }
+    <span class="tb">@Override</span> <span class="tk">public</span> <span class="tk">void</span> uch() { <span class="tb">System</span>.out.println(<span class="ts">"Burgut uchdi"</span>); }
+}
+<span class="tk">class</span> Pingvin <span class="tk">extends</span> Qush {
+    <span class="tb">@Override</span> <span class="tk">void</span> harakat() { <span class="tb">System</span>.out.println(<span class="ts">"Pingvin suzdi"</span>); }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>Burgut uchdi
+Pingvin suzdi</pre></div>
+  <div class="callout tip"><span class="ct">Klassik misol: kvadrat to‘rtburchakmi?</span><p>Matematikada — ha. Kodda — ehtiyot bo‘ling! <code>Turtburchak</code>da <code>setEni()</code> va <code>setBoyi()</code> mustaqil. Agar <code>Kvadrat extends Turtburchak</code> bo‘lib, <code>setEni(5)</code> bo‘yini ham 5 qilsa, «eni 5, bo‘yi 4 qilsam, yuzi 20 bo‘ladi» deb kutgan kod buziladi: kvadrat 16 qaytaradi. LSP savoli: «voris ota-sinf foydalanuvchisining <b>kutganlarini</b> buzmaydimi?»</p></div>
+
+  <h3>I — Interfeyslarni ajratish tamoyili (ISP)</h3>
+  <p><b>O‘xshatish:</b> restoranda vegetarianga 40 betlik menyuning hammasini berish o‘rniga alohida «vegetarian menyu» beriladi. Kodda: <b>sinf o‘zi ishlatmaydigan metodlarni amalga oshirishga majburlanmasin</b>.</p>
+  <pre class="code"><span class="code-cap">Buzilgan</span><span class="tk">interface</span> SmartQurilma {
+    <span class="tk">void</span> chopEt(<span class="tb">String</span> hujjat);
+    <span class="tk">void</span> skanerla(<span class="tb">String</span> hujjat);
+    <span class="tk">void</span> faksYubor(<span class="tb">String</span> hujjat);
+}
+<span class="tk">class</span> OddiyPrinter <span class="tk">implements</span> SmartQurilma {
+    <span class="tk">public</span> <span class="tk">void</span> chopEt(<span class="tb">String</span> h)    { <span class="tb">System</span>.out.println(<span class="ts">"Chop etildi: "</span> + h); }
+    <span class="tk">public</span> <span class="tk">void</span> skanerla(<span class="tb">String</span> h)  { <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">UnsupportedOperationException</span>(); } <span class="tc">// majburan</span>
+    <span class="tk">public</span> <span class="tk">void</span> faksYubor(<span class="tb">String</span> h) { <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">UnsupportedOperationException</span>(); } <span class="tc">// majburan</span>
+}</pre>
+  <pre class="code"><span class="code-cap">Tuzatilgan: Main.java</span><span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Printer p = <span class="tk">new</span> OddiyPrinter();
+        p.chopEt(<span class="ts">"ariza.pdf"</span>);
+        KopFunksiyali mfu = <span class="tk">new</span> KopFunksiyali();
+        mfu.chopEt(<span class="ts">"diplom.pdf"</span>);
+        mfu.skanerla(<span class="ts">"pasport.jpg"</span>);
+    }
+}
+<span class="tk">interface</span> Printer { <span class="tk">void</span> chopEt(<span class="tb">String</span> hujjat); }
+<span class="tk">interface</span> Skaner  { <span class="tk">void</span> skanerla(<span class="tb">String</span> hujjat); }
+
+<span class="tk">class</span> OddiyPrinter <span class="tk">implements</span> Printer {
+    <span class="tk">public</span> <span class="tk">void</span> chopEt(<span class="tb">String</span> h) { <span class="tb">System</span>.out.println(<span class="ts">"Chop etildi: "</span> + h); }
+}
+<span class="tk">class</span> KopFunksiyali <span class="tk">implements</span> Printer, Skaner {     <span class="tc">// keragini yig‘adi</span>
+    <span class="tk">public</span> <span class="tk">void</span> chopEt(<span class="tb">String</span> h)   { <span class="tb">System</span>.out.println(<span class="ts">"MFU chop etdi: "</span> + h); }
+    <span class="tk">public</span> <span class="tk">void</span> skanerla(<span class="tb">String</span> h) { <span class="tb">System</span>.out.println(<span class="ts">"MFU skanerladi: "</span> + h); }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>Chop etildi: ariza.pdf
+MFU chop etdi: diplom.pdf
+MFU skanerladi: pasport.jpg</pre></div>
+  <p>Java’da sinf <b>bitta</b> sinfdan meros oladi, lekin <b>istalgancha</b> interfeysni amalga oshiradi — ISP aynan shu imkoniyatdan foydalanadi (6-ma’ruzani eslang).</p>
+
+  <h3>D — Bog‘liqlik inversiyasi tamoyili (DIP)</h3>
+  <p><b>O‘xshatish:</b> devordagi rozetka — interfeys. Choynak, noutbuk, telefon quvvatlagichi — unga ulanadigan «realizatsiyalar». Uy simlari choynakka to‘g‘ridan-to‘g‘ri kavsharlanmagan; shuning uchun choynakni almashtirish uchun devorni buzmaysiz. Kodda: <b>yuqori darajadagi mantiq (buyurtma xizmati) past darajadagi tafsilotlarga (SMS, Telegram, MySQL) emas, abstraksiyaga bog‘liq bo‘lsin</b>.</p>
+  <pre class="code"><span class="code-cap">Buzilgan</span><span class="tk">class</span> BuyurtmaXizmati {
+    <span class="tk">private</span> <span class="tk">final</span> SmsYuboruvchi sms = <span class="tk">new</span> SmsYuboruvchi();  <span class="tc">// qattiq bog‘langan!</span>
+    <span class="tk">void</span> qabulQil(<span class="tk">int</span> raqam) {
+        sms.yubor(<span class="ts">"Buyurtma #"</span> + raqam + <span class="ts">" qabul qilindi"</span>);
+    }
+}
+<span class="tc">// Telegram’ga o‘tish yoki testda haqiqiy SMS yubormaslik uchun shu sinfni o‘zgartirish kerak</span></pre>
+  <pre class="code"><span class="code-cap">Tuzatilgan: Main.java</span><span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        BuyurtmaXizmati a = <span class="tk">new</span> BuyurtmaXizmati(<span class="tk">new</span> SmsXabarchi(<span class="ts">"+998 90 000 00 00"</span>));
+        BuyurtmaXizmati b = <span class="tk">new</span> BuyurtmaXizmati(<span class="tk">new</span> TelegramXabarchi(<span class="ts">"@aziz_dev"</span>));
+        a.qabulQil(<span class="tn">1024</span>);
+        b.qabulQil(<span class="tn">1025</span>);
+    }
+}
+
+<span class="tk">interface</span> Xabarchi { <span class="tk">void</span> yubor(<span class="tb">String</span> matn); }           <span class="tc">// abstraksiya</span>
+
+<span class="tk">class</span> SmsXabarchi <span class="tk">implements</span> Xabarchi {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> tel;
+    SmsXabarchi(<span class="tb">String</span> tel) { <span class="tk">this</span>.tel = tel; }
+    <span class="tk">public</span> <span class="tk">void</span> yubor(<span class="tb">String</span> matn) { <span class="tb">System</span>.out.println(<span class="ts">"SMS -&gt; "</span> + tel + <span class="ts">": "</span> + matn); }
+}
+
+<span class="tk">class</span> TelegramXabarchi <span class="tk">implements</span> Xabarchi {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> user;
+    TelegramXabarchi(<span class="tb">String</span> user) { <span class="tk">this</span>.user = user; }
+    <span class="tk">public</span> <span class="tk">void</span> yubor(<span class="tb">String</span> matn) { <span class="tb">System</span>.out.println(<span class="ts">"Telegram -&gt; "</span> + user + <span class="ts">": "</span> + matn); }
+}
+
+<span class="tk">class</span> BuyurtmaXizmati {
+    <span class="tk">private</span> <span class="tk">final</span> Xabarchi xabarchi;                        <span class="tc">// faqat interfeysni biladi</span>
+    BuyurtmaXizmati(Xabarchi xabarchi) { <span class="tk">this</span>.xabarchi = xabarchi; }  <span class="tc">// tashqaridan kiritiladi (DI)</span>
+    <span class="tk">void</span> qabulQil(<span class="tk">int</span> raqam) {
+        xabarchi.yubor(<span class="ts">"Buyurtma #"</span> + raqam + <span class="ts">" qabul qilindi"</span>);
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>SMS -&gt; +998 90 000 00 00: Buyurtma #1024 qabul qilindi
+Telegram -&gt; @aziz_dev: Buyurtma #1025 qabul qilindi</pre></div>
+  <p>Bonus: testda haqiqiy SMS yubormaslik uchun «soxta» xabarchi (test double) beriladi — <code>BuyurtmaXizmati</code> buni sezmaydi ham. Python’da buni sinab ko‘ring:</p>
+  <div class="w-py" data-title="DIP: xabarchini almashtiring" data-desc="TestXabarchi xabarni chop etmaydi, ro‘yxatga yig‘adi. Xizmat kodi o‘zgarmagan holda ikkala xabarchi bilan ishlaydi.">
+  <script type="text/plain" class="kod">
+class SmsXabarchi:
+    def __init__(self, tel):
+        self.tel = tel
+    def yubor(self, matn):
+        print(f"SMS -> {self.tel}: {matn}")
+
+class TestXabarchi:                 # testlar uchun "soxta" xabarchi
+    def __init__(self):
+        self.yuborilganlar = []
+    def yubor(self, matn):
+        self.yuborilganlar.append(matn)
+
+class BuyurtmaXizmati:
+    def __init__(self, xabarchi):   # bog‘liqlik tashqaridan kiritiladi
+        self.xabarchi = xabarchi
+    def qabul_qil(self, raqam):
+        self.xabarchi.yubor(f"Buyurtma #{raqam} qabul qilindi")
+
+BuyurtmaXizmati(SmsXabarchi("+998 90 000 00 00")).qabul_qil(1024)
+
+t = TestXabarchi()
+x = BuyurtmaXizmati(t)
+x.qabul_qil(1); x.qabul_qil(2)
+print("Test xabarchida:", t.yuborilganlar)
+  </script></div>
+
+  <h3>O‘yin: SOLID detektori</h3>
+  <p>Endi ovga chiqing! Har bir kartada qisqa Java kodi. Qaysi tamoyil buzilganini toping — yoki kod toza bo‘lsa, «Buzilmagan» ni bosing. Har bir javobdan keyin izohni o‘qing: u keyingi kartalarda yordam beradi.</p>
+  <div class="card" id="m11-sg">
+    <style>
+      #m11-sg .sg-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+      #m11-sg .sg-bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:8px 0 12px}
+      #m11-sg .sg-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+      #m11-sg pre.code{margin:0 0 10px;min-height:7em;white-space:pre;overflow:auto}
+      #m11-sg .sg-q{font-weight:600;margin:4px 0 8px}
+      #m11-sg .sg-opts{display:flex;flex-wrap:wrap;gap:8px}
+      #m11-sg .sg-opts button{min-width:54px}
+      #m11-sg .sg-opts button.ok{background:var(--ok);color:#06130c;border-color:var(--ok)}
+      #m11-sg .sg-opts button.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+      #m11-sg .sg-e{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);display:none}
+      #m11-sg .sg-e.on{display:block}
+      #m11-sg .sg-big{font:700 1.4rem var(--f-display);color:var(--accent)}
+      #m11-sg table{width:100%;border-collapse:collapse;margin-top:8px}
+      #m11-sg td,#m11-sg th{border:1px solid var(--line);padding:6px 8px;text-align:center}
+    </style>
+    <div class="sg-top"><h4 style="margin:0">:ik-qidiruv: SOLID detektori</h4><span class="sg-score">Ball: 0</span></div>
+    <div class="sg-bar"><i></i></div>
+    <div class="sg-body"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m11-sg'); if(!w) return;
+    var NOM={S:'S — yagona mas’uliyat',O:'O — ochiq-yopiqlik',L:'L — Liskov o‘rniga qo‘yish',I:'I — interfeyslarni ajratish',D:'D — bog‘liqlik inversiyasi',X:'Buzilmagan'};
+    var C=[
+      {k:'S',c:'class Talaba {\n    void ballQosh(int b) { ... }\n    void pdfHisobotYasa() { ... }\n    void bazagaSaqla() { ... }\n    void smsYubor(String matn) { ... }\n}',e:'Bitta sinfda to‘rt xil o‘zgarish sababi: baholash qoidalari, PDF formati, baza va SMS. Har birini alohida sinfga ajrating.'},
+      {k:'O',c:'double chegirma(String tur) {\n    if (tur.equals("oddiy")) return 0;\n    else if (tur.equals("talaba")) return 0.10;\n    else if (tur.equals("VIP")) return 0.20;\n    return 0;\n}',e:'Har bir yangi mijoz turi shu metodni tahrirlashni talab qiladi. Chegirma interfeysi va har bir tur uchun alohida sinf — OCP.'},
+      {k:'L',c:'class Pingvin extends Qush {\n    @Override\n    void uch() {\n        throw new UnsupportedOperationException();\n    }\n}',e:'Voris ota-sinf va’dasini buzyapti: Qush ro‘yxatini aylanuvchi kod pingvinda yiqiladi. Ierarxiyani qayta ko‘rib chiqing (Uchuvchi interfeysi).'},
+      {k:'I',c:'interface Xodim {\n    void kodYoz();\n    void dizaynChiz();\n    void mijozBilanGaplash();\n    void hisobotTopshir();\n}\nclass Dasturchi implements Xodim {\n    public void dizaynChiz() { }        // bo‘sh\n    public void mijozBilanGaplash() { } // bo‘sh\n    ...\n}',e:'«Semiz» interfeys: Dasturchi o‘ziga kerak bo‘lmagan metodlarni bo‘sh qoldirishga majbur. Kichik interfeyslarga ajrating: Dasturlovchi, Dizayner, Menejer.'},
+      {k:'D',c:'class BuyurtmaXizmati {\n    private MySqlBaza baza = new MySqlBaza();\n    private SmsYuboruvchi sms = new SmsYuboruvchi();\n    void qabulQil(Buyurtma b) {\n        baza.saqla(b);\n        sms.yubor("Qabul qilindi");\n    }\n}',e:'Yuqori darajadagi xizmat aniq sinflarni o‘zi yaratyapti. Baza va Xabarchi interfeyslarini konstruktor orqali kiriting (DI).'},
+      {k:'X',c:'class BuyurtmaXizmati {\n    private final Ombor ombor;       // interfeys\n    private final Xabarchi xabarchi; // interfeys\n    BuyurtmaXizmati(Ombor o, Xabarchi x) {\n        this.ombor = o;\n        this.xabarchi = x;\n    }\n}',e:'To‘g‘ri: xizmat faqat abstraksiyalarni biladi va ularni tashqaridan oladi. Bu — DIP ning namunaviy ko‘rinishi.'},
+      {k:'L',c:'class Kvadrat extends Turtburchak {\n    @Override\n    void setEni(int e) {\n        this.eni = e;\n        this.boyi = e;   // bo‘yini ham o‘zgartirdi!\n    }\n}',e:'Turtburchak foydalanuvchisi «eni va bo‘yi mustaqil» deb kutadi. Kvadrat bu kutishni buzadi — LSP ning klassik misoli.'},
+      {k:'O',c:'double yuza(Shakl s) {\n    switch (s.turi) {\n        case "doira":   return 3.14 * s.r * s.r;\n        case "kvadrat": return s.a * s.a;\n        default: throw new IllegalArgumentException();\n    }\n}',e:'Tur bo‘yicha switch — yangi shakl (uchburchak) qo‘shilsa, bu metod o‘zgaradi. Polimorfizm: har bir shakl o‘z yuza() metodiga ega bo‘lsin.'},
+      {k:'S',c:'class Foydalanuvchi {\n    boolean parolTogrimi(String p) { ... }\n    void profilniSaqla() { ... }\n    String profilSahifasiHtml() { ... }\n    void logFaylgaYoz(String xabar) { ... }\n}',e:'Autentifikatsiya, saqlash, HTML ko‘rinish va jurnal yuritish — to‘rt mas’uliyat bitta sinfda.'},
+      {k:'I',c:'interface SmartQurilma {\n    void chopEt(); void skanerla(); void faksYubor();\n}\nclass OddiyPrinter implements SmartQurilma {\n    public void chopEt() { ... }\n    public void skanerla() { throw new UnsupportedOperationException(); }\n    public void faksYubor() { throw new UnsupportedOperationException(); }\n}',e:'Oddiy printer skaner va faks metodlarini majburan «amalga oshirmoqda». Printer, Skaner, Faks interfeyslariga ajrating.'},
+      {k:'X',c:'interface Tolov { boolean tola(int summa); }\nclass PaymeTolov implements Tolov { ... }\nclass ClickTolov implements Tolov { ... }\nclass UzcardTolov implements Tolov { ... } // yangi usul = yangi sinf',e:'Toza: yangi to‘lov usuli yangi sinf sifatida qo‘shiladi, mavjud kod tegilmaydi (OCP), barcha realizatsiyalar bir xil va’dani bajaradi (LSP).'},
+      {k:'D',c:'class Hisobot {\n    void yubor(String matn) {\n        GmailKlient g = new GmailKlient("smtp.gmail.com");\n        g.send("dekanat@...", matn);\n    }\n}',e:'Hisobot aniq pochta klientiga «kavsharlangan». EmailYuboruvchi interfeysini kiriting — boshqa pochta yoki test uchun almashtirish oson bo‘ladi.'}
+    ];
+    var body=w.querySelector('.sg-body'), sc=w.querySelector('.sg-score'), bar=w.querySelector('.sg-bar i');
+    var ord, i, ball, seriya, stat;
+    function shuffle(a){for(var j=a.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[r];a[r]=t;}return a;}
+    function start(){ord=shuffle(C.map(function(_,j){return j;}));i=0;ball=0;seriya=0;stat={};show();}
+    function show(){
+      sc.textContent='Ball: '+ball+' / '+C.length+(seriya>1?'  ·  seriya: '+seriya:'');
+      bar.style.width=(i/C.length*100)+'%';
+      if(i>=C.length) return fin();
+      var c=C[ord[i]];
+      body.innerHTML='<div class="sg-q">'+(i+1)+'-karta. Qaysi tamoyil buzilgan?</div><pre class="code"></pre><div class="sg-opts"></div><div class="sg-e"></div>';
+      body.querySelector('pre').textContent=c.c;
+      var op=body.querySelector('.sg-opts');
+      ['S','O','L','I','D','X'].forEach(function(k){
+        var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=k==='X'?'Buzilmagan':k; b.title=NOM[k];
+        b.addEventListener('click',function(){javob(k,c,b);}); op.appendChild(b);
+      });
+    }
+    function javob(k,c,b){
+      var bs=body.querySelectorAll('.sg-opts button'); [].forEach.call(bs,function(x){x.disabled=true; if((x.textContent==='Buzilmagan'?'X':x.textContent)===c.k) x.classList.add('ok');});
+      var t=stat[c.k]||(stat[c.k]=[0,0]); t[1]++;
+      var e=body.querySelector('.sg-e'); e.classList.add('on');
+      if(k===c.k){ball++;seriya++;t[0]++;e.innerHTML=':ik-ok: <b>To‘g‘ri! '+NOM[c.k]+'.</b> '+c.e;}
+      else {seriya=0;b.classList.add('no');e.innerHTML=':ik-xato: <b>Javob: '+NOM[c.k]+'.</b> '+c.e;}
+      var n=document.createElement('button'); n.type='button'; n.className='btn sm primary'; n.style.marginTop='10px';
+      n.textContent=i+1<C.length?'Keyingi karta →':'Natijani ko‘rish →';
+      n.addEventListener('click',function(){i++;show();}); e.appendChild(document.createElement('br')); e.appendChild(n);
+      sc.textContent='Ball: '+ball+' / '+C.length+(seriya>1?'  ·  seriya: '+seriya:'');
+    }
+    function fin(){
+      var foiz=Math.round(ball/C.length*100), daraja=foiz>=90?'SOLID ritsari':foiz>=70?'Tajribali detektiv':foiz>=50?'Shogird':'Yangi boshlovchi';
+      var rows=['S','O','L','I','D','X'].map(function(k){var t=stat[k]||[0,0];return '<tr><td>'+NOM[k]+'</td><td>'+t[0]+' / '+t[1]+'</td></tr>';}).join('');
+      body.innerHTML='<p class="sg-big">:ik-kubok: '+ball+' / '+C.length+' — '+daraja+'</p><p>Qaysi tamoyilda ko‘proq adashganingizni ko‘ring va o‘sha bo‘limni qayta o‘qing.</p><table><thead><tr><th>Tamoyil</th><th>To‘g‘ri</th></tr></thead><tbody>'+rows+'</tbody></table><button type="button" class="btn sm primary sg-r" style="margin-top:10px">:ik-takror: Qaytadan o‘ynash</button>';
+      body.querySelector('.sg-r').addEventListener('click',start);
+    }
+    start();
+  })();
+  </script>
+</section>
+
+<section class="sec" data-toc="Sifatli va kengayuvchan kod" data-sub="11.2-mavzu">
+  <h2>Kod sifatini oshirish va kengaytiriladigan tizimlar yaratish usullari ko‘rib chiqiladi</h2>
+  <p class="lead-p">SOLID — maqsadga olib boradigan yo‘l. Maqsadning o‘zi esa: <b>o‘qilishi oson, o‘zgartirish arzon, yangi imkoniyat qo‘shish xavfsiz</b> kod. Buni o‘lchash va yaxshilashning amaliy usullarini ko‘ramiz.</p>
+
+  <h3>Ikki asosiy o‘lchov: bog‘liqlik va bog‘lanishlilik</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-havola: Bog‘liqlik (coupling) — past bo‘lsin</h4><p style="margin:0">Bir sinf boshqasining ichki tafsilotlarini qanchalik ko‘p bilsa, bog‘liqlik shunchalik yuqori. Yuqori bog‘liqlikda bitta o‘zgarish «domino» kabi tarqaladi. Davosi: interfeyslar, DIP, kamroq <code>public</code> a’zo.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Bog‘lanishlilik (cohesion) — yuqori bo‘lsin</h4><p style="margin:0">Sinfning barcha metodlari bitta maqsadga xizmat qilsa, cohesion yuqori. «Util» yoki «Manager» deb atalgan, hamma narsani qiladigan sinf — past cohesion belgisi. Davosi: SRP.</p></div>
+  </div>
+  <figure class="fig">
+    <svg viewBox="0 0 720 200" role="img" aria-label="Yuqori va past bog‘liqlik" style="color:var(--text)">
+      <g font-family="Fira Code, monospace" font-size="12" fill="currentColor">
+        <text x="170" y="20" text-anchor="middle" font-weight="700" fill="#FB7185">Yuqori bog‘liqlik (spagetti)</text>
+        <text x="550" y="20" text-anchor="middle" font-weight="700" fill="#34D399">Past bog‘liqlik (interfeys orqali)</text>
+        <g stroke="#FB7185" stroke-width="1.4" fill="none"><line x1="70" y1="60" x2="270" y2="60"/><line x1="70" y1="60" x2="170" y2="170"/><line x1="270" y1="60" x2="170" y2="170"/><line x1="70" y1="60" x2="270" y2="170"/><line x1="270" y1="60" x2="70" y2="170"/><line x1="70" y1="170" x2="270" y2="170"/><line x1="170" y1="115" x2="70" y2="60"/><line x1="170" y1="115" x2="270" y2="170"/></g>
+        <g stroke="#FB7185" stroke-width="1.6" style="fill:var(--bg-2)"><rect x="35" y="45" width="70" height="30" rx="6"/><rect x="235" y="45" width="70" height="30" rx="6"/><rect x="35" y="155" width="70" height="30" rx="6"/><rect x="235" y="155" width="70" height="30" rx="6"/><rect x="135" y="100" width="70" height="30" rx="6"/><rect x="135" y="155" width="70" height="30" rx="6"/></g>
+        <text x="70" y="64" text-anchor="middle">Buyurtma</text><text x="270" y="64" text-anchor="middle">SMS</text><text x="70" y="174" text-anchor="middle">MySQL</text><text x="270" y="174" text-anchor="middle">PDF</text><text x="170" y="119" text-anchor="middle">Tolov</text><text x="170" y="174" text-anchor="middle">Ombor</text>
+        <g stroke="#34D399" stroke-width="1.4" fill="none" stroke-dasharray="6 4"><line x1="550" y1="75" x2="550" y2="105"/><line x1="440" y1="135" x2="530" y2="135"/><line x1="660" y1="135" x2="570" y2="135"/><line x1="550" y1="150" x2="550" y2="165"/></g>
+        <g stroke="#34D399" stroke-width="1.6" style="fill:var(--bg-2)"><rect x="500" y="45" width="100" height="30" rx="6"/><rect x="495" y="105" width="110" height="45" rx="6"/><rect x="380" y="120" width="70" height="30" rx="6"/><rect x="650" y="120" width="60" height="30" rx="6"/><rect x="510" y="165" width="80" height="28" rx="6"/></g>
+        <text x="550" y="64" text-anchor="middle">Buyurtma</text><text x="550" y="123" text-anchor="middle" font-size="11">«interface»</text><text x="550" y="140" text-anchor="middle">Xabarchi</text><text x="415" y="139" text-anchor="middle">SMS</text><text x="680" y="139" text-anchor="middle">TG</text><text x="550" y="183" text-anchor="middle">Test</text>
+      </g>
+    </svg>
+    <figcaption><b>11.1-rasm.</b> Chapda har bir modul hammani biladi; o‘ngda Buyurtma faqat <code>Xabarchi</code> interfeysini biladi — realizatsiyalarni almashtirish bitta qatorlik ish.</figcaption>
+  </figure>
+
+  <h3>Kod «hidlari» va ularning davosi</h3>
+  <div class="table-wrap"><div class="cap">11.2-jadval. Eng ko‘p uchraydigan kod hidlari</div>
+  <table><thead><tr><th>Hid</th><th>Belgisi</th><th>Davo (tamoyil / usul)</th></tr></thead><tbody>
+    <tr><td>Xudo-sinf (God class)</td><td>Hamma narsani biladigan va qiladigan ulkan sinf</td><td>SRP: mas’uliyatlarga bo‘lish (Extract Class)</td></tr>
+    <tr><td>Uzun metod</td><td>Ekranga sig‘maydigan, izohlar bilan «bo‘limlarga» bo‘lingan metod</td><td>Extract Method: har bir bo‘lim — nomli metod</td></tr>
+    <tr><td>Tur bo‘yicha switch</td><td><code>if (tur == ...)</code> zanjiri bir necha joyda takrorlanadi</td><td>OCP + polimorfizm (Strategy)</td></tr>
+    <tr><td>Takror kod</td><td>Bir xil bo‘lak 3 joyda nusxalangan</td><td>DRY: umumiy metod yoki ota-sinfga chiqarish</td></tr>
+    <tr><td>Bo‘sh / throw qiluvchi override</td><td>Voris meros metodni «o‘chirib qo‘yadi»</td><td>LSP + ISP: ierarxiyani qayta ko‘rish</td></tr>
+    <tr><td>Ichkarida <code>new</code></td><td>Xizmat o‘z bog‘liqliklarini o‘zi yaratadi, test qilib bo‘lmaydi</td><td>DIP + Dependency Injection</td></tr>
+    <tr><td>Sehrli sonlar</td><td><code>if (ball &gt;= 86)</code> izohsiz</td><td>Nomli konstanta: <code>ALO_CHEGARASI = 86</code></td></tr>
+  </tbody></table></div>
+
+  <h3>SOLID’ning yaqin do‘stlari</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">DRY</div><h4>Don’t Repeat Yourself</h4><p>Har bir bilim tizimda <b>bir joyda</b> bo‘lsin. QQS stavkasi 5 ta faylda yozilgan bo‘lsa, o‘zgarganda bittasi albatta unutiladi.</p></div>
+    <div class="feature"><div class="ic">KISS</div><h4>Keep It Simple</h4><p>Eng sodda ishlaydigan yechimni tanlang. 3 qatorlik vazifaga 5 ta pattern — bu ham xato.</p></div>
+    <div class="feature"><div class="ic">YAGNI</div><h4>You Aren’t Gonna Need It</h4><p>«Keyinchalik kerak bo‘lar» deb hozir kerak bo‘lmagan imkoniyatni yozmang — uni kim bo‘lsa ham qo‘llab-quvvatlashi kerak.</p></div>
+  </div>
+  <div class="callout tip"><span class="ct">«Vorislikdan ko‘ra kompozitsiya»</span><p>GoF kitobidagi mashhur maslahat: xulqni qayta ishlatish uchun avval <b>kompozitsiya</b>ni (obyekt ichida boshqa obyektni saqlash) o‘ylang. Vorislik qattiq bog‘lanish yaratadi: ota-sinf o‘zgarsa, barcha vorislar ta’sirlanadi. <code>Jangchi</code> «qurolga ega» (kompozitsiya) — qurolni o‘yin davomida almashtirish mumkin; «<code>QilichliJangchi extends Jangchi</code>» esa — yo‘q.</p></div>
+
+  <h3>Kengaytiriladigan tizim: plagin arxitekturasi</h3>
+  <p>Kassa tizimi Payme va Click’ni qabul qiladi. Ertaga Uzcard, keyin yana bittasi qo‘shiladi. OCP + DIP birga ishlasa, <b>yangi to‘lov usuli = bitta yangi sinf</b>. Quyidagi Python kodida kassa to‘lov usullarini <b>ro‘yxatga olish</b> (registry) orqali topadi: <code>Tolov</code>ning har bir vorisi avtomatik ravishda tizimga ulanadi.</p>
+  <div class="w-py" data-title="Plagin uslubidagi kassa" data-desc="UzcardTolov sinfini qo‘shing (komissiya 0.5%, ya’ni summa * 5 // 1000). Kassa kodiga tegmang — u yangi usulni o‘zi topadi.">
+  <script type="text/plain" class="kod">
+class Tolov:
+    nomi = "?"
+    def komissiya(self, summa):
+        return 0
+    def tola(self, summa):
+        k = self.komissiya(summa)
+        return f"{self.nomi}: {summa} + {k} komissiya = {summa + k}"
+
+class PaymeTolov(Tolov):
+    nomi = "Payme"
+
+class ClickTolov(Tolov):
+    nomi = "Click"
+    def komissiya(self, summa):
+        return summa // 100            # 1%
+
+# --- yangi usulni shu yerga qo‘shing ---
+
+
+# --- Kassa: bu qismga tegmang ---
+class Kassa:
+    def __init__(self):
+        self.usullar = {cls.nomi: cls() for cls in Tolov.__subclasses__()}
+    def tola(self, usul, summa):
+        if usul not in self.usullar:
+            return f"{usul}: bunday to‘lov usuli yo‘q"
+        return self.usullar[usul].tola(summa)
+
+k = Kassa()
+print("Mavjud usullar:", ", ".join(k.usullar))
+print(k.tola("Payme", 120000))
+print(k.tola("Click", 120000))
+print(k.tola("Uzcard", 120000))
+  </script></div>
+  <div class="callout note"><span class="ct">Java’da qanday?</span><p>Java’da xuddi shu g‘oya <code>ServiceLoader</code> mexanizmi yoki Spring kabi freymvorklardagi «Dependency Injection konteyneri» orqali amalga oshiriladi: interfeys realizatsiyalari avtomatik topilib, kerakli joyga kiritiladi. Spring Boot’da <code>List&lt;Tolov&gt;</code> parametrli konstruktor barcha to‘lov «bin»larini oladi.</p></div>
+
+  <h3>Kod sifatini baholash: amaliy savollar</h3>
+  <ul class="checklist">
+    <li data-pts="1">Sinf nomi uning vazifasini aniq aytadimi («Manager», «Util», «Helper»siz)?</li>
+    <li data-pts="1">Metod ekranga sig‘adimi (taxminan 20–30 qatordan oshmaydimi)?</li>
+    <li data-pts="1">Yangi turdagi obyekt qo‘shish uchun mavjud <code>if/switch</code>ni tahrirlash kerakmi?</li>
+    <li data-pts="1">Sinf o‘z bog‘liqliklarini tashqaridan oladimi (test uchun almashtirsa bo‘ladimi)?</li>
+    <li data-pts="1">Bo‘sh yoki <code>throw</code> qiluvchi override metodlar yo‘qmi?</li>
+    <li data-pts="1">Bir xil kod bo‘lagi bir necha joyda takrorlanmaydimi?</li>
+  </ul>
+
+  <div class="boss">
+    <h3>Mini-boss: yetkazib berish narxini OCP bo‘yicha qayta loyihalang</h3>
+    <p>Eski kodda <code>if tur == "standart" ... elif tur == "ekspress" ...</code> zanjiri bor edi. Uni <b>vorislik + polimorfizm</b> bilan almashtiring: <code>Yetkazish</code> ota-sinfidan uchta voris yozing — har biri o‘z <code>nom</code>i va <code>narx(km)</code> metodiga ega:</p>
+    <ul>
+      <li><code>standart</code>: 10 000 + 1 000 × km</li>
+      <li><code>ekspress</code>: 20 000 + 1 500 × km</li>
+      <li><code>tungi</code>: 15 000 + 2 000 × km</li>
+    </ul>
+    <p>Pastdagi «tegmang» qismi vorislarni <code>__subclasses__()</code> orqali o‘zi topadi — xuddi plagin kabi. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Yetkazish strategiyalari" data-stdin="3\nstandart 5\nekspress 2\ndron 1" data-rows="20">
+    <script type="text/plain" class="kod">
+class Yetkazish:
+    nom = "?"
+    def narx(self, km):
+        raise NotImplementedError
+
+# vorislarni shu yerga yozing
+
+
+# --- tegmang ---
+TURLAR = {k.nom: k() for k in Yetkazish.__subclasses__()}
+n = int(input())
+for _ in range(n):
+    tur, km = input().split()
+    if tur in TURLAR:
+        print(f"{tur}: {TURLAR[tur].narx(int(km))}")
+    else:
+        print(f"{tur}: noma’lum tur")
+    </script>
+    <script type="application/json" class="testlar">[{"in":"3\nstandart 5\nekspress 2\ndron 1","out":"standart: 15000\nekspress: 23000\ndron: noma’lum tur","nom":"aralash"},{"in":"2\ntungi 4\nstandart 0","out":"tungi: 23000\nstandart: 10000","nom":"tungi va 0 km"},{"in":"3\nekspress 10\ntungi 1\nStandart 3","out":"ekspress: 35000\ntungi: 17000\nStandart: noma’lum tur","nom":"katta harf — boshqa tur"}]</script>
+    <script type="text/plain" class="yechim">
+class Yetkazish:
+    nom = "?"
+    def narx(self, km):
+        raise NotImplementedError
+
+class Standart(Yetkazish):
+    nom = "standart"
+    def narx(self, km):
+        return 10000 + 1000 * km
+
+class Ekspress(Yetkazish):
+    nom = "ekspress"
+    def narx(self, km):
+        return 20000 + 1500 * km
+
+class Tungi(Yetkazish):
+    nom = "tungi"
+    def narx(self, km):
+        return 15000 + 2000 * km
+
+# --- tegmang ---
+TURLAR = {k.nom: k() for k in Yetkazish.__subclasses__()}
+n = int(input())
+for _ in range(n):
+    tur, km = input().split()
+    if tur in TURLAR:
+        print(f"{tur}: {TURLAR[tur].narx(int(km))}")
+    else:
+        print(f"{tur}: noma’lum tur")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato tushuncha</th><th>Nima uchun noto‘g‘ri</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«SRP — har bir sinfda bitta metod»</td><td>Bitta mas’uliyat bir nechta metod bilan bajarilishi mumkin</td><td>Mezon — <b>o‘zgarish sabablari</b> soni</td></tr>
+    <tr><td>«OCP — kodni hech qachon o‘zgartirmang»</td><td>Xatolarni tuzatish va refaktoring baribir kerak</td><td>Yangi <b>xulq</b> qo‘shish uchun eski kodni tahrirlashga majbur bo‘lmang</td></tr>
+    <tr><td>Har bir sinfga oldindan interfeys yozish</td><td>YAGNI: o‘zgaruvchan joy bo‘lmasa, abstraksiya ortiqcha murakkablik</td><td>Interfeysni o‘zgarish ehtimoli bor joyda kiriting</td></tr>
+    <tr><td>«Matematikada A — B ning turi, demak <code>A extends B</code>»</td><td>Kvadrat/to‘rtburchak: xulq bo‘yicha mos kelmasligi mumkin</td><td>LSP sinovi: voris ota-sinf o‘rnida ishlaydimi?</td></tr>
+    <tr><td>DIP = «hamma joyda <code>new</code> taqiqlangan»</td><td>Oddiy qiymat obyektlarini (<code>String</code>, <code>Qurol</code>) yaratish normal</td><td>Almashtirilishi mumkin bo‘lgan <b>xizmatlarni</b> tashqaridan kiriting</td></tr>
+    <tr><td>ISP buzilishini bo‘sh metod bilan «yashirish»</td><td>Muammo yo‘qolmaydi, faqat ko‘rinmay qoladi</td><td>Interfeysni kichik qismlarga ajrating</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li><b>S</b> — bitta sinf, bitta o‘zgarish sababi.</li>
+    <li><b>O</b> — yangi xulq = yangi sinf, eski kod tegilmaydi (interfeys + polimorfizm).</li>
+    <li><b>L</b> — voris ota-sinf o‘rnida dasturni buzmaydi (<code>throw</code> qiluvchi override — signal).</li>
+    <li><b>I</b> — kichik, aniq interfeyslar; bo‘sh metodlar — signal.</li>
+    <li><b>D</b> — interfeysga bog‘lan, bog‘liqlikni konstruktor orqali ol.</li>
+    <li>Maqsad: past coupling, yuqori cohesion; DRY, KISS, YAGNI.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-tanga:</span><b>To‘lov tizimlari</b>Yangi bank kartasi yoki hamyon — yangi realizatsiya; kassa kodi o‘zgarmaydi (OCP, DIP).</div>
+    <div><span class="e">:ik-telefon:</span><b>Mobil ilovalar</b>Ekran (UI), ma’lumot olish (API) va saqlash (kesh) alohida qatlam — SRP.</div>
+    <div><span class="e">:ik-oyin:</span><b>O‘yin dvigatellari</b>Komponentlar: harakat, fizika, ovoz alohida — kompozitsiya vorislikdan ustun.</div>
+  </div>
+  <div class="w-match" data-title="Buzilish va tamoyilni moslang"><script type="application/json">
+  [["Sinf hisoblaydi, bazaga yozadi va HTML yasaydi","S — yagona mas’uliyat"],["Yangi mijoz turi uchun if-else zanjiri tahrirlanadi","O — ochiq-yopiqlik"],["Voris override qilib, UnsupportedOperationException tashlaydi","L — Liskov o‘rniga qo‘yish"],["Sinf interfeysdagi 5 metoddan 3 tasini bo‘sh qoldiradi","I — interfeyslarni ajratish"],["Xizmat ichida new MySqlBaza() yoziladi","D — bog‘liqlik inversiyasi"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="11-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"SRP tamoyiliga ko‘ra sinf qanday bo‘lishi kerak?","o":["Uni o‘zgartirish uchun faqat bitta sabab bo‘lishi kerak","Unda faqat bitta metod bo‘lishi kerak","U faqat bitta obyekt yaratishi kerak","U boshqa sinflardan meros olmasligi kerak"],"a":0,"e":"Mezon — o‘zgarish sabablari soni, metodlar soni emas."},
+   {"q":"«Kengaytirish uchun ochiq, o‘zgartirish uchun yopiq» — bu qaysi tamoyil?","o":["OCP","LSP","ISP","DIP"],"a":0,"e":"Open/Closed Principle; g‘oya Bertrand Meyer’dan."},
+   {"q":"Tur bo‘yicha uzun switch o‘rniga odatda nima ishlatiladi?","o":["Polimorfizm: har bir tur — alohida sinf","Yana ham uzunroq if-else","Global o‘zgaruvchi","Statik metodlar"],"a":0,"e":"Har bir tur o‘z xulqini metodda amalga oshiradi."},
+   {"q":"<code>Pingvin extends Qush</code> va <code>uch()</code> metodi istisno tashlaydi. Qaysi tamoyil buzilgan?","o":["LSP","SRP","DIP","OCP"],"a":0,"e":"Voris ota-sinf va’dasini bajara olmayapti."},
+   {"q":"Interfeysda 6 metod bor, sinf faqat 2 tasini ishlatadi, qolganlari bo‘sh. Qaysi tamoyil buzilgan?","o":["ISP","LSP","SRP","OCP"],"a":0,"e":"«Semiz» interfeysni kichik interfeyslarga ajratish kerak."},
+   {"q":"DIP ga ko‘ra <code>BuyurtmaXizmati</code> nimaga bog‘liq bo‘lishi kerak?","o":["Xabarchi interfeysiga","SmsYuboruvchi sinfiga","MySQL drayveriga","Main sinfiga"],"a":0,"e":"Yuqori darajadagi modul abstraksiyaga bog‘lanadi."},
+   {"q":"Dependency Injection nima?","o":["Obyekt bog‘liqliklarini tashqaridan (masalan, konstruktor orqali) olishi","Obyekt barcha bog‘liqliklarini ichida new bilan yaratishi","Sinfni boshqa sinfdan meros olishi","Metodni qayta yuklash"],"a":0,"e":"Bu DIP ni amalda qo‘llash usuli."},
+   {"q":"Qaysi juftlik yaxshi loyihaning belgisi?","o":["Past coupling, yuqori cohesion","Yuqori coupling, past cohesion","Yuqori coupling, yuqori cohesion","Past coupling, past cohesion"],"a":0,"e":"Modullar bir-biriga kam bog‘langan, ichida esa yaxlit."},
+   {"q":"YAGNI tamoyili nimani anglatadi?","o":["Hozir kerak bo‘lmagan imkoniyatni yozmang","Kodni takrorlamang","Har doim interfeys yozing","Har bir sinfni testlang"],"a":0,"e":"You Aren’t Gonna Need It."},
+   {"q":"Java’da ISP ni qo‘llashga qaysi til imkoniyati yordam beradi?","o":["Sinf bir nechta interfeysni amalga oshira olishi","Sinf bir nechta sinfdan meros olishi","Statik import","Paketlar"],"a":0,"e":"<code>class MFU implements Printer, Skaner</code> — kerakli kichik interfeyslar yig‘iladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>SOLID qisqartmasi qanday tamoyillardan iborat?</summary><p>S — Single Responsibility (yagona mas’uliyat), O — Open/Closed (ochiq-yopiqlik), L — Liskov Substitution (o‘rniga qo‘yish), I — Interface Segregation (interfeyslarni ajratish), D — Dependency Inversion (bog‘liqlik inversiyasi).</p></details>
+    <details class="qa"><summary>SRP ni buzgan sinfni qanday aniqlash mumkin?</summary><p>Sinfni o‘zgartirishga bir nechta mustaqil sabab bo‘lsa (qoidalar, saqlash, ko‘rinish…), nomida «Manager/Util» bo‘lsa, juda katta bo‘lsa — SRP buzilgan.</p></details>
+    <details class="qa"><summary>OCP ni amalga oshirishning asosiy vositasi nima?</summary><p>Abstraksiya (interfeys yoki abstrakt sinf) va polimorfizm: yangi xulq yangi realizatsiya sifatida qo‘shiladi.</p></details>
+    <details class="qa"><summary>LSP ni misol bilan tushuntiring.</summary><p>Voris ota-sinf o‘rnida ishlatilganda dastur to‘g‘ri ishlashi kerak. Qush/Pingvin yoki To‘rtburchak/Kvadrat misollarida voris ota-sinf foydalanuvchisining kutganini buzadi.</p></details>
+    <details class="qa"><summary>«Semiz» interfeys nima va u nima uchun zararli?</summary><p>Juda ko‘p metodli interfeys; uni amalga oshiruvchi sinflar keraksiz metodlarni bo‘sh yoki istisno bilan to‘ldirishga majbur bo‘ladi, o‘zgarishlar ham keraksiz sinflarga ta’sir qiladi.</p></details>
+    <details class="qa"><summary>DIP va Dependency Injection qanday bog‘langan?</summary><p>DIP — tamoyil (abstraksiyaga bog‘lan), DI — uni amalga oshirish usuli (bog‘liqlikni konstruktor/metod orqali tashqaridan berish).</p></details>
+    <details class="qa"><summary>Coupling va cohesion nima? Qaysi biri yuqori bo‘lishi kerak?</summary><p>Coupling — modullar o‘zaro bog‘liqligi (past bo‘lsin), cohesion — sinf ichidagi a’zolarning bir maqsadga xizmat qilishi (yuqori bo‘lsin).</p></details>
+    <details class="qa"><summary>Kamida to‘rtta kod hidini sanang.</summary><p>Xudo-sinf, uzun metod, tur bo‘yicha switch, takror kod, sehrli sonlar, bo‘sh override, ichkarida new.</p></details>
+    <details class="qa"><summary>DRY, KISS, YAGNI nimani anglatadi?</summary><p>Takrorlama; sodda qil; hozir kerak bo‘lmaganini yozma.</p></details>
+    <details class="qa"><summary>Nima uchun «vorislikdan ko‘ra kompozitsiya» tavsiya etiladi?</summary><p>Kompozitsiya bog‘liqlikni kamaytiradi va xulqni ish vaqtida almashtirish imkonini beradi; vorislik ota-sinf bilan qattiq bog‘laydi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«SOLID tamoyillariga oid amaliy topshiriqlar»</b> (4 soat). Variantingizdagi «yomon» tizimni tahlil qiling va qayta loyihalang:</p>
+  <ol class="num-list">
+    <li>Tizimni bitta «xudo-sinf» ko‘rinishida Java’da yozing (atayin SOLID’ni buzgan holda) va qaysi tamoyillar buzilganini jadvalda ko‘rsating.</li>
+    <li>Qayta loyihalangan variantning UML Class diagrammasini chizing (interfeyslar va bog‘lanishlar bilan).</li>
+    <li>Yangi variantni Java’da yozing va <code>main</code> da ishlashini ko‘rsating; so‘ng <b>bitta yangi tur</b> qo‘shib, eski kod o‘zgarmaganini isbotlang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Onlayn do‘kon: chegirma turlari (oddiy, talaba, VIP, bayram) — OCP; yangi tur: «Black Friday».","Bildirishnomalar: SMS, e-mail, Telegram — DIP; yangi kanal: push-xabar.","Fayl eksporti: CSV, JSON, PDF — OCP + SRP; yangi format: XML.","Kutubxona: kitob, jurnal, elektron kitob ijarasi — LSP (elektron kitobni «qaytarish» muammosi).","Ofis qurilmalari: printer, skaner, MFU — ISP; yangi qurilma: 3D printer.","Taksi tarifi: ekonom, komfort, biznes — OCP; yangi tarif: yuk tashish.","Talabalar reytingi: hisoblash, saqlash, hisobot — SRP; hisobotni HTML’dan Excel’ga almashtiring.","RPG o‘yin: qahramon turlari va hujum usullari — LSP + kompozitsiya; yangi qahramon: Kamonchi.","Bank: omonat turlari (muddatli, jamg‘arma, valyuta) — OCP; yangi tur: yoshlar omonati.","Yetkazib berish: piyoda, avtomobil, dron — OCP + LSP; yangi usul: velosiped.","Logger: konsol, fayl, server — DIP; testlar uchun «xotiradagi» logger qo‘shing.","Aqlli uy: chiroq, konditsioner, eshik qulfi — ISP (yoqish, sozlash, qulflash interfeyslari); yangi qurilma: parda."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Buzilgan tamoyillar to‘g‘ri aniqlangan va asoslangan</td><td>1</td></tr>
+    <tr><td>Qayta loyihalash UML diagrammasi to‘g‘ri (interfeyslar, bog‘lanishlar)</td><td>1</td></tr>
+    <tr><td>Yangi Java kodi ishlaydi va SOLID’ga mos</td><td>2</td></tr>
+    <tr><td>Yangi tur eski kodni o‘zgartirmasdan qo‘shilgani ko‘rsatilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>SRP</b>Bitta sinf — bitta o‘zgarish sababi: hisoblash, saqlash, ko‘rinish alohida.</div>
+    <div><b>OCP</b>Yangi xulq — yangi sinf; if/switch zanjiri o‘rniga polimorfizm.</div>
+    <div><b>LSP</b>Voris ota-sinf va’dasini buzmaydi; Pingvin va Kvadrat — ogohlantiruvchi misollar.</div>
+    <div><b>ISP</b>Kichik interfeyslar; sinf keragini yig‘adi (implements A, B).</div>
+    <div><b>DIP</b>Interfeysga bog‘lan; bog‘liqlik konstruktor orqali kiritiladi (DI).</div>
+    <div><b>Sifat o‘lchovi</b>Past coupling, yuqori cohesion; kod hidlarini taniy biling.</div>
+    <div><b>Do‘stlar</b>DRY, KISS, YAGNI va «vorislikdan ko‘ra kompozitsiya».</div>
+    <div><b>Kengayuvchanlik</b>Plagin (registry) arxitekturasi: yangi imkoniyat eski kodga tegmasdan ulanadi.</div>
+  </div>
+</section>

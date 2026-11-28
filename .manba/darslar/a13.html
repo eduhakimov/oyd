@@ -1,0 +1,625 @@
+<!--meta
+{
+  "lead": "Oldingi darsda kolleksiyalarni sikl bilan aylandik. Bugun ularni bitta «konveyer» bilan qayta ishlaymiz: <code>filter → map → sorted → collect</code>. Java 8 da paydo bo‘lgan <b>lambda ifodalar</b> va <b>Stream API</b> kodni qisqa va o‘qiladigan qiladi. Har bir Java konveyerining Python’dagi egizagini (lambda, map/filter, comprehension) yozasiz va <b>stream vizualizatorida</b> elementlar konveyerdan qanday o‘tishini ko‘rasiz.",
+  "goals": [
+    "lambda ifoda sintaksisini va funksional interfeys tushunchasini tushuntira olasiz",
+    "Predicate, Function, Consumer, Supplier, BinaryOperator va Comparator’ni lambda bilan yoza olasiz",
+    "metod havolalaridan (Talaba::ism, System.out::println) foydalana olasiz",
+    "Stream API bilan filter, map, sorted, limit, reduce, collect (toList, joining, groupingBy) konveyerlarini qura olasiz",
+    "Java konveyerini Python’dagi lambda, sorted(key=), map/filter va comprehension’ga «tarjima» qila olasiz",
+    "streamning dangasaligi (lazy), qayta ishlatilmasligi va effectively final qoidalarini hisobga ola olasiz"
+  ],
+  "z": "Kod ham konveyer",
+  "pyto": "Lambda — bu «ismsiz kichik funksiya». Uni o‘qishda strelkani «…ni olib, …ni qaytaradi» deb o‘qing: <code>t -&gt; t.ball() &gt;= 70</code> — «talabani olib, ball 70 dan kattami — shuni qaytaradi»."
+}
+-->
+<div class="hook"><b class="q">10 qatorlik siklni bitta qatorga sig‘dirsa bo‘ladimi?</b><p>Vazifa: guruhdan 86 va undan yuqori ball olganlarning ismlarini alifbo tartibida chiqarish. Klassik usulda — yangi ro‘yxat, <code>for</code>, <code>if</code>, <code>add</code>, keyin <code>sort</code>… Stream API bilan bu «konveyer» bo‘ladi: <code>talabalar.stream().filter(t -&gt; t.ball() &gt;= 86).map(Talaba::ism).sorted().toList()</code>. Har bir bo‘g‘in bitta ishni qiladi — xuddi zavod konveyeridagi stanoklar kabi. Python’da bu g‘oya sizga tanish: <code>sorted(t.ism for t in talabalar if t.ball &gt;= 86)</code>.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Lambda ifoda","d":"Ismsiz funksiya: <code>(parametrlar) -&gt; ifoda</code>. Masalan, <code>x -&gt; x * x</code>. Python’da: <code>lambda x: x * x</code>."},
+   {"t":"Funksional interfeys","d":"Yagona abstrakt metodli interfeys (<code>@FunctionalInterface</code>). Lambda aynan shunday interfeysning realizatsiyasi bo‘ladi."},
+   {"t":"Metod havolasi (method reference)","d":"Tayyor metodga qisqa havola: <code>Talaba::ism</code>, <code>String::toUpperCase</code>, <code>System.out::println</code>."},
+   {"t":"Stream","d":"Ma’lumotlar oqimi ustida konveyer amallari ketma-ketligi. Kolleksiyani o‘zgartirmaydi; bir marta ishlatiladi."},
+   {"t":"Oraliq amal (intermediate)","d":"Yangi stream qaytaradi va dangasa (lazy): <code>filter</code>, <code>map</code>, <code>sorted</code>, <code>limit</code>, <code>distinct</code>."},
+   {"t":"Yakuniy amal (terminal)","d":"Konveyerni ishga tushiradi va natija beradi: <code>toList</code>, <code>collect</code>, <code>count</code>, <code>sum</code>, <code>forEach</code>, <code>reduce</code>."},
+   {"t":"Collectors","d":"Natijani yig‘uvchi tayyor «kollektorlar»: <code>toList()</code>, <code>joining()</code>, <code>groupingBy()</code>, <code>counting()</code>."},
+   {"t":"Effectively final","d":"Lambda ichida ishlatiladigan tashqi lokal o‘zgaruvchi qiymati o‘zgartirilmasligi kerak (final bo‘lmasa ham, amalda o‘zgarmas)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>Lambda ifodalar, funksional interfeyslar va metod havolalari yordamida ixcham kod yozish; Stream API konveyerlari bilan kolleksiyalarni filtrlash, o‘zgartirish, saralash va yig‘ish ko‘nikmasini shakllantirish; har bir Java konveyerini Python’dagi ekvivalentiga o‘tkazish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p>JDK 17+ (namunalarda <code>record</code> — Java 16+, <code>Stream.toList()</code> — Java 16+), IntelliJ IDEA yoki VS Code. Python topshiriqlari shu sahifada ishlaydi.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>«Nazariy eslatma»dagi funksional interfeyslar jadvalini ko‘rib chiqing.</li>
+    <li>To‘rtta namunaviy topshiriqni IDE’da yozing va natijalarni sahifadagilar bilan solishtiring; Python egizaklarini shu yerda ishga tushiring.</li>
+    <li>Stream vizualizatorida kamida 5 xil konveyer yig‘ing; «Element bo‘yicha kuzatuv»ni o‘qing.</li>
+    <li>Sinov ishlarida natijani bashorat qiling.</li>
+    <li>7 ta mustaqil topshiriq va Boss level’ni bajaring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">Namunaviy topshiriqlarning Java kodi va natija ekrani</li>
+    <li data-pts="2">Vizualizatorda yig‘ilgan 3 ta konveyerning Java kodi va natijasi (ekran rasmi)</li>
+    <li data-pts="3">Mustaqil topshiriqlarning Python kodi va «Tekshirish» natijasi</li>
+    <li data-pts="2">Boss level yechimi va xulosa: sikl va stream yondashuvlarini taqqoslang</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>Lambda sintaksisi: <code>(parametrlar) -&gt; ifoda</code> yoki <code>(parametrlar) -&gt; { operatorlar; return natija; }</code>. Parametr bitta bo‘lsa, qavs shart emas; turlarni kompilyator o‘zi aniqlaydi.</p>
+  <div class="table-wrap"><div class="cap">13.1-jadval. <code>java.util.function</code> paketidagi asosiy funksional interfeyslar</div>
+  <table><thead><tr><th>Interfeys</th><th>Metodi</th><th>Ma’nosi</th><th>Java lambda</th><th>Python ekvivalenti</th></tr></thead><tbody>
+    <tr><td><code>Predicate&lt;T&gt;</code></td><td><code>test(T)</code> → boolean</td><td>shart</td><td><code>b -&gt; b &gt;= 55</code></td><td><code>lambda b: b &gt;= 55</code></td></tr>
+    <tr><td><code>Function&lt;T,R&gt;</code></td><td><code>apply(T)</code> → R</td><td>o‘zgartirish</td><td><code>s -&gt; s.length()</code></td><td><code>lambda s: len(s)</code></td></tr>
+    <tr><td><code>Consumer&lt;T&gt;</code></td><td><code>accept(T)</code></td><td>iste’mol (natijasiz)</td><td><code>x -&gt; System.out.println(x)</code></td><td><code>lambda x: print(x)</code></td></tr>
+    <tr><td><code>Supplier&lt;T&gt;</code></td><td><code>get()</code> → T</td><td>yetkazib beruvchi</td><td><code>() -&gt; "Dushanba"</code></td><td><code>lambda: "Dushanba"</code></td></tr>
+    <tr><td><code>BinaryOperator&lt;T&gt;</code></td><td><code>apply(T,T)</code> → T</td><td>ikki qiymatni birlashtirish</td><td><code>(a, b) -&gt; a + b</code></td><td><code>lambda a, b: a + b</code></td></tr>
+    <tr><td><code>Comparator&lt;T&gt;</code></td><td><code>compare(T,T)</code> → int</td><td>solishtirish</td><td><code>(a, b) -&gt; a.length() - b.length()</code></td><td><code>key=len</code></td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">13.2-jadval. Stream amallari va Python’dagi «tarjimasi»</div>
+  <table><thead><tr><th>Java Stream</th><th>Python</th></tr></thead><tbody>
+    <tr><td><code>.filter(t -&gt; t.ball() &gt;= 70)</code></td><td><code>[t for t in s if t.ball &gt;= 70]</code> yoki <code>filter(lambda t: ..., s)</code></td></tr>
+    <tr><td><code>.map(Talaba::ism)</code></td><td><code>[t.ism for t in s]</code> yoki <code>map(lambda t: t.ism, s)</code></td></tr>
+    <tr><td><code>.sorted(Comparator.comparingInt(Talaba::ball).reversed())</code></td><td><code>sorted(s, key=lambda t: t.ball, reverse=True)</code></td></tr>
+    <tr><td><code>.limit(3)</code></td><td><code>s[:3]</code></td></tr>
+    <tr><td><code>.count()</code> / <code>.mapToInt(...).sum()</code></td><td><code>len(s)</code> / <code>sum(...)</code></td></tr>
+    <tr><td><code>.reduce(0, (a, b) -&gt; a + b)</code></td><td><code>functools.reduce(lambda a, b: a + b, s, 0)</code></td></tr>
+    <tr><td><code>.collect(Collectors.joining(", "))</code></td><td><code>", ".join(s)</code></td></tr>
+    <tr><td><code>.anyMatch(...)</code> / <code>.allMatch(...)</code></td><td><code>any(...)</code> / <code>all(...)</code></td></tr>
+    <tr><td><code>Collectors.groupingBy(Talaba::guruh)</code></td><td><code>dict</code> + <code>setdefault</code> (yoki <code>itertools.groupby</code> saralangan ma’lumotda)</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Lambda amaliyoti" data-sub="13-laboratoriya">
+  <h2>Lambda Expressionlardan foydalanish</h2>
+  <p class="lead-p">To‘rtta namunaviy topshiriq: oddiy lambdalardan boshlab, to‘liq stream konveyerlarigacha. Har bir Java natijasi aniq — IDE’da tekshirib ko‘ring.</p>
+
+  <h3>Namunaviy topshiriq 1. Funksional interfeyslar va lambda</h3>
+  <ol class="steps">
+    <li><div class="st-title">Interfeysni tanlang</div><p>Shart kerakmi — <code>Predicate</code>; qiymatni o‘zgartirish — <code>Function</code>; faqat «bajarish» — <code>Consumer</code>; parametrsiz qiymat berish — <code>Supplier</code>.</p></li>
+    <li><div class="st-title">Lambda yozing</div><p>Strelkaning chap tomoni — parametrlar, o‘ng tomoni — natija. Tur yozilmaydi: kompilyator uni interfeysdan oladi.</p></li>
+    <li><div class="st-title">Interfeys metodini chaqiring</div><p><code>test</code>, <code>apply</code>, <code>accept</code>, <code>get</code>. Bonus: <code>Predicate</code>ning tayyor <code>negate()</code>, <code>and()</code>, <code>or()</code> metodlari.</p></li>
+  </ol>
+  <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.function.*;
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Predicate</span>&lt;<span class="tb">Integer</span>&gt; otdimi = ball -&gt; ball &gt;= <span class="tn">55</span>;
+        <span class="tb">Function</span>&lt;<span class="tb">String</span>, <span class="tb">Integer</span>&gt; uzunlik = s -&gt; s.length();
+        <span class="tb">Consumer</span>&lt;<span class="tb">String</span>&gt; salom = ism -&gt; <span class="tb">System</span>.out.println(<span class="ts">"Salom, "</span> + ism + <span class="ts">"!"</span>);
+        <span class="tb">Supplier</span>&lt;<span class="tb">String</span>&gt; kun = () -&gt; <span class="ts">"Dushanba"</span>;
+        <span class="tb">BinaryOperator</span>&lt;<span class="tb">Integer</span>&gt; qosh = (a, b) -&gt; a + b;
+
+        <span class="tb">System</span>.out.println(otdimi.test(<span class="tn">72</span>));
+        <span class="tb">System</span>.out.println(uzunlik.apply(<span class="ts">"Andijon"</span>));
+        salom.accept(<span class="ts">"Aziz"</span>);
+        <span class="tb">System</span>.out.println(kun.get());
+        <span class="tb">System</span>.out.println(qosh.apply(<span class="tn">12</span>, <span class="tn">30</span>));
+        <span class="tb">System</span>.out.println(otdimi.negate().test(<span class="tn">72</span>));
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>true
+7
+Salom, Aziz!
+Dushanba
+42
+false</pre></div>
+  <div class="w-py" data-title="Python egizagi: lambda" data-desc="Python’da lambda — oddiy funksiya obyekti: uni o‘zgaruvchiga saqlash va to‘g‘ridan-to‘g‘ri chaqirish mumkin (test/apply kerak emas).">
+  <script type="text/plain" class="kod">
+otdimi = lambda ball: ball >= 55
+uzunlik = lambda s: len(s)
+salom = lambda ism: print(f"Salom, {ism}!")
+kun = lambda: "Dushanba"
+qosh = lambda a, b: a + b
+
+print(otdimi(72))
+print(uzunlik("Andijon"))
+salom("Aziz")
+print(kun())
+print(qosh(12, 30))
+print(not otdimi(72))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Comparator, removeIf va metod havolalari</h3>
+  <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
+<span class="tk">import</span> java.util.<span class="tb">Comparator</span>;
+<span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">List</span>&lt;<span class="tb">String</span>&gt; shaharlar = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;(<span class="tb">List</span>.of(<span class="ts">"Andijon"</span>, <span class="ts">"Toshkent"</span>, <span class="ts">"Xiva"</span>, <span class="ts">"Buxoro"</span>, <span class="ts">"Nukus"</span>));
+        shaharlar.sort((a, b) -&gt; a.length() - b.length());     <span class="tc">// lambda-komparator</span>
+        <span class="tb">System</span>.out.println(shaharlar);
+        shaharlar.sort(<span class="tb">Comparator</span>.naturalOrder());              <span class="tc">// alifbo tartibi</span>
+        <span class="tb">System</span>.out.println(shaharlar);
+        shaharlar.removeIf(s -&gt; s.startsWith(<span class="ts">"X"</span>));             <span class="tc">// Predicate</span>
+        shaharlar.replaceAll(<span class="tb">String</span>::toUpperCase);              <span class="tc">// metod havolasi</span>
+        shaharlar.forEach(<span class="tb">System</span>.out::println);                 <span class="tc">// Consumer</span>
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>[Xiva, Nukus, Buxoro, Andijon, Toshkent]
+[Andijon, Buxoro, Nukus, Toshkent, Xiva]
+ANDIJON
+BUXORO
+NUKUS
+TOSHKENT</pre></div>
+  <div class="callout tip"><span class="ct">Metod havolasining 4 turi</span><p><code>Math::abs</code> — statik metod; <code>String::toUpperCase</code> — parametr obyektining metodi (<code>s -&gt; s.toUpperCase()</code>); <code>System.out::println</code> — aniq obyektning metodi (<code>x -&gt; System.out.println(x)</code>); <code>ArrayList::new</code> — konstruktor. Lambda faqat boshqa metodni chaqirsa, havola qisqaroq va o‘qilishi osonroq.</p></div>
+  <div class="w-py" data-title="Python egizagi: key va comprehension" data-desc="Python’da sort() ga solishtiruvchi emas, KALIT funksiya beriladi: key=len — «har bir elementning uzunligi bo‘yicha».">
+  <script type="text/plain" class="kod">
+shaharlar = ["Andijon", "Toshkent", "Xiva", "Buxoro", "Nukus"]
+shaharlar.sort(key=len)                         # (a, b) -> a.length() - b.length()
+print(shaharlar)
+shaharlar.sort()
+print(shaharlar)
+shaharlar = [s for s in shaharlar if not s.startswith("X")]    # removeIf
+shaharlar = list(map(str.upper, shaharlar))                    # replaceAll(String::toUpperCase)
+for s in shaharlar:                                            # forEach(System.out::println)
+    print(s)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Stream konveyeri: talabalar tahlili</h3>
+  <p>Endi asosiy qurol — Stream API. <code>record Talaba</code> — 9-ma’ruzadagi kabi ma’lumot tashuvchi sinf; <code>Talaba::ball</code> — uning avtomatik getteri.</p>
+  <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">List</span>;
+<span class="tk">import</span> java.util.<span class="tb">Map</span>;
+<span class="tk">import</span> java.util.<span class="tb">TreeMap</span>;
+<span class="tk">import</span> java.util.stream.<span class="tb">Collectors</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">record</span> Talaba(<span class="tb">String</span> ism, <span class="tb">String</span> guruh, <span class="tk">int</span> ball) { }
+
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">List</span>&lt;Talaba&gt; talabalar = <span class="tb">List</span>.of(
+            <span class="tk">new</span> Talaba(<span class="ts">"Aziz"</span>, <span class="ts">"KI-21"</span>, <span class="tn">88</span>), <span class="tk">new</span> Talaba(<span class="ts">"Malika"</span>, <span class="ts">"KI-22"</span>, <span class="tn">95</span>),
+            <span class="tk">new</span> Talaba(<span class="ts">"Bobur"</span>, <span class="ts">"KI-21"</span>, <span class="tn">72</span>), <span class="tk">new</span> Talaba(<span class="ts">"Sardor"</span>, <span class="ts">"KI-23"</span>, <span class="tn">55</span>),
+            <span class="tk">new</span> Talaba(<span class="ts">"Kamola"</span>, <span class="ts">"KI-22"</span>, <span class="tn">91</span>), <span class="tk">new</span> Talaba(<span class="ts">"Jasur"</span>, <span class="ts">"KI-21"</span>, <span class="tn">64</span>));
+
+        <span class="tb">List</span>&lt;<span class="tb">String</span>&gt; alochilar = talabalar.stream()
+            .filter(t -&gt; t.ball() &gt;= <span class="tn">86</span>)
+            .map(Talaba::ism)
+            .sorted()
+            .toList();                                         <span class="tc">// Java 16+</span>
+        <span class="tb">System</span>.out.println(alochilar);
+
+        <span class="tk">int</span> jami = talabalar.stream().mapToInt(Talaba::ball).sum();
+        <span class="tb">System</span>.out.println(<span class="ts">"Jami ball: "</span> + jami);
+
+        <span class="tk">double</span> ortacha = talabalar.stream().mapToInt(Talaba::ball).average().orElse(<span class="tn">0</span>);
+        <span class="tb">System</span>.out.println(<span class="ts">"O‘rtacha: "</span> + ortacha);
+
+        <span class="tb">Map</span>&lt;<span class="tb">String</span>, <span class="tb">Long</span>&gt; guruhlar = talabalar.stream()
+            .collect(<span class="tb">Collectors</span>.groupingBy(Talaba::guruh, <span class="tb">TreeMap</span>::<span class="tk">new</span>, <span class="tb">Collectors</span>.counting()));
+        <span class="tb">System</span>.out.println(guruhlar);
+
+        <span class="tb">String</span> royxat = talabalar.stream()
+            .filter(t -&gt; t.guruh().equals(<span class="ts">"KI-21"</span>))
+            .map(Talaba::ism)
+            .collect(<span class="tb">Collectors</span>.joining(<span class="ts">", "</span>, <span class="ts">"KI-21: "</span>, <span class="ts">"."</span>));
+        <span class="tb">System</span>.out.println(royxat);
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>[Aziz, Kamola, Malika]
+Jami ball: 465
+O‘rtacha: 77.5
+{KI-21=3, KI-22=2, KI-23=1}
+KI-21: Aziz, Bobur, Jasur.</pre></div>
+  <div class="w-py" data-title="Python egizagi: konveyer" data-desc="Har bir Java konveyeri bitta Python ifodasiga aylandi. Oxirgi qator Java’dagi TreeMap ko‘rinishini qo‘lda yasaydi.">
+  <script type="text/plain" class="kod">
+from collections import namedtuple
+Talaba = namedtuple("Talaba", "ism guruh ball")      # Java’dagi record’ga o‘xshash
+talabalar = [Talaba("Aziz", "KI-21", 88), Talaba("Malika", "KI-22", 95),
+             Talaba("Bobur", "KI-21", 72), Talaba("Sardor", "KI-23", 55),
+             Talaba("Kamola", "KI-22", 91), Talaba("Jasur", "KI-21", 64)]
+
+alochilar = sorted(t.ism for t in talabalar if t.ball >= 86)
+print(alochilar)
+jami = sum(t.ball for t in talabalar)
+print("Jami ball:", jami)
+print("O‘rtacha:", jami / len(talabalar))
+guruhlar = {}
+for t in talabalar:
+    guruhlar[t.guruh] = guruhlar.get(t.guruh, 0) + 1
+print("{" + ", ".join(f"{g}={n}" for g, n in sorted(guruhlar.items())) + "}")
+print("KI-21: " + ", ".join(t.ism for t in talabalar if t.guruh == "KI-21") + ".")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 4. reduce va «dangasa» konveyer</h3>
+  <p><code>reduce</code> barcha elementlarni bitta qiymatga «yig‘adi». Ikkinchi qism muhim sirni ochadi: stream elementlarni <b>bittalab</b>, konveyerning boshidan oxirigacha o‘tkazadi va <code>limit</code> yetarli bo‘lganda qolganini umuman o‘qimaydi.</p>
+  <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">List</span>;
+<span class="tk">import</span> java.util.stream.<span class="tb">Stream</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">List</span>&lt;<span class="tb">Integer</span>&gt; narxlar = <span class="tb">List</span>.of(<span class="tn">12000</span>, <span class="tn">4500</span>, <span class="tn">30000</span>, <span class="tn">8000</span>);
+        <span class="tk">int</span> jami = narxlar.stream().reduce(<span class="tn">0</span>, (a, b) -&gt; a + b);
+        <span class="tb">System</span>.out.println(<span class="ts">"Savatcha: "</span> + jami);
+
+        <span class="tb">Stream</span>.of(<span class="ts">"a"</span>, <span class="ts">"b"</span>, <span class="ts">"c"</span>)
+              .filter(s -&gt; { <span class="tb">System</span>.out.println(<span class="ts">"filter "</span> + s); <span class="tk">return</span> <span class="tk">true</span>; })
+              .map(s -&gt; { <span class="tb">System</span>.out.println(<span class="ts">"map "</span> + s); <span class="tk">return</span> s.toUpperCase(); })
+              .limit(<span class="tn">2</span>)
+              .forEach(s -&gt; <span class="tb">System</span>.out.println(<span class="ts">"forEach "</span> + s));
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>Savatcha: 54500
+filter a
+map a
+forEach A
+filter b
+map b
+forEach B</pre></div>
+  <div class="callout info"><span class="ct">Ko‘rdingizmi?</span><p>Avval hamma elementlar filtrlanib, keyin hammasi map qilinmadi — har bir element konveyerni <b>vertikal</b> o‘tdi. <code>"c"</code> esa umuman filtrga yetib bormadi: <code>limit(2)</code> to‘lgach, konveyer to‘xtadi. Shuning uchun streamlar cheksiz manbalar bilan ham ishlay oladi (<code>Stream.iterate(1, x -&gt; x * 2).limit(10)</code>).</p></div>
+
+  <h3>Laboratoriya: stream konveyeri vizualizatori</h3>
+  <p>Konveyerni o‘zingiz yig‘ing: har bir bosqich uchun amalni tanlang va «Ishga tushirish»ni bosing. Elementlar bosqichma-bosqich o‘tadi, pastda esa <b>aynan shu konveyerning Java kodi va uning aniq natijasi</b>, Python’dagi egizagi va element bo‘yicha kuzatuv chiqadi.</p>
+  <div class="card" id="a13-sp">
+    <style>
+      #a13-sp .sp-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+      #a13-sp .sp-ctl label{display:flex;flex-direction:column;gap:4px;font:600 .8rem var(--f-mono);color:var(--text-2)}
+      #a13-sp select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:10px;padding:6px 8px;font:13px var(--f-mono)}
+      #a13-sp .sp-flow{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:6px}
+      #a13-sp .sp-col{min-width:118px;flex:1;border:1px solid var(--line-2);border-radius:12px;padding:8px;background:var(--surface-2);opacity:.25;transition:opacity .35s}
+      #a13-sp .sp-col.on{opacity:1}
+      #a13-sp .sp-col h5{margin:0 0 6px;font:700 .78rem var(--f-mono);color:var(--accent);white-space:nowrap}
+      #a13-sp .sp-ch{display:block;font:12px var(--f-mono);padding:3px 6px;margin:3px 0;border-radius:7px;background:var(--bg-2);border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #a13-sp .sp-ch.x{opacity:.35;text-decoration:line-through}
+      #a13-sp .sp-ch.res{border-color:var(--ok)}
+      #a13-sp .sp-pre{margin:10px 0 0;white-space:pre;overflow:auto}
+      #a13-sp .sp-out{margin-top:6px}
+      #a13-sp .sp-trace{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--code-bg);color:#CFFFE3;font:12.5px/1.55 var(--f-mono);white-space:pre-wrap;max-height:260px;overflow:auto}
+      #a13-sp .sp-msg{margin-top:8px;color:var(--bad)}
+    </style>
+    <h4 style="margin-top:0">:ik-zavod: Stream konveyeri</h4>
+    <div class="sp-ctl">
+      <label>1. filter<select class="sp-f"><option value="">— yo‘q —</option><option value="a" selected>ball &gt;= 70</option><option value="b">ball &lt; 60</option><option value="c">guruh = KI-21</option><option value="d">ism uzunligi &gt; 5</option></select></label>
+      <label>2. sorted<select class="sp-s"><option value="">— yo‘q —</option><option value="bd" selected>ball (kamayish)</option><option value="ba">ball (o‘sish)</option><option value="ia">ism (alifbo)</option></select></label>
+      <label>3. map<select class="sp-m"><option value="">— yo‘q (Talaba) —</option><option value="ism" selected>Talaba::ism</option><option value="up">ism.toUpperCase()</option><option value="bonus">ball + 5</option></select></label>
+      <label>4. limit<select class="sp-l"><option value="">— yo‘q —</option><option value="3" selected>3</option><option value="5">5</option></select></label>
+      <label>5. yakuniy amal<select class="sp-t"><option value="list" selected>toList()</option><option value="count">count()</option><option value="join">joining(", ")</option><option value="sum">sum()</option><option value="each">forEach(println)</option></select></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary sp-run" type="button">:ik-ijro: Ishga tushirish</button><button class="btn sm sp-v" type="button">:ik-kod: Python egizagi</button></div>
+    <div class="sp-flow"></div>
+    <div class="sp-msg"></div>
+    <pre class="code sp-pre"></pre>
+    <div class="term sp-out"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre class="sp-res"></pre></div>
+    <div class="sp-trace"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a13-sp'); if(!w) return;
+    function q(s){return w.querySelector(s);}
+    function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+    var D=[['Aziz','KI-21',88],['Malika','KI-22',95],['Bobur','KI-21',72],['Sardor','KI-23',55],['Kamola','KI-22',91],['Jasur','KI-21',64],['Dilnoza','KI-23',83],['Otabek','KI-22',47]];
+    var F={a:['t -> t.ball() >= 70','t.ball >= 70',function(t){return t[2]>=70;}],b:['t -> t.ball() < 60','t.ball < 60',function(t){return t[2]<60;}],c:['t -> t.guruh().equals("KI-21")','t.guruh == "KI-21"',function(t){return t[1]==='KI-21';}],d:['t -> t.ism().length() > 5','len(t.ism) > 5',function(t){return t[0].length>5;}]};
+    var SO={bd:['Comparator.comparingInt(Talaba::ball).reversed()','key=lambda t: t.ball, reverse=True',function(a,b){return b[2]-a[2];}],ba:['Comparator.comparingInt(Talaba::ball)','key=lambda t: t.ball',function(a,b){return a[2]-b[2];}],ia:['Comparator.comparing(Talaba::ism)','key=lambda t: t.ism',function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;}]};
+    var M={ism:['Talaba::ism','t.ism','S',function(t){return t[0];}],up:['t -> t.ism().toUpperCase()','t.ism.upper()','S',function(t){return t[0].toUpperCase();}],bonus:['t -> t.ball() + 5','t.ball + 5','I',function(t){return t[2]+5;}]};
+    function ts(x){return Array.isArray(x)?'Talaba[ism='+x[0]+', guruh='+x[1]+', ball='+x[2]+']':String(x);}
+    function nm(x){return Array.isArray(x)?x[0]+' ('+x[2]+')':String(x);}
+    var py=false, timers=[];
+    function run(){
+      timers.forEach(clearTimeout); timers=[];
+      var f=q('.sp-f').value, s=q('.sp-s').value, m=q('.sp-m').value, l=q('.sp-l').value, t=q('.sp-t').value;
+      var typ=m?M[m][2]:'T', msg='';
+      if(t==='sum'&&typ==='S'){msg='sum() faqat sonlar uchun: String elementlarni qo‘shib bo‘lmaydi (Java’da mapToInt kerak, satrdan esa int olinmaydi). Boshqa map yoki yakuniy amal tanlang.';}
+      q('.sp-msg').textContent=msg;
+      /* bosqichlar */
+      var src=D.slice(), st=[{h:'manba ('+src.length+')',it:src.map(function(x){return {v:x,x:false};})}], cur=src, tr=[];
+      if(f){var keep=cur.filter(F[f][2]);st.push({h:'filter',it:cur.map(function(x){return {v:x,x:!F[f][2](x)};})});cur=keep;}
+      if(s){cur=cur.slice().sort(SO[s][2]);st.push({h:'sorted',it:cur.map(function(x){return {v:x,x:false};})});}
+      var mapped=m?cur.map(M[m][3]):cur;
+      if(m){st.push({h:'map',it:mapped.map(function(x){return {v:x,x:false};})});}
+      var fin=mapped;
+      if(l){var n=+l;st.push({h:'limit('+n+')',it:mapped.map(function(x,i){return {v:x,x:i>=n};})});fin=mapped.slice(0,n);}
+      /* yakuniy */
+      var res;
+      if(t==='list') res='['+fin.map(ts).join(', ')+']';
+      else if(t==='count') res=String(fin.length);
+      else if(t==='join') res=fin.map(function(x){return Array.isArray(x)?ts(x):String(x);}).join(', ');
+      else if(t==='sum') res=msg?'':String(fin.reduce(function(a,x){return a+(Array.isArray(x)?x[2]:x);},0));
+      else res=fin.map(ts).join('\n');
+      st.push({h:{list:'toList()',count:'count()',join:'joining',sum:'sum()',each:'forEach'}[t],it:(t==='count'||t==='sum')?[{v:res,x:false,r:1}]:fin.map(function(x){return {v:x,x:false,r:1};})});
+      /* Java kodi */
+      var J=['List<Talaba> talabalar = ...;  // 8 ta talaba', (t==='count'?'long':t==='sum'?'int':t==='join'?'String':t==='each'?'':(typ==='T'?'List<Talaba>':typ==='S'?'List<String>':'List<Integer>'))];
+      var lines=['talabalar.stream()'];
+      if(f) lines.push('    .filter('+F[f][0]+')');
+      if(s) lines.push('    .sorted('+SO[s][0]+')');
+      if(m) lines.push('    .map('+M[m][0]+')');
+      if(l) lines.push('    .limit('+l+')');
+      if(t==='list') lines.push('    .toList();');
+      else if(t==='count') lines.push('    .count();');
+      else if(t==='join'){ if(typ!=='S') lines.push('    .map(String::valueOf)'); lines.push('    .collect(Collectors.joining(", "));'); }
+      else if(t==='sum') lines.push(typ==='T'?'    .mapToInt(Talaba::ball)\n    .sum();':'    .mapToInt(Integer::intValue)\n    .sum();');
+      else lines.push('    .forEach(System.out::println);');
+      var java=J[0]+'\n'+(t==='each'?lines.join('\n'):J[1]+' natija = '+lines.join('\n')+'\nSystem.out.println(natija);');
+      /* Python */
+      var P=['s = talabalar                       # Talaba(ism, guruh, ball) ro‘yxati'];
+      if(f) P.push('s = [t for t in s if '+F[f][1]+']');
+      if(s) P.push('s = sorted(s, '+SO[s][1]+')');
+      if(m) P.push('s = [' +M[m][1]+' for t in s]');
+      if(l) P.push('s = s[:'+l+']');
+      if(t==='list') P.push('print(s)            # Python ro‘yxatni qo‘shtirnoqlar bilan chiqaradi');
+      else if(t==='count') P.push('print(len(s))');
+      else if(t==='join') P.push('print(", ".join(str(x) for x in s))');
+      else if(t==='sum') P.push(typ==='T'?'print(sum(t.ball for t in s))':'print(sum(s))');
+      else P.push('for x in s:\n    print(x)');
+      q('.sp-pre').textContent=py?P.join('\n'):java;
+      w.__java=java; w.__py=P.join('\n');
+      q('.sp-res').textContent=msg?'(kompilyatsiya xatosi)':res;
+      /* element bo‘yicha kuzatuv */
+      var lim=l?+l:1e9, got=0, T=[];
+      function down(x){ var y=m?M[m][3](x):x; if(m) T.push('   map: '+nm(x)+' -> '+nm(y)); got++; T.push('   '+(l?'limit ('+got+'/'+lim+')':'')+' -> yakuniy amalga: '+nm(y)); return got>=lim; }
+      if(!s){
+        for(var i=0;i<D.length;i++){ var x=D[i]; T.push(nm(x)+':'); if(f&&!F[f][2](x)){T.push('   filter: tushib qoldi');continue;} if(f) T.push('   filter: o‘tdi'); if(down(x)){ if(i<D.length-1) T.push('limit to‘ldi — qolgan '+(D.length-1-i)+' ta element umuman o‘qilmadi!'); break; } }
+      } else {
+        D.forEach(function(x){ T.push(nm(x)+': '+(f?(F[f][2](x)?'filter o‘tdi -> sorted buferiga':'filter: tushib qoldi'):'sorted buferiga')); });
+        T.push('sorted: '+cur.length+' ta element yig‘ildi va saralandi (holatli amal — hammasini kutadi)');
+        for(var k=0;k<cur.length;k++){ T.push(nm(cur[k])+':'); if(down(cur[k])){ if(k<cur.length-1) T.push('limit to‘ldi — qolgan '+(cur.length-1-k)+' ta saralangan element pastga tushmadi'); break; } }
+      }
+      q('.sp-trace').textContent='// Element bo‘yicha kuzatuv (Java stream ichida aynan shunday ishlaydi)\n'+T.join('\n');
+      /* animatsiya */
+      var fl=q('.sp-flow'); fl.innerHTML='';
+      st.forEach(function(c,ci){
+        var d=document.createElement('div'); d.className='sp-col';
+        d.innerHTML='<h5>'+esc(c.h)+'</h5>'+c.it.map(function(o){return '<span class="sp-ch'+(o.x?' x':'')+(o.r?' res':'')+'" title="'+esc(ts(o.v))+'">'+esc(nm(o.v))+'</span>';}).join('');
+        fl.appendChild(d); timers.push(setTimeout(function(){d.classList.add('on');},ci*380));
+      });
+    }
+    q('.sp-run').addEventListener('click',run);
+    q('.sp-v').addEventListener('click',function(){py=!py;this.innerHTML=py?':ik-kod: Java kodi':':ik-kod: Python egizagi';q('.sp-pre').textContent=py?w.__py:w.__java;});
+    [].forEach.call(w.querySelectorAll('select'),function(e){e.addEventListener('change',run);});
+    run();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Yakuniy amalsiz konveyer","task":"<pre class=\"code\">Stream.of(1, 2, 3)\n      .map(x -&gt; { System.out.println(x); return x * 2; });</pre>","predict":{"q":"Ekranga nima chiqadi?","o":["Hech narsa","1 2 3","2 4 6","Xato"],"a":0},"result":"<i>hech narsa chiqmaydi</i>","why":"Oraliq amallar dangasa: yakuniy amal (<code>toList</code>, <code>forEach</code>, <code>count</code>…) bo‘lmasa, konveyer ishga tushmaydi."},
+   {"t":"Streamni ikki marta ishlatish","task":"<pre class=\"code\">Stream&lt;String&gt; s = List.of(\"a\", \"b\").stream();\nSystem.out.println(s.count());\nSystem.out.println(s.count());</pre>","predict":{"q":"Nima bo‘ladi?","o":["2, so‘ng IllegalStateException","2 va 2","2 va 0","Kompilyatsiya xatosi"],"a":0},"result":"<code>2</code>, keyin <b>IllegalStateException</b>: stream has already been operated upon or closed","why":"Stream bir martalik. Qayta kerak bo‘lsa, kolleksiyadan yangi <code>stream()</code> oling."},
+   {"t":"Lambda va o‘zgaruvchi","task":"<pre class=\"code\">int bonus = 5;\nbonus++;\nList.of(1, 2).forEach(x -&gt; System.out.println(x + bonus));</pre>","predict":{"q":"Natija?","o":["Kompilyatsiya xatosi","6 7","7 8","1 2"],"a":0},"result":"<b>Kompilyatsiya xatosi</b>: local variables referenced from a lambda expression must be final or effectively final","why":"<code>bonus++</code> tufayli o‘zgaruvchi «amalda o‘zgarmas» emas. Lambda tashqi lokal o‘zgaruvchining nusxasini oladi, shuning uchun u o‘zgarmasligi shart.","more":"Python’da bunday cheklov yo‘q: lambda o‘zgaruvchini chaqirilgan paytdagi qiymati bilan o‘qiydi."},
+   {"t":"map va metod havolasi","task":"<pre class=\"code\">System.out.println(Stream.of(\"a\", \"bb\", \"ccc\")\n    .map(String::length)\n    .toList());</pre>","predict":{"q":"Natija?","o":["[1, 2, 3]","[a, bb, ccc]","6","[3, 2, 1]"],"a":0},"result":"<code>[1, 2, 3]</code>","why":"<code>String::length</code> — <code>s -&gt; s.length()</code>; har bir satr uzunligiga aylandi."},
+   {"t":"count() ning turi","task":"<pre class=\"code\">int n = List.of(1, 2, 3).stream().count();</pre>","predict":{"q":"Kompilyatsiya bo‘ladimi?","o":["Yo‘q: count() long qaytaradi","Ha, n = 3","Ha, n = 3L","Yo‘q: count() mavjud emas"],"a":0},"result":"<b>Kompilyatsiya xatosi</b>: incompatible types: possible lossy conversion from long to int","why":"<code>count()</code> <code>long</code> qaytaradi. <code>long n = ...</code> yozing yoki ataylab <code>(int)</code> ga o‘giring."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq: har biri Java’dagi bitta lambda/stream g‘oyasining Python’dagi ko‘rinishi. Sarlavhada Java’dagi mos amal yozilgan. <code>input()</code>ni taklifsiz ishlating.</p>
+
+  <div class="w-py" data-title="1. Kalit bilan saralash (Comparator → key=)" data-desc="Bir qatorda so‘zlar kiritiladi. Ularni avval uzunligi, teng bo‘lsa alifbo bo‘yicha saralab, bitta probel bilan chiqaring. Java’da: comparingInt(String::length).thenComparing(naturalOrder())." data-stdin="nok olma uzum anor qovun">
+  <script type="text/plain" class="kod">
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"nok olma uzum anor qovun","out":"nok anor olma uzum qovun"},{"in":"b a cc aa","out":"a b aa cc"},{"in":"Java","out":"Java"}]</script>
+  <script type="text/plain" class="yechim">
+sozlar = input().split()
+print(" ".join(sorted(sozlar, key=lambda s: (len(s), s))))
+  </script></div>
+
+  <div class="w-py" data-title="2. Juftlarning kvadratlari (filter + map)" data-desc="Bir qatorda butun sonlar. Juft sonlarning kvadratlarini kiritilgan tartibda ro‘yxat ko‘rinishida chiqaring (masalan, [4, 16]). Java’da: filter(x -> x % 2 == 0).map(x -> x * x).toList()." data-stdin="1 2 3 4 5">
+  <script type="text/plain" class="kod">
+sonlar = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3 4 5","out":"[4, 16]"},{"in":"7 9","out":"[]","nom":"juft yo‘q"},{"in":"-2 0 6","out":"[4, 0, 36]"}]</script>
+  <script type="text/plain" class="yechim">
+sonlar = list(map(int, input().split()))
+print([x * x for x in sonlar if x % 2 == 0])
+  </script></div>
+
+  <div class="w-py" data-title="3. Chegirma kuni (filter + map + forEach)" data-desc="n, keyin n qatorda «mahsulot narx». 50 000 va undan qimmat mahsulotlarga 10% chegirma qo‘llang (narx * 90 // 100) va faqat ularni «mahsulot: yangi_narx» ko‘rinishida chiqaring. Bunday mahsulot bo‘lmasa — «Chegirmali mahsulot yo‘q»." data-stdin="4\nquloqchin 250000\nruchka 3000\nkitob 50000\nchoy 18000">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nquloqchin 250000\nruchka 3000\nkitob 50000\nchoy 18000","out":"quloqchin: 225000\nkitob: 45000"},{"in":"2\nnon 4000\nsuv 3000","out":"Chegirmali mahsulot yo‘q"},{"in":"1\nnoutbuk 9000000","out":"noutbuk: 8100000"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+mahsulotlar = [input().split() for _ in range(n)]
+chegirmali = [(nom, int(narx) * 90 // 100) for nom, narx in mahsulotlar if int(narx) >= 50000]
+if not chegirmali:
+    print("Chegirmali mahsulot yo‘q")
+for nom, narx in chegirmali:
+    print(f"{nom}: {narx}")
+  </script></div>
+
+  <div class="w-py" data-title="4. Savatcha (reduce)" data-desc="Bir qatorda narxlar. functools.reduce yordamida jami summani va eng qimmat narxni toping: «Jami: X», «Eng qimmat: Y». Java’da: reduce(0, Integer::sum) va reduce(Integer::max)." data-stdin="12000 4500 30000 8000">
+  <script type="text/plain" class="kod">
+from functools import reduce
+narxlar = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"12000 4500 30000 8000","out":"Jami: 54500\nEng qimmat: 30000"},{"in":"700","out":"Jami: 700\nEng qimmat: 700"},{"in":"5 5 5","out":"Jami: 15\nEng qimmat: 5"}]</script>
+  <script type="text/plain" class="yechim">
+from functools import reduce
+narxlar = list(map(int, input().split()))
+jami = reduce(lambda a, b: a + b, narxlar, 0)
+eng = reduce(lambda a, b: a if a >= b else b, narxlar)
+print("Jami:", jami)
+print("Eng qimmat:", eng)
+  </script></div>
+
+  <div class="w-py" data-title="5. Java uslubidagi groupingBy" data-desc="n, keyin n qatorda «ism guruh». Guruhlar bo‘yicha sanab, natijani Java’dagi TreeMap kabi chiqaring: {KI-21=2, KI-22=1}. Java’da: groupingBy(Talaba::guruh, TreeMap::new, counting())." data-stdin="3\nAziz KI-21\nMalika KI-22\nBobur KI-21">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nAziz KI-21\nMalika KI-22\nBobur KI-21","out":"{KI-21=2, KI-22=1}"},{"in":"1\nSardor MT-01","out":"{MT-01=1}"},{"in":"4\nA z\nB y\nC z\nD x","out":"{x=1, y=1, z=2}"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+sanoq = {}
+for _ in range(n):
+    ism, guruh = input().split()
+    sanoq[guruh] = sanoq.get(guruh, 0) + 1
+print("{" + ", ".join(f"{g}={k}" for g, k in sorted(sanoq.items())) + "}")
+  </script></div>
+
+  <div class="w-py" data-title="6. anyMatch, allMatch, count" data-desc="Bir qatorda ballar. Chiqaring: «Hammasi o‘tdi: True/False» (barchasi >= 55), «A’lochi bor: True/False» (kamida bittasi >= 86), «Qarzdorlar: N» (55 dan kam)." data-stdin="88 54 91 70">
+  <script type="text/plain" class="kod">
+ballar = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"88 54 91 70","out":"Hammasi o‘tdi: False\nA’lochi bor: True\nQarzdorlar: 1"},{"in":"60 70 80","out":"Hammasi o‘tdi: True\nA’lochi bor: False\nQarzdorlar: 0"},{"in":"10 20","out":"Hammasi o‘tdi: False\nA’lochi bor: False\nQarzdorlar: 2"}]</script>
+  <script type="text/plain" class="yechim">
+ballar = list(map(int, input().split()))
+print("Hammasi o‘tdi:", all(b >= 55 for b in ballar))
+print("A’lochi bor:", any(b >= 86 for b in ballar))
+print("Qarzdorlar:", sum(1 for b in ballar if b < 55))
+  </script></div>
+
+  <div class="w-py" data-title="7. Funksiyalar kompozitsiyasi (Function.andThen)" data-desc="kompozitsiya(f, g) funksiyasini yozing: u x ni olib, g(f(x)) ni qaytaradigan YANGI funksiya (lambda) qaytarsin. Pastdagi qism uni sinaydi. Java’da: f.andThen(g)." data-stdin="7">
+  <script type="text/plain" class="kod">
+def kompozitsiya(f, g):
+    pass   # lambda qaytaring
+
+# --- tegmang ---
+x = int(input())
+ikki_barobar = lambda n: n * 2
+bir_qosh = lambda n: n + 1
+print(kompozitsiya(ikki_barobar, bir_qosh)(x))
+print(kompozitsiya(bir_qosh, ikki_barobar)(x))
+print(kompozitsiya(str, len)(x * 1000))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"7","out":"15\n16\n4"},{"in":"0","out":"1\n2\n1"},{"in":"-3","out":"-5\n-4\n5"}]</script>
+  <script type="text/plain" class="yechim">
+def kompozitsiya(f, g):
+    return lambda x: g(f(x))
+
+# --- tegmang ---
+x = int(input())
+ikki_barobar = lambda n: n * 2
+bir_qosh = lambda n: n + 1
+print(kompozitsiya(ikki_barobar, bir_qosh)(x))
+print(kompozitsiya(bir_qosh, ikki_barobar)(x))
+print(kompozitsiya(str, len)(x * 1000))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Yakuniy amalni unutish</td><td>Konveyer umuman ishlamaydi</td><td>Oxirida <code>toList()</code>, <code>forEach</code>, <code>count()</code>…</td></tr>
+    <tr><td>Streamni o‘zgaruvchida saqlab, ikki marta ishlatish</td><td><code>IllegalStateException</code></td><td>Har safar <code>list.stream()</code></td></tr>
+    <tr><td>Lambda ichida tashqi lokal o‘zgaruvchini o‘zgartirish</td><td>Kompilyatsiya xatosi (effectively final)</td><td><code>reduce</code>, <code>sum</code>, <code>collect</code> bilan yig‘ing</td></tr>
+    <tr><td><code>.toList()</code> natijasiga <code>add</code></td><td><code>UnsupportedOperationException</code> — ro‘yxat o‘zgarmas</td><td><code>new ArrayList&lt;&gt;(...)</code> yoki <code>collect(Collectors.toList())</code></td></tr>
+    <tr><td><code>sorted(...).reversed()</code> yozishga urinish</td><td>Stream’da <code>reversed()</code> yo‘q</td><td><code>sorted(Comparator.comparingInt(...).reversed())</code></td></tr>
+    <tr><td>Juda uzun, 15 bo‘g‘inli konveyer</td><td>O‘qish va xatoni topish qiyin</td><td>Oraliq natijani nomli o‘zgaruvchiga ajrating yoki oddiy sikl yozing</td></tr>
+    <tr><td>Python’da <code>map()</code> natijasini ikki marta aylanish</td><td>Ikkinchi marta bo‘sh (iterator tugagan) — Java streamiga o‘xshaydi</td><td><code>list(map(...))</code> qilib saqlang</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: reyting konveyeri" data-desc="Dastur 70 va undan yuqori ball olganlarning ismlarini ball bo‘yicha kamayish tartibida, vergul bilan chiqarishi kerak. 3 ta xato bor." data-stdin="Aziz 88\nBobur 64\nMalika 95">
+  <script type="text/plain" class="kod">
+qatorlar = [input().split() for _ in range(3)]
+talabalar = [(ism, ball) for ism, ball in qatorlar]
+yaxshilar = filter(lambda t: t[1] >= 70, talabalar)
+saralangan = sorted(yaxshilar, key=lambda t: t[1])
+print(", ".join(saralangan))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Aziz 88\nBobur 64\nMalika 95","out":"Malika, Aziz"},{"in":"A 70\nB 69\nC 100","out":"C, A"},{"in":"X 10\nY 20\nZ 30","out":""}]</script>
+  <script type="text/plain" class="yechim">
+qatorlar = [input().split() for _ in range(3)]
+talabalar = [(ism, int(ball)) for ism, ball in qatorlar]
+yaxshilar = filter(lambda t: t[1] >= 70, talabalar)
+saralangan = sorted(yaxshilar, key=lambda t: t[1], reverse=True)
+print(", ".join(t[0] for t in saralangan))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: savdo analitikasi konveyeri</h3>
+    <p>Do‘konning bir kunlik savdosi: n, keyin n qatorda «<code>nom kategoriya narx soni</code>». Tushum = narx × soni. Chiqaring:</p>
+    <ol>
+      <li><code>Jami tushum: X</code></li>
+      <li><code>Kategoriyalar: {elektronika=..., kiyim=...}</code> — kategoriya bo‘yicha tushum yig‘indisi, Java TreeMap ko‘rinishida (kalitlar alifbo tartibida);</li>
+      <li><code>Top-2: nom1 (tushum1), nom2 (tushum2)</code> — tushum bo‘yicha kamayish, tengda nom bo‘yicha alifbo (mahsulot bitta bo‘lsa — bittasi);</li>
+      <li><code>Eng ko‘p sotilgan: nom (soni)</code> — soni bo‘yicha eng kattasi, tengda alifbo bo‘yicha birinchisi.</li>
+    </ol>
+    <p>Imkon qadar lambda, <code>sorted(key=...)</code>, <code>max(key=...)</code>, <code>sum(...)</code> va comprehension’lardan foydalaning — xuddi Java streamlaridek. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Savdo analitikasi" data-stdin="4\nquloqchin elektronika 250000 2\nfutbolka kiyim 90000 5\nzaryadlovchi elektronika 60000 5\nkepka kiyim 45000 1" data-rows="18">
+    <script type="text/plain" class="kod">
+n = int(input())
+savdo = []
+for _ in range(n):
+    nom, kat, narx, soni = input().split()
+    savdo.append((nom, kat, int(narx), int(soni)))
+# analitikani yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"4\nquloqchin elektronika 250000 2\nfutbolka kiyim 90000 5\nzaryadlovchi elektronika 60000 5\nkepka kiyim 45000 1","out":"Jami tushum: 1295000\nKategoriyalar: {elektronika=800000, kiyim=495000}\nTop-2: quloqchin (500000), futbolka (450000)\nEng ko‘p sotilgan: futbolka (5)","nom":"asosiy holat"},{"in":"1\nnon oziq 4000 30","out":"Jami tushum: 120000\nKategoriyalar: {oziq=120000}\nTop-2: non (120000)\nEng ko‘p sotilgan: non (30)","nom":"bitta mahsulot"},{"in":"3\nb x 10 10\na x 20 5\nc y 50 2","out":"Jami tushum: 300\nKategoriyalar: {x=200, y=100}\nTop-2: a (100), b (100)\nEng ko‘p sotilgan: b (10)","nom":"teng tushum — alifbo"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+savdo = []
+for _ in range(n):
+    nom, kat, narx, soni = input().split()
+    savdo.append((nom, kat, int(narx), int(soni)))
+tushum = lambda s: s[2] * s[3]
+print("Jami tushum:", sum(tushum(s) for s in savdo))
+kat = {}
+for s in savdo:
+    kat[s[1]] = kat.get(s[1], 0) + tushum(s)
+print("Kategoriyalar: {" + ", ".join(f"{k}={v}" for k, v in sorted(kat.items())) + "}")
+top = sorted(savdo, key=lambda s: (-tushum(s), s[0]))[:2]
+print("Top-2: " + ", ".join(f"{s[0]} ({tushum(s)})" for s in top))
+eng = min(savdo, key=lambda s: (-s[3], s[0]))
+print(f"Eng ko‘p sotilgan: {eng[0]} ({eng[3]})")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Qaysi interfeys «shart» (boolean qaytaruvchi) lambda uchun mo‘ljallangan?","o":["Predicate&lt;T&gt;","Supplier&lt;T&gt;","Consumer&lt;T&gt;","Function&lt;T,R&gt;"],"a":0,"e":"Predicate.test(T) → boolean."},
+   {"q":"<code>.map(Talaba::ism)</code> qaysi lambdaga teng?","o":["<code>t -&gt; t.ism()</code>","<code>t -&gt; Talaba.ism</code>","<code>() -&gt; t.ism()</code>","<code>Talaba -&gt; ism</code>"],"a":0,"e":"Metod havolasi parametr obyektining metodini chaqiradi."},
+   {"q":"Quyidagilardan qaysi biri yakuniy (terminal) amal?","o":["collect","filter","map","sorted"],"a":0,"e":"Qolganlari oraliq amallar."},
+   {"q":"Java’dagi <code>.sorted(Comparator.comparingInt(Talaba::ball).reversed())</code> ga Python’da nima mos?","o":["sorted(s, key=lambda t: t.ball, reverse=True)","sorted(s).reverse()","s.sort(t.ball)","reversed(s)"],"a":0,"e":"Kalit — ball, tartib — kamayish."},
+   {"q":"<code>Stream.of(\"x\", \"y\").map(String::toUpperCase);</code> bajarilganda nima bo‘ladi?","o":["Hech narsa — yakuniy amal yo‘q","[X, Y] chiqadi","Xato","X Y chiqadi"],"a":0,"e":"Oraliq amallar dangasa."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Lambda ifoda nima? Uning sintaksisini ayting.</summary><p>Ismsiz funksiya: <code>(parametrlar) -&gt; ifoda</code> yoki <code>(parametrlar) -&gt; { ... return ...; }</code>. Java 8 dan beri mavjud.</p></details>
+    <details class="qa"><summary>Funksional interfeys nima? Misollar keltiring.</summary><p>Yagona abstrakt metodli interfeys: <code>Predicate</code>, <code>Function</code>, <code>Consumer</code>, <code>Supplier</code>, <code>Comparator</code>, <code>Runnable</code>.</p></details>
+    <details class="qa"><summary>Metod havolasining qanday turlari bor?</summary><p>Statik metod (<code>Math::abs</code>), parametr obyektining metodi (<code>String::length</code>), aniq obyekt metodi (<code>System.out::println</code>), konstruktor (<code>ArrayList::new</code>).</p></details>
+    <details class="qa"><summary>Oraliq va yakuniy amallar farqi nimada?</summary><p>Oraliq amallar yangi stream qaytaradi va dangasa; yakuniy amal konveyerni ishga tushirib natija beradi.</p></details>
+    <details class="qa"><summary>Stream nima uchun «dangasa» deyiladi? Bu nima beradi?</summary><p>Yakuniy amal chaqirilmaguncha hech narsa bajarilmaydi, elementlar bittalab o‘tadi; <code>limit</code>, <code>findFirst</code> kabi amallar keraksiz hisob-kitobni to‘xtatadi.</p></details>
+    <details class="qa"><summary>«Effectively final» qoidasi nima?</summary><p>Lambda ishlatadigan tashqi lokal o‘zgaruvchi e’londan keyin o‘zgartirilmasligi kerak.</p></details>
+    <details class="qa"><summary>Collectors.groupingBy va joining nima qiladi?</summary><p>groupingBy — elementlarni kalit bo‘yicha guruhlab Map yasaydi; joining — satrlarni ajratuvchi (va prefiks/suffiks) bilan birlashtiradi.</p></details>
+    <details class="qa"><summary>Java stream konveyeri Python’da qanday yoziladi?</summary><p>filter/map — comprehension yoki <code>filter()</code>/<code>map()</code>; sorted — <code>sorted(key=...)</code>; limit — kesma <code>[:n]</code>; reduce — <code>functools.reduce</code>; count/sum — <code>len</code>/<code>sum</code>.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Lambda Expression misollari»</b> (4 soat). Variantingizdagi ma’lumotlar to‘plami uchun Java’da <code>record</code> yarating, kamida 8 ta obyekt kiriting va quyidagi so‘rovlarni <b>stream</b> bilan yozing: (1) filtr + saralash + limit, (2) map + joining, (3) groupingBy + counting yoki summing, (4) anyMatch/allMatch, (5) o‘zingiz o‘ylagan so‘rov. Har bir so‘rovning Python’dagi egizagini ham yozing.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kitoblar (nom, muallif, janr, yil, sahifa): 2000-yildan keyingi eng qalin 3 ta kitob, janrlar bo‘yicha soni.","Futbolchilar (ism, jamoa, gol, yosh): eng ko‘p gol urgan 5 ta, jamoalar bo‘yicha jami gol.","Mahsulotlar (nom, kategoriya, narx, qoldiq): tugab qolganlar, kategoriya bo‘yicha o‘rtacha narx.","Talabalar (ism, guruh, fan, ball): fan bo‘yicha a’lochilar, guruhlar bo‘yicha o‘rtacha ball.","Filmlar (nom, janr, reyting, davomiylik): reytingi 8 dan yuqori, janr bo‘yicha eng uzun film.","Taksi safarlari (haydovchi, masofa, narx, vaqt): eng daromadli haydovchi, tungi safarlar soni.","Ob-havo (shahar, sana, harorat, yog‘in): eng issiq 3 kun, shaharlar bo‘yicha o‘rtacha harorat.","Bank tranzaksiyalari (karta, tur, summa, sana): yirik tranzaksiyalar, turlar bo‘yicha jami summa.","RPG qahramonlari (ism, sinf, daraja, kuch): darajasi 10 dan yuqori, sinflar bo‘yicha soni.","Avtomobillar (marka, model, yil, narx): eng arzon 3 ta, markalar bo‘yicha o‘rtacha narx.","Telegram kanallar (nom, mavzu, obunachi, post): 10 000+ obunachili kanallar, mavzular bo‘yicha jami obunachi.","Imtihonlar (talaba, fan, ball, urinish): qayta topshirganlar, fanlar bo‘yicha o‘tish foizi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Beshta so‘rov stream bilan to‘g‘ri yozilgan va ishlaydi</td><td>2</td></tr>
+    <tr><td>Lambda va metod havolalari o‘rinli ishlatilgan</td><td>1</td></tr>
+    <tr><td>Har bir so‘rovning Python egizagi bir xil natija beradi</td><td>1</td></tr>
+    <tr><td>Kod o‘qilishi oson, natija ekrani ilova qilingan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Lambda</b>(x) -&gt; ifoda ↔ lambda x: ifoda — ismsiz funksiya.</div>
+    <div><b>Funksional interfeys</b>Predicate, Function, Consumer, Supplier, BinaryOperator, Comparator.</div>
+    <div><b>Metod havolasi</b>Talaba::ism, String::toUpperCase, System.out::println.</div>
+    <div><b>Konveyer</b>stream() → filter → sorted → map → limit → yakuniy amal.</div>
+    <div><b>Yig‘ish</b>toList, joining, groupingBy, counting, reduce, sum.</div>
+    <div><b>Dangasalik</b>Yakuniy amalsiz hech narsa bajarilmaydi; elementlar bittalab o‘tadi.</div>
+    <div><b>Python egizagi</b>comprehension, sorted(key=), map/filter, reduce, any/all.</div>
+    <div><b>Qoidalar</b>Stream bir martalik; effectively final; count() — long.</div>
+  </div>
+</section>

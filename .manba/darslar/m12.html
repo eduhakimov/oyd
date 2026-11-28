@@ -1,0 +1,722 @@
+<!--meta
+{
+  "lead": "Shaxmatchilar debyutlarni yod oladi: har safar noldan o‘ylamaslik uchun. Dasturchilarning «debyutlari» — <b>dizayn namunalari</b> (design patterns): ming marta sinalgan, nomi bor tayyor yechimlar. Bugun eng mashhur to‘rttasini — <b>Singleton, Factory, Observer, Strategy</b> — Java’da ko‘rasiz, Python’da sinaysiz va interaktiv laboratoriyada o‘z qo‘lingiz bilan «ishlatib» ko‘rasiz.",
+  "goals": [
+    "dizayn namunasi nima ekanini va GoF namunalarining uch guruhini tushuntira olasiz",
+    "Singleton, Factory, Observer va Strategy namunalarining muammosi, tuzilishi (UML) va ishlash prinsipini aytib bera olasiz",
+    "har bir namunani Java’da yozilgan kodda taniy olasiz va Python’dagi ekvivalentini yoza olasiz",
+    "Java standart kutubxonasi va real ilovalardagi namunalar qo‘llanilishiga misollar keltira olasiz",
+    "masala shartiga qarab mos namunani tanlay olasiz va namunalarni ortiqcha ishlatish xavfini baholay olasiz"
+  ],
+  "z": "Sinalgan sehrlar kitobi",
+  "pyto": "Namuna — bu kod emas, <b>g‘oya</b>. Uni nusxalamang, tushuning: qaysi muammoni hal qiladi? Muammo bo‘lmasa, namuna ham kerak emas. Har bir bo‘limdan keyin laboratoriyada o‘zingiz bosib ko‘ring."
+}
+-->
+<div class="hook"><b class="q">Telegram kanal 100 000 obunachiga xabarni qanday yuboradi?</b><p>Kanal egasi obunachilarni bitta-bitta tanimaydi va har biriga alohida kod yozmaydi. Kanal faqat «obunachilar ro‘yxati»ni biladi va post joylanganda <b>hammasiga xabar beradi</b>. Bu g‘oyaning nomi bor — <b>Observer</b> (kuzatuvchi). Dasturlashda bunday «nomi bor, sinalgan yechimlar» 1994-yildan beri kitoblarda yig‘ilgan. Ularni bilish — boshqa dasturchilar bilan bitta tilda gaplashish demak: «bu yerga Strategy qo‘yamiz» degan bitta gap yarim sahifa tushuntirishni almashtiradi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Dizayn namunasi (design pattern)","d":"Tez-tez uchraydigan loyihalash muammosining nomlangan, qayta ishlatiladigan umumiy yechimi. Tayyor kod emas — yechim sxemasi."},
+   {"t":"GoF (Gang of Four)","d":"«To‘rtlik»: Gamma, Helm, Johnson, Vlissides. 1994-yilgi «Design Patterns» kitobi mualliflari; kitobda 23 ta namuna bor."},
+   {"t":"Yaratuvchi namunalar (creational)","d":"Obyekt yaratish jarayonini boshqaradi: Singleton, Factory Method, Abstract Factory, Builder, Prototype."},
+   {"t":"Tuzilmaviy namunalar (structural)","d":"Sinf va obyektlarni kattaroq tuzilmalarga yig‘adi: Adapter, Decorator, Facade, Proxy va boshqalar."},
+   {"t":"Xulq namunalari (behavioral)","d":"Obyektlar orasidagi muloqot va mas’uliyat taqsimoti: Observer, Strategy, Command, Iterator va boshqalar."},
+   {"t":"Singleton","d":"Sinfning faqat bitta nusxasi bo‘lishini va unga global kirish nuqtasini kafolatlaydi."},
+   {"t":"Factory (fabrika)","d":"Obyekt yaratishni alohida metod yoki sinfga topshiradi: mijoz qaysi aniq sinf yaratilishini bilmaydi."},
+   {"t":"Observer (kuzatuvchi)","d":"Bitta obyekt (subyekt) holati o‘zgarganda unga obuna bo‘lgan barcha obyektlar avtomatik xabardor qilinadi."},
+   {"t":"Strategy (strategiya)","d":"Algoritmlar oilasini alohida sinflarga ajratib, ularni ish vaqtida almashtirish imkonini beradi."},
+   {"t":"Anti-namuna (anti-pattern)","d":"Tez-tez qo‘llaniladigan, lekin oxir-oqibat zarar keltiradigan «yechim»: xudo-sinf, Singleton’ni global o‘zgaruvchi sifatida suiiste’mol qilish."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="To‘rt namuna" data-sub="12.1-mavzu">
+  <h2>Singleton, Factory, Observer va Strategy kabi asosiy dizayn namunalarining ishlash prinsiplari o‘rganiladi</h2>
+  <p class="lead-p">Har bir namunani bir xil savollar bilan o‘rganamiz: <b>qanday muammo? → g‘oya → UML tuzilishi → Java kodi va natijasi → Python’da</b>. Avvalgi darslarning hammasi shu yerda birlashadi: inkapsulyatsiya, interfeyslar, polimorfizm va SOLID.</p>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>«Namuna» (pattern) g‘oyasi dasturlashga arxitekturadan kelgan: me’mor Christopher Alexander 1977-yilda shahar va binolarni loyihalashdagi takrorlanuvchi yechimlarni «A Pattern Language» kitobida jamlagan. 1994-yilda «to‘rtlik» (GoF) bu g‘oyani obyektga yo‘naltirilgan dasturlashga ko‘chirdi. Kitob misollari C++ va Smalltalk’da yozilgan, lekin namunalar har qanday OOP tilida ishlaydi.</p></div>
+  <div class="table-wrap"><div class="cap">12.1-jadval. GoF namunalarining uch guruhi (23 ta)</div>
+  <table><thead><tr><th>Guruh</th><th>Savol</th><th>Namunalar</th></tr></thead><tbody>
+    <tr><td>Yaratuvchi (5)</td><td>Obyekt <b>qanday yaratiladi</b>?</td><td><b>Singleton</b>, <b>Factory Method</b>, Abstract Factory, Builder, Prototype</td></tr>
+    <tr><td>Tuzilmaviy (7)</td><td>Obyektlar <b>qanday yig‘iladi</b>?</td><td>Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy</td></tr>
+    <tr><td>Xulq (11)</td><td>Obyektlar <b>qanday muloqot qiladi</b>?</td><td><b>Observer</b>, <b>Strategy</b>, Command, Iterator, State, Template Method, Chain of Responsibility, Mediator, Memento, Visitor, Interpreter</td></tr>
+  </tbody></table></div>
+
+  <h3>1. Singleton — «yagona qirol»</h3>
+  <p><b>Muammo:</b> ilova sozlamalari (til, mavzu, server manzili) <b>bitta</b> bo‘lishi kerak. Agar har bir ekran <code>new Sozlamalar()</code> qilsa, bittasida til «uz», boshqasida «ru» bo‘lib qoladi. <b>G‘oya:</b> konstruktorni <code>private</code> qilib yopamiz (3-ma’ruza!) va yagona nusxani statik metod orqali beramiz.</p>
+  <div class="grid c2">
+    <figure class="fig" style="margin:0">
+      <svg viewBox="0 0 300 170" role="img" aria-label="Singleton UML" style="color:var(--text)">
+        <g font-family="Fira Code, monospace" font-size="12" fill="currentColor">
+          <rect x="20" y="10" width="260" height="150" rx="8" fill="none" stroke="#FBBF24" stroke-width="2"/>
+          <text x="150" y="32" text-anchor="middle" font-weight="700">Sozlamalar</text>
+          <line x1="20" y1="42" x2="280" y2="42" stroke="#FBBF24"/>
+          <text x="32" y="62" text-decoration="underline">- instance: Sozlamalar</text><text x="32" y="80">- til: String</text>
+          <line x1="20" y1="92" x2="280" y2="92" stroke="#FBBF24"/>
+          <text x="32" y="112">- Sozlamalar()</text><text x="32" y="130" text-decoration="underline">+ getInstance(): Sozlamalar</text><text x="32" y="148">+ getTil(): String</text>
+        </g>
+      </svg>
+      <figcaption><b>12.1-rasm.</b> Singleton: statik (tagi chizilgan) <code>instance</code> maydoni va <code>private</code> konstruktor.</figcaption>
+    </figure>
+    <div class="callout def" style="margin:0"><span class="ct">Uch qoida</span><p>1) <b>private konstruktor</b> — tashqaridan <code>new</code> taqiqlanadi;<br>2) <b>private static</b> maydon — yagona nusxa saqlanadi;<br>3) <b>public static getInstance()</b> — nusxa yo‘q bo‘lsa yaratadi, bor bo‘lsa o‘shani qaytaradi («kechiktirilgan yaratish», lazy initialization).</p></div>
+  </div>
+  <pre class="code"><span class="code-cap">Main.java</span><span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Sozlamalar a = Sozlamalar.getInstance();
+        Sozlamalar b = Sozlamalar.getInstance();
+        a.setTil(<span class="ts">"uz"</span>);
+        <span class="tb">System</span>.out.println(b.getTil());      <span class="tc">// b orqali ham "uz"</span>
+        <span class="tb">System</span>.out.println(a == b);          <span class="tc">// bitta obyektmi?</span>
+        <span class="tc">// Sozlamalar c = new Sozlamalar();  // kompilyatsiya xatosi: konstruktor private</span>
+    }
+}
+
+<span class="tk">final</span> <span class="tk">class</span> Sozlamalar {
+    <span class="tk">private</span> <span class="tk">static</span> Sozlamalar instance;      <span class="tc">// yagona nusxa</span>
+    <span class="tk">private</span> <span class="tb">String</span> til = <span class="ts">"ru"</span>;
+
+    <span class="tk">private</span> Sozlamalar() {
+        <span class="tb">System</span>.out.println(<span class="ts">"Sozlamalar yuklandi"</span>);
+    }
+
+    <span class="tk">public</span> <span class="tk">static</span> synchronized Sozlamalar getInstance() {
+        <span class="tk">if</span> (instance == <span class="tk">null</span>) {
+            instance = <span class="tk">new</span> Sozlamalar();     <span class="tc">// faqat birinchi chaqiruvda</span>
+        }
+        <span class="tk">return</span> instance;
+    }
+
+    <span class="tk">public</span> <span class="tb">String</span> getTil() { <span class="tk">return</span> til; }
+    <span class="tk">public</span> <span class="tk">void</span> setTil(<span class="tb">String</span> til) { <span class="tk">this</span>.til = til; }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>Sozlamalar yuklandi
+uz
+true</pre></div>
+  <div class="callout note"><span class="ct">Nega synchronized?</span><p>Ikki oqim (thread) bir vaqtda birinchi marta <code>getInstance()</code> ni chaqirsa, ikkalasi ham <code>instance == null</code> ni ko‘rib, <b>ikkita</b> obyekt yaratishi mumkin. <code>synchronized</code> buni oldini oladi. Java’da yana ikki mashhur usul bor: «holder» ichki statik sinfi va eng sodda, xavfsiz variant — <code>enum Sozlamalar { INSTANCE; }</code> (Joshua Bloch, «Effective Java»).</p></div>
+  <div class="w-py" data-title="Singleton Python’da" data-desc="Python’da konstruktorni yopib bo‘lmaydi, shuning uchun __new__ metodini qayta aniqlaymiz. (Amalda Python’da ko‘pincha oddiy modul ishlatiladi — modul ham yagona nusxa.)">
+  <script type="text/plain" class="kod">
+class Sozlamalar:
+    _instance = None
+    def __new__(cls):
+        if cls._instance is None:
+            print("Sozlamalar yuklandi")
+            cls._instance = super().__new__(cls)
+            cls._instance.til = "ru"
+        return cls._instance
+
+a = Sozlamalar()
+b = Sozlamalar()
+a.til = "uz"
+print(b.til)
+print(a is b)
+  </script></div>
+
+  <h3>2. Factory — «qurol ustaxonasi»</h3>
+  <p><b>Muammo:</b> kassa foydalanuvchi tanlagan to‘lov usuli bilan ishlashi kerak: «payme», «click», «uzcard». Agar har bir joyda <code>if (turi.equals("payme")) t = new PaymeTolov();</code> yozilsa, mijoz kodi barcha aniq sinflarni bilib qoladi (DIP buziladi). <b>G‘oya:</b> «qaysi sinfni yaratish» qarorini <b>bitta joyga</b> — fabrikaga yig‘amiz. Mijoz faqat interfeysni biladi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 200" role="img" aria-label="Factory UML" style="color:var(--text)">
+      <defs><marker id="m12-ft" viewBox="0 0 14 14" refX="14" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L14,7 L1,13 z" style="fill:var(--bg)" stroke="currentColor" stroke-width="1.4"/></marker>
+      <marker id="m12-fa" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs>
+      <g font-family="Fira Code, monospace" font-size="12" fill="currentColor">
+        <rect x="20" y="20" width="200" height="56" rx="8" fill="none" stroke="#FBBF24" stroke-width="2"/><text x="120" y="42" text-anchor="middle" font-weight="700">TolovFabrikasi</text><text x="120" y="64" text-anchor="middle" text-decoration="underline">+ yarat(turi): Tolov</text>
+        <rect x="290" y="20" width="200" height="56" rx="8" fill="none" stroke="#60A5FA" stroke-width="2"/><text x="390" y="38" text-anchor="middle" font-size="11">«interface»</text><text x="390" y="54" text-anchor="middle" font-weight="700">Tolov</text><text x="390" y="70" text-anchor="middle">+ tola(summa): String</text>
+        <rect x="560" y="20" width="140" height="40" rx="8" fill="none" stroke="#34D399" stroke-width="2"/><text x="630" y="45" text-anchor="middle">Kassa (mijoz)</text>
+        <g stroke="currentColor" stroke-width="1.5" fill="none"><line x1="220" y1="48" x2="289" y2="48" stroke-dasharray="6 4" marker-end="url(#m12-fa)"/><line x1="560" y1="40" x2="491" y2="44" marker-end="url(#m12-fa)"/><line x1="560" y1="52" x2="222" y2="66" stroke-dasharray="6 4" marker-end="url(#m12-fa)"/></g>
+        <g stroke="currentColor" stroke-width="1.4" fill="none" stroke-dasharray="7 5"><line x1="275" y1="150" x2="355" y2="77" marker-end="url(#m12-ft)"/><line x1="400" y1="150" x2="390" y2="77" marker-end="url(#m12-ft)"/><line x1="525" y1="150" x2="425" y2="77" marker-end="url(#m12-ft)"/></g>
+        <rect x="215" y="150" width="120" height="34" rx="8" fill="none" stroke="#A78BFA" stroke-width="2"/><text x="275" y="172" text-anchor="middle">PaymeTolov</text>
+        <rect x="345" y="150" width="110" height="34" rx="8" fill="none" stroke="#A78BFA" stroke-width="2"/><text x="400" y="172" text-anchor="middle">ClickTolov</text>
+        <rect x="465" y="150" width="120" height="34" rx="8" fill="none" stroke="#A78BFA" stroke-width="2"/><text x="525" y="172" text-anchor="middle">UzcardTolov</text>
+      </g>
+    </svg>
+    <figcaption><b>12.2-rasm.</b> Kassa faqat <code>Tolov</code> interfeysi va fabrika bilan ishlaydi; aniq sinflarni faqat fabrika biladi.</figcaption>
+  </figure>
+  <pre class="code"><span class="code-cap">Main.java</span><span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tk">for</span> (<span class="tb">String</span> turi : <span class="tk">new</span> <span class="tb">String</span>[]{<span class="ts">"payme"</span>, <span class="ts">"click"</span>, <span class="ts">"uzcard"</span>}) {
+            Tolov t = TolovFabrikasi.yarat(turi);   <span class="tc">// qaysi sinf? — fabrika hal qiladi</span>
+            <span class="tb">System</span>.out.println(t.tola(50_000));
+        }
+    }
+}
+
+<span class="tk">interface</span> Tolov { <span class="tb">String</span> tola(<span class="tk">int</span> summa); }
+
+<span class="tk">class</span> PaymeTolov <span class="tk">implements</span> Tolov {
+    <span class="tk">public</span> <span class="tb">String</span> tola(<span class="tk">int</span> summa) { <span class="tk">return</span> <span class="ts">"Payme orqali "</span> + summa + <span class="ts">" so‘m to‘landi"</span>; }
+}
+<span class="tk">class</span> ClickTolov <span class="tk">implements</span> Tolov {
+    <span class="tk">public</span> <span class="tb">String</span> tola(<span class="tk">int</span> summa) { <span class="tk">return</span> <span class="ts">"Click orqali "</span> + summa + <span class="ts">" so‘m to‘landi"</span>; }
+}
+<span class="tk">class</span> UzcardTolov <span class="tk">implements</span> Tolov {
+    <span class="tk">public</span> <span class="tb">String</span> tola(<span class="tk">int</span> summa) { <span class="tk">return</span> <span class="ts">"Uzcard orqali "</span> + summa + <span class="ts">" so‘m to‘landi"</span>; }
+}
+
+<span class="tk">class</span> TolovFabrikasi {
+    <span class="tk">static</span> Tolov yarat(<span class="tb">String</span> turi) {
+        <span class="tk">return</span> <span class="tk">switch</span> (turi) {                       <span class="tc">// Java 14+ switch ifodasi</span>
+            <span class="tk">case</span> <span class="ts">"payme"</span>  -&gt; <span class="tk">new</span> PaymeTolov();
+            <span class="tk">case</span> <span class="ts">"click"</span>  -&gt; <span class="tk">new</span> ClickTolov();
+            <span class="tk">case</span> <span class="ts">"uzcard"</span> -&gt; <span class="tk">new</span> UzcardTolov();
+            <span class="tk">default</span> -&gt; <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(<span class="ts">"Noma’lum to‘lov turi: "</span> + turi);
+        };
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>Payme orqali 50000 so‘m to‘landi
+Click orqali 50000 so‘m to‘landi
+Uzcard orqali 50000 so‘m to‘landi</pre></div>
+  <div class="callout tip"><span class="ct">Bu OCP’ni buzmaydimi?</span><p>Fabrikada <code>switch</code> qoldi — lekin endi u <b>bitta joyda</b>, butun dastur bo‘ylab tarqalmagan. Bu yuqoridagi «oddiy fabrika» (Simple Factory). GoF’dagi <b>Factory Method</b> esa yaratishni vorislarga topshiradi: abstrakt <code>Kassa</code>da <code>abstract Tolov tolovYarat()</code> metodi, har bir voris (<code>PaymeKassa</code>, <code>ClickKassa</code>) o‘z obyektini yaratadi — yangi tur yangi sinf bilan qo‘shiladi.</p></div>
+  <div class="w-py" data-title="Factory Python’da" data-desc="Python’da fabrika ko‘pincha lug‘at orqali yoziladi: «tur → sinf». Ro‘yxatga yangi to‘lov usulini qo‘shib ko‘ring.">
+  <script type="text/plain" class="kod">
+class PaymeTolov:
+    def tola(self, summa):
+        return f"Payme orqali {summa} so‘m to‘landi"
+
+class ClickTolov:
+    def tola(self, summa):
+        return f"Click orqali {summa} so‘m to‘landi"
+
+class UzcardTolov:
+    def tola(self, summa):
+        return f"Uzcard orqali {summa} so‘m to‘landi"
+
+class TolovFabrikasi:
+    _turlar = {"payme": PaymeTolov, "click": ClickTolov, "uzcard": UzcardTolov}
+    @staticmethod
+    def yarat(turi):
+        if turi not in TolovFabrikasi._turlar:
+            raise ValueError(f"Noma’lum to‘lov turi: {turi}")
+        return TolovFabrikasi._turlar[turi]()   # sinf ham obyekt — uni chaqiramiz
+
+for turi in ["payme", "click", "uzcard"]:
+    print(TolovFabrikasi.yarat(turi).tola(50_000))
+try:
+    TolovFabrikasi.yarat("naqd")
+except ValueError as e:
+    print("Xato:", e)
+  </script></div>
+
+  <h3>3. Observer — «chopar va qishloq ahli»</h3>
+  <p><b>Muammo:</b> buyurtma holati o‘zgarganda mijozga SMS, omborga xabar va analitikaga yozuv ketishi kerak. Agar <code>Buyurtma</code> sinfi ularning hammasini o‘zi chaqirsa — SRP va OCP buziladi, yangi «tinglovchi» qo‘shish uchun har safar <code>Buyurtma</code> tahrirlanadi. <b>G‘oya:</b> subyekt (kanal) faqat <b>obunachilar ro‘yxati</b>ni saqlaydi va hodisa bo‘lganda hammasining umumiy metodini chaqiradi. Kim obuna bo‘lishini subyekt bilmaydi.</p>
+  <div class="table-wrap"><div class="cap">12.2-jadval. Observer ishtirokchilari</div>
+  <table><thead><tr><th>Rol</th><th>Vazifasi</th><th>Misolimizda</th></tr></thead><tbody>
+    <tr><td>Subject (subyekt, kuzatiluvchi)</td><td>Obunachilar ro‘yxati; <code>obunaBol</code>, <code>obunaniBekorQil</code>, <code>xabarBer</code></td><td><code>Kanal</code></td></tr>
+    <tr><td>Observer (kuzatuvchi) interfeysi</td><td>Umumiy <code>yangilan(...)</code> metodi</td><td><code>Obunachi</code></td></tr>
+    <tr><td>Aniq kuzatuvchilar</td><td>Xabarga o‘zicha javob beradi</td><td><code>TelegramObunachi</code>, <code>EmailObunachi</code></td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
+<span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Kanal kanal = <span class="tk">new</span> Kanal(<span class="ts">"@oyd_yangiliklar"</span>);
+        Obunachi aziz = <span class="tk">new</span> TelegramObunachi(<span class="ts">"Aziz"</span>);
+        Obunachi malika = <span class="tk">new</span> EmailObunachi(<span class="ts">"malika@mail.uz"</span>);
+        kanal.obunaBol(aziz);
+        kanal.obunaBol(malika);
+        kanal.joyla(<span class="ts">"Ertaga 10-dars: UML"</span>);
+        kanal.obunaniBekorQil(aziz);
+        kanal.joyla(<span class="ts">"14-laboratoriya boshlandi"</span>);
+    }
+}
+
+<span class="tk">interface</span> Obunachi { <span class="tk">void</span> yangilan(<span class="tb">String</span> kanal, <span class="tb">String</span> xabar); }
+
+<span class="tk">class</span> Kanal {                                         <span class="tc">// Subject</span>
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> nom;
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">List</span>&lt;Obunachi&gt; obunachilar = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;();
+    Kanal(<span class="tb">String</span> nom) { <span class="tk">this</span>.nom = nom; }
+    <span class="tk">void</span> obunaBol(Obunachi o) { obunachilar.add(o); }
+    <span class="tk">void</span> obunaniBekorQil(Obunachi o) { obunachilar.remove(o); }
+    <span class="tk">void</span> joyla(<span class="tb">String</span> xabar) {
+        <span class="tk">for</span> (Obunachi o : obunachilar) {
+            o.yangilan(nom, xabar);                   <span class="tc">// hammaga xabar (notify)</span>
+        }
+    }
+}
+
+<span class="tk">class</span> TelegramObunachi <span class="tk">implements</span> Obunachi {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> ism;
+    TelegramObunachi(<span class="tb">String</span> ism) { <span class="tk">this</span>.ism = ism; }
+    <span class="tk">public</span> <span class="tk">void</span> yangilan(<span class="tb">String</span> kanal, <span class="tb">String</span> xabar) {
+        <span class="tb">System</span>.out.println(<span class="ts">"[Telegram] "</span> + ism + <span class="ts">" &lt;- "</span> + kanal + <span class="ts">": "</span> + xabar);
+    }
+}
+
+<span class="tk">class</span> EmailObunachi <span class="tk">implements</span> Obunachi {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> manzil;
+    EmailObunachi(<span class="tb">String</span> manzil) { <span class="tk">this</span>.manzil = manzil; }
+    <span class="tk">public</span> <span class="tk">void</span> yangilan(<span class="tb">String</span> kanal, <span class="tb">String</span> xabar) {
+        <span class="tb">System</span>.out.println(<span class="ts">"[Email] "</span> + manzil + <span class="ts">" &lt;- "</span> + kanal + <span class="ts">": "</span> + xabar);
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>[Telegram] Aziz &lt;- @oyd_yangiliklar: Ertaga 10-dars: UML
+[Email] malika@mail.uz &lt;- @oyd_yangiliklar: Ertaga 10-dars: UML
+[Email] malika@mail.uz &lt;- @oyd_yangiliklar: 14-laboratoriya boshlandi</pre></div>
+  <div class="w-py" data-title="Observer Python’da" data-desc="Python’da kuzatuvchi sifatida istalgan chaqiriladigan obyekt (funksiya, lambda) ishlatilishi mumkin — interfeys shart emas.">
+  <script type="text/plain" class="kod">
+class Kanal:
+    def __init__(self, nom):
+        self.nom = nom
+        self._obunachilar = []
+    def obuna_bol(self, funksiya):
+        self._obunachilar.append(funksiya)
+    def bekor_qil(self, funksiya):
+        self._obunachilar.remove(funksiya)
+    def joyla(self, xabar):
+        for f in self._obunachilar:
+            f(self.nom, xabar)
+
+def telegram(kanal, xabar):
+    print(f"[Telegram] Aziz <- {kanal}: {xabar}")
+
+def ombor(kanal, xabar):
+    print(f"[Ombor] {xabar.upper()}")
+
+k = Kanal("@oyd_yangiliklar")
+k.obuna_bol(telegram)
+k.obuna_bol(ombor)
+k.obuna_bol(lambda kanal, x: print(f"[Statistika] {len(x)} belgi"))
+k.joyla("Yangi buyurtma #1024")
+  </script></div>
+
+  <h3>4. Strategy — «jang taktikasi»</h3>
+  <p><b>Muammo:</b> navigator yo‘l vaqtini piyoda, avtomobil yoki metro bilan hisoblashi kerak; foydalanuvchi rejimni istalgan payt almashtiradi. Hamma algoritmni bitta metodga <code>if</code> bilan tiqish — OCP buzilishi. <b>G‘oya:</b> har bir algoritm — umumiy interfeysli alohida sinf (strategiya). Asosiy obyekt (kontekst) strategiyani <b>maydonda saqlaydi</b> va unga ishni topshiradi. Strategiyani ish vaqtida almashtirish mumkin.</p>
+  <pre class="code"><span class="code-cap">Main.java</span><span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Navigator nav = <span class="tk">new</span> Navigator(<span class="tk">new</span> Piyoda());
+        <span class="tb">System</span>.out.println(nav.yol(<span class="tn">6</span>));
+        nav.setStrategiya(<span class="tk">new</span> Avtomobil());               <span class="tc">// ish vaqtida almashtirish</span>
+        <span class="tb">System</span>.out.println(nav.yol(<span class="tn">6</span>));
+        nav.setStrategiya(km -&gt; <span class="ts">"Metro: "</span> + (km * <span class="tn">2</span> + <span class="tn">5</span>) + <span class="ts">" daqiqa"</span>);   <span class="tc">// lambda ham strategiya!</span>
+        <span class="tb">System</span>.out.println(nav.yol(<span class="tn">6</span>));
+    }
+}
+
+<span class="tk">interface</span> Marshrut { <span class="tb">String</span> hisobla(<span class="tk">int</span> km); }           <span class="tc">// yagona metod — funksional interfeys</span>
+
+<span class="tk">class</span> Piyoda <span class="tk">implements</span> Marshrut {
+    <span class="tk">public</span> <span class="tb">String</span> hisobla(<span class="tk">int</span> km) { <span class="tk">return</span> <span class="ts">"Piyoda: "</span> + km * <span class="tn">12</span> + <span class="ts">" daqiqa"</span>; }
+}
+
+<span class="tk">class</span> Avtomobil <span class="tk">implements</span> Marshrut {
+    <span class="tk">public</span> <span class="tb">String</span> hisobla(<span class="tk">int</span> km) { <span class="tk">return</span> <span class="ts">"Avtomobil: "</span> + (km * <span class="tn">2</span> + <span class="tn">3</span>) + <span class="ts">" daqiqa"</span>; }
+}
+
+<span class="tk">class</span> Navigator {                                        <span class="tc">// Context</span>
+    <span class="tk">private</span> Marshrut strategiya;
+    Navigator(Marshrut s) { <span class="tk">this</span>.strategiya = s; }
+    <span class="tk">void</span> setStrategiya(Marshrut s) { <span class="tk">this</span>.strategiya = s; }
+    <span class="tb">String</span> yol(<span class="tk">int</span> km) { <span class="tk">return</span> strategiya.hisobla(km); }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>Piyoda: 72 daqiqa
+Avtomobil: 15 daqiqa
+Metro: 17 daqiqa</pre></div>
+  <p>E’tibor bering: <code>Marshrut</code>da bitta abstrakt metod bor, shuning uchun uni <b>lambda</b> bilan ham berish mumkin. Lambda ifodalarni 13-laboratoriya ishida batafsil o‘rganasiz. Python’da funksiyalar «birinchi darajali» obyekt bo‘lgani uchun strategiya ko‘pincha oddiy funksiya bo‘ladi:</p>
+  <div class="w-py" data-title="Strategy Python’da" data-desc="Yangi strategiya qo‘shing: velosiped — 4 daqiqa/km + 2 daqiqa.">
+  <script type="text/plain" class="kod">
+def piyoda(km):
+    return f"Piyoda: {km * 12} daqiqa"
+
+def avtomobil(km):
+    return f"Avtomobil: {km * 2 + 3} daqiqa"
+
+class Navigator:
+    def __init__(self, strategiya):
+        self.strategiya = strategiya
+    def yol(self, km):
+        return self.strategiya(km)
+
+nav = Navigator(piyoda)
+print(nav.yol(6))
+nav.strategiya = avtomobil
+print(nav.yol(6))
+nav.strategiya = lambda km: f"Metro: {km * 2 + 5} daqiqa"
+print(nav.yol(6))
+  </script></div>
+
+  <h3>Namunalar laboratoriyasi</h3>
+  <p>To‘rtala namunani o‘z qo‘lingiz bilan «ishlating». Har bir yorliqda pastda — shu harakatga mos Java qatori.</p>
+  <div class="card" id="m12-pl">
+    <style>
+      #m12-pl .pl-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #m12-pl .pl-p{display:none}
+      #m12-pl .pl-p.on{display:block}
+      #m12-pl .pl-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+      #m12-pl input[type=text],#m12-pl select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:10px;padding:6px 10px;font:14px var(--f-mono)}
+      #m12-pl input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+      #m12-pl .pl-obj{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+      #m12-pl .pl-chip{font:13px var(--f-mono);padding:6px 10px;border-radius:10px;border:2px solid var(--line-2);background:var(--surface-2)}
+      #m12-pl .pl-sub{min-width:150px;padding:8px 10px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);font-size:.9rem;transition:box-shadow .3s,border-color .3s}
+      #m12-pl .pl-sub.flash{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.35)}
+      #m12-pl .pl-sub b{display:block}
+      #m12-pl .pl-sub button{float:right;background:none;border:0;color:var(--bad);cursor:pointer;font-weight:700}
+      #m12-pl .pl-sub small{display:block;color:var(--text-2);margin-top:4px;min-height:1.2em}
+      #m12-pl .pl-log{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--code-bg);color:#CFFFE3;font:13px/1.6 var(--f-mono);white-space:pre-wrap;min-height:2.4em}
+      #m12-pl .pl-res{font:700 1.15rem var(--f-mono);color:var(--accent);margin:6px 0}
+      #m12-pl .pl-bad{color:var(--bad)}
+    </style>
+    <h4 style="margin-top:0">:ik-asbob: Namunalar laboratoriyasi</h4>
+    <div class="pl-tabs"><button class="btn sm primary" type="button" data-p="s">Singleton</button><button class="btn sm" type="button" data-p="f">Factory</button><button class="btn sm" type="button" data-p="o">Observer</button><button class="btn sm" type="button" data-p="t">Strategy</button></div>
+    <div class="pl-p on" data-p="s">
+      <p style="margin:0">Ikkala usulda obyekt so‘rab ko‘ring va xotirada nechta obyekt paydo bo‘lishini kuzating.</p>
+      <div class="pl-row"><button class="btn sm pl-snew" type="button">new Sozlamalar()</button><button class="btn sm primary pl-sget" type="button">Sozlamalar.getInstance()</button><button class="btn sm pl-sr" type="button">:ik-takror: Tozalash</button></div>
+      <div class="pl-res pl-scount">Xotirada: 0 ta obyekt</div>
+      <div class="pl-obj pl-sobj"></div>
+      <div class="pl-log pl-slog">// o‘zgaruvchilar shu yerda paydo bo‘ladi</div>
+    </div>
+    <div class="pl-p" data-p="f">
+      <p style="margin:0">Mijoz faqat satr beradi — qaysi sinf yaratilishini fabrika hal qiladi.</p>
+      <div class="pl-row"><input type="text" class="pl-fin" value="payme" aria-label="To‘lov turi" list="m12-fl"><datalist id="m12-fl"><option value="payme"><option value="click"><option value="uzcard"><option value="naqd"></datalist><input type="text" class="pl-fsum" value="50000" aria-label="Summa" style="width:110px"><button class="btn sm primary pl-fgo" type="button">TolovFabrikasi.yarat(...)</button></div>
+      <div class="pl-res pl-fres">—</div>
+      <div class="pl-log pl-flog"></div>
+    </div>
+    <div class="pl-p" data-p="o">
+      <p style="margin:0">Kanal <b>@oyd_yangiliklar</b>. Obunachi qo‘shing, post joylang, keyin kimdirni obunadan chiqaring.</p>
+      <div class="pl-row"><input type="text" class="pl-oname" placeholder="Ism yoki manzil" aria-label="Obunachi"><select class="pl-otype" aria-label="Turi"><option>Telegram</option><option>Email</option><option>SMS</option></select><button class="btn sm pl-oadd" type="button">:ik-plus: obunaBol()</button></div>
+      <div class="pl-obj pl-osubs"></div>
+      <div class="pl-row"><input type="text" class="pl-opost" value="Ertaga 12-dars: Design Patterns" aria-label="Post matni" style="flex:1;min-width:200px"><button class="btn sm primary pl-ogo" type="button">:ik-yuborish: joyla()</button></div>
+      <div class="pl-log pl-olog"></div>
+    </div>
+    <div class="pl-p" data-p="t">
+      <p style="margin:0">Kontekst (<code>Navigator</code>) o‘zgarmaydi — faqat strategiya almashadi.</p>
+      <div class="pl-row"><span>Masofa: <b class="pl-tkm">6</b> km</span><input type="range" class="pl-trng" min="1" max="20" value="6" aria-label="Masofa"></div>
+      <div class="pl-row pl-tbtn"></div>
+      <div class="pl-res pl-tres"></div>
+      <div class="pl-log pl-tlog"></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m12-pl'); if(!w) return;
+    function q(s){return w.querySelector(s);}
+    function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+    [].forEach.call(w.querySelectorAll('.pl-tabs button'),function(b){b.addEventListener('click',function(){
+      [].forEach.call(w.querySelectorAll('.pl-tabs button'),function(x){x.classList.toggle('primary',x===b);});
+      [].forEach.call(w.querySelectorAll('.pl-p'),function(p){p.classList.toggle('on',p.getAttribute('data-p')===b.getAttribute('data-p'));});
+    });});
+    /* Singleton */
+    var objs=[],vars=[],inst=null,rang=['#FBBF24','#60A5FA','#34D399','#A78BFA','#FB7185','#F472B6','#22D3EE'];
+    function hex(){return Math.floor(Math.random()*0xfffffff).toString(16);}
+    function sdraw(){
+      q('.pl-scount').textContent='Xotirada: '+objs.length+' ta Sozlamalar obyekti';
+      q('.pl-sobj').innerHTML=objs.map(function(o,i){return '<span class="pl-chip" style="border-color:'+rang[i%rang.length]+'">Sozlamalar@'+o+'</span>';}).join('');
+      var L=vars.map(function(v,i){return 'Sozlamalar s'+(i+1)+' = '+v.how+';   // -> @'+v.id;});
+      if(vars.length>1){var a=vars[vars.length-2],b=vars[vars.length-1];L.push('s'+(vars.length-1)+' == s'+vars.length+'  ->  '+(a.id===b.id));}
+      q('.pl-slog').textContent=L.length?L.slice(-7).join('\n'):'// o‘zgaruvchilar shu yerda paydo bo‘ladi';
+    }
+    q('.pl-snew').addEventListener('click',function(){var id=hex();objs.push(id);vars.push({how:'new Sozlamalar()',id:id});sdraw();});
+    q('.pl-sget').addEventListener('click',function(){if(!inst){inst=hex();objs.push(inst);}vars.push({how:'Sozlamalar.getInstance()',id:inst});sdraw();});
+    q('.pl-sr').addEventListener('click',function(){objs=[];vars=[];inst=null;sdraw();});
+    sdraw();
+    /* Factory */
+    var FB={payme:'PaymeTolov',click:'ClickTolov',uzcard:'UzcardTolov'}, fl=[];
+    q('.pl-fgo').addEventListener('click',function(){
+      var t=q('.pl-fin').value.trim(), s=parseInt(q('.pl-fsum').value,10)||0, r=q('.pl-fres');
+      if(FB[t]){ r.className='pl-res pl-fres'; r.textContent='-> new '+FB[t]+'()'; fl.push('Tolov t = TolovFabrikasi.yarat("'+t+'");  // '+FB[t]+'\nt.tola('+s+')  ->  "'+FB[t].replace('Tolov','')+' orqali '+s+' so‘m to‘landi"'); }
+      else { r.className='pl-res pl-fres pl-bad'; r.textContent='IllegalArgumentException'; fl.push('TolovFabrikasi.yarat("'+t+'")  ->  IllegalArgumentException: Noma’lum to‘lov turi: '+t); }
+      q('.pl-flog').textContent=fl.slice(-4).join('\n');
+    });
+    /* Observer */
+    var subs=[{n:'Aziz',t:'Telegram'},{n:'malika@mail.uz',t:'Email'}], ol=[];
+    function odraw(){
+      var box=q('.pl-osubs'); box.innerHTML='';
+      if(!subs.length) box.innerHTML='<span class="pl-chip">Obunachilar yo‘q</span>';
+      subs.forEach(function(s,i){var d=document.createElement('div');d.className='pl-sub';d.innerHTML='<button type="button" title="obunaniBekorQil()">×</button><b>'+esc(s.n)+'</b>'+esc(s.t)+'Obunachi<small>'+(s.last?esc(s.last):'—')+'</small>';
+        d.querySelector('button').addEventListener('click',function(){ol.push('kanal.obunaniBekorQil('+s.n+');');subs.splice(i,1);odraw();olog();});box.appendChild(d);});
+    }
+    function olog(){q('.pl-olog').textContent=ol.slice(-6).join('\n');}
+    q('.pl-oadd').addEventListener('click',function(){var n=q('.pl-oname').value.trim();if(!n)return;var t=q('.pl-otype').value;subs.push({n:n,t:t});ol.push('kanal.obunaBol(new '+t+'Obunachi("'+n+'"));');q('.pl-oname').value='';odraw();olog();});
+    q('.pl-ogo').addEventListener('click',function(){
+      var x=q('.pl-opost').value.trim()||'(bo‘sh post)'; ol.push('kanal.joyla("'+x+'");  // '+subs.length+' ta yangilan() chaqiruvi');
+      subs.forEach(function(s){s.last=x;}); odraw(); olog();
+      [].forEach.call(w.querySelectorAll('.pl-sub'),function(d,i){setTimeout(function(){d.classList.add('flash');setTimeout(function(){d.classList.remove('flash');},500);},i*180);});
+    });
+    odraw();
+    /* Strategy */
+    var ST=[['Piyoda',function(k){return k*12;}],['Velosiped',function(k){return k*4+2;}],['Avtomobil',function(k){return k*2+3;}],['Metro',function(k){return k*2+5;}]], cur=0, tl=[];
+    var tb=q('.pl-tbtn');
+    ST.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.className='btn sm'+(i===0?' primary':'');b.textContent=s[0];
+      b.addEventListener('click',function(){cur=i;[].forEach.call(tb.children,function(x,j){x.classList.toggle('primary',j===i);});tl.push('nav.setStrategiya(new '+s[0]+'());');tdraw();});tb.appendChild(b);});
+    function tdraw(){var km=+q('.pl-trng').value;q('.pl-tkm').textContent=km;var s=ST[cur];q('.pl-tres').textContent=s[0]+': '+s[1](km)+' daqiqa';
+      var cmp=ST.map(function(x){return x[0]+'='+x[1](km);}).join(', ');q('.pl-tlog').textContent=tl.slice(-3).concat(['nav.yol('+km+')  ->  "'+s[0]+': '+s[1](km)+' daqiqa"','// solishtiring: '+cmp]).join('\n');}
+    q('.pl-trng').addEventListener('input',tdraw); tdraw();
+  })();
+  </script>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 12.1-mavzu"><script type="application/json">
+  [{"s":"Singleton’da konstruktor <code>public</code> bo‘lishi kerak.","a":false,"e":"Konstruktor <code>private</code> — aks holda har kim <code>new</code> bilan yangi nusxa yaratadi."},
+   {"s":"Factory mijozni aniq sinflarni bilishdan ozod qiladi.","a":true,"e":"Mijoz interfeys bilan ishlaydi, aniq sinfni fabrika tanlaydi."},
+   {"s":"Observer’da subyekt har bir obunachining aniq turini bilishi shart.","a":false,"e":"Subyekt faqat umumiy interfeysni (yoki chaqiriladigan obyektni) biladi."},
+   {"s":"Strategy’da algoritmni ish vaqtida almashtirish mumkin.","a":true,"e":"Kontekst strategiyani maydonda saqlaydi va setter orqali almashtiradi."},
+   {"s":"Singleton, Factory Method — xulq namunalari.","a":false,"e":"Ular yaratuvchi (creational) namunalar. Observer va Strategy — xulq namunalari."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Amaliy qo‘llanilishi" data-sub="12.2-mavzu">
+  <h2>Ularning amaliy qo‘llanilishi misollar bilan ko‘rsatiladi</h2>
+  <p class="lead-p">Namunalar faqat darslikda emas — siz har kuni ishlatadigan kutubxonalarda yashaydi. Ularni tanib olish begona kodni tez tushunishga yordam beradi.</p>
+  <div class="table-wrap"><div class="cap">12.3-jadval. Java va Python kutubxonalaridagi namunalar</div>
+  <table><thead><tr><th>Namuna</th><th>Java’da</th><th>Python’da</th></tr></thead><tbody>
+    <tr><td>Singleton</td><td><code>Runtime.getRuntime()</code> — JVM muhiti yagona</td><td>Modullar (<code>import config</code> — bir marta yuklanadi); <code>None</code>, <code>True</code></td></tr>
+    <tr><td>Factory</td><td><code>List.of(...)</code>, <code>Integer.valueOf(...)</code>, <code>Calendar.getInstance()</code>, <code>NumberFormat.getInstance()</code></td><td><code>open()</code>: <code>"r"</code> rejimida matn oqimi, <code>"rb"</code> da baytli oqim obyektini qaytaradi</td></tr>
+    <tr><td>Observer</td><td>Swing’dagi <code>button.addActionListener(...)</code>, <code>PropertyChangeListener</code></td><td>tkinter’dagi <code>command=</code> va <code>bind()</code> qayta chaqiruvlari (13-ma’ruza)</td></tr>
+    <tr><td>Strategy</td><td><code>list.sort(Comparator)</code>, <code>Collections.sort(list, comparator)</code></td><td><code>sorted(data, key=...)</code>, <code>max(data, key=...)</code></td></tr>
+  </tbody></table></div>
+  <p>Eng ko‘p uchraydigan Strategy — saralash. <code>Comparator</code> — «qanday solishtirish» strategiyasi; saralash algoritmi esa o‘zgarmaydi:</p>
+  <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
+<span class="tk">import</span> java.util.<span class="tb">Comparator</span>;
+<span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">record</span> Talaba(<span class="tb">String</span> ism, <span class="tk">int</span> ball) { }
+
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">List</span>&lt;Talaba&gt; guruh = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;(<span class="tb">List</span>.of(
+            <span class="tk">new</span> Talaba(<span class="ts">"Malika"</span>, <span class="tn">91</span>), <span class="tk">new</span> Talaba(<span class="ts">"Aziz"</span>, <span class="tn">78</span>), <span class="tk">new</span> Talaba(<span class="ts">"Bobur"</span>, <span class="tn">85</span>)));
+        guruh.sort(<span class="tb">Comparator</span>.comparing(Talaba::ism));                 <span class="tc">// 1-strategiya: ism</span>
+        <span class="tb">System</span>.out.println(guruh);
+        guruh.sort(<span class="tb">Comparator</span>.comparingInt(Talaba::ball).reversed());  <span class="tc">// 2-strategiya: ball</span>
+        <span class="tb">System</span>.out.println(guruh.get(<span class="tn">0</span>).ism() + <span class="ts">" birinchi o‘rinda"</span>);
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>[Talaba[ism=Aziz, ball=78], Talaba[ism=Bobur, ball=85], Talaba[ism=Malika, ball=91]]
+Malika birinchi o‘rinda</pre></div>
+
+  <h3>Keys: marketplace buyurtma tizimi</h3>
+  <p>Haqiqiy tizimlarda namunalar yolg‘iz yashamaydi. Mini-marketplace’da to‘rtalasi birga ishlaydi:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Singleton: <code>Sozlamalar</code></h4><p style="margin:0">Valyuta, QQS stavkasi, server manzili — butun ilova uchun bitta.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Factory: <code>TolovFabrikasi</code></h4><p style="margin:0">Foydalanuvchi tanlagan satrdan kerakli to‘lov obyektini yaratadi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Observer: <code>Buyurtma</code> hodisalari</h4><p style="margin:0">«To‘landi» hodisasiga SMS, ombor va analitika obuna bo‘lgan.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Strategy: <code>Yetkazish</code></h4><p style="margin:0">Standart, ekspress yoki do‘kondan olib ketish — narx algoritmi almashadi.</p></div>
+  </div>
+  <div class="w-py" data-title="To‘rt namuna bitta tizimda" data-desc="Kodni o‘qing, ishga tushiring va har bir namuna qayerda ekanini toping (izohlarda belgilangan). So‘ng yetkazish strategiyasini «olib_ketish» ga almashtiring." data-rows="24">
+  <script type="text/plain" class="kod">
+class Sozlamalar:                         # Singleton
+    _i = None
+    def __new__(cls):
+        if cls._i is None:
+            cls._i = super().__new__(cls)
+            cls._i.valyuta = "so‘m"
+        return cls._i
+
+class Payme:
+    def tola(self, s): return f"Payme: {s} {Sozlamalar().valyuta} to‘landi"
+class Click:
+    def tola(self, s): return f"Click: {s} {Sozlamalar().valyuta} to‘landi"
+def tolov_yarat(turi):                    # Factory
+    return {"payme": Payme, "click": Click}[turi]()
+
+YETKAZISH = {                             # Strategy
+    "standart": lambda s: 15000,
+    "ekspress": lambda s: 30000,
+    "olib_ketish": lambda s: 0,
+}
+
+class Buyurtma:                           # Observer (subyekt)
+    def __init__(self, raqam, summa, yetkazish):
+        self.raqam, self.summa = raqam, summa
+        self.yetkazish = YETKAZISH[yetkazish]
+        self.tinglovchilar = []
+    def tolash(self, turi):
+        jami = self.summa + self.yetkazish(self.summa)
+        print(tolov_yarat(turi).tola(jami))
+        for t in self.tinglovchilar:
+            t(self)
+
+b = Buyurtma(1024, 185000, "standart")
+b.tinglovchilar.append(lambda b: print(f"SMS: #{b.raqam} to‘landi"))
+b.tinglovchilar.append(lambda b: print(f"Ombor: #{b.raqam} ni yig‘ish boshlandi"))
+b.tolash("payme")
+  </script></div>
+
+  <h3>Qaysi namunani qachon tanlash kerak?</h3>
+  <div class="table-wrap"><div class="cap">12.4-jadval. Muammo → namuna</div>
+  <table><thead><tr><th>Agar muammo…</th><th>Namuna</th><th>Ehtiyot bo‘ling</th></tr></thead><tbody>
+    <tr><td>…«bu narsa butun tizimda bitta bo‘lishi shart» bo‘lsa</td><td>Singleton</td><td>Global holat — testlash qiyin; ko‘pincha DI yaxshiroq</td></tr>
+    <tr><td>…«qaysi sinfni yaratishni ish vaqtida aniqlash kerak» bo‘lsa</td><td>Factory</td><td>Bitta sinf yaratilsa — fabrika ortiqcha</td></tr>
+    <tr><td>…«bir hodisaga ko‘p tomon javob berishi kerak» bo‘lsa</td><td>Observer</td><td>Obunani bekor qilishni unutish — «xotira oqishi»; xabarlar tartibi kafolatlanmasligi mumkin</td></tr>
+    <tr><td>…«bir ishning bir necha usuli bor va ular almashadi» bo‘lsa</td><td>Strategy</td><td>Faqat 2 ta o‘zgarmas variant bo‘lsa — oddiy <code>if</code> yetarli</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Diqqat: namuna — dori, vitamin emas</span><p>Yangi o‘rgangan namunani hamma joyga tiqish — boshlovchilarning klassik xatosi («bolg‘asi bor odamga hamma narsa mix bo‘lib ko‘rinadi»). Singleton ko‘pincha <b>anti-namuna</b> sifatida tilga olinadi: u yashirin global o‘zgaruvchiga aylanib, sinflar orasidagi bog‘liqlikni yashiradi va unit testlarni qiyinlashtiradi. Qoida: avval muammo, keyin namuna (KISS, YAGNI).</p></div>
+
+  <div class="w-match" data-title="Vaziyatni namunaga moslang"><script type="application/json">
+  [["YouTube kanalga yangi video chiqqanda barcha obunachilarga bildirishnoma","Observer"],["Ilovada bitta ma’lumotlar bazasi ulanishlari hovuzi (pool) bo‘lishi kerak","Singleton"],["Foydalanuvchi «PDF», «Excel» yoki «CSV» tanlaydi — mos eksportchi obyekt yaratiladi","Factory"],["Saralashda «narx bo‘yicha», «reyting bo‘yicha», «yangilari» rejimlari","Strategy"],["Swing’da tugmaga addActionListener orqali reaksiya ulash","Observer"],["Integer.valueOf(42) va List.of(1, 2, 3) statik metodlari","Factory"]]
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-boss: o‘z Telegram kanalingizni yozing (Observer)</h3>
+    <p><code>Kanal</code> sinfini yozing: <code>obuna(obunachi)</code> — ro‘yxat oxiriga qo‘shadi; <code>bekor(ism)</code> — shu ismli obunachini o‘chiradi (bo‘lmasa, hech narsa qilmaydi); <code>joyla(xabar)</code> — barcha obunachilarning <code>yangilan(xabar)</code> metodini <b>obuna tartibida</b> chaqiradi va nechta obunachiga yetkazilganini qaytaradi. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Kanal (Observer)" data-stdin="5\nOBUNA Aziz\nOBUNA Malika\nPOST Yangi dars chiqdi\nBEKOR Aziz\nPOST Test ertaga" data-rows="22">
+    <script type="text/plain" class="kod">
+class Obunachi:
+    def __init__(self, ism):
+        self.ism = ism
+        self.qabul = 0
+    def yangilan(self, xabar):
+        self.qabul += 1
+        print(f"{self.ism} <- {xabar}")
+
+class Kanal:
+    pass   # __init__, obuna, bekor, joyla
+
+# --- tegmang ---
+kanal = Kanal()
+odamlar = {}
+for _ in range(int(input())):
+    buyruq, _, qolgan = input().partition(" ")
+    if buyruq == "OBUNA":
+        odamlar[qolgan] = Obunachi(qolgan)
+        kanal.obuna(odamlar[qolgan])
+    elif buyruq == "BEKOR":
+        kanal.bekor(qolgan)
+    elif buyruq == "POST":
+        n = kanal.joyla(qolgan)
+        print(f"-- {n} ta obunachiga yetkazildi")
+print("Jami:", ", ".join(f"{o.ism}={o.qabul}" for o in odamlar.values()))
+    </script>
+    <script type="application/json" class="testlar">[{"in":"5\nOBUNA Aziz\nOBUNA Malika\nPOST Yangi dars chiqdi\nBEKOR Aziz\nPOST Test ertaga","out":"Aziz <- Yangi dars chiqdi\nMalika <- Yangi dars chiqdi\n-- 2 ta obunachiga yetkazildi\nMalika <- Test ertaga\n-- 1 ta obunachiga yetkazildi\nJami: Aziz=1, Malika=2","nom":"obuna va bekor"},{"in":"3\nPOST Salom\nOBUNA Bobur\nBEKOR Sardor","out":"-- 0 ta obunachiga yetkazildi\nJami: Bobur=0","nom":"bo‘sh kanal, yo‘q odamni bekor qilish"},{"in":"5\nOBUNA Ali\nOBUNA Vali\nOBUNA G‘ani\nBEKOR Vali\nPOST Ma’ruza 12","out":"Ali <- Ma’ruza 12\nG‘ani <- Ma’ruza 12\n-- 2 ta obunachiga yetkazildi\nJami: Ali=1, Vali=0, G‘ani=1","nom":"o‘rtadagini o‘chirish"}]</script>
+    <script type="text/plain" class="yechim">
+class Obunachi:
+    def __init__(self, ism):
+        self.ism = ism
+        self.qabul = 0
+    def yangilan(self, xabar):
+        self.qabul += 1
+        print(f"{self.ism} <- {xabar}")
+
+class Kanal:
+    def __init__(self):
+        self.obunachilar = []
+    def obuna(self, o):
+        self.obunachilar.append(o)
+    def bekor(self, ism):
+        self.obunachilar = [o for o in self.obunachilar if o.ism != ism]
+    def joyla(self, xabar):
+        for o in self.obunachilar:
+            o.yangilan(xabar)
+        return len(self.obunachilar)
+
+# --- tegmang ---
+kanal = Kanal()
+odamlar = {}
+for _ in range(int(input())):
+    buyruq, _, qolgan = input().partition(" ")
+    if buyruq == "OBUNA":
+        odamlar[qolgan] = Obunachi(qolgan)
+        kanal.obuna(odamlar[qolgan])
+    elif buyruq == "BEKOR":
+        kanal.bekor(qolgan)
+    elif buyruq == "POST":
+        n = kanal.joyla(qolgan)
+        print(f"-- {n} ta obunachiga yetkazildi")
+print("Jami:", ", ".join(f"{o.ism}={o.qabul}" for o in odamlar.values()))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Singleton’da konstruktor <code>public</code> qoldirilgan</td><td>Har kim <code>new</code> qilib, ikkinchi nusxa yaratadi</td><td><code>private</code> konstruktor</td></tr>
+    <tr><td>Ko‘p oqimli dasturda <code>synchronized</code>siz lazy Singleton</td><td>Kamdan-kam, lekin ikki nusxa paydo bo‘ladi</td><td><code>synchronized</code>, holder sinfi yoki <code>enum</code></td></tr>
+    <tr><td>Singleton’ni «qulay global o‘zgaruvchi» sifatida ishlatish</td><td>Yashirin bog‘liqlik, testlar bir-biriga ta’sir qiladi</td><td>Bog‘liqlikni konstruktor orqali bering (DI)</td></tr>
+    <tr><td>Observer’da obunani bekor qilmaslik</td><td>Keraksiz obyektlar xotirada qoladi (xotira oqishi)</td><td>Ekran/obyekt yopilganda <code>obunaniBekorQil</code></td></tr>
+    <tr><td>Obunachilar ro‘yxatini aylanayotganda undan o‘chirish</td><td>Java’da <code>ConcurrentModificationException</code></td><td>Nusxasini aylanish yoki <code>CopyOnWriteArrayList</code></td></tr>
+    <tr><td>Strategiya sinfi kontekstning ichki maydonlariga kirib ketadi</td><td>Qattiq bog‘liqlik, almashtirish qiyin</td><td>Kerakli ma’lumotni parametr orqali bering</td></tr>
+    <tr><td>Har bir <code>new</code> uchun fabrika yozish</td><td>Ortiqcha murakkablik</td><td>Fabrika — tanlov bor joyda</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Namuna — nomlangan, sinalgan yechim g‘oyasi; GoF: 23 ta, 3 guruh (yaratuvchi, tuzilmaviy, xulq).</li>
+    <li><b>Singleton</b>: private konstruktor + static instance + getInstance().</li>
+    <li><b>Factory</b>: «qaysi sinf?» qarori bitta joyda; mijoz faqat interfeysni biladi.</li>
+    <li><b>Observer</b>: subyekt obunachilar ro‘yxatini saqlaydi va hodisada hammasiga xabar beradi.</li>
+    <li><b>Strategy</b>: algoritm — almashtiriladigan obyekt (yoki lambda); kontekst unga ishni topshiradi.</li>
+    <li>Avval muammo, keyin namuna; Singleton’ni suiiste’mol qilmang.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-qongiroq:</span><b>Bildirishnomalar</b>Telegram, YouTube, Instagram — obuna va xabar berish: Observer.</div>
+    <div><span class="e">:ik-xarita:</span><b>Navigatorlar</b>Piyoda, avtomobil, jamoat transporti — Strategy.</div>
+    <div><span class="e">:ik-tanga:</span><b>To‘lov shlyuzlari</b>Tanlangan usul bo‘yicha kerakli obyektni yaratish — Factory.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Dizayn namunasi — kutubxonadan import qilinadigan tayyor kod.","a":false,"e":"Namuna — yechim g‘oyasi va tuzilishi; har bir tilda o‘zingiz amalga oshirasiz."},
+   {"s":"<code>enum</code> yordamida Java’da Singleton yaratish mumkin.","a":true,"e":"<code>enum Sozlamalar { INSTANCE; }</code> — JVM bitta nusxani kafolatlaydi."},
+   {"s":"Java’dagi <code>Comparator</code> — Strategy namunasiga misol.","a":true,"e":"Saralash algoritmi o‘zgarmaydi, solishtirish strategiyasi almashadi."},
+   {"s":"Observer’da yangi obunachi turi qo‘shish uchun subyekt sinfini o‘zgartirish kerak.","a":false,"e":"Yangi tur umumiy interfeysni amalga oshiradi — subyekt o‘zgarmaydi (OCP)."},
+   {"s":"Singleton har doim eng yaxshi tanlov, chunki u xotirani tejaydi.","a":false,"e":"U global holat yaratadi va testlashni qiyinlashtiradi; faqat haqiqatan yagona resurs uchun."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="12-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"GoF kitobida nechta dizayn namunasi tasvirlangan?","o":["23","10","5","50"],"a":0,"e":"5 yaratuvchi, 7 tuzilmaviy, 11 xulq namunasi."},
+   {"q":"Qaysi namuna yaratuvchi (creational) guruhga kiradi?","o":["Singleton","Observer","Strategy","Iterator"],"a":0,"e":"Singleton obyekt yaratishni boshqaradi."},
+   {"q":"Singleton’ning konstruktori qanday bo‘ladi?","o":["private","public","protected","abstract"],"a":0,"e":"Tashqaridan new qilinmasligi uchun."},
+   {"q":"<code>getInstance()</code> birinchi chaqirilganda obyekt yaratilishi nima deyiladi?","o":["Kechiktirilgan yaratish (lazy initialization)","Erta yaratish (eager)","Klonlash","Serializatsiya"],"a":0,"e":"Obyekt faqat kerak bo‘lganda yaratiladi."},
+   {"q":"Factory namunasining asosiy foydasi nima?","o":["Mijoz kodi aniq sinflarga bog‘lanmaydi","Obyektlar tezroq ishlaydi","Xotira tejaladi","Vorislik kerak bo‘lmaydi"],"a":0,"e":"Qaysi sinfni yaratish qarori bitta joyga yig‘iladi."},
+   {"q":"Observer namunasida «subyekt» nimani saqlaydi?","o":["Obunachilar (kuzatuvchilar) ro‘yxatini","Barcha sinflar ro‘yxatini","Faqat bitta obunachini","Strategiyani"],"a":0,"e":"Va hodisa bo‘lganda ularning hammasiga xabar beradi."},
+   {"q":"Java Swing’dagi <code>button.addActionListener(...)</code> qaysi namunaga misol?","o":["Observer","Singleton","Factory","Strategy"],"a":0,"e":"Tugma — subyekt, listener — kuzatuvchi."},
+   {"q":"Strategy namunasida «kontekst» nima qiladi?","o":["Strategiyani saqlaydi va ishni unga topshiradi","Barcha algoritmlarni if bilan tanlaydi","Strategiyalarni yaratadi va yo‘q qiladi","Obunachilarga xabar beradi"],"a":0,"e":"Navigator strategiya maydoniga ega va yol() ni unga topshiradi."},
+   {"q":"<code>list.sort(Comparator.comparingInt(Talaba::ball))</code> da qaysi namuna ishlatilgan?","o":["Strategy","Observer","Singleton","Factory Method"],"a":0,"e":"Comparator — solishtirish strategiyasi."},
+   {"q":"Nima uchun Singleton ba’zan anti-namuna deyiladi?","o":["Global holat yaratib, bog‘liqlikni yashiradi va testlashni qiyinlashtiradi","U Java’da ishlamaydi","U juda ko‘p xotira oladi","U faqat C++ da bor"],"a":0,"e":"Shuning uchun ko‘pincha DI afzal ko‘riladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Dizayn namunasi nima? U kutubxonadan nimasi bilan farq qiladi?</summary><p>Takrorlanuvchi loyihalash muammosining nomlangan umumiy yechimi. Kutubxona — tayyor kod, namuna — har safar o‘z kodingizda amalga oshiriladigan g‘oya va tuzilma.</p></details>
+    <details class="qa"><summary>GoF namunalari qanday guruhlarga bo‘linadi?</summary><p>Yaratuvchi (5), tuzilmaviy (7) va xulq (11) namunalari — jami 23 ta.</p></details>
+    <details class="qa"><summary>Singleton’ni amalga oshirishning uchta sharti qaysi?</summary><p>Private konstruktor, private static nusxa maydoni, public static getInstance() metodi.</p></details>
+    <details class="qa"><summary>Ko‘p oqimli dasturda Singleton’ni qanday xavfsiz qilish mumkin?</summary><p><code>synchronized</code> getInstance, ichki statik «holder» sinfi yoki <code>enum</code> Singleton.</p></details>
+    <details class="qa"><summary>Simple Factory va Factory Method farqi nimada?</summary><p>Simple Factory — bitta metod/sinf tur bo‘yicha obyekt yaratadi; Factory Method — yaratish abstrakt metodga chiqariladi va vorislar o‘z obyektini yaratadi.</p></details>
+    <details class="qa"><summary>Observer namunasidagi rollarni ayting.</summary><p>Subyekt (obunachilar ro‘yxati, obuna/bekor qilish/xabar berish), kuzatuvchi interfeysi (yangilan) va aniq kuzatuvchilar.</p></details>
+    <details class="qa"><summary>Strategy namunasi qaysi SOLID tamoyillarini qo‘llab-quvvatlaydi?</summary><p>OCP (yangi algoritm — yangi sinf), SRP (har bir algoritm alohida), DIP (kontekst interfeysga bog‘liq).</p></details>
+    <details class="qa"><summary>Java standart kutubxonasidan har bir namunaga bittadan misol keltiring.</summary><p>Singleton — <code>Runtime.getRuntime()</code>; Factory — <code>List.of()</code>, <code>Calendar.getInstance()</code>; Observer — <code>addActionListener</code>; Strategy — <code>Comparator</code>.</p></details>
+    <details class="qa"><summary>Python’da Strategy ko‘pincha nima bilan amalga oshiriladi va nima uchun?</summary><p>Oddiy funksiya yoki lambda bilan, chunki Python’da funksiyalar birinchi darajali obyektlar — ularni o‘zgaruvchida saqlash va uzatish mumkin.</p></details>
+    <details class="qa"><summary>Namunalarni ortiqcha ishlatishning qanday xavfi bor?</summary><p>Keraksiz murakkablik, o‘qilishi qiyin kod, Singleton holatida — yashirin global holat va testlash muammolari.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Singleton Patternni amalga oshirish»</b>, <b>«Factory Patternni amalga oshirish»</b> va <b>«Observer Patternni qo‘llash»</b> (har biri 4 soat). Variantingizdagi tizim uchun:</p>
+  <ol class="num-list">
+    <li>Tizimda Singleton, Factory va Observer qayerda kerakligini asoslab, UML Class diagrammasini chizing.</li>
+    <li>Uchala namunani Java’da amalga oshiring (Singleton — ko‘p oqimga xavfsiz variantda); <code>main</code> metodida ishlashini ko‘rsating.</li>
+    <li>Bonus: tizimga bitta Strategy qo‘shing (masalan, narx yoki saralash usuli).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kutubxona: Konfiguratsiya (Singleton), Nashr fabrikasi — kitob/jurnal/e-kitob (Factory), yangi kitob kelganda kitobxonlarga xabar (Observer).","Onlayn kinoteatr: Sozlamalar, Kontent fabrikasi — film/serial/multfilm, yangi qism chiqqanda obunachilarga xabar.","Ob-havo stansiyasi: Datchiklar registri, Datchik fabrikasi, harorat o‘zgarganda displeylar yangilanishi.","Universitet portali: Ma’lumotlar bazasi ulanishi, Foydalanuvchi fabrikasi (talaba/o‘qituvchi/admin), baho qo‘yilganda talabaga xabar.","Restoran: Oshxona konfiguratsiyasi, Taom fabrikasi, buyurtma tayyor bo‘lganda ofitsiant va mijozga xabar.","RPG o‘yin: O‘yin dunyosi (Singleton), Dushman fabrikasi (ork, goblin, ajdar), qahramon darajasi oshganda yutuqlar tizimiga xabar.","Valyuta kurslari: Kurs manbai, Valyuta fabrikasi, kurs o‘zgarganda ilova vidjetlariga xabar.","Fitnes ilova: Foydalanuvchi profili, Mashg‘ulot fabrikasi (yugurish, suzish, velosiped), maqsadga yetganda xabar.","Logistika: Marshrut xizmati, Transport fabrikasi (yuk mashinasi, furgon, dron), yuk holati o‘zgarganda mijozga xabar.","Aqlli uy: Markaziy boshqaruv (Singleton), Qurilma fabrikasi, harakat datchigi ishlaganda chiroq va signalizatsiyaga xabar.","Onlayn test tizimi: Imtihon sozlamalari, Savol fabrikasi (test, ochiq, moslashtirish), vaqt tugaganda barcha talabalarga xabar.","Marketplace: Savatcha xizmati, Yetkazish fabrikasi, narx tushganda «kuzatilayotgan» mahsulot egalariga xabar."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Har bir namuna to‘g‘ri tanlangan va asoslangan, UML diagrammasi bor</td><td>1</td></tr>
+    <tr><td>Singleton to‘g‘ri (private konstruktor, ko‘p oqimga xavfsiz)</td><td>1</td></tr>
+    <tr><td>Factory va Observer to‘g‘ri ishlaydi, interfeyslar orqali</td><td>2</td></tr>
+    <tr><td>Kod toza, nomlar ma’noli, natija ekrani ilova qilingan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Namuna</b>Nomlangan, sinalgan yechim g‘oyasi; jamoa uchun umumiy til.</div>
+    <div><b>GoF</b>23 namuna: yaratuvchi, tuzilmaviy, xulq.</div>
+    <div><b>Singleton</b>Bitta nusxa: private konstruktor + getInstance(); ehtiyotkorlik bilan.</div>
+    <div><b>Factory</b>Yaratish qarori bitta joyda; mijoz interfeys bilan ishlaydi.</div>
+    <div><b>Observer</b>Obuna → hodisa → hammaga xabar; obunani bekor qilishni unutmang.</div>
+    <div><b>Strategy</b>Almashtiriladigan algoritm; Java’da Comparator, Python’da key=.</div>
+    <div><b>Kutubxonalarda</b>Runtime, List.of, addActionListener, sorted(key=) — namunalar hamma joyda.</div>
+    <div><b>Qoida</b>Avval muammo, keyin namuna: KISS va YAGNI.</div>
+  </div>
+</section>

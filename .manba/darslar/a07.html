@@ -1,0 +1,1065 @@
+<!--meta
+{
+  "lead": "6-ma’ruzada abstrakt sinf — «yarim tayyor uy» ekanini bildingiz. Bugun shunday uylarni o‘zingiz qurasiz: hisobotlar generatori (<b>shablon metod</b>), xodimlar ish haqi tizimi, ichimlik avtomati, parol qoidalari va smart-uy qurilmalari. Kompilyator qaysi «va’da»lar bajarilmaganini qanday ushlashini kontrakt tekshirgichida ko‘rasiz, Python’da esa <code>abc.ABC</code> bilan har bir topshiriq avtomatik tekshiriladi.",
+  "goals": [
+    "Java’da abstrakt sinf va abstrakt metodlarni e’lon qilib, ularni aniq vorislarda amalga oshira olasiz",
+    "abstract kalit so‘zi bilan bog‘liq kompilyatsiya xatolarini (final/private/static bilan birikma, bajarilmagan metod) taniy olasiz",
+    "Template Method namunasini abstrakt sinf yordamida qo‘llay olasiz: final shablon + abstrakt qadamlar + «ilmoq» metodlar",
+    "Python’da ABC, @abstractmethod, abstrakt property va zavod metodlari bilan ishlay olasiz",
+    "qisman amalga oshirilgan (oraliq) abstrakt sinflardan foydalanib, 3 pog‘onali ierarxiya qura olasiz"
+  ],
+  "z": "Va’da ber — vorisga bajartir",
+  "pyto": "Abstrakt sinf yozayotganda o‘zingizga ikki savol bering: <b>«Barcha vorislar uchun nima bir xil?»</b> — u tayyor metod bo‘ladi. <b>«Nima har birida boshqacha?»</b> — u abstrakt metod bo‘ladi. Shu ikki ro‘yxat tayyor bo‘lsa, sinf o‘zi yozilib ketadi."
+}
+-->
+<div class="hook"><b class="q">Nega dekanatdagi barcha hisobotlar bir xil «qolipda»: sarlavha, asosiy qism, imzo?</b><p>Chunki qolip (shablon) bitta, har bir hisobot faqat <b>o‘z mazmunini</b> qo‘yadi: davomat hisoboti — kelganlar sonini, baholar hisoboti — o‘rtacha ballni. Dasturda ham shunday: abstrakt sinf qolipni va tartibni qat’iy belgilaydi, vorislar esa «bo‘sh kataklar»ni to‘ldiradi. Biror voris katakni to‘ldirishni unutsa — kompilyator uni dastur ishga tushmasdanoq ushlaydi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"abstract class","d":"Obyekti yaratilmaydigan sinf. Maydonlar, konstruktor, tayyor va abstrakt metodlarga ega bo‘lishi mumkin."},
+   {"t":"Abstrakt metod","d":"Tanasiz metod: <code>abstract double yuza();</code>. Aniq voris uni albatta amalga oshiradi."},
+   {"t":"Aniq (concrete) sinf","d":"Barcha abstrakt metodlari amalga oshirilgan, obyekti yaratiladigan sinf."},
+   {"t":"Oraliq abstrakt sinf","d":"Otasining abstrakt metodlaridan bir qismini amalga oshirgan, lekin o‘zi ham abstrakt qolgan sinf."},
+   {"t":"Template Method (shablon metod)","d":"Ota sinfdagi final metod algoritm qadamlari tartibini belgilaydi; qadamlarning o‘zi abstrakt — vorislar yozadi."},
+   {"t":"Ilmoq metod (hook)","d":"Ota sinfdagi sukut bo‘yicha amalga oshirilgan metod: voris xohlasa override qiladi, xohlamasa — yo‘q."},
+   {"t":"Anonim sinf","d":"Java: nomsiz voris sinfni joyida yaratish: <code>new Shakl() { double yuza() { … } }</code>."},
+   {"t":"ABC, @abstractmethod","d":"Python’da abstrakt sinf va metodlar. Abstrakt metodi qolgan sinf obyekti yaratilsa — <code>TypeError</code>."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Abstrakt sinflar bilan ishlash ko‘nikmasini hosil qilish: umumiy va o‘zgaruvchan qismlarni ajratib abstrakt sinf loyihalash, Java’da abstrakt metodlar va shablon metodni qo‘llash, kompilyatsiya xatolarini tahlil qilish; Python’da <code>abc</code> moduli bilan ekvivalent tizimlarni yozish va testlash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter; JDK 17+ va IntelliJ IDEA (abstrakt metodlarni avtomatik yaratish: <b>Alt+Enter → Implement methods</b> yoki <b>Ctrl+I</b>); terminalda <code>javac Main.java</code>, so‘ng <code>java Main</code>; Python topshiriqlari — shu sahifada.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatma va «abstract qoidalari» jadvalini o‘qing.</li>
+    <li>Namunaviy topshiriq: hisobotlar generatorini (Template Method) Java’da yozing va natijani solishtiring.</li>
+    <li>Kontrakt tekshirgichida qaysi holatda kompilyatsiya o‘tishi va obyekt yaratilishini sinab ko‘ring.</li>
+    <li>Sinov ishlarida kompilyator javobini oldindan ayting.</li>
+    <li>7 ta mustaqil topshiriqni Python’da bajaring, so‘ng Boss level — smart-uy.</li>
+    <li>Hisobotni tayyorlang va Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Hisobotlar generatori (Java): kod, natija va o‘zingiz qo‘shgan uchinchi hisobot turi</li>
+    <li data-pts="1">IntelliJ’da abstrakt metod yozilmaganda chiqqan xato matni (ekran rasmi) va uni Implement methods bilan tuzatish</li>
+    <li data-pts="1">Python topshiriqlari: kod va testlar natijasi</li>
+    <li data-pts="1">Boss level (smart-uy) kodi va UML sxemasi («abstract» belgilari bilan)</li>
+    <li data-pts="1">Xulosa: qaysi metodlarni abstrakt, qaysilarini tayyor qildingiz va nega (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">7.1-jadval. abstract qoidalari (Java)</div>
+  <table><thead><tr><th>Yozuv</th><th>Mumkinmi?</th><th>Izoh / xato matni</th></tr></thead><tbody>
+    <tr><td><code>abstract class A { }</code> (abstrakt metodsiz)</td><td>✓</td><td>shunchaki obyekt yaratishni taqiqlaydi</td></tr>
+    <tr><td>Abstrakt sinfda konstruktor, maydon, tayyor metod</td><td>✓</td><td>vorislar <code>super(...)</code> bilan foydalanadi</td></tr>
+    <tr><td><code>class A { abstract void f(); }</code></td><td>✕</td><td><i>A is not abstract and does not override abstract method f() in A</i></td></tr>
+    <tr><td><code>new A()</code> (A abstrakt)</td><td>✕</td><td><i>A is abstract; cannot be instantiated</i></td></tr>
+    <tr><td><code>abstract final void f();</code></td><td>✕</td><td><i>illegal combination of modifiers: abstract and final</i></td></tr>
+    <tr><td><code>private abstract void f();</code></td><td>✕</td><td><i>illegal combination of modifiers: abstract and private</i></td></tr>
+    <tr><td><code>static abstract void f();</code></td><td>✕</td><td><i>illegal combination of modifiers: abstract and static</i></td></tr>
+    <tr><td>Abstrakt voris otaning abstrakt metodini yozmasligi</td><td>✓</td><td>majburiyat keyingi aniq vorisga o‘tadi</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">7.2-jadval. Java → Python</div>
+  <table><thead><tr><th>Java</th><th>Python</th></tr></thead><tbody>
+    <tr><td><code>abstract class Shakl</code></td><td><code>class Shakl(ABC):</code></td></tr>
+    <tr><td><code>abstract double yuza();</code></td><td><code>@abstractmethod</code><br><code>def yuza(self): ...</code></td></tr>
+    <tr><td>Xato vaqti: kompilyatsiya</td><td>Xato vaqti: obyekt yaratish (<code>TypeError</code>)</td></tr>
+    <tr><td><code>public final String yarat()</code> (shablon)</td><td>oddiy metod (Python’da final yo‘q; <code>typing.final</code> faqat tekshiruvchilar uchun)</td></tr>
+    <tr><td>Abstrakt getter: <code>abstract int getOyoq();</code></td><td><code>@property</code> + <code>@abstractmethod</code></td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Abstrakt metodi bo‘lmagan sinfni ham abstract deb e’lon qilish mumkin.","a":true,"e":"Masalan, faqat umumiy kod saqlovchi, lekin o‘zi ma’nosiz bo‘lgan ota sinf."},
+   {"s":"Abstrakt metod final bo‘la oladi.","a":false,"e":"final — override taqiqlanadi, abstract — override shart. Bir-biriga zid."},
+   {"s":"Abstrakt sinfning vorisi ham abstrakt bo‘lishi mumkin.","a":true,"e":"Shunda u otasining abstrakt metodlarini yozmasligi mumkin — majburiyat keyingi vorisga o‘tadi."},
+   {"s":"Python’da @abstractmethod ishlashi uchun sinf ABC dan meros olishi (yoki ABCMeta) kerak.","a":true,"e":"Aks holda dekorator hech narsani taqiqlamaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Abstrakt sinflar bilan ishlash" data-sub="7.1-mavzu">
+  <h2>Abstrakt sinflar bilan ishlash</h2>
+  <p class="lead-p">Namunaviy topshiriqda abstrakt sinfning eng kuchli qo‘llanishi — Template Method namunasini quramiz. So‘ng kontrakt tekshirgichida kompilyator va Python «hakami»ni sinaymiz.</p>
+
+  <h3>Namunaviy topshiriq: dekanat hisobotlari (Java, Template Method)</h3>
+  <p><b>Shart:</b> barcha hisobotlar bir xil tuzilishga ega: sarlavha (<code>=== Nom | Guruh ===</code>), asosiy qism, imzo. Tartibni vorislar buzolmasin. Davomat hisoboti kelganlar foizini, baholar hisoboti o‘rtacha ballni chiqaradi; imzo sukut bo‘yicha «Dekanat», baholar hisobotida — «Kafedra mudiri».</p>
+  <ol class="steps">
+    <li><div class="st-title">Bir xil qism → tayyor kod</div><p>Hisobot tuzish tartibi va sarlavha formati — <code>Hisobot</code> sinfida. Tartib metodi <code>final</code>: vorislar uni o‘zgartira olmaydi.</p></li>
+    <li><div class="st-title">Har xil qism → abstrakt metod</div><p><code>nom()</code> va <code>tana()</code> — har bir hisobotda boshqacha, ularni otada yozib bo‘lmaydi → <code>abstract</code>.</p></li>
+    <li><div class="st-title">Ko‘pincha bir xil → ilmoq (hook)</div><p><code>imzo()</code> sukut bo‘yicha «Dekanat» qaytaradi; kerak bo‘lgan voris uni override qiladi.</p></li>
+    <li><div class="st-title">Kirish darajalari</div><p>Qadamlar <code>protected</code> (faqat ierarxiya uchun), shablon <code>public final</code>, yordamchi <code>sarlavha()</code> esa <code>private</code>.</p></li>
+  </ol>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">abstract</span> <span class="tk">class</span> Hisobot {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> guruh;
+
+    Hisobot(<span class="tb">String</span> guruh) { <span class="tk">this</span>.guruh = guruh; }
+
+    <span class="tc">// Shablon metod: tartib qat'iy, vorislar o'zgartira olmaydi</span>
+    <span class="tk">public</span> <span class="tk">final</span> <span class="tb">String</span> yarat() {
+        <span class="tk">return</span> sarlavha() + <span class="ts">"\n"</span> + tana() + <span class="ts">"\n"</span> + imzo();
+    }
+
+    <span class="tk">private</span> <span class="tb">String</span> sarlavha() { <span class="tk">return</span> <span class="ts">"=== "</span> + nom() + <span class="ts">" | "</span> + guruh + <span class="ts">" ==="</span>; }
+
+    <span class="tk">protected</span> <span class="tk">abstract</span> <span class="tb">String</span> nom();             <span class="tc">// har xil -&gt; abstrakt</span>
+    <span class="tk">protected</span> <span class="tk">abstract</span> <span class="tb">String</span> tana();
+
+    <span class="tk">protected</span> <span class="tb">String</span> imzo() { <span class="tk">return</span> <span class="ts">"Dekanat"</span>; } <span class="tc">// ilmoq (hook)</span>
+}
+
+<span class="tk">class</span> DavomatHisoboti <span class="tk">extends</span> Hisobot {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tk">int</span> jami, kelgan;
+
+    DavomatHisoboti(<span class="tb">String</span> guruh, <span class="tk">int</span> jami, <span class="tk">int</span> kelgan) {
+        <span class="tk">super</span>(guruh);
+        <span class="tk">this</span>.jami = jami;
+        <span class="tk">this</span>.kelgan = kelgan;
+    }
+
+    <span class="tb">@Override</span> <span class="tk">protected</span> <span class="tb">String</span> nom() { <span class="tk">return</span> <span class="ts">"Davomat"</span>; }
+
+    <span class="tb">@Override</span> <span class="tk">protected</span> <span class="tb">String</span> tana() {
+        <span class="tk">return</span> <span class="ts">"Keldi: "</span> + kelgan + <span class="ts">"/"</span> + jami + <span class="ts">" ("</span> + (kelgan * <span class="tn">100</span> / jami) + <span class="ts">"%)"</span>;
+    }
+}
+
+<span class="tk">class</span> BaholarHisoboti <span class="tk">extends</span> Hisobot {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tk">int</span>[] ballar;
+
+    BaholarHisoboti(<span class="tb">String</span> guruh, <span class="tk">int</span>... ballar) {
+        <span class="tk">super</span>(guruh);
+        <span class="tk">this</span>.ballar = ballar;
+    }
+
+    <span class="tb">@Override</span> <span class="tk">protected</span> <span class="tb">String</span> nom() { <span class="tk">return</span> <span class="ts">"Baholar"</span>; }
+
+    <span class="tb">@Override</span> <span class="tk">protected</span> <span class="tb">String</span> tana() {
+        <span class="tk">int</span> s = <span class="tn">0</span>;
+        <span class="tk">for</span> (<span class="tk">int</span> b : ballar) s += b;
+        <span class="tk">return</span> <span class="ts">"O'rtacha ball: "</span> + (<span class="tk">double</span>) s / ballar.length;
+    }
+
+    <span class="tb">@Override</span> <span class="tk">protected</span> <span class="tb">String</span> imzo() { <span class="tk">return</span> <span class="ts">"Kafedra mudiri"</span>; }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Hisobot[] hisobotlar = {
+            <span class="tk">new</span> DavomatHisoboti(<span class="ts">"KI-24"</span>, <span class="tn">25</span>, <span class="tn">22</span>),
+            <span class="tk">new</span> BaholarHisoboti(<span class="ts">"KI-24"</span>, <span class="tn">86</span>, <span class="tn">71</span>, <span class="tn">93</span>, <span class="tn">64</span>)
+        };
+        <span class="tk">for</span> (Hisobot h : hisobotlar) {
+            <span class="tb">System</span>.out.println(h.yarat());
+            <span class="tb">System</span>.out.println();
+        }
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main — natija</span></div><pre>=== Davomat | KI-24 ===
+Keldi: 22/25 (88%)
+Dekanat
+
+=== Baholar | KI-24 ===
+O'rtacha ball: 78.5
+Kafedra mudiri</pre></div>
+  <div class="callout tip"><span class="ct">Hisob-kitobni tekshiring</span><p><code>22 * 100 / 25</code> — butun sonli bo‘lish: 2200 / 25 = 88. Baholar: 86 + 71 + 93 + 64 = 314; <code>(double) 314 / 4</code> = 78.5. Agar <code>(double)</code> yozilmaganda, <code>314 / 4</code> butun bo‘lish bilan 78 bo‘lardi!</p></div>
+
+  <p>Xuddi shu shablon — Python’da. Java’dagi <code>final</code> yo‘q, lekin g‘oya bir xil: <code>yarat()</code> tayyor, qadamlar abstrakt:</p>
+  <div class="w-py" data-title="Hisobotlar generatori — Python’da" data-desc="Ishga tushiring. So‘ng uchinchi hisobot — StipendiyaHisoboti ni qo‘shib ko‘ring (nom va tana ni yozing). Agar tana() ni unutsangiz, qanday xato chiqadi?">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Hisobot(ABC):
+    def __init__(self, guruh):
+        self._guruh = guruh
+
+    def yarat(self):                       # shablon metod
+        return f"{self._sarlavha()}\n{self.tana()}\n{self.imzo()}"
+
+    def _sarlavha(self):
+        return f"=== {self.nom()} | {self._guruh} ==="
+
+    @abstractmethod
+    def nom(self): ...
+
+    @abstractmethod
+    def tana(self): ...
+
+    def imzo(self):                        # ilmoq (hook)
+        return "Dekanat"
+
+
+class DavomatHisoboti(Hisobot):
+    def __init__(self, guruh, jami, kelgan):
+        super().__init__(guruh)
+        self.jami, self.kelgan = jami, kelgan
+    def nom(self):
+        return "Davomat"
+    def tana(self):
+        return f"Keldi: {self.kelgan}/{self.jami} ({self.kelgan * 100 // self.jami}%)"
+
+
+class BaholarHisoboti(Hisobot):
+    def __init__(self, guruh, *ballar):
+        super().__init__(guruh)
+        self.ballar = ballar
+    def nom(self):
+        return "Baholar"
+    def tana(self):
+        return f"O'rtacha ball: {sum(self.ballar) / len(self.ballar)}"
+    def imzo(self):
+        return "Kafedra mudiri"
+
+
+for h in [DavomatHisoboti("KI-24", 25, 22), BaholarHisoboti("KI-24", 86, 71, 93, 64)]:
+    print(h.yarat())
+    print()
+  </script></div>
+
+  <h3>Interaktiv: kontrakt tekshirgich</h3>
+  <p>Abstrakt sinf <code>Qurilma</code> uchta abstrakt metod «va’da qiladi». Pastda <code>Chiroq</code> sinfi qaysi metodlarni amalga oshirishini belgilang (va xohlasangiz uni ham <code>abstract</code> qiling). So‘ng Java kompilyatori va Python nima deyishini ko‘ring.</p>
+  <div class="card" id="a07-kt">
+    <style>
+      #a07-kt .a07-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:700px){#a07-kt .a07-g{grid-template-columns:1fr}}
+      #a07-kt pre{margin:0;font-size:.84rem;min-height:12em}
+      #a07-kt label{display:flex;gap:8px;align-items:center;margin:4px 0;font-family:var(--f-mono);font-size:.9rem;cursor:pointer}
+      #a07-kt .a07-res{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      @media (max-width:700px){#a07-kt .a07-res{grid-template-columns:1fr}}
+      #a07-kt .a07-box{padding:10px 12px;border-radius:12px;background:var(--surface-2);font-family:var(--f-mono);font-size:.84rem;white-space:pre-wrap;border:1px solid var(--line);min-height:6em}
+      #a07-kt .a07-box.ok{border-color:var(--ok)}
+      #a07-kt .a07-box.bad{border-color:var(--bad)}
+      #a07-kt .a07-cap{font-size:.8rem;color:var(--text-2);margin:0 0 4px}
+    </style>
+    <h4 style="margin-top:0">:ik-hujjat: Va’dalar bajarildimi?</h4>
+    <div class="a07-g">
+      <div><p class="a07-cap">Abstrakt sinf (o‘zgarmaydi)</p><pre class="code">abstract class Qurilma {
+    abstract void yoqish();
+    abstract void ochirish();
+    abstract String holat();
+    void qayta() {        // tayyor
+        ochirish();
+        yoqish();
+    }
+}</pre></div>
+      <div><p class="a07-cap">Voris — siz sozlaysiz</p>
+        <label><input type="checkbox" class="a07-abs"> <span><code>abstract</code> class Chiroq</span></label>
+        <label><input type="checkbox" class="a07-m" value="yoqish" checked> void yoqish() { … }</label>
+        <label><input type="checkbox" class="a07-m" value="ochirish"> void ochirish() { … }</label>
+        <label><input type="checkbox" class="a07-m" value="holat" checked> String holat() { … }</label>
+        <pre class="code a07-kod" style="min-height:0;margin-top:6px"></pre>
+      </div>
+    </div>
+    <div class="a07-res">
+      <div><p class="a07-cap">:ik-kod: javac Main.java  (main: new Chiroq())</p><div class="a07-box a07-j"></div></div>
+      <div><p class="a07-cap">:ik-terminal: Python 3.12: Chiroq()</p><div class="a07-box a07-p"></div></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a07-kt'); if(!w) return;
+    var tartib=["yoqish","ochirish","holat"], ret={yoqish:"void",ochirish:"void",holat:"String"};
+    function yangila(){
+      var abs=w.querySelector('.a07-abs').checked, bor=[];
+      w.querySelectorAll('.a07-m').forEach(function(c){ if(c.checked) bor.push(c.value); });
+      var yoq=tartib.filter(function(m){ return bor.indexOf(m)<0; });
+      var kod=(abs?'abstract ':'')+'class Chiroq extends Qurilma {\n'+bor.map(function(m){ return '    @Override '+ret[m]+' '+m+'() { … }'; }).join('\n')+(bor.length?'\n':'')+'}';
+      w.querySelector('.a07-kod').textContent=kod;
+      var j=w.querySelector('.a07-j'), p=w.querySelector('.a07-p');
+      if(abs){
+        j.className='a07-box a07-j bad';
+        j.textContent='✕ Main.java: error: Chiroq is abstract; cannot be instantiated\n\nSinf deklaratsiyasi xatosiz — abstrakt sinf metodlarni yozmasligi mumkin. Lekin endi Chiroq ning ham obyekti yaratilmaydi: majburiyat keyingi vorisga o‘tdi.';
+      } else if(yoq.length){
+        j.className='a07-box a07-j bad';
+        j.textContent='✕ error: Chiroq is not abstract and does not override abstract method '+yoq[0]+'() in Qurilma\n\n(javac bajarilmagan metodlardan birini nomlaydi; tuzatgach, navbatdagisini aytadi. Hammasi: '+yoq.map(function(m){return m+'()';}).join(', ')+')';
+      } else {
+        j.className='a07-box a07-j ok';
+        j.textContent='✓ Kompilyatsiya muvaffaqiyatli.\nnew Chiroq() — obyekt yaratildi, q.qayta() ishlaydi.';
+      }
+      if(abs){
+        p.className='a07-box a07-p '+(yoq.length?'bad':'ok');
+        p.textContent=yoq.length?pyXato(yoq)+'\n\n(Python’da «abstract class» kalit so‘zi yo‘q: abstraktlik faqat bajarilmagan @abstractmethod’lar bilan aniqlanadi.)':'✓ Obyekt yaratildi.\nPython’da «abstract» belgisi yo‘q — hamma metod yozilgani uchun sinf aniq.';
+      } else if(yoq.length){
+        p.className='a07-box a07-p bad'; p.textContent=pyXato(yoq)+'\n\nE’tibor: xato sinf e’lon qilinganda emas, obyekt yaratilayotganda chiqdi.';
+      } else {
+        p.className='a07-box a07-p ok'; p.textContent='✓ Chiroq() — obyekt yaratildi.';
+      }
+    }
+    function pyXato(yoq){
+      var s=yoq.slice().sort();
+      return "✕ TypeError: Can't instantiate abstract class Chiroq without an implementation for abstract method"+(s.length>1?'s ':' ')+s.map(function(m){return "'"+m+"'";}).join(', ');
+    }
+    w.querySelectorAll('input').forEach(function(c){ c.addEventListener('change',yangila); });
+    yangila();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: kompilyator nima deydi?</h3>
+  <div class="w-trials" data-title="Java: natija yoki xato?"><script type="application/json">
+  [{"t":"abstract + final","task":"<pre class=\"code\">abstract class Shakl {\n  abstract final double yuza();\n}</pre>","predict":{"q":"Natija?","o":["Kompilyatsiya xatosi","Muvaffaqiyatli","Faqat ogohlantirish","Ish vaqtida xato"],"a":0},"result":"<b>error: illegal combination of modifiers: abstract and final</b>","why":"abstract — «vorislar yozsin», final — «hech kim qayta yozmasin». Ikkalasi birga ma’nosiz.","more":"Xuddi shunday: abstract + private (voris ko‘rmaydi), abstract + static (static metod override qilinmaydi)."},
+   {"t":"Anonim voris","task":"<pre class=\"code\">abstract class Shakl {\n  abstract double yuza();\n}\n// main:\nShakl s = new Shakl() {\n  @Override double yuza() { return 2.5; }\n};\nSystem.out.println(s.yuza());</pre>","predict":{"q":"Nima bo‘ladi?","o":["2.5 chiqadi","Kompilyatsiya xatosi: Shakl is abstract","0.0","Ish vaqtida xato"],"a":0},"result":"<code>2.5</code>","why":"Bu abstrakt sinf obyekti emas: <code>new Shakl() { … }</code> joyida nomsiz voris sinf yaratadi va uning obyektini qaytaradi.","more":"Bir martalik implementatsiyalar uchun qulay; Java 8+ da bitta abstrakt metodli interfeyslar uchun lambda yanada qisqa (13-laboratoriya)."},
+   {"t":"Konstruktordagi xabar","task":"<pre class=\"code\">abstract class Hisob {\n  Hisob() { System.out.print(\"H \"); }\n}\nclass Karta extends Hisob {\n  Karta() { System.out.print(\"K \"); }\n}\n// main:\nnew Karta();\nnew Karta();</pre>","predict":{"q":"Ekranda nima ko‘rinadi?","o":["H K H K","K K","H H K K","Kompilyatsiya xatosi: abstrakt sinfda konstruktor bo‘lmaydi"],"a":0},"result":"<code>H K H K </code>","why":"Abstrakt sinf konstruktori har bir voris obyekt yaratilganda super() orqali ishlaydi.","more":"Abstrakt sinfning obyekti yo‘q, lekin konstruktori bor — bu ziddiyat emas."},
+   {"t":"Oraliq abstrakt sinf","task":"<pre class=\"code\">abstract class Transport {\n  abstract String nom();\n  abstract int narx(int km);\n}\nabstract class YerUsti extends Transport {\n  @Override int narx(int km) { return 2000; }\n}\nclass Avtobus extends YerUsti {\n  @Override String nom() { return \"Avtobus\"; }\n}\n// main:\nTransport t = new Avtobus();\nSystem.out.println(t.nom() + \" \" + t.narx(5));</pre>","predict":{"q":"Natija?","o":["Avtobus 2000","Kompilyatsiya xatosi: YerUsti nom() ni yozmagan","Kompilyatsiya xatosi: Avtobus narx() ni yozmagan","null 2000"],"a":0},"result":"<code>Avtobus 2000</code>","why":"YerUsti abstrakt — u nom() ni yozmasligi mumkin. Avtobus aniq sinf: nom() ni o‘zi yozdi, narx() esa YerUsti’dan meros. Barcha va’dalar bajarildi.","more":"Bunday oraliq sinflar umumiy kodni pog‘onalab taqsimlaydi."}]
+  </script></div>
+
+  <h3>Ierarxiyani tartiblang</h3>
+  <div class="w-order" data-title="Yangi hisobot turini qo‘shish" data-desc="StipendiyaHisoboti ni tizimga qo‘shish qadamlari. To‘g‘ri tartibga keltiring."><script type="application/json">
+  ["class StipendiyaHisoboti extends Hisobot deb e’lon qiling","Konstruktor yozing va birinchi qatorda super(guruh) ni chaqiring","Abstrakt nom() va tana() metodlarini @Override bilan amalga oshiring","Kerak bo‘lsa, imzo() ilmog‘ini override qiling","Kompilyatsiya qiling: barcha abstrakt metodlar yozilgan bo‘lsa xato yo‘q","Hisobot[] massiviga yangi obyektni qo‘shing — Main dagi sikl o‘zgarmaydi"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq: oddiy abstrakt metodlardan shablon metod, abstrakt property va zavod metodigacha. Har bir topshiriqda haydovchi kod abstrakt sinfdan obyekt yaratishga ham urinib ko‘radi — <code>TypeError</code> chiqishi shart.</p>
+
+  <div class="w-py" data-title="1. Shakllar: abstrakt yuza va perimetr" data-desc="Shakl(ABC): yuza() va perimetr() abstrakt, tavsif() tayyor. Doira(r) (π uchun math.pi) va Tortburchak(a, b) ni yozing. Natijalar round(…, 2) bilan." data-stdin="2\ndoira 1\ntortburchak 3 4">
+  <script type="text/plain" class="kod">
+import math
+from abc import ABC, abstractmethod
+
+class Shakl(ABC):
+    @abstractmethod
+    def yuza(self): ...
+    @abstractmethod
+    def perimetr(self): ...
+    def tavsif(self):
+        return f"{type(self).__name__}: S={round(self.yuza(), 2)}, P={round(self.perimetr(), 2)}"
+
+# Doira va Tortburchak sinflarini yozing
+
+
+for _ in range(int(input())):
+    q = input().split()
+    s = Doira(float(q[1])) if q[0] == "doira" else Tortburchak(float(q[1]), float(q[2]))
+    print(s.tavsif())
+try:
+    Shakl()
+except TypeError:
+    print("Shakl abstrakt")
+  </script>
+  <script type="application/json" class="testlar">[{"in": "2\ndoira 1\ntortburchak 3 4", "out": "Doira: S=3.14, P=6.28\nTortburchak: S=12.0, P=14.0\nShakl abstrakt"}, {"in": "3\ntortburchak 2.5 2\ndoira 2.5\ndoira 0", "out": "Tortburchak: S=5.0, P=9.0\nDoira: S=19.63, P=15.71\nDoira: S=0.0, P=0.0\nShakl abstrakt"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+from abc import ABC, abstractmethod
+
+class Shakl(ABC):
+    @abstractmethod
+    def yuza(self): ...
+    @abstractmethod
+    def perimetr(self): ...
+    def tavsif(self):
+        return f"{type(self).__name__}: S={round(self.yuza(), 2)}, P={round(self.perimetr(), 2)}"
+
+class Doira(Shakl):
+    def __init__(self, r):
+        self.r = r
+    def yuza(self):
+        return math.pi * self.r ** 2
+    def perimetr(self):
+        return 2 * math.pi * self.r
+
+class Tortburchak(Shakl):
+    def __init__(self, a, b):
+        self.a, self.b = a, b
+    def yuza(self):
+        return self.a * self.b
+    def perimetr(self):
+        return 2 * (self.a + self.b)
+
+
+for _ in range(int(input())):
+    q = input().split()
+    s = Doira(float(q[1])) if q[0] == "doira" else Tortburchak(float(q[1]), float(q[2]))
+    print(s.tavsif())
+try:
+    Shakl()
+except TypeError:
+    print("Shakl abstrakt")
+  </script></div>
+
+  <div class="w-py" data-title="2. Ish haqi tizimi" data-desc="Xodim(ABC): oylik() abstrakt, __str__ tayyor. ShtatXodim(ism, maosh) — oylik = maosh. SoatbayXodim(ism, soat, stavka) — soat × stavka, 160 soatdan ortig‘i 1.5 baravar (butun: int(...)). Stajyor(ism) — har doim 2 000 000. Kiritish: «shtat Aziz 7000000», «soatbay Malika 170 40000», «stajyor Bobur»." data-stdin="3\nshtat Aziz 7000000\nsoatbay Malika 170 40000\nstajyor Bobur">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Xodim(ABC):
+    def __init__(self, ism):
+        self.ism = ism
+    @abstractmethod
+    def oylik(self): ...
+    def __str__(self):
+        return f"{self.ism}: {self.oylik()}"
+
+# ShtatXodim, SoatbayXodim, Stajyor sinflarini yozing
+
+
+xodimlar = []
+for _ in range(int(input())):
+    q = input().split()
+    if q[0] == "shtat":
+        xodimlar.append(ShtatXodim(q[1], int(q[2])))
+    elif q[0] == "soatbay":
+        xodimlar.append(SoatbayXodim(q[1], int(q[2]), int(q[3])))
+    else:
+        xodimlar.append(Stajyor(q[1]))
+for x in xodimlar:
+    print(x)
+print("Fond:", sum(x.oylik() for x in xodimlar))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "3\nshtat Aziz 7000000\nsoatbay Malika 170 40000\nstajyor Bobur", "out": "Aziz: 7000000\nMalika: 7000000\nBobur: 2000000\nFond: 16000000"}, {"in": "2\nsoatbay Sardor 160 50000\nsoatbay Nodira 100 45000", "out": "Sardor: 8000000\nNodira: 4500000\nFond: 12500000", "nom": "aynan 160 soat"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class Xodim(ABC):
+    def __init__(self, ism):
+        self.ism = ism
+    @abstractmethod
+    def oylik(self): ...
+    def __str__(self):
+        return f"{self.ism}: {self.oylik()}"
+
+class ShtatXodim(Xodim):
+    def __init__(self, ism, maosh):
+        super().__init__(ism)
+        self.maosh = maosh
+    def oylik(self):
+        return self.maosh
+
+class SoatbayXodim(Xodim):
+    def __init__(self, ism, soat, stavka):
+        super().__init__(ism)
+        self.soat, self.stavka = soat, stavka
+    def oylik(self):
+        oddiy = min(self.soat, 160)
+        qoshimcha = max(0, self.soat - 160)
+        return int(oddiy * self.stavka + qoshimcha * self.stavka * 1.5)
+
+class Stajyor(Xodim):
+    def oylik(self):
+        return 2000000
+
+
+xodimlar = []
+for _ in range(int(input())):
+    q = input().split()
+    if q[0] == "shtat":
+        xodimlar.append(ShtatXodim(q[1], int(q[2])))
+    elif q[0] == "soatbay":
+        xodimlar.append(SoatbayXodim(q[1], int(q[2]), int(q[3])))
+    else:
+        xodimlar.append(Stajyor(q[1]))
+for x in xodimlar:
+    print(x)
+print("Fond:", sum(x.oylik() for x in xodimlar))
+  </script></div>
+
+  <div class="w-py" data-title="3. Ichimlik avtomati (Template Method)" data-desc="Ichimlik.tayyorla() — shablon (tayyor): «Suv qaynatildi», dam_ber() natijasi, «Piyolaga quyildi», qoshimcha() natijasi bo‘lsa — uni ham. dam_ber() abstrakt; qoshimcha() — ilmoq, sukut bo‘yicha None. Choy: «Choy 3 daqiqa dam yedi», qo‘shimcha — yo‘q. Qahva: «Qahva filtrdan o‘tdi», qo‘shimcha — «Sut qo‘shildi»." data-stdin="choy\nqahva">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Ichimlik(ABC):
+    def tayyorla(self):
+        qadamlar = ["Suv qaynatildi", self.dam_ber(), "Piyolaga quyildi"]
+        q = self.qoshimcha()
+        if q:
+            qadamlar.append(q)
+        return qadamlar
+
+    @abstractmethod
+    def dam_ber(self): ...
+
+    def qoshimcha(self):          # ilmoq
+        return None
+
+# Choy va Qahva sinflarini yozing
+
+
+for nom in [input(), input()]:
+    ichimlik = {"choy": Choy, "qahva": Qahva}[nom]()
+    print(nom.upper() + ":", " -> ".join(ichimlik.tayyorla()))
+try:
+    Ichimlik()
+except TypeError:
+    print("Ichimlik — faqat shablon")
+  </script>
+  <script type="application/json" class="testlar">[{"in": "choy\nqahva", "out": "CHOY: Suv qaynatildi -> Choy 3 daqiqa dam yedi -> Piyolaga quyildi\nQAHVA: Suv qaynatildi -> Qahva filtrdan o'tdi -> Piyolaga quyildi -> Sut qo'shildi\nIchimlik — faqat shablon"}, {"in": "qahva\nqahva", "out": "QAHVA: Suv qaynatildi -> Qahva filtrdan o'tdi -> Piyolaga quyildi -> Sut qo'shildi\nQAHVA: Suv qaynatildi -> Qahva filtrdan o'tdi -> Piyolaga quyildi -> Sut qo'shildi\nIchimlik — faqat shablon"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class Ichimlik(ABC):
+    def tayyorla(self):
+        qadamlar = ["Suv qaynatildi", self.dam_ber(), "Piyolaga quyildi"]
+        q = self.qoshimcha()
+        if q:
+            qadamlar.append(q)
+        return qadamlar
+
+    @abstractmethod
+    def dam_ber(self): ...
+
+    def qoshimcha(self):
+        return None
+
+class Choy(Ichimlik):
+    def dam_ber(self):
+        return "Choy 3 daqiqa dam yedi"
+
+class Qahva(Ichimlik):
+    def dam_ber(self):
+        return "Qahva filtrdan o'tdi"
+    def qoshimcha(self):
+        return "Sut qo'shildi"
+
+
+for nom in [input(), input()]:
+    ichimlik = {"choy": Choy, "qahva": Qahva}[nom]()
+    print(nom.upper() + ":", " -> ".join(ichimlik.tayyorla()))
+try:
+    Ichimlik()
+except TypeError:
+    print("Ichimlik — faqat shablon")
+  </script></div>
+
+  <div class="w-py" data-title="4. Abstrakt property: hayvonot bog‘i" data-desc="Hayvon(ABC) da oyoqlar va ovoz — abstrakt PROPERTY (@property ustidan @abstractmethod). It (4, «Vov»), Tovuq (2, «Qo-qo»), Ilon (0, «Shsh») sinflarini yozing. Hayvon.tanishtir() tayyor." data-stdin="it tovuq ilon it">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Hayvon(ABC):
+    @property
+    @abstractmethod
+    def oyoqlar(self): ...
+
+    @property
+    @abstractmethod
+    def ovoz(self): ...
+
+    def tanishtir(self):
+        return f"{type(self).__name__}: {self.oyoqlar} oyoq, «{self.ovoz}»"
+
+# It, Tovuq, Ilon sinflarini yozing
+
+
+turlar = {"it": It, "tovuq": Tovuq, "ilon": Ilon}
+royxat = [turlar[n]() for n in input().split()]
+for h in royxat:
+    print(h.tanishtir())
+print("Jami oyoqlar:", sum(h.oyoqlar for h in royxat))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "it tovuq ilon it", "out": "It: 4 oyoq, «Vov»\nTovuq: 2 oyoq, «Qo-qo»\nIlon: 0 oyoq, «Shsh»\nIt: 4 oyoq, «Vov»\nJami oyoqlar: 10"}, {"in": "ilon ilon", "out": "Ilon: 0 oyoq, «Shsh»\nIlon: 0 oyoq, «Shsh»\nJami oyoqlar: 0"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class Hayvon(ABC):
+    @property
+    @abstractmethod
+    def oyoqlar(self): ...
+
+    @property
+    @abstractmethod
+    def ovoz(self): ...
+
+    def tanishtir(self):
+        return f"{type(self).__name__}: {self.oyoqlar} oyoq, «{self.ovoz}»"
+
+class It(Hayvon):
+    @property
+    def oyoqlar(self): return 4
+    @property
+    def ovoz(self): return "Vov"
+
+class Tovuq(Hayvon):
+    @property
+    def oyoqlar(self): return 2
+    @property
+    def ovoz(self): return "Qo-qo"
+
+class Ilon(Hayvon):
+    @property
+    def oyoqlar(self): return 0
+    @property
+    def ovoz(self): return "Shsh"
+
+
+turlar = {"it": It, "tovuq": Tovuq, "ilon": Ilon}
+royxat = [turlar[n]() for n in input().split()]
+for h in royxat:
+    print(h.tanishtir())
+print("Jami oyoqlar:", sum(h.oyoqlar for h in royxat))
+  </script></div>
+
+  <div class="w-py" data-title="5. Oraliq abstrakt sinf: transport" data-desc="Transport(ABC): nom() va narx(km) abstrakt. YerUsti(Transport) faqat narx ni yozsin (2000 so‘m, masofaga bog‘liq emas) — u abstrakt qoladi! Avtobus(YerUsti) — nom «Avtobus». Taksi(Transport) — ikkalasini: nom «Taksi», narx 7000 + km × 2500. Haydovchi kod har bir sinfdan obyekt yaratishga urinadi." data-stdin="10">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Transport(ABC):
+    @abstractmethod
+    def nom(self): ...
+    @abstractmethod
+    def narx(self, km): ...
+
+# YerUsti, Avtobus, Taksi sinflarini yozing
+
+
+km = int(input())
+for sinf in [Transport, YerUsti, Avtobus, Taksi]:
+    try:
+        t = sinf()
+        print(f"{sinf.__name__}: {t.nom()} - {t.narx(km)} so'm")
+    except TypeError:
+        print(f"{sinf.__name__}: abstrakt ({', '.join(sorted(sinf.__abstractmethods__))})")
+  </script>
+  <script type="application/json" class="testlar">[{"in": "10", "out": "Transport: abstrakt (narx, nom)\nYerUsti: abstrakt (nom)\nAvtobus: Avtobus - 2000 so'm\nTaksi: Taksi - 32000 so'm"}, {"in": "0", "out": "Transport: abstrakt (narx, nom)\nYerUsti: abstrakt (nom)\nAvtobus: Avtobus - 2000 so'm\nTaksi: Taksi - 7000 so'm"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class Transport(ABC):
+    @abstractmethod
+    def nom(self): ...
+    @abstractmethod
+    def narx(self, km): ...
+
+class YerUsti(Transport):
+    def narx(self, km):
+        return 2000
+
+class Avtobus(YerUsti):
+    def nom(self):
+        return "Avtobus"
+
+class Taksi(Transport):
+    def nom(self):
+        return "Taksi"
+    def narx(self, km):
+        return 7000 + km * 2500
+
+
+km = int(input())
+for sinf in [Transport, YerUsti, Avtobus, Taksi]:
+    try:
+        t = sinf()
+        print(f"{sinf.__name__}: {t.nom()} - {t.narx(km)} so'm")
+    except TypeError:
+        print(f"{sinf.__name__}: abstrakt ({', '.join(sorted(sinf.__abstractmethods__))})")
+  </script></div>
+
+  <div class="w-py" data-title="6. Zavod metodi: fayl turlari" data-desc="Fayl(ABC): och() abstrakt; classmethod yarat(nom) kengaytmaga qarab mos voris obyektini qaytarsin: .txt → MatnFayl, .png va .jpg → RasmFayl, .mp3 → AudioFayl, boshqasi → ValueError(&quot;Noma'lum format: .xyz&quot;). och() natijalari: «Matn muharririda ochildi», «Rasm ko‘ruvchida ochildi», «Pleyerda ijro etildi». Har bir obyekt nom ni saqlasin." data-stdin="4\nreferat.txt\nselfi.jpg\nqoshiq.mp3\nvirus.exe">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Fayl(ABC):
+    def __init__(self, nom):
+        self.nom = nom
+
+    @abstractmethod
+    def och(self): ...
+
+    @classmethod
+    def yarat(cls, nom):
+        pass  # kengaytmaga qarab mos sinf obyektini qaytaring
+
+# MatnFayl, RasmFayl, AudioFayl sinflarini yozing
+
+
+for _ in range(int(input())):
+    nom = input()
+    try:
+        f = Fayl.yarat(nom)
+        print(f"{f.nom}: {f.och()} [{type(f).__name__}]")
+    except ValueError as e:
+        print(f"{nom}: {e}")
+  </script>
+  <script type="application/json" class="testlar">[{"in": "4\nreferat.txt\nselfi.jpg\nqoshiq.mp3\nvirus.exe", "out": "referat.txt: Matn muharririda ochildi [MatnFayl]\nselfi.jpg: Rasm ko‘ruvchida ochildi [RasmFayl]\nqoshiq.mp3: Pleyerda ijro etildi [AudioFayl]\nvirus.exe: Noma'lum format: .exe"}, {"in": "2\nlogo.png\narxiv.tar.gz", "out": "logo.png: Rasm ko‘ruvchida ochildi [RasmFayl]\narxiv.tar.gz: Noma'lum format: .gz"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class Fayl(ABC):
+    def __init__(self, nom):
+        self.nom = nom
+
+    @abstractmethod
+    def och(self): ...
+
+    @classmethod
+    def yarat(cls, nom):
+        kengaytma = "." + nom.rsplit(".", 1)[-1] if "." in nom else ""
+        turlar = {".txt": MatnFayl, ".png": RasmFayl, ".jpg": RasmFayl, ".mp3": AudioFayl}
+        if kengaytma not in turlar:
+            raise ValueError(f"Noma'lum format: {kengaytma}")
+        return turlar[kengaytma](nom)
+
+class MatnFayl(Fayl):
+    def och(self):
+        return "Matn muharririda ochildi"
+
+class RasmFayl(Fayl):
+    def och(self):
+        return "Rasm ko‘ruvchida ochildi"
+
+class AudioFayl(Fayl):
+    def och(self):
+        return "Pleyerda ijro etildi"
+
+
+for _ in range(int(input())):
+    nom = input()
+    try:
+        f = Fayl.yarat(nom)
+        print(f"{f.nom}: {f.och()} [{type(f).__name__}]")
+    except ValueError as e:
+        print(f"{nom}: {e}")
+  </script></div>
+
+  <div class="w-py" data-title="7. Parol qoidalari (abstrakt qoida zanjiri)" data-desc="Qoida(ABC): tekshir(parol) → bool abstrakt, xabar — abstrakt property. Uzunlik(n) — kamida n belgi («Kamida n belgi»), Raqam — kamida bitta raqam («Raqam yo'q»), KattaHarf — kamida bitta katta harf («Katta harf yo'q»). validatsiya() funksiyasi tayyor." data-stdin="3\nqwerty\nAndijon2026\nsalom12345">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Qoida(ABC):
+    @abstractmethod
+    def tekshir(self, parol): ...
+
+    @property
+    @abstractmethod
+    def xabar(self): ...
+
+# Uzunlik, Raqam, KattaHarf sinflarini yozing
+
+
+def validatsiya(parol, qoidalar):
+    xatolar = [q.xabar for q in qoidalar if not q.tekshir(parol)]
+    return "OK" if not xatolar else "; ".join(xatolar)
+
+
+qoidalar = [Uzunlik(8), Raqam(), KattaHarf()]
+for _ in range(int(input())):
+    p = input()
+    print(f"{p}: {validatsiya(p, qoidalar)}")
+  </script>
+  <script type="application/json" class="testlar">[{"in": "3\nqwerty\nAndijon2026\nsalom12345", "out": "qwerty: Kamida 8 belgi; Raqam yo'q; Katta harf yo'q\nAndijon2026: OK\nsalom12345: Katta harf yo'q"}, {"in": "2\nABCDEFGH\nA1b2c3d4", "out": "ABCDEFGH: Raqam yo'q\nA1b2c3d4: OK"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class Qoida(ABC):
+    @abstractmethod
+    def tekshir(self, parol): ...
+
+    @property
+    @abstractmethod
+    def xabar(self): ...
+
+class Uzunlik(Qoida):
+    def __init__(self, n):
+        self.n = n
+    def tekshir(self, parol):
+        return len(parol) >= self.n
+    @property
+    def xabar(self):
+        return f"Kamida {self.n} belgi"
+
+class Raqam(Qoida):
+    def tekshir(self, parol):
+        return any(ch.isdigit() for ch in parol)
+    @property
+    def xabar(self):
+        return "Raqam yo'q"
+
+class KattaHarf(Qoida):
+    def tekshir(self, parol):
+        return any(ch.isupper() for ch in parol)
+    @property
+    def xabar(self):
+        return "Katta harf yo'q"
+
+
+def validatsiya(parol, qoidalar):
+    xatolar = [q.xabar for q in qoidalar if not q.tekshir(parol)]
+    return "OK" if not xatolar else "; ".join(xatolar)
+
+
+qoidalar = [Uzunlik(8), Raqam(), KattaHarf()]
+for _ in range(int(input())):
+    p = input()
+    print(f"{p}: {validatsiya(p, qoidalar)}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Abstrakt metodga tana yozish</td><td><i>abstract methods cannot have a body</i></td><td><code>abstract double yuza();</code></td></tr>
+    <tr><td>Sinfda abstrakt metod bor, sinf esa <code>abstract</code> emas</td><td><i>… is not abstract and does not override abstract method …</i></td><td>sinfni <code>abstract</code> qiling</td></tr>
+    <tr><td>Vorisda metod nomi/parametrlari otadagidan farqli</td><td>Java: kompilyatsiya xatosi; Python: obyekt yaratishda <code>TypeError</code></td><td><code>@Override</code> va nomni aynan ko‘chirish (IntelliJ: Implement methods)</td></tr>
+    <tr><td>Python: <code>@abstractmethod</code> bor, lekin <code>ABC</code> dan meros yo‘q</td><td>hech qanday himoya yo‘q</td><td><code>class X(ABC):</code></td></tr>
+    <tr><td>Python: abstrakt property’da dekoratorlar tartibi teskari</td><td>abstraktlik ishlamasligi yoki xato</td><td>avval <code>@property</code>, uning ostida <code>@abstractmethod</code></td></tr>
+    <tr><td>Hamma narsani abstrakt qilish (umumiy kodni ham)</td><td>har bir vorisda takror kod</td><td>bir xil qism — tayyor metod, faqat farq — abstrakt</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: kurs to‘lovi" data-desc="Uchta xato: (1) Kurs abstrakt sinf sifatida ishlamayapti (Kurs() obyekt yaratilmoqda), (2) Onlayn sinfida abstrakt metod noto‘g‘ri nomlangan, shuning uchun obyekt yaratilmaydi, (3) Oflayn narx() otaning chegirma mantiqini takrorlab, uni noto‘g‘ri yozgan — super() dan foydalaning." data-stdin="1200000\n10">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Kurs:
+    def __init__(self, asosiy, chegirma):
+        self.asosiy = asosiy
+        self.chegirma = chegirma
+
+    def narx(self):
+        return self.asosiy * (100 - self.chegirma) // 100
+
+    @abstractmethod
+    def format(self): ...
+
+
+class Onlayn(Kurs):
+    def formati(self):
+        return "Onlayn"
+
+
+class Oflayn(Kurs):
+    def format(self):
+        return "Oflayn"
+    def narx(self):
+        return self.asosiy - self.chegirma + 200000      # xona ijarasi
+
+
+asosiy, ch = int(input()), int(input())
+for k in [Onlayn(asosiy, ch), Oflayn(asosiy, ch)]:
+    print(f"{k.format()}: {k.narx()} so'm")
+try:
+    Kurs(asosiy, ch)
+    print("XATO: Kurs obyekti yaratildi")
+except TypeError:
+    print("Kurs abstrakt")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1200000\n10","out":"Onlayn: 1080000 so'm\nOflayn: 1280000 so'm\nKurs abstrakt"},{"in":"500000\n0","out":"Onlayn: 500000 so'm\nOflayn: 700000 so'm\nKurs abstrakt"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class Kurs(ABC):
+    def __init__(self, asosiy, chegirma):
+        self.asosiy = asosiy
+        self.chegirma = chegirma
+
+    def narx(self):
+        return self.asosiy * (100 - self.chegirma) // 100
+
+    @abstractmethod
+    def format(self): ...
+
+
+class Onlayn(Kurs):
+    def format(self):
+        return "Onlayn"
+
+
+class Oflayn(Kurs):
+    def format(self):
+        return "Oflayn"
+    def narx(self):
+        return super().narx() + 200000      # chegirmali narx + xona ijarasi
+
+
+asosiy, ch = int(input()), int(input())
+for k in [Onlayn(asosiy, ch), Oflayn(asosiy, ch)]:
+    print(f"{k.format()}: {k.narx()} so'm")
+try:
+    Kurs(asosiy, ch)
+    print("XATO: Kurs obyekti yaratildi")
+except TypeError:
+    print("Kurs abstrakt")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: smart-uy boshqaruv markazi</h3>
+    <p>Abstrakt sinf <code>Qurilma</code> tayyor: u buyruqlarni qabul qiluvchi <b>shablon metod</b> <code>buyruq(cmd, qiymat)</code> ga ega va uchta abstrakt metodni talab qiladi: <code>yoq()</code>, <code>ochir()</code>, <code>sozla(qiymat)</code> — har biri natija satrini qaytaradi. Uchta qurilma yozing:</p>
+    <ul>
+      <li><code>Chiroq</code> — <code>sozla(q)</code> yorqinlikni 0–100 ga o‘rnatadi: <code>"yorqinlik 70%"</code>; chegaradan tashqari — <code>ValueError("yorqinlik 0-100")</code>.</li>
+      <li><code>Konditsioner</code> — <code>sozla(q)</code> haroratni 16–30 ga o‘rnatadi: <code>"harorat 22C"</code>; aks holda <code>ValueError("harorat 16-30")</code>.</li>
+      <li><code>Eshik</code> — <code>yoq()</code> → <code>"qulflandi"</code>, <code>ochir()</code> → <code>"qulf ochildi"</code>; <code>sozla</code> → <code>ValueError("sozlanmaydi")</code>.</li>
+    </ul>
+    <p>Chiroq va Konditsioner uchun <code>yoq()</code> → <code>"yoqildi"</code>, <code>ochir()</code> → <code>"o'chirildi"</code>. Shablon metod o‘chiq qurilmani sozlashga ruxsat bermaydi — bu tekshiruv <b>ota sinfda</b> (uni o‘zgartirmang). <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Smart-uy" data-stdin="7\nchiroq sozla 70\nchiroq yoq 0\nchiroq sozla 70\nkonditsioner yoq 0\nkonditsioner sozla 35\neshik yoq 0\neshik sozla 1" data-rows="30">
+    <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Qurilma(ABC):
+    def __init__(self, nom):
+        self.nom = nom
+        self.yoniq = False
+
+    def buyruq(self, cmd, qiymat):          # shablon metod - o'zgartirmang
+        try:
+            if cmd == "yoq":
+                natija = self.yoq()
+                self.yoniq = True
+            elif cmd == "ochir":
+                natija = self.ochir()
+                self.yoniq = False
+            elif cmd == "sozla":
+                if not self.yoniq:
+                    return f"{self.nom}: avval yoqing"
+                natija = self.sozla(qiymat)
+            else:
+                return f"{self.nom}: noma'lum buyruq"
+            return f"{self.nom}: {natija}"
+        except ValueError as e:
+            return f"{self.nom}: xato - {e}"
+
+    @abstractmethod
+    def yoq(self): ...
+    @abstractmethod
+    def ochir(self): ...
+    @abstractmethod
+    def sozla(self, qiymat): ...
+
+# Chiroq, Konditsioner, Eshik sinflarini yozing
+
+
+uy = {"chiroq": Chiroq("Chiroq"), "konditsioner": Konditsioner("Konditsioner"), "eshik": Eshik("Eshik")}
+for _ in range(int(input())):
+    q, cmd, qiymat = input().split()
+    print(uy[q].buyruq(cmd, int(qiymat)))
+try:
+    Qurilma("?")
+except TypeError:
+    print("Qurilma - abstrakt")
+    </script>
+    <script type="application/json" class="testlar">[{"in": "7\nchiroq sozla 70\nchiroq yoq 0\nchiroq sozla 70\nkonditsioner yoq 0\nkonditsioner sozla 35\neshik yoq 0\neshik sozla 1", "out": "Chiroq: avval yoqing\nChiroq: yoqildi\nChiroq: yorqinlik 70%\nKonditsioner: yoqildi\nKonditsioner: xato - harorat 16-30\nEshik: qulflandi\nEshik: xato - sozlanmaydi\nQurilma - abstrakt"}, {"in": "6\nkonditsioner yoq 0\nkonditsioner sozla 16\nkonditsioner ochir 0\nkonditsioner sozla 20\nchiroq yoq 0\nchiroq sozla 101", "out": "Konditsioner: yoqildi\nKonditsioner: harorat 16C\nKonditsioner: o'chirildi\nKonditsioner: avval yoqing\nChiroq: yoqildi\nChiroq: xato - yorqinlik 0-100\nQurilma - abstrakt", "nom": "chegaralar va o‘chirilgan qurilma"}, {"in": "3\neshik ochir 0\neshik yoq 0\nchiroq ochir 0", "out": "Eshik: qulf ochildi\nEshik: qulflandi\nChiroq: o'chirildi\nQurilma - abstrakt"}]</script>
+    <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class Qurilma(ABC):
+    def __init__(self, nom):
+        self.nom = nom
+        self.yoniq = False
+
+    def buyruq(self, cmd, qiymat):
+        try:
+            if cmd == "yoq":
+                natija = self.yoq()
+                self.yoniq = True
+            elif cmd == "ochir":
+                natija = self.ochir()
+                self.yoniq = False
+            elif cmd == "sozla":
+                if not self.yoniq:
+                    return f"{self.nom}: avval yoqing"
+                natija = self.sozla(qiymat)
+            else:
+                return f"{self.nom}: noma'lum buyruq"
+            return f"{self.nom}: {natija}"
+        except ValueError as e:
+            return f"{self.nom}: xato - {e}"
+
+    @abstractmethod
+    def yoq(self): ...
+    @abstractmethod
+    def ochir(self): ...
+    @abstractmethod
+    def sozla(self, qiymat): ...
+
+
+class Chiroq(Qurilma):
+    def yoq(self):
+        return "yoqildi"
+    def ochir(self):
+        return "o'chirildi"
+    def sozla(self, qiymat):
+        if not 0 <= qiymat <= 100:
+            raise ValueError("yorqinlik 0-100")
+        self.yorqinlik = qiymat
+        return f"yorqinlik {qiymat}%"
+
+
+class Konditsioner(Qurilma):
+    def yoq(self):
+        return "yoqildi"
+    def ochir(self):
+        return "o'chirildi"
+    def sozla(self, qiymat):
+        if not 16 <= qiymat <= 30:
+            raise ValueError("harorat 16-30")
+        self.harorat = qiymat
+        return f"harorat {qiymat}C"
+
+
+class Eshik(Qurilma):
+    def yoq(self):
+        return "qulflandi"
+    def ochir(self):
+        return "qulf ochildi"
+    def sozla(self, qiymat):
+        raise ValueError("sozlanmaydi")
+
+
+uy = {"chiroq": Chiroq("Chiroq"), "konditsioner": Konditsioner("Konditsioner"), "eshik": Eshik("Eshik")}
+for _ in range(int(input())):
+    q, cmd, qiymat = input().split()
+    print(uy[q].buyruq(cmd, int(qiymat)))
+try:
+    Qurilma("?")
+except TypeError:
+    print("Qurilma - abstrakt")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Template Method namunasida shablon metod Java’da odatda qanday e’lon qilinadi?","o":["public final","abstract","private static","protected abstract"],"a":0,"e":"final — vorislar algoritm tartibini buzolmasin; qadamlar esa abstrakt."},
+   {"q":"Ilmoq (hook) metod nima?","o":["Sukut bo‘yicha amalga oshirilgan, ixtiyoriy override qilinadigan metod","Override qilish shart bo‘lgan metod","private yordamchi metod","Konstruktor"],"a":0,"e":"Masalan, imzo() → «Dekanat»; kerak bo‘lsa voris o‘zgartiradi."},
+   {"q":"<code>abstract class YerUsti extends Transport</code> otasining abstrakt <code>nom()</code> metodini yozmasa?","o":["Xato yo‘q — majburiyat keyingi aniq vorisga o‘tadi","Kompilyatsiya xatosi","nom() avtomatik null qaytaradi","Ish vaqtida xato"],"a":0,"e":"Abstrakt sinf hamma va’dalarni bajarishi shart emas."},
+   {"q":"Python’da abstrakt property qanday e’lon qilinadi?","o":["@property ostida @abstractmethod","@abstractmethod ostida @property","faqat @abstractproperty (3.3+ da tavsiya etiladi)","@property(abstract=True)"],"a":0,"e":"@abstractproperty 3.3 dan eskirgan; to‘g‘ri tartib — avval @property, so‘ng @abstractmethod."},
+   {"q":"<code>new Shakl() { double yuza() { return 1; } }</code> (Shakl abstrakt) nima?","o":["Anonim voris sinf obyekti — kompilyatsiya bo‘ladi","Kompilyatsiya xatosi","Shakl obyektining o‘zi","Lambda ifoda"],"a":0,"e":"Joyida yaratilgan nomsiz aniq voris."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Qaysi metodlarni abstrakt, qaysilarini tayyor qilish kerakligini qanday aniqlaysiz?</summary><p>Barcha vorislarda bir xil bo‘lgan xatti-harakat — tayyor metod; har birida farq qiladigan va otada ma’noli yozib bo‘lmaydigani — abstrakt; ko‘pincha bir xil, ba’zan farqli — ilmoq.</p></details>
+    <details class="qa"><summary>Template Method namunasini dekanat hisobotlari misolida tushuntiring.</summary><p>Hisobot.yarat() (final) sarlavha → tana → imzo tartibini belgilaydi; nom() va tana() abstrakt — vorislar yozadi; imzo() — ilmoq.</p></details>
+    <details class="qa"><summary>Nima uchun abstract final, abstract private, abstract static birikmalari taqiqlangan?</summary><p>final va static metodlar override qilinmaydi, private metodlar vorisga ko‘rinmaydi — abstract esa override’ni talab qiladi. Ziddiyat.</p></details>
+    <details class="qa"><summary>Abstrakt sinfda konstruktor nima uchun kerak?</summary><p>Umumiy maydonlarni (guruh, nom) initsializatsiya qilish uchun; har bir voris obyekt yaratilganda super(...) orqali ishlaydi.</p></details>
+    <details class="qa"><summary>Oraliq abstrakt sinf nima va qachon foydali?</summary><p>Otasining abstrakt metodlaridan bir qismini amalga oshirgan, o‘zi abstrakt qolgan sinf (YerUsti). Umumiy kodni pog‘onalab taqsimlash uchun.</p></details>
+    <details class="qa"><summary>Java va Python’da abstrakt metod yozilmaganligi qachon aniqlanadi?</summary><p>Java’da — kompilyatsiya vaqtida; Python’da — obyekt yaratilayotganda (TypeError, bajarilmagan metodlar ro‘yxati bilan).</p></details>
+    <details class="qa"><summary>Zavod metodi (Fayl.yarat) abstrakt sinf bilan qanday bog‘langan?</summary><p>Mijoz aniq sinf nomini bilmaydi: zavod metodi kengaytmaga qarab mos voris obyektini qaytaradi, mijoz esa u bilan abstrakt tur (Fayl) orqali ishlaydi.</p></details>
+    <details class="qa"><summary>Anonim sinf nima va u abstrakt sinf bilan qanday ishlatiladi?</summary><p>Joyida yaratilgan nomsiz voris sinf: <code>new Shakl() { … }</code> — abstrakt metodlarni shu yerda yozib, bir martalik obyekt olish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Abstrakt sinflar misollari»</b> (4 soat). Variantingiz bo‘yicha Java’da abstrakt sinfga asoslangan kichik tizim yozing. Talablar: (1) abstrakt sinfda konstruktor, kamida 1 maydon, kamida 2 abstrakt metod va 1 ilmoq; (2) <code>public final</code> shablon metod (Template Method); (3) kamida 3 ta aniq voris va 1 ta oraliq abstrakt sinf; (4) <code>main</code> da abstrakt tur massivi orqali ishlatish; (5) bitta anonim voris. Xuddi shu tizimni Python’da <code>ABC</code> bilan yozib, abstrakt sinfdan obyekt yaratishga urinishning natijasini ko‘rsating.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Hisobot generatori: abstract Hujjat (sarlavha/tana/imzo); Ariza, Buyruq, Malumotnoma; oraliq: RasmiyHujjat.","To‘lov: abstract Tolov (tekshir/bajar/chek shabloni); KartaTolov, NaqdTolov, QRTolov; oraliq: ElektronTolov.","O‘yin darajasi: abstract Daraja (yukla/oyna/yakunla); OrmonDarajasi, GorDarajasi, BossDarajasi; oraliq: OchiqDaraja.","Imtihon: abstract Imtihon (savollar/baholash/natija); Test, Yozma, Ogzaki; oraliq: KompyuterdaImtihon.","Buyurtma: abstract Buyurtma (yigish/qadoqlash/yetkazish); Pitsa, Kitob, Gul; oraliq: TezBuzuladigan.","Ma’lumot eksporti: abstract Eksport (sarlavha/qator/yakun); CSV, JSON, HTML; oraliq: MatnliEksport.","Bildirishnoma: abstract Xabarnoma (formatla/yubor/log); SMS, Email, Push; oraliq: InternetXabarnoma.","Transport safari: abstract Safar (chipta/yolga chiq/yetib kel); Poyezd, Avtobus, Samolyot; oraliq: YerUstiSafar.","Ovqat retsepti: abstract Retsept (tayyorlash/pishirish/suzish); Osh, Manti, Salat; oraliq: IssiqTaom.","Sport mashg‘uloti: abstract Mashgulot (isinish/asosiy/sovish); Yugurish, Suzish, Kurash; oraliq: KardioMashgulot.","Ma’lumotlar bazasi ulanishi: abstract Ulanish (och/sorov/yop); SQLite, PostgreSQL, MySQL; oraliq: TarmoqUlanishi.","Kutubxona xizmati: abstract Xizmat (royxat/berish/qaytarish); KitobBerish, ElektronKitob, Audiokitob; oraliq: FizikXizmat."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Abstrakt sinf talablari (konstruktor, maydon, abstrakt metodlar, ilmoq) bajarilgan, kod kompilyatsiya qilinadi</td><td>2</td></tr>
+    <tr><td>Template Method (public final) va oraliq abstrakt sinf to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Aniq vorislar, anonim voris va abstrakt tur massivi orqali ishlatish</td><td>1</td></tr>
+    <tr><td>Python versiyasi (ABC) va TypeError namoyishi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ikki ro‘yxat</b>Bir xil — tayyor metod; har xil — abstrakt; ko‘pincha bir xil — ilmoq.</div>
+    <div><b>Template Method</b>public final shablon + abstrakt qadamlar: tartib qat’iy, mazmun — vorislarda.</div>
+    <div><b>Kompilyator — hakam</b>Bajarilmagan va’da Java’da kompilyatsiyada, Python’da obyekt yaratishda ushlanadi.</div>
+    <div><b>Taqiqlangan birikmalar</b>abstract + final / private / static.</div>
+    <div><b>Oraliq abstrakt sinf</b>Majburiyatni pog‘onalab taqsimlaydi.</div>
+    <div><b>Python</b>ABC, @abstractmethod, abstrakt property (@property ostida @abstractmethod), zavod classmethod.</div>
+    <div><b>Keyingi qadam</b>Faqat abstrakt metodlardan iborat shartnoma — interfeys (8-laboratoriya).</div>
+  </div>
+</section>

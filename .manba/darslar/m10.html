@@ -1,0 +1,1022 @@
+<!--meta
+{
+  "lead": "Bino qurishdan oldin arxitektor chizma chizadi. Uzum yoki Payme jamoasi yangi funksiyani kodlashdan oldin doskada «qutichalar va strelkalar» chizadi. Bu chizmalarning umumiy tili — <b>UML</b>. Bugun uchta asosiy diagramma — <b>Use Case</b>, <b>Class</b> va <b>Sequence</b> — bilan tanishasiz, ularni Java kodiga aylantirasiz va o‘z diagrammangizni interaktiv quruvchida yasaysiz.",
+  "goals": [
+    "UML nima uchun kerakligini va uning asosiy diagramma turlarini tushuntira olasiz",
+    "Use Case diagrammasida aktyor, pretsedent, tizim chegarasi, «include» va «extend» ni farqlay olasiz",
+    "Class diagrammasidagi ko‘rinish belgilari (+ - # ~), ko‘plik va 5 xil bog‘lanishni o‘qiy va chiza olasiz",
+    "Sequence diagrammasini o‘qib, undagi xabarlarni metod chaqiruvlariga (Java va Python kodiga) aylantira olasiz",
+    "matnli talablardan ot-fe’l tahlili orqali sinflar va metodlarni ajrata olasiz",
+    "diagrammadan kod skeleti yarata olasiz (forward engineering) va PlantUML matnini o‘qiy olasiz"
+  ],
+  "z": "Avval chizma, keyin kod",
+  "pyto": "Qahramonlar olamida ham har bir qal’a avval xaritada chiziladi. UML — sizning xaritangiz. Diagramma chiroyli bo‘lishi shart emas, <b>tushunarli</b> bo‘lishi shart. Strelkalarning ma’nosini adashtirmang: bu darsdagi eng ko‘p uchraydigan xato aynan shu."
+}
+-->
+<div class="hook"><b class="q">50 ta dasturchi bitta tizimni qanday qilib birga quradi?</b><p>Tasavvur qiling: Uzum Market jamoasi «Bo‘lib to‘lash» funksiyasini qo‘shmoqchi. Mobil ilova, server, bank bilan integratsiya, SMS-xabarlar — hammasini turli jamoalar yozadi. Agar har kim boshidagi tasavvurga qarab kodlasa, natija — «Bobil minorasi». Shuning uchun avval <b>umumiy chizma</b> kelishiladi: kim nima qiladi (Use Case), tizim qanday sinflardan iborat (Class), xabarlar qaysi tartibda yuboriladi (Sequence). Bu chizmalar tili — <b>UML</b>.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"UML (Unified Modeling Language)","d":"Dasturiy tizimlarni vizual modellashtirishning standart tili. OMG tashkiloti standarti; 2026-yil holatiga ko‘ra joriy versiyasi — UML 2.5.1."},
+   {"t":"Model","d":"Tizimning soddalashtirilgan tasviri: muhim tomonlari ko‘rsatiladi, ikkinchi darajalilari tashlab ketiladi."},
+   {"t":"Aktyor (actor)","d":"Tizim bilan muloqot qiluvchi tashqi rol: foydalanuvchi, boshqa tizim yoki qurilma. Use Case diagrammasida «cho‘p odamcha»."},
+   {"t":"Pretsedent (use case)","d":"Aktyor uchun foydali natija beradigan tizim funksiyasi: «Buyurtma berish», «Baholarni ko‘rish». Ellips bilan chiziladi."},
+   {"t":"Class diagrammasi","d":"Tizimning statik tuzilmasi: sinflar, ularning maydonlari, metodlari va o‘zaro bog‘lanishlari."},
+   {"t":"Sequence diagrammasi","d":"Obyektlar o‘rtasidagi xabarlar (metod chaqiruvlari) vaqt bo‘yicha qanday ketma-ketlikda yuborilishini ko‘rsatadi."},
+   {"t":"Hayot chizig‘i (lifeline)","d":"Sequence diagrammasida obyektdan pastga tushuvchi uzuq chiziq — obyektning vaqt bo‘yicha «hayoti»."},
+   {"t":"Ko‘plik (multiplicity)","d":"Bog‘lanishning har bir uchida nechta obyekt bo‘lishi mumkinligi: 1, 0..1, *, 1..*."},
+   {"t":"Kompozitsiya (composition)","d":"Kuchli «butun–qism» bog‘lanishi: qism butunsiz yashamaydi (qahramon va uning inventari). Belgisi — to‘ldirilgan romb ◆."},
+   {"t":"Agregatsiya (aggregation)","d":"Kuchsiz «butun–qism» bog‘lanishi: qism mustaqil yashay oladi (guruh va talaba). Belgisi — bo‘sh romb ◇."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Uch asosiy diagramma" data-sub="10.1-mavzu">
+  <h2>Use Case, Class va Sequence diagrammalari o‘rganiladi</h2>
+  <p class="lead-p">Kod — bu juda batafsil «chizma». Lekin 10 000 qatorli kodga qarab tizim qanday tuzilganini tushunish qiyin. UML esa tizimni <b>yuqoridan</b> ko‘rsatadi: kim, nima, qanday.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>UML (Unified Modeling Language — yagona modellashtirish tili)</strong> — dasturiy tizimlarning tuzilmasi va xulq-atvorini grafik ko‘rinishda tasvirlash, loyihalash va hujjatlashtirish uchun mo‘ljallangan standart til. U dasturlash tili emas: UML diagrammasi «ishga tushmaydi», lekin undan kod yaratish mumkin.</p></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>1990-yillarda obyektga yo‘naltirilgan loyihalashning o‘nlab «shevalari» bor edi. Grady Booch, James Rumbaugh va Ivar Jacobson (dasturchilar ularni «uch amigo» deb atashadi) o‘z usullarini birlashtirib, UML ni yaratishdi. 1997-yilda u <b>OMG</b> (Object Management Group) standarti bo‘ldi. UML 2.5 da <b>14 xil</b> diagramma bor: 7 tasi tuzilmaviy (Class, Object, Component, Deployment, Package…), 7 tasi xulq-atvor (Use Case, Activity, State, Sequence…). Amalda eng ko‘p ishlatiladiganlari — bugun o‘rganadigan uchtasi.</p></div>
+
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-odamlar:</div><h4>Use Case</h4><p><b>Nima qiladi?</b> Tizimni foydalanuvchi ko‘zi bilan ko‘rsatadi: kimlar tizimdan foydalanadi va qanday funksiyalarni oladi.</p></div>
+    <div class="feature"><div class="ic">:ik-kubik:</div><h4>Class</h4><p><b>Nimalardan iborat?</b> Tizimning skeleti: sinflar, maydonlar, metodlar va ular orasidagi bog‘lanishlar.</p></div>
+    <div class="feature"><div class="ic">:ik-vaqt:</div><h4>Sequence</h4><p><b>Qanday ishlaydi?</b> Bitta ssenariy davomida obyektlar bir-biriga qaysi tartibda xabar yuborishini ko‘rsatadi.</p></div>
+  </div>
+
+  <h3>1. Use Case diagrammasi — «kim nima qiladi?»</h3>
+  <p>Universitetning talaba portalini olaylik (HEMIS’ga o‘xshash tizim). Kodlashdan oldin buyurtmachi bilan kelishiladi: kimlar foydalanadi va nima qila oladi. Use Case diagrammasi aynan shu kelishuvning rasmi. U texnik bo‘lmagan odam (dekanat xodimi, buyurtmachi) ham tushunadigan darajada sodda.</p>
+  <div class="table-wrap"><div class="cap">10.1-jadval. Use Case diagrammasi elementlari</div>
+  <table><thead><tr><th>Element</th><th>Belgisi</th><th>Ma’nosi va misol</th></tr></thead><tbody>
+    <tr><td>Aktyor (actor)</td><td>cho‘p odamcha</td><td>Tizimdan tashqaridagi rol: Talaba, O‘qituvchi, Bank tizimi. Aktyor — <b>aniq odam emas, rol</b>: bitta odam ham talaba, ham o‘qituvchi bo‘lishi mumkin.</td></tr>
+    <tr><td>Pretsedent (use case)</td><td>ellips</td><td>Fe’l bilan nomlanadi: «Baholarni ko‘rish», «Baho qo‘yish».</td></tr>
+    <tr><td>Tizim chegarasi</td><td>to‘rtburchak</td><td>Ichida — tizim funksiyalari, tashqarida — aktyorlar.</td></tr>
+    <tr><td>Assotsiatsiya</td><td>oddiy chiziq</td><td>Aktyor shu pretsedentda qatnashadi.</td></tr>
+    <tr><td>«include»</td><td>uzuq strelka</td><td>Asosiy pretsedent qo‘shimchasini <b>har doim</b> bajaradi: «Tizimga kirish» doim «SMS-kodni tekshirish»ni o‘z ichiga oladi.</td></tr>
+    <tr><td>«extend»</td><td>uzuq strelka</td><td>Qo‘shimcha xulq <b>ba’zan</b>, shart bajarilsa qo‘shiladi: «Parolni tiklash» «Tizimga kirish»ni kengaytiradi (faqat parol unutilganda).</td></tr>
+    <tr><td>Umumlashtirish</td><td>bo‘sh uchburchakli chiziq</td><td>Aktyorlar ierarxiyasi: «Tyutor» — «O‘qituvchi»ning xususiy holi.</td></tr>
+  </tbody></table></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 720 330" role="img" aria-label="Talaba portali Use Case diagrammasi" style="color:var(--text)">
+      <defs><marker id="m10-uca" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs>
+      <g font-family="Fira Code, monospace" font-size="13" fill="currentColor">
+        <rect x="160" y="14" width="400" height="300" rx="14" fill="none" stroke="#FBBF24" stroke-width="2"/>
+        <text x="360" y="36" text-anchor="middle" fill="#FBBF24" font-weight="700">Talaba portali</text>
+        <g stroke="currentColor" stroke-width="2" fill="none"><circle cx="70" cy="95" r="12"/><path d="M70 107 V145 M48 122 H92 M70 145 L52 175 M70 145 L88 175"/></g>
+        <text x="70" y="195" text-anchor="middle">Talaba</text>
+        <g stroke="currentColor" stroke-width="2" fill="none"><circle cx="650" cy="125" r="12"/><path d="M650 137 V175 M628 152 H672 M650 175 L632 205 M650 175 L668 205"/></g>
+        <text x="650" y="225" text-anchor="middle">O‘qituvchi</text>
+        <g fill="none" stroke="#60A5FA" stroke-width="1.8">
+          <ellipse cx="300" cy="80" rx="95" ry="24"/><ellipse cx="300" cy="150" rx="95" ry="24"/><ellipse cx="300" cy="220" rx="95" ry="24"/>
+          <ellipse cx="470" cy="270" rx="80" ry="24"/><ellipse cx="470" cy="110" rx="80" ry="24"/>
+        </g>
+        <text x="300" y="84" text-anchor="middle">Tizimga kirish</text>
+        <text x="300" y="154" text-anchor="middle">Baholarni ko‘rish</text>
+        <text x="300" y="224" text-anchor="middle">Dars jadvalini ko‘rish</text>
+        <text x="470" y="114" text-anchor="middle">Baho qo‘yish</text>
+        <text x="470" y="274" text-anchor="middle">Parolni tiklash</text>
+        <g stroke="currentColor" stroke-width="1.4"><line x1="85" y1="110" x2="206" y2="84"/><line x1="85" y1="125" x2="205" y2="150"/><line x1="85" y1="140" x2="210" y2="214"/><line x1="636" y1="140" x2="550" y2="114"/><line x1="636" y1="150" x2="393" y2="90"/></g>
+        <path d="M430 248 C 400 200, 380 140, 330 104" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m10-uca)"/>
+        <text x="410" y="190" font-size="11" fill="#A78BFA">«extend»</text>
+      </g>
+    </svg>
+    <figcaption><b>10.1-rasm.</b> Talaba portali: «Parolni tiklash» «Tizimga kirish»ni kengaytiradi (strelka kengaytiriladigan pretsedentga qaraydi). O‘qituvchi ham tizimga kiradi va baho qo‘yadi.</figcaption>
+  </figure>
+  <div class="callout tip"><span class="ct">Maslahat</span><p><b>include</b> va <b>extend</b> ni shunday eslang: «include» — <i>majburiy</i> qism (har doim chaqiriladi, strelka qo‘shimchaga qarab), «extend» — <i>ixtiyoriy</i> qo‘shimcha (shart bo‘lsa, strelka asosiy pretsedentga qarab). Use Case diagrammasida <b>tartib va texnik tafsilot yo‘q</b> — tugmalar, jadvallar, sinflar bu yerda chizilmaydi.</p></div>
+
+  <h3>2. Class diagrammasi — tizim skeleti</h3>
+  <p>Class diagrammasi — OOP dasturchisining eng ko‘p chizadigan diagrammasi. Har bir sinf uch bo‘limli to‘rtburchak: <b>nomi</b>, <b>maydonlari (atributlar)</b> va <b>metodlari (amallar)</b>. Har bir a’zo oldida ko‘rinish belgisi turadi — bu 3-ma’ruzadagi access modifierlarning UML’dagi yozuvi.</p>
+  <div class="grid c2">
+    <figure class="fig" style="margin:0">
+      <svg viewBox="0 0 300 210" role="img" aria-label="UML sinf belgisi" style="color:var(--text)">
+        <g font-family="Fira Code, monospace" font-size="13" fill="currentColor">
+          <rect x="30" y="10" width="240" height="190" rx="8" fill="none" stroke="#FBBF24" stroke-width="2"/>
+          <text x="150" y="34" text-anchor="middle" font-weight="700">Talaba</text>
+          <line x1="30" y1="46" x2="270" y2="46" stroke="#FBBF24"/>
+          <text x="42" y="68">- ism: String</text><text x="42" y="88">- ball: int</text><text x="42" y="108" text-decoration="underline">- soni: int</text>
+          <line x1="30" y1="120" x2="270" y2="120" stroke="#FBBF24"/>
+          <text x="42" y="142">+ Talaba(ism: String)</text><text x="42" y="162">+ getBall(): int</text><text x="42" y="182"># hisobla(): double</text>
+        </g>
+      </svg>
+      <figcaption><b>10.2-rasm.</b> Sinf belgisi: nom, maydonlar, metodlar. Tagiga chizilgan a’zo — <code>static</code>.</figcaption>
+    </figure>
+    <div>
+      <div class="table-wrap"><div class="cap">10.2-jadval. Ko‘rinish belgilari</div>
+      <table><thead><tr><th>UML</th><th>Java</th><th>Kim ko‘radi?</th></tr></thead><tbody>
+        <tr><td><code>+</code></td><td><code>public</code></td><td>hamma</td></tr>
+        <tr><td><code>-</code></td><td><code>private</code></td><td>faqat sinfning o‘zi</td></tr>
+        <tr><td><code>#</code></td><td><code>protected</code></td><td>sinf, vorislari (va paketi)</td></tr>
+        <tr><td><code>~</code></td><td>(modifikatorsiz)</td><td>shu paket</td></tr>
+      </tbody></table></div>
+      <p style="margin:.6rem 0 0">Yozuv tartibi UML’da Java’dagidan teskari: avval <b>nom</b>, keyin ikki nuqta va <b>tur</b>: <code>- ism: String</code> → Java’da <code>private String ism;</code>. Abstrakt sinf va metod <i>kursiv</i> bilan yoki <code>{abstract}</code> deb, interfeys esa <code>«interface»</code> stereotipi bilan belgilanadi.</p>
+    </div>
+  </div>
+
+  <h4>Sinflar orasidagi bog‘lanishlar</h4>
+  <p>Diagrammaning eng muhim qismi — strelkalar. Har bir strelka turi kodda <b>aniq</b> narsani anglatadi. Quyidagi jadvalni yod olmang — tushunib oling: har bir qatorning o‘ng ustunidagi kodga qarang.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 270" role="img" aria-label="UML bog‘lanish turlari" style="color:var(--text)">
+      <defs>
+        <marker id="m10-lt" viewBox="0 0 14 14" refX="14" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L14,7 L1,13 z" style="fill:var(--bg)" stroke="currentColor" stroke-width="1.4"/></marker>
+        <marker id="m10-la" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="currentColor" stroke-width="1.6"/></marker>
+        <marker id="m10-lf" viewBox="0 0 20 12" refX="0" refY="6" markerWidth="20" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,6 L10,1 L20,6 L10,11 z" fill="currentColor"/></marker>
+        <marker id="m10-lh" viewBox="0 0 20 12" refX="0" refY="6" markerWidth="20" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,6 L10,1 L20,6 L10,11 z" style="fill:var(--bg)" stroke="currentColor" stroke-width="1.3"/></marker>
+      </defs>
+      <g font-family="Fira Code, monospace" font-size="13" fill="currentColor" stroke="currentColor" stroke-width="1.6">
+        <text x="10" y="30" stroke="none">Talaba</text><line x1="80" y1="25" x2="230" y2="25" marker-end="url(#m10-la)"/><text x="240" y="30" stroke="none">Kitob</text>
+        <text x="330" y="30" stroke="none" fill="#60A5FA">assotsiatsiya: Talaba Kitobni «biladi»</text>
+        <text x="10" y="80" stroke="none">Guruh</text><line x1="80" y1="75" x2="230" y2="75" marker-start="url(#m10-lh)"/><text x="240" y="80" stroke="none">Talaba</text>
+        <text x="330" y="80" stroke="none" fill="#60A5FA">agregatsiya: talaba guruhsiz ham yashaydi</text>
+        <text x="10" y="130" stroke="none">Qahramon</text><line x1="90" y1="125" x2="230" y2="125" marker-start="url(#m10-lf)"/><text x="240" y="130" stroke="none">Inventar</text>
+        <text x="330" y="130" stroke="none" fill="#60A5FA">kompozitsiya: inventar qahramon bilan o‘ladi</text>
+        <text x="10" y="180" stroke="none">Jangchi</text><line x1="80" y1="175" x2="230" y2="175" marker-end="url(#m10-lt)"/><text x="240" y="180" stroke="none">Qahramon</text>
+        <text x="330" y="180" stroke="none" fill="#60A5FA">vorislik: Jangchi extends Qahramon</text>
+        <text x="10" y="230" stroke="none">Sehrgar</text><line x1="80" y1="225" x2="230" y2="225" stroke-dasharray="7 5" marker-end="url(#m10-lt)"/><text x="240" y="230" stroke="none">Davolovchi</text>
+        <text x="330" y="230" stroke="none" fill="#60A5FA">realizatsiya: Sehrgar implements Davolovchi</text>
+      </g>
+    </svg>
+    <figcaption><b>10.3-rasm.</b> Beshta asosiy bog‘lanish. Romb har doim <b>butun</b> tomonda turadi; uchburchak har doim <b>ota-sinf / interfeys</b>ga qaraydi.</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">10.3-jadval. Bog‘lanish turlari va ularning Java’dagi ko‘rinishi</div>
+  <table><thead><tr><th>Bog‘lanish</th><th>Ma’nosi («…dir / …ga ega»)</th><th>Java kodida</th></tr></thead><tbody>
+    <tr><td>Assotsiatsiya →</td><td>A B ni biladi, undan foydalanadi</td><td><code>class Talaba { private Kitob kitob; }</code></td></tr>
+    <tr><td>Agregatsiya ◇</td><td>A B ga <b>ega</b>, lekin B mustaqil (tashqaridan beriladi)</td><td><code>Guruh(List&lt;Talaba&gt; t) { this.talabalar = t; }</code></td></tr>
+    <tr><td>Kompozitsiya ◆</td><td>A B dan <b>iborat</b>, B A ichida tug‘iladi va o‘ladi</td><td><code>private final Inventar inv = new Inventar();</code></td></tr>
+    <tr><td>Vorislik ▷</td><td>B — A ning bir turi («is-a»)</td><td><code>class Jangchi extends Qahramon</code></td></tr>
+    <tr><td>Realizatsiya ▷ (uzuq)</td><td>B interfeys va’dasini bajaradi</td><td><code>class Sehrgar implements Davolovchi</code></td></tr>
+    <tr><td>Bog‘liqlik (dependency) uzuq →</td><td>A B dan vaqtincha foydalanadi</td><td><code>void davola(Qahramon q)</code> — parametr yoki lokal o‘zgaruvchi</td></tr>
+  </tbody></table></div>
+  <p><b>Ko‘plik (multiplicity)</b> bog‘lanish uchiga yoziladi: <code>1</code> — aynan bitta, <code>0..1</code> — bitta yoki yo‘q, <code>*</code> yoki <code>0..*</code> — istalgancha, <code>1..*</code> — kamida bitta. Masalan, <code>Buyurtma ◆—— "1..*" BuyurtmaQatori</code>: buyurtmada kamida bitta qator bo‘ladi. Kodda «ko‘p» tomoni odatda <b>kolleksiya</b> (<code>List</code>) bo‘ladi — 9-ma’ruzadagi generik kolleksiyalar aynan shu yerda kerak.</p>
+
+  <h4>Diagrammadan kodga: qahramonlar olami</h4>
+  <p>Quyidagi Java kodi 10.3-rasmdagi bog‘lanishlarning hammasini o‘z ichiga oladi. Har bir sinfni rasm bilan solishtirib o‘qing: kompozitsiya — <code>new Inventar(5)</code> sinf ichida, assotsiatsiya — <code>setQurol(...)</code> orqali tashqaridan bog‘lanadi.</p>
+  <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
+<span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Qahramon a = <span class="tk">new</span> Jangchi(<span class="ts">"Alpomish"</span>, <span class="tn">120</span>, <span class="tn">30</span>);
+        Qahramon b = <span class="tk">new</span> Sehrgar(<span class="ts">"Barchinoy"</span>, <span class="tn">80</span>, <span class="tn">50</span>);
+        a.setQurol(<span class="tk">new</span> Qurol(<span class="ts">"Qilich"</span>, <span class="tn">15</span>));          <span class="tc">// assotsiatsiya: tashqaridan bog‘landi</span>
+        a.getInventar().qosh(<span class="ts">"Shifo damlamasi"</span>);
+        <span class="tb">List</span>&lt;Qahramon&gt; guruh = <span class="tb">List</span>.of(a, b);
+        <span class="tk">for</span> (Qahramon q : guruh) {
+            q.hujum();                                  <span class="tc">// polimorfizm</span>
+        }
+        <span class="tb">System</span>.out.println(a.getInventar());
+    }
+}
+
+<span class="tk">abstract</span> <span class="tk">class</span> Qahramon {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> ism;
+    <span class="tk">protected</span> <span class="tk">int</span> hp;
+    <span class="tk">private</span> <span class="tk">final</span> Inventar inventar = <span class="tk">new</span> Inventar(<span class="tn">5</span>); <span class="tc">// kompozitsiya ◆</span>
+    <span class="tk">private</span> Qurol qurol;                                <span class="tc">// assotsiatsiya →</span>
+
+    Qahramon(<span class="tb">String</span> ism, <span class="tk">int</span> hp) { <span class="tk">this</span>.ism = ism; <span class="tk">this</span>.hp = hp; }
+    <span class="tb">String</span> getIsm() { <span class="tk">return</span> ism; }
+    Inventar getInventar() { <span class="tk">return</span> inventar; }
+    Qurol getQurol() { <span class="tk">return</span> qurol; }
+    <span class="tk">void</span> setQurol(Qurol qurol) { <span class="tk">this</span>.qurol = qurol; }
+    <span class="tk">abstract</span> <span class="tk">void</span> hujum();
+}
+
+<span class="tk">class</span> Jangchi <span class="tk">extends</span> Qahramon {                        <span class="tc">// vorislik ▷</span>
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tk">int</span> kuch;
+    Jangchi(<span class="tb">String</span> ism, <span class="tk">int</span> hp, <span class="tk">int</span> kuch) { <span class="tk">super</span>(ism, hp); <span class="tk">this</span>.kuch = kuch; }
+    <span class="tb">@Override</span>
+    <span class="tk">void</span> hujum() {
+        <span class="tk">int</span> zarar = kuch + (getQurol() == <span class="tk">null</span> ? <span class="tn">0</span> : getQurol().zarar());
+        <span class="tb">System</span>.out.println(getIsm() + <span class="ts">" qilich bilan urdi: "</span> + zarar + <span class="ts">" zarar"</span>);
+    }
+}
+
+<span class="tk">interface</span> Davolovchi { <span class="tk">void</span> davola(Qahramon q); }
+
+<span class="tk">class</span> Sehrgar <span class="tk">extends</span> Qahramon <span class="tk">implements</span> Davolovchi {  <span class="tc">// realizatsiya</span>
+    <span class="tk">private</span> <span class="tk">int</span> mana;
+    Sehrgar(<span class="tb">String</span> ism, <span class="tk">int</span> hp, <span class="tk">int</span> mana) { <span class="tk">super</span>(ism, hp); <span class="tk">this</span>.mana = mana; }
+    <span class="tb">@Override</span>
+    <span class="tk">void</span> hujum() {
+        mana -= <span class="tn">10</span>;
+        <span class="tb">System</span>.out.println(getIsm() + <span class="ts">" olov sehri yog‘dirdi, mana qoldi: "</span> + mana);
+    }
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tk">void</span> davola(Qahramon q) { q.hp += <span class="tn">20</span>; }     <span class="tc">// bog‘liqlik: parametr</span>
+}
+
+<span class="tk">record</span> Qurol(<span class="tb">String</span> nom, <span class="tk">int</span> zarar) { }
+
+<span class="tk">class</span> Inventar {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tk">int</span> sigim;
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">List</span>&lt;<span class="tb">String</span>&gt; narsalar = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;();
+    Inventar(<span class="tk">int</span> sigim) { <span class="tk">this</span>.sigim = sigim; }
+    <span class="tk">boolean</span> qosh(<span class="tb">String</span> narsa) {
+        <span class="tk">if</span> (narsalar.size() &gt;= sigim) <span class="tk">return</span> <span class="tk">false</span>;
+        <span class="tk">return</span> narsalar.add(narsa);
+    }
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tb">String</span> toString() { <span class="tk">return</span> <span class="ts">"Inventar"</span> + narsalar; }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>Alpomish qilich bilan urdi: 45 zarar
+Barchinoy olov sehri yog‘dirdi, mana qoldi: 40
+Inventar[Shifo damlamasi]</pre></div>
+  <div class="callout note"><span class="ct">Java kodini o‘z kompyuteringizda ishga tushirish</span><p>JDK 17 yoki undan yangisini o‘rnating (1-laboratoriya ishida ko‘rsatilgan). Kodni <code>Main.java</code> fayliga saqlang va terminalda <code>javac Main.java</code>, so‘ng <code>java Main</code> deb yozing (Java 11+ bitta faylli dasturni kompilyatsiyasiz ishga tushiradi) yoki klassik usulda: <code>javac Main.java</code>, so‘ng <code>java Main</code>. <code>record</code> Java 16 dan beri mavjud.</p></div>
+  <p>Brauzerda Java ishlamaydi, shuning uchun <b>xuddi shu modelni Python’da</b> sinab ko‘ramiz. Diagramma bir xil — faqat sintaksis boshqa: <code>extends</code> o‘rniga qavs, <code>abstract</code> o‘rniga <code>ABC</code> va <code>@abstractmethod</code>, <code>record</code> o‘rniga oddiy sinf.</p>
+  <div class="w-py" data-title="Xuddi shu diagramma Python’da" data-desc="Ishga tushiring va natijani Java natijasi bilan solishtiring. Oxirgi qatorda farq bor: Python ro‘yxatni qo‘shtirnoq bilan chiqaradi.">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Qurol:
+    def __init__(self, nom, zarar):
+        self.nom = nom
+        self.zarar = zarar
+
+class Inventar:
+    def __init__(self, sigim):
+        self.sigim = sigim
+        self.narsalar = []
+    def qosh(self, narsa):
+        if len(self.narsalar) >= self.sigim:
+            return False
+        self.narsalar.append(narsa)
+        return True
+    def __str__(self):
+        return f"Inventar{self.narsalar}"
+
+class Qahramon(ABC):
+    def __init__(self, ism, hp):
+        self._ism = ism
+        self.hp = hp
+        self.inventar = Inventar(5)   # kompozitsiya: ichkarida yaratiladi
+        self.qurol = None             # assotsiatsiya: keyin bog‘lanadi
+    @abstractmethod
+    def hujum(self): ...
+
+class Jangchi(Qahramon):              # vorislik
+    def __init__(self, ism, hp, kuch):
+        super().__init__(ism, hp)
+        self.kuch = kuch
+    def hujum(self):
+        zarar = self.kuch + (self.qurol.zarar if self.qurol else 0)
+        print(f"{self._ism} qilich bilan urdi: {zarar} zarar")
+
+class Sehrgar(Qahramon):
+    def __init__(self, ism, hp, mana):
+        super().__init__(ism, hp)
+        self.mana = mana
+    def hujum(self):
+        self.mana -= 10
+        print(f"{self._ism} olov sehri yog‘dirdi, mana qoldi: {self.mana}")
+    def davola(self, q):              # Python’da interfeys — «duck typing»
+        q.hp += 20
+
+a = Jangchi("Alpomish", 120, 30)
+b = Sehrgar("Barchinoy", 80, 50)
+a.qurol = Qurol("Qilich", 15)
+a.inventar.qosh("Shifo damlamasi")
+for q in [a, b]:
+    q.hujum()
+print(a.inventar)
+  </script></div>
+
+  <h4>Kompozitsiya va agregatsiya: farqni o‘z ko‘zingiz bilan ko‘ring</h4>
+  <p>Ikkalasi ham «butun–qism», farq — <b>hayot sikli</b>da (2-ma’ruzadagi obyekt hayot siklini eslang). Kompozitsiyada qism butun ichida yaratiladi va boshqa hech kim unga havola saqlamaydi — butun yo‘q bo‘lsa, qism ham yo‘q bo‘ladi. Agregatsiyada qism tashqarida yaratilib, butunga «qarzga» beriladi.</p>
+  <div class="w-py" data-title="Mashina, dvigatel va haydovchi" data-desc="Mashina o‘chirilgandan keyin haydovchi hali ham bor, dvigatelga esa hech kim murojaat qila olmaydi.">
+  <script type="text/plain" class="kod">
+class Dvigatel:
+    def __init__(self, quvvat):
+        self.quvvat = quvvat
+
+class Haydovchi:
+    def __init__(self, ism):
+        self.ism = ism
+
+class Mashina:
+    def __init__(self, model, haydovchi):
+        self.model = model
+        self.dvigatel = Dvigatel(150)   # ◆ kompozitsiya: shu yerda tug‘iladi
+        self.haydovchi = haydovchi      # ◇ agregatsiya: tashqaridan keldi
+
+aziz = Haydovchi("Aziz")
+m = Mashina("Cobalt", aziz)
+print(m.model, m.dvigatel.quvvat, "ot kuchi,", m.haydovchi.ism, "boshqaradi")
+del m                                   # mashina «hisobdan chiqarildi»
+print("Haydovchi hali ham bor:", aziz.ism)
+# Dvigatelga esa endi hech qanday nom orqali murojaat qilib bo‘lmaydi
+  </script></div>
+
+  <div class="w-match" data-title="Belgini ma’nosiga moslang"><script type="application/json">
+  [["——▷ (yaxlit chiziq, bo‘sh uchburchak)","Vorislik: extends"],["- - ▷ (uzuq chiziq, bo‘sh uchburchak)","Realizatsiya: implements"],["◆—— (to‘ldirilgan romb)","Kompozitsiya: qism butun bilan o‘ladi"],["◇—— (bo‘sh romb)","Agregatsiya: qism mustaqil yashaydi"],["——> (ochiq strelka)","Assotsiatsiya: biri ikkinchisini biladi"],["- - -> (uzuq ochiq strelka)","Bog‘liqlik: vaqtincha foydalanish (parametr)"]]
+  </script></div>
+
+  <h3>3. Sequence diagrammasi — «vaqt bo‘yicha kim kimga nima dedi?»</h3>
+  <p>Class diagrammasi tizimning <b>tuzilmasini</b> ko‘rsatadi, lekin u qanday <b>ishlashini</b> ko‘rsatmaydi. Payme’da «To‘lash» tugmasini bosganingizda nima bo‘ladi? Ilova serverga murojaat qiladi, server bankdan pul yechadi, javob orqaga qaytadi… Bu ketma-ketlikni Sequence diagrammasi ko‘rsatadi: obyektlar gorizontal joylashadi, vaqt esa <b>yuqoridan pastga</b> oqadi.</p>
+  <div class="table-wrap"><div class="cap">10.4-jadval. Sequence diagrammasi elementlari</div>
+  <table><thead><tr><th>Element</th><th>Ko‘rinishi</th><th>Kodda</th></tr></thead><tbody>
+    <tr><td>Ishtirokchi (lifeline)</td><td>yuqorida to‘rtburchak <code>:Bank</code>, pastga uzuq chiziq</td><td>obyekt (<code>Bank bank = new Bank()</code>)</td></tr>
+    <tr><td>Sinxron xabar</td><td>yaxlit chiziq, to‘la uchli strelka</td><td>metod chaqiruvi — javobni kutadi: <code>bank.yechish(...)</code></td></tr>
+    <tr><td>Javob (return)</td><td>uzuq chiziq, ochiq strelka</td><td><code>return true;</code></td></tr>
+    <tr><td>Asinxron xabar</td><td>yaxlit chiziq, ochiq strelka</td><td>javob kutilmaydi: SMS yuborish, navbatga xabar qo‘yish</td></tr>
+    <tr><td>Faollik (activation)</td><td>hayot chizig‘idagi ingichka to‘rtburchak</td><td>metod bajarilayotgan vaqt</td></tr>
+    <tr><td>Fragmentlar</td><td>ramka: <code>alt</code>, <code>opt</code>, <code>loop</code></td><td><code>if/else</code>, <code>if</code>, <code>for/while</code></td></tr>
+  </tbody></table></div>
+
+  <p>Quyidagi simulyatorda Payme’ga o‘xshash to‘lov ssenariysini <b>xabarma-xabar</b> kuzating. Har bir qadamda xabar qaysi Java qatoriga mos kelishi ko‘rsatiladi.</p>
+  <div class="card" id="m10-seq">
+    <style>
+      #m10-seq>svg{display:block;width:100%;height:auto}
+      #m10-seq .sq-m{transition:opacity .35s}
+      #m10-seq .sq-m.off{opacity:0}
+      #m10-seq .sq-m.now line,#m10-seq .sq-m.now path{stroke:#FBBF24}
+      #m10-seq .sq-m.now text{fill:#FBBF24}
+      #m10-seq .sq-info{margin-top:8px;padding:10px 14px;border-radius:12px;background:var(--surface-2);min-height:3.2em}
+      #m10-seq .sq-info code{white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">:ik-tarmoq: Sequence simulyatori: onlayn to‘lov</h4>
+    <svg viewBox="0 0 760 370" role="img" aria-label="To‘lov ssenariysi sequence diagrammasi" style="color:var(--text)">
+      <defs>
+        <marker id="m10-sqf" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="currentColor"/></marker>
+        <marker id="m10-sqo" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="currentColor" stroke-width="1.5"/></marker>
+      </defs>
+      <g font-family="Fira Code, monospace" font-size="13" fill="currentColor">
+        <g stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="85" cy="16" r="9"/><path d="M85 25 V42 M72 32 H98 M85 42 L75 56 M85 42 L95 56"/></g>
+        <text x="85" y="72" text-anchor="middle">Foydalanuvchi</text>
+        <rect x="215" y="40" width="120" height="34" rx="6" fill="none" stroke="#FBBF24" stroke-width="1.8"/><text x="275" y="62" text-anchor="middle">:Ilova</text>
+        <rect x="395" y="40" width="160" height="34" rx="6" fill="none" stroke="#FBBF24" stroke-width="1.8"/><text x="475" y="62" text-anchor="middle">:TolovXizmati</text>
+        <rect x="615" y="40" width="120" height="34" rx="6" fill="none" stroke="#FBBF24" stroke-width="1.8"/><text x="675" y="62" text-anchor="middle">:Bank</text>
+        <g stroke="currentColor" stroke-dasharray="5 5" opacity=".55"><line x1="85" y1="80" x2="85" y2="360"/><line x1="275" y1="80" x2="275" y2="360"/><line x1="475" y1="80" x2="475" y2="360"/><line x1="675" y1="80" x2="675" y2="360"/></g>
+        <g class="sq-m off" data-s="0"><rect x="269" y="100" width="12" height="230" fill="#60A5FA" opacity=".35"/></g>
+        <g class="sq-m off" data-s="1"><rect x="469" y="145" width="12" height="140" fill="#60A5FA" opacity=".35"/></g>
+        <g class="sq-m off" data-s="2"><rect x="669" y="190" width="12" height="50" fill="#60A5FA" opacity=".35"/></g>
+        <g class="sq-m off" data-s="0"><line x1="85" y1="100" x2="268" y2="100" stroke="currentColor" stroke-width="1.6" marker-end="url(#m10-sqf)"/><text x="176" y="92" text-anchor="middle">1: tolovQil(karta, 50000)</text></g>
+        <g class="sq-m off" data-s="1"><line x1="281" y1="145" x2="468" y2="145" stroke="currentColor" stroke-width="1.6" marker-end="url(#m10-sqf)"/><text x="375" y="137" text-anchor="middle">2: yarat(karta, 50000)</text></g>
+        <g class="sq-m off" data-s="2"><line x1="481" y1="190" x2="668" y2="190" stroke="currentColor" stroke-width="1.6" marker-end="url(#m10-sqf)"/><text x="575" y="182" text-anchor="middle">3: yechish(karta, 50000)</text></g>
+        <g class="sq-m off" data-s="3"><line x1="668" y1="240" x2="482" y2="240" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m10-sqo)"/><text x="575" y="232" text-anchor="middle">true</text></g>
+        <g class="sq-m off" data-s="4"><line x1="468" y1="285" x2="282" y2="285" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m10-sqo)"/><text x="375" y="277" text-anchor="middle">"chek #1024"</text></g>
+        <g class="sq-m off" data-s="5"><line x1="268" y1="330" x2="86" y2="330" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#m10-sqo)"/><text x="176" y="322" text-anchor="middle">«To‘lov muvaffaqiyatli»</text></g>
+      </g>
+    </svg>
+    <div class="sq-info">«Keyingi xabar» tugmasini bosing.</div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary sq-next" type="button">:ik-oldinga: Keyingi xabar</button><button class="btn sm sq-all" type="button">Hammasi</button><button class="btn sm sq-rst" type="button">:ik-takror: Qaytadan</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m10-seq'); if(!w) return;
+    var info=w.querySelector('.sq-info'), k=0;
+    var T=[
+      ['Foydalanuvchi «To‘lash» tugmasini bosdi. Bu — <b>Ilova</b> obyektiga sinxron xabar. Ilovaning faollik ustuni boshlandi.','ilova.tolovQil("8600 **** 1234", 50000);'],
+      ['Ilova o‘zi pul yechmaydi — ishni <b>TolovXizmati</b>ga topshiradi (vazifalar taqsimoti!).','String chek = xizmat.yarat(karta, summa);'],
+      ['Xizmat <b>Bank</b>dan pul yechishni so‘raydi va javobni <b>kutadi</b> (sinxron xabar).','boolean ok = bank.yechish(karta, summa);'],
+      ['Bank javob qaytardi — uzuq chiziq. Bankning faollik ustuni tugadi.','return true;'],
+      ['Xizmat chek raqamini yaratib, Ilovaga qaytaradi.','return ok ? "chek #" + raqam : "rad etildi";'],
+      ['Ilova foydalanuvchiga natijani ko‘rsatadi. Ssenariy tugadi: <b>6 ta xabar = 3 ta metod chaqiruvi + 3 ta return</b>.','System.out.println("Ilova: To‘lov muvaffaqiyatli, " + chek);']
+    ];
+    function show(n){
+      [].forEach.call(w.querySelectorAll('.sq-m'),function(g){var s=+g.getAttribute('data-s');g.classList.toggle('off',s>=n);g.classList.toggle('now',s===n-1);});
+      if(n===0){info.innerHTML='«Keyingi xabar» tugmasini bosing.';return;}
+      var t=T[n-1]; info.innerHTML='<b>'+n+'-qadam.</b> '+t[0]+'<br>Java’da: <code></code>'; info.querySelector('code').textContent=t[1];
+    }
+    w.querySelector('.sq-next').addEventListener('click',function(){ if(k<T.length){k++;show(k);} });
+    w.querySelector('.sq-all').addEventListener('click',function(){ k=T.length; show(k); });
+    w.querySelector('.sq-rst').addEventListener('click',function(){ k=0; show(0); });
+  })();
+  </script>
+
+  <p>Diagrammaning Java’dagi «tarjimasi». Har bir yaxlit strelka — metod chaqiruvi, har bir uzuq strelka — <code>return</code>:</p>
+  <pre class="code"><span class="code-cap">Main.java</span><span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Ilova ilova = <span class="tk">new</span> Ilova(<span class="tk">new</span> TolovXizmati(<span class="tk">new</span> Bank()));
+        ilova.tolovQil(<span class="ts">"8600 **** 1234"</span>, <span class="tn">50000</span>);          <span class="tc">// 1-xabar</span>
+    }
+}
+
+<span class="tk">class</span> Ilova {
+    <span class="tk">private</span> <span class="tk">final</span> TolovXizmati xizmat;
+    Ilova(TolovXizmati xizmat) { <span class="tk">this</span>.xizmat = xizmat; }
+    <span class="tk">void</span> tolovQil(<span class="tb">String</span> karta, <span class="tk">int</span> summa) {
+        <span class="tb">String</span> chek = xizmat.yarat(karta, summa);         <span class="tc">// 2-xabar</span>
+        <span class="tb">System</span>.out.println(<span class="ts">"Ilova: To‘lov muvaffaqiyatli, "</span> + chek);
+    }
+}
+
+<span class="tk">class</span> TolovXizmati {
+    <span class="tk">private</span> <span class="tk">final</span> Bank bank;
+    <span class="tk">private</span> <span class="tk">int</span> raqam = <span class="tn">1023</span>;
+    TolovXizmati(Bank bank) { <span class="tk">this</span>.bank = bank; }
+    <span class="tb">String</span> yarat(<span class="tb">String</span> karta, <span class="tk">int</span> summa) {
+        <span class="tk">boolean</span> ok = bank.yechish(karta, summa);           <span class="tc">// 3-xabar</span>
+        raqam++;
+        <span class="tk">return</span> ok ? <span class="ts">"chek #"</span> + raqam : <span class="ts">"rad etildi"</span>;       <span class="tc">// 5-xabar (javob)</span>
+    }
+}
+
+<span class="tk">class</span> Bank {
+    <span class="tk">boolean</span> yechish(<span class="tb">String</span> karta, <span class="tk">int</span> summa) {
+        <span class="tb">System</span>.out.println(<span class="ts">"Bank: "</span> + karta + <span class="ts">" dan "</span> + summa + <span class="ts">" so‘m yechildi"</span>);
+        <span class="tk">return</span> <span class="tk">true</span>;                                       <span class="tc">// 4-xabar (javob)</span>
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>Bank: 8600 **** 1234 dan 50000 so‘m yechildi
+Ilova: To‘lov muvaffaqiyatli, chek #1024</pre></div>
+  <div class="w-py" data-title="Ssenariyni Python’da kuzating" data-trace data-desc="Qadamlab bajarish (kuzatuv) rejimini yoqing: chaqiruvlar xuddi diagrammadagidek ichma-ich ochilib, keyin teskari tartibda yopiladi.">
+  <script type="text/plain" class="kod">
+class Bank:
+    def yechish(self, karta, summa):
+        print(f"Bank: {karta} dan {summa} so‘m yechildi")
+        return True
+
+class TolovXizmati:
+    def __init__(self, bank):
+        self.bank = bank
+        self.raqam = 1023
+    def yarat(self, karta, summa):
+        ok = self.bank.yechish(karta, summa)
+        self.raqam += 1
+        return f"chek #{self.raqam}" if ok else "rad etildi"
+
+class Ilova:
+    def __init__(self, xizmat):
+        self.xizmat = xizmat
+    def tolov_qil(self, karta, summa):
+        chek = self.xizmat.yarat(karta, summa)
+        print("Ilova: To‘lov muvaffaqiyatli,", chek)
+
+ilova = Ilova(TolovXizmati(Bank()))
+ilova.tolov_qil("8600 **** 1234", 50000)
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 10.1-mavzu"><script type="application/json">
+  [{"s":"Use Case diagrammasida tugmalar va sinflar chiziladi.","a":false,"e":"Use Case faqat «kim nima qiladi» degan savolga javob beradi; ichki tuzilma va interfeys tafsilotlari yo‘q."},
+   {"s":"«include» — har doim bajariladigan qism, «extend» — shart bilan qo‘shiladigan qism.","a":true,"e":"Masalan, kirish har doim SMS-kod tekshiruvini o‘z ichiga oladi, parolni tiklash esa faqat parol unutilganda."},
+   {"s":"Vorislik strelkasining uchburchagi voris sinfga (Jangchi) qaraydi.","a":false,"e":"Uchburchak doim ota-sinfga (Qahramon) qaraydi: «Jangchi — Qahramonning bir turi»."},
+   {"s":"Sequence diagrammasida vaqt yuqoridan pastga oqadi.","a":true,"e":"Birinchi xabar eng tepada, keyingilari pastroqda chiziladi."},
+   {"s":"<code>- ball: int</code> Java’da <code>private int ball;</code> ga mos keladi.","a":true,"e":"Minus — private; UML’da avval nom, keyin tur yoziladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="UML bilan modellashtirish" data-sub="10.2-mavzu">
+  <h2>UML yordamida dasturiy tizimlarni modellashtirish ko‘rsatib beriladi</h2>
+  <p class="lead-p">Diagramma turlarini bilish — bu harflarni bilish. Endi ulardan «gap tuzamiz»: buyurtmachining oddiy matnidan boshlab, Use Case, Class va Sequence diagrammalari orqali kod skeletigacha boramiz.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Modellashtirish</strong> — tizimni qurishdan oldin uning soddalashtirilgan modelini yaratib, talablarni tushunish, yechimlarni muhokama qilish va xatolarni erta topish jarayoni. Xatoni diagrammada tuzatish — bir necha daqiqa, ishlab chiqarishga chiqqan kodda tuzatish — kunlar va pul.</p></div>
+
+  <h3>Namunaviy loyiha: «Onlayn do‘kon» (Uzum Market uslubida)</h3>
+  <p>Buyurtmachi bizga shunday matn yubordi:</p>
+  <div class="callout note"><span class="ct">Talablar matni</span><p>«<u>Mijoz</u> ilovada <u>mahsulot</u>larni <i>ko‘radi</i> va savatga <i>qo‘shadi</i>. Mijoz <u>buyurtma</u> <i>beradi</i>; buyurtmada bir nechta <u>qator</u> bo‘ladi, har bir qatorda mahsulot va uning <u>soni</u>. Buyurtmaning <u>jami summa</u>si <i>hisoblanadi</i>. Mijoz Payme yoki Click orqali <i>to‘laydi</i>. <u>Admin</u> yangi mahsulot <i>qo‘shadi</i> va <u>narx</u>ni <i>o‘zgartiradi</i>.»</p></div>
+  <ol class="steps">
+    <li><div class="st-title">Aktyorlar va pretsedentlarni toping (Use Case)</div><p>Aktyorlar — matndagi «kim»lar: <b>Mijoz</b>, <b>Admin</b>, tashqi tizim — <b>To‘lov tizimi</b>. Pretsedentlar — ular bajaradigan ishlar: «Mahsulotlarni ko‘rish», «Buyurtma berish», «To‘lash», «Mahsulot qo‘shish», «Narxni o‘zgartirish». «Buyurtma berish» «To‘lash»ni <b>include</b> qiladi.</p></li>
+    <li><div class="st-title">Ot-fe’l tahlili (noun–verb analysis)</div><p>Matndagi <u>otlar</u> — sinf yoki maydon nomzodlari, <i>fe’llar</i> — metod nomzodlari. Qoida: o‘z xususiyatlari va xulqi bor ot — <b>sinf</b> (Buyurtma); oddiy qiymat bilan ifodalanadigan ot — <b>maydon</b> (narx, soni).</p></li>
+    <li><div class="st-title">Class diagrammasini chizing</div><p>Bog‘lanishlarni aniqlang: Buyurtma qatorlardan <b>iborat</b> (kompozitsiya, 1..*), qator mahsulotni <b>biladi</b> (assotsiatsiya), to‘lov usullari — <b>interfeys</b> va uning realizatsiyalari (Payme, Click).</p></li>
+    <li><div class="st-title">Muhim ssenariy uchun Sequence chizing</div><p>«Buyurtma berish»: Mijoz → Buyurtma.jami() → har bir qator.summa() → Tolov.tola(jami). Shu bosqichda ko‘pincha yetishmayotgan metodlar «topiladi».</p></li>
+    <li><div class="st-title">Kod skeletini yarating va iteratsiya qiling</div><p>Diagrammadan sinf «qobiqlari» yoziladi (forward engineering). Kod yozilgach, yangi bilim bilan diagramma yangilanadi. Model va kod birga o‘sadi.</p></li>
+  </ol>
+  <div class="table-wrap"><div class="cap">10.5-jadval. Ot-fe’l tahlili natijasi</div>
+  <table><thead><tr><th>Matndagi so‘z</th><th>Turi</th><th>Modeldagi o‘rni</th></tr></thead><tbody>
+    <tr><td>Mijoz, Buyurtma, Mahsulot, qator</td><td>ot (xulqi bor)</td><td>sinflar: <code>Mijoz</code>, <code>Buyurtma</code>, <code>Mahsulot</code>, <code>BuyurtmaQatori</code></td></tr>
+    <tr><td>narx, soni, ism</td><td>ot (oddiy qiymat)</td><td>maydonlar: <code>- narx: int</code>, <code>- soni: int</code></td></tr>
+    <tr><td>jami summa</td><td>ot (hisoblanadi)</td><td>metod: <code>+ jami(): int</code> (maydon emas — har safar hisoblanadi)</td></tr>
+    <tr><td>buyurtma beradi, to‘laydi</td><td>fe’l</td><td>metodlar: <code>buyurtmaBer()</code>, <code>tola(summa)</code></td></tr>
+    <tr><td>Payme yoki Click</td><td>bir xil ishning variantlari</td><td>interfeys <code>Tolov</code> + <code>PaymeTolov</code>, <code>ClickTolov</code></td></tr>
+    <tr><td>Admin</td><td>aktyor</td><td>Use Case’da aktyor; Class diagrammasiga shart emas (kerak bo‘lsa — <code>Foydalanuvchi</code> vorisi)</td></tr>
+  </tbody></table></div>
+
+  <h3>Interaktiv UML quruvchi</h3>
+  <p>Endi o‘zingiz modellashtiring. Quruvchiga «Onlayn do‘kon» namunasi yuklangan. Sinflarni suring, yangi sinf, maydon, metod va bog‘lanish qo‘shing — pastda <b>Java kod skeleti</b> (yoki PlantUML matni) avtomatik yangilanadi. Noto‘g‘ri bog‘lanish (masalan, sinfning ikkita ota-sinfi) qo‘shsangiz, quruvchi Java qoidasini tushuntirib beradi.</p>
+  <div class="card" id="m10-ub">
+    <style>
+      #m10-ub .ub-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+      #m10-ub .ub-row b{min-width:92px;font-size:.9rem;color:var(--text-2)}
+      #m10-ub input[type=text],#m10-ub select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:10px;padding:6px 10px;font:14px var(--f-mono);max-width:100%}
+      #m10-ub input[type=text]{min-width:140px;flex:1}
+      #m10-ub .ub-board{margin-top:10px;border:1px dashed var(--line-2);border-radius:14px;overflow:auto;background:var(--surface)}
+      #m10-ub .ub-board>svg{display:block;width:100%;min-width:640px;height:auto;touch-action:none;user-select:none}
+      #m10-ub .ub-box rect.ub-bg{fill:var(--bg-2);stroke:var(--accent);stroke-width:1.5}
+      #m10-ub .ub-box.sel rect.ub-bg{stroke:var(--accent-2);stroke-width:3}
+      #m10-ub .ub-box text{fill:var(--text);font-family:var(--f-mono);font-size:12px}
+      #m10-ub .ub-box text.ub-h{font-weight:700;font-size:13px}
+      #m10-ub .ub-box line{stroke:var(--accent);stroke-width:1}
+      #m10-ub .ub-edge{stroke:var(--text-2);stroke-width:1.6;fill:none}
+      #m10-ub .ub-ml{fill:var(--text-2);font-family:var(--f-mono);font-size:11px}
+      #m10-ub .ub-msg{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:.92rem;border:1px solid transparent}
+      #m10-ub .ub-msg.bad{border-color:var(--bad)}
+      #m10-ub .ub-msg.ok{border-color:var(--ok)}
+      #m10-ub .ub-rels{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+      #m10-ub .ub-rels span{font:12px var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px}
+      #m10-ub .ub-rels button{background:none;border:0;color:var(--bad);cursor:pointer;font-weight:700;padding:0 6px}
+      #m10-ub pre.ub-out{max-height:380px;overflow:auto;margin:8px 0 0;white-space:pre}
+      #m10-ub .ub-hint{font-size:.85rem;color:var(--muted);margin:2px 0 0}
+    </style>
+    <h4 style="margin-top:0">:ik-asbob: UML Class diagramma quruvchi</h4>
+    <div class="ub-row"><b>Sinf</b><input type="text" class="ub-nom" placeholder="Masalan: Talaba" aria-label="Sinf nomi"><select class="ub-tur" aria-label="Sinf turi"><option value="class">oddiy sinf</option><option value="abstract">abstrakt sinf</option><option value="interface">interfeys</option></select><button class="btn sm primary ub-add" type="button">:ik-plus: Sinf qo‘shish</button></div>
+    <div class="ub-row"><b>A’zo</b><select class="ub-cls" aria-label="Qaysi sinfga"></select><input type="text" class="ub-mem" placeholder="- ism: String   yoki   + tola(summa: int): boolean" aria-label="Maydon yoki metod"><button class="btn sm ub-madd" type="button">:ik-plus: Qo‘shish</button></div>
+    <p class="ub-hint">Maydon: <code>- nom: Tur</code> · Metod: <code>+ nom(param: Tur): Tur</code> · Abstrakt metod oxiriga <code>{abstract}</code> yozing.</p>
+    <div class="ub-row"><b>Bog‘lanish</b><select class="ub-a" aria-label="A sinf"></select><select class="ub-t" aria-label="Bog‘lanish turi"><option value="assoc">——&gt; assotsiatsiya</option><option value="agg">◇—— agregatsiya</option><option value="comp">◆—— kompozitsiya</option><option value="inh">——▷ vorislik (extends)</option><option value="impl">- - ▷ realizatsiya (implements)</option></select><select class="ub-b" aria-label="B sinf"></select><select class="ub-k" aria-label="Ko‘plik"><option value="">ko‘plik —</option><option>1</option><option>0..1</option><option>0..*</option><option>1..*</option></select><button class="btn sm ub-radd" type="button">:ik-havola: Bog‘lash</button></div>
+    <p class="ub-hint">O‘qilishi: <b>A</b> [bog‘lanish] <b>B</b>. Masalan: Jangchi ——▷ Qahramon (Jangchi extends Qahramon); Buyurtma ◆—— BuyurtmaQatori (buyurtma qatorlardan iborat). Ko‘plik B tomonga yoziladi.</p>
+    <div class="ub-row"><button class="btn sm ub-p1" type="button">:ik-oyin: Namuna: RPG</button><button class="btn sm ub-p2" type="button">:ik-savat: Namuna: Onlayn do‘kon</button><button class="btn sm ub-del" type="button">:ik-axlat: Tanlangan sinfni o‘chirish</button><button class="btn sm ub-clr" type="button">Tozalash</button></div>
+    <div class="ub-board"><svg viewBox="0 0 760 340" role="img" aria-label="UML Class diagrammasi"></svg></div>
+    <div class="ub-rels"></div>
+    <div class="ub-msg">Sinflarni suring, ustiga bosib tanlang.</div>
+    <div class="ub-row" style="margin-top:10px"><button class="btn sm primary ub-v" type="button" data-v="java">:ik-kod: Java skeleti</button><button class="btn sm ub-v" type="button" data-v="puml">:ik-hujjat: PlantUML</button></div>
+    <pre class="code ub-out"></pre>
+  </div>
+
+<script>
+(function(){
+  var P='m10', W=document.getElementById(P+'-ub'); if(!W) return;
+  var S={c:[],r:[],sel:-1,view:'java'};
+  function q(s){return W.querySelector(s);}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  var RN={assoc:'assotsiatsiya',agg:'agregatsiya',comp:'kompozitsiya',inh:'vorislik',impl:'realizatsiya'};
+  var RS={assoc:'——>',agg:'◇——',comp:'◆——',inh:'——▷',impl:'- - ▷'};
+  function idn(s){return String(s||'').replace(/[‘’ʻʼ'`]/g,'').replace(/[^A-Za-z0-9_]/g,'');}
+  function msg(t,c){var m=q('.ub-msg');m.className='ub-msg'+(c?' '+c:'');m.innerHTML=t;}
+  function find(n){n=String(n).toLowerCase();for(var i=0;i<S.c.length;i++){if(S.c[i].n.toLowerCase()===n)return i;}return -1;}
+  function addClass(n,k,x,y,f,m){
+    n=idn(n); if(!n){msg(':ik-ogoh: Sinf nomini lotin harflarida kiriting (masalan, <code>Talaba</code>).','bad');return -1;}
+    if(find(n)>=0){msg(':ik-ogoh: <b>'+esc(n)+'</b> nomli sinf allaqachon bor.','bad');return -1;}
+    if(!/^[A-Z]/.test(n)) n=n.charAt(0).toUpperCase()+n.slice(1);
+    var i=S.c.length;
+    if(x===undefined){x=20+(i%4)*220;y=20+Math.floor(i/4)*190;}
+    S.c.push({n:n,k:k||'class',x:x,y:y,f:f||[],m:m||[]});
+    return i;
+  }
+  /* ---------- o'lchamlar ---------- */
+  function box(c){
+    var st=c.k==='interface'?'«interface»':(c.k==='abstract'?'{abstract}':'');
+    var L=[c.n,st].concat(c.f,c.m), mx=0; L.forEach(function(s){mx=Math.max(mx,s.length);});
+    var w=Math.max(150,Math.round(mx*7.4+26)), hh=st?44:30, fh=Math.max(c.f.length,1)*17+8, mh=Math.max(c.m.length,1)*17+8;
+    return {w:w,h:hh+fh+mh,hh:hh,fh:fh,st:st};
+  }
+  function clip(c,b,tx,ty){
+    var cx=c.x+b.w/2, cy=c.y+b.h/2, dx=tx-cx, dy=ty-cy;
+    if(!dx&&!dy) return [cx,cy];
+    var s=Math.min(dx?(b.w/2)/Math.abs(dx):1e9, dy?(b.h/2)/Math.abs(dy):1e9);
+    return [cx+dx*s, cy+dy*s];
+  }
+  /* ---------- chizish ---------- */
+  function draw(){
+    var svg=q('svg'), B=S.c.map(box), W2=760, H2=340;
+    S.c.forEach(function(c,i){W2=Math.max(W2,c.x+B[i].w+30);H2=Math.max(H2,c.y+B[i].h+30);});
+    svg.setAttribute('viewBox','0 0 '+W2+' '+H2);
+    var o='<defs>'+
+      '<marker id="'+P+'-tri" viewBox="0 0 14 14" refX="14" refY="7" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L14,7 L1,13 z" style="fill:var(--bg-2);stroke:var(--text-2);stroke-width:1.4"/></marker>'+
+      '<marker id="'+P+'-arr" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" style="fill:none;stroke:var(--text-2);stroke-width:1.6"/></marker>'+
+      '<marker id="'+P+'-dmf" viewBox="0 0 20 12" refX="0" refY="6" markerWidth="20" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,6 L10,1 L20,6 L10,11 z" style="fill:var(--text-2)"/></marker>'+
+      '<marker id="'+P+'-dmh" viewBox="0 0 20 12" refX="0" refY="6" markerWidth="20" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,6 L10,1 L20,6 L10,11 z" style="fill:var(--bg-2);stroke:var(--text-2);stroke-width:1.3"/></marker>'+
+      '</defs>';
+    S.r.forEach(function(r){
+      var a=S.c[r.a], b=S.c[r.b]; if(!a||!b) return;
+      var ba=B[r.a], bb=B[r.b];
+      var pa=clip(a,ba,b.x+bb.w/2,b.y+bb.h/2), pb=clip(b,bb,a.x+ba.w/2,a.y+ba.h/2);
+      var at='';
+      if(r.t==='inh'||r.t==='impl') at=' marker-end="url(#'+P+'-tri)"';
+      else if(r.t==='assoc') at=' marker-end="url(#'+P+'-arr)"';
+      else if(r.t==='comp') at=' marker-start="url(#'+P+'-dmf)"';
+      else if(r.t==='agg') at=' marker-start="url(#'+P+'-dmh)"';
+      o+='<path class="ub-edge" d="M'+pa[0].toFixed(1)+','+pa[1].toFixed(1)+' L'+pb[0].toFixed(1)+','+pb[1].toFixed(1)+'"'+at+(r.t==='impl'?' stroke-dasharray="7 5"':'')+'/>';
+      if(r.k){
+        var dx=pa[0]-pb[0], dy=pa[1]-pb[1], d=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/d, uy=dy/d;
+        var lx=pb[0]+ux*22-uy*11, ly=pb[1]+uy*22+ux*11+4;
+        o+='<text class="ub-ml" x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="middle">'+esc(r.k)+'</text>';
+      }
+    });
+    S.c.forEach(function(c,i){
+      var b=B[i], y=c.y;
+      o+='<g class="ub-box'+(i===S.sel?' sel':'')+'" data-i="'+i+'" style="cursor:move">';
+      o+='<rect class="ub-bg" x="'+c.x+'" y="'+y+'" width="'+b.w+'" height="'+b.h+'" rx="8"/>';
+      if(b.st) o+='<text x="'+(c.x+b.w/2)+'" y="'+(y+16)+'" text-anchor="middle" style="font-size:11px;opacity:.8">'+esc(b.st)+'</text>';
+      o+='<text class="ub-h" x="'+(c.x+b.w/2)+'" y="'+(y+(b.st?34:20))+'" text-anchor="middle"'+(c.k==='abstract'?' font-style="italic"':'')+'>'+esc(c.n)+'</text>';
+      var y1=y+b.hh; o+='<line x1="'+c.x+'" y1="'+y1+'" x2="'+(c.x+b.w)+'" y2="'+y1+'"/>';
+      c.f.forEach(function(s,j){o+='<text x="'+(c.x+10)+'" y="'+(y1+17+j*17)+'">'+esc(s)+'</text>';});
+      var y2=y1+b.fh; o+='<line x1="'+c.x+'" y1="'+y2+'" x2="'+(c.x+b.w)+'" y2="'+y2+'"/>';
+      c.m.forEach(function(s,j){var ab=/\{abstract\}/.test(s);o+='<text x="'+(c.x+10)+'" y="'+(y2+17+j*17)+'"'+(ab?' font-style="italic"':'')+'>'+esc(s.replace(/\s*\{abstract\}\s*/,' ').trim())+'</text>';});
+      o+='</g>';
+    });
+    if(!S.c.length) o+='<text x="20" y="40" class="ub-ml" style="font-size:14px">Bo‘sh doska. Sinf qo‘shing yoki namunani yuklang.</text>';
+    svg.innerHTML=o;
+    lists(); code();
+  }
+  function lists(){
+    var opts=S.c.map(function(c,i){return '<option value="'+i+'">'+esc(c.n)+'</option>';}).join('');
+    ['.ub-cls','.ub-a','.ub-b'].forEach(function(s){var e=q(s),v=e.value;e.innerHTML=opts;if(v!==''&&+v<S.c.length)e.value=v;});
+    if(S.sel>=0) q('.ub-cls').value=S.sel;
+    var R=q('.ub-rels'); R.innerHTML='';
+    S.r.forEach(function(r,i){
+      var sp=document.createElement('span');
+      sp.innerHTML=esc(S.c[r.a].n)+' '+RS[r.t]+' '+esc(S.c[r.b].n)+(r.k?' ['+esc(r.k)+']':'')+' <button type="button" title="O‘chirish" data-r="'+i+'">×</button>';
+      R.appendChild(sp);
+    });
+  }
+  /* ---------- Java va PlantUML ---------- */
+  var VIS={'+':'public ','-':'private ','#':'protected ','~':''};
+  function pf(s){var m=s.match(/^\s*([+\-#~])?\s*([A-Za-z_]\w*)\s*:\s*(.+?)\s*$/);return m?{v:VIS[m[1]||'~'],n:m[2],t:m[3]}:null;}
+  function pm(s){
+    var ab=/\{abstract\}/.test(s); s=s.replace(/\{abstract\}/,'').trim();
+    var m=s.match(/^\s*([+\-#~])?\s*([A-Za-z_]\w*)\s*\((.*?)\)\s*(?::\s*(.+?))?\s*$/); if(!m) return null;
+    var ps=m[3].trim()?m[3].split(',').map(function(p){var a=p.split(':');return a.length>1?(a[1].trim()+' '+a[0].trim()):p.trim();}).join(', '):'';
+    return {v:VIS[m[1]||'~'],n:m[2],p:ps,t:(m[4]||'void').trim(),ab:ab};
+  }
+  function defv(t){if(/^(int|long|short|byte)$/.test(t))return 'return 0;';if(/^(double|float)$/.test(t))return 'return 0.0;';if(t==='boolean')return 'return false;';if(t==='char')return "return ' ';";if(t==='void')return '// TODO';return 'return null;';}
+  function lf(s){return s.charAt(0).toLowerCase()+s.slice(1);}
+  function absMethods(i,seen){
+    seen=seen||{}; if(seen[i]) return []; seen[i]=1; var out=[];
+    S.r.forEach(function(r){
+      if(r.a!==i) return; var p=S.c[r.b];
+      if(r.t==='impl'||(r.t==='inh'&&p.k==='interface')) p.m.forEach(function(s){var x=pm(s);if(x)out.push(x);});
+      if(r.t==='inh'&&p.k!=='interface'){p.m.forEach(function(s){var x=pm(s);if(x&&x.ab)out.push(x);});out=out.concat(absMethods(r.b,seen));}
+    });
+    return out;
+  }
+  function java(){
+    if(!S.c.length) return '// Doska bo‘sh';
+    var list=false, parts=[];
+    S.c.forEach(function(c,i){
+      var ext=[],imp=[],fl=[];
+      S.r.forEach(function(r){
+        if(r.a!==i) return; var b=S.c[r.b];
+        if(r.t==='inh') ext.push(b.n);
+        else if(r.t==='impl') imp.push(b.n);
+        else {
+          var many=/\*|\.\.\d*[2-9]|n$/.test(r.k||''), nm=lf(b.n)+(many?'lar':''), ty=many?'List<'+b.n+'>':b.n;
+          if(many) list=true;
+          var init=r.t==='comp'?(many?' = new ArrayList<>()':' = new '+b.n+'()'):(many?' = new ArrayList<>()':'');
+          var iz={assoc:'// assotsiatsiya: '+c.n+' '+b.n+'ni biladi',agg:'// agregatsiya: tashqaridan beriladi, '+c.n+'siz ham yashaydi',comp:'// kompozitsiya: '+c.n+' bilan tug‘iladi va o‘ladi'}[r.t];
+          fl.push('    private '+(r.t==='comp'?'final ':'')+ty+' '+nm+init+';   '+iz);
+        }
+      });
+      var h;
+      if(c.k==='interface') h='public interface '+c.n+(ext.length?' extends '+ext.join(', '):'');
+      else h='public '+(c.k==='abstract'?'abstract ':'')+'class '+c.n+(ext.length?' extends '+ext[0]:'')+(imp.length?' implements '+imp.join(', '):'');
+      var L=[h+' {'];
+      c.f.forEach(function(s){var x=pf(s); L.push(x?('    '+(c.k==='interface'?'':x.v)+x.t+' '+x.n+';'):('    // ? '+s));});
+      L=L.concat(fl);
+      var own={}, par={};
+      if(c.k!=='interface'){ (function up(j,seen){ S.r.forEach(function(r){ if(r.a!==j||seen[r.b]) return; if(r.t==='inh'||r.t==='impl'){ seen[r.b]=1; S.c[r.b].m.forEach(function(s){var x=pm(s); if(x) par[x.n]=1;}); up(r.b,seen);} }); })(i,{}); }
+      c.m.forEach(function(s){
+        var x=pm(s); if(!x){L.push('    // ? '+s);return;} own[x.n]=1;
+        var ctor=x.n===c.n;
+        if(c.k==='interface') L.push('    '+x.t+' '+x.n+'('+x.p+');');
+        else if(x.ab) L.push('    '+x.v+'abstract '+x.t+' '+x.n+'('+x.p+');');
+        else L.push((par[x.n]&&!ctor?'    @Override\n':'')+'    '+x.v+(ctor?'':x.t+' ')+x.n+'('+x.p+') {\n        '+(ctor?'// TODO':defv(x.t))+'\n    }');
+      });
+      if(c.k==='class'){
+        absMethods(i).forEach(function(x){ if(own[x.n]) return; own[x.n]=1;
+          L.push('    @Override\n    public '+x.t+' '+x.n+'('+x.p+') {\n        '+defv(x.t)+'\n    }'); });
+      }
+      L.push('}'); parts.push(L.join('\n'));
+    });
+    return '// Har bir public sinf alohida faylga yoziladi: '+S.c.map(function(c){return c.n+'.java';}).join(', ')+'\n'+(list?'import java.util.ArrayList;\nimport java.util.List;\n':'')+'\n'+parts.join('\n\n');
+  }
+  function puml(){
+    var L=['@startuml'];
+    S.c.forEach(function(c){
+      L.push((c.k==='interface'?'interface ':c.k==='abstract'?'abstract class ':'class ')+c.n+' {');
+      c.f.concat(c.m).forEach(function(s){L.push('  '+s);});
+      L.push('}');
+    });
+    S.r.forEach(function(r){
+      var a=S.c[r.a].n, b=S.c[r.b].n, k=r.k?' "'+r.k+'" ':' ';
+      L.push({inh:b+' <|-- '+a, impl:b+' <|.. '+a, assoc:a+' -->'+k+b, comp:a+' *--'+k+b, agg:a+' o--'+k+b}[r.t]);
+    });
+    L.push('@enduml'); return L.join('\n');
+  }
+  function code(){ q('.ub-out').textContent=S.view==='java'?java():puml(); }
+  /* ---------- tekshiruvlar ---------- */
+  function ancestors(i,seen){seen=seen||{};S.r.forEach(function(r){if(r.a===i&&r.t==='inh'&&!seen[r.b]){seen[r.b]=1;ancestors(r.b,seen);}});return seen;}
+  function addRel(a,t,b,k){
+    var A=S.c[a],B2=S.c[b]; if(!A||!B2) return false;
+    if(a===b){msg(':ik-ogoh: Sinf o‘zi bilan bog‘lanmaydi (bu doskada).','bad');return false;}
+    if(t==='impl'&&B2.k!=='interface'){msg(':ik-xato: <b>implements</b> faqat interfeysga yo‘naltiriladi. '+esc(B2.n)+' — interfeys emas. Sinfdan meros olish uchun «vorislik»ni tanlang.','bad');return false;}
+    if(t==='impl'&&A.k==='interface'){msg(':ik-xato: Interfeys boshqa interfeysni <b>implements</b> qilmaydi, balki <b>extends</b> qiladi — «vorislik»ni tanlang.','bad');return false;}
+    if(t==='inh'){
+      if(A.k==='interface'&&B2.k!=='interface'){msg(':ik-xato: Interfeys sinfdan meros ololmaydi.','bad');return false;}
+      if(A.k!=='interface'&&B2.k==='interface'){msg(':ik-ogoh: Sinf interfeysni <b>implements</b> qiladi — men bog‘lanishni «realizatsiya»ga almashtirdim.','');t='impl';}
+      else if(A.k!=='interface'){
+        var has=S.r.some(function(r){return r.a===a&&r.t==='inh';});
+        if(has){msg(':ik-taqiq: Java’da sinf faqat <b>bitta</b> sinfdan meros oladi (<code>extends</code>). Bir nechta xulq kerak bo‘lsa — interfeyslardan foydalaning.','bad');return false;}
+      }
+      if(ancestors(b)[a]){msg(':ik-taqiq: Bu bog‘lanish vorislikda sikl hosil qiladi (A → B → A). Bunday ierarxiya mumkin emas.','bad');return false;}
+    }
+    if(S.r.some(function(r){return r.a===a&&r.b===b&&r.t===t;})){msg('Bu bog‘lanish allaqachon bor.','bad');return false;}
+    S.r.push({a:a,t:t,b:b,k:(t==='inh'||t==='impl')?'':(k||'')});
+    return true;
+  }
+  /* ---------- namunalar ---------- */
+  var PRE={
+    bosh:function(){},
+    rpg:function(){
+      addClass('Qahramon','abstract',250,20,['- ism: String','# hp: int'],['+ hujum(): void {abstract}','+ davolan(miqdor: int): void']);
+      addClass('Jangchi','class',40,250,['- kuch: int'],['+ hujum(): void']);
+      addClass('Sehrgar','class',300,250,['- mana: int'],['+ hujum(): void']);
+      addClass('Davolovchi','interface',560,250,[],['+ davola(q: Qahramon): void']);
+      addClass('Inventar','class',560,20,['- sigim: int'],['+ qosh(narsa: String): boolean']);
+      addClass('Qurol','class',20,20,['- nom: String','- zarar: int'],[]);
+      addRel(1,'inh',0);addRel(2,'inh',0);addRel(2,'impl',3);addRel(0,'comp',4,'1');addRel(0,'assoc',5,'0..1');
+    },
+    dokon:function(){
+      addClass('Mijoz','class',20,20,['- ism: String','- telefon: String'],['+ buyurtmaBer(): Buyurtma']);
+      addClass('Buyurtma','class',300,20,['- raqam: int','- holat: String'],['+ jami(): int']);
+      addClass('BuyurtmaQatori','class',300,220,['- soni: int'],['+ summa(): int']);
+      addClass('Mahsulot','class',40,240,['- nom: String','- narx: int'],[]);
+      addClass('Tolov','interface',590,20,[],['+ tola(summa: int): boolean']);
+      addClass('PaymeTolov','class',540,220,[],[]);
+      addClass('ClickTolov','class',720,220,[],[]);
+      addRel(0,'assoc',1,'0..*');addRel(1,'comp',2,'1..*');addRel(2,'assoc',3,'1');addRel(1,'assoc',4,'1');addRel(5,'impl',4);addRel(6,'impl',4);
+    }
+  };
+  function load(n){S.c=[];S.r=[];S.sel=-1;PRE[n]();draw();msg(n==='bosh'?':ik-info: Doska bo‘sh. Yuqoridagi maydonlar orqali sinflar, a’zolar va bog‘lanishlarni qo‘shing.':':ik-info: Namuna yuklandi. Sinflarni sichqoncha yoki barmoq bilan suring; pastda Java kodi avtomatik yangilanadi.','');}
+  /* ---------- hodisalar ---------- */
+  q('.ub-add').addEventListener('click',function(){var i=addClass(q('.ub-nom').value,q('.ub-tur').value);if(i>=0){S.sel=i;q('.ub-nom').value='';draw();msg(':ik-ok: <b>'+esc(S.c[i].n)+'</b> qo‘shildi. Endi unga maydon va metodlar qo‘shing.','ok');}});
+  q('.ub-madd').addEventListener('click',function(){
+    var i=+q('.ub-cls').value, s=q('.ub-mem').value.trim(); if(!S.c[i]||!s) return;
+    var isM=s.indexOf('(')>=0;
+    if(isM&&!pm(s)){msg(':ik-ogoh: Metod formati: <code>+ nom(param: Tur): QaytishTuri</code>','bad');return;}
+    if(!isM&&!pf(s)){msg(':ik-ogoh: Maydon formati: <code>- nom: Tur</code> (belgilar: + public, - private, # protected, ~ paket)','bad');return;}
+    if(!isM&&S.c[i].k==='interface'){msg(':ik-ogoh: Interfeysga odatda maydon emas, metod qo‘shiladi (Java’da interfeys maydonlari avtomatik <code>public static final</code> konstanta bo‘ladi).','bad');return;}
+    (isM?S.c[i].m:S.c[i].f).push(s); q('.ub-mem').value=''; S.sel=i; draw(); msg(':ik-ok: '+(isM?'Metod':'Maydon')+' qo‘shildi.','ok');
+  });
+  q('.ub-radd').addEventListener('click',function(){var a=+q('.ub-a').value,b=+q('.ub-b').value,t=q('.ub-t').value;if(addRel(a,t,b,q('.ub-k').value)){draw();if(S.r[S.r.length-1].t===t)msg(':ik-ok: '+esc(S.c[a].n)+' '+RS[t]+' '+esc(S.c[b].n)+' — '+RN[t]+' qo‘shildi.','ok');}});
+  q('.ub-del').addEventListener('click',function(){var i=S.sel;if(i<0||!S.c[i])return;var n=S.c[i].n;S.c.splice(i,1);S.r=S.r.filter(function(r){return r.a!==i&&r.b!==i;}).map(function(r){return {a:r.a>i?r.a-1:r.a,t:r.t,b:r.b>i?r.b-1:r.b,k:r.k};});S.sel=-1;draw();msg('<b>'+esc(n)+'</b> va uning bog‘lanishlari o‘chirildi.','');});
+  q('.ub-clr').addEventListener('click',function(){S.c=[];S.r=[];S.sel=-1;draw();msg('Doska tozalandi.','');});
+  q('.ub-p1').addEventListener('click',function(){load('rpg');});
+  q('.ub-p2').addEventListener('click',function(){load('dokon');});
+  q('.ub-cls').addEventListener('change',function(){S.sel=+this.value;draw();});
+  q('.ub-rels').addEventListener('click',function(e){var b=e.target.closest('button[data-r]');if(!b)return;S.r.splice(+b.getAttribute('data-r'),1);draw();});
+  [].forEach.call(W.querySelectorAll('.ub-v'),function(b){b.addEventListener('click',function(){S.view=b.getAttribute('data-v');[].forEach.call(W.querySelectorAll('.ub-v'),function(x){x.classList.toggle('primary',x===b);});code();});});
+  var svg=q('svg'), drag=null;
+  function pt(e){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;var m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):p;}
+  svg.addEventListener('pointerdown',function(e){var g=e.target.closest('.ub-box');if(!g)return;var i=+g.getAttribute('data-i'),p=pt(e);drag={i:i,dx:p.x-S.c[i].x,dy:p.y-S.c[i].y};S.sel=i;try{svg.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();draw();});
+  svg.addEventListener('pointermove',function(e){if(!drag)return;var p=pt(e),c=S.c[drag.i];c.x=Math.max(0,Math.round(p.x-drag.dx));c.y=Math.max(0,Math.round(p.y-drag.dy));draw();});
+  function up(){drag=null;}
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  W.__ub={load:load,S:S,addClass:addClass,addRel:addRel,draw:draw,msg:msg,find:find,java:java,pm:pm,pf:pf,esc:esc,idn:idn};
+  load('dokon');
+})();
+
+</script>
+  <div class="callout tip"><span class="ct">Sinab ko‘ring</span><p>1) «RPG» namunasini yuklang va <code>Jangchi</code> sinfidan <code>Sehrgar</code>ga ham vorislik qo‘shib ko‘ring — nima deydi? 2) <code>Davolovchi</code> interfeysiga yangi metod qo‘shing: Java kodida <code>Sehrgar</code> ichida avtomatik <code>@Override</code> qolip paydo bo‘ladi. 3) «PlantUML» yorlig‘idagi matnni <a href="https://www.plantuml.com/" target="_blank" rel="noopener">plantuml.com</a> saytiga qo‘yib, rasmini oling.</p></div>
+
+  <h3>Forward va reverse engineering</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-oldinga: Forward engineering</h4><p style="margin:0">Diagramma → kod. Model asosida sinf skeletlari yaratiladi (yuqoridagi quruvchi aynan shuni qiladi). Yangi loyiha boshida qulay.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-takror: Reverse engineering</h4><p style="margin:0">Kod → diagramma. Mavjud (ko‘pincha begona) loyihani tushunish uchun: IntelliJ IDEA, Visual Paradigm kabi vositalar kodni o‘qib, Class diagrammasini chizadi.</p></div>
+  </div>
+  <div class="table-wrap"><div class="cap">10.6-jadval. UML vositalari</div>
+  <table><thead><tr><th>Vosita</th><th>Xususiyati</th></tr></thead><tbody>
+    <tr><td>PlantUML</td><td>Diagramma <b>matndan</b> yaratiladi; Git’da saqlash va solishtirish qulay. Bepul.</td></tr>
+    <tr><td>draw.io (diagrams.net)</td><td>Brauzerda sichqoncha bilan chizish; UML shakllar to‘plami bor. Bepul.</td></tr>
+    <tr><td>StarUML, Visual Paradigm</td><td>Professional UML muharrirlari, kod generatsiyasi.</td></tr>
+    <tr><td>Mermaid</td><td>Matnli diagrammalar; GitHub’dagi Markdown ichida to‘g‘ridan-to‘g‘ri chiziladi.</td></tr>
+    <tr><td>IntelliJ IDEA</td><td>Mavjud Java kodidan sinf diagrammasini ko‘rsatadi (Ultimate nashrida).</td></tr>
+  </tbody></table></div>
+  <p>Onlayn do‘kon modelining PlantUML’dagi qisqa matni (quruvchidagi «PlantUML» yorlig‘i shunga o‘xshash matn chiqaradi):</p>
+  <pre class="code"><span class="code-cap">dokon.puml</span>@startuml
+class Mijoz {
+  - ism: String
+  + buyurtmaBer(): Buyurtma
+}
+class Buyurtma {
+  - raqam: int
+  + jami(): int
+}
+class BuyurtmaQatori {
+  - soni: int
+  + summa(): int
+}
+class Mahsulot {
+  - nom: String
+  - narx: int
+}
+interface Tolov {
+  + tola(summa: int): boolean
+}
+Mijoz --&gt; "0..*" Buyurtma
+Buyurtma *-- "1..*" BuyurtmaQatori
+BuyurtmaQatori --&gt; "1" Mahsulot
+Tolov &lt;|.. PaymeTolov
+Tolov &lt;|.. ClickTolov
+@enduml</pre>
+  <div class="callout warn"><span class="ct">Diqqat: «yetarli darajada» model</span><p>UML — maqsad emas, vosita. Zamonaviy (Agile) jamoalarda har bir getter/setter chizilmaydi: diagramma <b>muhokama qilinayotgan savolga javob bera oladigan</b> darajada batafsil bo‘ladi. 200 sinfli «hamma narsani» chizgan diagrammani hech kim o‘qimaydi.</p></div>
+
+  <div class="w-order" data-title="Modellashtirish bosqichlarini tartiblang" data-desc="Buyurtmachi matnidan kodgacha bo‘lgan yo‘lni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Buyurtmachidan talablar matnini olish","Aktyorlar va pretsedentlarni aniqlash (Use Case)","Ot-fe’l tahlili: sinf va metod nomzodlarini ajratish","Class diagrammasi: bog‘lanishlar va ko‘pliklarni belgilash","Asosiy ssenariylar uchun Sequence diagrammasi","Diagrammadan kod skeletini yaratish va iteratsiya"]
+  </script></div>
+
+  <h3>Diagrammadan kodga: Python’da sinab ko‘ring</h3>
+  <p>Onlayn do‘kon diagrammasining yadrosi: <code>Buyurtma ◆—— 1..* BuyurtmaQatori ——> Mahsulot</code>. Qatorlar buyurtma <b>ichida</b> yaratiladi (kompozitsiya), mahsulotlar esa katalogda alohida yashaydi (assotsiatsiya). <code>jami()</code> — maydon emas, metod: har safar hisoblanadi.</p>
+  <div class="w-py" data-title="Buyurtma modeli" data-desc="Kodni ishga tushiring. Keyin yangi mahsulot qo‘shib, uni buyurtmaga 3 dona qilib qo‘shing.">
+  <script type="text/plain" class="kod">
+class Mahsulot:
+    def __init__(self, nom, narx):
+        self.nom = nom
+        self.narx = narx
+
+class BuyurtmaQatori:
+    def __init__(self, mahsulot, soni):
+        self.mahsulot = mahsulot          # assotsiatsiya -> Mahsulot
+        self.soni = soni
+    def summa(self):
+        return self.mahsulot.narx * self.soni
+
+class Buyurtma:
+    def __init__(self, raqam):
+        self.raqam = raqam
+        self.qatorlar = []                # kompozitsiya 1..*
+    def qosh(self, mahsulot, soni):
+        self.qatorlar.append(BuyurtmaQatori(mahsulot, soni))   # qator shu yerda tug‘iladi
+    def jami(self):
+        return sum(q.summa() for q in self.qatorlar)
+
+choy = Mahsulot("Choy 100 g", 18000)
+non = Mahsulot("Non", 4000)
+b = Buyurtma(1024)
+b.qosh(choy, 2)
+b.qosh(non, 3)
+for q in b.qatorlar:
+    print(f"{q.mahsulot.nom:12} x{q.soni} = {q.summa()}")
+print("Jami:", b.jami(), "so‘m")
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-boss: diagrammani kodga aylantiring</h3>
+    <p>Diagramma: <code>Kurs ◆—— "1..*" Dars</code>, <code>Kurs ◇—— "0..*" Talaba</code>, <code>Talaba ——> "0..*" Kurs</code>. Uchta sinf yozing:</p>
+    <ul>
+      <li><code>Dars(nom)</code> — maydoni <code>nom</code>;</li>
+      <li><code>Talaba(ism)</code> — maydonlari <code>ism</code> va bo‘sh ro‘yxat <code>kurslar</code> (kurs <b>nomlari</b>);</li>
+      <li><code>Kurs(nom)</code> — maydonlari <code>nom</code>, <code>darslar</code>, <code>talabalar</code>; metodlari: <code>dars_qosh(nom)</code> — <b>Dars obyektini o‘zi yaratadi</b> (kompozitsiya), <code>yozil(talaba)</code> — tayyor talabani qabul qiladi (agregatsiya) va talabaning <code>kurslar</code> ro‘yxatiga kurs nomini qo‘shadi.</li>
+    </ul>
+    <p>Pastdagi «o‘zgartirmang» qismi sinflaringizni sinaydi. <span class="xp">+40 XP</span></p>
+    <div class="w-py" data-title="Kurs, Dars, Talaba" data-stdin="OOP\nUML,SOLID,Patterns\nAziz,Malika" data-rows="22">
+    <script type="text/plain" class="kod">
+class Dars:
+    pass
+
+class Talaba:
+    pass
+
+class Kurs:
+    pass
+
+# --- quyidagi qismni o‘zgartirmang ---
+nom = input()
+darslar = input().split(",")
+ismlar = input().split(",")
+kurs = Kurs(nom)
+for d in darslar:
+    kurs.dars_qosh(d.strip())
+talabalar = [Talaba(i.strip()) for i in ismlar]
+for t in talabalar:
+    kurs.yozil(t)
+print(f"Kurs: {kurs.nom} | darslar: {len(kurs.darslar)} | talabalar: {len(kurs.talabalar)}")
+print("Birinchi dars:", kurs.darslar[0].nom, "|", type(kurs.darslar[0]).__name__)
+for t in talabalar:
+    print(t.ism, "->", ", ".join(t.kurslar))
+    </script>
+    <script type="application/json" class="testlar">[{"in":"OOP\nUML,SOLID,Patterns\nAziz,Malika","out":"Kurs: OOP | darslar: 3 | talabalar: 2\nBirinchi dars: UML | Dars\nAziz -> OOP\nMalika -> OOP","nom":"3 dars, 2 talaba"},{"in":"Java\nSintaksis\nBobur","out":"Kurs: Java | darslar: 1 | talabalar: 1\nBirinchi dars: Sintaksis | Dars\nBobur -> Java","nom":"1 dars, 1 talaba"},{"in":"Python\nKirish, Sikllar\nDilnoza, Sardor, Kamola","out":"Kurs: Python | darslar: 2 | talabalar: 3\nBirinchi dars: Kirish | Dars\nDilnoza -> Python\nSardor -> Python\nKamola -> Python","nom":"bo‘sh joylar bilan"}]</script>
+    <script type="text/plain" class="yechim">
+class Dars:
+    def __init__(self, nom):
+        self.nom = nom
+
+class Talaba:
+    def __init__(self, ism):
+        self.ism = ism
+        self.kurslar = []
+
+class Kurs:
+    def __init__(self, nom):
+        self.nom = nom
+        self.darslar = []
+        self.talabalar = []
+    def dars_qosh(self, nom):
+        self.darslar.append(Dars(nom))
+    def yozil(self, talaba):
+        self.talabalar.append(talaba)
+        talaba.kurslar.append(self.nom)
+
+# --- quyidagi qismni o‘zgartirmang ---
+nom = input()
+darslar = input().split(",")
+ismlar = input().split(",")
+kurs = Kurs(nom)
+for d in darslar:
+    kurs.dars_qosh(d.strip())
+talabalar = [Talaba(i.strip()) for i in ismlar]
+for t in talabalar:
+    kurs.yozil(t)
+print(f"Kurs: {kurs.nom} | darslar: {len(kurs.darslar)} | talabalar: {len(kurs.talabalar)}")
+print("Birinchi dars:", kurs.darslar[0].nom, "|", type(kurs.darslar[0]).__name__)
+for t in talabalar:
+    print(t.ism, "->", ", ".join(t.kurslar))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Nima uchun noto‘g‘ri</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Vorislik uchburchagi voris sinfga qaratilgan</td><td>Strelka «kim kimning turi» degan yo‘nalishni teskari ko‘rsatadi</td><td>Uchburchak <b>ota-sinf</b>da: <code>Jangchi ——▷ Qahramon</code></td></tr>
+    <tr><td>Kompozitsiya rombi qism tomonda</td><td>Romb doim <b>butun</b> tomonda turadi</td><td><code>Buyurtma ◆—— BuyurtmaQatori</code></td></tr>
+    <tr><td>Har bir «ega» munosabatini kompozitsiya qilish</td><td>Talaba guruh o‘chirilganda yo‘q bo‘lib ketmaydi</td><td>Mustaqil yashovchi qism — agregatsiya yoki assotsiatsiya</td></tr>
+    <tr><td>Use Case’da tugma va ekranlarni chizish</td><td>Use Case — funksiyalar haqida, interfeys haqida emas</td><td>Pretsedent fe’l bilan: «Buyurtma berish»</td></tr>
+    <tr><td>Hisoblanadigan qiymatni maydon qilish (<code>- jami: int</code>)</td><td>Qatorlar o‘zgarsa, «jami» eskirib qoladi</td><td>Metod: <code>+ jami(): int</code></td></tr>
+    <tr><td>Sequence’da return strelkalarini unutish</td><td>Natija qayerga qaytishi noaniq</td><td>Muhim javoblarni uzuq strelka bilan ko‘rsating</td></tr>
+    <tr><td>Bitta diagrammaga 50 ta sinf</td><td>O‘qib bo‘lmaydi, maqsad yo‘qoladi</td><td>Bir nechta kichik diagramma: har biri bitta savolga</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>UML — modellashtirish tili; 14 diagramma, asosiylari: Use Case (nima?), Class (nimadan?), Sequence (qanday?).</li>
+    <li>Use Case: aktyor (rol), pretsedent (fe’l), tizim chegarasi; «include» — har doim, «extend» — ba’zan.</li>
+    <li>Sinf: nom | maydonlar | metodlar; <code>+ - # ~</code> = public, private, protected, paket.</li>
+    <li>Bog‘lanishlar: → assotsiatsiya, ◇ agregatsiya, ◆ kompozitsiya, ——▷ extends, - -▷ implements.</li>
+    <li>Sequence: vaqt yuqoridan pastga; yaxlit strelka — chaqiruv, uzuq — javob.</li>
+    <li>Modellashtirish: matn → Use Case → ot-fe’l → Class → Sequence → kod → iteratsiya.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-tanga:</span><b>Bank ilovalari</b>To‘lov, o‘tkazma va kredit ssenariylari Sequence diagrammalarida kelishiladi — xato pulga tushadi.</div>
+    <div><span class="e">:ik-savat:</span><b>Marketplace</b>Mijoz, Buyurtma, Mahsulot, Ombor — Class diagrammasi butun jamoaning «umumiy lug‘ati».</div>
+    <div><span class="e">:ik-oyin:</span><b>O‘yinlar</b>Qahramonlar ierarxiyasi, inventar va qurollar — vorislik va kompozitsiyaning klassik misoli.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"UML diagrammasini kompyuterda ishga tushirib natija olish mumkin.","a":false,"e":"UML — modellashtirish tili, dasturlash tili emas. Undan kod yaratish mumkin, lekin diagramma o‘zi bajarilmaydi."},
+   {"s":"Agregatsiyada qism butun o‘chirilgandan keyin ham yashashi mumkin.","a":true,"e":"Masalan, guruh tarqatilsa ham talabalar qoladi."},
+   {"s":"<code># hisobla(): double</code> Java’da <code>protected double hisobla()</code>.","a":true,"e":"# — protected; qaytish turi ikki nuqtadan keyin yoziladi."},
+   {"s":"Interfeysni amalga oshirish yaxlit chiziq va to‘ldirilgan uchburchak bilan chiziladi.","a":false,"e":"Realizatsiya — uzuq chiziq va bo‘sh uchburchak."},
+   {"s":"Ot-fe’l tahlilida fe’llar odatda metodlarga aylanadi.","a":true,"e":"«to‘laydi» → <code>tola()</code>, «hisoblanadi» → <code>jami()</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="10-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"UML qaysi tashkilot standarti hisoblanadi?","o":["OMG (Object Management Group)","ISO/IEC 27001","W3C","IEEE 754"],"a":0,"e":"UML 1997-yildan OMG standarti."},
+   {"q":"Use Case diagrammasida aktyor nimani bildiradi?","o":["Tizim bilan muloqot qiluvchi tashqi rolni","Tizim ichidagi sinfni","Ma’lumotlar bazasi jadvalini","Metod chaqiruvini"],"a":0,"e":"Aktyor — rol: foydalanuvchi, boshqa tizim yoki qurilma."},
+   {"q":"«Parolni tiklash» faqat foydalanuvchi parolni unutganda bajariladi. U «Tizimga kirish» bilan qanday bog‘lanadi?","o":["«extend»","«include»","Kompozitsiya","Vorislik"],"a":0,"e":"Shartli, ixtiyoriy qo‘shimcha — extend."},
+   {"q":"UML’dagi <code>~ hisob: int</code> Java’da qanday yoziladi?","o":["<code>int hisob;</code> (modifikatorsiz)","<code>private int hisob;</code>","<code>protected int hisob;</code>","<code>public int hisob;</code>"],"a":0,"e":"~ — paket darajasidagi ko‘rinish, Java’da modifikator yozilmaydi."},
+   {"q":"<code>class B extends A</code> UML’da qanday chiziladi?","o":["B dan A ga yaxlit chiziq, uchida bo‘sh uchburchak","A dan B ga yaxlit chiziq, uchida bo‘sh uchburchak","B dan A ga uzuq chiziq, uchburchak","A va B orasida to‘la romb"],"a":0,"e":"Uchburchak ota-sinfga qaraydi."},
+   {"q":"Uy va uning xonalari: uy buzilsa, xonalar ham yo‘q bo‘ladi. Bu qaysi bog‘lanish?","o":["Kompozitsiya","Agregatsiya","Realizatsiya","Bog‘liqlik"],"a":0,"e":"Qism butun bilan birga o‘ladi — kompozitsiya (◆)."},
+   {"q":"<code>Buyurtma ◆—— \"1..*\" BuyurtmaQatori</code> yozuvidagi <code>1..*</code> nimani bildiradi?","o":["Buyurtmada kamida bitta qator bor","Buyurtmada ko‘pi bilan bitta qator bor","Qator bir nechta buyurtmaga tegishli","Qatorlar soni noma’lum, 0 ham bo‘lishi mumkin"],"a":0,"e":"1..* — bir yoki undan ko‘p."},
+   {"q":"Sequence diagrammasidagi uzuq chiziqli strelka odatda nimani bildiradi?","o":["Javob (return)","Yangi obyekt yaratish","Vorislik","Sikl"],"a":0,"e":"Sinxron chaqiruv — yaxlit, javob — uzuq."},
+   {"q":"Sequence diagrammasidagi <code>loop</code> fragmenti kodda nimaga mos keladi?","o":["for / while sikliga","if / else ga","try / catch ga","return ga"],"a":0,"e":"alt — if/else, opt — if, loop — sikl."},
+   {"q":"Mavjud Java loyihasining kodidan Class diagrammasini avtomatik olish nima deyiladi?","o":["Reverse engineering","Forward engineering","Refaktoring","Kompilyatsiya"],"a":0,"e":"Kod → diagramma — reverse engineering; diagramma → kod — forward engineering."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>UML nima va u nima uchun kerak?</summary><p>Dasturiy tizimlarni grafik modellashtirishning standart tili. Talablarni kelishish, yechimni kodlashdan oldin muhokama qilish, jamoa a’zolari o‘rtasida umumiy til va hujjat sifatida kerak.</p></details>
+    <details class="qa"><summary>UML diagrammalari qanday ikki guruhga bo‘linadi? Misol keltiring.</summary><p>Tuzilmaviy (Class, Object, Component, Deployment, Package…) va xulq-atvor (Use Case, Activity, State, Sequence…) diagrammalari. UML 2.5 da jami 14 ta.</p></details>
+    <details class="qa"><summary>Use Case diagrammasining elementlarini sanang.</summary><p>Aktyor, pretsedent (use case), tizim chegarasi, assotsiatsiya, «include», «extend» va umumlashtirish bog‘lanishlari.</p></details>
+    <details class="qa"><summary>«include» va «extend» ning farqi nimada?</summary><p>«include» — asosiy pretsedent qo‘shimchani har doim bajaradi; «extend» — qo‘shimcha xulq faqat ma’lum shart bajarilganda qo‘shiladi.</p></details>
+    <details class="qa"><summary>Sinf belgisi qanday bo‘limlardan iborat? Ko‘rinish belgilarini ayting.</summary><p>Nom, maydonlar, metodlar. <code>+</code> public, <code>-</code> private, <code>#</code> protected, <code>~</code> paket.</p></details>
+    <details class="qa"><summary>Kompozitsiya va agregatsiyaning farqi nimada? Kodda qanday ko‘rinadi?</summary><p>Kompozitsiyada qism butun ichida yaratiladi va u bilan birga yo‘q bo‘ladi (<code>new Inventar()</code> sinf ichida). Agregatsiyada qism tashqaridan beriladi va mustaqil yashaydi (konstruktor parametri orqali).</p></details>
+    <details class="qa"><summary>Vorislik va realizatsiya UML’da qanday farqlanadi?</summary><p>Ikkalasida ham bo‘sh uchburchak ota-sinf/interfeysga qaraydi; vorislik — yaxlit chiziq (<code>extends</code>), realizatsiya — uzuq chiziq (<code>implements</code>).</p></details>
+    <details class="qa"><summary>Ko‘plik (multiplicity) nima? 0..1 va 1..* ga misol keltiring.</summary><p>Bog‘lanish uchidagi obyektlar soni. 0..1 — qahramonda quroldan bitta bo‘lishi yoki bo‘lmasligi mumkin; 1..* — buyurtmada kamida bitta qator.</p></details>
+    <details class="qa"><summary>Sequence diagrammasi Class diagrammasidan nimasi bilan farq qiladi?</summary><p>Class — statik tuzilma (nima bor), Sequence — dinamik xulq (bitta ssenariyda obyektlar vaqt bo‘yicha qanday xabar almashadi).</p></details>
+    <details class="qa"><summary>Ot-fe’l tahlili qanday bajariladi?</summary><p>Talablar matnidagi otlar sinf yoki maydon nomzodlari, fe’llar metod nomzodlari sifatida ajratiladi; xulqi bor ot — sinf, oddiy qiymat — maydon, hisoblanadigan narsa — metod.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Sequence Diagram ishlab chiqish»</b> (4 soat). Variantingizdagi ssenariy uchun quyidagilarni bajaring:</p>
+  <ol class="num-list">
+    <li>Ssenariyni 5–8 qadamli matn ko‘rinishida yozing (kim → kimga → nima).</li>
+    <li>Kamida 4 ishtirokchili Sequence diagrammasini chizing (PlantUML, draw.io yoki qog‘ozda): sinxron xabarlar, javoblar va kamida bitta <code>alt</code> (muvaffaqiyat / xato) fragmenti bo‘lsin.</li>
+    <li>Diagrammadagi ishtirokchilar uchun qisqa Class diagrammasi (faqat diagrammada ishlatilgan metodlar bilan) chizing.</li>
+    <li>Ssenariyni Java’da (yoki Python’da) yozing: har bir xabar — metod chaqiruvi; dastur chiqishi diagrammadagi tartibni tasdiqlasin.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (ssenariy)"><script type="application/json">
+  ["Click orqali mobil aloqa hisobini to‘ldirish (Foydalanuvchi, Ilova, ClickServer, Operator).","Yandex Go’da taksi chaqirish (Yo‘lovchi, Ilova, BuyurtmaXizmati, Haydovchi).","Bankomatdan naqd pul yechish (Mijoz, Bankomat, BankServer, Hisob).","Kutubxonadan elektron kitob olish (Kitobxon, Portal, Katalog, Ijara).","Onlayn imtihon topshirish (Talaba, TestTizimi, SavolBanki, Baholovchi).","my.gov.uz orqali ariza yuborish (Fuqaro, Portal, Identifikatsiya, Idora).","Marketplace’da buyurtmani bekor qilish (Mijoz, Ilova, BuyurtmaXizmati, Ombor, Tolov).","Metro kartasini onlayn to‘ldirish (Yo‘lovchi, Ilova, TolovXizmati, KartaTizimi).","RPG o‘yinida bitta jang raundi (O‘yinchi, Jang, Qahramon, Raqib, Hisob).","Talaba portalida baholarni ko‘rish (Talaba, Portal, Autentifikatsiya, BahoXizmati).","Supermarket kassasida karta bilan to‘lov (Kassir, Kassa, Terminal, Bank).","Telegram botda ob-havo so‘rash (Foydalanuvchi, Bot, ObHavoXizmati, TashqiAPI)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Sequence diagrammasi to‘g‘ri belgilar bilan (lifeline, sinxron xabar, javob, alt fragment)</td><td>2</td></tr>
+    <tr><td>Class diagrammasi Sequence bilan mos (har bir xabar — mavjud metod)</td><td>1</td></tr>
+    <tr><td>Kod diagrammaga mos ishlaydi, chiqishi xabarlar tartibini tasdiqlaydi</td><td>1</td></tr>
+    <tr><td>Matnli ssenariy aniq, diagrammalar o‘qilishi oson va izohlangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>UML</b>Dasturiy tizimlarning standart «chizma» tili; dasturlash tili emas.</div>
+    <div><b>Use Case</b>Kim (aktyor) nima qiladi (pretsedent); include — har doim, extend — shart bilan.</div>
+    <div><b>Class</b>Nom | maydonlar | metodlar; + - # ~ ko‘rinish belgilari.</div>
+    <div><b>5 bog‘lanish</b>→ assotsiatsiya, ◇ agregatsiya, ◆ kompozitsiya, ——▷ extends, - -▷ implements.</div>
+    <div><b>Ko‘plik</b>1, 0..1, *, 1..* — «ko‘p» tomoni kodda kolleksiya.</div>
+    <div><b>Sequence</b>Vaqt yuqoridan pastga; yaxlit strelka — chaqiruv, uzuq — javob; alt/loop — if/sikl.</div>
+    <div><b>Modellashtirish</b>Matn → Use Case → ot-fe’l → Class → Sequence → kod → iteratsiya.</div>
+    <div><b>Vositalar</b>PlantUML, draw.io, Mermaid; forward va reverse engineering.</div>
+  </div>
+</section>

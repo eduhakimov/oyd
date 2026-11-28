@@ -1,0 +1,815 @@
+<!--meta
+{
+  "lead": "Ma’ruzada istisnolar qanday otilishi, tarqalishi va ushlanishini ko‘rdingiz. Bugun — «zirh tikish» kuni: dasturlaringizni noto‘g‘ri kiritma, yetishmayotgan oltin, ishlamay qolgan server kabi zarbalarga chidamli qilamiz. Kiritishni tekshirish sikli, maxsus istisnolar ierarxiyasi, istisnolarni o‘rash (cause) va try-with-resources’dagi «bostirilgan» xatolarni Java’da o‘rganasiz, checked/unchecked saralagichda mashq qilasiz va 6 ta topshiriqni Python’da avtomatik testlar bilan bajarasiz.",
+  "goals": [
+    "foydalanuvchi kiritmasini try–catch sikli bilan to‘g‘ri qiymat kiritilguncha tekshira olasiz",
+    "maxsus istisnolar ierarxiyasini loyihalab, ota va bola sinf bo‘yicha ushlashni farqlay olasiz",
+    "past darajadagi istisnoni yuqori darajadagisiga sababi (cause) bilan o‘rab, qayta ota olasiz",
+    "try-with-resources’da asosiy va bostirilgan (suppressed) istisnolarni ajrata olasiz",
+    "istalgan standart istisnoni checked, unchecked yoki Error oilasiga to‘g‘ri ajrata olasiz",
+    "xuddi shu usullarni Python’da (raise … from, maxsus ierarxiya, qayta urinish) yozib, avtomatik testlardan o‘tkaza olasiz"
+  ],
+  "z": "Zirhli kod",
+  "pyto": "Laboratoriya qoidasi: har bir topshiriqda avval <b>«nima noto‘g‘ri ketishi mumkin?»</b> ro‘yxatini tuzing — son emas, manfiy, juda katta, yo‘q kalit, bo‘sh satr. Har bir band — bitta test va, ehtimol, bitta catch."
+}
+-->
+<div class="hook"><b class="q">Foydalanuvchi har doim «noto‘g‘ri» narsa kiritadi. Tayyormisiz?</b><p>Tajribali dasturchilar orasida hazil bor: «Foydalanuvchi yosh maydoniga <i>yigirma</i>, <i>-5</i>, <i>9999</i> va bo‘sh satr kiritadi — hammasi bir kunda». Bank ilovasi shundan keyin ham ishlashi, xatoni tushunarli tilda aytishi va hech qachon pulni «yo‘qotmasligi» kerak. Bugungi laboratoriyada dasturga xuddi shunday zirh kiyintiramiz — avval Java’da, keyin Python’da.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Validatsiya (validation)","d":"Kiritilgan ma’lumotni ishlatishdan oldin tekshirish: formati, oralig‘i, majburiyligi. Xato bo‘lsa — tushunarli xabar va qayta so‘rash."},
+   {"t":"Istisnolar ierarxiyasi","d":"Bitta umumiy ota istisno (<code>DokonException</code>) va aniq bolalar (<code>OltinYetarliEmasException</code>…). Chaqiruvchi xohlasa umumiy, xohlasa aniq ushlaydi."},
+   {"t":"Istisnoni o‘rash (exception chaining)","d":"Past darajadagi xatoni yuqori darajadagisiga sabab qilib berish: <code>throw new BuyurtmaException(\"...\", e)</code>; keyin <code>getCause()</code>."},
+   {"t":"Qayta otish (rethrow)","d":"catch ichida qisman ishlov berib (masalan, log yozib), istisnoni yana yuqoriga uzatish: <code>throw e;</code>"},
+   {"t":"Bostirilgan istisno (suppressed)","d":"try-with-resources’da asosiy xato bo‘lgan paytda <code>close()</code> ham xato bersa, ikkinchisi yo‘qolmaydi — <code>e.getSuppressed()</code> massiviga qo‘shiladi."},
+   {"t":"Multi-catch","d":"<code>catch (NumberFormatException | ArithmeticException e)</code> — bir nechta turga bitta blok. Bunda <code>e</code> o‘zgaruvchisi yashirin final."},
+   {"t":"Fail fast","d":"«Tez yiqil» tamoyili: noto‘g‘ri holat aniqlanishi bilan darhol istisno otish, xatoni chuqurga yashirmaslik."},
+   {"t":"raise … from (Python)","d":"Java’dagi cause’ning Python muqobili: <code>raise BuyurtmaXatosi(\"...\") from e</code>; sabab <code>__cause__</code> atributida."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Java’da istisnolarni qayta ishlashning amaliy usullarini — kiritishni tekshirish sikli, maxsus istisnolar ierarxiyasi, istisnolarni o‘rash, try-with-resources va bostirilgan istisnolar — o‘zlashtirish; checked va unchecked istisnolarni farqlash ko‘nikmasini mustahkamlash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter, <b>JDK 17+</b>, IntelliJ IDEA yoki VS Code (Java kengaytmasi bilan), terminal. Sahifadagi Python vidjetlari va «Istisnolar saralagichi» uchun brauzer.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatma va 8-ma’ruzadagi ierarxiya rasmini takrorlang.</li>
+    <li>Uchta namunaviy topshiriqni IDE’da yozing; 1-namunani turli noto‘g‘ri kiritmalar bilan sinab, terminal natijasini saqlang.</li>
+    <li>«Istisnolar saralagichi»da kamida 14 ta to‘g‘ri javobga erishing.</li>
+    <li>Sinov ishlarida natijani oldindan bashorat qiling.</li>
+    <li>6 ta mustaqil topshiriq va «Boss level»ni Python’da bajaring.</li>
+    <li>Hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, ish maqsadi, JDK versiyasi</li>
+    <li data-pts="2">1-namuna: kamida 4 xil noto‘g‘ri kiritma bilan terminal seansi (ekran rasmi)</li>
+    <li data-pts="2">2- va 3-namunalar kodi va natijasi; o‘zingiz qo‘shgan yangi maxsus istisno (masalan, <code>DarajaYetarliEmasException</code>)</li>
+    <li data-pts="1">Saralagich natijasi va 3 ta istisno uchun «nega checked/unchecked» izohi</li>
+    <li data-pts="2">Mustaqil topshiriqlar (Python kodi va testlar natijasi)</li>
+    <li data-pts="1">Xulosa: qaysi xatolarni ushlash, qaysilarini yuqoriga uzatish kerak (5–7 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+<pre class="code"><span class="code-cap">To‘liq sintaksis bitta joyda</span><span class="tk">try</span> (<span class="tb">Resurs</span> r = <span class="tk">new</span> <span class="tb">Resurs</span>()) {                 <span class="tc">// resurs avtomatik yopiladi</span>
+    xavfliIsh(r);
+} <span class="tk">catch</span> (<span class="tb">FileNotFoundException</span> e) {             <span class="tc">// aniq tur birinchi</span>
+    <span class="tb">System</span>.out.println(<span class="ts">"Fayl yo‘q: "</span> + e.getMessage());
+} <span class="tk">catch</span> (<span class="tb">IOException</span> | <span class="tb">IllegalStateException</span> e) {   <span class="tc">// multi-catch</span>
+    <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">XizmatException</span>(<span class="ts">"Xizmat ishlamadi"</span>, e);   <span class="tc">// o‘rab qayta otish</span>
+} <span class="tk">finally</span> {
+    <span class="tb">System</span>.out.println(<span class="ts">"Har doim bajariladi"</span>);
+}</pre>
+  <div class="table-wrap"><div class="cap">9.1-jadval. Amaliy qoidalar</div>
+  <table><thead><tr><th>Vaziyat</th><th>Nima qilish kerak</th></tr></thead><tbody>
+    <tr><td>Xatoni shu yerda to‘g‘rilash mumkin (qayta so‘rash, standart qiymat)</td><td>Ushlang va hal qiling</td></tr>
+    <tr><td>Shu yerda nima qilishni bilmaysiz</td><td>Ushlamang yoki <code>throws</code> bilan uzating</td></tr>
+    <tr><td>Past darajadagi xato (SQL, IO) yuqoriga «begona» ko‘rinadi</td><td>O‘z qatlamingiz istisnosiga cause bilan o‘rang</td></tr>
+    <tr><td>Argument noto‘g‘ri (dasturchi xatosi)</td><td><code>IllegalArgumentException</code> — darhol (fail fast)</td></tr>
+    <tr><td>Resurs (fayl, ulanish)</td><td>try-with-resources</td></tr>
+    <tr><td>Hech qachon</td><td>Bo‘sh <code>catch {}</code>, <code>catch (Throwable t)</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Exception Handling" data-sub="9-laboratoriya">
+  <h2>Exception Handling</h2>
+  <p class="lead-p">Uchta namunaviy topshiriq. Java kodlari IDE’da ishga tushirilganda aynan ko‘rsatilgan natijani beradi; har biridan keyin xuddi shu g‘oyaning Python’dagi ishlaydigan nusxasi.</p>
+
+  <h3>Namunaviy topshiriq 1. To‘g‘ri yosh kiritilguncha so‘rash</h3>
+  <p><b>Shart:</b> talabalar klubiga ro‘yxatdan o‘tish formasi yoshni so‘raydi. Son bo‘lmasa yoki 16–100 oralig‘idan tashqarida bo‘lsa — sababini aytib, qayta so‘raydi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Cheksiz sikl + break</div><p><code>while (true)</code> — to‘g‘ri qiymat olingandagina <code>break</code> bilan chiqiladi.</p></li>
+    <li><div class="st-title">Ikki xil xato — ikki catch</div><p>Format xatosi — <code>NumberFormatException</code> (Java o‘zi otadi), oraliq xatosi — <code>IllegalArgumentException</code> (biz otamiz). NFE uning vorisi, shuning uchun birinchi yoziladi.</p></li>
+    <li><div class="st-title">Kiritmani tozalash</div><p><code>s.trim()</code> — boshi va oxiridagi bo‘sh joylarni olib tashlaydi: « 19 » ham qabul qilinadi.</p></li>
+  </ol>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">Scanner</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Scanner</span> sc = <span class="tk">new</span> <span class="tb">Scanner</span>(<span class="tb">System</span>.in);
+        <span class="tk">int</span> yosh;
+        <span class="tk">while</span> (<span class="tk">true</span>) {
+            <span class="tb">System</span>.out.print(<span class="ts">"Yoshingiz: "</span>);
+            <span class="tb">String</span> s = sc.nextLine();
+            <span class="tk">try</span> {
+                yosh = <span class="tb">Integer</span>.parseInt(s.trim());
+                <span class="tk">if</span> (yosh &lt; <span class="tn">16</span> || yosh &gt; <span class="tn">100</span>) {
+                    <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(<span class="ts">"16 dan 100 gacha bo‘lsin"</span>);
+                }
+                <span class="tk">break</span>;
+            } <span class="tk">catch</span> (<span class="tb">NumberFormatException</span> e) {
+                <span class="tb">System</span>.out.println(<span class="ts">"Bu son emas: \""</span> + s + <span class="ts">"\""</span>);
+            } <span class="tk">catch</span> (<span class="tb">IllegalArgumentException</span> e) {
+                <span class="tb">System</span>.out.println(<span class="ts">"Noto‘g‘ri yosh: "</span> + e.getMessage());
+            }
+        }
+        <span class="tb">System</span>.out.println(<span class="ts">"Qabul qilindi: "</span> + yosh);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Terminal seansi (kiritilgan qiymatlar: yigirma, 12, 19)</span></div><pre>Yoshingiz: yigirma
+Bu son emas: "yigirma"
+Yoshingiz: 12
+Noto‘g‘ri yosh: 16 dan 100 gacha bo‘lsin
+Yoshingiz: 19
+Qabul qilindi: 19</pre></div>
+  <div class="callout info"><span class="ct">Nega kompilyator «yosh initsializatsiya qilinmagan» demaydi?</span><p>Sikldan faqat <code>break</code> orqali chiqiladi, <code>break</code> esa faqat <code>yosh = ...</code> muvaffaqiyatli bajarilgandan keyin keladi. Java kompilyatori buni «aniq tayinlash» (definite assignment) tahlili bilan isbotlaydi.</p></div>
+  <div class="w-py" data-title="Python nusxasi: to‘g‘ri yosh kiritilguncha" data-stdin="yigirma\n12\n19" data-desc="«Kiritiladigan qiymatlar» maydonidagi qatorlarni o‘zgartirib sinang: bo‘sh satr, -5, 150, « 25 ».">
+  <script type="text/plain" class="kod">
+while True:
+    s = input("Yoshingiz: ")
+    try:
+        yosh = int(s.strip())
+        if not 16 <= yosh <= 100:
+            raise ValueError("16 dan 100 gacha bo'lsin")
+        break
+    except ValueError as e:
+        if "bo'lsin" in str(e):
+            print("Noto'g'ri yosh:", e)
+        else:
+            print(f'Bu son emas: "{s}"')
+print("Qabul qilindi:", yosh)
+  </script></div>
+  <p>Python’da <code>int()</code> ham, bizning tekshiruv ham <code>ValueError</code> beradi — ularni xabar matni bo‘yicha ajratish noqulay va mo‘rt. Shuning uchun keyingi namunada o‘z istisno sinflarimizni yaratamiz.</p>
+
+  <h3>Namunaviy topshiriq 2. O‘yin do‘koni: maxsus istisnolar ierarxiyasi va o‘rash</h3>
+  <p><b>Shart:</b> RPG do‘konida qahramon buyum sotib oladi. Uch xil xato bo‘lishi mumkin: oltin yetmaydi, inventar to‘la, buyurtma matni noto‘g‘ri («qilich x3» o‘rniga «qilich xx»). Do‘kon istisnolarining umumiy otasi bo‘lsin; noto‘g‘ri formatdagi son xatosi do‘kon istisnosiga <b>o‘ralsin</b>.</p>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
+<span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">class</span> <span class="tb">DokonException</span> <span class="tk">extends</span> <span class="tb">Exception</span> {                      <span class="tc">// umumiy ota (checked)</span>
+    <span class="tb">DokonException</span>(<span class="tb">String</span> xabar) { <span class="tk">super</span>(xabar); }
+    <span class="tb">DokonException</span>(<span class="tb">String</span> xabar, <span class="tb">Throwable</span> sabab) { <span class="tk">super</span>(xabar, sabab); }
+}
+<span class="tk">class</span> <span class="tb">OltinYetarliEmasException</span> <span class="tk">extends</span> <span class="tb">DokonException</span> {
+    <span class="tb">OltinYetarliEmasException</span>(<span class="tk">int</span> kerak, <span class="tk">int</span> bor) {
+        <span class="tk">super</span>(<span class="ts">"Oltin yetarli emas: kerak "</span> + kerak + <span class="ts">", bor "</span> + bor);
+    }
+}
+<span class="tk">class</span> <span class="tb">InventarToliqException</span> <span class="tk">extends</span> <span class="tb">DokonException</span> {
+    <span class="tb">InventarToliqException</span>(<span class="tk">int</span> sigim) { <span class="tk">super</span>(<span class="ts">"Inventar to‘la ("</span> + sigim + <span class="ts">" joy)"</span>); }
+}
+
+<span class="tk">class</span> <span class="tb">Dokon</span> {
+    <span class="tk">private</span> <span class="tk">int</span> oltin = <span class="tn">100</span>;
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">List</span>&lt;<span class="tb">String</span>&gt; inventar = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;();
+    <span class="tk">private</span> <span class="tk">static</span> <span class="tk">final</span> <span class="tk">int</span> <span class="tb">SIGIM</span> = <span class="tn">3</span>;
+
+    <span class="tk">void</span> sotibOl(<span class="tb">String</span> buyurtma, <span class="tk">int</span> narx) <span class="tk">throws</span> <span class="tb">DokonException</span> {
+        <span class="tb">String</span>[] q = buyurtma.split(<span class="ts">" x"</span>);                     <span class="tc">// "eliksir x2"</span>
+        <span class="tk">int</span> soni;
+        <span class="tk">try</span> {
+            soni = <span class="tb">Integer</span>.parseInt(q[<span class="tn">1</span>]);
+        } <span class="tk">catch</span> (<span class="tb">NumberFormatException</span> | <span class="tb">ArrayIndexOutOfBoundsException</span> e) {
+            <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">DokonException</span>(<span class="ts">"Buyurtma noto‘g‘ri: \""</span> + buyurtma + <span class="ts">"\""</span>, e);   <span class="tc">// o‘rash</span>
+        }
+        <span class="tk">if</span> (inventar.size() + soni &gt; <span class="tb">SIGIM</span>) <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">InventarToliqException</span>(<span class="tb">SIGIM</span>);
+        <span class="tk">if</span> (narx * soni &gt; oltin) <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">OltinYetarliEmasException</span>(narx * soni, oltin);
+        oltin -= narx * soni;
+        <span class="tk">for</span> (<span class="tk">int</span> i = <span class="tn">0</span>; i &lt; soni; i++) inventar.add(q[<span class="tn">0</span>]);
+        <span class="tb">System</span>.out.println(<span class="ts">"Sotib olindi: "</span> + buyurtma + <span class="ts">" | oltin: "</span> + oltin + <span class="ts">" | "</span> + inventar);
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Dokon</span> d = <span class="tk">new</span> <span class="tb">Dokon</span>();
+        <span class="tb">String</span>[] buyurtmalar = {<span class="ts">"eliksir x2"</span>, <span class="ts">"qilich x1"</span>, <span class="ts">"qalqon xx"</span>, <span class="ts">"kamon x1"</span>, <span class="ts">"tayoq x1"</span>};
+        <span class="tk">int</span>[] narxlar = {<span class="tn">20</span>, <span class="tn">90</span>, <span class="tn">40</span>, <span class="tn">30</span>, <span class="tn">10</span>};
+        <span class="tk">for</span> (<span class="tk">int</span> i = <span class="tn">0</span>; i &lt; buyurtmalar.length; i++) {
+            <span class="tk">try</span> {
+                d.sotibOl(buyurtmalar[i], narxlar[i]);
+            } <span class="tk">catch</span> (<span class="tb">OltinYetarliEmasException</span> e) {          <span class="tc">// aniq</span>
+                <span class="tb">System</span>.out.println(<span class="ts">"[oltin] "</span> + e.getMessage());
+            } <span class="tk">catch</span> (<span class="tb">DokonException</span> e) {                     <span class="tc">// qolgan do‘kon xatolari</span>
+                <span class="tb">System</span>.out.println(<span class="ts">"[do‘kon] "</span> + e.getMessage()
+                    + (e.getCause() != <span class="tk">null</span> ? <span class="ts">" | sababi: "</span> + e.getCause().getClass().getSimpleName() : <span class="ts">""</span>));
+            }
+        }
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>Sotib olindi: eliksir x2 | oltin: 60 | [eliksir, eliksir]
+[oltin] Oltin yetarli emas: kerak 90, bor 60
+[do‘kon] Buyurtma noto‘g‘ri: "qalqon xx" | sababi: NumberFormatException
+Sotib olindi: kamon x1 | oltin: 30 | [eliksir, eliksir, kamon]
+[do‘kon] Inventar to‘la (3 joy)</pre></div>
+  <ol class="steps">
+    <li><div class="st-title">Ierarxiya ushlashni boshqaradi</div><p>Oltin xatosini <code>main</code> alohida ushladi, inventar va format xatolari umumiy <code>DokonException</code> blokiga tushdi — chunki ular uning bolalari.</p></li>
+    <li><div class="st-title">O‘rash ma’lumotni yo‘qotmaydi</div><p><code>super(xabar, sabab)</code> — <code>Throwable</code> ning ikki argumentli konstruktori. Foydalanuvchi tushunarli xabarni, dasturchi esa <code>getCause()</code> orqali asl <code>NumberFormatException</code> ni ko‘radi.</p></li>
+    <li><div class="st-title">Tekshiruvlar tartibi</div><p>Avval format, keyin joy, so‘ng oltin. «tayoq x1» ga oltin yetardi (10 ≤ 30), lekin joy qolmagani uchun inventar xatosi chiqdi.</p></li>
+  </ol>
+  <div class="w-py" data-title="Python nusxasi: ierarxiya va raise … from" data-desc="Java dasturining aynan muqobili. «from e» qismini olib tashlab ko‘ring: __cause__ None bo‘lib qoladi (lekin Python baribir __context__ da avvalgi xatoni eslab qoladi).">
+  <script type="text/plain" class="kod">
+class DokonXatosi(Exception):
+    pass
+
+class OltinYetarliEmas(DokonXatosi):
+    def __init__(self, kerak, bor):
+        super().__init__(f"Oltin yetarli emas: kerak {kerak}, bor {bor}")
+
+class InventarToliq(DokonXatosi):
+    def __init__(self, sigim):
+        super().__init__(f"Inventar to'la ({sigim} joy)")
+
+class Dokon:
+    SIGIM = 3
+    def __init__(self):
+        self.oltin = 100
+        self.inventar = []
+
+    def sotib_ol(self, buyurtma, narx):
+        try:
+            nom, soni = buyurtma.split(" x")
+            soni = int(soni)
+        except ValueError as e:
+            raise DokonXatosi(f'Buyurtma noto\'g\'ri: "{buyurtma}"') from e
+        if len(self.inventar) + soni > self.SIGIM:
+            raise InventarToliq(self.SIGIM)
+        if narx * soni > self.oltin:
+            raise OltinYetarliEmas(narx * soni, self.oltin)
+        self.oltin -= narx * soni
+        self.inventar += [nom] * soni
+        print(f"Sotib olindi: {buyurtma} | oltin: {self.oltin} | {self.inventar}")
+
+d = Dokon()
+for b, narx in [("eliksir x2", 20), ("qilich x1", 90), ("qalqon xx", 40), ("kamon x1", 30), ("tayoq x1", 10)]:
+    try:
+        d.sotib_ol(b, narx)
+    except OltinYetarliEmas as e:
+        print("[oltin]", e)
+    except DokonXatosi as e:
+        sabab = f" | sababi: {type(e.__cause__).__name__}" if e.__cause__ else ""
+        print(f"[do'kon] {e}{sabab}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. try-with-resources va bostirilgan istisno</h3>
+  <p><b>Shart:</b> bank API’siga ulanish so‘rov paytida ham, yopilish paytida ham xato beradi. Qaysi xato «asosiy» bo‘ladi va ikkinchisi qayerga ketadi?</p>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">class</span> <span class="tb">Ulanish</span> <span class="tk">implements</span> <span class="tb">AutoCloseable</span> {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> nom;
+    <span class="tb">Ulanish</span>(<span class="tb">String</span> nom) {
+        <span class="tk">this</span>.nom = nom;
+        <span class="tb">System</span>.out.println(nom + <span class="ts">": ulandi"</span>);
+    }
+    <span class="tk">void</span> sorov(<span class="tb">String</span> s) {
+        <span class="tb">System</span>.out.println(nom + <span class="ts">": so‘rov -&gt; "</span> + s);
+        <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalStateException</span>(<span class="ts">"server javob bermadi"</span>);
+    }
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tk">void</span> close() {
+        <span class="tb">System</span>.out.println(nom + <span class="ts">": yopilmoqda"</span>);
+        <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">RuntimeException</span>(<span class="ts">"yopishda xato"</span>);
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tk">try</span> (<span class="tb">Ulanish</span> u = <span class="tk">new</span> <span class="tb">Ulanish</span>(<span class="ts">"Bank API"</span>)) {
+            u.sorov(<span class="ts">"balans"</span>);
+        } <span class="tk">catch</span> (<span class="tb">IllegalStateException</span> e) {
+            <span class="tb">System</span>.out.println(<span class="ts">"Asosiy xato: "</span> + e.getMessage());
+            <span class="tk">for</span> (<span class="tb">Throwable</span> s : e.getSuppressed()) {
+                <span class="tb">System</span>.out.println(<span class="ts">"Bostirilgan: "</span> + s.getMessage());
+            }
+        }
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>Bank API: ulandi
+Bank API: so‘rov -&gt; balans
+Bank API: yopilmoqda
+Asosiy xato: server javob bermadi
+Bostirilgan: yopishda xato</pre></div>
+  <p>Eski <code>try/finally</code> usulida <code>finally</code> dagi <code>close()</code> xatosi asosiy xatoni <b>butunlay yo‘q qilib yuborar</b> edi — dasturchi «yopishda xato»ni ko‘rib, haqiqiy sabab (server javob bermagani) haqida bilmay qolardi. try-with-resources asosiy xatoni saqlaydi, ikkinchisini esa unga «ilova» qiladi.</p>
+
+  <h3>Laboratoriya: istisnolar saralagichi</h3>
+  <p>Java’ning 16 ta standart istisnosi navbat bilan chiqadi. Har birini to‘g‘ri «sandiq»qa joylang: <b>Checked</b>, <b>Unchecked</b> (RuntimeException vorisi) yoki <b>Error</b>. Maqsad — kamida 14 ta to‘g‘ri javob.</p>
+  <div class="card" id="a09-sort">
+    <style>
+      #a09-sort .so-card{margin:6px auto 14px;max-width:460px;text-align:center;padding:16px;border-radius:14px;border:2px solid var(--accent);background:var(--surface-2);font:700 1.05rem var(--f-mono);color:var(--text);word-break:break-word}
+      #a09-sort .so-card small{display:block;font:400 .8rem var(--f-body);color:var(--muted);margin-top:4px}
+      #a09-sort .so-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+      @media (max-width:640px){#a09-sort .so-b{grid-template-columns:1fr}}
+      #a09-sort .so-bin{border-radius:14px;padding:10px;border:1px dashed var(--line-2);background:var(--surface);min-height:120px}
+      #a09-sort .so-bin button{width:100%;margin-bottom:8px}
+      #a09-sort .so-bin .it{display:inline-block;margin:3px;padding:3px 8px;border-radius:8px;font:12px var(--f-mono);background:var(--surface-2)}
+      #a09-sort .so-bin .it.no{background:rgba(251,113,133,.25);text-decoration:line-through}
+      #a09-sort .so-fb{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);min-height:2.6em}
+      #a09-sort .so-st{font-family:var(--f-mono);color:var(--text-2);text-align:center}
+    </style>
+    <h4 style="margin-top:0">:ik-quti: Istisnolar saralagichi</h4>
+    <div class="so-st"></div>
+    <div class="so-card"></div>
+    <div class="so-b">
+      <div class="so-bin" data-k="C"><button class="btn sm primary" type="button">Checked</button></div>
+      <div class="so-bin" data-k="U"><button class="btn sm primary" type="button">Unchecked</button></div>
+      <div class="so-bin" data-k="E"><button class="btn sm primary" type="button">Error</button></div>
+    </div>
+    <div class="so-fb">Istisno qaysi oilaga tegishli? Mos tugmani bosing.</div>
+    <div style="margin-top:10px"><button class="btn sm so-re" type="button">↺ Qaytadan</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a09-sort'); if(!w) return;
+    var D=[
+      ['IOException','java.io','C','Exception’dan meros oladi, RuntimeException’dan emas — fayl/tarmoq xatolarining otasi.'],
+      ['FileNotFoundException','java.io','C','IOException vorisi — checked.'],
+      ['NoSuchFileException','java.nio.file','C','FileSystemException → IOException vorisi — checked.'],
+      ['SQLException','java.sql','C','Ma’lumotlar bazasi xatolari — checked.'],
+      ['InterruptedException','java.lang','C','Oqim kutish paytida to‘xtatilsa — checked (Thread.sleep uchun majburiy).'],
+      ['ClassNotFoundException','java.lang','C','Class.forName sinfni topmasa — checked (ReflectiveOperationException vorisi).'],
+      ['ParseException','java.text','C','Eski SimpleDateFormat sanani o‘qiy olmasa — checked.'],
+      ['NullPointerException','java.lang','U','null havola orqali metod chaqirish — dasturchi xatosi, unchecked.'],
+      ['ArithmeticException','java.lang','U','Butun sonni nolga bo‘lish — unchecked.'],
+      ['ArrayIndexOutOfBoundsException','java.lang','U','IndexOutOfBoundsException → RuntimeException — unchecked.'],
+      ['NumberFormatException','java.lang','U','IllegalArgumentException → RuntimeException — unchecked.'],
+      ['IllegalStateException','java.lang','U','Obyekt noto‘g‘ri holatda — unchecked.'],
+      ['ClassCastException','java.lang','U','Noto‘g‘ri tur o‘zgartirish — unchecked.'],
+      ['UnsupportedOperationException','java.lang','U','Masalan, List.of(...).add() — unchecked.'],
+      ['ConcurrentModificationException','java.util','U','for-each paytida kolleksiyani o‘zgartirish — unchecked.'],
+      ['InputMismatchException','java.util','U','Scanner.nextInt() son topmasa — NoSuchElementException → RuntimeException, unchecked.'],
+      ['DateTimeParseException','java.time.format','U','DateTimeException → RuntimeException: yangi java.time API unchecked istisnolardan foydalanadi.'],
+      ['UncheckedIOException','java.io','U','Nomidan ko‘rinib turibdi: IOException’ni o‘rovchi RuntimeException (stream’larda ishlatiladi).'],
+      ['StackOverflowError','java.lang','E','Cheksiz rekursiya — stek to‘ldi. Error oilasi.'],
+      ['OutOfMemoryError','java.lang','E','Heap’da joy qolmadi — Error.'],
+      ['AssertionError','java.lang','E','assert sharti bajarilmadi — Error vorisi.'],
+      ['ExceptionInInitializerError','java.lang','E','static blokda istisno — LinkageError → Error.']
+    ];
+    var NM={C:'Checked',U:'Unchecked',E:'Error'};
+    var ord,i,sc;
+    function q(s){ return w.querySelector(s); }
+    function sh(a){ for(var k=a.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var t=a[k]; a[k]=a[j]; a[j]=t; } return a; }
+    function start(){ ord=sh(D.slice()).slice(0,16); i=0; sc=0;
+      Array.prototype.forEach.call(w.querySelectorAll('.so-bin .it'),function(e){ e.remove(); });
+      q('.so-fb').textContent='Istisno qaysi oilaga tegishli? Mos tugmani bosing.'; show(); }
+    function show(){
+      q('.so-st').textContent='Savol: '+Math.min(i+1,ord.length)+' / '+ord.length+'   ·   To‘g‘ri: '+sc;
+      if(i>=ord.length){ q('.so-card').innerHTML='Tugadi: '+sc+' / '+ord.length+(sc>=14?'<small>:ik-kubok: Siz kompilyator kabi fikrlaysiz!</small>':'<small>14 tadan kam — qaytadan urinib ko‘ring.</small>');
+        if(window.KG) window.KG.setScore('a09-sort',sc,ord.length,'Istisnolar saralagichi'); return; }
+      var d=ord[i]; q('.so-card').innerHTML=d[0]+'<small>'+d[1]+'</small>';
+    }
+    Array.prototype.forEach.call(w.querySelectorAll('.so-bin'),function(b){
+      b.querySelector('button').addEventListener('click',function(){
+        if(i>=ord.length) return; var d=ord[i], k=b.getAttribute('data-k'), ok=(k===d[2]);
+        if(ok) sc++;
+        var t=document.createElement('span'); t.className='it'+(ok?'':' no'); t.textContent=d[0].replace('Exception','Ex.'); b.appendChild(t);
+        if(!ok){ var t2=document.createElement('span'); t2.className='it'; t2.textContent=d[0].replace('Exception','Ex.'); w.querySelector('.so-bin[data-k="'+d[2]+'"]').appendChild(t2); }
+        q('.so-fb').innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: To‘g‘ri.</b> ':'<b style="color:var(--bad)">:ik-xato: Yo‘q, bu — '+NM[d[2]]+'.</b> ')+d[3];
+        i++; show();
+      });
+    });
+    q('.so-re').addEventListener('click',start);
+    start();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Eslab qolish usuli</span><p>Checked — «dasturdan tashqaridagi dunyo» xatolari: fayl, tarmoq, MB, vaqt kutish, sinf yuklash. Unchecked — «dasturchi qo‘li» xatolari: null, indeks, tur, noto‘g‘ri argument yoki holat. Error — «JVM kasal»: xotira, stek.</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Ichma-ich try","task":"<pre class=\"code\">try {\n    try {\n        throw new IllegalStateException(\"A\");\n    } finally {\n        System.out.print(\"1 \");\n    }\n} catch (RuntimeException e) {\n    System.out.print(\"2 \");\n} finally {\n    System.out.print(\"3\");\n}</pre>","predict":{"q":"Natija?","o":["1 2 3","2 1 3","1 3","2 3"],"a":0},"result":"<code>1 2 3</code>","why":"Ichki try’da catch yo‘q: ichki finally (1) bajariladi, istisno tashqi catch’ga (2) tushadi, keyin tashqi finally (3)."},
+   {"t":"finally’dagi istisno","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"birinchi\");\n} finally {\n    throw new RuntimeException(\"ikkinchi\");\n}\n// chaqiruvchida: catch (RuntimeException e) { print(e.getMessage()); }</pre>","predict":{"q":"Chaqiruvchi qaysi xabarni ko‘radi?","o":["birinchi","ikkinchi","ikkalasini","hech qaysini"],"a":1},"result":"<code>ikkinchi</code>","why":"finally’dagi yangi istisno birinchisini butunlay almashtiradi — «birinchi» yo‘qoladi (suppressed ham bo‘lmaydi!). Shu sabab finally’da istisno otmaslik kerak."},
+   {"t":"Multi-catch parametri","task":"<pre class=\"code\">try { ... }\ncatch (NumberFormatException | ArithmeticException e) {\n    e = new ArithmeticException(\"yangi\");\n}</pre>","predict":{"q":"Bu kod kompilyatsiya bo‘ladimi?","o":["Ha","Yo‘q — multi-catch parametri yashirin final","Ha, lekin ogohlantirish bilan","Yo‘q — bu turlar bir-birining vorisi"],"a":1},"result":"<b>error: multi-catch parameter e may not be assigned</b>","why":"Multi-catch’dagi <code>e</code> yashirin <code>final</code>: unga qiymat tayinlab bo‘lmaydi."},
+   {"t":"getCause() zanjiri","task":"<pre class=\"code\">Exception a = new java.io.IOException(\"disk\");\nException b = new RuntimeException(\"xizmat\", a);\nException c = new Exception(\"ilova\", b);\nSystem.out.println(c.getCause().getCause().getMessage());</pre>","predict":{"q":"Natija?","o":["ilova","xizmat","disk","null"],"a":2},"result":"<code>disk</code>","why":"c → sababi b → sababi a. Ikki marta getCause() — eng pastki IOException."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">6 ta topshiriq: oson → qiyin. <code>input()</code> ni taklif matnisiz yozing. Testlar barcha xato yo‘llarini sinaydi — avval «nima noto‘g‘ri ketishi mumkin?» ro‘yxatini tuzing.</p>
+
+  <div class="w-py" data-title="1. Oy raqamini so‘rash" data-desc="To‘g‘ri oy raqami (1–12) kiritilguncha qatorlarni o‘qing. Son bo‘lmasa — «Son emas: X», oraliqdan tashqarida bo‘lsa — «1 dan 12 gacha: X». To‘g‘ri bo‘lsa — «Oy: N» va to‘xtang. Maslahat: oraliq uchun o‘z OraliqXatosi(Exception) sinfingizni yozing." data-stdin="mart\n0\n13\n3">
+  <script type="text/plain" class="kod">
+class OraliqXatosi(Exception):
+    pass
+
+while True:
+    s = input()
+    # try / except bilan yozing
+  </script>
+  <script type="application/json" class="testlar">[{"in":"mart\n0\n13\n3","out":"Son emas: mart\n1 dan 12 gacha: 0\n1 dan 12 gacha: 13\nOy: 3","nom":"namuna"},{"in":"12","out":"Oy: 12","nom":"birinchi urinishda"},{"in":"\n-1\n1","out":"Son emas: \n1 dan 12 gacha: -1\nOy: 1","nom":"bo‘sh satr va manfiy"},{"in":"7.5\n7","out":"Son emas: 7.5\nOy: 7","nom":"kasr son"}]</script>
+  <script type="text/plain" class="yechim">
+class OraliqXatosi(Exception):
+    pass
+
+while True:
+    s = input()
+    try:
+        oy = int(s)
+        if not 1 <= oy <= 12:
+            raise OraliqXatosi(s)
+        print("Oy:", oy)
+        break
+    except ValueError:
+        print("Son emas:", s)
+    except OraliqXatosi:
+        print("1 dan 12 gacha:", s)
+  </script></div>
+
+  <div class="w-py" data-title="2. Xavfsiz inventar" data-desc="1-qatorda inventar buyumlari (bo‘sh joy bilan). Keyingi qatorlarda indekslar, «stop» — tugash. Har bir indeks uchun buyumni chiqaring. Son bo‘lmasa — «Indeks son bo‘lishi kerak», chegaradan tashqarida — «Bunday joy yo‘q: i». Manfiy indekslar ham «Bunday joy yo‘q» (Python’ning -1 «hiylasi»ga yo‘l qo‘ymang!). Oxirida «Muvaffaqiyatli: N» chiqsin." data-stdin="qilich qalqon eliksir\n0\n2\n-1\nbir\n5\nstop">
+  <script type="text/plain" class="kod">
+inventar = input().split()
+muvaffaqiyatli = 0
+while True:
+    s = input()
+    if s == "stop":
+        break
+    # yozing
+print("Muvaffaqiyatli:", muvaffaqiyatli)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"qilich qalqon eliksir\n0\n2\n-1\nbir\n5\nstop","out":"qilich\neliksir\nBunday joy yo‘q: -1\nIndeks son bo‘lishi kerak\nBunday joy yo‘q: 5\nMuvaffaqiyatli: 2","nom":"namuna"},{"in":"kamon\n0\n0\n1\nstop","out":"kamon\nkamon\nBunday joy yo‘q: 1\nMuvaffaqiyatli: 2","nom":"bitta buyum"},{"in":"a b\nstop","out":"Muvaffaqiyatli: 0","nom":"so‘rovsiz"}]</script>
+  <script type="text/plain" class="yechim">
+inventar = input().split()
+muvaffaqiyatli = 0
+while True:
+    s = input()
+    if s == "stop":
+        break
+    try:
+        i = int(s)
+        if i < 0:
+            raise IndexError
+        print(inventar[i])
+        muvaffaqiyatli += 1
+    except ValueError:
+        print("Indeks son bo‘lishi kerak")
+    except IndexError:
+        print("Bunday joy yo‘q:", s)
+print("Muvaffaqiyatli:", muvaffaqiyatli)
+  </script></div>
+
+  <div class="w-py" data-title="3. Do‘kon xatolari ierarxiyasi" data-desc="DokonXatosi(Exception) va uning bolalari OltinYetarliEmas, BuyumTugagan. 1-qatorda qahramon oltini; do‘konda: qilich — 90 oltin, 2 dona; eliksir — 20, 5 dona; qalqon — 60, 1 dona. Har bir keyingi qatorda buyum nomi («stop» — tugash). Muvaffaqiyat: «+ nom (qoldiq: N)». Oltin yetmasa — «[oltin] nom uchun yana K kerak», tugagan bo‘lsa — «[ombor] nom tugagan», do‘konda yo‘q buyum — «[do‘kon] nom sotilmaydi» (uni DokonXatosi’ning o‘zi bilan oting va umumiy except’da ushlang)." data-stdin="200\neliksir\nqalqon\nqalqon\nqilich\nqilich\nsehr\nstop">
+  <script type="text/plain" class="kod">
+class DokonXatosi(Exception):
+    pass
+
+# OltinYetarliEmas va BuyumTugagan sinflarini yozing
+
+NARX = {"qilich": 90, "eliksir": 20, "qalqon": 60}
+OMBOR = {"qilich": 2, "eliksir": 5, "qalqon": 1}
+
+def sotib_ol(oltin, nom):
+    pass   # yangi oltin miqdorini qaytaring yoki istisno oting
+
+oltin = int(input())
+while (nom := input()) != "stop":
+    pass   # sotib_ol ni chaqiring va istisnolarni ushlang
+  </script>
+  <script type="application/json" class="testlar">[{"in":"200\neliksir\nqalqon\nqalqon\nqilich\nqilich\nsehr\nstop","out":"+ eliksir (qoldiq: 180)\n+ qalqon (qoldiq: 120)\n[ombor] qalqon tugagan\n+ qilich (qoldiq: 30)\n[oltin] qilich uchun yana 60 kerak\n[do‘kon] sehr sotilmaydi","nom":"namuna"},{"in":"1000\nqilich\nqilich\nqilich\nstop","out":"+ qilich (qoldiq: 910)\n+ qilich (qoldiq: 820)\n[ombor] qilich tugagan","nom":"ombor tugaydi"},{"in":"10\neliksir\nstop","out":"[oltin] eliksir uchun yana 10 kerak","nom":"kambag‘al qahramon"}]</script>
+  <script type="text/plain" class="yechim">
+class DokonXatosi(Exception):
+    pass
+
+class OltinYetarliEmas(DokonXatosi):
+    def __init__(self, nom, yetishmaydi):
+        super().__init__(f"{nom} uchun yana {yetishmaydi} kerak")
+
+class BuyumTugagan(DokonXatosi):
+    def __init__(self, nom):
+        super().__init__(f"{nom} tugagan")
+
+NARX = {"qilich": 90, "eliksir": 20, "qalqon": 60}
+OMBOR = {"qilich": 2, "eliksir": 5, "qalqon": 1}
+
+def sotib_ol(oltin, nom):
+    if nom not in NARX:
+        raise DokonXatosi(f"{nom} sotilmaydi")
+    if OMBOR[nom] == 0:
+        raise BuyumTugagan(nom)
+    if NARX[nom] > oltin:
+        raise OltinYetarliEmas(nom, NARX[nom] - oltin)
+    OMBOR[nom] -= 1
+    return oltin - NARX[nom]
+
+oltin = int(input())
+while (nom := input()) != "stop":
+    try:
+        oltin = sotib_ol(oltin, nom)
+        print(f"+ {nom} (qoldiq: {oltin})")
+    except OltinYetarliEmas as e:
+        print("[oltin]", e)
+    except BuyumTugagan as e:
+        print("[ombor]", e)
+    except DokonXatosi as e:
+        print("[do‘kon]", e)
+  </script></div>
+
+  <div class="w-py" data-title="4. Istisnoni o‘rash: raise … from" data-desc="Har bir qatorda «kalit=qiymat» ko‘rinishidagi sozlama («stop» — tugash). parse(satr) funksiyasi: «=» bo‘lmasa yoki qiymat butun son bo‘lmasa, SozlamaXatosi’ni asl istisnodan «raise … from e» bilan oting (= yo‘q holat uchun o‘zingiz ValueError oting). Asosiy kod: to‘g‘ri bo‘lsa «kalit -> qiymat», xato bo‘lsa «Xato: satr (sababi: AslTurNomi)»." data-stdin="hp=100\nmana:50\ntezlik=tez\ndaraja=7\nstop">
+  <script type="text/plain" class="kod">
+class SozlamaXatosi(Exception):
+    pass
+
+def parse(satr):
+    pass   # (kalit, int qiymat) qaytaring
+
+while (s := input()) != "stop":
+    pass
+  </script>
+  <script type="application/json" class="testlar">[{"in":"hp=100\nmana:50\ntezlik=tez\ndaraja=7\nstop","out":"hp -> 100\nXato: mana:50 (sababi: ValueError)\nXato: tezlik=tez (sababi: ValueError)\ndaraja -> 7","nom":"namuna"},{"in":"a=1=2\nb=-3\nstop","out":"Xato: a=1=2 (sababi: ValueError)\nb -> -3","nom":"ikki «=» belgisi"}]</script>
+  <script type="text/plain" class="yechim">
+class SozlamaXatosi(Exception):
+    pass
+
+def parse(satr):
+    try:
+        if "=" not in satr:
+            raise ValueError("= yo'q")
+        kalit, qiymat = satr.split("=")
+        return kalit, int(qiymat)
+    except ValueError as e:
+        raise SozlamaXatosi(satr) from e
+
+while (s := input()) != "stop":
+    try:
+        k, v = parse(s)
+        print(f"{k} -> {v}")
+    except SozlamaXatosi as e:
+        print(f"Xato: {e} (sababi: {type(e.__cause__).__name__})")
+  </script></div>
+
+  <div class="w-py" data-title="5. Tranzaksiya jurnali: finally" data-desc="Bank kassasi. 1-qatorda balans, keyin «olish S» yoki «qoyish S» buyruqlari, «stop» — tugash. Har bir buyruq uchun avval «> buyruq», natija («Balans: B» yoki «Rad: sabab») va finally’da «  jurnal yopildi» chiqsin. Sabablar: summa son emas — «summa noto‘g‘ri», summa ≤ 0 — «summa musbat bo‘lsin», mablag‘ yetmasa — «mablag‘ yetarli emas», noma’lum buyruq — «noma’lum buyruq»." data-stdin="1000\nolish 300\nqoyish -5\nolish 2000\ntransfer 1\nqoyish abc\nqoyish 50\nstop">
+  <script type="text/plain" class="kod">
+balans = int(input())
+while (s := input()) != "stop":
+    print(">", s)
+    # try / except / finally
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1000\nolish 300\nqoyish -5\nolish 2000\ntransfer 1\nqoyish abc\nqoyish 50\nstop","out":"> olish 300\nBalans: 700\n  jurnal yopildi\n> qoyish -5\nRad: summa musbat bo‘lsin\n  jurnal yopildi\n> olish 2000\nRad: mablag‘ yetarli emas\n  jurnal yopildi\n> transfer 1\nRad: noma’lum buyruq\n  jurnal yopildi\n> qoyish abc\nRad: summa noto‘g‘ri\n  jurnal yopildi\n> qoyish 50\nBalans: 750\n  jurnal yopildi","nom":"namuna"},{"in":"0\nolish 0\nstop","out":"> olish 0\nRad: summa musbat bo‘lsin\n  jurnal yopildi","nom":"nol summa"}]</script>
+  <script type="text/plain" class="yechim">
+class Rad(Exception):
+    pass
+
+balans = int(input())
+while (s := input()) != "stop":
+    print(">", s)
+    try:
+        buyruq, summa = s.split()
+        if buyruq not in ("olish", "qoyish"):
+            raise Rad("noma’lum buyruq")
+        try:
+            summa = int(summa)
+        except ValueError:
+            raise Rad("summa noto‘g‘ri")
+        if summa <= 0:
+            raise Rad("summa musbat bo‘lsin")
+        if buyruq == "olish":
+            if summa > balans:
+                raise Rad("mablag‘ yetarli emas")
+            balans -= summa
+        else:
+            balans += summa
+        print("Balans:", balans)
+    except Rad as e:
+        print("Rad:", e)
+    finally:
+        print("  jurnal yopildi")
+  </script></div>
+
+  <div class="w-py" data-title="6. Qayta urinish (retry)" data-desc="Server ba’zan ishlamaydi. Har bir qatorda serverning navbatdagi javobi: «ok» yoki «xato» («stop» — tugash). so‘rov() funksiyasi navbatdagi javobni oladi va «xato» bo‘lsa ServerXatosi oting. yubor() 3 martagacha urinadi: har bir muvaffaqiyatsiz urinishda «urinish N: xato», muvaffaqiyatda «urinish N: ok» va «Yuborildi»; 3 marta ham xato bo‘lsa — «Yuborilmadi: 3 urinish tugadi». Ikkita xabar yuboriladi (yubor() ikki marta chaqiriladi)." data-stdin="xato\nok\nxato\nxato\nxato\nstop">
+  <script type="text/plain" class="kod">
+class ServerXatosi(Exception):
+    pass
+
+javoblar = []
+while (s := input()) != "stop":
+    javoblar.append(s)
+
+def sorov():
+    pass   # javoblar ro'yxatidan navbatdagisini oling
+
+def yubor():
+    pass   # 3 martagacha urinish
+
+yubor()
+yubor()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"xato\nok\nxato\nxato\nxato\nstop","out":"urinish 1: xato\nurinish 2: ok\nYuborildi\nurinish 1: xato\nurinish 2: xato\nurinish 3: xato\nYuborilmadi: 3 urinish tugadi","nom":"namuna"},{"in":"ok\nok\nstop","out":"urinish 1: ok\nYuborildi\nurinish 1: ok\nYuborildi","nom":"hammasi ok"},{"in":"xato\nxato\nok\nok\nstop","out":"urinish 1: xato\nurinish 2: xato\nurinish 3: ok\nYuborildi\nurinish 1: ok\nYuborildi","nom":"uchinchi urinishda"}]</script>
+  <script type="text/plain" class="yechim">
+class ServerXatosi(Exception):
+    pass
+
+javoblar = []
+while (s := input()) != "stop":
+    javoblar.append(s)
+
+def sorov():
+    javob = javoblar.pop(0)
+    if javob == "xato":
+        raise ServerXatosi()
+    return javob
+
+def yubor():
+    for n in range(1, 4):
+        try:
+            sorov()
+            print(f"urinish {n}: ok")
+            print("Yuborildi")
+            return
+        except ServerXatosi:
+            print(f"urinish {n}: xato")
+    print("Yuborilmadi: 3 urinish tugadi")
+
+yubor()
+yubor()
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>catch (Exception e) { e.printStackTrace(); }</code> hamma joyda</td><td>Dastur noto‘g‘ri holatda ishlashda davom etadi</td><td>Faqat hal qila oladigan joyda ushlang</td></tr>
+    <tr><td>O‘rashda sababni tashlab yuborish: <code>throw new XException(e.getMessage())</code></td><td>Asl stack trace yo‘qoladi</td><td><code>throw new XException("...", e)</code></td></tr>
+    <tr><td>finally’da istisno otish yoki return</td><td>Asosiy xato yo‘qoladi</td><td>finally — faqat tozalash</td></tr>
+    <tr><td>Validatsiyani istisnosiz, <code>-1</code> qaytarib qilish</td><td>Chaqiruvchi tekshirishni unutadi</td><td>Noto‘g‘ri argument — <code>IllegalArgumentException</code></td></tr>
+    <tr><td>Bir xil xatolarni xabar matni bo‘yicha ajratish</td><td>Matn o‘zgarsa — kod buziladi</td><td>Alohida istisno sinflari</td></tr>
+    <tr><td>Python: <code>raise X</code> o‘rniga <code>return X()</code></td><td>Istisno otilmaydi, oddiy obyekt qaytadi</td><td><code>raise X(...)</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: yo‘qolgan sabab" data-desc="Narxlar ro‘yxatidan o‘rtacha hisoblanadi. Xato bo‘lsa «Hisob xatosi: X (sababi: Tur)» chiqishi kerak, to‘g‘ri bo‘lsa «O‘rtacha: N». Lekin sabab o‘rnida doim NoneType chiqyapti, bo‘sh ro‘yxatda esa dastur yiqilyapti. 2 ta xatoni toping." data-stdin="100 abc 300">
+  <script type="text/plain" class="kod">
+class HisobXatosi(Exception):
+    pass
+
+def ortacha(satr):
+    try:
+        sonlar = [int(x) for x in satr.split()]
+        return sum(sonlar) // len(sonlar)
+    except ValueError as e:
+        raise HisobXatosi("son emas")
+
+try:
+    print("O‘rtacha:", ortacha(input()))
+except HisobXatosi as e:
+    print(f"Hisob xatosi: {e} (sababi: {type(e.__cause__).__name__})")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"100 abc 300","out":"Hisob xatosi: son emas (sababi: ValueError)","nom":"son emas"},{"in":"","out":"Hisob xatosi: bo‘sh ro‘yxat (sababi: ZeroDivisionError)","nom":"bo‘sh ro‘yxat"},{"in":"10 20 33","out":"O‘rtacha: 21","nom":"to‘g‘ri"}]</script>
+  <script type="text/plain" class="yechim">
+class HisobXatosi(Exception):
+    pass
+
+def ortacha(satr):
+    try:
+        sonlar = [int(x) for x in satr.split()]
+        return sum(sonlar) // len(sonlar)
+    except ValueError as e:
+        raise HisobXatosi("son emas") from e
+    except ZeroDivisionError as e:
+        raise HisobXatosi("bo‘sh ro‘yxat") from e
+
+try:
+    print("O‘rtacha:", ortacha(input()))
+except HisobXatosi as e:
+    print(f"Hisob xatosi: {e} (sababi: {type(e.__cause__).__name__})")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: pul o‘tkazmalari validatori</h3>
+    <p>Hisoblar: <code>8600</code> — 500 000, <code>9860</code> — 120 000, <code>5614</code> — 0 so‘m. Har bir qatorda o‘tkazma: <code>qayerdan qayerga summa</code> («stop» — tugash). Istisnolar ierarxiyasini yozing: <code>OtkazmaXatosi</code> → <code>HisobTopilmadi</code>, <code>MablagYetarliEmas</code>, <code>NotogriSumma</code>, <code>LimitOshdi</code> (bir o‘tkazma 200 000 dan oshmasin). Tekshiruv tartibi: format (3 qism; summa butun son bo‘lmasa NotogriSumma, sababi — ValueError «from» bilan), summa &gt; 0, ikkala hisob mavjudligi (avval qayerdan), o‘ziga o‘tkazish taqiqlangan (NotogriSumma), limit, mablag‘. Har bir qator uchun: «OK: A -> B summa» yoki «XATO [SinfNomi]: xabar». Oxirida: «Muvaffaqiyatli: n, xatolar: m» va xato turlari bo‘yicha sanoq <b>alifbo tartibida</b> «  SinfNomi: k». Formatdagi 3 qism bo‘lmasa — xabar «format: qator». <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="O‘tkazmalar validatori" data-stdin="8600 9860 150000\n9860 5614 300000\n8600 1111 100\n5614 8600 10\n8600 9860 25k\n8600 9860 -5\n9860 9860 100\n8600 5614 250000\n8600 5614\nstop" data-rows="18">
+    <script type="text/plain" class="kod">
+class OtkazmaXatosi(Exception):
+    pass
+
+# qolgan istisnolar
+
+HISOB = {"8600": 500000, "9860": 120000, "5614": 0}
+LIMIT = 200000
+
+def otkaz(satr):
+    pass   # tekshiring, bajaring yoki istisno oting
+
+n_ok = 0
+sanoq = {}
+while (s := input()) != "stop":
+    pass
+    </script>
+    <script type="application/json" class="testlar">[{"in":"8600 9860 150000\n9860 5614 300000\n8600 1111 100\n5614 8600 10\n8600 9860 25k\n8600 9860 -5\n9860 9860 100\n8600 5614 250000\n8600 5614\nstop","out":"OK: 8600 -> 9860 150000\nXATO [LimitOshdi]: 300000 > 200000\nXATO [HisobTopilmadi]: 1111\nXATO [MablagYetarliEmas]: 5614 da 0 so‘m\nXATO [NotogriSumma]: 25k\nXATO [NotogriSumma]: -5\nXATO [NotogriSumma]: o‘ziga o‘tkazish\nXATO [LimitOshdi]: 250000 > 200000\nXATO [OtkazmaXatosi]: format: 8600 5614\nMuvaffaqiyatli: 1, xatolar: 8\n  HisobTopilmadi: 1\n  LimitOshdi: 2\n  MablagYetarliEmas: 1\n  NotogriSumma: 3\n  OtkazmaXatosi: 1","nom":"barcha xatolar"},{"in":"9860 5614 120000\n9860 8600 1\nstop","out":"OK: 9860 -> 5614 120000\nXATO [MablagYetarliEmas]: 9860 da 0 so‘m\nMuvaffaqiyatli: 1, xatolar: 1\n  MablagYetarliEmas: 1","nom":"balans kamayadi"},{"in":"stop","out":"Muvaffaqiyatli: 0, xatolar: 0","nom":"bo‘sh"}]</script>
+    <script type="text/plain" class="yechim">
+class OtkazmaXatosi(Exception):
+    pass
+
+class HisobTopilmadi(OtkazmaXatosi):
+    pass
+
+class MablagYetarliEmas(OtkazmaXatosi):
+    pass
+
+class NotogriSumma(OtkazmaXatosi):
+    pass
+
+class LimitOshdi(OtkazmaXatosi):
+    pass
+
+HISOB = {"8600": 500000, "9860": 120000, "5614": 0}
+LIMIT = 200000
+
+def otkaz(satr):
+    q = satr.split()
+    if len(q) != 3:
+        raise OtkazmaXatosi(f"format: {satr}")
+    a, b, s = q
+    try:
+        summa = int(s)
+    except ValueError as e:
+        raise NotogriSumma(s) from e
+    if summa <= 0:
+        raise NotogriSumma(s)
+    for h in (a, b):
+        if h not in HISOB:
+            raise HisobTopilmadi(h)
+    if a == b:
+        raise NotogriSumma("o‘ziga o‘tkazish")
+    if summa > LIMIT:
+        raise LimitOshdi(f"{summa} > {LIMIT}")
+    if HISOB[a] < summa:
+        raise MablagYetarliEmas(f"{a} da {HISOB[a]} so‘m")
+    HISOB[a] -= summa
+    HISOB[b] += summa
+    return f"{a} -> {b} {summa}"
+
+n_ok = 0
+sanoq = {}
+while (s := input()) != "stop":
+    try:
+        print("OK:", otkaz(s))
+        n_ok += 1
+    except OtkazmaXatosi as e:
+        nom = type(e).__name__
+        print(f"XATO [{nom}]: {e}")
+        sanoq[nom] = sanoq.get(nom, 0) + 1
+print(f"Muvaffaqiyatli: {n_ok}, xatolar: {sum(sanoq.values())}")
+for nom in sorted(sanoq):
+    print(f"  {nom}: {sanoq[nom]}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Istisnoni o‘rab qayta otishning to‘g‘ri usuli qaysi?","o":["<code>throw new XizmatException(\"...\", e);</code>","<code>throw new XizmatException(e.getMessage());</code>","<code>return new XizmatException(e);</code>","<code>catch (e) { }</code>"],"a":0,"e":"Ikkinchi argument — sabab: asl stack trace saqlanadi va getCause() bilan olinadi."},
+   {"q":"try-with-resources’da try bloki va close() ikkalasi ham istisno otsa, catch qaysi istisnoni oladi?","o":["try blokidagisini; close() dagisi getSuppressed() da","close() dagisini","Ikkalasini alohida catch’larda","Hech qaysini"],"a":0,"e":"Asosiy xato saqlanadi, yopilishdagi xato «bostirilgan» sifatida ilova qilinadi."},
+   {"q":"Qaysi istisno <b>unchecked</b>?","o":["InputMismatchException","InterruptedException","SQLException","FileNotFoundException"],"a":0,"e":"InputMismatchException → NoSuchElementException → RuntimeException."},
+   {"q":"<code>catch (DokonException e)</code> qaysi istisnolarni ushlaydi?","o":["DokonException va uning barcha vorislarini","Faqat aynan DokonException’ni","Faqat vorislarini","Barcha Exception’larni"],"a":0,"e":"catch tur bo‘yicha «is-a» munosabatini tekshiradi."},
+   {"q":"Python’da Java’dagi <code>new X(\"m\", e)</code> (cause) ning muqobili?","o":["<code>raise X(\"m\") from e</code>","<code>raise X(\"m\", e)</code> — har doim bir xil","<code>raise e from X</code>","<code>except X from e</code>"],"a":0,"e":"from e sababni __cause__ ga yozadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Foydalanuvchi kiritmasini tekshirish siklini qanday tashkil qilasiz?</summary><p>while (true) ichida o‘qish, try ichida o‘zgartirish va tekshirish (noto‘g‘ri bo‘lsa throw), muvaffaqiyatda break; har bir xato turi uchun alohida catch va tushunarli xabar.</p></details>
+    <details class="qa"><summary>Maxsus istisnolar ierarxiyasi nima beradi?</summary><p>Chaqiruvchi o‘ziga kerakli aniqlikda ushlaydi: aniq bola sinfni alohida, qolganlarini umumiy ota sinf orqali. Yangi xato turi qo‘shilganda mavjud catch’lar buzilmaydi.</p></details>
+    <details class="qa"><summary>Istisnoni o‘rash (chaining) nima va nima uchun kerak?</summary><p>Past darajadagi istisnoni yuqori darajadagi istisnoga sabab sifatida berish (super(xabar, sabab)). Qatlamlar abstraksiyasi saqlanadi va asl xato ma’lumoti (stack trace) yo‘qolmaydi.</p></details>
+    <details class="qa"><summary>Bostirilgan (suppressed) istisno qachon paydo bo‘ladi?</summary><p>try-with-resources’da asosiy blok istisno otgandan keyin resursning close() metodi ham istisno otsa — ikkinchisi asosiy istisnoning getSuppressed() massiviga qo‘shiladi.</p></details>
+    <details class="qa"><summary>Multi-catch’ning cheklovlari qanday?</summary><p>Turlar bir-birining vorisi bo‘lmasligi kerak; parametr yashirin final — unga qiymat tayinlab bo‘lmaydi.</p></details>
+    <details class="qa"><summary>Nega finally’da istisno otish xavfli?</summary><p>finally’dagi yangi istisno asosiy istisnoni butunlay almashtiradi, asl sabab yo‘qoladi.</p></details>
+    <details class="qa"><summary>Checked va unchecked istisnolarni qanday ajratasiz? 3 tadan misol.</summary><p>Checked — Exception vorisi, lekin RuntimeException emas: IOException, SQLException, InterruptedException. Unchecked — RuntimeException vorislari: NullPointerException, NumberFormatException, IllegalStateException.</p></details>
+    <details class="qa"><summary>Qayta urinish (retry) mantiqini istisnolar bilan qanday yozasiz?</summary><p>Urinishlar soni bilan sikl; har urinishda try ichida amal; muvaffaqiyatda return/break; catch’da hisoblagich; limit tugasa — yakuniy istisno yoki xabar.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Exception Handling mashqlari»</b> (4 soat). 8-ma’ruzadagi variantdan farqli ravishda, bu safar <b>to‘liq kichik dastur</b> yozasiz: kiritishni tekshirish sikli, kamida 3 ta istisnodan iborat ierarxiya, istisnoni o‘rash (cause) va try-with-resources bilan ishlaydigan resurs sinfi.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Onlayn imtihon: javoblarni qabul qilish (VaqtTugadi, NotogriJavobFormati, SavolTopilmadi); resurs — «ImtihonSessiyasi».",
+   "Kinoteatr: chipta bron qilish (JoyBand, SeansTopilmadi, YoshCheklovi); resurs — «KassaUlanishi».",
+   "Yetkazib berish: buyurtma (ManzilNotogri, KuryerYoq, OgirlikLimiti); resurs — «XaritaAPI».",
+   "Kutubxona: kitob berish (KitobBand, AzolikMuddatiOtgan, LimitOshdi); resurs — «KatalogBazasi».",
+   "Mobil operator: tarif almashtirish (BalansYetarliEmas, TarifTopilmadi, OyigaBirMarta); resurs — «BillingSessiya».",
+   "RPG jangi: hujum (ManaYetarliEmas, NishonTopilmadi, QahramonYiqilgan); resurs — «JangLogi».",
+   "Yotoqxona: joylashtirish (XonaToliq, TalabaRoyxatdaYoq, ToLovQarzi); resurs — «KalitlarJurnali».",
+   "Taksi: buyurtma (HaydovchiYoq, MasofaJudaUzoq, KartaRadEtildi); resurs — «GPSUlanish».",
+   "Uzum do‘koni: savat (OmbordaYoq, PromokodEskirgan, MinimalSumma); resurs — «ToLovShlyuzi».",
+   "Sport zali: abonement (MuddatTugagan, ZalToliq, YoshYetmaydi); resurs — «TurniketUlanishi».",
+   "Elektron navbat: qabulga yozilish (VaqtBand, HujjatYetishmaydi, NotogriJShShIR); resurs — «NavbatServeri».",
+   "Bank krediti: ariza (DaromadYetarliEmas, KreditTarixiYomon, SummaLimitdan); resurs — «SkoringXizmati»."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Istisnolar ierarxiyasi (umumiy ota + 3 bola), mos checked/unchecked tanlovi</td><td>2</td></tr>
+    <tr><td>Kiritish sikli va o‘rash (cause) to‘g‘ri ishlatilgan</td><td>1</td></tr>
+    <tr><td>AutoCloseable resurs va try-with-resources</td><td>1</td></tr>
+    <tr><td>Kamida 6 ta xato holati bilan sinov jadvali va terminal ekran rasmlari</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Validatsiya sikli</b>while (true) + try + break: to‘g‘ri qiymat kiritilguncha so‘rash.</div>
+    <div><b>Ierarxiya</b>Umumiy ota istisno + aniq bolalar; catch aniqdan umumiyga.</div>
+    <div><b>O‘rash</b>super(xabar, sabab) / raise … from e — asl xato yo‘qolmaydi.</div>
+    <div><b>Suppressed</b>try-with-resources asosiy xatoni saqlaydi, close() xatosini ilova qiladi.</div>
+    <div><b>Saralash</b>Checked — tashqi dunyo; unchecked — dasturchi xatosi; Error — JVM muammosi.</div>
+    <div><b>finally</b>Faqat tozalash; unda istisno va return yo‘q.</div>
+    <div><b>Qayta urinish</b>Hisoblagichli sikl + catch — vaqtinchalik xatolarga chidamlilik.</div>
+  </div>
+</section>

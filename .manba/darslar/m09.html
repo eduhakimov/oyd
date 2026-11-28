@@ -1,0 +1,794 @@
+<!--meta
+{
+  "lead": "Qahramoningizning sandig‘iga qilich ham, oltin ham, eliksir ham sig‘adi — lekin ichidan nimani olayotganingizni bilmasangiz, jang o‘rtasida qo‘lingizga qilich o‘rniga eliksir chiqib qoladi. <b>Generiklar</b> (umumiy shaklli dasturlash) bitta kodni turli turlar uchun yozish va shu bilan birga turlar xavfsizligini kompilyatsiya vaqtida tekshirish imkonini beradi. Bu darsda <code>Sandiq&lt;T&gt;</code> kabi generik sinflar, generik metodlar, chegaralangan turlar va wildcard’larni, so‘ng ular asosida qurilgan <b>Java Collections Framework</b> kutubxonasini o‘rganasiz.",
+  "goals": [
+    "generiklar qanday muammoni hal qilishini (Object va qo‘lda tur o‘zgartirish o‘rniga) tushuntira olasiz",
+    "bir va bir nechta tur parametrli generik sinf, interfeys va generik metod yoza olasiz",
+    "chegaralangan tur parametrlari (extends) va wildcard’lar (? extends, ? super) qoidalarini qo‘llay olasiz",
+    "type erasure tufayli generiklarning cheklovlarini (primitiv tur, new T(), instanceof) ayta olasiz",
+    "List, Set, Map, Deque interfeyslari va ularning ArrayList, HashSet, TreeMap, ArrayDeque kabi realizatsiyalaridan masalaga mosini tanlay olasiz",
+    "Python’dagi TypeVar/Generic, list/dict/set, Counter va deque bilan Java kolleksiyalarini taqqoslab, brauzerda sinab ko‘ra olasiz"
+  ],
+  "z": "Bir kod — ko‘p tur",
+  "pyto": "Generiklar — kompilyatorga berilgan «va’da»: <code>List&lt;String&gt;</code> deb yozdingizmi, kompilyator unga hech qachon son kirmasligini kafolatlaydi. Xatoni foydalanuvchi emas, kompilyator topgani yaxshi!"
+}
+-->
+<div class="hook"><b class="q">Bitta sandiq — hamma narsa uchunmi?</b><p>Tasavvur qiling: Uzum Market ombori dasturini yozyapsiz. Telefonlar uchun <code>TelefonQuti</code>, kitoblar uchun <code>KitobQuti</code>, kiyimlar uchun <code>KiyimQuti</code> sinfi… Har biri bir xil: qo‘yish, olish, sanash. Mingta mahsulot turi — mingta deyarli bir xil sinf? Yoki bitta <code>Quti</code>ga hamma narsani <code>Object</code> qilib solish — u holda ichidan olayotganda nima chiqishini hech kim kafolatlamaydi. Java 5 (2004) bu muammoni <b>generiklar</b> bilan hal qildi: <code>Quti&lt;Telefon&gt;</code>, <code>Quti&lt;Kitob&gt;</code> — kod bitta, turlar esa qat’iy nazoratda.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Generik (generic) dasturlash","d":"Sinf, interfeys yoki metodni muayyan tur o‘rniga <b>tur parametri</b> bilan yozish: <code>class Sandiq&lt;T&gt;</code>. Foydalanishda parametr aniq turga almashtiriladi."},
+   {"t":"Tur parametri (type parameter)","d":"Burchak qavslardagi o‘rinbosar nom: <code>T</code> (type), <code>E</code> (element), <code>K</code>/<code>V</code> (key/value), <code>N</code> (number), <code>R</code> (result)."},
+   {"t":"Tur argumenti","d":"Generikdan foydalanganda beriladigan aniq tur: <code>Sandiq&lt;String&gt;</code> da <code>String</code>."},
+   {"t":"Olmos operatori (diamond) &lt;&gt;","d":"Java 7+: <code>new ArrayList&lt;&gt;()</code> — tur argumentini kompilyator chap tomondan o‘zi chiqaradi."},
+   {"t":"Chegaralangan tur (bounded type)","d":"<code>&lt;T extends Number&gt;</code> — T faqat Number yoki uning vorisi bo‘la oladi; shuning uchun T ustida Number metodlarini chaqirish mumkin."},
+   {"t":"Wildcard (?)","d":"Noma’lum tur: <code>List&lt;? extends Number&gt;</code> — «Number yoki uning biror vorisi ro‘yxati» (o‘qish uchun), <code>List&lt;? super Integer&gt;</code> — yozish uchun."},
+   {"t":"Type erasure (turlarni o‘chirish)","d":"Kompilyator generik turlarni tekshirib bo‘lgach, ularni bayt-koddan o‘chiradi: ishlash vaqtida <code>List&lt;String&gt;</code> va <code>List&lt;Integer&gt;</code> — bitta <code>ArrayList</code> sinfi."},
+   {"t":"Autoboxing","d":"Primitiv turning o‘ram sinfiga avtomatik aylanishi: <code>int → Integer</code>, <code>double → Double</code>. Generiklar faqat havola turlari bilan ishlagani uchun kerak."},
+   {"t":"Java Collections Framework","d":"<code>java.util</code> paketidagi generik interfeyslar (List, Set, Queue, Map) va ularning realizatsiyalari (ArrayList, HashSet, ArrayDeque, HashMap…) majmuasi."},
+   {"t":"Immutable (o‘zgarmas) kolleksiya","d":"<code>List.of(...)</code>, <code>Set.of(...)</code>, <code>Map.of(...)</code> (Java 9+) — elementlarini qo‘shib/o‘chirib bo‘lmaydi: <code>UnsupportedOperationException</code>."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Generik sinf va metodlar" data-sub="9.1-mavzu">
+  <h2>Generic klasslar va metodlar yordamida moslashuvchan kod yozish usullari tushuntiriladi</h2>
+  <p class="lead-p">Generiklardan oldin universal konteyner yozishning yagona yo‘li — <code>Object</code> ishlatish edi, chunki Java’da hamma sinf <code>Object</code> dan meros oladi. Natijada xatolar kompilyatsiyada emas, foydalanuvchining qo‘lida — ishlash vaqtida chiqardi.</p>
+
+  <h3>Muammo: Object va «xom» (raw) turlar</h3>
+<pre class="code"><span class="code-cap">Main.java — generiklarsiz sumka</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">ArrayList</span> sumka = <span class="tk">new</span> <span class="tb">ArrayList</span>();      <span class="tc">// raw type: ichida Object’lar</span>
+        sumka.add(<span class="ts">"Qilich"</span>);
+        sumka.add(<span class="tn">42</span>);                          <span class="tc">// kompilyator indamaydi</span>
+        <span class="tb">String</span> a = (<span class="tb">String</span>) sumka.get(<span class="tn">0</span>);       <span class="tc">// qo‘lda tur o‘zgartirish</span>
+        <span class="tb">System</span>.out.println(<span class="ts">"Olindi: "</span> + a);
+        <span class="tb">String</span> b = (<span class="tb">String</span>) sumka.get(<span class="tn">1</span>);       <span class="tc">// 42 String emas!</span>
+        <span class="tb">System</span>.out.println(<span class="ts">"Olindi: "</span> + b);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol (javac Main.java, so‘ng java Main)</span></div><pre>Note: Main.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Olindi: Qilich
+Exception in thread "main" java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
+	at Main.main(Main.java:10)</pre></div>
+  <p>Birinchi ikki «Note» — javac’ning ogohlantirishi (kompilyatsiya paytida), qolgani — dastur ishlaganda. Xato faqat 10-qatorga yetib kelganda ochildi. Endi xuddi shu kodni generik bilan yozamiz — xato <b>kompilyatsiya</b>da ushlanadi va qo‘lda tur o‘zgartirish ham kerak bo‘lmaydi.</p>
+
+  <h3>Generik sinf: Sandiq&lt;T&gt;</h3>
+<pre class="code"><span class="code-cap">Main.java — generik sandiq</span><span class="tk">class</span> <span class="tb">Sandiq</span>&lt;<span class="tb">T</span>&gt; {                       <span class="tc">// T — tur parametri</span>
+    <span class="tk">private</span> <span class="tb">T</span> ichida;
+
+    <span class="tk">void</span> qoy(<span class="tb">T</span> narsa) { ichida = narsa; }
+    <span class="tb">T</span> ol()            { <span class="tk">return</span> ichida; }
+    <span class="tk">boolean</span> bosh()    { <span class="tk">return</span> ichida == <span class="tk">null</span>; }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Sandiq</span>&lt;<span class="tb">String</span>&gt; qurollar = <span class="tk">new</span> <span class="tb">Sandiq</span>&lt;&gt;();      <span class="tc">// T = String</span>
+        qurollar.qoy(<span class="ts">"Sehrli qilich"</span>);
+        <span class="tb">String</span> q = qurollar.ol();                       <span class="tc">// cast shart emas</span>
+
+        <span class="tb">Sandiq</span>&lt;<span class="tb">Integer</span>&gt; xazina = <span class="tk">new</span> <span class="tb">Sandiq</span>&lt;&gt;();       <span class="tc">// T = Integer</span>
+        xazina.qoy(<span class="tn">500</span>);                                <span class="tc">// autoboxing: int → Integer</span>
+        <span class="tk">int</span> oltin = xazina.ol() + <span class="tn">250</span>;                  <span class="tc">// unboxing: Integer → int</span>
+
+        <span class="tb">System</span>.out.println(q + <span class="ts">" | oltin: "</span> + oltin + <span class="ts">" | bo‘shmi: "</span> + <span class="tk">new</span> <span class="tb">Sandiq</span>&lt;<span class="tb">Double</span>&gt;().bosh());
+        <span class="tc">// qurollar.qoy(42);   ← kompilyatsiya xatosi: int String emas</span>
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>Sehrli qilich | oltin: 750 | bo‘shmi: true</pre></div>
+  <p><code>Sandiq&lt;T&gt;</code> — bu «sandiq shabloni». <code>Sandiq&lt;String&gt;</code> yozilganda kompilyator xayolan barcha <code>T</code> larni <code>String</code> bilan almashtirib tekshiradi. Bitta sinf — cheksiz ko‘p xavfsiz variant.</p>
+
+  <div class="grid c2">
+<pre class="code"><span class="code-cap">Bir nechta tur parametri</span><span class="tk">class</span> <span class="tb">Juftlik</span>&lt;<span class="tb">K</span>, <span class="tb">V</span>&gt; {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">K</span> kalit;
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">V</span> qiymat;
+    <span class="tb">Juftlik</span>(<span class="tb">K</span> kalit, <span class="tb">V</span> qiymat) {
+        <span class="tk">this</span>.kalit = kalit;
+        <span class="tk">this</span>.qiymat = qiymat;
+    }
+    <span class="tb">K</span> getKalit()  { <span class="tk">return</span> kalit; }
+    <span class="tb">V</span> getQiymat() { <span class="tk">return</span> qiymat; }
+}
+<span class="tc">// Juftlik&lt;String, Integer&gt; j =</span>
+<span class="tc">//     new Juftlik&lt;&gt;("Alpomish", 120);</span></pre>
+<pre class="code"><span class="code-cap">Generik interfeys</span><span class="tk">interface</span> <span class="tb">Ombor</span>&lt;<span class="tb">T</span>&gt; {
+    <span class="tk">void</span> saqla(<span class="tb">T</span> narsa);
+    <span class="tb">T</span> top(<span class="tk">int</span> id);
+}
+
+<span class="tk">class</span> <span class="tb">QahramonOmbori</span>
+        <span class="tk">implements</span> <span class="tb">Ombor</span>&lt;<span class="tb">Qahramon</span>&gt; {
+    <span class="tk">public</span> <span class="tk">void</span> saqla(<span class="tb">Qahramon</span> q) { <span class="tc">/*...*/</span> }
+    <span class="tk">public</span> <span class="tb">Qahramon</span> top(<span class="tk">int</span> id)   { <span class="tc">/*...*/</span> <span class="tk">return</span> <span class="tk">null</span>; }
+}</pre>
+  </div>
+
+  <h3>Generik metodlar</h3>
+  <p>Butun sinf emas, faqat bitta metod generik bo‘lishi mumkin. Tur parametri qaytarish turidan <b>oldin</b> yoziladi: <code>static &lt;T&gt; T birinchi(List&lt;T&gt; r)</code>. Chaqirishda tur odatda argumentlardan avtomatik aniqlanadi (type inference).</p>
+<pre class="code"><span class="code-cap">Main.java — generik metod va chegaralangan tur</span><span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">static</span> &lt;<span class="tb">T</span>&gt; <span class="tb">T</span> oxirgi(<span class="tb">List</span>&lt;<span class="tb">T</span>&gt; royxat) {
+        <span class="tk">return</span> royxat.get(royxat.size() - <span class="tn">1</span>);
+    }
+
+    <span class="tc">// T faqat Comparable bo‘lgan tur: uni compareTo bilan solishtirish mumkin</span>
+    <span class="tk">static</span> &lt;<span class="tb">T</span> <span class="tk">extends</span> <span class="tb">Comparable</span>&lt;<span class="tb">T</span>&gt;&gt; <span class="tb">T</span> engKatta(<span class="tb">List</span>&lt;<span class="tb">T</span>&gt; royxat) {
+        <span class="tb">T</span> eng = royxat.get(<span class="tn">0</span>);
+        <span class="tk">for</span> (<span class="tb">T</span> x : royxat) {
+            <span class="tk">if</span> (x.compareTo(eng) &gt; <span class="tn">0</span>) eng = x;
+        }
+        <span class="tk">return</span> eng;
+    }
+
+    <span class="tc">// N — Number yoki uning vorisi: doubleValue() chaqirish mumkin</span>
+    <span class="tk">static</span> &lt;<span class="tb">N</span> <span class="tk">extends</span> <span class="tb">Number</span>&gt; <span class="tk">double</span> ortacha(<span class="tb">List</span>&lt;<span class="tb">N</span>&gt; sonlar) {
+        <span class="tk">double</span> s = <span class="tn">0</span>;
+        <span class="tk">for</span> (<span class="tb">N</span> n : sonlar) s += n.doubleValue();
+        <span class="tk">return</span> s / sonlar.size();
+    }
+
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">List</span>&lt;<span class="tb">String</span>&gt; ismlar = <span class="tb">List</span>.of(<span class="ts">"Barchinoy"</span>, <span class="ts">"Alpomish"</span>, <span class="ts">"Qorajon"</span>);
+        <span class="tb">List</span>&lt;<span class="tb">Integer</span>&gt; ballar = <span class="tb">List</span>.of(<span class="tn">86</span>, <span class="tn">71</span>, <span class="tn">95</span>, <span class="tn">60</span>);
+        <span class="tb">System</span>.out.println(oxirgi(ismlar));
+        <span class="tb">System</span>.out.println(engKatta(ismlar));
+        <span class="tb">System</span>.out.println(engKatta(ballar));
+        <span class="tb">System</span>.out.println(ortacha(ballar));
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>Qorajon
+Qorajon
+95
+78.0</pre></div>
+  <p>Satrlar lug‘at tartibida solishtiriladi: «Qorajon» > «Barchinoy» > «Alpomish». O‘rtacha: (86 + 71 + 95 + 60) / 4 = 312 / 4 = 78.0. Agar <code>engKatta</code> ga <code>Comparable</code> bo‘lmagan turdagi ro‘yxat bersangiz (masalan, <code>List&lt;Object&gt;</code>), dastur kompilyatsiya bo‘lmaydi.</p>
+
+  <h3>Wildcard’lar va invariantlik</h3>
+  <p>Kutilmagan qoida: <code>Integer</code> — <code>Number</code> ning vorisi, lekin <code>List&lt;Integer&gt;</code> — <code>List&lt;Number&gt;</code> ning vorisi <b>emas</b>. Aks holda shunday «teshik» paydo bo‘lardi:</p>
+<pre class="code"><span class="code-cap">Nega List&lt;Integer&gt; → List&lt;Number&gt; taqiqlangan</span><span class="tb">List</span>&lt;<span class="tb">Integer</span>&gt; butunlar = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;();
+<span class="tb">List</span>&lt;<span class="tb">Number</span>&gt; sonlar = butunlar;      <span class="tc">// ← javac: incompatible types (agar ruxsat bo‘lganida...)</span>
+sonlar.add(<span class="tn">3.14</span>);                    <span class="tc">// ...Double butunlar ro‘yxatiga tushib qolardi!</span>
+<span class="tk">int</span> x = butunlar.get(<span class="tn">0</span>);             <span class="tc">// ...va bu yerda portlardi</span></pre>
+  <p>Moslashuvchanlik kerak bo‘lsa — <b>wildcard</b>. Eslab qolish qoidasi <b>PECS</b>: <i>Producer Extends, Consumer Super</i> — ma’lumot <b>beruvchi</b> (o‘qiladigan) parametr uchun <code>? extends</code>, ma’lumot <b>qabul qiluvchi</b> (yoziladigan) uchun <code>? super</code>.</p>
+  <div class="table-wrap"><div class="cap">9.1-jadval. Wildcard turlari</div>
+  <table><thead><tr><th>Yozuv</th><th>Qanday ro‘yxatlarni qabul qiladi</th><th>O‘qish</th><th>Yozish</th></tr></thead><tbody>
+    <tr><td><code>List&lt;Number&gt;</code></td><td>Faqat <code>List&lt;Number&gt;</code></td><td>Number</td><td>Number va vorislari</td></tr>
+    <tr><td><code>List&lt;? extends Number&gt;</code></td><td>List&lt;Number&gt;, List&lt;Integer&gt;, List&lt;Double&gt;…</td><td>Number sifatida</td><td><b>Mumkin emas</b> (null’dan tashqari)</td></tr>
+    <tr><td><code>List&lt;? super Integer&gt;</code></td><td>List&lt;Integer&gt;, List&lt;Number&gt;, List&lt;Object&gt;</td><td>Faqat Object sifatida</td><td>Integer</td></tr>
+    <tr><td><code>List&lt;?&gt;</code></td><td>Istalgan List</td><td>Object sifatida</td><td>Mumkin emas</td></tr>
+  </tbody></table></div>
+<pre class="code"><span class="code-cap">PECS amalda</span><span class="tk">static</span> <span class="tk">double</span> jami(<span class="tb">List</span>&lt;? <span class="tk">extends</span> <span class="tb">Number</span>&gt; manba) {     <span class="tc">// producer → extends</span>
+    <span class="tk">double</span> s = <span class="tn">0</span>;
+    <span class="tk">for</span> (<span class="tb">Number</span> n : manba) s += n.doubleValue();
+    <span class="tk">return</span> s;
+}
+<span class="tk">static</span> <span class="tk">void</span> toldir(<span class="tb">List</span>&lt;? <span class="tk">super</span> <span class="tb">Integer</span>&gt; qabul, <span class="tk">int</span> n) { <span class="tc">// consumer → super</span>
+    <span class="tk">for</span> (<span class="tk">int</span> i = <span class="tn">1</span>; i &lt;= n; i++) qabul.add(i);
+}
+<span class="tc">// jami(List.of(1, 2, 3)) → 6.0      jami(List.of(1.5, 2.5)) → 4.0</span>
+<span class="tc">// List&lt;Number&gt; r = new ArrayList&lt;&gt;(); toldir(r, 3); → r = [1, 2, 3]</span></pre>
+
+  <h3>Type erasure va generiklarning cheklovlari</h3>
+  <p>Generiklar Java 5 da eski kod bilan moslikni buzmaslik uchun <b>faqat kompilyator darajasida</b> qo‘shilgan. Kompilyator turlarni tekshiradi, kerakli joylarga cast qo‘yadi va tur argumentlarini <b>o‘chiradi</b>. Ishlash vaqtida JVM <code>List&lt;String&gt;</code> ni oddiy <code>List</code> deb biladi:</p>
+<pre class="code"><span class="code-cap">Erasure isboti</span><span class="tb">List</span>&lt;<span class="tb">String</span>&gt; a = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;();
+<span class="tb">List</span>&lt;<span class="tb">Integer</span>&gt; b = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;();
+<span class="tb">System</span>.out.println(a.getClass() == b.getClass());   <span class="tc">// true</span>
+<span class="tb">System</span>.out.println(a.getClass().getName());          <span class="tc">// java.util.ArrayList</span></pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>true
+java.util.ArrayList</pre></div>
+  <div class="table-wrap"><div class="cap">9.2-jadval. Erasure sababli taqiqlangan narsalar</div>
+  <table><thead><tr><th>Taqiqlangan</th><th>Sababi</th><th>Yechim</th></tr></thead><tbody>
+    <tr><td><code>List&lt;int&gt;</code></td><td>Tur argumenti faqat havola turi bo‘ladi</td><td><code>List&lt;Integer&gt;</code> (autoboxing)</td></tr>
+    <tr><td><code>new T()</code></td><td>Ishlash vaqtida T noma’lum</td><td>Fabrika: <code>Supplier&lt;T&gt;</code> yoki <code>Class&lt;T&gt;</code> uzatish</td></tr>
+    <tr><td><code>new T[10]</code></td><td>Massiv o‘z turini ishlash vaqtida bilishi kerak</td><td><code>ArrayList&lt;T&gt;</code></td></tr>
+    <tr><td><code>static T maydon;</code></td><td>static maydon barcha <code>Sandiq&lt;…&gt;</code> lar uchun bitta</td><td>Obyekt maydoni</td></tr>
+    <tr><td><code>x instanceof List&lt;String&gt;</code></td><td>Ishlash vaqtida tekshirib bo‘lmaydi</td><td><code>x instanceof List&lt;?&gt;</code></td></tr>
+  </tbody></table></div>
+
+  <h3>O‘yin: kompilyator «ha» deydimi?</h3>
+  <p>Siz — javac. Har bir kod bo‘lagi uchun hukm chiqaring: <b>kompilyatsiya bo‘ladi</b> yoki <b>xato</b>. 12 ta raund, ketma-ket to‘g‘ri javoblar uchun bonus.</p>
+  <div class="card" id="m09-tc">
+    <style>
+      #m09-tc .tc-ctx{font:12.5px/1.6 var(--f-mono);color:var(--muted);margin-bottom:6px}
+      #m09-tc pre{margin:0 0 10px;padding:12px 14px;border-radius:12px;background:var(--code-bg);border:1px solid var(--code-line);color:#E6EAFF;font:14px/1.6 var(--f-mono);white-space:pre-wrap}
+      #m09-tc .tc-btns{display:flex;gap:10px;flex-wrap:wrap}
+      #m09-tc .tc-fb{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);min-height:2.6em}
+      #m09-tc .tc-fb.ok{border:1px solid var(--ok)} #m09-tc .tc-fb.no{border:1px solid var(--bad)}
+      #m09-tc .tc-st{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--f-mono);font-size:.9rem;color:var(--text-2);margin-bottom:8px}
+      #m09-tc .tc-bar{height:8px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin-bottom:10px}
+      #m09-tc .tc-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+    </style>
+    <h4 style="margin-top:0">:ik-tarozi: Generik tur tekshiruvchisi</h4>
+    <div class="tc-st"><span class="tc-r"></span><span class="tc-s"></span><span class="tc-k"></span></div>
+    <div class="tc-bar"><i></i></div>
+    <div class="tc-ctx"></div>
+    <pre class="tc-code"></pre>
+    <div class="tc-btns">
+      <button class="btn sm primary tc-ok" type="button">:ik-ok: Kompilyatsiya bo‘ladi</button>
+      <button class="btn sm tc-no" type="button">:ik-xato: Kompilyatsiya xatosi</button>
+      <button class="btn sm tc-nx" type="button" style="display:none">Keyingi →</button>
+    </div>
+    <div class="tc-fb">Hukmingizni tanlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m09-tc'); if(!w) return;
+    var D=[
+      {x:"",c:"List<String> l = new ArrayList<>();\nl.add(\"Qilich\");",a:1,e:"To‘g‘ri: String ro‘yxatiga String qo‘shildi. <> — olmos operatori, tur chap tomondan olinadi."},
+      {x:"",c:"List<String> l = new ArrayList<>();\nl.add(42);",a:0,e:"Xato: int qiymatni String ga aylantirib bo‘lmaydi. Generik aynan shu xatoni ishga tushirishdan OLDIN ushlaydi."},
+      {x:"",c:"List<int> ballar = new ArrayList<>();",a:0,e:"Xato: tur argumenti faqat havola turi bo‘ladi. To‘g‘risi: List<Integer>."},
+      {x:"",c:"List<Integer> l = new ArrayList<>();\nl.add(5);\nint x = l.get(0) * 2;",a:1,e:"To‘g‘ri: 5 avtomatik Integer ga o‘raladi (autoboxing), get(0) esa int ga ochiladi (unboxing)."},
+      {x:"",c:"List<Number> l = new ArrayList<Integer>();",a:0,e:"Xato: generiklar invariant. List<Integer> List<Number> ning vorisi emas."},
+      {x:"",c:"List<? extends Number> l = new ArrayList<Integer>();",a:1,e:"To‘g‘ri: ? extends Number — Number yoki uning istalgan vorisining ro‘yxati."},
+      {x:"",c:"List<? extends Number> l = new ArrayList<Integer>();\nl.add(5);",a:0,e:"Xato: ? extends ro‘yxatga yozib bo‘lmaydi — kompilyator u aslida List<Double> emasligini bilmaydi (PECS: producer extends — faqat o‘qish)."},
+      {x:"",c:"List<? super Integer> l = new ArrayList<Number>();\nl.add(5);",a:1,e:"To‘g‘ri: ? super Integer ro‘yxatga Integer yozish xavfsiz (consumer super)."},
+      {x:"class Sandiq<T> { private T ichida; ... }",c:"Sandiq<String> s = new Sandiq<>();\nInteger x = s.ol();",a:0,e:"Xato: s.ol() String qaytaradi, uni Integer o‘zgaruvchiga yozib bo‘lmaydi."},
+      {x:"static <T extends Comparable<T>> T max(T a, T b)",c:"String g = max(\"olma\", \"nok\");",a:1,e:"To‘g‘ri: String Comparable<String> ni amalga oshiradi, T = String deb aniqlanadi."},
+      {x:"static <T extends Comparable<T>> T max(T a, T b)",c:"Object g = max(new Object(), new Object());",a:0,e:"Xato: Object Comparable emas — T ning chegarasi (extends Comparable<T>) bajarilmadi."},
+      {x:"",c:"class Sandiq<T> {\n    T yangi() { return new T(); }\n}",a:0,e:"Xato: type erasure tufayli ishlash vaqtida T noma’lum, new T() yozib bo‘lmaydi."},
+      {x:"",c:"Map<String, Integer> oltin = new HashMap<>();\noltin.put(\"Alpomish\", 120);\nint v = oltin.get(\"Alpomish\");",a:1,e:"To‘g‘ri (lekin ehtiyot bo‘ling: kalit bo‘lmasa get() null qaytaradi va int ga ochishda NullPointerException chiqadi — bu ishlash vaqtidagi xato)."},
+      {x:"",c:"List<String> a = new ArrayList<>();\nList<Object> b = a;",a:0,e:"Xato: invariantlik. Agar ruxsat bo‘lsa, b.add(42) orqali String ro‘yxatiga son tushib qolardi."}
+    ];
+    var ord, n, sc, streak, best, answered;
+    function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+    function start(){ ord=shuffle(D.slice()).slice(0,12); n=0; sc=0; streak=0; best=0; show(); }
+    function show(){
+      var fb=w.querySelector('.tc-fb');
+      if(n>=ord.length){
+        w.querySelector('.tc-ctx').textContent=''; w.querySelector('.tc-code').textContent='O‘yin tugadi! To‘g‘ri javoblar: '+sc+' / '+ord.length+'. Eng uzun seriya: '+best+'.';
+        fb.className='tc-fb'+(sc>=10?' ok':''); fb.innerHTML=(sc>=10?':ik-kubok: Ajoyib — siz haqiqiy javac’siz!':':ik-takror: Yana bir bor urinib ko‘ring — tushuntirishlarni diqqat bilan o‘qing.');
+        w.querySelector('.tc-ok').style.display='none'; w.querySelector('.tc-no').style.display='none';
+        var nx=w.querySelector('.tc-nx'); nx.style.display=''; nx.textContent='↺ Qaytadan';
+        if(window.KG) window.KG.setScore('m09-tc',sc,ord.length,'Generik tur tekshiruvchisi');
+        return;
+      }
+      var d=ord[n]; answered=false;
+      w.querySelector('.tc-ctx').textContent=d.x?('Berilgan: '+d.x):'';
+      w.querySelector('.tc-code').textContent=d.c;
+      fb.className='tc-fb'; fb.textContent='Hukmingizni tanlang.';
+      w.querySelector('.tc-ok').style.display=''; w.querySelector('.tc-no').style.display='';
+      w.querySelector('.tc-nx').style.display='none'; w.querySelector('.tc-nx').textContent='Keyingi →';
+      stat();
+    }
+    function stat(){
+      w.querySelector('.tc-r').textContent='Raund: '+Math.min(n+1,ord.length)+' / '+ord.length;
+      w.querySelector('.tc-s').textContent='Ball: '+sc;
+      w.querySelector('.tc-k').textContent='Seriya: '+streak;
+      w.querySelector('.tc-bar i').style.width=(n/ord.length*100)+'%';
+    }
+    function ans(v){
+      if(answered) return; answered=true;
+      var d=ord[n], ok=(v===d.a), fb=w.querySelector('.tc-fb');
+      if(ok){ sc++; streak++; if(streak>best) best=streak; } else streak=0;
+      fb.className='tc-fb '+(ok?'ok':'no');
+      fb.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: To‘g‘ri!</b> ':'<b style="color:var(--bad)">:ik-xato: Noto‘g‘ri.</b> ')+d.e.replace(/</g,'&lt;').replace(/&lt;b>/g,'<b>');
+      w.querySelector('.tc-ok').style.display='none'; w.querySelector('.tc-no').style.display='none';
+      w.querySelector('.tc-nx').style.display=''; n++; stat();
+    }
+    w.querySelector('.tc-ok').addEventListener('click',function(){ ans(1); });
+    w.querySelector('.tc-no').addEventListener('click',function(){ ans(0); });
+    w.querySelector('.tc-nx').addEventListener('click',function(){ if(n>=ord.length && w.querySelector('.tc-ok').style.display==='none' && this.textContent.indexOf('Qaytadan')>=0){ start(); return; } show(); });
+    start();
+  })();
+  </script>
+
+  <h3>Java → Python ko‘prigi: TypeVar va Generic</h3>
+  <p>Python dinamik tipli til: ro‘yxatga istalgan narsani solish mumkin. Lekin katta loyihalarda ham turlar nazorati kerak — buning uchun <b>tur izohlari</b> (type hints) va <code>typing</code> moduli bor: <code>TypeVar</code> — tur parametri, <code>Generic[T]</code> — generik sinf. Muhim farq: Python izohlarni <b>ishlash vaqtida tekshirmaydi</b> (Java’dagi erasure’ning eng keskin ko‘rinishi) — ularni <code>mypy</code> kabi alohida statik tekshiruvchi tekshiradi.</p>
+  <div class="grid c2">
+<pre class="code"><span class="code-cap">Java</span><span class="tk">class</span> <span class="tb">Sandiq</span>&lt;<span class="tb">T</span>&gt; {
+    <span class="tk">private</span> <span class="tb">T</span> ichida;
+    <span class="tk">void</span> qoy(<span class="tb">T</span> narsa) { ichida = narsa; }
+    <span class="tb">T</span> ol() { <span class="tk">return</span> ichida; }
+}
+<span class="tb">Sandiq</span>&lt;<span class="tb">String</span>&gt; s = <span class="tk">new</span> <span class="tb">Sandiq</span>&lt;&gt;();</pre>
+<pre class="code"><span class="code-cap">Python</span><span class="tk">from</span> typing <span class="tk">import</span> Generic, TypeVar
+T = TypeVar(<span class="ts">"T"</span>)
+
+<span class="tk">class</span> Sandiq(Generic[T]):
+    <span class="tk">def</span> __init__(<span class="tb">self</span>) -&gt; <span class="tk">None</span>:
+        <span class="tb">self</span>.ichida: T | <span class="tk">None</span> = <span class="tk">None</span>
+    <span class="tk">def</span> qoy(<span class="tb">self</span>, narsa: T) -&gt; <span class="tk">None</span>:
+        <span class="tb">self</span>.ichida = narsa
+    <span class="tk">def</span> ol(<span class="tb">self</span>) -&gt; T | <span class="tk">None</span>:
+        <span class="tk">return</span> <span class="tb">self</span>.ichida
+
+s: Sandiq[<span class="tb">str</span>] = Sandiq()</pre>
+  </div>
+  <div class="w-py" data-title="Python generiklari: izoh bor, nazorat yo‘q" data-desc="Ishga tushiring: Python Sandiq[str] ga son qo‘yishga ruxsat beradi! mypy esa xuddi shu qatorda xato ko‘rsatgan bo‘lardi. Pastdagi qat’iy versiya turni ishlash vaqtida o‘zi tekshiradi.">
+  <script type="text/plain" class="kod">
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+class Sandiq(Generic[T]):
+    def __init__(self):
+        self.ichida = None
+    def qoy(self, narsa: T) -> None:
+        self.ichida = narsa
+    def ol(self) -> T:
+        return self.ichida
+
+s: Sandiq[str] = Sandiq()
+s.qoy("Sehrli qilich")
+print("1)", s.ol())
+s.qoy(42)                          # izohga zid, lekin Python indamaydi
+print("2)", s.ol(), type(s.ol()).__name__)
+
+# Qat'iy sandiq: turni konstruktorda olib, har safar tekshiradi
+class QatiySandiq(Generic[T]):
+    def __init__(self, tur: type):
+        self.tur = tur
+        self.ichida = None
+    def qoy(self, narsa: T) -> None:
+        if not isinstance(narsa, self.tur):
+            raise TypeError(f"{self.tur.__name__} kutilgan, {type(narsa).__name__} berildi")
+        self.ichida = narsa
+
+q = QatiySandiq(str)
+q.qoy("Qalqon")
+try:
+    q.qoy(42)
+except TypeError as e:
+    print("3) TypeError:", e)
+  </script></div>
+
+  <div class="w-py" data-title="Topshiriq: generik Stek[T]" data-desc="Generic[T] asosida Stek sinfini yozing: push(x), pop(), peek(), __len__. Bo‘sh stekdan pop/peek qilinsa IndexError otilsin. Birinchi qatorda buyruqlar soni n, keyin n ta buyruq: «push X», «pop», «peek», «size». pop va peek natijani chiqaradi, size — elementlar sonini; IndexError ushlansa «Stek bo‘sh» chiqsin." data-stdin="6\npush Qilich\npush Qalqon\npeek\npop\nsize\npop">
+  <script type="text/plain" class="kod">
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+class Stek(Generic[T]):
+    def __init__(self):
+        self._el: list[T] = []
+    # push, pop, peek, __len__ ni yozing
+
+
+s: Stek[str] = Stek()
+n = int(input())
+for _ in range(n):
+    buyruq = input().split(maxsplit=1)
+    # buyruqni bajaring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\npush Qilich\npush Qalqon\npeek\npop\nsize\npop","out":"Qalqon\nQalqon\n1\nQilich","nom":"namuna"},{"in":"3\npop\npush Eliksir\npeek","out":"Stek bo‘sh\nEliksir","nom":"bo‘sh stekdan pop"},{"in":"5\npush Sehrli qilich\nsize\npop\npeek\nsize","out":"1\nSehrli qilich\nStek bo‘sh\n0","nom":"bo‘sh joyli element, bo‘sh peek"}]</script>
+  <script type="text/plain" class="yechim">
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+class Stek(Generic[T]):
+    def __init__(self):
+        self._el: list[T] = []
+
+    def push(self, x: T) -> None:
+        self._el.append(x)
+
+    def pop(self) -> T:
+        if not self._el:
+            raise IndexError("bo'sh")
+        return self._el.pop()
+
+    def peek(self) -> T:
+        if not self._el:
+            raise IndexError("bo'sh")
+        return self._el[-1]
+
+    def __len__(self) -> int:
+        return len(self._el)
+
+
+s: Stek[str] = Stek()
+n = int(input())
+for _ in range(n):
+    buyruq = input().split(maxsplit=1)
+    try:
+        if buyruq[0] == "push":
+            s.push(buyruq[1])
+        elif buyruq[0] == "pop":
+            print(s.pop())
+        elif buyruq[0] == "peek":
+            print(s.peek())
+        elif buyruq[0] == "size":
+            print(len(s))
+    except IndexError:
+        print("Stek bo‘sh")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kolleksiyalar" data-sub="9.2-mavzu">
+  <h2>Zamonaviy kolleksiyalar bilan ishlash imkoniyatlari ko‘rib chiqiladi</h2>
+  <p class="lead-p">Generiklarning eng katta «iste’molchisi» — Java standart kutubxonasidagi <b>Collections Framework</b>. U ma’lumotlar tuzilmalarini (ro‘yxat, to‘plam, navbat, lug‘at) tayyor, sinovdan o‘tgan, generik sinflar sifatida beradi. Siz faqat to‘g‘ri <b>interfeys</b>ni va unga mos <b>realizatsiya</b>ni tanlaysiz.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 760 250" role="img" aria-label="Java Collections Framework ierarxiyasi">
+      <g font-family="Fira Code, monospace" font-size="12" text-anchor="middle">
+        <g stroke="#8E8270" stroke-width="1.5" fill="none">
+          <path d="M260 46 V64 H110 V82"/><path d="M260 64 H260 V82"/><path d="M260 64 H410 V82"/>
+          <path d="M110 114 V150"/><path d="M260 114 V150"/><path d="M410 114 V150"/><path d="M640 46 V150"/>
+        </g>
+        <rect x="180" y="14" width="160" height="32" rx="8" fill="rgba(167,139,250,.18)" stroke="#A78BFA"/><text x="260" y="35" fill="#E9D5FF">Collection&lt;E&gt;</text>
+        <rect x="560" y="14" width="160" height="32" rx="8" fill="rgba(251,191,36,.15)" stroke="#FBBF24"/><text x="640" y="35" fill="#FDE68A">Map&lt;K,V&gt;</text>
+        <rect x="40" y="82" width="140" height="32" rx="8" fill="rgba(96,165,250,.15)" stroke="#60A5FA"/><text x="110" y="103" fill="#BFDBFE">List&lt;E&gt;</text>
+        <rect x="190" y="82" width="140" height="32" rx="8" fill="rgba(52,211,153,.15)" stroke="#34D399"/><text x="260" y="103" fill="#A7F3D0">Set&lt;E&gt;</text>
+        <rect x="340" y="82" width="140" height="32" rx="8" fill="rgba(251,113,133,.15)" stroke="#FB7185"/><text x="410" y="103" fill="#FECDD3">Queue / Deque</text>
+        <g font-size="11">
+          <rect x="30" y="150" width="160" height="70" rx="10" fill="rgba(96,165,250,.06)" stroke="#60A5FA" stroke-dasharray="5 4"/>
+          <text x="110" y="172" fill="#BFDBFE">ArrayList</text><text x="110" y="190" fill="#BFDBFE">LinkedList</text><text x="110" y="208" fill="#7A84A8">tartib + indeks</text>
+          <rect x="190" y="150" width="140" height="70" rx="10" fill="rgba(52,211,153,.06)" stroke="#34D399" stroke-dasharray="5 4"/>
+          <text x="260" y="168" fill="#A7F3D0">HashSet</text><text x="260" y="184" fill="#A7F3D0">LinkedHashSet</text><text x="260" y="200" fill="#A7F3D0">TreeSet</text><text x="260" y="215" fill="#7A84A8">takrorsiz</text>
+          <rect x="340" y="150" width="140" height="70" rx="10" fill="rgba(251,113,133,.06)" stroke="#FB7185" stroke-dasharray="5 4"/>
+          <text x="410" y="172" fill="#FECDD3">ArrayDeque</text><text x="410" y="190" fill="#FECDD3">PriorityQueue</text><text x="410" y="208" fill="#7A84A8">navbat / stek</text>
+          <rect x="560" y="150" width="160" height="70" rx="10" fill="rgba(251,191,36,.06)" stroke="#FBBF24" stroke-dasharray="5 4"/>
+          <text x="640" y="168" fill="#FDE68A">HashMap</text><text x="640" y="184" fill="#FDE68A">LinkedHashMap</text><text x="640" y="200" fill="#FDE68A">TreeMap</text><text x="640" y="215" fill="#7A84A8">kalit → qiymat</text>
+        </g>
+        <text x="380" y="243" fill="#8E8270" font-size="11">Interfeyslar — yuqorida, realizatsiyalar — punktir ramkada. Map Collection’dan meros olmaydi.</text>
+      </g>
+    </svg>
+    <figcaption><b>9.1-rasm.</b> Java Collections Framework’ning asosiy interfeyslari va realizatsiyalari</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">9.3-jadval. Qaysi kolleksiyani qachon tanlash kerak</div>
+  <table><thead><tr><th>Realizatsiya</th><th>Tartib</th><th>Takror</th><th>Tez amallar</th><th>Hayotiy misol</th></tr></thead><tbody>
+    <tr><td><code>ArrayList</code></td><td>Qo‘shilish tartibi</td><td>Ha</td><td>indeks bo‘yicha <code>get(i)</code> — O(1)</td><td>Guruh talabalari ro‘yxati</td></tr>
+    <tr><td><code>LinkedList</code></td><td>Qo‘shilish tartibi</td><td>Ha</td><td>boshiga/oxiriga qo‘shish</td><td>Pleylist (kam ishlatiladi)</td></tr>
+    <tr><td><code>HashSet</code></td><td>Kafolatsiz</td><td>Yo‘q</td><td><code>contains</code> — o‘rtacha O(1)</td><td>Takrorlanmas login’lar</td></tr>
+    <tr><td><code>LinkedHashSet</code></td><td>Qo‘shilish tartibi</td><td>Yo‘q</td><td>contains O(1)</td><td>Ko‘rilgan mahsulotlar tarixi</td></tr>
+    <tr><td><code>TreeSet</code></td><td>Saralangan</td><td>Yo‘q</td><td>O(log n), <code>first/last</code></td><td>Reyting, alifbo tartibi</td></tr>
+    <tr><td><code>HashMap</code></td><td>Kafolatsiz</td><td>Kalit — yo‘q</td><td><code>get/put</code> — o‘rtacha O(1)</td><td>Login → foydalanuvchi</td></tr>
+    <tr><td><code>TreeMap</code></td><td>Kalit bo‘yicha saralangan</td><td>Kalit — yo‘q</td><td>O(log n)</td><td>Sana → voqealar jadvali</td></tr>
+    <tr><td><code>ArrayDeque</code></td><td>Ikki uchli</td><td>Ha</td><td>push/pop, offer/poll — O(1)</td><td>«Orqaga» tugmasi, navbat</td></tr>
+    <tr><td><code>PriorityQueue</code></td><td>Ustuvorlik bo‘yicha chiqaradi</td><td>Ha</td><td>poll — O(log n)</td><td>Tez yordam navbati</td></tr>
+  </tbody></table></div>
+
+<pre class="code"><span class="code-cap">Main.java — to‘rt asosiy kolleksiya</span><span class="tk">import</span> java.util.*;
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">List</span>&lt;<span class="tb">String</span>&gt; navbat = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;(<span class="tb">List</span>.of(<span class="ts">"Alpomish"</span>, <span class="ts">"Barchinoy"</span>, <span class="ts">"Qorajon"</span>));
+        navbat.add(<span class="ts">"Ayoz"</span>);
+        navbat.add(<span class="tn">1</span>, <span class="ts">"To‘maris"</span>);
+        <span class="tb">System</span>.out.println(<span class="ts">"List: "</span> + navbat + <span class="ts">", 2-element: "</span> + navbat.get(<span class="tn">2</span>));
+
+        <span class="tb">Set</span>&lt;<span class="tb">String</span>&gt; sehrlar = <span class="tk">new</span> <span class="tb">TreeSet</span>&lt;&gt;(<span class="tb">List</span>.of(<span class="ts">"Olov"</span>, <span class="ts">"Muz"</span>, <span class="ts">"Olov"</span>, <span class="ts">"Chaqmoq"</span>));
+        <span class="tb">System</span>.out.println(<span class="ts">"TreeSet: "</span> + sehrlar);
+
+        <span class="tb">Map</span>&lt;<span class="tb">String</span>, <span class="tb">Integer</span>&gt; oltin = <span class="tk">new</span> <span class="tb">TreeMap</span>&lt;&gt;();
+        oltin.put(<span class="ts">"Alpomish"</span>, <span class="tn">120</span>);
+        oltin.put(<span class="ts">"Barchinoy"</span>, <span class="tn">300</span>);
+        oltin.merge(<span class="ts">"Alpomish"</span>, <span class="tn">50</span>, <span class="tb">Integer</span>::sum);   <span class="tc">// 120 + 50</span>
+        oltin.putIfAbsent(<span class="ts">"Ayoz"</span>, <span class="tn">0</span>);
+        <span class="tb">System</span>.out.println(<span class="ts">"TreeMap: "</span> + oltin);
+
+        <span class="tb">Deque</span>&lt;<span class="tb">String</span>&gt; stek = <span class="tk">new</span> <span class="tb">ArrayDeque</span>&lt;&gt;();
+        stek.push(<span class="ts">"1-xona"</span>);
+        stek.push(<span class="ts">"2-xona"</span>);
+        stek.push(<span class="ts">"3-xona"</span>);
+        <span class="tb">System</span>.out.println(<span class="ts">"pop: "</span> + stek.pop() + <span class="ts">", qolgan: "</span> + stek);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>List: [Alpomish, To‘maris, Barchinoy, Qorajon, Ayoz], 2-element: Barchinoy
+TreeSet: [Chaqmoq, Muz, Olov]
+TreeMap: {Alpomish=170, Ayoz=0, Barchinoy=300}
+pop: 3-xona, qolgan: [2-xona, 1-xona]</pre></div>
+  <div class="callout tip"><span class="ct">Interfeys turi bilan e’lon qiling</span><p><code>List&lt;String&gt; navbat = new ArrayList&lt;&gt;()</code> — chap tomonda interfeys, o‘ngda realizatsiya. Keyinchalik <code>LinkedList</code> ga almashtirish bitta so‘zni o‘zgartirishdek oson bo‘ladi (6-ma’ruzadagi «interfeysga qarab dasturlash» tamoyili).</p></div>
+
+  <h3>Saralash, filtrlash va kutubxona yordamchilari</h3>
+  <p>Kolleksiyalar bilan ishlashning zamonaviy usuli — <code>Comparator</code> va <code>removeIf</code>, <code>forEach</code> kabi metodlar. Ular <b>lambda ifodalar</b>ni qabul qiladi (13-laboratoriya ishida batafsil). Quyida klan a’zolari daraja bo‘yicha kamayish, teng bo‘lsa ism bo‘yicha o‘sish tartibida saralanadi:</p>
+<pre class="code"><span class="code-cap">Main.java — record, Comparator, removeIf</span><span class="tk">import</span> java.util.*;
+
+<span class="tk">record</span> <span class="tb">Qahramon</span>(<span class="tb">String</span> ism, <span class="tk">int</span> daraja) { }
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">List</span>&lt;<span class="tb">Qahramon</span>&gt; klan = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;(<span class="tb">List</span>.of(
+            <span class="tk">new</span> <span class="tb">Qahramon</span>(<span class="ts">"Alpomish"</span>, <span class="tn">7</span>),
+            <span class="tk">new</span> <span class="tb">Qahramon</span>(<span class="ts">"Barchinoy"</span>, <span class="tn">9</span>),
+            <span class="tk">new</span> <span class="tb">Qahramon</span>(<span class="ts">"Ayoz"</span>, <span class="tn">7</span>)));
+
+        klan.sort(<span class="tb">Comparator</span>.comparingInt(<span class="tb">Qahramon</span>::daraja).reversed()
+                            .thenComparing(<span class="tb">Qahramon</span>::ism));
+        <span class="tk">for</span> (<span class="tb">Qahramon</span> q : klan) {
+            <span class="tb">System</span>.out.println(q.ism() + <span class="ts">" — "</span> + q.daraja());
+        }
+        klan.removeIf(q -&gt; q.daraja() &lt; <span class="tn">8</span>);          <span class="tc">// 8 dan pastlarni chiqarish</span>
+        <span class="tb">System</span>.out.println(klan);
+        <span class="tb">System</span>.out.println(<span class="tb">Collections</span>.max(<span class="tb">List</span>.of(<span class="tn">3</span>, <span class="tn">17</span>, <span class="tn">8</span>)));
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>Barchinoy — 9
+Alpomish — 7
+Ayoz — 7
+[Qahramon[ism=Barchinoy, daraja=9]]
+17</pre></div>
+  <div class="table-wrap"><div class="cap">9.4-jadval. Kutubxonaning foydali vositalari</div>
+  <table><thead><tr><th>Vosita</th><th>Vazifasi</th></tr></thead><tbody>
+    <tr><td><code>Collections.sort / max / min / reverse / shuffle / frequency</code></td><td><code>java.util.Collections</code> — tayyor algoritmlar</td></tr>
+    <tr><td><code>List.of / Set.of / Map.of</code></td><td>O‘zgarmas kolleksiya yaratish (Java 9+); o‘zgartirishga urinish — <code>UnsupportedOperationException</code></td></tr>
+    <tr><td><code>Collections.unmodifiableList(r)</code></td><td>Mavjud ro‘yxatning «faqat o‘qish» ko‘rinishi</td></tr>
+    <tr><td><code>Iterator</code> va <code>removeIf</code></td><td>Aylanish paytida xavfsiz o‘chirish (for-each ichida <code>remove</code> — <code>ConcurrentModificationException</code>)</td></tr>
+    <tr><td><code>map.getOrDefault / merge / computeIfAbsent</code></td><td>Lug‘at bilan qisqa va xavfsiz ishlash</td></tr>
+    <tr><td><code>Arrays.asList / Arrays.sort</code></td><td>Massivlar bilan ishlash</td></tr>
+  </tbody></table></div>
+
+  <h3>Kutubxonalar majmuasi: boshqa tillarda ham xuddi shunday</h3>
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">C++ STL</h4><p style="margin:0">Shablonlar (<code>template&lt;typename T&gt;</code>) asosidagi Standard Template Library: <code>vector&lt;int&gt;</code>, <code>map&lt;string,int&gt;</code>, <code>set</code>, algoritmlar (<code>sort</code>). Shablon har bir tur uchun alohida kod hosil qiladi (erasure yo‘q), shuning uchun <code>vector&lt;int&gt;</code> mumkin.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">C# (.NET)</h4><p style="margin:0"><code>List&lt;T&gt;</code>, <code>Dictionary&lt;TKey,TValue&gt;</code>, <code>HashSet&lt;T&gt;</code>. Generiklar ishlash vaqtida ham saqlanadi (reified) — <code>List&lt;int&gt;</code> ruxsat etiladi va <code>typeof(T)</code> ishlaydi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Python</h4><p style="margin:0">O‘rnatilgan <code>list</code>, <code>dict</code>, <code>set</code>, <code>tuple</code> va <code>collections</code> moduli: <code>deque</code>, <code>Counter</code>, <code>defaultdict</code>, <code>OrderedDict</code>; ustuvor navbat — <code>heapq</code>.</p></div>
+  </div>
+  <p>Standart kutubxona yetmasa, Java’da tashqi kutubxonalar (Google Guava, Apache Commons Collections) <b>Maven</b> yoki <b>Gradle</b> orqali bitta qator bilan ulanadi — Python’dagi <code>pip install</code> ga o‘xshab.</p>
+
+  <div class="w-trials" data-title="Bashorat qiling: kolleksiyalar tuzoqlari"><script type="application/json">
+  [{"t":"remove(1) — indeksmi yoki qiymat?","task":"<pre class=\"code\">List&lt;Integer&gt; l = new ArrayList&lt;&gt;(List.of(10, 20, 30));\nl.remove(1);\nSystem.out.println(l);</pre>","predict":{"q":"Natija?","o":["[20, 30]","[10, 30]","[10, 20, 30]","Xato"],"a":1},"result":"<code>[10, 30]</code>","why":"<code>remove(int index)</code> va <code>remove(Object o)</code> — ikki xil metod. <code>1</code> — int, shuning uchun 1-indeksdagi element (20) o‘chdi.","more":"Qiymat bo‘yicha o‘chirish: <code>l.remove(Integer.valueOf(10))</code>."},
+   {"t":"O‘zgarmas ro‘yxat","task":"<pre class=\"code\">List&lt;String&gt; l = List.of(\"Qilich\", \"Qalqon\");\nl.add(\"Kamon\");</pre>","predict":{"q":"Nima bo‘ladi?","o":["[Qilich, Qalqon, Kamon]","Kompilyatsiya xatosi","UnsupportedOperationException (ishlash vaqtida)","Hech narsa"],"a":2},"result":"<code>java.lang.UnsupportedOperationException</code>","why":"List.of o‘zgarmas ro‘yxat qaytaradi. Kompilyator buni bilmaydi (tur — oddiy List), xato ishlash vaqtida chiqadi.","more":"O‘zgaruvchan nusxa: <code>new ArrayList&lt;&gt;(List.of(...))</code>."},
+   {"t":"Set va takror","task":"<pre class=\"code\">Set&lt;String&gt; s = new HashSet&lt;&gt;();\nSystem.out.println(s.add(\"Olov\"));\nSystem.out.println(s.add(\"Olov\"));\nSystem.out.println(s.size());</pre>","predict":{"q":"Uch qator natija?","o":["true, true, 2","true, false, 1","false, false, 0","true, false, 2"],"a":1},"result":"<code>true</code>, <code>false</code>, <code>1</code>","why":"add() element haqiqatan qo‘shilganda true qaytaradi. Takror element qo‘shilmaydi."},
+   {"t":"Map.get yo‘q kalit bilan","task":"<pre class=\"code\">Map&lt;String, Integer&gt; m = new HashMap&lt;&gt;();\nm.put(\"Ayoz\", 5);\nSystem.out.println(m.get(\"Ayoz\") + \" \" + m.get(\"Smaug\"));\nSystem.out.println(m.getOrDefault(\"Smaug\", 0));</pre>","predict":{"q":"Natija?","o":["5 0 / 0","5 null / 0","Xato: kalit yo‘q","5 null / null"],"a":1},"result":"<code>5 null</code> va <code>0</code>","why":"Yo‘q kalit uchun get() null qaytaradi (istisno emas). getOrDefault — standart qiymat bilan xavfsiz o‘qish."}]
+  </script></div>
+
+  <h3>Java → Python ko‘prigi: kolleksiyalar</h3>
+  <div class="table-wrap"><div class="cap">9.5-jadval. Java va Python kolleksiyalari</div>
+  <table><thead><tr><th>Java</th><th>Python</th><th>Izoh</th></tr></thead><tbody>
+    <tr><td><code>ArrayList&lt;E&gt;</code></td><td><code>list</code></td><td>Dinamik massiv</td></tr>
+    <tr><td><code>HashSet&lt;E&gt;</code> / <code>LinkedHashSet</code></td><td><code>set</code> / <code>dict.fromkeys</code></td><td>Python set tartibni kafolatlamaydi</td></tr>
+    <tr><td><code>TreeSet&lt;E&gt;</code></td><td><code>sorted(set(...))</code></td><td>O‘rnatilgan saralangan to‘plam yo‘q</td></tr>
+    <tr><td><code>HashMap&lt;K,V&gt;</code> / <code>LinkedHashMap</code></td><td><code>dict</code></td><td>Python 3.7+ dict qo‘shilish tartibini saqlaydi</td></tr>
+    <tr><td><code>TreeMap&lt;K,V&gt;</code></td><td><code>dict(sorted(d.items()))</code></td><td>Har safar saralanadi</td></tr>
+    <tr><td><code>ArrayDeque&lt;E&gt;</code></td><td><code>collections.deque</code></td><td>Ikki uchli navbat</td></tr>
+    <tr><td><code>PriorityQueue&lt;E&gt;</code></td><td><code>heapq</code></td><td>Min-uyum (heap)</td></tr>
+    <tr><td><code>map.merge(k, 1, Integer::sum)</code></td><td><code>Counter</code>, <code>defaultdict(int)</code></td><td>Sanash</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-title="Python kolleksiyalari: Java misolining nusxasi" data-desc="Yuqoridagi Java dasturining Python’dagi aynan muqobili. Natijalarni Java konsoli bilan solishtiring.">
+  <script type="text/plain" class="kod">
+from collections import deque
+
+navbat = ["Alpomish", "Barchinoy", "Qorajon"]
+navbat.append("Ayoz")
+navbat.insert(1, "To'maris")
+print("list:", navbat, "| 2-element:", navbat[2])
+
+sehrlar = sorted(set(["Olov", "Muz", "Olov", "Chaqmoq"]))     # TreeSet o'rniga
+print("saralangan set:", sehrlar)
+
+oltin = {}
+oltin["Alpomish"] = 120
+oltin["Barchinoy"] = 300
+oltin["Alpomish"] = oltin.get("Alpomish", 0) + 50              # merge
+oltin.setdefault("Ayoz", 0)                                     # putIfAbsent
+print("dict (kalit bo'yicha):", dict(sorted(oltin.items())))
+
+stek = deque()
+for x in ["1-xona", "2-xona", "3-xona"]:
+    stek.appendleft(x)                                          # push
+print("pop:", stek.popleft(), "| qolgan:", list(stek))
+  </script></div>
+
+  <div class="w-py" data-title="Topshiriq: klan chati statistikasi" data-desc="Bir qatorda klan chatidagi so‘zlar (bo‘sh joy bilan ajratilgan) kiritiladi. Katta-kichik harf farqlanmasin. Eng ko‘p uchragan 3 ta so‘zni «so‘z: soni» ko‘rinishida chiqaring: soni bo‘yicha kamayish, teng bo‘lsa alifbo bo‘yicha. So‘zlar 3 tadan kam bo‘lsa — borini chiqaring. Maslahat: collections.Counter va sorted(..., key=...)." data-stdin="hujum olov hujum Qalqon olov HUJUM muz">
+  <script type="text/plain" class="kod">
+from collections import Counter
+
+sozlar = input().lower().split()
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"hujum olov hujum Qalqon olov HUJUM muz","out":"hujum: 3\nolov: 2\nmuz: 1","nom":"namuna"},{"in":"b a c b a c","out":"a: 2\nb: 2\nc: 2","nom":"tenglikda alifbo"},{"in":"Salom salom","out":"salom: 2","nom":"bitta so‘z"},{"in":"x y z w y","out":"y: 2\nw: 1\nx: 1","nom":"to‘rtinchisi tushib qoladi"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import Counter
+
+sozlar = input().lower().split()
+sanoq = Counter(sozlar)
+tartib = sorted(sanoq.items(), key=lambda p: (-p[1], p[0]))
+for soz, soni in tartib[:3]:
+    print(f"{soz}: {soni}")
+  </script></div>
+
+  <div class="boss">
+    <h3>Boss level: generik reyting jadvali</h3>
+    <p>Generik <code>Reyting(Generic[T])</code> sinfini yozing: u <b>ixtiyoriy turdagi</b> ishtirokchilarni ballari bilan saqlaydi. Metodlar: <code>qosh(ishtirokchi: T, ball: int)</code> — agar ishtirokchi bor bo‘lsa, ball <b>qo‘shiladi</b>; <code>top(n) -> list[tuple[T, int]]</code> — ball bo‘yicha kamayish, tenglikda <code>str(ishtirokchi)</code> bo‘yicha o‘sish tartibida birinchi n tasi. Kiritish: birinchi qatorda m, keyin m qator «ism ball», oxirgi qatorda n. Chiqish: «1. ism — ball» ko‘rinishida. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Generik reyting" data-stdin="5\nAlpomish 30\nBarchinoy 45\nAlpomish 20\nAyoz 50\nQorajon 10\n3" data-rows="16">
+    <script type="text/plain" class="kod">
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+class Reyting(Generic[T]):
+    def __init__(self):
+        self._ball: dict[T, int] = {}
+    # qosh va top metodlarini yozing
+
+
+r: Reyting[str] = Reyting()
+m = int(input())
+for _ in range(m):
+    ism, ball = input().split()
+    r.qosh(ism, int(ball))
+n = int(input())
+for i, (ism, ball) in enumerate(r.top(n), 1):
+    print(f"{i}. {ism} — {ball}")
+    </script>
+    <script type="application/json" class="testlar">[{"in":"5\nAlpomish 30\nBarchinoy 45\nAlpomish 20\nAyoz 50\nQorajon 10\n3","out":"1. Alpomish — 50\n2. Ayoz — 50\n3. Barchinoy — 45","nom":"ballar qo‘shiladi, tenglikda alifbo"},{"in":"2\nSmaug 5\nDrogon 7\n5","out":"1. Drogon — 7\n2. Smaug — 5","nom":"n ishtirokchilardan ko‘p"},{"in":"3\nA 1\nB 1\nA -1\n1","out":"1. B — 1","nom":"manfiy ball"}]</script>
+    <script type="text/plain" class="yechim">
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+class Reyting(Generic[T]):
+    def __init__(self):
+        self._ball: dict[T, int] = {}
+
+    def qosh(self, ishtirokchi: T, ball: int) -> None:
+        self._ball[ishtirokchi] = self._ball.get(ishtirokchi, 0) + ball
+
+    def top(self, n: int) -> list[tuple[T, int]]:
+        return sorted(self._ball.items(), key=lambda p: (-p[1], str(p[0])))[:n]
+
+
+r: Reyting[str] = Reyting()
+m = int(input())
+for _ in range(m):
+    ism, ball = input().split()
+    r.qosh(ism, int(ball))
+n = int(input())
+for i, (ism, ball) in enumerate(r.top(n), 1):
+    print(f"{i}. {ism} — {ball}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>ArrayList r = new ArrayList();</code> (raw type)</td><td>Tur nazorati yo‘q, ClassCastException xavfi, «unchecked» ogohlantirish</td><td><code>List&lt;String&gt; r = new ArrayList&lt;&gt;();</code></td></tr>
+    <tr><td><code>List&lt;int&gt;</code></td><td>Kompilyatsiya xatosi</td><td><code>List&lt;Integer&gt;</code></td></tr>
+    <tr><td><code>List&lt;Object&gt; = List&lt;String&gt;</code> deb kutish</td><td>«incompatible types»</td><td><code>List&lt;?&gt;</code> yoki <code>List&lt;? extends Object&gt;</code></td></tr>
+    <tr><td><code>? extends</code> ro‘yxatga <code>add</code></td><td>Kompilyatsiya xatosi</td><td>Yozish kerak bo‘lsa — <code>? super</code></td></tr>
+    <tr><td>for-each ichida <code>list.remove(x)</code></td><td><code>ConcurrentModificationException</code></td><td><code>list.removeIf(...)</code> yoki <code>Iterator.remove()</code></td></tr>
+    <tr><td><code>int v = map.get("yo‘q")</code></td><td>null → int: <code>NullPointerException</code></td><td><code>getOrDefault(k, 0)</code></td></tr>
+    <tr><td>HashSet/HashMap chiqarish tartibiga tayanish</td><td>Tartib o‘zgarishi mumkin</td><td>LinkedHash… yoki Tree…</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: inventar hisoboti" data-desc="Har bir qatorda buyum nomi kiritiladi («stop» — tugash). Dastur har bir buyumdan nechta borligini alifbo tartibida chiqarishi va «Eliksir»larni (har qanday harf bilan yozilgan) inventardan butunlay olib tashlashi kerak. 3 ta xato bor." data-stdin="Qilich\nEliksir\nqilich\neliksir\nQalqon\nstop">
+  <script type="text/plain" class="kod">
+inventar = []
+while True:
+    b = input()
+    if b == "stop":
+        break
+    inventar.append(b)
+for b in inventar:
+    if b == "Eliksir":
+        inventar.remove(b)
+sanoq = {}
+for b in inventar:
+    sanoq[b] = sanoq[b] + 1
+for b in sanoq:
+    print(b, sanoq[b])
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Qilich\nEliksir\nqilich\neliksir\nQalqon\nstop","out":"qalqon 1\nqilich 2","nom":"namuna"},{"in":"Eliksir\nEliksir\nELIKSIR\nKamon\nstop","out":"kamon 1","nom":"ketma-ket eliksirlar"},{"in":"Muz\nolov\nMUZ\nstop","out":"muz 2\nolov 1","nom":"eliksirsiz"}]</script>
+  <script type="text/plain" class="yechim">
+inventar = []
+while True:
+    b = input()
+    if b == "stop":
+        break
+    inventar.append(b.lower())
+inventar = [b for b in inventar if b != "eliksir"]
+sanoq = {}
+for b in inventar:
+    sanoq[b] = sanoq.get(b, 0) + 1
+for b in sorted(sanoq):
+    print(b, sanoq[b])
+  </script></div>
+  <div class="callout note"><span class="ct">Java’da ham xuddi shunday</span><p>Pythonda aylanish paytida ro‘yxatdan o‘chirish elementlarni «sakrab o‘tib» ketadi (jim xato). Java esa bunday holatda <code>ConcurrentModificationException</code> otadi. Ikkala tilda ham yechim bir: yangi kolleksiya yaratish yoki <code>removeIf</code>.</p></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li><code>class Sandiq&lt;T&gt;</code> — generik sinf; <code>static &lt;T&gt; T f(...)</code> — generik metod.</li>
+    <li>Generiklar xatoni kompilyatsiyada ushlaydi va cast’larni olib tashlaydi.</li>
+    <li><code>&lt;T extends Comparable&lt;T&gt;&gt;</code> — chegaralangan tur; T ning metodlarini chaqirish imkonini beradi.</li>
+    <li>Invariantlik: <code>List&lt;Integer&gt;</code> ≠ <code>List&lt;Number&gt;</code>. PECS: o‘qish — <code>? extends</code>, yozish — <code>? super</code>.</li>
+    <li>Erasure: primitiv tur, <code>new T()</code>, <code>instanceof List&lt;String&gt;</code> mumkin emas.</li>
+    <li>List (tartib, takror), Set (takrorsiz), Map (kalit→qiymat), Deque (stek/navbat); Hash… — tez, Tree… — saralangan.</li>
+    <li>Python: <code>TypeVar</code>, <code>Generic[T]</code> — faqat izoh; list/set/dict/deque/Counter.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Uzum Market</b>Savat — <code>Map&lt;Mahsulot, Integer&gt;</code> (mahsulot → soni), ko‘rilganlar tarixi — <code>LinkedHashSet</code>.</div>
+    <div><span class="e">:ik-chat:</span><b>Telegram</b>Chatlar ro‘yxati — vaqt bo‘yicha saralangan; o‘qilmagan xabarlar navbati — <code>Deque</code>.</div>
+    <div><span class="e">:ik-oyin:</span><b>O‘yinlar</b>Reyting jadvali — <code>TreeMap</code>, inventar — <code>List&lt;Buyum&gt;</code>, bir xil turdagi sandiqlar — <code>Sandiq&lt;T&gt;</code>.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"<code>List&lt;String&gt;</code> ga <code>Integer</code> qo‘shishga urinish ishlash vaqtida xato beradi.","a":false,"e":"Xato <b>kompilyatsiya</b> vaqtida chiqadi — generiklarning asosiy afzalligi."},
+   {"s":"Ishlash vaqtida <code>new ArrayList&lt;String&gt;().getClass() == new ArrayList&lt;Integer&gt;().getClass()</code> rost.","a":true,"e":"Type erasure: ikkalasi ham java.util.ArrayList."},
+   {"s":"<code>TreeSet</code> elementlarni saralangan holda saqlaydi.","a":true,"e":"Tabiiy tartib (Comparable) yoki berilgan Comparator bo‘yicha."},
+   {"s":"<code>Map</code> interfeysi <code>Collection</code> dan meros oladi.","a":false,"e":"Map — alohida ierarxiya, u juftliklar bilan ishlaydi."},
+   {"s":"<code>List&lt;? super Integer&gt;</code> ga Integer qo‘shish mumkin.","a":true,"e":"Consumer super — yozish xavfsiz."},
+   {"s":"Python ishlash vaqtida <code>Sandiq[str]</code> ga son qo‘yishni taqiqlaydi.","a":false,"e":"Tur izohlari ishlash vaqtida tekshirilmaydi; buni mypy kabi statik tekshiruvchi aniqlaydi."}]
+  </script></div>
+  <div class="w-match" data-title="Masala va kolleksiya"><script type="application/json">
+  [["Takrorlanmas login’lar, tez tekshirish","HashSet"],["Talabalar ro‘yxati, indeks bo‘yicha murojaat","ArrayList"],["Imtihon sanasi → fanlar, sanalar tartibida","TreeMap"],["Brauzerdagi «Orqaga» tugmasi","ArrayDeque (stek)"],["Tez yordam: eng og‘ir bemor birinchi","PriorityQueue"],["Telefon raqami → kontakt nomi","HashMap"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="9-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Generiklarning asosiy afzalligi nima?","o":["Tur xatolarini kompilyatsiya vaqtida aniqlash va cast’larsiz qayta ishlatiladigan kod","Dasturni tezroq ishlatish","Xotirani tejash","Primitiv turlar bilan to‘g‘ridan-to‘g‘ri ishlash"],"a":0,"e":"Tur xavfsizligi + qayta foydalanish. Ishlash tezligiga deyarli ta’sir qilmaydi (erasure)."},
+   {"q":"Generik metodning to‘g‘ri sarlavhasi qaysi?","o":["<code>static &lt;T&gt; T birinchi(List&lt;T&gt; r)</code>","<code>static T &lt;T&gt; birinchi(List&lt;T&gt; r)</code>","<code>static T birinchi&lt;T&gt;(List&lt;T&gt; r)</code>","<code>static &lt;T&gt; birinchi(List&lt;T&gt; r) T</code>"],"a":0,"e":"Tur parametri qaytarish turidan oldin, modifikatorlardan keyin yoziladi."},
+   {"q":"<code>&lt;T extends Number&gt;</code> nimani bildiradi?","o":["T faqat Number yoki uning vorisi bo‘lishi mumkin","T Number’ning ota sinfi bo‘lishi kerak","T Number’ni o‘zgartiradi","T faqat int bo‘lishi mumkin"],"a":0,"e":"Yuqoridan chegaralangan tur; T ustida doubleValue() kabi Number metodlari mavjud."},
+   {"q":"Qaysi e’lon kompilyatsiya bo‘ladi?","o":["<code>List&lt;? extends Number&gt; l = new ArrayList&lt;Integer&gt;();</code>","<code>List&lt;Number&gt; l = new ArrayList&lt;Integer&gt;();</code>","<code>List&lt;int&gt; l = new ArrayList&lt;&gt;();</code>","<code>List&lt;Object&gt; l = new ArrayList&lt;String&gt;();</code>"],"a":0,"e":"Faqat wildcard invariantlikni «yumshatadi»."},
+   {"q":"Type erasure natijasida nima mumkin EMAS?","o":["<code>new T()</code>","<code>List&lt;T&gt;</code> maydon","T ni qaytaruvchi metod","<code>T extends Comparable&lt;T&gt;</code>"],"a":0,"e":"Ishlash vaqtida T noma’lum, shuning uchun obyektini yaratib bo‘lmaydi."},
+   {"q":"Elementlari takrorlanmaydigan va saralangan holda saqlanadigan kolleksiya qaysi?","o":["TreeSet","ArrayList","HashSet","ArrayDeque"],"a":0,"e":"TreeSet — Set (takrorsiz) + saralangan."},
+   {"q":"<code>Deque&lt;String&gt; d = new ArrayDeque&lt;&gt;(); d.push(\"a\"); d.push(\"b\"); d.pop();</code> qaysi elementni qaytaradi?","o":["b","a","null","Xato"],"a":0,"e":"push/pop — stek (LIFO): oxirgi qo‘yilgan birinchi chiqadi."},
+   {"q":"Yo‘q kalit uchun <code>map.get(k)</code> nima qaytaradi?","o":["null","0","NoSuchElementException otadi","Bo‘sh satr"],"a":0,"e":"Istisno emas, null. Xavfsiz variant — getOrDefault."},
+   {"q":"<code>List.of(\"a\").add(\"b\")</code> natijasi?","o":["UnsupportedOperationException","[a, b]","Kompilyatsiya xatosi","false"],"a":0,"e":"List.of o‘zgarmas ro‘yxat yaratadi."},
+   {"q":"Python’da Java’dagi <code>class Sandiq&lt;T&gt;</code> ning muqobili qaysi?","o":["<code>T = TypeVar(\"T\")</code> va <code>class Sandiq(Generic[T])</code>","<code>class Sandiq&lt;T&gt;:</code>","<code>class Sandiq(T):</code>","Python’da generik tushunchasi yo‘q"],"a":0,"e":"typing moduli orqali; tekshiruvni mypy bajaradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Generik dasturlash nima va u qanday muammoni hal qiladi?</summary><p>Sinf, interfeys yoki metodni tur parametri bilan yozish. Object asosidagi universal kodning kamchiliklarini (qo‘lda cast, ishlash vaqtidagi ClassCastException) yo‘qotadi: turlar kompilyatsiyada tekshiriladi, kod qayta ishlatiladi.</p></details>
+    <details class="qa"><summary>Generik sinf va generik metod qanday e’lon qilinadi? Misol keltiring.</summary><p><code>class Sandiq&lt;T&gt; { T ol() {...} }</code>; <code>static &lt;T&gt; T oxirgi(List&lt;T&gt; r)</code> — tur parametri qaytarish turidan oldin.</p></details>
+    <details class="qa"><summary>Chegaralangan tur parametri nima uchun kerak?</summary><p><code>&lt;T extends Comparable&lt;T&gt;&gt;</code> kabi chegara T ga qo‘yiladigan turlarni cheklaydi va shu bilan T ustida chegaradagi turning metodlarini (compareTo, doubleValue) chaqirish imkonini beradi.</p></details>
+    <details class="qa"><summary>Nega List&lt;Integer&gt; List&lt;Number&gt; ning vorisi emas?</summary><p>Aks holda List&lt;Number&gt; havolasi orqali butun sonlar ro‘yxatiga Double qo‘shish mumkin bo‘lib qolardi va tur xavfsizligi buzilardi. Bu xususiyat invariantlik deyiladi.</p></details>
+    <details class="qa"><summary>PECS qoidasini tushuntiring.</summary><p>Producer Extends, Consumer Super: faqat o‘qiladigan (ma’lumot beruvchi) parametr — <code>? extends T</code>, faqat yoziladigan (ma’lumot qabul qiluvchi) — <code>? super T</code>.</p></details>
+    <details class="qa"><summary>Type erasure nima va u qanday cheklovlarga olib keladi?</summary><p>Kompilyator tur argumentlarini tekshirgach bayt-koddan o‘chiradi. Natijada primitiv tur argumentlari, new T(), new T[], static T maydonlar, instanceof List&lt;String&gt; mumkin emas.</p></details>
+    <details class="qa"><summary>Java Collections Framework’ning asosiy interfeyslari va realizatsiyalarini ayting.</summary><p>Collection → List (ArrayList, LinkedList), Set (HashSet, LinkedHashSet, TreeSet), Queue/Deque (ArrayDeque, PriorityQueue); alohida Map (HashMap, LinkedHashMap, TreeMap).</p></details>
+    <details class="qa"><summary>HashSet, LinkedHashSet va TreeSet farqi?</summary><p>Uchalasi ham takrorsiz. HashSet — tartib kafolatsiz, eng tez; LinkedHashSet — qo‘shilish tartibi; TreeSet — saralangan, O(log n).</p></details>
+    <details class="qa"><summary>Aylanish paytida ro‘yxatdan element o‘chirishning to‘g‘ri usuli qaysi?</summary><p>removeIf(shart) yoki Iterator.remove(). for-each ichida list.remove() ConcurrentModificationException beradi.</p></details>
+    <details class="qa"><summary>Java, C++ va C# generiklarining farqi nimada?</summary><p>Java — erasure (faqat kompilyatsiyada, primitivlar yo‘q); C++ shablonlari har tur uchun alohida kod hosil qiladi; C# generiklari ishlash vaqtida saqlanadi (reified), List&lt;int&gt; mumkin.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Generic Programming mashqlari»</b> va <b>«Collection Frameworkni o‘rganish»</b> (har biri 4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi generik sinfni Java’da yozing: kamida bitta chegaralangan tur parametri va bitta generik metod bo‘lsin.</li>
+    <li>Sinfni ikki xil tur argumenti bilan ishlatib, <code>main</code> natijasini ekran rasmi bilan ilova qiling.</li>
+    <li>Ichki saqlash uchun mos kolleksiyani tanlang va nima uchun aynan u ekanini 9.3-jadval asosida asoslang.</li>
+    <li>Kompilyator to‘xtatadigan kamida 2 ta noto‘g‘ri foydalanishni yozib, javac xabarini keltiring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["<code>Juftlik&lt;K, V&gt;</code> va <code>static &lt;K extends Comparable&lt;K&gt;, V&gt; void saralash(List&lt;Juftlik&lt;K,V&gt;&gt;)</code>: talaba ismi → GPA.",
+   "<code>Inventar&lt;T extends Buyum&gt;</code>: maksimal og‘irlik cheklovi bilan; ichida ArrayList.",
+   "<code>Navbat&lt;T&gt;</code> (ArrayDeque asosida): metro kassasi navbati simulyatsiyasi.",
+   "<code>Kesh&lt;K, V&gt;</code> (LinkedHashMap asosida, eng ko‘pi N ta yozuv): ob-havo so‘rovlari keshi.",
+   "<code>Statistika&lt;N extends Number&gt;</code>: o‘rtacha, min, max; ballar (Integer) va haroratlar (Double) bilan.",
+   "<code>Reyting&lt;T&gt;</code> (TreeMap asosida): o‘yinchilar reytingi, generik <code>top(n)</code> metodi.",
+   "<code>Katalog&lt;T extends Comparable&lt;T&gt;&gt;</code> (TreeSet asosida): kitoblar katalogi, alifbo tartibida.",
+   "<code>Hisoblagich&lt;T&gt;</code> (HashMap&lt;T, Integer&gt;): Telegram kanalidagi so‘zlar chastotasi.",
+   "<code>Grafik&lt;T&gt;</code>: shaharlar orasidagi yo‘llar (Map&lt;T, List&lt;T&gt;&gt;), qo‘shnilarni chiqarish.",
+   "<code>Sandiq&lt;T&gt;</code> va <code>static double jamiQiymat(List&lt;? extends Buyum&gt;)</code>: PECS’ni ko‘rsating.",
+   "<code>UstuvorNavbat&lt;T extends Comparable&lt;T&gt;&gt;</code> (PriorityQueue asosida): tez yordam chaqiruvlari.",
+   "<code>Tarix&lt;T&gt;</code> (ArrayDeque stek): matn muharririning «bekor qilish» (undo) funksiyasi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Generik sinf va generik metod to‘g‘ri, chegaralangan tur ishlatilgan</td><td>2</td></tr>
+    <tr><td>Mos kolleksiya tanlangan va asoslangan</td><td>1</td></tr>
+    <tr><td>Ikki tur argumenti bilan ishlatish, natija ekran rasmi</td><td>1</td></tr>
+    <tr><td>Kompilyator xatolari misollari va izohi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Generiklar</b>Bitta kod — ko‘p tur; xatolar kompilyatsiyada, cast’larsiz.</div>
+    <div><b>Sinf va metod</b><code>class Sandiq&lt;T&gt;</code>, <code>static &lt;T&gt; T f(List&lt;T&gt;)</code>, <code>Juftlik&lt;K,V&gt;</code>.</div>
+    <div><b>Chegaralar</b><code>&lt;T extends Comparable&lt;T&gt;&gt;</code> — T ning imkoniyatlarini kafolatlaydi.</div>
+    <div><b>Wildcard</b>Invariantlik; PECS: o‘qish — ? extends, yozish — ? super.</div>
+    <div><b>Erasure</b>Ishlash vaqtida tur argumentlari yo‘q: primitiv, new T(), instanceof List&lt;String&gt; taqiqlangan.</div>
+    <div><b>Collections</b>List, Set, Map, Deque; Hash… — tez, Linked… — tartib, Tree… — saralangan.</div>
+    <div><b>Kutubxona</b>Collections, List.of, removeIf, getOrDefault, merge; C++ STL, C# .NET, Python collections.</div>
+    <div><b>Python</b>TypeVar/Generic — izoh (mypy tekshiradi); list/dict/set/deque/Counter.</div>
+  </div>
+</section>

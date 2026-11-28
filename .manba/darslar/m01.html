@@ -1,0 +1,670 @@
+<!--meta
+{
+  "lead": "PUBG’dagi yuzlab o‘yinchi, Uzum’dagi millionlab buyurtma, Telegram’dagi milliardlab xabar — dasturchilar ularning har biri uchun alohida kod yozmaydi. Ular bitta <b>shablon</b> (sinf) yozadi va undan istalgancha <b>obyekt</b> yaratadi. Bu darsda obyektga yo‘naltirilgan dasturlash (OOP) qanday va nima uchun paydo bo‘lganini, uning to‘rt ustunini va protsedurali yondashuvdan farqini ko‘rasiz. Java kodini o‘qiysiz, xuddi shu g‘oyani esa brauzerning o‘zida Python’da ishga tushirasiz.",
+  "goals": [
+    "dasturlash paradigmasi tushunchasini va OOP paydo bo‘lishiga sabab bo‘lgan «dasturiy ta’minot inqirozi»ni tushuntira olasiz",
+    "Simula 67, Smalltalk, C++, Java, C# va Python’ning OOP tarixidagi o‘rnini ayta olasiz",
+    "OOP ning to‘rt ustuni — abstraksiya, inkapsulyatsiya, vorislik va polimorfizmni hayotiy misol bilan izohlay olasiz",
+    "OOP afzalliklari va qo‘llanilish sohalarini (o‘yinlar, mobil ilovalar, bank tizimlari, GUI) sanab bera olasiz",
+    "bitta masalani protsedurali va obyektga yo‘naltirilgan uslubda yozib, farqlarini taqqoslay olasiz",
+    "oddiy Java dasturini o‘qib, uning konsoldagi natijasini aytib bera olasiz"
+  ],
+  "z": "Shablon yoz, qahramon yarat",
+  "pyto": "Salom, men — Sehrgar ustoz. Bu darslikda <b>sinf — qahramon shabloni</b>, <b>obyekt — tirik qahramon</b>. Java kodi kulrang ramkada ko‘rsatiladi va uning konsoldagi aniq natijasi yonida beriladi. Xuddi shu g‘oyani esa Python oynalarida o‘zingiz ishga tushirasiz: <b>«Java’da shunday — Python’da mana bunday»</b>."
+}
+-->
+<div class="hook"><b class="q">Nega o‘yinlardagi 1000 ta zombi uchun 1000 marta kod yozilmaydi?</b><p>Har bir zombining o‘z <b>holati</b> bor: joylashuvi, sog‘lig‘i (HP), tezligi. Hammasi bir xil <b>harakat</b> qiladi: yuradi, hujum qiladi, yiqiladi. Dasturchi «Zombi» degan bitta <b>shablon</b> yozadi, o‘yin esa undan kerakli miqdorda nusxa — <b>obyekt</b> yaratadi. Bu g‘oya 1960-yillarda paydo bo‘lgan va bugun Java, C#, C++, Python, Kotlin, Swift kabi tillarning yuragida turadi. Bugun uning tarixi, kuchli tomonlari va «eski usul»dan farqini o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Paradigma (paradigm)","d":"Dasturni qanday fikrlab, qanday tuzish haqidagi umumiy yondashuv. Masalan: protsedurali, obyektga yo‘naltirilgan, funksional."},
+   {"t":"Protsedurali dasturlash","d":"Dastur — ma’lumotlar va ularni qayta ishlovchi funksiyalar (protseduralar) ketma-ketligi. Ma’lumot va funksiya alohida yashaydi. Misol: C, Pascal."},
+   {"t":"OOP (Object-Oriented Programming)","d":"Dasturni o‘zaro xabar almashuvchi <b>obyektlar</b> to‘plami sifatida qurish. Ma’lumot va uni qayta ishlovchi kod bitta obyektda birlashadi."},
+   {"t":"Sinf (class)","d":"Obyektlar uchun shablon (chizma): qanday ma’lumotlar (atributlar) va qanday amallar (metodlar) bo‘lishini belgilaydi. RPG tilida — qahramon turi."},
+   {"t":"Obyekt (object, instance)","d":"Sinf asosida yaratilgan aniq nusxa. Har bir obyektning o‘z holati bor: <code>aziz.hp = 100</code>, <code>ork.hp = 60</code>."},
+   {"t":"Holat va xatti-harakat","d":"Holat (state) — obyekt atributlarining joriy qiymatlari. Xatti-harakat (behavior) — obyekt bajara oladigan metodlar."},
+   {"t":"Abstraksiya","d":"Muhim xususiyatlarni ajratib olib, keraksiz tafsilotlarni yashirish. Haydovchiga dvigatel sxemasi emas, rul va pedal kerak."},
+   {"t":"Inkapsulyatsiya","d":"Ma’lumot va metodlarni bitta «kapsula»ga joylash va ichki holatni tashqaridan to‘g‘ridan-to‘g‘ri o‘zgartirishdan himoyalash."},
+   {"t":"Vorislik (inheritance)","d":"Yangi sinfni mavjud sinf asosida qurish: <code>Sehrgar</code> sinfi <code>Qahramon</code> ning hamma narsasini meros oladi va o‘zinikini qo‘shadi."},
+   {"t":"Polimorfizm","d":"Bir xil buyruqqa turli obyektlarning turlicha javob berishi: <code>hujum()</code> — jangchi qilich, sehrgar olov bilan hujum qiladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="OOP paydo bo‘lishi" data-sub="1.1-mavzu">
+  <h2>Obyektga yo‘naltirilgan dasturlash paradigmasining paydo bo‘lishi, afzalliklari va qo‘llanilish sohalari o‘rganiladi</h2>
+  <p class="lead-p">Har bir paradigma oldingi usulning «og‘riq nuqtasi»ga javob sifatida tug‘iladi. OOP ham shunday: dasturlar kattalashib, ularni bitta odam boshqara olmay qolganda paydo bo‘ldi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Obyektga yo‘naltirilgan dasturlash (OOP)</strong> — dasturni <b>obyektlar</b> to‘plami sifatida loyihalash paradigmasi. Har bir obyekt o‘z <b>holati</b>ni (ma’lumotlarini) saqlaydi va o‘z <b>xatti-harakati</b>ni (metodlarini) bajaradi; obyektlar bir-biriga <b>xabar yuborib</b> (metod chaqirib) hamkorlik qiladi.</p></div>
+
+  <h3>«Dasturiy ta’minot inqirozi» va javob</h3>
+  <p>1960-yillarda kompyuterlar kuchaydi, dasturlar esa minglab, keyin yuz minglab qatorga yetdi. Barcha ma’lumotlar umumiy o‘zgaruvchilarda turar, har qanday funksiya ularni o‘zgartira olardi. Bir joyni tuzatsangiz, boshqa joy buzilardi; loyihalar muddatidan kechikar, byudjetdan oshardi. 1968-yilgi NATO dasturiy injiniring konferensiyasida bu holat <b>«dasturiy ta’minot inqirozi»</b> (software crisis) deb nomlandi. Yechim sifatida ikki g‘oya kuchaydi: <b>strukturali dasturlash</b> (goto o‘rniga sikl va funksiyalar) va <b>ma’lumotni uni qayta ishlovchi kod bilan birga «qadoqlash»</b> — ya’ni OOP.</p>
+
+  <h3>OOP tarixining interaktiv xronologiyasi</h3>
+  <p>Yillar ustiga bosing — har bir tilning OOP tarixiga qo‘shgan hissasini ko‘rasiz.</p>
+  <div class="card" id="m01-tl">
+    <style>
+      #m01-tl .m01-yo{display:flex;flex-wrap:wrap;gap:8px;position:relative;padding:10px 0 14px}
+      #m01-tl .m01-yo:before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--line-2);z-index:0}
+      #m01-tl .m01-yo button{position:relative;z-index:1;font:700 .9rem var(--f-mono);padding:8px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);cursor:pointer;transition:.15s}
+      #m01-tl .m01-yo button.on{background:var(--accent);color:var(--bg);border-color:var(--accent);transform:translateY(-3px)}
+      #m01-tl .m01-info{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start;padding:14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);min-height:120px}
+      #m01-tl .m01-big{font:700 2rem var(--f-display);color:var(--accent);line-height:1}
+      #m01-tl .m01-til{font:700 1rem var(--f-mono);margin-top:6px}
+      #m01-tl .m01-info p{margin:0 0 6px}
+      #m01-tl .m01-tag{display:inline-block;font:600 .75rem var(--f-mono);padding:2px 8px;border-radius:999px;border:1px solid var(--line-2);margin:4px 6px 0 0;color:var(--text-2)}
+      @media (max-width:560px){#m01-tl .m01-info{grid-template-columns:1fr}}
+    </style>
+    <h4 style="margin-top:0">:ik-vaqt: OOP xronologiyasi: 1967 → bugun</h4>
+    <div class="m01-yo"></div>
+    <div class="m01-info"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-tl'); if(!w) return;
+    var D=[
+      ["1967","Simula 67","Norvegiya hisoblash markazida Ole-Johan Dal (Dahl) va Kristen Nyugor (Nygaard) modellashtirish uchun yaratgan til. Unda tarixda birinchi marta <b>sinf</b>, <b>obyekt</b>, <b>vorislik</b> va virtual protseduralar paydo bo‘ldi.",["birinchi sinflar","simulyatsiya"]],
+      ["1972","Smalltalk","Xerox PARC laboratoriyasida Alan Key (Kay) jamoasi yaratgan til. «Hamma narsa — obyekt, obyektlar xabar almashadi» g‘oyasini to‘liq amalga oshirdi. «Object-oriented» atamasi Alan Key bilan bog‘lanadi. 1980-yilda Smalltalk-80 keng tarqaldi.",["hamma narsa obyekt","xabar yuborish","grafik interfeys"]],
+      ["1979","C++","Bell Labs’da Byarn Straustrup (Bjarne Stroustrup) «C with Classes» nomi bilan boshladi, 1983-yilda C++ deb ataldi, 1985-yilda tijoriy chiqdi. C tezligini Simula sinflari bilan birlashtirdi. Bugun o‘yin dvigatellari (Unreal), brauzerlar va tizim dasturlarida.",["tezlik","ko‘p merosxo‘rlik","destruktor"]],
+      ["1991","Python","Gvido van Rossum (Guido van Rossum) yaratgan til. Birinchi versiyadan sinflarni qo‘llab-quvvatlaydi; unda ham hamma qiymat — obyekt (<code>type(5)</code> → <code>int</code> sinfi). Sun’iy intellekt, veb va avtomatlashtirishda yetakchi.",["dinamik tiplash","self","sodda sintaksis"]],
+      ["1995","Java","Sun Microsystems’da Jeyms Gosling (James Gosling) jamoasi yaratgan. Shiori — «Write once, run anywhere»: kod JVM (Java virtual mashinasi) da ishlaydi, shuning uchun bir marta kompilyatsiya qilingan dastur turli OT larda ishlaydi. 2010-yildan Oracle kompaniyasiga tegishli. Bu fanning asosiy tili.",["JVM","axlat yig‘uvchi (GC)","korporativ tizimlar","Android"]],
+      ["2000","C#","Microsoft’da Anders Xeylsberg (Hejlsberg) boshchiligida .NET platformasi uchun yaratilgan (1.0 versiyasi 2002-yilda chiqdi). Java’ga o‘xshash, lekin property, event, LINQ kabi qulayliklar qo‘shgan. Unity o‘yin dvigatelining asosiy tili.",["property","Unity",".NET"]],
+      ["2011+","Kotlin, Swift, …","Zamonaviy tillar OOP ni funksional uslub bilan aralashtiradi: Kotlin (JVM ustida, Android uchun Google tavsiya qilgan til), Swift (Apple). Java ham yangilanib bormoqda: lambda (Java 8), record (Java 16), sealed sinflar (Java 17).",["ko‘p paradigmali","null-xavfsizlik","record"]]
+    ];
+    var yo=w.querySelector('.m01-yo'), inf=w.querySelector('.m01-info');
+    D.forEach(function(d,i){
+      var b=document.createElement('button'); b.type='button'; b.textContent=d[0];
+      b.addEventListener('click',function(){ show(i); }); yo.appendChild(b);
+    });
+    function show(i){
+      var d=D[i];
+      yo.querySelectorAll('button').forEach(function(b,j){ b.classList.toggle('on',j===i); });
+      inf.innerHTML='<div><div class="m01-big">'+d[0]+'</div><div class="m01-til">'+d[1]+'</div></div><div><p>'+d[2]+'</p>'+d[3].map(function(t){return '<span class="m01-tag">'+t+'</span>';}).join('')+'</div>';
+    }
+    show(0);
+  })();
+  </script>
+
+  <div class="w-match" data-title="Til va uning hissasi"><script type="application/json">
+  [["Simula 67","Tarixdagi birinchi sinflar va obyektlar"],["Smalltalk","«Hamma narsa — obyekt», xabar yuborish g‘oyasi"],["C++","C tezligi + sinflar (Byarn Straustrup)"],["Java","JVM: «bir marta yoz — hamma joyda ishlat»"],["C#",".NET platformasi, property va Unity"]]
+  </script></div>
+
+  <h3>OOP ning to‘rt ustuni</h3>
+  <p>OOP «to‘rt ustun» (four pillars) ustida turadi. Ularning har biri fanimizda alohida ma’ruza bo‘lib keladi — hozir faqat «xarita» bilan tanishamiz.</p>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">:ik-koz:</div><h4>Abstraksiya</h4><p>Faqat muhimini ko‘rsatish. Click ilovasida «To‘lash» tugmasi bor — bank serverlari, shifrlash, protokollar sizdan yashirin. Qahramon uchun ham faqat <code>ism</code>, <code>hp</code>, <code>hujum()</code> muhim, uning «qon guruhi» emas.</p></div>
+    <div class="feature"><div class="ic">:ik-qulf:</div><h4>Inkapsulyatsiya</h4><p>Ma’lumotni «kapsula»ga solib, tashqaridan buzishdan himoyalash. Kartangiz balansini hech kim to‘g‘ridan-to‘g‘ri o‘zgartira olmaydi — faqat «to‘ldirish» va «to‘lash» amallari orqali (3-ma’ruza).</p></div>
+    <div class="feature"><div class="ic">:ik-daraxt:</div><h4>Vorislik</h4><p>Mavjud sinfdan yangisini yasash: <code>Sehrgar extends Qahramon</code>. Umumiy narsalar (ism, HP) bir marta yoziladi, farqlar esa merosxo‘rda (4-ma’ruza).</p></div>
+    <div class="feature"><div class="ic">:ik-aralash:</div><h4>Polimorfizm</h4><p>«Ko‘p shakllilik»: <code>q.hujum()</code> chaqirilganda jangchi qilich, kamonchi o‘q, sehrgar olov bilan hujum qiladi — chaqiruvchi kod bitta (5-ma’ruza).</p></div>
+  </div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 230" role="img" aria-label="Sinf va undan yaratilgan obyektlar">
+      <g font-family="Fira Code, monospace" font-size="13">
+        <rect x="230" y="12" width="180" height="110" rx="12" fill="rgba(251,191,36,.10)" stroke="#FBBF24" stroke-width="2"/>
+        <text x="320" y="34" fill="#FBBF24" text-anchor="middle" font-weight="700">class Qahramon</text>
+        <line x1="230" y1="44" x2="410" y2="44" stroke="#FBBF24"/>
+        <text x="244" y="64" fill="#F5EEDC">ism : String</text>
+        <text x="244" y="82" fill="#F5EEDC">hp : int</text>
+        <line x1="230" y1="92" x2="410" y2="92" stroke="#FBBF24" stroke-dasharray="4 3"/>
+        <text x="244" y="112" fill="#34D399">hujum(nishon)</text>
+        <path d="M320 122 L110 168 M320 122 L320 168 M320 122 L530 168" stroke="#8E8270" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+        <text x="200" y="152" fill="#8E8270" font-size="11">new</text><text x="328" y="152" fill="#8E8270" font-size="11">new</text><text x="430" y="152" fill="#8E8270" font-size="11">new</text>
+        <rect x="30" y="168" width="160" height="52" rx="10" fill="rgba(52,211,153,.10)" stroke="#34D399"/>
+        <text x="110" y="189" fill="#34D399" text-anchor="middle">aziz</text><text x="110" y="208" fill="#F5EEDC" text-anchor="middle" font-size="12">"Aziz", hp = 100</text>
+        <rect x="240" y="168" width="160" height="52" rx="10" fill="rgba(52,211,153,.10)" stroke="#34D399"/>
+        <text x="320" y="189" fill="#34D399" text-anchor="middle">ork</text><text x="320" y="208" fill="#F5EEDC" text-anchor="middle" font-size="12">"Ork", hp = 60</text>
+        <rect x="450" y="168" width="160" height="52" rx="10" fill="rgba(52,211,153,.10)" stroke="#34D399"/>
+        <text x="530" y="189" fill="#34D399" text-anchor="middle">malika</text><text x="530" y="208" fill="#F5EEDC" text-anchor="middle" font-size="12">"Malika", hp = 90</text>
+      </g>
+    </svg>
+    <figcaption><b>1.1-rasm.</b> Bitta sinf (shablon) — ko‘p obyekt. Har bir obyektning atributlari o‘ziga xos, metodlari esa umumiy.</figcaption>
+  </figure>
+
+  <h3>Birinchi Java OOP dasturini o‘qiymiz</h3>
+  <p>Quyidagi kod hali sizga to‘liq tanish bo‘lmasligi mumkin — keyingi darslarda har bir qatorini o‘rganamiz. Hozir faqat «hikoyasini» o‘qing: ikki qahramon yaratiladi, biri ikkinchisiga hujum qiladi.</p>
+  <pre class="code jv"><span class="code-cap">Main.java</span>public class Main {
+    public static void main(String[] args) {
+        Qahramon aziz = new Qahramon("Aziz", 100);   // 1-obyekt
+        Qahramon ork = new Qahramon("Ork", 60);      // 2-obyekt
+        aziz.hujum(ork, 25);                         // aziz ork ga "xabar" yuboradi
+        ork.holat();
+    }
+}
+
+class Qahramon {
+    String ism;          // atribut (holat)
+    int hp;
+
+    Qahramon(String ism, int hp) {   // konstruktor
+        this.ism = ism;
+        this.hp = hp;
+    }
+
+    void hujum(Qahramon nishon, int kuch) {   // metod (xatti-harakat)
+        nishon.hp -= kuch;
+        System.out.println(ism + " -> " + nishon.ism + ": -" + kuch + " HP");
+    }
+
+    void holat() {
+        System.out.println(ism + " [HP: " + hp + "]");
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>konsol — javac Main.java &amp;&amp; java Main</span></div><pre>Aziz -&gt; Ork: -25 HP
+Ork [HP: 35]</pre></div>
+  <p><b>Java’da shunday — Python’da mana bunday.</b> Xuddi shu dastur Python’da qisqaroq yoziladi: <code>this</code> o‘rniga <code>self</code>, konstruktor esa <code>__init__</code>. Ishga tushiring, keyin <code>kuch</code> ni o‘zgartirib ko‘ring.</p>
+  <div class="w-py" data-title="Xuddi shu qahramonlar — Python’da" data-desc="▶ tugmasini bosing. Birinchi marta Python yuklanishi 5–15 soniya oladi.">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, hp):      # Java'dagi konstruktor
+        self.ism = ism                # Java'dagi this.ism = ism
+        self.hp = hp
+
+    def hujum(self, nishon, kuch):
+        nishon.hp -= kuch
+        print(f"{self.ism} -> {nishon.ism}: -{kuch} HP")
+
+    def holat(self):
+        print(f"{self.ism} [HP: {self.hp}]")
+
+
+aziz = Qahramon("Aziz", 100)   # Java: new Qahramon("Aziz", 100)
+ork = Qahramon("Ork", 60)
+aziz.hujum(ork, 25)
+ork.holat()
+  </script></div>
+
+  <h3>Afzalliklar</h3>
+  <div class="table-wrap"><div class="cap">1.1-jadval. OOP afzalliklari va hayotiy misollar</div>
+  <table><thead><tr><th>Afzallik</th><th>Ma’nosi</th><th>Hayotdan misol</th></tr></thead><tbody>
+    <tr><td>Modullilik</td><td>Dastur mustaqil «bloklar»ga bo‘linadi; har sinf alohida yoziladi va sinaladi</td><td>Uzum ilovasida <code>Savat</code>, <code>Buyurtma</code>, <code>Yetkazish</code> — alohida sinflar, alohida jamoalar</td></tr>
+    <tr><td>Qayta foydalanish</td><td>Bir marta yozilgan sinf ko‘p joyda va ko‘p loyihada ishlatiladi</td><td><code>Foydalanuvchi</code> sinfi ham mobil ilovada, ham admin panelda</td></tr>
+    <tr><td>Kengaytiriluvchanlik</td><td>Yangi imkoniyat eski kodni buzmasdan qo‘shiladi (vorislik, polimorfizm)</td><td>To‘lov usuliga yangi karta turi qo‘shish — yangi sinf, eski kod tegilmaydi</td></tr>
+    <tr><td>Xavfsizlik va ishonchlilik</td><td>Ichki holat faqat metodlar orqali o‘zgaradi (inkapsulyatsiya)</td><td>Hisob balansi manfiy bo‘lib qolmaydi</td></tr>
+    <tr><td>Real olamni modellashtirish</td><td>Sinflar soha tushunchalariga mos keladi — mijoz va dasturchi bir tilda gaplashadi</td><td>«Talaba», «Fan», «Baho» — xuddi dekanat hujjatlaridagidek</td></tr>
+    <tr><td>Jamoaviy ishlash</td><td>Har kim o‘z sinfi ustida ishlaydi, sinflar faqat ochiq metodlar orqali bog‘lanadi</td><td>Katta loyihalarda yuzlab dasturchi bitta kod bazasida</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Adolat uchun</span><p>OOP «hamma narsaga dori» emas. Kichik skript yoki matematik hisob uchun sinflar ortiqcha murakkablik qo‘shishi mumkin; obyektlar xotirani biroz ko‘proq sarflaydi. Zamonaviy dasturchilar OOP ni <b>funksional</b> uslub bilan birga ishlatishadi (Java’dagi lambda — 13-laboratoriya ishi).</p></div>
+
+  <h3>Qo‘llanilish sohalari</h3>
+  <div class="hayot">
+    <div><span class="e">:ik-oyin:</span><b>O‘yinlar</b>Unity (C#) va Unreal Engine (C++) da har bir qahramon, o‘q, eshik — obyekt. Minecraft’ning asl versiyasi Java’da yozilgan.</div>
+    <div><span class="e">:ik-telefon:</span><b>Mobil ilovalar</b>Android ilovalari Java va Kotlin’da: har bir ekran (Activity), tugma (Button) — sinf obyektlari.</div>
+    <div><span class="e">:ik-bino:</span><b>Bank va korporativ tizimlar</b>To‘lov, kredit, hisob-faktura tizimlarining server qismi ko‘pincha Java (Spring) yoki C# (.NET) da quriladi.</div>
+    <div><span class="e">:ik-kompyuter:</span><b>Grafik interfeys (GUI)</b>Oyna, menyu, tugmalar — obyektlar ierarxiyasi (13-ma’ruza).</div>
+    <div><span class="e">:ik-globus:</span><b>Veb-backend</b>Spring (Java), ASP.NET (C#), Django (Python) — modellar sinflar orqali ifodalanadi.</div>
+    <div><span class="e">:ik-robot:</span><b>Simulyatsiya va SI</b>Simula aynan simulyatsiya uchun yaratilgan; bugun ham trafik, epidemiya, robotlar modellari obyektlar bilan quriladi.</div>
+  </div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 1.1-mavzu"><script type="application/json">
+  [{"s":"Sinf va obyekt tushunchalari birinchi marta Java tilida paydo bo‘lgan.","a":false,"e":"Birinchi bo‘lib Simula 67 (1967) da paydo bo‘lgan. Java 1995-yilda chiqqan."},
+   {"s":"Bitta sinfdan istalgancha obyekt yaratish mumkin.","a":true,"e":"Sinf — shablon. <code>new Qahramon(...)</code> har chaqirilganda yangi obyekt hosil bo‘ladi."},
+   {"s":"Java dasturi JVM da ishlagani uchun bir marta kompilyatsiya qilingan bayt-kod turli operatsion tizimlarda ishlay oladi.","a":true,"e":"Bu — «Write once, run anywhere» tamoyili."},
+   {"s":"Inkapsulyatsiya — bir sinfdan boshqa sinfni meros qilib olish.","a":false,"e":"Bu vorislik. Inkapsulyatsiya — ma’lumotni yashirib, faqat metodlar orqali o‘zgartirish."},
+   {"s":"OOP har qanday kichik skript uchun ham eng yaxshi tanlov.","a":false,"e":"Kichik masalalarda sinflar ortiqcha bo‘lishi mumkin. Paradigma masalaga qarab tanlanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Protsedurali va OOP" data-sub="1.2-mavzu">
+  <h2>Protsedurali va OOP yondashuvlari o‘zaro taqqoslanadi</h2>
+  <p class="lead-p">Bir masalani ikki usulda yechib ko‘ramiz: jangdagi ikki qahramon. Natija bir xil — lekin dasturni <b>o‘zgartirish</b> kerak bo‘lganda farq yaqqol ko‘rinadi.</p>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Protsedurali uslub</h4><p style="margin:0">«Nima <b>qilish</b> kerak?» degan savoldan boshlanadi. Dastur — funksiyalar ketma-ketligi. Ma’lumotlar alohida (massivlar, global o‘zgaruvchilar), funksiyalar ularni parametr orqali oladi. Til misollari: C, Pascal, Fortran.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Obyektga yo‘naltirilgan uslub</h4><p style="margin:0">«Kim <b>ishtirok etadi</b>?» degan savoldan boshlanadi. Avval sohadagi «otlar» topiladi (Qahramon, Qurol), keyin ularning holati va xatti-harakati bitta sinfga yig‘iladi. Til misollari: Java, C#, C++, Python.</p></div>
+  </div>
+
+  <h3>Bir masala — ikki kod</h3>
+  <div class="tabs">
+    <div class="tab" data-label="Protsedurali (Java)">
+  <pre class="code jv"><span class="code-cap">Jang.java — protsedurali</span>public class Jang {
+    static String[] ism = {"Aziz", "Ork"};   // ma'lumot alohida
+    static int[] hp = {100, 60};             // parallel massivlar
+
+    static void hujum(int kim, int kimga, int kuch) {
+        hp[kimga] -= kuch;
+        System.out.println(ism[kim] + " -> " + ism[kimga] + ": -" + kuch + " HP");
+    }
+
+    public static void main(String[] args) {
+        hujum(0, 1, 25);                       // 0 va 1 — indekslar
+        System.out.println(ism[1] + " [HP: " + hp[1] + "]");
+    }
+}</pre>
+    </div>
+    <div class="tab" data-label="OOP (Java)">
+  <pre class="code jv"><span class="code-cap">Main.java — obyektga yo‘naltirilgan</span>public class Main {
+    public static void main(String[] args) {
+        Qahramon aziz = new Qahramon("Aziz", 100);
+        Qahramon ork = new Qahramon("Ork", 60);
+        aziz.hujum(ork, 25);     // kim kimga hujum qilyapti — nomidan ko'rinadi
+        ork.holat();
+    }
+}
+// Qahramon sinfi — yuqoridagi 1.1-mavzudagi kabi</pre>
+    </div>
+  </div>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>ikkala dastur natijasi bir xil</span></div><pre>Aziz -&gt; Ork: -25 HP
+Ork [HP: 35]</pre></div>
+  <p>Protsedurali kodda <code>hujum(0, 1, 25)</code> — «0 va 1 kim edi?» degan savol tug‘diradi. Ma’lumot ikki massivga bo‘lingan: biror joyda <code>ism</code> ga element qo‘shib, <code>hp</code> ga qo‘shishni unutsangiz — massivlar «siljib» ketadi. OOP kodda esa har bir qahramonning ma’lumoti o‘z obyektida, birga yashaydi.</p>
+
+  <h3>Simulyator: o‘zgarish so‘rovlari keldi!</h3>
+  <p>Dastur tayyor, lekin buyurtmachi (o‘yin dizayneri) har hafta yangi talab yuboradi. Har bir talab tugmasini bosing va ikki uslubda <b>kodning nechta joyini</b> o‘zgartirishga to‘g‘ri kelishini kuzating. <b>+</b> bilan boshlangan qatorlar — qo‘shilgan yoki o‘zgartirilgan kod.</p>
+  <div class="card" id="m01-ikki">
+    <style>
+      #m01-ikki .m01-req{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+      #m01-ikki .m01-req button.done{opacity:.55;text-decoration:line-through}
+      #m01-ikki .m01-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:700px){#m01-ikki .m01-g{grid-template-columns:1fr}}
+      #m01-ikki pre{margin:0;min-height:170px;font-size:12.5px;line-height:1.55;white-space:pre-wrap}
+      #m01-ikki pre span{display:block;padding-left:9px}
+      #m01-ikki pre span.p{background:rgba(52,211,153,.16);border-left:3px solid #34D399;padding-left:6px}
+      #m01-ikki .m01-cnt{display:flex;align-items:center;gap:10px;margin:8px 0 4px;font:700 .95rem var(--f-mono)}
+      #m01-ikki .m01-bar{flex:1;height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+      #m01-ikki .m01-bar i{display:block;height:100%;width:0;transition:width .4s}
+      #m01-ikki .m01-xul{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+    </style>
+    <h4 style="margin-top:0">:ik-qalam: O‘zgarish so‘rovlari simulyatori</h4>
+    <div class="m01-req"></div>
+    <div class="m01-g">
+      <div><b style="color:var(--accent)">Protsedurali</b><div class="m01-cnt">joylar: <span class="m01-np">0</span><div class="m01-bar"><i class="m01-bp" style="background:#FB7185"></i></div></div><pre class="code m01-pp">// so‘rovni tanlang</pre></div>
+      <div><b style="color:var(--accent-2)">OOP</b><div class="m01-cnt">joylar: <span class="m01-no">0</span><div class="m01-bar"><i class="m01-bo" style="background:#34D399"></i></div></div><pre class="code m01-po">// so‘rovni tanlang</pre></div>
+    </div>
+    <div class="m01-xul">Har bir so‘rov uchun ikki tomonda tahrirlanadigan joylar soni hisoblanadi.</div>
+    <div class="row" style="margin-top:10px"><button class="btn sm m01-rs" type="button">:ik-takror: Qaytadan</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-ikki'); if(!w) return;
+    var R=[
+      {n:"1. Yangi qahramon: Malika",p:4,o:1,
+       pp:"+ static String[] ism = {\"Aziz\", \"Ork\", \"Malika\"};\n+ static int[] hp = {100, 60, 90};\n+ static int[] kuch = {25, 10, 20};   // har massivga!\n+ static int[] daraja = {1, 1, 2};    // biri unutilsa -> xato",
+       po:"+ Qahramon malika = new Qahramon(\"Malika\", 90);\n  // boshqa hech narsa o'zgarmaydi",
+       x:"Protsedurali kodda har bir parallel massivga element qo‘shish kerak — bittasini unutish massivlarni «siljitadi». OOP da — bitta <code>new</code>."},
+      {n:"2. Har qahramonga «mana» (sehr kuchi)",p:3,o:2,
+       pp:"+ static int[] mana = {50, 0, 80};\n  static void hujum(int kim, int kimga, int k) {...}\n+ static void sehr(int kim, int kimga) { mana[kim] -= 10; ... }\n+ // holatni chiqaruvchi HAR bir joyga mana[i] qo'shish",
+       po:"  class Qahramon {\n+     int mana;\n      Qahramon(String ism, int hp, int mana) {\n+         this.mana = mana;\n      }\n  }",
+       x:"OOP da yangi atribut faqat <b>bitta sinf</b> ichida qo‘shiladi. Protsedurali kodda ma’lumot tarqoq — o‘zgarish ham tarqoq."},
+      {n:"3. HP manfiy bo‘lmasin",p:3,o:1,
+       pp:"  static void hujum(...) { hp[kimga] -= k;\n+     if (hp[kimga] < 0) hp[kimga] = 0; }\n  static void zahar(int i) { hp[i] -= 5;\n+     if (hp[i] < 0) hp[i] = 0; }\n  static void tuzoq(int i) { hp[i] -= 30;\n+     if (hp[i] < 0) hp[i] = 0; }",
+       po:"  class Qahramon {\n      void zarar(int k) {\n          hp -= k;\n+         if (hp < 0) hp = 0;   // yagona joy\n      }\n  }",
+       x:"OOP da <code>hp</code> ni faqat sinfning o‘z metodi o‘zgartiradi (inkapsulyatsiya), shuning uchun qoida <b>bir joyda</b> yoziladi. Protsedurali kodda hp ni o‘zgartiruvchi har bir funksiyani topib chiqish kerak."},
+      {n:"4. Yangi tur: Sehrgar boshqacha hujum qiladi",p:3,o:1,
+       pp:"+ static String[] tur = {\"jangchi\", \"ork\", \"sehrgar\"};\n  static void hujum(int kim, ...) {\n+     if (tur[kim].equals(\"sehrgar\")) { ... olov ... }\n+     else if (tur[kim].equals(\"jangchi\")) { ... qilich ... }\n      ... // tur ga bog'liq HAR bir funksiyada shunday if",
+       po:"+ class Sehrgar extends Qahramon {\n+     @Override\n+     void hujum(Qahramon n, int k) { ... olov ... }\n+ }\n  // eski Qahramon kodi O'ZGARMAYDI",
+       x:"Vorislik va polimorfizm: yangi xatti-harakat <b>yangi sinf</b> sifatida qo‘shiladi, eski, sinalgan kod tegilmaydi (bu 11-ma’ruzadagi SOLID ning «O» tamoyili)."}
+    ];
+    var box=w.querySelector('.m01-req'), np=0, no=0, MAX=13;
+    function hl(t){ return t.split('\n').map(function(l){ var e=l.replace(/&/g,'&amp;').replace(/</g,'&lt;'); return '<span'+(l.charAt(0)==='+'?' class="p"':'')+'>'+(e||' ')+'</span>'; }).join(''); }
+    R.forEach(function(r){
+      var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=r.n;
+      b.addEventListener('click',function(){
+        if(!b.classList.contains('done')){ np+=r.p; no+=r.o; b.classList.add('done'); }
+        w.querySelector('.m01-pp').innerHTML=hl(r.pp); w.querySelector('.m01-po').innerHTML=hl(r.po);
+        w.querySelector('.m01-np').textContent=np; w.querySelector('.m01-no').textContent=no;
+        w.querySelector('.m01-bp').style.width=Math.min(100,np/MAX*100)+'%'; w.querySelector('.m01-bo').style.width=Math.min(100,no/MAX*100)+'%';
+        var hamma=w.querySelectorAll('.m01-req .done').length===R.length;
+        w.querySelector('.m01-xul').innerHTML=r.x+(hamma?'<br><b>:ik-kubok: Jami: protsedurali — '+np+' joy, OOP — '+no+' joy.</b> Dastur qancha katta bo‘lsa, bu farq shuncha o‘sadi.':'');
+      });
+      box.appendChild(b);
+    });
+    w.querySelector('.m01-rs').addEventListener('click',function(){
+      np=0; no=0; box.querySelectorAll('button').forEach(function(b){ b.classList.remove('done'); });
+      ['.m01-np','.m01-no'].forEach(function(s){ w.querySelector(s).textContent='0'; });
+      w.querySelector('.m01-bp').style.width='0'; w.querySelector('.m01-bo').style.width='0';
+      w.querySelector('.m01-pp').textContent='// so‘rovni tanlang'; w.querySelector('.m01-po').textContent='// so‘rovni tanlang';
+      w.querySelector('.m01-xul').textContent='Har bir so‘rov uchun ikki tomonda tahrirlanadigan joylar soni hisoblanadi.';
+    });
+  })();
+  </script>
+
+  <h3>Taqqoslash jadvali</h3>
+  <div class="table-wrap"><div class="cap">1.2-jadval. Protsedurali va obyektga yo‘naltirilgan yondashuv</div>
+  <table><thead><tr><th>Mezon</th><th>Protsedurali</th><th>OOP</th></tr></thead><tbody>
+    <tr><td>Asosiy birlik</td><td>Funksiya (protsedura)</td><td>Obyekt (sinf)</td></tr>
+    <tr><td>Ma’lumot va kod</td><td>Alohida: ma’lumot funksiyaga parametr bo‘lib uzatiladi</td><td>Birga: ma’lumot va metodlar bitta obyektda</td></tr>
+    <tr><td>Loyihalash yo‘nalishi</td><td>Yuqoridan pastga: katta vazifa → kichik funksiyalar</td><td>Pastdan yuqoriga: sohadagi obyektlar → ularning hamkorligi</td></tr>
+    <tr><td>Ma’lumotni himoyalash</td><td>Kuchsiz: global ma’lumotni istalgan funksiya o‘zgartiradi</td><td>Kuchli: <code>private</code> + metodlar (inkapsulyatsiya)</td></tr>
+    <tr><td>Qayta foydalanish</td><td>Funksiyalarni nusxalash orqali</td><td>Vorislik, kompozitsiya, polimorfizm</td></tr>
+    <tr><td>Kengaytirish</td><td>Yangi tur → ko‘p <code>if/else</code> tahriri</td><td>Yangi tur → yangi sinf</td></tr>
+    <tr><td>Qachon qulay</td><td>Kichik dasturlar, hisob-kitob, skriptlar, mikrokontrollerlar</td><td>Katta, uzoq yashaydigan, jamoaviy tizimlar</td></tr>
+    <tr><td>Misollar</td><td>C, Pascal, Fortran</td><td>Java, C#, C++, Python, Kotlin</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Ko‘p tillar <b>ko‘p paradigmali</b>: C++ da ham, Python’da ham protsedurali kod yozish mumkin. Java esa qat’iyroq — unda har bir funksiya qandaydir sinf ichida turishi shart. Shuning uchun protsedurali Java kodida ham <code>public class Jang</code> bor, lekin u faqat «idish» vazifasini bajaradi: hamma narsa <code>static</code>.</p></div>
+
+  <h3>Python’da o‘zingiz taqqoslang</h3>
+  <p>Quyida Payme’ga o‘xshash «hamyon» ikki uslubda yozilgan. Ishga tushiring va ikki natija bir xil ekaniga ishonch hosil qiling. Keyin «Ikkinchi hamyon qo‘shing» topshirig‘ini ikkala uslubda bajarib ko‘ring — qaysi biri osonroq?</p>
+  <div class="w-py" data-title="Hamyon: protsedurali va OOP" data-rows="22">
+  <script type="text/plain" class="kod">
+# ---- 1) Protsedurali uslub: ma'lumot alohida, funksiyalar alohida ----
+egasi = "Aziz"
+balans = 50000
+
+def toldir(summa):
+    global balans
+    balans += summa
+
+def tola(summa):
+    global balans
+    if summa <= balans:
+        balans -= summa
+
+toldir(20000)
+tola(15000)
+print("Protsedurali:", egasi, balans)
+
+# ---- 2) OOP uslub: ma'lumot va amallar bitta obyektda ----
+class Hamyon:
+    def __init__(self, egasi, balans):
+        self.egasi = egasi
+        self.balans = balans
+
+    def toldir(self, summa):
+        self.balans += summa
+
+    def tola(self, summa):
+        if summa <= self.balans:
+            self.balans -= summa
+
+h = Hamyon("Aziz", 50000)
+h.toldir(20000)
+h.tola(15000)
+print("OOP:", h.egasi, h.balans)
+
+# Topshiriq: "Malika" uchun 2-hamyon qo'shing. OOP da bu bitta qator:
+# m = Hamyon("Malika", 10000)
+  </script></div>
+
+  <div class="w-quiz" data-title="Qaysi uslub mos?"><script type="application/json">
+  [{"q":"Uzum Market kabi katta onlayn do‘kon tizimi, unda 50 ta dasturchi bir vaqtda ishlaydi. Qaysi yondashuv qulayroq?","o":["Obyektga yo‘naltirilgan: Mahsulot, Savat, Buyurtma kabi sinflar","Protsedurali: hamma narsa global massivlarda","Faqat bitta katta main funksiyasi","Assembler tilida yozish"],"a":0,"e":"Katta, jamoaviy va uzoq yashaydigan tizimlarda modullilik va inkapsulyatsiya muhim — bu OOP ning kuchli tomoni."},
+   {"q":"Mikrokontrollerda harorat datchigini o‘qib, 10 qatorli hisob bajaradigan dastur. Qaysi yondashuv yetarli?","o":["Protsedurali yondashuv ham bemalol yetadi","Albatta 5 ta sinf va vorislik kerak","Faqat OOP, boshqasi xato","Dasturlash shart emas"],"a":0,"e":"Kichik, sodda masalada sinflar ortiqcha murakkablik qo‘shadi."},
+   {"q":"Protsedurali kodda <code>hujum(0, 1, 25)</code> chaqiruvining asosiy kamchiligi nimada?","o":["Indekslar ma’nosiz: kim kimga hujum qilayotgani koddan ko‘rinmaydi","U kompilyatsiya qilinmaydi","Java’da static metod chaqirib bo‘lmaydi","25 soni juda katta"],"a":0,"e":"OOP dagi <code>aziz.hujum(ork, 25)</code> o‘qilishi osonroq va xatoga kamroq yo‘l qo‘yadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar va noto‘g‘ri tasavvurlar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri tasavvur</th><th>Aslida</th></tr></thead><tbody>
+    <tr><td>«Kodda <code>class</code> so‘zi bo‘lsa — demak OOP»</td><td>Java’da hamma kod sinf ichida, lekin hamma narsasi <code>static</code> bo‘lgan kod aslida protsedurali. OOP — obyektlar o‘z holati va xatti-harakati bilan ishlashi.</td></tr>
+    <tr><td>«Sinf va obyekt — bir narsa»</td><td>Sinf — chizma (bitta), obyekt — undan qurilgan uy (ko‘p). <code>Qahramon</code> — sinf, <code>aziz</code> — obyekt.</td></tr>
+    <tr><td>«OOP ni Java o‘ylab topgan»</td><td>Simula 67 (1967) va Smalltalk (1970-yillar). Java g‘oyani ommalashtirdi.</td></tr>
+    <tr><td>«OOP har doim tezroq ishlaydi»</td><td>OOP ning yutug‘i — tezlik emas, <b>boshqariluvchanlik</b>: kodni tushunish, o‘zgartirish, kengaytirish osonligi.</td></tr>
+    <tr><td>«Java va JavaScript — bitta til»</td><td>Butunlay boshqa tillar: nomi o‘xshashligi 1995-yilgi marketing qarori. JavaScript brauzerda ishlaydi, Java — JVM da.</td></tr>
+    <tr><td>«Python’da OOP yo‘q, u faqat skript tili»</td><td>Python’da hamma qiymat obyekt; sinflar, vorislik, polimorfizm to‘liq bor (bu darslikda Python’ni aynan shu uchun ishlatamiz).</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: protsedurali koddagi «siljish»" data-desc="Protsedurali dasturga yangi qahramon qo‘shishda xato qilingan: ism ro‘yxatiga qo‘shilgan, hp ga qo‘shilmagan. Natijada Malika «60 HP» bo‘lib qolgan va dastur yiqiladi. Xatoni tuzating: Malikaning HP si 90 bo‘lishi kerak." data-rows="10">
+  <script type="text/plain" class="kod">
+ismlar = ["Aziz", "Ork", "Malika"]
+hp = [100, 60]
+
+for i in range(len(ismlar)):
+    print(ismlar[i], hp[i])
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Aziz 100\nOrk 60\nMalika 90","nom":"uchala qahramon"}]</script>
+  <script type="text/plain" class="yechim">
+ismlar = ["Aziz", "Ork", "Malika"]
+hp = [100, 60, 90]
+
+for i in range(len(ismlar)):
+    print(ismlar[i], hp[i])
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li><b>Paradigma</b> — dasturni qanday tuzish haqidagi yondashuv. OOP — dastur obyektlar to‘plami.</li>
+    <li>OOP 1960-yillardagi «dasturiy ta’minot inqirozi»ga javob: Simula 67 → Smalltalk → C++ → Java → C#.</li>
+    <li><b>Sinf</b> — shablon, <b>obyekt</b> — undan yaratilgan nusxa; holat (atributlar) + xatti-harakat (metodlar).</li>
+    <li>To‘rt ustun: <b>abstraksiya, inkapsulyatsiya, vorislik, polimorfizm</b>.</li>
+    <li>Protsedurali: ma’lumot va funksiyalar alohida. OOP: birga — o‘zgarishlar bir joyda.</li>
+  </ol></div>
+  <div class="w-match" data-title="Ustunni misol bilan juftlang"><script type="application/json">
+  [["Abstraksiya","Click’da faqat «To‘lash» tugmasi ko‘rinadi, bank protokollari yashirin"],["Inkapsulyatsiya","Karta balansini faqat «to‘ldirish» va «to‘lash» orqali o‘zgartirish mumkin"],["Vorislik","Sehrgar sinfi Qahramon sinfining ism va HP sini meros oladi"],["Polimorfizm","Bitta hujum() buyrug‘iga jangchi qilich, sehrgar olov bilan javob beradi"]]
+  </script></div>
+  <div class="w-order" data-title="OOP tarixini tartiblang" data-desc="Tillarni paydo bo‘lgan yili bo‘yicha eskisidan yangisiga tartiblang."><script type="application/json">
+  ["Simula 67","Smalltalk","C++ («C with Classes»)","Python","Java","C#"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Java’da ko‘rgan g‘oyani Python’da yozing va <b>:ik-tekshir: Tekshirish</b> tugmasini bosing. Chiqish matni namunadagidek bo‘lishi shart.</p>
+  <div class="w-py" data-title="1. Qahramon holati" data-desc="Qahramon sinfiga holat() metodini qo‘shing: u «ism [HP: hp]» ko‘rinishida chiqarsin. Pastdagi asosiy qism ism va hp ni kiritishdan oladi." data-stdin="Aziz\n100">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, hp):
+        self.ism = ism
+        self.hp = hp
+
+    # holat() metodini shu yerga yozing
+
+
+q = Qahramon(input(), int(input()))
+q.holat()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Aziz\n100","out":"Aziz [HP: 100]"},{"in":"Ork\n60","out":"Ork [HP: 60]"}]</script>
+  <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, hp):
+        self.ism = ism
+        self.hp = hp
+
+    def holat(self):
+        print(f"{self.ism} [HP: {self.hp}]")
+
+
+q = Qahramon(input(), int(input()))
+q.holat()
+  </script></div>
+
+  <div class="w-py" data-title="2. Jang: kim tirik qoldi?" data-desc="hujum() metodi nishonning HP sini kuch qadar kamaytiradi, lekin HP 0 dan pastga tushmasin. Kiritish: ork HP si, keyin hujum kuchi. Chiqish: «Ork [HP: X]» va HP 0 bo‘lsa yana «Ork yengildi»." data-stdin="60\n25">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, hp):
+        self.ism = ism
+        self.hp = hp
+
+    def hujum(self, nishon, kuch):
+        # shu yerni to'ldiring
+        pass
+
+
+aziz = Qahramon("Aziz", 100)
+ork = Qahramon("Ork", int(input()))
+aziz.hujum(ork, int(input()))
+print(f"Ork [HP: {ork.hp}]")
+if ork.hp == 0:
+    print("Ork yengildi")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"60\n25","out":"Ork [HP: 35]"},{"in":"60\n60","out":"Ork [HP: 0]\nOrk yengildi","nom":"aynan 0"},{"in":"30\n100","out":"Ork [HP: 0]\nOrk yengildi","nom":"manfiy bo‘lmasin"}]</script>
+  <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, hp):
+        self.ism = ism
+        self.hp = hp
+
+    def hujum(self, nishon, kuch):
+        nishon.hp -= kuch
+        if nishon.hp < 0:
+            nishon.hp = 0
+
+
+aziz = Qahramon("Aziz", 100)
+ork = Qahramon("Ork", int(input()))
+aziz.hujum(ork, int(input()))
+print(f"Ork [HP: {ork.hp}]")
+if ork.hp == 0:
+    print("Ork yengildi")
+  </script></div>
+
+  <div class="w-py" data-title="3. Protsedurali koddan OOP ga" data-desc="Protsedurali «talaba» kodi berilgan. Uni Talaba sinfiga aylantiring: __init__(ism, ball) va baho() metodi (86+ → 5, 71–85 → 4, 55–70 → 3, aks holda 2). Chiqish: «Ism: baho»." data-stdin="Malika\n88">
+  <script type="text/plain" class="kod">
+# Protsedurali variant (namuna):
+# def baho(ball):
+#     if ball >= 86: return 5
+#     ...
+# OOP variantini yozing:
+class Talaba:
+    pass
+
+
+t = Talaba(input(), int(input()))
+print(f"{t.ism}: {t.baho()}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Malika\n88","out":"Malika: 5"},{"in":"Aziz\n71","out":"Aziz: 4","nom":"chegara 71"},{"in":"Bobur\n55","out":"Bobur: 3","nom":"chegara 55"},{"in":"Sardor\n54","out":"Sardor: 2"}]</script>
+  <script type="text/plain" class="yechim">
+class Talaba:
+    def __init__(self, ism, ball):
+        self.ism = ism
+        self.ball = ball
+
+    def baho(self):
+        if self.ball >= 86:
+            return 5
+        elif self.ball >= 71:
+            return 4
+        elif self.ball >= 55:
+            return 3
+        return 2
+
+
+t = Talaba(input(), int(input()))
+print(f"{t.ism}: {t.baho()}")
+  </script></div>
+
+  <div class="boss">
+    <h3>Boss level: ikki qahramon jangi</h3>
+    <p>Ikki qahramonning ismi, HP si va kuchi kiritiladi (har biri alohida qatorda: ism1, hp1, kuch1, ism2, hp2, kuch2). Ular navbatma-navbat hujum qiladi (birinchi boshlaydi); har hujumda nishon HP si hujumchining kuchiga kamayadi (0 dan pastga tushmaydi). Kimning HP si 0 ga tushsa, jang tugaydi. Chiqish: <code>G‘olib: ISM (N raund)</code>, bu yerda N — jami hujumlar soni. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Jang arenasi" data-stdin="Aziz\n100\n30\nOrk\n80\n25" data-rows="18">
+    <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, hp, kuch):
+        self.ism = ism
+        self.hp = hp
+        self.kuch = kuch
+
+    # hujum(nishon) va tirik() metodlarini yozing
+
+
+a = Qahramon(input(), int(input()), int(input()))
+b = Qahramon(input(), int(input()), int(input()))
+# jang siklini yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"Aziz\n100\n30\nOrk\n80\n25","out":"G‘olib: Aziz (5 raund)"},{"in":"Ali\n50\n10\nDev\n200\n40","out":"G‘olib: Dev (4 raund)"},{"in":"Tez\n10\n100\nSekin\n100\n100","out":"G‘olib: Tez (1 raund)","nom":"birinchi zarbada"}]</script>
+    <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, hp, kuch):
+        self.ism = ism
+        self.hp = hp
+        self.kuch = kuch
+
+    def hujum(self, nishon):
+        nishon.hp = max(0, nishon.hp - self.kuch)
+
+    def tirik(self):
+        return self.hp > 0
+
+
+a = Qahramon(input(), int(input()), int(input()))
+b = Qahramon(input(), int(input()), int(input()))
+raund = 0
+hujumchi, nishon = a, b
+while True:
+    hujumchi.hujum(nishon)
+    raund += 1
+    if not nishon.tirik():
+        print(f"G‘olib: {hujumchi.ism} ({raund} raund)")
+        break
+    hujumchi, nishon = nishon, hujumchi
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="1-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Sinf va obyekt tushunchalari birinchi bo‘lib qaysi tilda paydo bo‘lgan?","o":["Simula 67","Java","C++","Python"],"a":0,"e":"Simula 67 (1967, Norvegiya) — birinchi obyektga yo‘naltirilgan til."},
+   {"q":"«Dasturiy ta’minot inqirozi» deganda nima tushuniladi?","o":["Dasturlar kattalashib, ularni o‘z vaqtida, sifatli va byudjet doirasida yaratish qiyinlashgan holat","Kompyuterlar narxining keskin oshishi","Dasturchilar sonining ko‘payib ketishi","Internetning paydo bo‘lishi"],"a":0,"e":"Atama 1968-yilgi NATO konferensiyasida keng tarqaldi."},
+   {"q":"OOP ning to‘rt ustuniga kirmaydigan tushuncha qaysi?","o":["Rekursiya","Abstraksiya","Vorislik","Polimorfizm"],"a":0,"e":"Rekursiya — funksiyaning o‘zini chaqirishi, u paradigmaga bog‘liq emas."},
+   {"q":"Java’ning «Write once, run anywhere» tamoyili nimaga asoslanadi?","o":["Bayt-kodni bajaradigan JVM ga","Har bir OT uchun alohida kompilyatsiyaga","Brauzerda ishlashiga","Python interpretatoriga"],"a":0,"e":"javac kodni bayt-kodga aylantiradi, uni istalgan OT dagi JVM bajaradi."},
+   {"q":"<pre class=\"code\">Qahramon a = new Qahramon(\"Aziz\", 100);\nQahramon b = new Qahramon(\"Ork\", 60);\na.hujum(b, 25);\nb.holat();</pre>Agar <code>hujum</code> nishon HP sini kuch qadar kamaytirsa, <code>holat()</code> «ism [HP: hp]» ni chiqarsa — natija?","o":["Ork [HP: 35]","Aziz [HP: 75]","Ork [HP: 60]","Ork [HP: -25]"],"a":0,"e":"b obyektining hp si 60 − 25 = 35."},
+   {"q":"Protsedurali yondashuvda ma’lumot va funksiyalar qanday joylashadi?","o":["Alohida: ma’lumot funksiyaga parametr yoki global o‘zgaruvchi orqali beriladi","Bitta obyekt ichida birga","Faqat sinf ichida","Faqat ma’lumotlar bazasida"],"a":0,"e":"OOP esa ularni bitta obyektda birlashtiradi."},
+   {"q":"Bir xil <code>hujum()</code> buyrug‘iga jangchi qilich, sehrgar olov bilan javob berishi — bu…","o":["Polimorfizm","Inkapsulyatsiya","Abstraksiya","Kompilyatsiya"],"a":0,"e":"«Ko‘p shakllilik» — bitta interfeys, turli amalga oshirishlar."},
+   {"q":"Java’da <code>this.ism = ism;</code> ga Python’dagi mos yozuv qaysi?","o":["<code>self.ism = ism</code>","<code>this.ism = ism</code>","<code>ism = self</code>","<code>def ism(self)</code>"],"a":0,"e":"Python’da joriy obyektga <code>self</code> orqali murojaat qilinadi."},
+   {"q":"Qaysi holatda protsedurali yondashuv ham yetarli bo‘lishi mumkin?","o":["Bir martalik kichik hisob-kitob skriptida","100 dasturchili bank tizimida","Ko‘p yillik o‘yin dvigatelida","Ko‘p turdagi to‘lov usullariga ega platformada"],"a":0,"e":"Kichik masalalarda OOP ortiqcha murakkablik qo‘shishi mumkin."},
+   {"q":"C# tili qaysi kompaniya va platforma bilan bog‘liq?","o":["Microsoft, .NET","Sun Microsystems, JVM","Xerox PARC, Smalltalk","Bell Labs, UNIX"],"a":0,"e":"C# Anders Xeylsberg boshchiligida .NET uchun yaratilgan."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Dasturlash paradigmasi nima? Qanday paradigmalarni bilasiz?</summary><p>Dasturni qanday fikrlab tuzish haqidagi yondashuv. Asosiylari: imperativ/protsedurali, obyektga yo‘naltirilgan, funksional, mantiqiy (deklarativ).</p></details>
+    <details class="qa"><summary>OOP qanday muammoga javob sifatida paydo bo‘lgan?</summary><p>1960-yillardagi «dasturiy ta’minot inqirozi»ga: dasturlar kattalashib, global ma’lumot va bir-biriga chalkash bog‘langan funksiyalar tufayli ularni boshqarish, o‘zgartirish va sinash qiyinlashgan edi.</p></details>
+    <details class="qa"><summary>Simula 67 va Smalltalk OOP tarixiga nima qo‘shgan?</summary><p>Simula 67 — sinf, obyekt, vorislik va virtual protseduralarni birinchi bo‘lib kiritgan. Smalltalk — «hamma narsa obyekt, obyektlar xabar almashadi» g‘oyasini to‘liq amalga oshirgan va «object-oriented» atamasini ommalashtirgan.</p></details>
+    <details class="qa"><summary>Sinf va obyektning farqi nimada? Misol keltiring.</summary><p>Sinf — shablon (qanday atribut va metodlar bo‘lishini belgilaydi), obyekt — shu shablondan yaratilgan aniq nusxa. <code>Qahramon</code> — sinf; <code>aziz</code> (HP 100) va <code>ork</code> (HP 60) — obyektlar.</p></details>
+    <details class="qa"><summary>OOP ning to‘rt ustunini qisqacha tushuntiring.</summary><p>Abstraksiya — muhimini ajratish; inkapsulyatsiya — ma’lumotni yashirib, metodlar orqali boshqarish; vorislik — mavjud sinf asosida yangisini yaratish; polimorfizm — bitta buyruqqa turli obyektlarning turlicha javobi.</p></details>
+    <details class="qa"><summary>OOP ning kamida to‘rtta afzalligini ayting.</summary><p>Modullilik, kodni qayta foydalanish, kengaytirish osonligi, ma’lumot himoyasi, real olamni tabiiy modellashtirish, jamoaviy ishlash qulayligi.</p></details>
+    <details class="qa"><summary>Protsedurali va OOP yondashuvlarini uchta mezon bo‘yicha taqqoslang.</summary><p>Asosiy birlik: funksiya ↔ obyekt. Ma’lumot va kod: alohida ↔ birga. Kengaytirish: yangi tur uchun ko‘p if/else tahriri ↔ yangi sinf qo‘shish.</p></details>
+    <details class="qa"><summary>Nima uchun Java’da protsedurali kodda ham <code>class</code> yoziladi?</summary><p>Java’da har qanday metod sinf ichida bo‘lishi shart. Lekin hamma a’zolar <code>static</code> bo‘lsa, obyekt yaratilmaydi — sinf faqat «idish», uslub esa protsedurali.</p></details>
+    <details class="qa"><summary>OOP qaysi sohalarda keng qo‘llaniladi?</summary><p>O‘yinlar (Unity/C#, Unreal/C++), Android ilovalar (Java/Kotlin), bank va korporativ tizimlar (Java, C#), GUI ilovalar, veb-backend (Spring, ASP.NET, Django), simulyatsiyalar.</p></details>
+    <details class="qa"><summary>OOP ning kamchiliklari bormi?</summary><p>Kichik dasturlarda ortiqcha murakkablik; noto‘g‘ri loyihalangan sinflar ierarxiyasi kodni chalkashtiradi; obyektlar qo‘shimcha xotira sarflaydi. Shuning uchun paradigma masalaga qarab tanlanadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«OOP tarixini o‘rganish»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi til yoki tushuncha bo‘yicha 1–2 sahifalik ma’lumotnoma yozing: kim, qachon, qaysi muammoni hal qilish uchun yaratgan; OOP ga qanday yangilik olib kirgan.</li>
+    <li>O‘sha tilda (yoki uning zamonaviy davomchisida) «Qahramon» sinfining eng sodda ko‘rinishini toping yoki yozing (2 atribut + 1 metod) va uni Java variantidagi bilan taqqoslang.</li>
+    <li>OOP tarixining umumiy xronologiyasini (kamida 8 ta sana) jadval yoki chizma ko‘rinishida tayyorlang; variantingizdagi tilni unda belgilang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Simula 67: Dal va Nyugor, simulyatsiya muammosi, sinf va vorislikning tug‘ilishi.","Smalltalk: Alan Key, Xerox PARC, «hamma narsa — obyekt» va xabar yuborish g‘oyasi.","C++: Byarn Straustrup, «C with Classes» dan C++ gacha, destruktor va ko‘p merosxo‘rlik.","Objective-C: Smalltalk xabarlari C tilida, Apple platformalaridagi o‘rni.","Eiffel: Bertran Meyer, «shartnoma asosida loyihalash» (Design by Contract).","Java: Jeyms Gosling, Oak loyihasidan Java’gacha, JVM va «Write once, run anywhere».","C#: Anders Xeylsberg, .NET platformasi, property va event tushunchalari.","Python: Gvido van Rossum, «hamma narsa obyekt», self va dinamik tiplash.","Ruby: Yukihiro Matsumoto, «hamma narsa obyekt» va Ruby on Rails.","JavaScript: prototiplarga asoslangan OOP va ES6 dagi class sintaksisi.","Kotlin: JetBrains, Java bilan to‘liq moslik, data class va null-xavfsizlik.","Swift: Apple, struct va class farqi, protokolga yo‘naltirilgan dasturlash."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Ma’lumotnoma faktik jihatdan to‘g‘ri, manbalar ko‘rsatilgan</td><td>2</td></tr>
+    <tr><td>Til yaratilishining sababi va OOP ga qo‘shgan hissasi aniq yoritilgan</td><td>1</td></tr>
+    <tr><td>Qahramon sinfi namunasi va Java bilan taqqoslash bor</td><td>1</td></tr>
+    <tr><td>Xronologiya (kamida 8 ta sana) toza va tushunarli rasmiylashtirilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Paradigma</b>Dasturni qanday tuzish haqidagi yondashuv; OOP — dastur obyektlar to‘plami.</div>
+    <div><b>Tarix</b>Simula 67 → Smalltalk → C++ → Python → Java → C# → Kotlin/Swift.</div>
+    <div><b>Sabab</b>Katta dasturlarni boshqarib bo‘lmay qolgan «dasturiy ta’minot inqirozi».</div>
+    <div><b>Sinf va obyekt</b>Sinf — shablon, obyekt — o‘z holatiga ega nusxa.</div>
+    <div><b>To‘rt ustun</b>Abstraksiya, inkapsulyatsiya, vorislik, polimorfizm.</div>
+    <div><b>Afzalliklar</b>Modullilik, qayta foydalanish, kengaytirish, himoya, jamoaviy ish.</div>
+    <div><b>Protsedurali va OOP</b>Ma’lumot va kod alohida ↔ birga; yangi tur: if/else ↔ yangi sinf.</div>
+    <div><b>Java ↔ Python</b>this ↔ self, konstruktor ↔ __init__, new Qahramon(...) ↔ Qahramon(...).</div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var KW=/^(public|private|protected|class|static|void|new|return|if|else|for|while|do|int|double|boolean|char|long|float|byte|short|this|null|true|false|extends|implements|interface|abstract|final|package|import|try|catch|finally|throw|throws|var|record|super|switch|case|break|continue|enum|instanceof)$/;
+  var TB=/^(String|System|Math|Object|Integer|Double|Scanner|ArrayList|List)$/;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function boya(t){
+    var re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?[dDfFlL]?\b)|(@?[A-Za-z_]\w*)/g, out='', last=0, m;
+    while((m=re.exec(t))){ out+=esc(t.slice(last,m.index)); var s=m[0], c='';
+      if(m[1]) c='tc'; else if(m[2]) c='ts'; else if(m[3]) c='tn'; else if(KW.test(s)) c='tk'; else if(TB.test(s)||s.charAt(0)==='@') c='tb';
+      out+=c?'<span class="'+c+'">'+esc(s)+'</span>':esc(s); last=re.lastIndex; }
+    return out+esc(t.slice(last));
+  }
+  document.querySelectorAll('pre.code.jv').forEach(function(p){
+    var cap=p.querySelector('.code-cap'), h=cap?cap.outerHTML:''; if(cap) cap.parentNode.removeChild(cap);
+    p.innerHTML=h+boya(p.textContent);
+  });
+})();
+</script>

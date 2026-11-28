@@ -1,0 +1,1113 @@
+<!--meta
+{
+  "lead": "«yakuniy_loyiha_OXIRGI_rostdan_2.zip» — tanishmi? Bugun bunday arxivlarga xayr deymiz. <b>Git</b> — kodingizning vaqt mashinasi, <b>GitHub</b> — jamoangizning umumiy qal’asi. Haqiqiy buyruqlarni Git simulyatorida yozasiz: commit, tarmoq (branch), birlashtirish (merge), <b>konfliktni hal qilish</b>, push va pull — har bir qadam jonli commit grafida chiziladi. So‘ng GitHub’dagi pull request jarayonini boshidan oxirigacha o‘tasiz.",
+  "goals": [
+    "Git’ning uch hududini (ishchi papka, staging, ombor) tushuntirib, init, status, add, commit, log buyruqlarini to‘g‘ri qo‘llay olasiz",
+    "Java/Maven loyihasi uchun .gitignore tuzib, ma’noli commit xabarlari yoza olasiz",
+    "tarmoq yaratib, ular orasida o‘tib, fast-forward va uch tomonlama (3-way) birlashtirishni farqlay olasiz",
+    "merge konfliktini o‘qib, qo‘lda hal qilib, birlashtirishni yakunlay olasiz",
+    "remote ombor bilan ishlay olasiz: remote add, push, fetch, pull, clone",
+    "GitHub’da pull request ochish, CI tekshiruvi, kod ko‘rigi va merge jarayonini bosqichma-bosqich bajara olasiz"
+  ],
+  "z": "Commit qil — qo‘rqma",
+  "pyto": "Sehrgarning maslahati: Git’da deyarli hech narsa butunlay yo‘qolmaydi — <b>commit qilingan</b> bo‘lsa. Shuning uchun kichik-kichik, tez-tez commit qiling: «bitta commit — bitta mantiqiy o‘zgarish». Konflikt — falokat emas, Git’ning «ikki qahramon bir joyni o‘zgartirdi, qaysi biri to‘g‘ri?» degan savoli, xolos."
+}
+-->
+<div class="hook"><b class="q">Kim mening kodimni o‘chirib yubordi?!</b><p>Uch kishilik jamoa yakuniy loyihani Telegram orqali zip-arxivlarda almashdi. Aziz <code>Kitob.java</code> ni tuzatdi, Dilnoza esa xuddi shu faylga yangi metod qo‘shdi — va oxirgi yuborilgan arxiv birinchisini «yutib yubordi». Himoya kuni ertalab ikki kunlik ish yo‘qoldi. Professional jamoalarda bunday bo‘lmaydi: Git har bir o‘zgarishni muallifi, vaqti va sababi bilan saqlaydi, ikki kishi bir faylni o‘zgartirsa — <b>ogohlantiradi</b> va birlashtirishga yordam beradi. Bugun shu ko‘nikmani egallaysiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="10 ta atama"><script type="application/json">
+  [
+   {"t":"Git","d":"Taqsimlangan versiyalarni boshqarish tizimi (VCS). 2005-yilda Linus Torvalds Linux yadrosi uchun yaratgan. Har bir ishtirokchida tarixning to‘liq nusxasi bor."},
+   {"t":"Repository (ombor)","d":"Loyiha fayllari va ularning butun tarixi. Lokal ombor — kompyuteringizdagi <code>.git</code> papkasi; remote ombor — masalan, GitHub’dagi nusxa."},
+   {"t":"Commit","d":"Loyihaning ma’lum paytdagi «surati» (snapshot): fayllar holati + muallif + vaqt + xabar + ota commit(lar). SHA-1 xesh bilan aniqlanadi, masalan <code>4b1d2e7</code>."},
+   {"t":"Staging area (index)","d":"Keyingi commit’ga kiradigan o‘zgarishlar «tayyorlov maydoni». <code>git add</code> faylni shu yerga qo‘yadi."},
+   {"t":"Branch (tarmoq)","d":"Commit’ga ko‘rsatuvchi harakatlanuvchi nom (yorliq). Yangi commit qilinganda joriy tarmoq unga suriladi. Yaratish juda arzon — 41 baytli fayl."},
+   {"t":"HEAD","d":"«Siz hozir qayerdasiz» ko‘rsatkichi: odatda joriy tarmoqqa ko‘rsatadi (<code>HEAD -&gt; main</code>)."},
+   {"t":"Merge (birlashtirish)","d":"Boshqa tarmoq o‘zgarishlarini joriy tarmoqqa qo‘shish. Fast-forward — yorliqni oldinga surish; 3-way — ikki ota-onali yangi merge commit."},
+   {"t":"Merge conflict","d":"Ikki tarmoqda bitta faylning bitta joyi turlicha o‘zgargan — Git qaysi birini olishni bilmaydi va <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> / <code>=======</code> / <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> belgilarini qo‘yadi."},
+   {"t":"Remote, push, pull","d":"Remote — tarmoqdagi ombor (odatda <code>origin</code>). push — lokal commit’larni yuborish, pull — olish va birlashtirish (fetch + merge)."},
+   {"t":"Pull request (PR)","d":"GitHub’da «mening tarmog‘imni main’ga qo‘shing» degan so‘rov: o‘zgarishlar ko‘rinishi, avtomatik tekshiruvlar (CI), kod ko‘rigi va muhokama joyi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>Git versiyalarni boshqarish tizimida lokal ombor bilan ishlash (commit, tarmoq, birlashtirish, konfliktni hal qilish), GitHub’dagi remote ombor bilan sinxronlash (push, pull) hamda pull request orqali jamoaviy ishlash jarayonini (CI, kod ko‘rigi, merge) amalda o‘zlashtirish; OOP loyihasini (19-laboratoriyadagi Qahramon loyihasi) GitHub’ga joylash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><ul><li>Git 2.40+ (Windows uchun — Git for Windows, ichida Git Bash)</li><li>GitHub hisobi (bepul) va Git Credential Manager (brauzer orqali kirish)</li><li>IntelliJ IDEA yoki VS Code (ichki Git paneli)</li><li>19-laboratoriyadagi Maven loyihasi</li><li>Shu sahifadagi Git simulyatori va Python topshiriqlari</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Nazariy eslatma</div><p>Uch hudud, asosiy buyruqlar, commit xabarlari qoidalari.</p></li>
+    <li><div class="st-title">Namunaviy topshiriq 1: lokal ombor</div><p>Qahramon loyihasida <code>git init</code> → <code>.gitignore</code> → birinchi commit.</p></li>
+    <li><div class="st-title">Git simulyatori: 7 ta missiya</div><p>Tarmoq, fast-forward, konflikt, push, pull — jonli graf bilan.</p></li>
+    <li><div class="st-title">Namunaviy topshiriq 2–3: GitHub va pull request</div><p>Remote ombor, CI (GitHub Actions) va PR jarayoni simulyatori.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar 1–7 va Boss</div><p>Git ichki mexanizmlarini Python’da dasturlash — har biri «Tekshirish»dan o‘tsin.</p></li>
+    <li><div class="st-title">Hisobot</div><p>GitHub ombori havolasi bilan Discord’dagi dars postiga yuboring.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">GitHub’dagi ochiq ombor havolasi: README.md, .gitignore, kamida 5 ta ma’noli commit</li>
+    <li data-pts="1"><code>git log --oneline --graph --all</code> natijasi: kamida bitta tarmoq va merge commit ko‘rinsin</li>
+    <li data-pts="1">Konfliktni hal qilish jarayoni: konflikt belgilari bor fayl va hal qilingan variant (ekran rasmlari)</li>
+    <li data-pts="1">Pull request havolasi (o‘zingizga yoki jamoadoshingizga) va GitHub Actions natijasi</li>
+    <li data-pts="1">Simulyator missiyalari, mustaqil topshiriqlar va Boss natijasi, xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>Git’ni tushunishning kaliti — <b>uch hudud</b>. Fayllaringiz ishchi papkada o‘zgaradi, <code>git add</code> ularni «sahnaga» (staging) chiqaradi, <code>git commit</code> esa sahnadagi holatni tarixga muhrlaydi. <code>git push</code> — tarixni GitHub’ga yuborish.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 210" role="img" aria-label="Git uch hududi va remote ombor">
+      <defs><marker id="a20ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#F59E0B"/></marker></defs>
+      <g font-family="Lora, serif" font-size="14" text-anchor="middle">
+        <rect x="10" y="40" width="140" height="80" rx="14" fill="#7C3AED" opacity=".25" stroke="#7C3AED"/>
+        <text x="80" y="75" fill="currentColor" font-weight="700">Ishchi papka</text><text x="80" y="96" fill="currentColor" font-size="12">working directory</text>
+        <rect x="190" y="40" width="140" height="80" rx="14" fill="#9333EA" opacity=".25" stroke="#9333EA"/>
+        <text x="260" y="75" fill="currentColor" font-weight="700">Staging</text><text x="260" y="96" fill="currentColor" font-size="12">index</text>
+        <rect x="370" y="40" width="140" height="80" rx="14" fill="#F59E0B" opacity=".25" stroke="#F59E0B"/>
+        <text x="440" y="75" fill="currentColor" font-weight="700">Lokal ombor</text><text x="440" y="96" fill="currentColor" font-size="12">.git (commit’lar)</text>
+        <rect x="550" y="40" width="120" height="80" rx="14" fill="#10B981" opacity=".25" stroke="#10B981"/>
+        <text x="610" y="75" fill="currentColor" font-weight="700">GitHub</text><text x="610" y="96" fill="currentColor" font-size="12">remote: origin</text>
+        <g stroke="#F59E0B" stroke-width="2" fill="none" marker-end="url(#a20ar)">
+          <path d="M150,60 L188,60"/><path d="M330,60 L368,60"/><path d="M510,60 L548,60"/>
+          <path d="M548,105 L512,105"/><path d="M368,140 Q260,190 150,120"/>
+        </g>
+        <g font-family="Fira Code, monospace" font-size="12" fill="currentColor">
+          <text x="170" y="30">git add</text><text x="350" y="30">git commit</text><text x="530" y="30">git push</text>
+          <text x="530" y="138">git fetch</text><text x="260" y="198">git switch / git restore / git merge</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>20.1-rasm.</b> Uch lokal hudud va remote ombor. <code>git pull</code> = <code>git fetch</code> + <code>git merge</code>.</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">20.1-jadval. Bugungi buyruqlar</div>
+  <table><thead><tr><th>Buyruq</th><th>Nima qiladi</th></tr></thead><tbody>
+    <tr><td><code>git config --global user.name "Ism Familiya"</code><br><code>git config --global user.email "pochta@misol.uz"</code></td><td>commit muallifi (bir marta sozlanadi)</td></tr>
+    <tr><td><code>git init</code> / <code>git clone URL</code></td><td>yangi ombor / mavjud omborning to‘liq nusxasi</td></tr>
+    <tr><td><code>git status</code>, <code>git diff</code></td><td>nima o‘zgardi, nima sahnada</td></tr>
+    <tr><td><code>git add fayl</code> / <code>git add .</code></td><td>o‘zgarishni staging’ga qo‘shish</td></tr>
+    <tr><td><code>git commit -m "xabar"</code></td><td>staging’dagi holatni tarixga yozish</td></tr>
+    <tr><td><code>git log --oneline --graph --all</code></td><td>tarix grafi</td></tr>
+    <tr><td><code>git switch -c yangi</code> (eski: <code>git checkout -b yangi</code>)</td><td>tarmoq yaratib, unga o‘tish</td></tr>
+    <tr><td><code>git merge tarmoq</code>, <code>git merge --abort</code></td><td>joriy tarmoqqa birlashtirish / bekor qilish</td></tr>
+    <tr><td><code>git remote add origin URL</code></td><td>remote omborni ulash</td></tr>
+    <tr><td><code>git push -u origin main</code>, <code>git pull</code>, <code>git fetch</code></td><td>yuborish (birinchi marta -u bilan), olish va birlashtirish, faqat olish</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Yaxshi commit xabari</span><p>Buyruq maylida, qisqa (≈50 belgigacha), nimani va nega o‘zgartirganingizni aytsin: <code>feat: Qahramon sinfiga davolanish qo‘shildi</code>, <code>fix: HP manfiy bo‘lib qolishi tuzatildi</code>, <code>test: zarbaOl uchun chegaraviy testlar</code>. Yomon: <code>update</code>, <code>asdf</code>, <code>tuzatdim</code>, <code>final2</code>. Ko‘p jamoalar <b>Conventional Commits</b> uslubidan foydalanadi: <code>tur(soha): tavsif</code>.</p></div>
+  <div class="w-tf" data-title="Isinish: 5 ta fikr"><script type="application/json">
+  [{"s":"Git va GitHub — bir narsa.","a":false,"e":"Git — kompyuteringizdagi dastur (VCS). GitHub — Git omborlarini saqlash va jamoaviy ishlash uchun veb-xizmat (GitLab, Bitbucket — muqobillari)."},
+   {"s":"<code>git add</code> qilinmagan o‘zgarish <code>git commit</code> ga kirmaydi.","a":true,"e":"Commit faqat staging’dagi holatni oladi. Kuzatilayotgan fayllar uchun qisqa yo‘l: <code>git commit -am \"…\"</code>."},
+   {"s":"Tarmoq (branch) yaratish loyihaning barcha fayllarini nusxalaydi.","a":false,"e":"Tarmoq — commit’ga ko‘rsatuvchi kichik yorliq. Shuning uchun Git’da tarmoq yaratish bir zumda."},
+   {"s":"<code>git pull</code> aslida <code>git fetch</code> va <code>git merge</code> ning birikmasi.","a":true,"e":"Avval remote o‘zgarishlar <code>origin/main</code> ga yuklanadi, so‘ng joriy tarmoqqa birlashtiriladi."},
+   {"s":"Kompilyatsiya qilingan <code>.class</code> fayllar va <code>target/</code> papkasini ham commit qilish kerak.","a":false,"e":"Ular manba koddan qayta yaratiladi — .gitignore ga yoziladi. Omborda faqat manba: .java, pom.xml, README."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Git va GitHub bilan ishlash" data-sub="20.1-ish">
+  <h2>Git va GitHub bilan ishlash</h2>
+
+  <h3>Namunaviy topshiriq 1. Qahramon loyihasini Git’ga topshiramiz</h3>
+  <ol class="steps">
+    <li><div class="st-title">Git’ni o‘rnating va o‘zingizni tanishtiring</div><p><code>git --version</code> versiyani ko‘rsatsin. Keyin bir martalik sozlamalar: ism, pochta va standart tarmoq nomi <code>main</code>.</p></li>
+    <li><div class="st-title">.gitignore yozing — init’dan oldin</div><p>Maven <code>target/</code> ga kompilyatsiya qiladi, IntelliJ <code>.idea/</code> va <code>*.iml</code> yaratadi — bular omborga kirmasin.</p></li>
+    <li><div class="st-title">init → status → add → commit</div><p>Har qadamdan keyin <code>git status</code> — u doim keyingi qadamni maslahat beradi.</p></li>
+  </ol>
+<pre class="code"><span class="code-cap">.gitignore — Java / Maven / IntelliJ loyihasi uchun</span># Maven natijalari
+target/
+
+# Kompilyatsiya qilingan fayllar va arxivlar
+*.class
+*.jar
+
+# IDE fayllari
+.idea/
+*.iml
+.vscode/
+
+# Operatsion tizim "axlati"
+.DS_Store
+Thumbs.db
+
+# Sirlar — hech qachon omborga!
+.env</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Git Bash — ~/qahramonlar</span></div><pre>$ git config --global user.name "Ali Valiyev"
+$ git config --global user.email "ali.valiyev@misol.uz"
+$ git config --global init.defaultBranch main
+$ git init
+Initialized empty Git repository in C:/Users/Ali/qahramonlar/.git/
+$ git status
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+	.gitignore
+	pom.xml
+	src/
+
+nothing added to commit but untracked files present (use "git add" to track)
+$ git add .
+warning: in the working copy of 'pom.xml', LF will be replaced by CRLF the next time Git touches it
+$ git commit -m "feat: Qahramon sinfi va JUnit testlari"
+[main (root-commit) 4b1d2e7] feat: Qahramon sinfi va JUnit testlari
+ 4 files changed, 132 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 pom.xml
+ create mode 100644 src/main/java/uz/adu/oyd/Qahramon.java
+ create mode 100644 src/test/java/uz/adu/oyd/QahramonTest.java
+$ git log --oneline
+4b1d2e7 (HEAD -&gt; main) feat: Qahramon sinfi va JUnit testlari</pre></div>
+  <div class="callout note"><span class="ct">«LF will be replaced by CRLF» — xato emasmi?</span><p>Yo‘q, bu ogohlantirish. Windows qator oxirini CRLF (<code>\r\n</code>), Linux/macOS — LF (<code>\n</code>) bilan yozadi. Git for Windows standart sozlamasi (<code>core.autocrlf=true</code>) omborda LF saqlab, ishchi papkada CRLF ko‘rsatadi — jamoada turli OT bo‘lsa ham farq «chiqmaydi». Commit’dagi xesh (<code>4b1d2e7</code>) har kimda boshqacha bo‘ladi: u mazmun, muallif va vaqtdan hisoblanadi.</p></div>
+
+  <h3>Laboratoriya: Git simulyatori va jonli commit grafi</h3>
+  <p>Quyida haqiqiy Git Bash’ga o‘xshash terminal. Buyruqlar va javoblar haqiqiy Git’niki kabi (soddalashtirilgan). Fayllarni <code>echo "matn" &gt; fayl</code> (ustiga yozish) va <code>echo "matn" &gt;&gt; fayl</code> (oxiriga qo‘shish) bilan o‘zgartirasiz, <code>cat fayl</code> — ko‘rish, <code>ls</code> — ro‘yxat. O‘ngda har bir commit, tarmoq va HEAD jonli grafda chiziladi. 7 ta missiyani bajaring — maslahatlar missiya ustiga bosilganda ochiladi.</p>
+  <div class="card" id="a20-git">
+    <style>
+      #a20-git .a20-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+      @media (max-width:860px){#a20-git .a20-g{grid-template-columns:1fr}}
+      #a20-git .a20-term{background:#0C0A14;color:#E5E7EB;border-radius:12px;border:1px solid #3B2A5C;font:13px/1.45 var(--f-mono);display:flex;flex-direction:column;height:430px}
+      #a20-git .a20-out{flex:1;overflow:auto;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+      #a20-git .a20-out .p{color:#4ADE80}#a20-git .a20-out .pb{color:#22D3EE}#a20-git .a20-out .pm{color:#C084FC}
+      #a20-git .a20-out .e{color:#F87171}#a20-git .a20-out .s{color:#FACC15}#a20-git .a20-out .gr{color:#4ADE80}#a20-git .a20-out .rd{color:#F87171}
+      #a20-git .a20-in{display:flex;align-items:center;gap:6px;border-top:1px solid #3B2A5C;padding:6px 10px}
+      #a20-git .a20-in input{flex:1;background:transparent;border:0;outline:0;color:#F3F4F6;font:13px var(--f-mono)}
+      #a20-git .a20-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+      #a20-git .a20-chips button{font:12px var(--f-mono);padding:3px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+      #a20-git .a20-graf{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);overflow:auto;min-height:200px;max-height:300px}
+      #a20-git .a20-mis{margin-top:10px;font-size:.9rem}
+      #a20-git .a20-mis details{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:5px 0}
+      #a20-git .a20-mis details.ok{border-color:#34D399;background:rgba(52,211,153,.08)}
+      #a20-git .a20-mis summary{cursor:pointer}
+      #a20-git .a20-mis code{font-size:.8rem}
+      #a20-git .a20-pr{height:8px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin:6px 0}
+      #a20-git .a20-pr i{display:block;height:100%;background:linear-gradient(90deg,#9333EA,#F59E0B);width:0;transition:width .4s}
+    </style>
+    <h4 style="margin-top:0">:ik-terminal: Git Bash simulyatori — ~/qahramonlar</h4>
+    <div class="a20-g">
+      <div>
+        <div class="a20-term"><div class="a20-out" aria-live="polite"></div><div class="a20-in"><span style="color:#C084FC">$</span><input type="text" aria-label="Git buyrug‘i" autocomplete="off" spellcheck="false" placeholder="buyruq yozing va Enter (yordam: help)"></div></div>
+        <div class="a20-chips"></div>
+        <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><button class="btn sm a20-dil" type="button">:ik-odam: Jamoadosh Dilnoza push qildi</button><button class="btn sm a20-reset" type="button">↻ Boshidan</button></div>
+      </div>
+      <div>
+        <div class="a20-graf"></div>
+        <div class="a20-mis"><b>Missiyalar: <span class="a20-n">0</span>/7</b><div class="a20-pr"><i></i></div><div class="a20-ml"></div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a20-git'); if(!W) return;
+    var out=W.querySelector('.a20-out'), inp=W.querySelector('input'), graf=W.querySelector('.a20-graf');
+    var URL0='https://github.com/talaba/qahramonlar.git';
+    var S, F, hist=[], hi=0;
+    function yangi(){
+      S={init:false, wd:{'README.md':'# Qahramonlar','Qahramon.java':'class Qahramon {\n    int hp = 100;\n}'}, idx:{}, C:{}, ord:[], br:{}, head:'main', merging:null, unm:{},
+         remote:null, rb:{}, track:{}, up:{}, known:{}, lanes:{main:0}, nl:1, seq:0};
+      F={log2:false,brc:false,ff:false,res:false,push:false,dil:false,pull:false,push2:false};
+    }
+    function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function yoz(t,c){ var d=document.createElement('div'); if(c) d.className=c; d.innerHTML=t; out.appendChild(d); out.scrollTop=out.scrollHeight; }
+    function chiq(t,c){ if(t===''||t==null) return; yoz(esc(t),c); }
+    function prompt(){ var b=S.init&&S.br.hasOwnProperty(S.head)||S.init?' <span class="pb">('+S.head+(S.merging?'|MERGING':'')+')</span>':''; return '<span class="p">talaba@ADU</span> <span class="pm">MINGW64</span> <span class="s">~/qahramonlar</span>'+(S.init?b:''); }
+    function hex(){ var h=''; for(var i=0;i<40;i++) h+='0123456789abcdef'[Math.floor(Math.random()*16)]; return h; }
+    function k(o){ var r={}; for(var x in o) r[x]=o[x]; return r; }
+    function headId(){ return S.br[S.head]||null; }
+    function tree(id){ return id? S.C[id].tree : {}; }
+    function s7(id){ return id.slice(0,7); }
+    function anc(id){ var r={}, st=[id]; while(st.length){ var x=st.pop(); if(!x||r[x]) continue; r[x]=1; S.C[x].p.forEach(function(p){st.push(p);}); } return r; }
+    function isAnc(a,b){ return !!anc(b)[a]; }
+    function base(a,b){ var A=anc(a), B=anc(b), c=Object.keys(A).filter(function(x){return B[x];});
+      c=c.filter(function(x){ return !c.some(function(y){ return y!==x && isAnc(x,y); }); });
+      c.sort(function(x,y){return S.C[y].n-S.C[x].n;}); return c[0]||null; }
+    function lane(key){ if(!(key in S.lanes)) S.lanes[key]=S.nl++; return S.lanes[key]; }
+    function qatorlar(t){ return t===undefined||t===''?[]:t.split('\n'); }
+    function stat(a,b){ // a: eski daraxt, b: yangi
+      var f=0,ins=0,del=0,cr=[];
+      Object.keys(k(a)).concat(Object.keys(b)).filter(function(x,i,arr){return arr.indexOf(x)===i;}).forEach(function(x){
+        if(a[x]===b[x]) return; f++; if(a[x]===undefined) cr.push(' create mode 100644 '+x);
+        var A=qatorlar(a[x]), B=qatorlar(b[x]), m={};
+        A.forEach(function(l){m[l]=(m[l]||0)+1;}); B.forEach(function(l){ if(m[l]) m[l]--; else ins++; });
+        for(var l in m) del+=m[l];
+      });
+      if(!f) return '';
+      var s=' '+f+' file'+(f>1?'s':'')+' changed';
+      if(ins) s+=', '+ins+' insertion'+(ins>1?'s':'')+'(+)';
+      if(del) s+=', '+del+' deletion'+(del>1?'s':'')+'(-)';
+      return s+(cr.length?'\n'+cr.join('\n'):'');
+    }
+    function yangiCommit(msg,parents,tr,key){
+      var id=hex(); S.C[id]={id:id,msg:msg,p:parents,tree:k(tr),n:S.seq++,lane:lane(key),t:new Date()}; S.ord.push(id); return id;
+    }
+    function dirty(){ var h=tree(headId()), r=[];
+      Object.keys(S.idx).forEach(function(f){ if(S.idx[f]!==h[f]||S.wd[f]!==S.idx[f]) r.push(f); });
+      Object.keys(h).forEach(function(f){ if(!(f in S.idx)&&r.indexOf(f)<0) r.push(f); }); return r; }
+    function status(){
+      var h=tree(headId()), st=[], un=[], ut=[], L=['On branch '+S.head];
+      if(!headId()) L.push('','No commits yet');
+      Object.keys(S.idx).sort().forEach(function(f){ if(S.unm[f]) return; if(!(f in h)) st.push('\tnew file:   '+f); else if(h[f]!==S.idx[f]) st.push('\tmodified:   '+f); });
+      Object.keys(S.idx).sort().forEach(function(f){ if(S.unm[f]) return; if(!(f in S.wd)) un.push('\tdeleted:    '+f); else if(S.wd[f]!==S.idx[f]) un.push('\tmodified:   '+f); });
+      Object.keys(S.wd).sort().forEach(function(f){ if(!(f in S.idx)) ut.push('\t'+f); });
+      var um=Object.keys(S.unm).sort();
+      if(S.merging){ if(um.length) L.push('You have unmerged paths.','  (fix conflicts and run "git commit")','  (use "git merge --abort" to abort the merge)'); else L.push('All conflicts fixed but you are still merging.','  (use "git commit" to conclude merge)'); }
+      if(st.length) L.push('','Changes to be committed:','  (use "git restore --staged <file>..." to unstage)'), L=L.concat(st.map(function(x){return '§g'+x;}));
+      if(um.length) L.push('','Unmerged paths:','  (use "git add <file>..." to mark resolution)'), L=L.concat(um.map(function(x){return '§r\tboth modified:   '+x;}));
+      if(un.length) L.push('','Changes not staged for commit:','  (use "git add <file>..." to update what will be committed)','  (use "git restore <file>..." to discard changes in working directory)'), L=L.concat(un.map(function(x){return '§r'+x;}));
+      if(ut.length) L.push('','Untracked files:','  (use "git add <file>..." to include in what will be committed)'), L=L.concat(ut.map(function(x){return '§r'+x;}));
+      L.push('');
+      if(!st.length&&!un.length&&!ut.length&&!um.length) L.push(headId()?'nothing to commit, working tree clean':'nothing to commit (create/copy files and use "git add" to track)');
+      else if(!st.length&&!um.length&&!S.merging) L.push(un.length?'no changes added to commit (use "git add" and/or "git commit -a")':'nothing added to commit but untracked files present (use "git add" to track)');
+      return L;
+    }
+    function chiqL(L){ L.forEach(function(x){ if(x.indexOf('§g')===0) chiq(x.slice(2),'gr'); else if(x.indexOf('§r')===0) chiq(x.slice(2),'rd'); else chiq(x===''?' ':x); }); }
+    function refs(id){ var r=[]; Object.keys(S.br).sort().forEach(function(b){ if(S.br[b]===id) r.push(b===S.head?'HEAD -> '+b:b); });
+      r.sort(function(a,b){return (b.indexOf('HEAD')===0)-(a.indexOf('HEAD')===0);});
+      Object.keys(S.track).sort().forEach(function(t){ if(S.track[t]===id) r.push(t); }); return r; }
+    function ichki(){ // ma’lum commitlar
+      Object.keys(S.br).forEach(function(b){ if(S.br[b]) for(var x in anc(S.br[b])) S.known[x]=1; });
+      Object.keys(S.track).forEach(function(t){ for(var x in anc(S.track[t])) S.known[x]=1; });
+    }
+    function sana(d){ var D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      function z(n){return (n<10?'0':'')+n;} var o=-d.getTimezoneOffset(), sg=o>=0?'+':'-'; o=Math.abs(o);
+      return D[d.getDay()]+' '+M[d.getMonth()]+' '+d.getDate()+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())+' '+d.getFullYear()+' '+sg+z(Math.floor(o/60))+z(o%60); }
+    function birlashtir(nomi, tid, xabar){
+      var h=headId();
+      if(isAnc(tid,h)) { chiq('Already up to date.'); return; }
+      var d=dirty(); if(d.length){ chiq('error: Your local changes to the following files would be overwritten by merge:\n\t'+d.join('\n\t')+'\nPlease commit your changes or stash them before you merge.\nAborting','e'); return; }
+      if(isAnc(h,tid)){ var eski=tree(h); S.br[S.head]=tid; S.idx=k(tree(tid)); S.wd=k(tree(tid)); for(var f in S.wd){}
+        chiq('Updating '+s7(h)+'..'+s7(tid)+'\nFast-forward\n'+stat(eski,tree(tid))); F.ff=true; return 'ff'; }
+      var b=tree(base(h,tid)), o=tree(h), t=tree(tid), nt={}, kon=[];
+      Object.keys(k(o)).concat(Object.keys(t)).filter(function(x,i,a){return a.indexOf(x)===i;}).sort().forEach(function(f){
+        var B=b[f],O=o[f],T=t[f];
+        if(O===T) nt[f]=O; else if(O===B) nt[f]=T; else if(T===B) nt[f]=O;
+        else { kon.push(f); var A=qatorlar(O), Z=qatorlar(T), p=0, s=0;
+          while(p<A.length&&p<Z.length&&A[p]===Z[p]) p++;
+          while(s<A.length-p&&s<Z.length-p&&A[A.length-1-s]===Z[Z.length-1-s]) s++;
+          nt[f]=A.slice(0,p).concat(['<<<<<<< HEAD'],A.slice(p,A.length-s),['======='],Z.slice(p,Z.length-s),['>>>>>>> '+nomi],A.slice(A.length-s)).join('\n'); }
+        if(nt[f]===undefined) delete nt[f];
+      });
+      if(kon.length){
+        S.merging={t:tid,msg:xabar,kon:true}; S.unm={}; kon.forEach(function(f){S.unm[f]=1;});
+        Object.keys(nt).forEach(function(f){ S.wd[f]=nt[f]; if(!S.unm[f]) S.idx[f]=nt[f]; });
+        chiq(kon.map(function(f){return 'Auto-merging '+f+'\nCONFLICT (content): Merge conflict in '+f;}).join('\n')+'\nAutomatic merge failed; fix conflicts and then commit the result.','e');
+        return 'kon';
+      }
+      var id=yangiCommit(xabar,[h,tid],nt,S.head); S.br[S.head]=id; S.idx=k(nt); S.wd=k(nt);
+      chiq("Merge made by the 'ort' strategy.\n"+stat(o,nt)); return 'mc';
+    }
+    function tok(s){ var r=[], m, re=/"([^"]*)"|'([^']*)'|(>>|>)|(\S+)/g; while((m=re.exec(s))) r.push(m[1]!==undefined?m[1]:m[2]!==undefined?m[2]:m[3]||m[4]); return r; }
+    function git(a){
+      var c=a[0];
+      if(c==='init'){ if(S.init){ chiq('Reinitialized existing Git repository in C:/Users/talaba/qahramonlar/.git/'); return; } S.init=true; chiq('Initialized empty Git repository in C:/Users/talaba/qahramonlar/.git/'); return; }
+      if(c==='--version'||c==='version'){ chiq('git version 2.47.1.windows.1'); return; }
+      if(c==='config'){ return; }
+      if(!S.init){ chiq('fatal: not a git repository (or any of the parent directories): .git','e'); return; }
+      if(c==='status'){ chiqL(status()); return; }
+      if(c==='add'){
+        if(a.length<2){ chiq('Nothing specified, nothing added.\nhint: Maybe you wanted to say \'git add .\'?'); return; }
+        var fs=(a[1]==='.'||a[1]==='-A'||a[1]==='--all')?Object.keys(S.wd).concat(Object.keys(S.idx)):a.slice(1);
+        for(var i=0;i<fs.length;i++){ var f=fs[i]; if(!(f in S.wd)&&!(f in S.idx)){ chiq("fatal: pathspec '"+f+"' did not match any files",'e'); return; } }
+        fs.forEach(function(f){ if(f in S.wd) S.idx[f]=S.wd[f]; else delete S.idx[f]; delete S.unm[f]; }); return;
+      }
+      if(c==='restore'){
+        if(a[1]==='--staged'){ var h=tree(headId()); a.slice(2).forEach(function(f){ if(f in h) S.idx[f]=h[f]; else delete S.idx[f]; }); return; }
+        a.slice(1).forEach(function(f){ if(f in S.idx) S.wd[f]=S.idx[f]; }); return;
+      }
+      if(c==='commit'){
+        var mi=a.indexOf('-m'), am=a.indexOf('-am'); if(am>=0){ mi=am; Object.keys(S.idx).forEach(function(f){ if(f in S.wd&&!S.unm[f]) S.idx[f]=S.wd[f]; }); }
+        var msg=mi>=0?a[mi+1]:null;
+        if(S.merging&&Object.keys(S.unm).length){ chiq("error: Committing is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict.",'e'); return; }
+        var h=headId(), ht=tree(h);
+        var o=Object.keys(k(ht)).concat(Object.keys(S.idx)).some(function(f){return ht[f]!==S.idx[f];});
+        if(!o&&!S.merging){ chiqL(status()); return; }
+        if(!msg){ if(S.merging) msg=S.merging.msg; else { chiq('Aborting commit due to empty commit message. (simulyatorda -m "xabar" yozing)','e'); return; } }
+        var par=h?[h]:[]; if(S.merging) par.push(S.merging.t);
+        var id=yangiCommit(msg,par,S.idx,S.head); S.br[S.head]=id;
+        chiq('['+S.head+(h?'':' (root-commit)')+' '+s7(id)+'] '+msg+'\n'+stat(ht,S.idx));
+        if(S.merging){ var toza=!Object.keys(S.idx).some(function(f){return /^(<<<<<<<|=======|>>>>>>>)/m.test(S.idx[f]);});
+          if(S.merging.kon&&toza) F.res=true;
+          if(!toza) chiq('Diqqat: commit ichida konflikt belgilari qoldi! Faylni tozalab, yangi commit qiling.','s');
+          if(S.merging.pull&&F.dil&&isAnc(S.dilId,id)) F.pull=true;
+          S.merging=null; S.unm={}; }
+        if(S.head!=='main') F.brc=true;
+        return;
+      }
+      if(c==='log'){
+        var one=a.indexOf('--oneline')>=0, all=a.indexOf('--all')>=0;
+        if(!headId()){ chiq("fatal: your current branch '"+S.head+"' does not have any commits yet",'e'); return; }
+        var r={}; [headId()].concat(all?Object.keys(S.br).map(function(b){return S.br[b];}).concat(Object.keys(S.track).map(function(t){return S.track[t];})):[]).forEach(function(x){ if(x) for(var y in anc(x)) r[y]=1; });
+        var L=Object.keys(r).sort(function(x,y){return S.C[y].n-S.C[x].n;});
+        L.forEach(function(id){ var rf=refs(id), d=rf.length?' ('+rf.join(', ')+')':'';
+          if(one) yoz('<span class="s">'+s7(id)+'</span>'+esc(d)+' '+esc(S.C[id].msg));
+          else { yoz('<span class="s">commit '+id+esc(d)+'</span>'); if(S.C[id].p.length>1) chiq('Merge: '+S.C[id].p.map(s7).join(' ')); chiq('Author: '+(S.C[id].dil?'Dilnoza <dilnoza@misol.uz>':'Talaba <talaba@misol.uz>')+'\nDate:   '+sana(S.C[id].t)+'\n\n    '+S.C[id].msg+'\n '); } });
+        if(a.indexOf('--graph')>=0) chiq('(grafni o‘ng tomondagi jonli sxemada ko‘ring)','s');
+        if(L.length>=2) F.log2=true; return;
+      }
+      if(c==='branch'){
+        if(a.length===1||a[1]==='--list'){ Object.keys(S.br).sort().forEach(function(b){ if(b===S.head) yoz('* <span class="gr">'+esc(b)+'</span>'); else chiq('  '+b); }); return; }
+        if(a[1]==='-a'){ Object.keys(S.br).sort().forEach(function(b){ chiq((b===S.head?'* ':'  ')+b); }); Object.keys(S.track).sort().forEach(function(t){ yoz('  <span class="rd">remotes/'+esc(t)+'</span>'); }); return; }
+        if(a[1]==='-d'||a[1]==='-D'){ var n=a[2]; if(!(n in S.br)){ chiq("error: branch '"+n+"' not found",'e'); return; }
+          if(n===S.head){ chiq("error: Cannot delete branch '"+n+"' checked out at 'C:/Users/talaba/qahramonlar'",'e'); return; }
+          if(a[1]==='-d'&&!isAnc(S.br[n],headId())){ chiq("error: the branch '"+n+"' is not fully merged.\nIf you are sure you want to delete it, run 'git branch -D "+n+"'",'e'); return; }
+          chiq('Deleted branch '+n+' (was '+s7(S.br[n])+').'); delete S.br[n]; return; }
+        var nm=a[1]; if(!headId()){ chiq("fatal: not a valid object name: '"+S.head+"'",'e'); return; }
+        if(nm in S.br){ chiq("fatal: a branch named '"+nm+"' already exists",'e'); return; }
+        S.br[nm]=headId(); return;
+      }
+      if(c==='checkout'||c==='switch'){
+        var cr=(c==='checkout'&&a[1]==='-b')||(c==='switch'&&(a[1]==='-c'||a[1]==='--create')), n=cr?a[2]:a[1];
+        if(!n){ chiq('fatal: missing branch name','e'); return; }
+        if(S.merging){ chiq('error: you need to resolve your current index first','e'); return; }
+        if(cr){ if(n in S.br){ chiq("fatal: a branch named '"+n+"' already exists",'e'); return; }
+          if(!headId()){ S.head=n; chiq("Switched to a new branch '"+n+"'"); return; }
+          S.br[n]=headId(); S.head=n; chiq("Switched to a new branch '"+n+"'"); return; }
+        if(!(n in S.br)){ var tr='origin/'+n; if(S.track[tr]){ S.br[n]=S.track[tr]; S.up[n]=tr; } else { chiq(c==='switch'?'fatal: invalid reference: '+n:"error: pathspec '"+n+"' did not match any file(s) known to git",'e'); return; } }
+        if(n===S.head){ chiq("Already on '"+n+"'"); return; }
+        var hT=tree(headId()), tT=tree(S.br[n]), d=dirty().filter(function(f){return hT[f]!==tT[f];});
+        if(d.length){ chiq('error: Your local changes to the following files would be overwritten by checkout:\n\t'+d.join('\n\t')+'\nPlease commit your changes or stash them before you switch branches.\nAborting','e'); return; }
+        var nw={}, ni={}; for(var f in tT){ nw[f]=tT[f]; ni[f]=tT[f]; }
+        dirty().forEach(function(f){ if(f in S.wd) nw[f]=S.wd[f]; if(f in S.idx) ni[f]=S.idx[f]; });
+        Object.keys(S.wd).forEach(function(f){ if(!(f in S.idx)) nw[f]=S.wd[f]; });
+        S.wd=nw; S.idx=ni; S.head=n; chiq("Switched to branch '"+n+"'"+(S.up[n]?"\nYour branch is up to date with '"+S.up[n]+"'.":'')); return;
+      }
+      if(c==='merge'){
+        if(a[1]==='--abort'){ if(!S.merging){ chiq('fatal: There is no merge to abort (MERGE_HEAD missing).','e'); return; } S.idx=k(tree(headId())); S.wd=k(tree(headId())); S.merging=null; S.unm={}; return; }
+        if(S.merging){ chiq('error: Merging is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use \'git add/rm <file>\'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict.','e'); return; }
+        var n=a[1]; if(!n){ chiq('fatal: No remote for the current branch.','e'); return; }
+        var tid=S.br[n]||S.track[n]; if(!tid){ chiq('merge: '+n+' - not something we can merge','e'); return; }
+        if(!headId()){ chiq('fatal: no commits yet','e'); return; }
+        birlashtir(n,tid,"Merge branch '"+n+"'"); return;
+      }
+      if(c==='remote'){
+        if(a[1]==='add'){ if(S.remote){ chiq('error: remote origin already exists.','e'); return; } if(a[2]!=='origin'||!a[3]){ chiq('usage: git remote add origin <url>','e'); return; } S.remote=a[3]; return; }
+        if(a[1]==='-v'){ if(S.remote) chiq('origin\t'+S.remote+' (fetch)\norigin\t'+S.remote+' (push)'); return; }
+        if(S.remote) chiq('origin'); return;
+      }
+      if(c==='push'){
+        if(!S.remote){ chiq('fatal: No configured push destination.\nEither specify the URL from the command-line or configure a remote repository using\n\n    git remote add <name> <url>\n\nand then push using the remote name\n\n    git push <name>','e'); return; }
+        var u=a.indexOf('-u')>=0||a.indexOf('--set-upstream')>=0, rest=a.filter(function(x){return x[0]!=='-';}).slice(1), b;
+        if(rest.length>=2) b=rest[1]; else if(S.up[S.head]) b=S.head; else { chiq('fatal: The current branch '+S.head+' has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin '+S.head+'\n','e'); return; }
+        var L=S.br[b]; if(!L){ chiq('error: src refspec '+b+' does not match any\nerror: failed to push some refs to \''+S.remote+'\'','e'); return; }
+        var R=S.rb[b], m;
+        if(R===L){ chiq('Everything up-to-date'); }
+        else if(R&&!isAnc(R,L)){ chiq('To '+S.remote+'\n ! [rejected]        '+b+' -> '+b+' (fetch first)\nerror: failed to push some refs to \''+S.remote+'\'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: \'git pull\' before pushing again.','e'); return; }
+        else { var nn=Object.keys(anc(L)).length; chiq('Enumerating objects: '+(nn*3)+', done.\nWriting objects: 100% ('+(nn*3)+'/'+(nn*3)+'), done.\nTo '+S.remote+'\n'+(R?'   '+s7(R)+'..'+s7(L)+'  '+b+' -> '+b:' * [new branch]      '+b+' -> '+b)); }
+        S.rb[b]=L; S.track['origin/'+b]=L; if(u){ S.up[b]='origin/'+b; chiq("branch '"+b+"' set up to track 'origin/"+b+"'."); }
+        if(b==='main'){ F.push=true; if(F.pull) F.push2=true; } return;
+      }
+      if(c==='fetch'||c==='pull'){
+        if(!S.remote){ chiq("fatal: 'origin' does not appear to be a git repository\nfatal: Could not read from remote repository.",'e'); return; }
+        var ch=[]; Object.keys(S.rb).forEach(function(b){ var t='origin/'+b; if(S.track[t]!==S.rb[b]){ ch.push((S.track[t]?'   '+s7(S.track[t])+'..'+s7(S.rb[b])+'  ':' * [new branch]      ')+b+'       -> '+t); S.track[t]=S.rb[b]; } });
+        if(ch.length) chiq('From '+S.remote.replace(/\.git$/,'')+'\n'+ch.join('\n'));
+        if(c==='fetch') return;
+        if(!S.up[S.head]){ chiq('There is no tracking information for the current branch.\nPlease specify which branch you want to merge with.\n\n    git branch --set-upstream-to=origin/'+S.head+' '+S.head+'\n','e'); return; }
+        if(S.merging){ chiq('error: You have not concluded your merge (MERGE_HEAD exists).','e'); return; }
+        var r=birlashtir(S.up[S.head],S.track[S.up[S.head]],"Merge branch '"+S.head+"' of "+S.remote.replace(/\.git$/,''));
+        if(S.merging) S.merging.pull=true;
+        if((r==='ff'||r==='mc')&&F.dil&&isAnc(S.dilId,headId())) F.pull=true; return;
+      }
+      if(c==='diff'){ var any=false; Object.keys(S.idx).sort().forEach(function(f){ if(f in S.wd&&S.wd[f]!==S.idx[f]){ any=true;
+        yoz('<b>diff --git a/'+esc(f)+' b/'+esc(f)+'</b>'); qatorlar(S.idx[f]).forEach(function(l){ if(qatorlar(S.wd[f]).indexOf(l)<0) chiq('-'+l,'rd'); }); qatorlar(S.wd[f]).forEach(function(l){ if(qatorlar(S.idx[f]).indexOf(l)<0) chiq('+'+l,'gr'); }); } }); return; }
+      if(c==='clone'){ chiq('fatal: destination path already exists and is not an empty directory. (simulyatorda clone o‘rniga init + remote add ishlating)','e'); return; }
+      chiq("git: '"+c+"' is not a git command. See 'git --help'.",'e');
+    }
+    function bajar(s){
+      yoz(prompt()); yoz('<span class="pm">$</span> '+esc(s));
+      var a=tok(s); if(!a.length) return;
+      if(a[0]==='git'){ git(a.slice(1)); }
+      else if(a[0]==='ls'){ chiq(Object.keys(S.wd).sort().join('  ')); }
+      else if(a[0]==='cat'){ if(a[1] in S.wd) chiq(S.wd[a[1]]); else chiq('cat: '+a[1]+': No such file or directory','e'); }
+      else if(a[0]==='echo'){ var i=a.indexOf('>'), j=a.indexOf('>>'), p=i>=0?i:j;
+        if(p<0){ chiq(a.slice(1).join(' ')); }
+        else { var f=a[p+1], t=a.slice(1,p).join(' '); if(!f){ chiq('bash: syntax error near unexpected token `newline\'','e'); return; }
+          if(j>=0&&f in S.wd&&S.wd[f]!=='') S.wd[f]+= '\n'+t; else S.wd[f]=t; } }
+      else if(a[0]==='clear'){ out.innerHTML=''; }
+      else if(a[0]==='help'||a[0]==='yordam'){ chiq('Simulyator buyruqlari:\n  ls | cat FAYL | echo "matn" > FAYL | echo "matn" >> FAYL | clear\n  git init | status | add FAYL|. | commit -m "xabar" | commit -am "xabar" | log [--oneline] [--all]\n  git diff | restore FAYL | restore --staged FAYL\n  git branch [NOM] | branch -d NOM | switch [-c] NOM | checkout [-b] NOM\n  git merge NOM | merge --abort\n  git remote add origin URL | remote -v | push [-u origin NOM] | fetch | pull','s'); }
+      else if(a[0]==='nano'||a[0]==='vim'||a[0]==='code'||a[0]==='notepad'){ chiq('Bu simulyatorda fayl echo bilan o‘zgartiriladi: echo "matn" > '+(a[1]||'fayl'),'s'); }
+      else chiq('bash: '+a[0]+': command not found','e');
+      ichki(); chizGraf(); missiya();
+    }
+    var RANG=['#F59E0B','#A855F7','#22D3EE','#F472B6','#4ADE80','#FB7185'];
+    function chizGraf(){
+      var L=S.ord.filter(function(id){return S.known[id];});
+      if(!L.length){ graf.innerHTML='<div style="padding:16px;color:var(--text-2);font-size:.9rem">Commit grafi shu yerda paydo bo‘ladi.<br>Boshlang: <code>git init</code></div>'; return; }
+      var maxR=1, pos={}; L.forEach(function(id){ maxR=Math.max(maxR,refs(id).length); });
+      var top=14+maxR*17, lanesUsed=0; L.forEach(function(id,i){ pos[id]={x:30+i*62,y:top+S.C[id].lane*48}; lanesUsed=Math.max(lanesUsed,S.C[id].lane); });
+      var w=60+L.length*62, h=top+lanesUsed*48+40, s='<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" style="display:block;max-width:none;font-family:Fira Code,monospace">';
+      L.forEach(function(id){ S.C[id].p.forEach(function(p){ if(!pos[p]) return; var a=pos[p], b=pos[id], mx=(a.x+b.x)/2;
+        s+='<path d="M'+a.x+','+a.y+' C'+mx+','+a.y+' '+mx+','+b.y+' '+b.x+','+b.y+'" fill="none" stroke="'+RANG[S.C[id].lane%6]+'" stroke-width="2.5" opacity=".8"/>'; }); });
+      var hd=headId();
+      L.forEach(function(id){ var p=pos[id], c=RANG[S.C[id].lane%6];
+        s+='<g><title>'+esc(s7(id)+' '+S.C[id].msg)+'</title>';
+        if(S.C[id].p.length>1) s+='<circle cx="'+p.x+'" cy="'+p.y+'" r="12" fill="none" stroke="'+c+'" stroke-width="2"/>';
+        s+='<circle cx="'+p.x+'" cy="'+p.y+'" r="8" fill="'+(id===hd?'#fff':c)+'" stroke="'+c+'" stroke-width="3"/>';
+        s+='<text x="'+p.x+'" y="'+(p.y+24)+'" font-size="9" text-anchor="middle" fill="currentColor" opacity=".7">'+s7(id)+'</text></g>';
+        refs(id).forEach(function(r,j){ var yy=p.y-16-j*17, isH=r.indexOf('HEAD')===0, isR=r.indexOf('origin/')===0, tw=r.length*6.4+10;
+          s+='<rect x="'+(p.x-tw/2)+'" y="'+(yy-11)+'" width="'+tw+'" height="15" rx="4" fill="'+(isH?'#16A34A':isR?'#B91C1C':'#6D28D9')+'"/><text x="'+p.x+'" y="'+yy+'" font-size="10.5" text-anchor="middle" fill="#fff">'+esc(r)+'</text>'; });
+      });
+      graf.innerHTML=s+'</svg>'; graf.scrollLeft=graf.scrollWidth;
+    }
+    var MIS=[
+      ['Birinchi commit', function(){ return S.ord.some(function(id){return !S.C[id].dil;}); }, '<code>git init</code> → <code>git status</code> → <code>git add .</code> → <code>git commit -m "feat: loyiha skeleti"</code>'],
+      ['Ikkinchi commit va tarix', function(){ return F.log2; }, '<code>echo "Qahramonlar RPG loyihasi" &gt;&gt; README.md</code> → <code>git add README.md</code> → <code>git commit -m "docs: README"</code> → <code>git log --oneline</code>'],
+      ['Tarmoqda ishlash', function(){ return F.brc; }, '<code>git switch -c feature/qurol</code> → <code>echo "class Qurol {}" &gt; Qurol.java</code> → <code>git add .</code> → <code>git commit -m "feat: Qurol sinfi"</code>'],
+      ['Fast-forward merge', function(){ return F.ff; }, '<code>git switch main</code> → <code>git merge feature/qurol</code> (main o‘zgarmagan bo‘lsa — fast-forward). So‘ng <code>git branch -d feature/qurol</code>'],
+      ['Konfliktni hal qilish', function(){ return F.res; }, '<code>git switch -c feature/hp</code> → <code>echo "    int hp = 150;" &gt; Qahramon.java</code> → <code>git commit -am "feat: hp 150"</code> → <code>git switch main</code> → <code>echo "    int hp = 120;" &gt; Qahramon.java</code> → <code>git commit -am "fix: hp 120"</code> → <code>git merge feature/hp</code> → <code>cat Qahramon.java</code> → <code>echo "    int hp = 130;" &gt; Qahramon.java</code> → <code>git add Qahramon.java</code> → <code>git commit -m "merge: hp kelishildi"</code>'],
+      ['GitHub’ga push', function(){ return F.push; }, '<code>git remote add origin https://github.com/talaba/qahramonlar.git</code> → <code>git push -u origin main</code>'],
+      ['Jamoadosh bilan sinxron', function(){ return F.pull&&F.push2; }, '«Jamoadosh Dilnoza push qildi» tugmasini bosing → o‘zingiz ham commit qiling: <code>echo "Qilich: 25 zarba" &gt; Qurol.java</code>, <code>git add .</code>, <code>git commit -m "feat: qilich zarbasi"</code> → <code>git push</code> (rad etiladi!) → <code>git pull</code> (merge commit) → <code>git push</code>']
+    ];
+    var mlist=W.querySelector('.a20-ml');
+    MIS.forEach(function(m,i){ var d=document.createElement('details'); d.innerHTML='<summary><b>'+(i+1)+'.</b> '+m[0]+' <span class="a20-st"></span></summary><div style="margin-top:4px">'+m[2]+'</div>'; mlist.appendChild(d); });
+    function missiya(){ var n=0; MIS.forEach(function(m,i){ var ok=m[1](), d=mlist.children[i]; d.className=ok?'ok':''; d.querySelector('.a20-st').textContent=ok?'✓':''; if(ok) n++; });
+      W.querySelector('.a20-n').textContent=n; W.querySelector('.a20-pr i').style.width=(n*100/7)+'%';
+      if(n===7&&!S.tabr){ S.tabr=1; chiq('*** Barcha 7 missiya bajarildi! Siz endi Git qahramonisiz. ***','s'); } }
+    W.querySelector('.a20-dil').addEventListener('click',function(){
+      if(!S.remote||!S.rb.main){ yoz('<span class="s">[GitHub] Avval omborni GitHub’ga push qiling (6-missiya) — Dilnoza unda ishlaydi.</span>'); return; }
+      var t=k(tree(S.rb.main)); t['README.md']=(t['README.md']?t['README.md']+'\n':'')+'O‘rnatish: mvn test';
+      var id=yangiCommit('docs: o‘rnatish yo‘riqnomasi (Dilnoza)',[S.rb.main],t,'origin/main'); S.C[id].dil=true; S.rb.main=id; S.dilId=id; F.dil=true;
+      yoz('<span class="s">[GitHub] Dilnoza main tarmog‘iga push qildi: '+s7(id)+' docs: o‘rnatish yo‘riqnomasi. Sizning lokal omboringiz bundan hali bexabar — git fetch yoki git pull kerak.</span>');
+      chizGraf(); missiya();
+    });
+    W.querySelector('.a20-reset').addEventListener('click',function(){ yangi(); out.innerHTML=''; yoz('<span class="s">Yangi sessiya. Papkada: README.md, Qahramon.java. Boshlash: git init</span>'); chizGraf(); missiya(); });
+    ['git status','git add .','git commit -m ""','git log --oneline --all','git branch','git switch -c feature/','git merge ','cat Qahramon.java','git push -u origin main','git pull','help'].forEach(function(c){
+      var b=document.createElement('button'); b.type='button'; b.textContent=c; b.addEventListener('click',function(){ inp.value=c; inp.focus(); var p=c.indexOf('""'); if(p>=0) inp.setSelectionRange(p+1,p+1); }); W.querySelector('.a20-chips').appendChild(b); });
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){ var v=inp.value.trim(); inp.value=''; if(v){ hist.push(v); hi=hist.length; } bajar(v); }
+      else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=hist[hi]; } e.preventDefault(); }
+      else if(e.key==='ArrowDown'){ if(hi<hist.length-1){ hi++; inp.value=hist[hi]; } else { hi=hist.length; inp.value=''; } e.preventDefault(); }
+    });
+    yangi(); yoz('<span class="s">Papkada: README.md, Qahramon.java. Boshlash: git init  (barcha buyruqlar: help)</span>'); chizGraf(); missiya();
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Konflikt belgilari qanday o‘qiladi?</span><p><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> dan <code>=======</code> gacha — <b>sizning</b> (joriy tarmoq) varianti, <code>=======</code> dan <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/hp</code> gacha — <b>birlashtirilayotgan</b> tarmoq varianti. Hal qilish = faylni yakuniy ko‘rinishga keltirish (bittasini, ikkalasini yoki yangi variantni qoldirish) va <b>barcha uchta belgi qatorini o‘chirish</b>, so‘ng <code>git add</code> + <code>git commit</code>. IntelliJ’da buni «Merge» oynasida uch ustunli ko‘rinishda qilasiz: chapda sizniki, o‘ngda ularniki, o‘rtada natija.</p></div>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Git Bash — haqiqiy konflikt va uning grafi</span></div><pre>$ git merge feature/hp
+Auto-merging src/main/java/uz/adu/oyd/Qahramon.java
+CONFLICT (content): Merge conflict in src/main/java/uz/adu/oyd/Qahramon.java
+Automatic merge failed; fix conflicts and then commit the result.
+$ git status
+On branch main
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add &lt;file&gt;..." to mark resolution)
+	both modified:   src/main/java/uz/adu/oyd/Qahramon.java
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git add src/main/java/uz/adu/oyd/Qahramon.java
+$ git commit -m "merge: maxHp qiymati kelishildi"
+[main 9c41f0a] merge: maxHp qiymati kelishildi
+$ git log --oneline --graph --all
+*   9c41f0a (HEAD -&gt; main) merge: maxHp qiymati kelishildi
+|\
+| * 51e7b3d (feature/hp) feat: maxHp 150 ga oshirildi
+* | 0d2c9aa fix: maxHp 120
+|/
+* 4b1d2e7 feat: Qahramon sinfi va JUnit testlari</pre></div>
+
+  <h3>Namunaviy topshiriq 2. GitHub’ga chiqamiz: remote, push va CI</h3>
+  <ol class="steps">
+    <li><div class="st-title">GitHub’da bo‘sh ombor yarating</div><p><i>New repository</i> → nomi <code>qahramonlar</code>, Public, README <b>qo‘shmang</b> (lokal omborda allaqachon tarix bor). GitHub ko‘rsatgan URL’ni nusxalang.</p></li>
+    <li><div class="st-title">Ulang va yuboring</div><p><code>git remote add origin URL</code>, <code>git push -u origin main</code>. Birinchi marta Git Credential Manager brauzer oynasini ochib, GitHub’ga kirishni so‘raydi. Diqqat: GitHub 2021-yildan beri Git operatsiyalarida hisob parolini qabul qilmaydi — brauzer orqali kirish, shaxsiy token (PAT) yoki SSH kalit kerak.</p></li>
+    <li><div class="st-title">CI qo‘shing</div><p><code>.github/workflows/ci.yml</code> faylini yarating va commit + push qiling — endi har bir push va PR’da GitHub serveri <code>mvn test</code> ni o‘zi ishga tushiradi (19-laboratoriyadagi testlaringiz «qo‘riqchiga» aylanadi).</p></li>
+  </ol>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Git Bash — birinchi push</span></div><pre>$ git remote add origin https://github.com/alivaliyev/qahramonlar.git
+$ git push -u origin main
+Enumerating objects: 23, done.
+Counting objects: 100% (23/23), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (14/14), done.
+Writing objects: 100% (23/23), 3.12 KiB | 1.56 MiB/s, done.
+Total 23 (delta 2), reused 0 (delta 0), pack-reused 0
+remote: Resolving deltas: 100% (2/2), done.
+To https://github.com/alivaliyev/qahramonlar.git
+ * [new branch]      main -&gt; main
+branch 'main' set up to track 'origin/main'.</pre></div>
+<pre class="code"><span class="code-cap">.github/workflows/ci.yml — GitHub Actions: har push’da testlar</span>name: Java CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: maven
+      - name: Testlarni ishga tushirish
+        run: mvn -B test</pre>
+
+  <h3>Namunaviy topshiriq 3. Pull request: g‘oyadan main’gacha</h3>
+  <p>Jamoada hech kim <code>main</code> ga to‘g‘ridan-to‘g‘ri push qilmaydi. Ish tartibi (GitHub flow): issue → tarmoq → commit’lar → push → <b>pull request</b> → CI → kod ko‘rigi → merge → tarmoqni o‘chirish. Quyidagi simulyatorda shu yo‘lni o‘ting: siz Aziz, «Kutubxona» loyihasida jarima hisoblash vazifasini (issue #12) bajardingiz.</p>
+  <div class="card" id="a20-pr">
+    <style>
+      #a20-pr .a20p-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+      #a20-pr .a20p-b{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:.85rem;color:#fff;background:#6B7280}
+      #a20-pr .a20p-b.op{background:#1F883D}#a20-pr .a20p-b.mg{background:#8250DF}#a20-pr .a20p-b.dr{background:#6B7280}
+      #a20-pr .a20p-tl{border-left:2px solid var(--line);margin:12px 0 0 10px;padding-left:16px}
+      #a20-pr .a20p-it{position:relative;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:.92rem}
+      #a20-pr .a20p-it:before{content:"";position:absolute;left:-24px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+      #a20-pr .a20p-it.ok:before{background:#1F883D}#a20-pr .a20p-it.bad:before{background:#CF222E}#a20-pr .a20p-it.mg:before{background:#8250DF}
+      #a20-pr .a20p-ch{font-family:var(--f-mono);font-size:.83rem;white-space:pre-wrap;background:#0C0A14;color:#E5E7EB;border-radius:8px;padding:8px 10px;margin-top:6px}
+      #a20-pr .a20p-ch .g{color:#4ADE80}#a20-pr .a20p-ch .r{color:#F87171}
+      #a20-pr .a20p-op{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+      #a20-pr .a20p-op button{text-align:left}
+      #a20-pr input[type=text],#a20-pr textarea,#a20-pr select{width:100%;box-sizing:border-box;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit}
+      #a20-pr textarea{min-height:96px;font-family:var(--f-mono);font-size:.85rem}
+      #a20-pr .a20p-fb{margin-top:6px;font-size:.88rem}
+      #a20-pr .a20p-steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+      #a20-pr .a20p-steps span{font-size:.78rem;padding:3px 8px;border-radius:999px;border:1px solid var(--line)}
+      #a20-pr .a20p-steps span.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+      #a20-pr .a20p-steps span.dn{border-color:#1F883D;color:#1F883D}
+    </style>
+    <h4 style="margin-top:0">:ik-tarmoq: GitHub · kutubxona-tizimi · Pull request simulyatori</h4>
+    <div class="a20p-steps"></div>
+    <div class="a20p-main"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a20-pr'); if(!W) return;
+    var M=W.querySelector('.a20p-main'), ST=W.querySelector('.a20p-steps'), q=0, xato=0, tl=[], rv='dilnoza-qa';
+    var NOM=['Tarmoq','PR ochish','CI','Ko‘rik','Merge','Yakun'];
+    function qadam(){ ST.innerHTML=NOM.map(function(n,i){ return '<span class="'+(i<q?'dn':i===q?'on':'')+'">'+(i+1)+'. '+n+'</span>'; }).join(''); }
+    function el(h){ var d=document.createElement('div'); d.innerHTML=h; return d; }
+    function bosh(b,t){ return '<div class="a20p-h"><span class="a20p-b '+b+'">'+t+'</span><b>feat: kechikish jarimasi strategiyasi (#12)</b><span style="color:var(--text-2);font-size:.85rem">aziz-dev wants to merge 3 commits into <code>main</code> from <code>feature/12-jarima</code></span></div>'; }
+    function timeline(){ return '<div class="a20p-tl">'+tl.join('')+'</div>'; }
+    function fb(t,ok){ return '<div class="a20p-fb" style="color:'+(ok?'#1F883D':'#CF222E')+'">'+t+'</div>'; }
+    function variant(arr,cb){ var d=el('<div class="a20p-op"></div>').firstChild; arr.forEach(function(v,i){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.innerHTML=v[0]; b.addEventListener('click',function(){ cb(i,v); }); d.appendChild(b); }); return d; }
+    function render(){
+      qadam(); M.innerHTML='';
+      if(q===0){
+        M.appendChild(el('<div class="a20p-it" style="margin:0"><b>feature/12-jarima</b> had recent pushes less than a minute ago<div class="a20p-ch">$ git switch -c feature/12-jarima\n$ git commit -m "feat: JarimaStrategiyasi interfeysi"\n$ git commit -m "feat: Talaba va Oqituvchi uchun jarima"\n$ git commit -m "test: jarima hisobi testlari"\n$ git push -u origin feature/12-jarima</div></div>'));
+        var b=el('<button class="btn primary" type="button" style="margin-top:10px">Compare &amp; pull request</button>').firstChild; b.addEventListener('click',function(){ q=1; render(); }); M.appendChild(b);
+      } else if(q===1){
+        M.appendChild(el('<p style="margin-top:0"><b>Open a pull request</b> · base: <code>main</code> ← compare: <code>feature/12-jarima</code> · <span style="color:#1F883D">✓ Able to merge.</span></p>'+
+          '<label>Title<input type="text" class="a20p-t" value=""></label><label style="display:block;margin-top:8px">Description<textarea class="a20p-d">## Nima qilindi\n- \n\n## Qanday tekshirildi\n- \n\nCloses #</textarea></label>'+
+          '<label style="display:block;margin-top:8px">Reviewers<select class="a20p-r"><option value="">— tanlanmagan —</option><option>dilnoza-qa</option><option>bobur-lead</option></select></label>'+
+          '<button class="btn primary a20p-go" type="button" style="margin-top:10px">Create pull request</button><div class="a20p-f"></div>'));
+        M.querySelector('.a20p-go').addEventListener('click',function(){
+          var t=M.querySelector('.a20p-t').value.trim(), d=M.querySelector('.a20p-d').value, r=M.querySelector('.a20p-r').value, e=[];
+          if(t.length<10) e.push('Sarlavha juda qisqa: nima qilinganini aniq ayting (masalan, «feat: kechikish jarimasi strategiyasi»).');
+          if(!/Closes\s*#12\b/i.test(d)) e.push('Tavsifda issue’ni bog‘lang: «Closes #12» — merge bo‘lganda issue avtomatik yopiladi.');
+          if(/##\s*Nima qilindi\s*\n-\s*\n/.test(d)) e.push('«Nima qilindi» bo‘limini to‘ldiring — ko‘rib chiquvchi nimani tekshirishini bilsin.');
+          if(!r) e.push('Kamida bitta ko‘rib chiquvchi (reviewer) tanlang.');
+          if(e.length){ xato++; M.querySelector('.a20p-f').innerHTML=fb(e.join('<br>'),false); return; }
+          rv=r; tl=['<div class="a20p-it">aziz-dev opened this pull request · review requested from <b>'+r+'</b></div>']; q=2; render();
+        });
+      } else if(q===2){
+        M.appendChild(el(bosh('op','Open')+timeline()));
+        var it=el('<div class="a20p-it bad"><b>Some checks were not successful</b> — Java CI / build (pull_request) <span style="color:#CF222E">Failing after 41s</span><div class="a20p-ch">Run mvn -B test\n[INFO] Running uz.adu.kutubxona.JarimaTest\n<span class="r">[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0 &lt;&lt;&lt; FAILURE!</span>\n<span class="r">[ERROR]   JarimaTest.oqituvchiJarimasiChegaralangan:44 expected: &lt;20000&gt; but was: &lt;35000&gt;</span>\n<span class="r">[ERROR] BUILD FAILURE</span>\nError: Process completed with exit code 1.</div><p style="margin:8px 0 0"><span class="a20p-b dr">Merging is blocked</span> Required status check «build» is failing (branch protection).</p></div>').firstChild;
+        M.appendChild(it);
+        M.appendChild(el('<p><b>Nima qilasiz?</b></p>'));
+        var f=el('<div></div>').firstChild;
+        M.appendChild(variant([['Testni <code>@Disabled</code> qilib push qilaman — CI yashil bo‘ladi'],['Administrator sifatida «Merge without waiting for requirements» bosaman'],['Lokal <code>mvn test</code> bilan xatoni qaytaraman, <code>OqituvchiJarima</code> dagi limitni tuzatib, yangi commit push qilaman'],['PR’ni yopib, yangisini ochaman']],function(i){
+          if(i===2){ tl.push('<div class="a20p-it">aziz-dev pushed 1 commit: <code>fix: o‘qituvchi jarimasi 20 000 so‘m bilan chegaralandi</code></div>','<div class="a20p-it ok"><b>All checks have passed</b> — Java CI / build <span style="color:#1F883D">Successful in 38s</span><div class="a20p-ch"><span class="g">[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0</span>\n<span class="g">[INFO] BUILD SUCCESS</span></div></div>'); q=3; render(); }
+          else { xato++; f.innerHTML=fb(['Test xatoni ko‘rsatyapti — uni o‘chirish xatoni yashiradi, keyin foydalanuvchi uni topadi. Testni emas, kodni tuzating.','Himoya qoidalari aynan shunday holatlar uchun qo‘yilgan: qizil kod main’ga tushsa, butun jamoa ishi buziladi.','Yangi PR o‘sha xatoni olib keladi; muhokama tarixi esa yo‘qoladi. Xuddi shu tarmoqqa tuzatish commit’ini push qilsangiz, PR avtomatik yangilanadi.'][i===0?0:i===1?1:2],false); }
+        }));
+        M.appendChild(f);
+      } else if(q===3){
+        M.appendChild(el(bosh('op','Open')+timeline()));
+        M.appendChild(el('<div class="a20p-it bad"><b>'+rv+'</b> requested changes<div class="a20p-ch">src/main/java/uz/adu/kutubxona/TalabaJarima.java\n  12 |     return kunlar * 1000;</div><p style="margin:6px 0 0">«<b>1000</b> — sehrli son (magic number). Konstanta qiling: <code>KUNLIK_JARIMA</code>. Va manfiy kunlar uchun test bormi?»</p></div>'));
+        var f=el('<div></div>').firstChild;
+        M.appendChild(variant([['«Ishlayapti-ku, shunday qolsin» deb izohni Resolve qilaman'],['Konstanta qo‘shaman, manfiy kunlar uchun test yozaman, push qilib izohga javob beraman: «Tuzatildi, abc1234»'],['main’ga o‘zim to‘g‘ridan-to‘g‘ri push qilaman, PR’siz']],function(i){
+          if(i===1){ tl.push('<div class="a20p-it">aziz-dev pushed 1 commit: <code>refactor: KUNLIK_JARIMA konstantasi, manfiy kun testi</code></div>','<div class="a20p-it ok">Java CI / build — <span style="color:#1F883D">Successful</span> (7 tests)</div>','<div class="a20p-it ok"><b>'+rv+'</b> approved these changes · «Zo‘r, endi tushunarli!»</div>'); q=4; render(); }
+          else { xato++; f.innerHTML=fb(i===0?'Ko‘rik — hujum emas, sifatga yordam. Izohni asoslamasdan yopish jamoada ishonchni buzadi; o‘zgartirmaslik uchun dalil keltiring yoki tuzating.':'main himoyalangan: push rad etiladi (protected branch). Va bu — jamoa kelishuvini chetlab o‘tish.',false); }
+        }));
+        M.appendChild(f);
+      } else if(q===4){
+        M.appendChild(el(bosh('op','Open')+timeline()+'<div class="a20p-it ok"><b>This branch has no conflicts with the base branch</b> · All checks have passed · 1 approving review</div><p><b>Qaysi usulda birlashtirasiz?</b> Jamoa kelishuvi: main tarixida har bir vazifa <b>bitta toza commit</b> bo‘lsin.</p>'));
+        var f=el('<div></div>').firstChild;
+        M.appendChild(variant([['<b>Create a merge commit</b> — 4 ta commit + 1 merge commit main’ga tushadi'],['<b>Squash and merge</b> — barcha commit’lar bitta commit’ga siqiladi'],['<b>Rebase and merge</b> — 4 ta commit main ustiga qayta yoziladi, merge commit’siz']],function(i){
+          if(i===1){ tl.push('<div class="a20p-it mg"><b>aziz-dev</b> merged commit <code>7e2a9f1</code> into <code>main</code> (squash) · Closes #12</div>'); q=5; render(); }
+          else { xato++; f.innerHTML=fb(i===0?'To‘g‘ri usul, lekin kelishuvga zid: main tarixida oraliq «fix», «refactor» commit’lari ham qoladi. Bu usul tarmoq tarixini to‘liq saqlash kerak bo‘lganda tanlanadi.':'Chiziqli tarix beradi, lekin commit’lar soni kamaymaydi — barcha 4 tasi alohida qoladi.',false); }
+        }));
+        M.appendChild(f);
+      } else {
+        M.appendChild(el(bosh('mg','Merged')+timeline()+'<div class="a20p-it mg">Pull request successfully merged and closed. Issue <b>#12</b> closed.</div>'));
+        var b=el('<button class="btn sm" type="button">Delete branch</button>').firstChild, g=el('<div></div>').firstChild;
+        b.addEventListener('click',function(){ b.disabled=true; g.innerHTML='<div class="a20p-it">aziz-dev deleted the <code>feature/12-jarima</code> branch</div><div class="a20p-ch">$ git switch main\n$ git pull\n$ git branch -D feature/12-jarima   # squash’dan keyin eski commit’lar main’da yo‘q: -D kerak\nDeleted branch feature/12-jarima (was 3c9d1e2).</div>'+fb('Jarayon yakunlandi! Noto‘g‘ri tanlovlar: '+xato+'. '+(xato===0?'Mukammal — siz jamoaga tayyorsiz.':'Qayta o‘tib, xatosiz bajarib ko‘ring.'),xato===0)+'<button class="btn sm a20p-re" type="button" style="margin-top:8px">↻ Qaytadan</button>'; g.querySelector('.a20p-re').addEventListener('click',function(){ q=0; xato=0; tl=[]; render(); }); });
+        M.appendChild(b); M.appendChild(g);
+      }
+    }
+    render();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Git nima deydi?"><script type="application/json">
+  [{"t":"add’siz commit","task":"<pre class=\"code\">$ echo \"int mana = 50;\" &gt;&gt; Qahramon.java\n$ git commit -m \"feat: mana\"</pre>","predict":{"q":"Nima bo‘ladi?","o":["Commit yaratiladi","Commit yaratilmaydi: o‘zgarish staging’da emas","Fayl o‘chadi","Xato: xabar yo‘q"],"a":1},"result":"<code>no changes added to commit (use \"git add\" and/or \"git commit -a\")</code>","why":"Commit faqat staging’dagi holatni oladi; fayl o‘zgargan, lekin add qilinmagan.","more":"<code>git add Qahramon.java</code> yoki kuzatilayotgan fayllar uchun <code>git commit -am \"…\"</code>."},
+   {"t":"Fast-forward","task":"<pre class=\"code\">main:     A---B\n                \\\nfeature:         C---D\n\n$ git switch main\n$ git merge feature</pre>","predict":{"q":"main da nechta yangi commit paydo bo‘ladi?","o":["0 — main yorlig‘i D ga suriladi","1 — merge commit","2 — C va D nusxalari","Konflikt"],"a":0},"result":"<code>Fast-forward</code>: main → D, yangi commit yo‘q","why":"main tarmog‘ida B dan keyin hech narsa bo‘lmagan — Git shunchaki yorliqni oldinga suradi.","more":"Har doim merge commit kerak bo‘lsa: <code>git merge --no-ff feature</code>."},
+   {"t":"Rad etilgan push","task":"<pre class=\"code\">(Dilnoza main’ga push qildi)\n$ git commit -m \"fix: testlar\"\n$ git push</pre>","predict":{"q":"Natija?","o":["Push muvaffaqiyatli","! [rejected] main -&gt; main (fetch first)","Dilnoza commit’i o‘chiriladi","Konflikt belgilari paydo bo‘ladi"],"a":1},"result":"<code>! [rejected]        main -&gt; main (fetch first)</code>","why":"Remote’da sizda yo‘q commit bor. Git birovning ishini ustidan yozib yubormaydi.","more":"<code>git pull</code> (birlashtirish), so‘ng <code>git push</code>. <code>git push --force</code> — jamoaviy tarmoqda deyarli hech qachon!"},
+   {"t":"Tarmoq o‘chirish","task":"<pre class=\"code\">$ git switch main\n$ git branch -d feature/inventar   # hali merge qilinmagan</pre>","predict":{"q":"Nima bo‘ladi?","o":["O‘chadi","error: the branch 'feature/inventar' is not fully merged","Commit’lar main ga qo‘shiladi","Barcha tarmoqlar o‘chadi"],"a":1},"result":"<code>error: the branch 'feature/inventar' is not fully merged.</code>","why":"-d faqat birlashtirilgan tarmoqni o‘chiradi — ish yo‘qolmasin deb.","more":"Majburan: <code>git branch -D</code> (katta D). Ishonchingiz komil bo‘lsagina."},
+   {"t":"Konfliktdan keyin","task":"<pre class=\"code\">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD\n    private int maxHp = 120;\n=======\n    private int maxHp = 150;\n&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/hp</pre>","predict":{"q":"Talaba faylni o‘zgartirmasdan git add + git commit qildi. Natija?","o":["Git rad etadi","Commit bo‘ladi va kodda belgilar qoladi — loyiha kompilyatsiya bo‘lmaydi","Git o‘zi 150 ni tanlaydi","Fayl o‘chadi"],"a":1},"result":"Commit yaratiladi, lekin <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> qatorlari Java kodida qoladi — <code>mvn test</code> kompilyatsiya xatosi beradi","why":"git add — «men hal qildim» degan belgi; Git fayl ichini tekshirmaydi.","more":"Commit’dan oldin <code>git diff --check</code> yoki IDE’dagi qizil belgilarga qarang; CI bunday commit’ni darhol qizartiradi."}]
+  </script></div>
+  <div class="w-order" data-title="GitHub flow tartibini tiklang" data-desc="Yangi funksiya (issue #7) ustida ishlashning to‘g‘ri ketma-ketligi."><script type="application/json">
+  ["git switch main && git pull — eng so‘nggi holatni olish","git switch -c feature/7-inventar — vazifa uchun tarmoq","Kod + testlar yozish, kichik commit’lar","git push -u origin feature/7-inventar","GitHub’da pull request ochish («Closes #7»)","CI yashil bo‘lishini kutish, ko‘rik izohlarini tuzatish","Approve → Squash and merge","Tarmoqni o‘chirish va lokal main’ni yangilash"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Git — dasturning o‘zi ham OOP va algoritmlar to‘plami: obyektlar (blob, tree, commit), xeshlar, graf. 7 ta topshiriqda uning ichki mexanizmlarini Python’da qayta yaratasiz. Oson → qiyin.</p>
+
+  <div class="w-py" data-title="1. Commit xabari tekshiruvchisi" data-desc="Conventional Commits: «tur(soha): tavsif» yoki «tur: tavsif». tur — feat, fix, docs, style, refactor, test, chore; soha (ixtiyoriy) — kichik lotin harflari, raqam va chiziqcha. Har bir xabar uchun: format mos kelmasa «XATO: format», sarlavha 50 belgidan uzun bo‘lsa «XATO: uzun», nuqta bilan tugasa «XATO: nuqta», aks holda «OK». Tekshiruv shu tartibda. Kirish: n, keyin n ta xabar." data-stdin="4\nfeat(qahramon): davolanish qo‘shildi\nupdate\nfix: HP manfiy bo‘lishi tuzatildi.\ntest: chegaraviy testlar">
+  <script type="text/plain" class="kod">
+import re
+
+n = int(input())
+for _ in range(n):
+    xabar = input()
+    # TODO
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nfeat(qahramon): davolanish qo‘shildi\nupdate\nfix: HP manfiy bo‘lishi tuzatildi.\ntest: chegaraviy testlar","out":"OK\nXATO: format\nXATO: nuqta\nOK"},{"in":"3\nFeat: katta harf\nrefactor(core-2): Inventar sinfini ikki qismga ajratish va nomlash\nchore:bo‘sh joysiz","out":"XATO: format\nXATO: uzun\nXATO: format","nom":"tur katta harf, uzun, probelsiz"},{"in":"3\ndocs: README\nstyle(ui): .\nfeat(): bo‘sh soha","out":"OK\nXATO: nuqta\nXATO: format"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+
+QOLIP = re.compile(r"^(feat|fix|docs|style|refactor|test|chore)(\([a-z0-9-]+\))?: (.+)$")
+n = int(input())
+for _ in range(n):
+    xabar = input()
+    if not QOLIP.match(xabar):
+        print("XATO: format")
+    elif len(xabar) > 50:
+        print("XATO: uzun")
+    elif xabar.endswith("."):
+        print("XATO: nuqta")
+    else:
+        print("OK")
+  </script></div>
+
+  <div class="w-py" data-title="2. git status --porcelain tahlili" data-desc="Har qatorda 2 belgili holat kodi, probel va fayl nomi (git status --porcelain kabi): 1-belgi — staging, 2-belgi — ishchi papka. «??» — kuzatilmagan, «UU» — konflikt. Konflikt qatorlari boshqa hisoblarga kirmaydi. 1-belgi M, A, D, R dan biri bo‘lsa — staged; 2-belgi M yoki D bo‘lsa — o‘zgargan (unstaged). Natija 4 qator: Staged, O‘zgargan, Kuzatilmagan, Konflikt. Kirish: n, keyin n qator." data-stdin="6\nM  Qahramon.java\n M README.md\nMM Inventar.java\n?? Qurol.java\nA  Jang.java\nUU pom.xml">
+  <script type="text/plain" class="kod">
+n = int(input())
+for _ in range(n):
+    q = input()
+    holat, fayl = q[:2], q[3:]
+    # TODO
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\nM  Qahramon.java\n M README.md\nMM Inventar.java\n?? Qurol.java\nA  Jang.java\nUU pom.xml","out":"Staged: 3\nO‘zgargan: 2\nKuzatilmagan: 1\nKonflikt: 1"},{"in":"3\n?? a.txt\n?? b.txt\n D eski.java","out":"Staged: 0\nO‘zgargan: 1\nKuzatilmagan: 2\nKonflikt: 0"},{"in":"0","out":"Staged: 0\nO‘zgargan: 0\nKuzatilmagan: 0\nKonflikt: 0","nom":"toza ishchi papka"}]</script>
+  <script type="text/plain" class="yechim">
+staged = ozgargan = kuzatilmagan = konflikt = 0
+n = int(input())
+for _ in range(n):
+    q = input()
+    holat, fayl = q[:2], q[3:]
+    if holat == "??":
+        kuzatilmagan += 1
+    elif holat == "UU":
+        konflikt += 1
+    else:
+        if holat[0] in "MADR":
+            staged += 1
+        if holat[1] in "MD":
+            ozgargan += 1
+print("Staged:", staged)
+print("O‘zgargan:", ozgargan)
+print("Kuzatilmagan:", kuzatilmagan)
+print("Konflikt:", konflikt)
+  </script></div>
+
+  <div class="w-py" data-title="3. Git blob xeshini hisoblang" data-desc="Git har bir fayl mazmunini «blob» obyekti sifatida saqlaydi, nomi — SHA-1 xesh: sha1(b«blob » + uzunlik + b«\0» + mazmun). Uzunlik — mazmunning baytlardagi uzunligi (o‘nlik son sifatida). Kiritilgan qatorga oxiriga \n qo‘shib (echo kabi), UTF-8 baytlarda xeshini chiqaring. Natija haqiqiy «echo matn | git hash-object --stdin» bilan bir xil bo‘ladi!" data-stdin="hello">
+  <script type="text/plain" class="kod">
+import hashlib
+
+matn = input()
+# TODO
+  </script>
+  <script type="application/json" class="testlar">[{"in":"hello","out":"ce013625030ba8dba906f756967f9e9ca394464a"},{"in":"Salom, GitHub!","out":"2fd49d6ef187141e0a33a8c54583c9f5ba5bfb67"},{"in":"","out":"8b137891791fe96927ad78e64b0aad7bded08bdc","nom":"bo‘sh qator (faqat \\n)"}]</script>
+  <script type="text/plain" class="yechim">
+import hashlib
+
+matn = input()
+data = (matn + "\n").encode("utf-8")
+sarlavha = b"blob " + str(len(data)).encode() + b"\0"
+print(hashlib.sha1(sarlavha + data).hexdigest())
+  </script></div>
+
+  <div class="w-py" data-title="4. Merge-base: umumiy ajdod" data-desc="Commit grafi: n qator «id ota1 [ota2]» (ildiz commit — faqat id). Oxirgi qatorda ikki commit: A B. Ularning eng yaqin umumiy ajdodini (merge-base) chiqaring: ikkalasining ham ajdodi bo‘lgan (commit o‘zi ham o‘zining ajdodi hisoblanadi) va boshqa shunday commitning ajdodi bo‘lmagan commit. Testlarda javob yagona." data-stdin="6\nA\nB A\nC B\nD B\nE D\nF C\nF E">
+  <script type="text/plain" class="kod">
+n = int(input())
+ota = {}
+for _ in range(n):
+    q = input().split()
+    ota[q[0]] = q[1:]
+a, b = input().split()
+# TODO
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\nA\nB A\nC B\nD B\nE D\nF C\nF E","out":"B"},{"in":"5\nA\nB A\nC A\nM B C\nD C\nM D","out":"C","nom":"merge commit bor"},{"in":"3\nA\nB A\nC B\nA C","out":"A","nom":"biri ikkinchisining ajdodi"},{"in":"4\nA\nB A\nC B\nD B\nD D","out":"D","nom":"bir xil commit"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+ota = {}
+for _ in range(n):
+    q = input().split()
+    ota[q[0]] = q[1:]
+a, b = input().split()
+
+def ajdodlar(x):
+    r, stek = set(), [x]
+    while stek:
+        y = stek.pop()
+        if y not in r:
+            r.add(y)
+            stek.extend(ota[y])
+    return r
+
+umumiy = ajdodlar(a) & ajdodlar(b)
+eng = [c for c in umumiy if not any(c != d and c in ajdodlar(d) for d in umumiy)]
+print(eng[0])
+  </script></div>
+
+  <div class="w-py" data-title="5. Fast-forward bo‘ladimi?" data-desc="Graf 4-topshiriqdagi kabi (n qator). Keyin «joriy birlashtiriladigan» juftliklar soni k va k qator «X Y» — X tarmoqda turib Y ni merge qilamiz. Har biri uchun: Y X ning ajdodi bo‘lsa — «Already up to date.», X Y ning ajdodi bo‘lsa — «Fast-forward», aks holda — «3-way merge (base: Z)», Z — merge-base." data-stdin="5\nA\nB A\nC B\nD B\nE D\n3\nB E\nE C\nC B">
+  <script type="text/plain" class="kod">
+n = int(input())
+ota = {}
+for _ in range(n):
+    q = input().split()
+    ota[q[0]] = q[1:]
+# TODO
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nA\nB A\nC B\nD B\nE D\n3\nB E\nE C\nC B","out":"Fast-forward\n3-way merge (base: B)\nAlready up to date."},{"in":"4\nA\nB A\nC A\nM B C\n2\nB M\nM C","out":"Fast-forward\nAlready up to date.","nom":"merge commit"},{"in":"2\nA\nB A\n1\nB B","out":"Already up to date.","nom":"o‘zi bilan"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+ota = {}
+for _ in range(n):
+    q = input().split()
+    ota[q[0]] = q[1:]
+
+def ajdodlar(x):
+    r, stek = set(), [x]
+    while stek:
+        y = stek.pop()
+        if y not in r:
+            r.add(y)
+            stek.extend(ota[y])
+    return r
+
+for _ in range(int(input())):
+    x, y = input().split()
+    if y in ajdodlar(x):
+        print("Already up to date.")
+    elif x in ajdodlar(y):
+        print("Fast-forward")
+    else:
+        umumiy = ajdodlar(x) & ajdodlar(y)
+        base = [c for c in umumiy if not any(c != d and c in ajdodlar(d) for d in umumiy)][0]
+        print(f"3-way merge (base: {base})")
+  </script></div>
+
+  <div class="w-py" data-title="6. Uch tomonlama birlashtirish (3-way merge)" data-desc="Uch qator: base, ours (HEAD), theirs (feature) — har birida fayl qatorlari «|» bilan ajratilgan, qatorlar soni teng. Har bir pozitsiya uchun: ours == theirs — o‘sha; ours == base — theirs; theirs == base — ours; aks holda konflikt: «&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD», ours, «=======», theirs, «&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature» (5 qator). Natija qatorlarini chiqaring, oxirida «Konfliktlar: k»." data-stdin="class Qahramon {|int hp = 100;|int mana = 50;|}\nclass Qahramon {|int hp = 120;|int mana = 50;|}\nclass Qahramon {|int hp = 100;|int mana = 80;|}">
+  <script type="text/plain" class="kod">
+base = input().split("|")
+ours = input().split("|")
+theirs = input().split("|")
+# TODO
+  </script>
+  <script type="application/json" class="testlar">[{"in":"class Qahramon {|int hp = 100;|int mana = 50;|}\nclass Qahramon {|int hp = 120;|int mana = 50;|}\nclass Qahramon {|int hp = 100;|int mana = 80;|}","out":"class Qahramon {\nint hp = 120;\nint mana = 80;\n}\nKonfliktlar: 0","nom":"turli qatorlar — konfliktsiz"},{"in":"a|hp = 100|c\na|hp = 120|c\na|hp = 150|c","out":"a\n<<<<<<< HEAD\nhp = 120\n=======\nhp = 150\n>>>>>>> feature\nc\nKonfliktlar: 1","nom":"bitta konflikt"},{"in":"x|y\nx2|y\nx2|y3","out":"x2\ny3\nKonfliktlar: 0","nom":"ikkalasi bir xil o‘zgartirgan"}]</script>
+  <script type="text/plain" class="yechim">
+base = input().split("|")
+ours = input().split("|")
+theirs = input().split("|")
+k = 0
+for b, o, t in zip(base, ours, theirs):
+    if o == t:
+        print(o)
+    elif o == b:
+        print(t)
+    elif t == b:
+        print(o)
+    else:
+        k += 1
+        print("<<<<<<< HEAD")
+        print(o)
+        print("=======")
+        print(t)
+        print(">>>>>>> feature")
+print("Konfliktlar:", k)
+  </script></div>
+
+  <div class="w-py" data-title="7. .gitignore qoidalari" data-desc="Avval qoidalar, «---» qatori, keyin fayl yo‘llari. Qoida turlari: «nom/» — yo‘lning istalgan papka qismi shu nom bo‘lsa mos; «!qoida» — inkor (mos kelsa, fayl qayta kuzatiladi); boshqalar — fayl nomiga (yo‘lning oxirgi qismiga) fnmatch bo‘yicha mos (*.class, secret.env). Oxirgi mos kelgan qoida hal qiladi. Har bir yo‘l uchun «ignored» yoki «tracked»." data-stdin="target/\n*.class\n!Muhim.class\n.env\n---\nsrc/Qahramon.java\ntarget/classes/Qahramon.class\nlib/Muhim.class\nbuild/Eski.class\n.env\nconfig/.env">
+  <script type="text/plain" class="kod">
+from fnmatch import fnmatch
+
+qoidalar = []
+while True:
+    q = input()
+    if q == "---":
+        break
+    qoidalar.append(q)
+# TODO: qolgan qatorlar — yo‘llar (EOFError gacha o‘qing)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"target/\n*.class\n!Muhim.class\n.env\n---\nsrc/Qahramon.java\ntarget/classes/Qahramon.class\nlib/Muhim.class\nbuild/Eski.class\n.env\nconfig/.env","out":"src/Qahramon.java: tracked\ntarget/classes/Qahramon.class: ignored\nlib/Muhim.class: tracked\nbuild/Eski.class: ignored\n.env: ignored\nconfig/.env: ignored"},{"in":"*.log\n!muhim.log\nlogs/\n---\na.log\nmuhim.log\nlogs/muhim.log\nsrc/logs.txt","out":"a.log: ignored\nmuhim.log: tracked\nlogs/muhim.log: ignored\nsrc/logs.txt: tracked","nom":"tartib muhim: oxirgi qoida hal qiladi"}]</script>
+  <script type="text/plain" class="yechim">
+from fnmatch import fnmatch
+
+qoidalar = []
+while True:
+    q = input()
+    if q == "---":
+        break
+    qoidalar.append(q)
+
+def mos(qoida, yol):
+    qismlar = yol.split("/")
+    if qoida.endswith("/"):
+        return qoida[:-1] in qismlar[:-1]
+    return fnmatch(qismlar[-1], qoida)
+
+while True:
+    try:
+        yol = input()
+    except EOFError:
+        break
+    holat = "tracked"
+    for q in qoidalar:
+        if q.startswith("!"):
+            if mos(q[1:], yol):
+                holat = "tracked"
+        elif mos(q, yol):
+            holat = "ignored"
+    print(f"{yol}: {holat}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>target/</code>, <code>.class</code>, <code>.idea/</code> omborga tushgan</td><td>har kompilyatsiyada «o‘zgarish», keraksiz konfliktlar, katta ombor</td><td>.gitignore ni init’dan oldin yozing; tushib qolgan bo‘lsa — <code>git rm -r --cached target</code></td></tr>
+    <tr><td>Parol, token, <code>.env</code> commit qilingan</td><td>ochiq omborda sirlar hammaga ko‘rinadi, botlar daqiqalarda topadi</td><td>sirni darhol bekor qiling (yangi token), .env ni .gitignore ga; tarixdan o‘chirish yetarli emas</td></tr>
+    <tr><td>Bitta katta commit: «hammasi tayyor»</td><td>xatoni qaysi o‘zgarish keltirganini topib bo‘lmaydi</td><td>kichik, mantiqiy commit’lar, ma’noli xabarlar</td></tr>
+    <tr><td>main’da to‘g‘ridan-to‘g‘ri ishlash</td><td>yarim tayyor kod hammaga tarqaladi</td><td>har vazifa — alohida tarmoq + PR</td></tr>
+    <tr><td><code>git push --force</code> umumiy tarmoqqa</td><td>jamoadoshlar commit’lari yo‘qoladi</td><td>avval <code>git pull</code>; zarurat bo‘lsa — <code>--force-with-lease</code> va faqat o‘z tarmog‘ingizda</td></tr>
+    <tr><td>Konflikt belgilari bilan commit</td><td>kod kompilyatsiya bo‘lmaydi, CI qizaradi</td><td>barcha <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>/<code>=======</code>/<code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> ni o‘chiring, testlarni ishga tushiring</td></tr>
+    <tr><td>Ish boshida <code>git pull</code> qilinmagan</td><td>eski kod ustida ishlab, katta konfliktga duch kelish</td><td>har kuni: <code>git switch main &amp;&amp; git pull</code>, so‘ng yangi tarmoq</td></tr>
+  </tbody></table></div>
+  <div class="w-match" data-title="Xabar → ma’nosi"><script type="application/json">
+  [["fatal: not a git repository","Papkada git init qilinmagan yoki boshqa papkadasiz"],["nothing to commit, working tree clean","Oxirgi commit’dan beri hech narsa o‘zgarmagan"],["! [rejected] (fetch first)","Remote’da sizda yo‘q commit’lar bor — avval pull"],["CONFLICT (content): Merge conflict in …","Ikki tarmoqda bitta joy turlicha o‘zgargan"],["error: the branch … is not fully merged","O‘chirilayotgan tarmoqda birlashtirilmagan commit’lar bor"],["Your branch is ahead of 'origin/main' by 2 commits","Lokal 2 ta commit hali push qilinmagan"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: o‘z mini-Git’ingiz</h3>
+    <p>Git’ning yuragi — commit grafi va tarmoq yorliqlari. Buyruqlar ketma-ketligini bajaruvchi <code>MiniGit</code> yozing. Boshlang‘ich holat: <code>main</code> tarmog‘i, unda bitta commit <code>c0</code> («init»); yangi commit’lar <code>c1</code>, <code>c2</code>, … tartibida raqamlanadi (merge commit ham). <span class="xp">+70 XP</span></p>
+    <div class="table-wrap"><table><thead><tr><th>Buyruq</th><th>Amal va chiqish</th></tr></thead><tbody>
+      <tr><td><code>commit XABAR</code></td><td>joriy tarmoqda yangi commit (ota — joriy uch); chiqish: <code>[tarmoq cN] XABAR</code></td></tr>
+      <tr><td><code>branch NOM</code></td><td>joriy commit’da yangi tarmoq; mavjud bo‘lsa <code>fatal: a branch named 'NOM' already exists</code>; aks holda chiqish yo‘q</td></tr>
+      <tr><td><code>checkout NOM</code> / <code>checkout -b NOM</code></td><td><code>Switched to branch 'NOM'</code> / <code>Switched to a new branch 'NOM'</code>; tarmoq yo‘q bo‘lsa <code>error: pathspec 'NOM' did not match</code></td></tr>
+      <tr><td><code>merge NOM</code></td><td>NOM ning uchi joriy uchning ajdodi (yoki o‘zi) — <code>Already up to date.</code>; joriy uch NOM ning ajdodi — yorliqni suring, <code>Fast-forward</code>; aks holda ikki otali commit <code>Merge branch 'NOM'</code>, chiqish <code>Merge made by the 'ort' strategy.</code></td></tr>
+      <tr><td><code>log</code></td><td>joriy uchdan birinchi ota bo‘ylab ildizgacha: har qatorda <code>cN XABAR</code></td></tr>
+    </tbody></table></div>
+    <div class="w-py" data-title="MiniGit" data-rows="18" data-stdin="commit Qahramon sinfi\ncheckout -b feature\ncommit Qurol sinfi\ncheckout main\ncommit README\nmerge feature\nlog">
+    <script type="text/plain" class="kod">
+class MiniGit:
+    def __init__(self):
+        self.commits = {"c0": ("init", [])}   # id -> (xabar, otalar)
+        self.tarmoqlar = {"main": "c0"}
+        self.head = "main"
+        self.n = 1
+
+    # TODO: commit, branch, checkout, merge, log metodlari
+
+
+g = MiniGit()
+while True:
+    try:
+        q = input()
+    except EOFError:
+        break
+    # TODO: buyruqni ajratib, mos metodni chaqiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"commit Qahramon sinfi\ncheckout -b feature\ncommit Qurol sinfi\ncheckout main\ncommit README\nmerge feature\nlog","out":"[main c1] Qahramon sinfi\nSwitched to a new branch 'feature'\n[feature c2] Qurol sinfi\nSwitched to branch 'main'\n[main c3] README\nMerge made by the 'ort' strategy.\nc4 Merge branch 'feature'\nc3 README\nc1 Qahramon sinfi\nc0 init","nom":"3-way merge"},{"in":"branch dev\ncheckout dev\ncommit A\ncommit B\ncheckout main\nmerge dev\nmerge dev\nlog","out":"Switched to branch 'dev'\n[dev c1] A\n[dev c2] B\nSwitched to branch 'main'\nFast-forward\nAlready up to date.\nc2 B\nc1 A\nc0 init","nom":"fast-forward va qayta merge"},{"in":"branch main\ncheckout yoq\ncheckout -b x\ncommit bir\ncheckout main\nmerge main\nbranch x","out":"fatal: a branch named 'main' already exists\nerror: pathspec 'yoq' did not match\nSwitched to a new branch 'x'\n[x c1] bir\nSwitched to branch 'main'\nAlready up to date.\nfatal: a branch named 'x' already exists","nom":"xatolar"},{"in":"commit a\ncheckout -b f\ncheckout main\nmerge f\ncheckout f\nmerge main\nlog","out":"[main c1] a\nSwitched to a new branch 'f'\nSwitched to branch 'main'\nAlready up to date.\nSwitched to branch 'f'\nAlready up to date.\nc1 a\nc0 init","nom":"bir xil uch"}]</script>
+    <script type="text/plain" class="yechim">
+class MiniGit:
+    def __init__(self):
+        self.commits = {"c0": ("init", [])}   # id -> (xabar, otalar)
+        self.tarmoqlar = {"main": "c0"}
+        self.head = "main"
+        self.n = 1
+
+    def _yangi(self, xabar, otalar):
+        cid = f"c{self.n}"
+        self.n += 1
+        self.commits[cid] = (xabar, otalar)
+        self.tarmoqlar[self.head] = cid
+        return cid
+
+    def _ajdodlar(self, x):
+        r, stek = set(), [x]
+        while stek:
+            y = stek.pop()
+            if y not in r:
+                r.add(y)
+                stek.extend(self.commits[y][1])
+        return r
+
+    def commit(self, xabar):
+        cid = self._yangi(xabar, [self.tarmoqlar[self.head]])
+        print(f"[{self.head} {cid}] {xabar}")
+
+    def branch(self, nom):
+        if nom in self.tarmoqlar:
+            print(f"fatal: a branch named '{nom}' already exists")
+        else:
+            self.tarmoqlar[nom] = self.tarmoqlar[self.head]
+
+    def checkout(self, nom, yangi=False):
+        if yangi:
+            if nom in self.tarmoqlar:
+                print(f"fatal: a branch named '{nom}' already exists")
+                return
+            self.tarmoqlar[nom] = self.tarmoqlar[self.head]
+            self.head = nom
+            print(f"Switched to a new branch '{nom}'")
+        elif nom not in self.tarmoqlar:
+            print(f"error: pathspec '{nom}' did not match")
+        else:
+            self.head = nom
+            print(f"Switched to branch '{nom}'")
+
+    def merge(self, nom):
+        joriy, u = self.tarmoqlar[self.head], self.tarmoqlar[nom]
+        if u in self._ajdodlar(joriy):
+            print("Already up to date.")
+        elif joriy in self._ajdodlar(u):
+            self.tarmoqlar[self.head] = u
+            print("Fast-forward")
+        else:
+            self._yangi(f"Merge branch '{nom}'", [joriy, u])
+            print("Merge made by the 'ort' strategy.")
+
+    def log(self):
+        c = self.tarmoqlar[self.head]
+        while True:
+            xabar, otalar = self.commits[c]
+            print(c, xabar)
+            if not otalar:
+                break
+            c = otalar[0]
+
+
+g = MiniGit()
+while True:
+    try:
+        q = input()
+    except EOFError:
+        break
+    buyruq, _, qolgan = q.partition(" ")
+    if buyruq == "commit":
+        g.commit(qolgan)
+    elif buyruq == "branch":
+        g.branch(qolgan)
+    elif buyruq == "checkout":
+        if qolgan.startswith("-b "):
+            g.checkout(qolgan[3:], yangi=True)
+        else:
+            g.checkout(qolgan)
+    elif buyruq == "merge":
+        g.merge(qolgan)
+    elif buyruq == "log":
+        g.log()
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Uch hudud: ishchi papka → <code>add</code> → staging → <code>commit</code> → ombor → <code>push</code> → GitHub.</li>
+    <li><code>git status</code> — eng yaxshi do‘stingiz: u keyingi qadamni aytadi.</li>
+    <li>Tarmoq — commit’ga yorliq; har vazifa — yangi tarmoq.</li>
+    <li>Fast-forward — yorliqni surish; 3-way — ikki otali merge commit.</li>
+    <li>Konflikt: belgilarni o‘chir → <code>git add</code> → <code>git commit</code>; testlarni ishga tushir.</li>
+    <li>pull = fetch + merge; rad etilgan push’ga javob — pull, force emas.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-globus:</span><b>Ochiq manba</b>Linux, Java’ning OpenJDK’si, IntelliJ Community — hammasi Git’da, minglab dasturchilar pull request orqali hissa qo‘shadi.</div>
+    <div><span class="e">:ik-sumka:</span><b>Ish beruvchilar</b>IT-kompaniyalar suhbatda ko‘pincha GitHub profilingizni ko‘radi: commit tarixi — sizning portfoliongiz.</div>
+    <div><span class="e">:ik-odamlar:</span><b>Jamoaviy loyiha</b>Keyingi — yakuniy laboratoriyada loyihangiz GitHub’da yashaydi: har bir a’zo o‘z tarmog‘ida, PR orqali.</div>
+  </div>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Faylni o‘zgartirdingiz va <code>git commit -m \"…\"</code> yozdingiz, lekin «no changes added to commit» chiqdi. Sabab?","o":["O‘zgarish <code>git add</code> qilinmagan","Commit xabari qisqa","Remote ulanmagan","Tarmoq yo‘q"],"a":0,"e":"Commit faqat staging’dagi o‘zgarishlarni oladi."},
+   {"q":"main da A–B, feature da B dan keyin C–D. main’da <code>git merge feature</code> natijasi?","o":["Fast-forward: main D ga suriladi","Merge commit yaratiladi","Konflikt","feature o‘chadi"],"a":0,"e":"main B dan beri o‘zgarmagan — yorliqni oldinga surish yetarli."},
+   {"q":"<code>git push</code> «[rejected] (fetch first)» bilan rad etildi. To‘g‘ri harakat?","o":["<code>git pull</code>, kerak bo‘lsa konfliktni hal qilib, yana <code>git push</code>","<code>git push --force</code>","Omborni o‘chirib qayta yaratish","<code>git init</code>"],"a":0,"e":"Remote’dagi yangi commit’larni avval birlashtirish kerak; force jamoadosh ishini yo‘q qiladi."},
+   {"q":"Java/Maven loyihasida qaysi biri .gitignore ga yozilmaydi?","o":["<code>pom.xml</code>","<code>target/</code>","<code>*.class</code>","<code>.idea/</code>"],"a":0,"e":"pom.xml — loyihaning manba tavsifi, u omborda bo‘lishi shart."},
+   {"q":"PR tavsifidagi «Closes #12» nima qiladi?","o":["PR merge bo‘lganda 12-issue’ni avtomatik yopadi","PR’ni 12 soatdan keyin yopadi","12-commit’ni o‘chiradi","12 ta reviewer qo‘shadi"],"a":0,"e":"GitHub kalit so‘zlari (closes, fixes, resolves) PR va issue’ni bog‘laydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Versiyalarni boshqarish tizimi nima uchun kerak? Markazlashgan va taqsimlangan VCS farqi?</summary><p>O‘zgarishlar tarixini saqlash, kim/qachon/nima uchun o‘zgartirganini bilish, eski holatga qaytish va jamoada parallel ishlash uchun. Markazlashganda (SVN) tarix bitta serverda; taqsimlanganda (Git) har bir nusxada to‘liq tarix bor — oflayn ishlash mumkin.</p></details>
+    <details class="qa"><summary>Git’ning uch hududini tushuntiring.</summary><p>Ishchi papka (fayllar diskda), staging/index (keyingi commit’ga tayyorlangan holat), ombor (.git — commit’lar tarixi). add — 1→2, commit — 2→3.</p></details>
+    <details class="qa"><summary>Commit nimalardan iborat?</summary><p>Fayllar daraxtining surati (tree), ota commit(lar) havolasi, muallif va commit qiluvchi, vaqt, xabar. Bularning hammasidan SHA-1 xesh hisoblanadi — u commit’ning noyob nomi.</p></details>
+    <details class="qa"><summary>Tarmoq va HEAD nima?</summary><p>Tarmoq — commit’ga ko‘rsatuvchi harakatlanuvchi yorliq. HEAD — joriy holat ko‘rsatkichi, odatda tarmoqqa ko‘rsatadi; yangi commit qilinganda shu tarmoq oldinga suriladi.</p></details>
+    <details class="qa"><summary>Fast-forward va 3-way merge qachon bo‘ladi?</summary><p>Joriy tarmoq birlashtirilayotgan tarmoqning ajdodi bo‘lsa (joriyda yangi commit yo‘q) — fast-forward. Ikkala tarmoqda ham yangi commit’lar bo‘lsa — umumiy ajdod (merge-base) asosida uch tomonlama birlashtirish va ikki otali merge commit.</p></details>
+    <details class="qa"><summary>Merge konflikti qanday hal qilinadi?</summary><p>Fayldagi konflikt belgilari orasidagi variantlardan yakuniy kodni tuzish, belgilarni o‘chirish, kompilyatsiya va testlarni tekshirish, <code>git add</code> bilan hal qilinganini belgilash, <code>git commit</code> bilan merge’ni yakunlash. Bekor qilish — <code>git merge --abort</code>.</p></details>
+    <details class="qa"><summary>fetch va pull farqi?</summary><p>fetch — remote’dagi yangi commit’larni yuklab, <code>origin/main</code> kabi kuzatuv tarmoqlarini yangilaydi, ishchi papkaga tegmaydi. pull — fetch + joriy tarmoqqa merge (yoki sozlamaga ko‘ra rebase).</p></details>
+    <details class="qa"><summary>Pull request jarayonining bosqichlari qanday?</summary><p>Tarmoq yaratish → commit’lar → push → PR ochish (sarlavha, tavsif, issue havolasi, reviewer) → CI tekshiruvlari → kod ko‘rigi va tuzatishlar → approve → merge (merge commit / squash / rebase) → tarmoqni o‘chirish.</p></details>
+    <details class="qa"><summary>.gitignore ga nimalar yoziladi va nega?</summary><p>Avtomatik yaratiladigan fayllar (target/, *.class, *.jar), IDE sozlamalari (.idea/, *.iml), OT fayllari, sirlar (.env, kalitlar). Ular manbadan qayta tiklanadi yoki shaxsiy — omborga tushsa konflikt va xavfsizlik muammosi.</p></details>
+    <details class="qa"><summary>Nega <code>git push --force</code> xavfli?</summary><p>Remote tarmoqni lokal holatingiz bilan majburan almashtiradi — remote’dagi, sizda yo‘q commit’lar (jamoadoshlar ishi) yo‘qoladi. Umumiy tarmoqlarda ishlatilmaydi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«GitHub orqali jamoaviy loyiha»</b> (4 soat). 2–3 kishilik jamoa tuzing. Variantingizdagi kichik OOP loyihasini GitHub’da birgalikda yarating: bitta umumiy ombor, har bir a’zo kamida 2 ta tarmoq va 2 ta pull request, kamida bitta hal qilingan konflikt.</p>
+  <ol class="num-list">
+    <li>Ombor: README (loyiha tavsifi, ishga tushirish, jamoa a’zolari), .gitignore, <code>main</code> tarmog‘i himoyalangan (PR va CI talab qilinsin).</li>
+    <li>Issue’lar: har bir vazifa — issue; PR’lar «Closes #N» bilan bog‘langan, har PR’da kamida bitta ko‘rik izohi.</li>
+    <li>GitHub Actions: <code>mvn -B test</code> har push va PR’da; kamida 8 ta JUnit testi.</li>
+    <li>Hisobot: <code>git log --oneline --graph --all</code>, Insights → Contributors ekran rasmi, har bir a’zoning hissasi.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual (jamoaviy) topshiriq"><script type="application/json">
+  ["Kutubxona: Kitob, Azo, Ijara sinflari; qidiruv va ijara muddati nazorati.",
+   "Onlayn do‘kon savati: Mahsulot, Savat, Buyurtma; promokodlar.",
+   "Talabalar davomati: Guruh, Talaba, Dars; davomat foizi hisoboti.",
+   "RPG jang tizimi: Qahramon, Dushman, Qurol; navbatli jang.",
+   "Avtoturargoh: Joy, Avtomobil, Chipta; tarif hisoblash.",
+   "Kinoteatr bron tizimi: Seans, Zal, O‘rindiq, Chipta.",
+   "Shaxsiy moliya: Hisob, Tranzaksiya, Kategoriya; oylik hisobot.",
+   "Poliklinika navbati: Bemor, Shifokor, Navbat; ustuvorlik.",
+   "Fitnes klub: Azo, Abonement, Mashg‘ulot; muddati tugash ogohlantirishi.",
+   "Restoran buyurtmalari: Taom, Stol, Buyurtma, Chek.",
+   "Test (viktorina) tizimi: Savol, Variant, Urinish; ball hisoblash.",
+   "Yotoqxona: Xona, Talaba, Joylashtirish; bo‘sh joylar qidiruvi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (jamoaviy topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Ombor tuzilmasi: README, .gitignore, himoyalangan main, ma’noli commit tarixi</td><td>1</td></tr>
+    <tr><td>Har bir a’zoning tarmoq va PR’lari, ko‘rik izohlari, issue havolalari</td><td>2</td></tr>
+    <tr><td>Hal qilingan konflikt va CI (GitHub Actions) yashil holatda</td><td>1</td></tr>
+    <tr><td>Hisobot: graf, hissalar tahlili, xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Git</b>Taqsimlangan VCS: har bir nusxada to‘liq tarix; commit — SHA-1 bilan nomlangan surat.</div>
+    <div><b>Uch hudud</b>Ishchi papka → staging (add) → ombor (commit) → remote (push).</div>
+    <div><b>.gitignore</b>target/, *.class, .idea/, sirlar — omborga kirmaydi; init’dan oldin yozing.</div>
+    <div><b>Tarmoqlar</b>Arzon yorliqlar; har vazifa — alohida tarmoq, main doim ishlaydigan holatda.</div>
+    <div><b>Merge</b>Fast-forward yoki 3-way; konflikt — belgilarni o‘chirish, add, commit.</div>
+    <div><b>Remote</b>remote add, push -u, fetch, pull; rad etilgan push’ga javob — pull.</div>
+    <div><b>Pull request</b>Tavsif + issue havolasi + CI + kod ko‘rigi → merge (squash) → tarmoqni o‘chirish.</div>
+    <div><b>Commit xabari</b>Qisqa, buyruq maylida, «tur: tavsif» — tarix o‘zi hujjatga aylanadi.</div>
+  </div>
+</section>

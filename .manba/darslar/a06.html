@@ -1,0 +1,881 @@
+<!--meta
+{
+  "lead": "Polimorfizm nazariyasini 5-ma’ruzada ko‘rdingiz. Bugun uni <b>har kungi kodda</b> ishlatamiz: bildirishnomalar tizimi (SMS, Email, Telegram), shakllar taxtasi, <code>toString()</code> / <code>equals()</code> va ularning Python’dagi «sehrli» metodlari — <code>__str__</code>, <code>__eq__</code>, <code>__add__</code>, <code>__lt__</code>. Oxirida — ifoda daraxtini hisoblovchi kichik kalkulyator: bitta <code>hisobla()</code> chaqiruvi butun daraxtni yechadi.",
+  "goals": [
+    "Java’da override va overload’ni bitta loyihada to‘g‘ri qo‘llay olasiz va natijani oldindan ayta olasiz",
+    "toString(), equals() ni to‘g‘ri override qila olasiz va equals(Object) bilan equals(Nuqta) farqini tushuntira olasiz",
+    "Python’da __str__, __repr__, __eq__, __hash__, __add__, __lt__ kabi maxsus metodlar orqali operator polimorfizmini qo‘llay olasiz",
+    "duck typing va protokollar (len, for, in) yordamida o‘z sinfingizni Python’ning ichki funksiyalariga «moslashtira» olasiz",
+    "if-zanjirlarni polimorfik metod chaqiruvi bilan almashtirib, kengaytiriladigan kod yoza olasiz"
+  ],
+  "z": "Bir chaqiruv — har kimga o‘z javobi",
+  "pyto": "Polimorfik kodning «lakmus qog‘ozi»: yangi tur qo‘shganda <b>nechta fayl o‘zgaradi?</b> Agar faqat bitta — yangi sinf fayli — demak hammasi to‘g‘ri. Agar hamma joydagi if/switch’larni qidirib yursangiz — polimorfizm hali ishlamayapti."
+}
+-->
+<div class="hook"><b class="q">Nega <code>print(5 + 3)</code> 8 ni, <code>print("5" + "3")</code> esa 53 ni chiqaradi?</b><p>Chunki <code>+</code> ham polimorf! Python <code>a + b</code> ni ko‘rganda <code>a.__add__(b)</code> ni chaqiradi: <code>int</code> sinfida u qo‘shadi, <code>str</code> sinfida — ulaydi, <code>list</code> da — birlashtiradi. Bugun siz o‘z sinflaringizni ham shunday «aqlli» qilasiz: <code>Pul(5000) + Pul(2000)</code>, <code>sorted(talabalar)</code>, <code>nuqta in toplam</code> — barchasi sizning metodlaringiz orqali ishlaydi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"toString() / __str__","d":"Obyektning odam o‘qiydigan matn ko‘rinishi. println(obj) va print(obj) aynan shuni chaqiradi."},
+   {"t":"__repr__","d":"Python: dasturchi uchun aniq ko‘rinish (ro‘yxat ichida, konsolda). Odatda obyektni qayta yaratish mumkin bo‘lgan shaklda: Nuqta(1, 2)."},
+   {"t":"equals() / __eq__","d":"Ikki obyekt «mazmunan teng»ligini tekshirish. Java’da == havolalarni, equals() mazmunni solishtiradi."},
+   {"t":"hashCode() / __hash__","d":"Obyektning xesh-kodi. Teng obyektlar teng xeshga ega bo‘lishi shart — HashSet, dict shunga tayanadi."},
+   {"t":"Operatorlarni qayta yuklash","d":"Sinf uchun +, -, ==, &lt; kabi operatorlarning ma’nosini belgilash. Python va C#’da bor, Java’da yo‘q."},
+   {"t":"Maxsus (dunder) metod","d":"Python’da ikki pastki chiziqli metodlar: __add__, __len__, __iter__… Til ularni operator va ichki funksiyalar orqali chaqiradi."},
+   {"t":"Duck typing","d":"«O‘rdakdek yursa — o‘rdak»: obyekt turi emas, kerakli metodlari borligi muhim."},
+   {"t":"Composite (kompozit)","d":"Daraxtsimon tuzilma: oddiy (barg) va murakkab (tugun) elementlar bir xil interfeysga ega — mijoz ularni farqlamaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Polimorfizmning compile-time (overloading) va run-time (overriding) shakllarini amaliy masalalarda qo‘llash; Java’da toString/equals/hashCode ni to‘g‘ri qayta yozish; Python’da maxsus metodlar orqali operator polimorfizmi va duck typing’dan foydalanish; if-zanjirlarni polimorfik dizayn bilan almashtirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter; JDK 17+ va IntelliJ IDEA (yoki VS Code + Java kengaytmalari); ixtiyoriy — .NET 10 SDK (LTS; 2026-yil holatiga ko‘ra) (C# misollari uchun, <code>dotnet run</code>); Python topshiriqlari — shu sahifada.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing (overload/override, maxsus metodlar jadvali).</li>
+    <li>Namunaviy topshiriq: bildirishnomalar tizimini Java’da yozing va natijani solishtiring.</li>
+    <li>Polimorfik taxtada shakllar qo‘shib, bitta sikl turli metodlarni qanday chaqirishini kuzating.</li>
+    <li>Sinov ishlarida equals, null va char bilan bog‘liq «tuzoq»larni oldindan ayting.</li>
+    <li>Python’da 7 ta mustaqil topshiriqni bajaring, so‘ng Boss level — ifoda daraxti kalkulyatori.</li>
+    <li>Hisobotni tayyorlang va Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Bildirishnomalar tizimi (Java): kod, natija, qaysi chaqiruv overload, qaysi biri override ekanligi izohi</li>
+    <li data-pts="1">equals(Object) to‘g‘ri yozilgan Nuqta sinfi va <code>List.contains</code> tajribasi natijasi</li>
+    <li data-pts="1">Python topshiriqlari: kod va testlar natijasi</li>
+    <li data-pts="1">Boss level kodi va kamida 2 ta o‘zingiz tuzgan ifoda natijasi</li>
+    <li data-pts="1">Xulosa: «yangi tur qo‘shilsa nechta fayl o‘zgaradi?» savoliga javob (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">6.1-jadval. Ikki shakl — bir jadvalda</div>
+  <table><thead><tr><th></th><th>Overloading (compile-time)</th><th>Overriding (run-time)</th></tr></thead><tbody>
+    <tr><td>Qayerda</td><td>bitta sinf ichida (yoki voris qo‘shadi)</td><td>ota va voris sinflarda</td></tr>
+    <tr><td>Signatura</td><td>nom bir xil, parametrlar har xil</td><td>nom va parametrlar aynan bir xil</td></tr>
+    <tr><td>Kim tanlaydi</td><td>kompilyator — argumentlarning e’lon qilingan turi</td><td>JVM — obyektning haqiqiy turi</td></tr>
+    <tr><td>Belgi</td><td>—</td><td><code>@Override</code></td></tr>
+    <tr><td>Python’da</td><td>yo‘q: sukut qiymatlar, <code>*args</code>, <code>singledispatch</code></td><td>bor: bir xil nomli metod</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">6.2-jadval. Java metodlari va Python maxsus metodlari</div>
+  <table><thead><tr><th>Vazifa</th><th>Java</th><th>Python</th><th>Qachon chaqiriladi</th></tr></thead><tbody>
+    <tr><td>Matn ko‘rinishi</td><td><code>toString()</code></td><td><code>__str__</code> / <code>__repr__</code></td><td><code>println(x)</code> / <code>print(x)</code>, f-satr</td></tr>
+    <tr><td>Mazmunan tenglik</td><td><code>equals(Object o)</code></td><td><code>__eq__</code></td><td><code>a.equals(b)</code> / <code>a == b</code></td></tr>
+    <tr><td>Xesh</td><td><code>hashCode()</code></td><td><code>__hash__</code></td><td>HashSet/HashMap / set, dict</td></tr>
+    <tr><td>Taqqoslash</td><td><code>compareTo(T o)</code> (Comparable)</td><td><code>__lt__</code> (+ total_ordering)</td><td><code>Collections.sort</code> / <code>sorted()</code></td></tr>
+    <tr><td>Qo‘shish</td><td>yo‘q (metod: <code>a.qosh(b)</code>)</td><td><code>__add__</code></td><td><code>a + b</code></td></tr>
+    <tr><td>Uzunlik / iteratsiya</td><td><code>size()</code>, <code>Iterable</code></td><td><code>__len__</code>, <code>__iter__</code></td><td><code>len(x)</code>, <code>for … in x</code></td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Java’da <code>a == b</code> ikki String’ning matnini solishtiradi.","a":false,"e":"== havolalarni solishtiradi; matn uchun a.equals(b)."},
+   {"s":"Python’da <code>a + b</code> aslida <code>a.__add__(b)</code> chaqiruvi.","a":true,"e":"Shu sabab + int, str, list uchun turlicha ishlaydi."},
+   {"s":"equals() override qilinganda hashCode() ni ham override qilish kerak.","a":true,"e":"Teng obyektlar teng xeshga ega bo‘lmasa, HashSet/HashMap noto‘g‘ri ishlaydi."},
+   {"s":"Java’da sinf uchun + operatorini qayta yuklash mumkin.","a":false,"e":"Java’da operatorlarni qayta yuklab bo‘lmaydi (C# va C++’da mumkin)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Polimorfizm misollari" data-sub="6.1-mavzu">
+  <h2>Polimorfizm misollari</h2>
+  <p class="lead-p">Namunaviy topshiriqda override va overload birga ishlaydi. Keyin taxtada «jonli» polimorfizmni ko‘rasiz va eng ko‘p uchraydigan tuzoqlarni sinab chiqasiz.</p>
+
+  <h3>Namunaviy topshiriq: bildirishnomalar tizimi (Java)</h3>
+  <p><b>Shart:</b> universitet portali talabalarga xabar yuboradi. Kanallar: SMS (160 belgidan uzun xabar qisqartiriladi), Email (mavzu qo‘shiladi), Telegram (ustuvorlik belgisi bilan). Portal kodi <b>kanal turini bilmasligi</b> kerak. Bundan tashqari, <code>yubor</code> metodi bir nechta shaklda bo‘lsin: faqat matn, matn + ustuvorlik, bir nechta matn.</p>
+  <ol class="steps">
+    <li><div class="st-title">Umumiy ota</div><p><code>Kanal</code> sinfida <code>yuborish(String matn)</code> — har bir kanal uni override qiladi (run-time polimorfizm).</p></li>
+    <li><div class="st-title">Overload — qulaylik uchun</div><p><code>Portal.yubor(String)</code>, <code>yubor(String, int)</code>, <code>yubor(String...)</code> — kompilyator argumentlarga qarab tanlaydi (compile-time).</p></li>
+    <li><div class="st-title">Portal faqat Kanal’ni biladi</div><p>Maydon turi — <code>Kanal[]</code>. Yangi kanal (masalan, Push) qo‘shilsa, Portal o‘zgarmaydi.</p></li>
+  </ol>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">class</span> Kanal {
+    <span class="tb">String</span> nom() { <span class="tk">return</span> <span class="ts">"Kanal"</span>; }
+    <span class="tk">void</span> yuborish(<span class="tb">String</span> matn) {
+        <span class="tb">System</span>.out.println(<span class="ts">"["</span> + nom() + <span class="ts">"] "</span> + matn);
+    }
+}
+
+<span class="tk">class</span> Sms <span class="tk">extends</span> Kanal {
+    <span class="tb">@Override</span> <span class="tb">String</span> nom() { <span class="tk">return</span> <span class="ts">"SMS"</span>; }
+    <span class="tb">@Override</span> <span class="tk">void</span> yuborish(<span class="tb">String</span> matn) {
+        <span class="tk">if</span> (matn.length() &gt; <span class="tn">20</span>) matn = matn.substring(<span class="tn">0</span>, <span class="tn">17</span>) + <span class="ts">"..."</span>;   <span class="tc">// misol uchun 20 belgi</span>
+        <span class="tk">super</span>.yuborish(matn);
+    }
+}
+
+<span class="tk">class</span> Email <span class="tk">extends</span> Kanal {
+    <span class="tb">@Override</span> <span class="tb">String</span> nom() { <span class="tk">return</span> <span class="ts">"Email"</span>; }
+    <span class="tb">@Override</span> <span class="tk">void</span> yuborish(<span class="tb">String</span> matn) {
+        <span class="tk">super</span>.yuborish(<span class="ts">"Mavzu: Portal | "</span> + matn);
+    }
+}
+
+<span class="tk">class</span> Telegram <span class="tk">extends</span> Kanal {
+    <span class="tb">@Override</span> <span class="tb">String</span> nom() { <span class="tk">return</span> <span class="ts">"Telegram"</span>; }
+}
+
+<span class="tk">class</span> Portal {
+    <span class="tk">private</span> <span class="tk">final</span> Kanal[] kanallar;
+    Portal(Kanal... kanallar) { <span class="tk">this</span>.kanallar = kanallar; }
+
+    <span class="tk">void</span> yubor(<span class="tb">String</span> matn) {                     <span class="tc">// 1-shakl</span>
+        <span class="tk">for</span> (Kanal k : kanallar) k.yuborish(matn);
+    }
+    <span class="tk">void</span> yubor(<span class="tb">String</span> matn, <span class="tk">int</span> ustuvorlik) {     <span class="tc">// 2-shakl</span>
+        yubor((ustuvorlik &gt;= <span class="tn">2</span> ? <span class="ts">"!!! "</span> : <span class="ts">""</span>) + matn);
+    }
+    <span class="tk">void</span> yubor(<span class="tb">String</span>... matnlar) {               <span class="tc">// 3-shakl</span>
+        <span class="tk">for</span> (<span class="tb">String</span> m : matnlar) yubor(m);
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Portal p = <span class="tk">new</span> Portal(<span class="tk">new</span> Sms(), <span class="tk">new</span> Email(), <span class="tk">new</span> Telegram());
+        p.yubor(<span class="ts">"Dars 3-binoda"</span>);
+        p.yubor(<span class="ts">"Imtihon jadvali e'lon qilindi"</span>, <span class="tn">2</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main — natija</span></div><pre>[SMS] Dars 3-binoda
+[Email] Mavzu: Portal | Dars 3-binoda
+[Telegram] Dars 3-binoda
+[SMS] !!! Imtihon jadva...
+[Email] Mavzu: Portal | !!! Imtihon jadvali e'lon qilindi
+[Telegram] !!! Imtihon jadvali e'lon qilindi</pre></div>
+  <div class="callout info"><span class="ct">Tahlil</span><p><code>p.yubor("Dars 3-binoda")</code> — kompilyator <b>1-shaklni</b> tanlaydi (bitta String aniq mos; varargs faqat 3-bosqichda ko‘riladi). Sikl ichidagi <code>k.yuborish(matn)</code> esa har bir kanal uchun <b>o‘z</b> versiyasini chaqiradi. <code>Telegram</code> <code>yuborish</code> ni qayta yozmagan, lekin <code>nom()</code> ni yozgan: ota sinfdagi <code>yuborish</code> ichidagi <code>nom()</code> chaqiruvi ham dinamik bog‘lanadi va «Telegram» chiqadi. «!!! Imtihon jadvali e'lon qilindi» 33 belgi — SMS uni dastlabki 17 belgi + «...» ga qisqartirdi.</p></div>
+
+  <h3>Interaktiv: polimorfik taxta</h3>
+  <p>Ro‘yxatga turli shakllar qo‘shing, so‘ng <b>▶ Hammasini chizish</b> ni bosing. Kod bitta: <code>for (Shakl s : shakllar) { s.chiz(); jami += s.yuza(); }</code> — lekin har bir aylanishda boshqa sinfning metodi ishlaydi. Logda qaysi metod chaqirilganini kuzating.</p>
+  <div class="card" id="a06-tx">
+    <style>
+      #a06-tx .a06-b{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+      #a06-tx svg.a06-d{width:100%;max-width:680px;display:block;margin:0 auto;background:var(--bg-2);border-radius:12px;border:1px solid var(--line)}
+      #a06-tx .a06-sh{transition:opacity .3s}
+      #a06-tx .a06-sh.kut{opacity:.18}
+      #a06-tx .a06-sh.faol{filter:drop-shadow(0 0 6px rgba(251,191,36,.9))}
+      #a06-tx .a06-log{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--code-bg);color:#E5E7EB;font-family:var(--f-mono);font-size:.84rem;white-space:pre-wrap;max-height:13em;overflow:auto}
+      #a06-tx .a06-kod{font-family:var(--f-mono);font-size:.85rem;margin:8px 0;color:var(--text-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-qalam: Shakllar taxtasi</h4>
+    <div class="a06-b">
+      <button type="button" class="btn sm" data-t="Doira">+ new Doira(r)</button>
+      <button type="button" class="btn sm" data-t="Kvadrat">+ new Kvadrat(a)</button>
+      <button type="button" class="btn sm" data-t="Uchburchak">+ new Uchburchak(a, h)</button>
+      <button type="button" class="btn sm" data-t="Yulduz">+ new Yulduz() <small>(yuza() yo‘q)</small></button>
+      <button type="button" class="btn sm primary a06-go">▶ Hammasini chizish</button>
+      <button type="button" class="btn sm a06-toz">Tozalash</button>
+    </div>
+    <div class="a06-kod">Shakl[] shakllar = { <span class="a06-ls">— bo‘sh —</span> };</div>
+    <svg class="a06-d" viewBox="0 0 680 170" aria-label="Chizilgan shakllar"><g class="a06-g"></g></svg>
+    <div class="a06-log">Shakl qo‘shing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a06-tx'); if(!w) return;
+    var ns='http://www.w3.org/2000/svg', g=w.querySelector('.a06-g'), log=w.querySelector('.a06-log'), ls=w.querySelector('.a06-ls');
+    var R=[], ish=false, n=0;
+    var T={
+      Doira:{p:function(){var r=2+(n%3);return{r:r,t:'new Doira('+r+')'};},y:function(o){return Math.round(Math.PI*o.r*o.r*100)/100;},f:'π·r²',
+        c:function(x,o){var e=document.createElementNS(ns,'circle');e.setAttribute('cx',x);e.setAttribute('cy',85);e.setAttribute('r',o.r*11);e.setAttribute('fill','rgba(96,165,250,.35)');e.setAttribute('stroke','#60A5FA');e.setAttribute('stroke-width','2');return e;}},
+      Kvadrat:{p:function(){var a=3+(n%3);return{a:a,t:'new Kvadrat('+a+')'};},y:function(o){return o.a*o.a;},f:'a²',
+        c:function(x,o){var s=o.a*12,e=document.createElementNS(ns,'rect');e.setAttribute('x',x-s/2);e.setAttribute('y',85-s/2);e.setAttribute('width',s);e.setAttribute('height',s);e.setAttribute('fill','rgba(52,211,153,.35)');e.setAttribute('stroke','#34D399');e.setAttribute('stroke-width','2');return e;}},
+      Uchburchak:{p:function(){var a=4+(n%3),h=3+(n%2);return{a:a,h:h,t:'new Uchburchak('+a+', '+h+')'};},y:function(o){return o.a*o.h/2;},f:'a·h/2',
+        c:function(x,o){var a=o.a*12,h=o.h*14,e=document.createElementNS(ns,'polygon');e.setAttribute('points',(x-a/2)+','+(85+h/2)+' '+(x+a/2)+','+(85+h/2)+' '+x+','+(85-h/2));e.setAttribute('fill','rgba(251,113,133,.35)');e.setAttribute('stroke','#FB7185');e.setAttribute('stroke-width','2');return e;}},
+      Yulduz:{p:function(){return{t:'new Yulduz()'};},y:null,f:'—',
+        c:function(x){var p=[],i,rr;for(i=0;i<10;i++){rr=i%2?14:34;p.push((x+rr*Math.sin(i*Math.PI/5))+','+(85-rr*Math.cos(i*Math.PI/5)));}var e=document.createElementNS(ns,'polygon');e.setAttribute('points',p.join(' '));e.setAttribute('fill','rgba(251,191,36,.35)');e.setAttribute('stroke','#FBBF24');e.setAttribute('stroke-width','2');return e;}}
+    };
+    function chizRoyxat(){
+      ls.textContent=R.length?R.map(function(o){return o.t;}).join(', '):'— bo‘sh —';
+      while(g.firstChild) g.removeChild(g.firstChild);
+      var qadam=680/(R.length+1);
+      R.forEach(function(o,i){ var el=T[o.k].c(qadam*(i+1),o); el.setAttribute('class','a06-sh kut'); o.el=el; g.appendChild(el); });
+    }
+    w.querySelectorAll('[data-t]').forEach(function(b){ b.addEventListener('click',function(){
+      if(ish) return; if(R.length>=7){ log.textContent='Taxta to‘ldi (7 ta). Tozalang.'; return; }
+      var k=b.getAttribute('data-t'), o=T[k].p(); n++; o.k=k; R.push(o); chizRoyxat();
+      log.textContent=o.t+' qo‘shildi. Shakl havolasi → '+k+' obyekti (upcasting).';
+    }); });
+    w.querySelector('.a06-toz').addEventListener('click',function(){ if(ish) return; R=[]; chizRoyxat(); log.textContent='Shakl qo‘shing.'; });
+    w.querySelector('.a06-go').addEventListener('click',function(){
+      if(ish||!R.length){ if(!R.length) log.textContent='Avval kamida bitta shakl qo‘shing.'; return; }
+      ish=true; var jami=0, s=['for (Shakl s : shakllar):'], i=0;
+      R.forEach(function(o){ o.el.setAttribute('class','a06-sh kut'); });
+      (function keyingi(){
+        if(i>0) R[i-1].el.setAttribute('class','a06-sh');
+        if(i>=R.length){ s.push('','jami yuza = '+Math.round(jami*100)/100+'   ← bitta sikl, '+R.length+' ta chaqiruv, '+R.map(function(o){return o.k;}).filter(function(v,j,a){return a.indexOf(v)===j;}).length+' xil metod'); log.textContent=s.join('\n'); ish=false; return; }
+        var o=R[i]; o.el.setAttribute('class','a06-sh faol');
+        if(T[o.k].y){ var y=T[o.k].y(o); jami+=y; s.push('  s.chiz()  → '+o.k+'.chiz()','  s.yuza()  → '+o.k+'.yuza() = '+T[o.k].f+' = '+y); }
+        else { s.push('  s.chiz()  → Yulduz.chiz()','  s.yuza()  → Yulduz override qilmagan → Shakl.yuza() = 0'); }
+        log.textContent=s.join('\n'); log.scrollTop=log.scrollHeight; i++; setTimeout(keyingi,800);
+      })();
+    });
+  })();
+  </script>
+
+  <h3>Python’da: «sehrli» metodlar — operator polimorfizmi</h3>
+  <p>Java’da <code>toString()</code>, <code>equals()</code>, <code>compareTo()</code> — oddiy metodlar, ularni <b>siz</b> nom bilan chaqirasiz (yoki kutubxona chaqiradi). Python’da esa ular operatorlarga bog‘langan: <code>print(x)</code> → <code>__str__</code>, <code>a == b</code> → <code>__eq__</code>, <code>a &lt; b</code> → <code>__lt__</code>, <code>a + b</code> → <code>__add__</code>. Ishga tushirib, har bir qatorni kuzating:</p>
+  <div class="w-py" data-title="Pul sinfi: __str__, __repr__, __eq__, __add__, __lt__" data-desc="Java’da bu operatorlar bo‘lmaganda qanday yozilardi? Har bir qator yonidagi izohni o‘qing.">
+  <script type="text/plain" class="kod">
+from functools import total_ordering
+
+@total_ordering                        # __eq__ + __lt__ dan qolgan 4 tasini yasaydi
+class Pul:
+    def __init__(self, som):
+        self.som = som
+
+    def __str__(self):                 # Java: toString()
+        return f"{self.som:,} so'm".replace(",", " ")
+
+    def __repr__(self):
+        return f"Pul({self.som})"
+
+    def __eq__(self, boshqa):          # Java: equals(Object o)
+        return isinstance(boshqa, Pul) and self.som == boshqa.som
+
+    def __hash__(self):                # Java: hashCode()
+        return hash(self.som)
+
+    def __lt__(self, boshqa):          # Java: compareTo(...) < 0
+        return self.som < boshqa.som
+
+    def __add__(self, boshqa):         # Java'da operator yo'q: a.qosh(b)
+        return Pul(self.som + boshqa.som)
+
+
+a, b = Pul(150000), Pul(45000)
+print(a)                     # __str__
+print([a, b])                # __repr__
+print(a + b)                 # __add__
+print(a == Pul(150000))      # __eq__
+print(a > b, a <= b)         # total_ordering
+print(sorted([a, b, Pul(99000)]))
+print(len({a, Pul(150000), b}))   # __hash__: takror olib tashlandi
+print(sum([a, b], Pul(0)))   # sum() ham __add__ ishlatadi
+  </script></div>
+
+  <h3>Sinov ishlari: Java tuzoqlari</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"equals: overload yoki override?","task":"<pre class=\"code\">class Nuqta {\n  int x, y;\n  Nuqta(int x, int y) { this.x = x; this.y = y; }\n  public boolean equals(Nuqta n) { return x == n.x &amp;&amp; y == n.y; }\n}\n// main:\nList&lt;Nuqta&gt; l = new ArrayList&lt;&gt;();\nl.add(new Nuqta(1, 2));\nSystem.out.println(new Nuqta(1, 2).equals(new Nuqta(1, 2)));\nSystem.out.println(l.contains(new Nuqta(1, 2)));</pre>","predict":{"q":"Ikki qatorda nima chiqadi?","o":["true, keyin false","true, keyin true","false, keyin false","Kompilyatsiya xatosi"],"a":0},"result":"<code>true</code><br><code>false</code>","why":"equals(Nuqta) — Object.equals(Object) ni override qilmaydi, balki overload qiladi. To‘g‘ridan-to‘g‘ri chaqiruvda kompilyator aniq mos equals(Nuqta) ni tanlaydi → true. List.contains esa ichida equals(Object) ni chaqiradi → Object’dagi havola taqqoslash → false.","more":"To‘g‘risi: <code>@Override public boolean equals(Object o)</code> + <code>hashCode()</code>. @Override yozilganida xato darhol ko‘rinardi."},
+   {"t":"null bilan overload","task":"<pre class=\"code\">static void f(Object o) { System.out.println(\"Object\"); }\nstatic void f(String s) { System.out.println(\"String\"); }\n// main:\nf(null);</pre>","predict":{"q":"Nima chiqadi?","o":["String","Object","Kompilyatsiya xatosi: ambiguous","NullPointerException"],"a":0},"result":"<code>String</code>","why":"null ikkalasiga ham mos, lekin String — Object’ning vorisi, ya’ni aniqroq (most specific) variant.","more":"Agar f(String) va f(Integer) bo‘lganida — ikkalasi teng aniq, natija: «reference to f is ambiguous»."},
+   {"t":"char + int","task":"<pre class=\"code\">System.out.println('A' + 1);\nSystem.out.println(\"A\" + 1);\nSystem.out.println(1 + 2 + \"3\");</pre>","predict":{"q":"Uch qator?","o":["66 / A1 / 33","B / A1 / 123","66 / A1 / 123","A1 / A1 / 33"],"a":0},"result":"<code>66</code><br><code>A1</code><br><code>33</code>","why":"+ ham polimorf: char + int → int (A kodi 65 + 1); String + int → ulash; chapdan o‘ngga: (1 + 2) = 3, keyin 3 + \"3\" = \"33\".","more":"Bu — tilning o‘zidagi operator overloading (compile-time)."},
+   {"t":"toString override qilinmagan","task":"<pre class=\"code\">class Kitob { String nom = \"Alpomish\"; }\n// main:\nSystem.out.println(new Kitob());</pre>","predict":{"q":"Nima chiqadi?","o":["Kitob@ va o‘n oltilik son (masalan Kitob@1b6d3586)","Alpomish","null","Kompilyatsiya xatosi"],"a":0},"result":"<code>Kitob@1b6d3586</code> (son har safar boshqacha bo‘lishi mumkin)","why":"Object.toString(): sinf nomi + @ + hashCode() ning o‘n oltilik ko‘rinishi.","more":"<code>@Override public String toString() { return nom; }</code> yozilsa — «Alpomish»."}]
+  </script></div>
+
+  <h3>To‘g‘ri equals + hashCode (Java)</h3>
+<pre class="code"><span class="code-cap">Main.java — "kanonik" equals/hashCode</span><span class="tk">import</span> java.util.*;
+
+<span class="tk">class</span> Nuqta {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tk">int</span> x, y;
+    Nuqta(<span class="tk">int</span> x, <span class="tk">int</span> y) { <span class="tk">this</span>.x = x; <span class="tk">this</span>.y = y; }
+
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tk">boolean</span> equals(<span class="tb">Object</span> o) {                 <span class="tc">// aynan Object!</span>
+        <span class="tk">if</span> (<span class="tk">this</span> == o) <span class="tk">return</span> <span class="tk">true</span>;
+        <span class="tk">if</span> (!(o <span class="tk">instanceof</span> Nuqta n)) <span class="tk">return</span> <span class="tk">false</span>;    <span class="tc">// Java 16+ pattern</span>
+        <span class="tk">return</span> x == n.x &amp;&amp; y == n.y;
+    }
+
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tk">int</span> hashCode() { <span class="tk">return</span> Objects.hash(x, y); }
+
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tb">String</span> toString() { <span class="tk">return</span> <span class="ts">"("</span> + x + <span class="ts">", "</span> + y + <span class="ts">")"</span>; }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Set&lt;Nuqta&gt; s = <span class="tk">new</span> HashSet&lt;&gt;();
+        s.add(<span class="tk">new</span> Nuqta(<span class="tn">1</span>, <span class="tn">2</span>));
+        s.add(<span class="tk">new</span> Nuqta(<span class="tn">1</span>, <span class="tn">2</span>));                       <span class="tc">// takror</span>
+        s.add(<span class="tk">new</span> Nuqta(<span class="tn">3</span>, <span class="tn">4</span>));
+        <span class="tb">System</span>.out.println(s.size());
+        <span class="tb">System</span>.out.println(s.contains(<span class="tk">new</span> Nuqta(<span class="tn">3</span>, <span class="tn">4</span>)));
+        <span class="tb">System</span>.out.println(<span class="tk">new</span> Nuqta(<span class="tn">1</span>, <span class="tn">2</span>));
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>natija</span></div><pre>2
+true
+(1, 2)</pre></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq: maxsus metodlar, polimorfik ro‘yxatlar, duck typing va overloading’ning Python’dagi o‘rinbosari. Haydovchi kodni o‘zgartirmang.</p>
+
+  <div class="w-py" data-title="1. Kitob: __str__ va __repr__" data-desc="Kitob(nom, muallif, yil). __str__: «Alpomish (xalq dostoni, 1999)». __repr__: «Kitob('Alpomish', 1999)». print(k) __str__ ni, print([k]) esa __repr__ ni ishlatishini ko‘ring." data-stdin="Alpomish;xalq dostoni;1999\nO'tkan kunlar;Abdulla Qodiriy;1926">
+  <script type="text/plain" class="kod">
+class Kitob:
+    def __init__(self, nom, muallif, yil):
+        self.nom = nom
+        self.muallif = muallif
+        self.yil = yil
+    # __str__ va __repr__ yozing
+
+
+kitoblar = [Kitob(*(lambda q: (q[0], q[1], int(q[2])))(input().split(";"))) for _ in range(2)]
+for k in kitoblar:
+    print(k)
+print(kitoblar)
+print(f"Eng eskisi: {min(kitoblar, key=lambda k: k.yil)}")
+  </script>
+  <script type="application/json" class="testlar">[{"in": "Alpomish;xalq dostoni;1999\nO'tkan kunlar;Abdulla Qodiriy;1926", "out": "Alpomish (xalq dostoni, 1999)\nO'tkan kunlar (Abdulla Qodiriy, 1926)\n[Kitob('Alpomish', 1999), Kitob(\"O'tkan kunlar\", 1926)]\nEng eskisi: O'tkan kunlar (Abdulla Qodiriy, 1926)"}, {"in": "Python;Guido;1991\nJava;Gosling;1995", "out": "Python (Guido, 1991)\nJava (Gosling, 1995)\n[Kitob('Python', 1991), Kitob('Java', 1995)]\nEng eskisi: Python (Guido, 1991)"}]</script>
+  <script type="text/plain" class="yechim">
+class Kitob:
+    def __init__(self, nom, muallif, yil):
+        self.nom = nom
+        self.muallif = muallif
+        self.yil = yil
+
+    def __str__(self):
+        return f"{self.nom} ({self.muallif}, {self.yil})"
+
+    def __repr__(self):
+        return f"Kitob({self.nom!r}, {self.yil})"
+
+
+kitoblar = [Kitob(*(lambda q: (q[0], q[1], int(q[2])))(input().split(";"))) for _ in range(2)]
+for k in kitoblar:
+    print(k)
+print(kitoblar)
+print(f"Eng eskisi: {min(kitoblar, key=lambda k: k.yil)}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Nuqta: __eq__ va __hash__ (takrorlarni olib tashlash)" data-desc="Java’dagi equals + hashCode — Python’da __eq__ + __hash__. Nuqta(x, y) ikki nuqta koordinatalari teng bo‘lsa teng bo‘lsin; set’da takrorlar qolmasin. __repr__: «(x, y)»." data-stdin="5\n1 2\n3 4\n1 2\n0 0\n3 4">
+  <script type="text/plain" class="kod">
+class Nuqta:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+    # __eq__, __hash__, __repr__ yozing
+
+
+nuqtalar = [Nuqta(*map(int, input().split())) for _ in range(int(input()))]
+print(len(nuqtalar), "ta kiritildi")
+noyob = set(nuqtalar)
+print(len(noyob), "ta noyob")
+print(sorted(noyob, key=lambda n: (n.x, n.y)))
+print(Nuqta(1, 2) == Nuqta(1, 2), Nuqta(1, 2) == "(1, 2)")
+  </script>
+  <script type="application/json" class="testlar">[{"in": "5\n1 2\n3 4\n1 2\n0 0\n3 4", "out": "5 ta kiritildi\n3 ta noyob\n[(0, 0), (1, 2), (3, 4)]\nTrue False"}, {"in": "3\n7 7\n7 7\n7 7", "out": "3 ta kiritildi\n1 ta noyob\n[(7, 7)]\nTrue False"}]</script>
+  <script type="text/plain" class="yechim">
+class Nuqta:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __eq__(self, boshqa):
+        return isinstance(boshqa, Nuqta) and (self.x, self.y) == (boshqa.x, boshqa.y)
+
+    def __hash__(self):
+        return hash((self.x, self.y))
+
+    def __repr__(self):
+        return f"({self.x}, {self.y})"
+
+
+nuqtalar = [Nuqta(*map(int, input().split())) for _ in range(int(input()))]
+print(len(nuqtalar), "ta kiritildi")
+noyob = set(nuqtalar)
+print(len(noyob), "ta noyob")
+print(sorted(noyob, key=lambda n: (n.x, n.y)))
+print(Nuqta(1, 2) == Nuqta(1, 2), Nuqta(1, 2) == "(1, 2)")
+  </script></div>
+
+  <div class="w-py" data-title="3. Vektor: + − * va abs()" data-desc="Vektor(x, y): a + b, a - b (yangi Vektor), a * k va k * a (songa ko‘paytirish — __mul__ va __rmul__), abs(a) — uzunlik (round(…, 2)), __eq__, __repr__: «Vektor(x, y)»." data-stdin="3 4\n1 -2\n2">
+  <script type="text/plain" class="kod">
+class Vektor:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+    # maxsus metodlarni yozing
+
+
+a = Vektor(*map(int, input().split()))
+b = Vektor(*map(int, input().split()))
+k = int(input())
+print(a + b, a - b)
+print(a * k, k * b)
+print(abs(a), abs(b))
+print(a + b == b + a, a - b == b - a)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "3 4\n1 -2\n2", "out": "Vektor(4, 2) Vektor(2, 6)\nVektor(6, 8) Vektor(2, -4)\n5.0 2.24\nTrue False"}, {"in": "0 0\n5 12\n-1", "out": "Vektor(5, 12) Vektor(-5, -12)\nVektor(0, 0) Vektor(-5, -12)\n0.0 13.0\nTrue False"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+
+class Vektor:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __add__(self, b):
+        return Vektor(self.x + b.x, self.y + b.y)
+
+    def __sub__(self, b):
+        return Vektor(self.x - b.x, self.y - b.y)
+
+    def __mul__(self, k):
+        return Vektor(self.x * k, self.y * k)
+
+    def __rmul__(self, k):
+        return self * k
+
+    def __abs__(self):
+        return round(math.hypot(self.x, self.y), 2)
+
+    def __eq__(self, b):
+        return isinstance(b, Vektor) and (self.x, self.y) == (b.x, b.y)
+
+    def __repr__(self):
+        return f"Vektor({self.x}, {self.y})"
+
+
+a = Vektor(*map(int, input().split()))
+b = Vektor(*map(int, input().split()))
+k = int(input())
+print(a + b, a - b)
+print(a * k, k * b)
+print(abs(a), abs(b))
+print(a + b == b + a, a - b == b - a)
+  </script></div>
+
+  <div class="w-py" data-title="4. Reyting: __lt__ va sorted()" data-desc="Talaba(ism, ball). sorted() ballar KAMAYISHI bo‘yicha, ball teng bo‘lsa — ism bo‘yicha alifbo tartibida saralasin. Buning uchun faqat __lt__ ni yozing (key ishlatmang!). __str__: «ism: ball»." data-stdin="5\nSardor 87\nAziz 92\nMalika 92\nBobur 75\nDilnoza 87">
+  <script type="text/plain" class="kod">
+class Talaba:
+    def __init__(self, ism, ball):
+        self.ism, self.ball = ism, ball
+    # __lt__ va __str__ yozing
+
+
+talabalar = []
+for _ in range(int(input())):
+    ism, ball = input().split()
+    talabalar.append(Talaba(ism, int(ball)))
+for o, t in enumerate(sorted(talabalar), 1):
+    print(f"{o}. {t}")
+print("G'olib:", min(talabalar))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "5\nSardor 87\nAziz 92\nMalika 92\nBobur 75\nDilnoza 87", "out": "1. Aziz: 92\n2. Malika: 92\n3. Dilnoza: 87\n4. Sardor: 87\n5. Bobur: 75\nG'olib: Aziz: 92"}, {"in": "3\nZafar 60\nAnvar 60\nOlim 100", "out": "1. Olim: 100\n2. Anvar: 60\n3. Zafar: 60\nG'olib: Olim: 100"}]</script>
+  <script type="text/plain" class="yechim">
+class Talaba:
+    def __init__(self, ism, ball):
+        self.ism, self.ball = ism, ball
+
+    def __lt__(self, b):
+        # "kichik" = reytingda yuqoriroq
+        return (-self.ball, self.ism) < (-b.ball, b.ism)
+
+    def __str__(self):
+        return f"{self.ism}: {self.ball}"
+
+
+talabalar = []
+for _ in range(int(input())):
+    ism, ball = input().split()
+    talabalar.append(Talaba(ism, int(ball)))
+for o, t in enumerate(sorted(talabalar), 1):
+    print(f"{o}. {t}")
+print("G'olib:", min(talabalar))
+  </script></div>
+
+  <div class="w-py" data-title="5. To‘lovlar hisoboti (if-zanjirsiz)" data-desc="Tolov sinfi tayyor. Mobil (komissiya 0), Kommunal (komissiya 0, lekin 1000 so‘mdan kam to‘lov qabul qilinmaydi — qabul() False), Otkazma (komissiya 1%, butun: summa // 100) sinflarini yozing. hisobot() funksiyasida isinstance/if YO‘Q — faqat polimorfik chaqiruvlar." data-stdin="4\nmobil 25000\nkommunal 500\notkazma 300000\nkommunal 85000">
+  <script type="text/plain" class="kod">
+class Tolov:
+    nom = "Tolov"
+    def __init__(self, summa):
+        self.summa = summa
+    def komissiya(self):
+        return 0
+    def qabul(self):
+        return self.summa > 0
+
+# Mobil, Kommunal, Otkazma sinflarini yozing
+
+
+def hisobot(tolovlar):
+    jami = 0
+    for t in tolovlar:
+        if t.qabul():
+            j = t.summa + t.komissiya()
+            jami += j
+            print(f"{t.nom}: {t.summa} + {t.komissiya()} = {j}")
+        else:
+            print(f"{t.nom}: rad etildi")
+    print("Jami:", jami)
+
+
+turlar = {"mobil": Mobil, "kommunal": Kommunal, "otkazma": Otkazma}
+royxat = []
+for _ in range(int(input())):
+    tur, s = input().split()
+    royxat.append(turlar[tur](int(s)))
+hisobot(royxat)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "4\nmobil 25000\nkommunal 500\notkazma 300000\nkommunal 85000", "out": "Mobil: 25000 + 0 = 25000\nKommunal: rad etildi\nOtkazma: 300000 + 3000 = 303000\nKommunal: 85000 + 0 = 85000\nJami: 413000"}, {"in": "3\notkazma 99\nkommunal 1000\nmobil 0", "out": "Otkazma: 99 + 0 = 99\nKommunal: 1000 + 0 = 1000\nMobil: rad etildi\nJami: 1099", "nom": "chegaralar"}]</script>
+  <script type="text/plain" class="yechim">
+class Tolov:
+    nom = "Tolov"
+    def __init__(self, summa):
+        self.summa = summa
+    def komissiya(self):
+        return 0
+    def qabul(self):
+        return self.summa > 0
+
+class Mobil(Tolov):
+    nom = "Mobil"
+
+class Kommunal(Tolov):
+    nom = "Kommunal"
+    def qabul(self):
+        return super().qabul() and self.summa >= 1000
+
+class Otkazma(Tolov):
+    nom = "Otkazma"
+    def komissiya(self):
+        return self.summa // 100
+
+
+def hisobot(tolovlar):
+    jami = 0
+    for t in tolovlar:
+        if t.qabul():
+            j = t.summa + t.komissiya()
+            jami += j
+            print(f"{t.nom}: {t.summa} + {t.komissiya()} = {j}")
+        else:
+            print(f"{t.nom}: rad etildi")
+    print("Jami:", jami)
+
+
+turlar = {"mobil": Mobil, "kommunal": Kommunal, "otkazma": Otkazma}
+royxat = []
+for _ in range(int(input())):
+    tur, s = input().split()
+    royxat.append(turlar[tur](int(s)))
+hisobot(royxat)
+  </script></div>
+
+  <div class="w-py" data-title="6. Pleylist: len, for, in protokollari (duck typing)" data-desc="Pleylist sinfi list’dan meros OLMASIN, lekin len(p), for q in p, «nom» in p va p[i] ishlasin: __len__, __iter__, __contains__, __getitem__ yozing. qosh(nom) — takror qo‘shilmasin." data-stdin="5\nYalla - Uchquduq\nSevara - Bori\nYalla - Uchquduq\nShahzoda - Bahor\nUlug'bek - Yor\nSevara - Bori">
+  <script type="text/plain" class="kod">
+class Pleylist:
+    def __init__(self, nom):
+        self.nom = nom
+        self._q = []
+    # qosh, __len__, __iter__, __contains__, __getitem__ yozing
+
+
+p = Pleylist("Sevimlilar")
+for _ in range(int(input())):
+    p.qosh(input())
+print(len(p), "ta qo'shiq")
+for i, q in enumerate(p, 1):
+    print(i, q)
+print(input() in p, "Yo'q qo'shiq" in p)
+print("Birinchi:", p[0], "| Oxirgi:", p[-1])
+print(isinstance(p, list))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "5\nYalla - Uchquduq\nSevara - Bori\nYalla - Uchquduq\nShahzoda - Bahor\nUlug'bek - Yor\nSevara - Bori", "out": "4 ta qo'shiq\n1 Yalla - Uchquduq\n2 Sevara - Bori\n3 Shahzoda - Bahor\n4 Ulug'bek - Yor\nTrue False\nBirinchi: Yalla - Uchquduq | Oxirgi: Ulug'bek - Yor\nFalse"}, {"in": "2\nA\nB\nC", "out": "2 ta qo'shiq\n1 A\n2 B\nFalse False\nBirinchi: A | Oxirgi: B\nFalse"}]</script>
+  <script type="text/plain" class="yechim">
+class Pleylist:
+    def __init__(self, nom):
+        self.nom = nom
+        self._q = []
+
+    def qosh(self, nom):
+        if nom not in self._q:
+            self._q.append(nom)
+
+    def __len__(self):
+        return len(self._q)
+
+    def __iter__(self):
+        return iter(self._q)
+
+    def __contains__(self, nom):
+        return nom in self._q
+
+    def __getitem__(self, i):
+        return self._q[i]
+
+
+p = Pleylist("Sevimlilar")
+for _ in range(int(input())):
+    p.qosh(input())
+print(len(p), "ta qo'shiq")
+for i, q in enumerate(p, 1):
+    print(i, q)
+print(input() in p, "Yo'q qo'shiq" in p)
+print("Birinchi:", p[0], "| Oxirgi:", p[-1])
+print(isinstance(p, list))
+  </script></div>
+
+  <div class="w-py" data-title="7. Java overloading → Python singledispatch" data-desc="Java’da formatla(int), formatla(double), formatla(String), formatla(List) — to‘rtta overload. Python’da functools.singledispatch bilan yozing: int → «butun: 5», float → «kasr: 3.14» (2 xona), str → «matn: 'salom' (5)», list → «ro'yxat: 3 ta element», boshqa turlar → «noma'lum: tur_nomi»." data-stdin="">
+  <script type="text/plain" class="kod">
+from functools import singledispatch
+
+# formatla() ni yozing
+
+
+for x in [5, 3.14159, "salom", [1, 2, 3], True, {"a": 1}, 2.0, ""]:
+    print(formatla(x))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "", "out": "butun: 5\nkasr: 3.14\nmatn: 'salom' (5)\nro'yxat: 3 ta element\nbutun: True\nnoma'lum: dict\nkasr: 2.00\nmatn: '' (0)", "nom": "8 xil qiymat"}]</script>
+  <script type="text/plain" class="yechim">
+from functools import singledispatch
+
+@singledispatch
+def formatla(x):
+    return f"noma'lum: {type(x).__name__}"
+
+@formatla.register
+def _(x: int):
+    return f"butun: {x}"
+
+@formatla.register
+def _(x: float):
+    return f"kasr: {x:.2f}"
+
+@formatla.register
+def _(x: str):
+    return f"matn: {x!r} ({len(x)})"
+
+@formatla.register
+def _(x: list):
+    return f"ro'yxat: {len(x)} ta element"
+
+
+for x in [5, 3.14159, "salom", [1, 2, 3], True, {"a": 1}, 2.0, ""]:
+    print(formatla(x))
+  </script></div>
+  <div class="callout note"><span class="ct">7-topshiriqdagi qiziq holat</span><p><code>formatla(True)</code> «butun: True» qaytaradi: Python’da <code>bool</code> — <code>int</code> ning vorisi, singledispatch esa eng yaqin ro‘yxatdan o‘tgan ajdodni (int) tanlaydi. Java’dagi overload tanlash qoidasiga («eng aniq tur») juda o‘xshash!</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Java: <code>equals(Nuqta n)</code> (Object emas)</td><td>overload bo‘lib qoladi: List/Set uni chaqirmaydi</td><td><code>@Override public boolean equals(Object o)</code></td></tr>
+    <tr><td>equals bor, hashCode yo‘q</td><td>HashSet’da «teng» obyektlar takrorlanadi</td><td>ikkalasini birga: <code>Objects.hash(...)</code></td></tr>
+    <tr><td>Python: <code>__eq__</code> yozildi, <code>__hash__</code> yo‘q</td><td>obyekt unhashable: <code>TypeError</code> set/dict’da</td><td><code>__hash__</code> ni ham yozing (yoki o‘zgarmas dataclass)</td></tr>
+    <tr><td><code>__str__</code> ichida <code>print(...)</code></td><td><code>TypeError: __str__ returned non-string</code></td><td><code>return f"…"</code></td></tr>
+    <tr><td>Har xil valyutalarni tekshiruvsiz qo‘shish (<code>__add__</code>)</td><td>mantiqiy xato: 100 USD + 100 UZS = 200</td><td>mos kelmasa <code>ValueError</code></td></tr>
+    <tr><td>Java’da String’ni <code>==</code> bilan solishtirish</td><td>ba’zan true, ba’zan false — havolaga bog‘liq</td><td><code>a.equals(b)</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: valyutali pul" data-desc="Uchta xato: (1) __str__ qiymat qaytarmaydi, (2) __add__ valyutalarni tekshirmaydi (har xil bo‘lsa ValueError(&quot;Valyutalar har xil&quot;)), (3) __eq__ faqat summani solishtiradi. Kutilgan natijaga qarang." data-stdin="100 USD\n50 USD\n100 UZS">
+  <script type="text/plain" class="kod">
+class Pul:
+    def __init__(self, summa, valyuta):
+        self.summa = summa
+        self.valyuta = valyuta
+
+    def __str__(self):
+        print(f"{self.summa} {self.valyuta}")
+
+    def __add__(self, b):
+        return Pul(self.summa + b.summa, self.valyuta)
+
+    def __eq__(self, b):
+        return self.summa == b.summa
+
+    def __hash__(self):
+        return hash((self.summa, self.valyuta))
+
+
+def oqi():
+    s, v = input().split()
+    return Pul(int(s), v)
+
+a, b, c = oqi(), oqi(), oqi()
+print(a + b)
+try:
+    print(a + c)
+except ValueError as e:
+    print("Xato:", e)
+print(a == c, a == Pul(100, "USD"))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"100 USD\n50 USD\n100 UZS","out":"150 USD\nXato: Valyutalar har xil\nFalse True"},{"in":"7 EUR\n3 EUR\n7 EUR","out":"10 EUR\n14 EUR\nTrue False"}]</script>
+  <script type="text/plain" class="yechim">
+class Pul:
+    def __init__(self, summa, valyuta):
+        self.summa = summa
+        self.valyuta = valyuta
+
+    def __str__(self):
+        return f"{self.summa} {self.valyuta}"
+
+    def __add__(self, b):
+        if self.valyuta != b.valyuta:
+            raise ValueError("Valyutalar har xil")
+        return Pul(self.summa + b.summa, self.valyuta)
+
+    def __eq__(self, b):
+        return (self.summa, self.valyuta) == (b.summa, b.valyuta)
+
+    def __hash__(self):
+        return hash((self.summa, self.valyuta))
+
+
+def oqi():
+    s, v = input().split()
+    return Pul(int(s), v)
+
+a, b, c = oqi(), oqi(), oqi()
+print(a + b)
+try:
+    print(a + c)
+except ValueError as e:
+    print("Xato:", e)
+print(a == c, a == Pul(100, "USD"))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: ifoda daraxti kalkulyatori</h3>
+    <p>Matematik ifoda daraxt ko‘rinishida saqlanadi: barglar — sonlar, tugunlar — amallar. Uchala sinf ham <code>Ifoda</code> dan meros oladi va <b>bir xil</b> ikki metodga ega: <code>hisobla()</code> va <code>__str__</code>. Mijoz kod tugun bilan bargni farqlamaydi — bu <b>Composite</b> namunasi va sof polimorfizm. Yozing:</p>
+    <ul>
+      <li><code>Son(q)</code>: <code>hisobla()</code> → q, <code>__str__</code> → <code>"q"</code>.</li>
+      <li><code>Amal(belgi, chap, ong)</code> — ota sinf: <code>__str__</code> → <code>"(chap belgi ong)"</code> (chap va ong uchun ham <code>str()</code> — rekursiv polimorfizm!).</li>
+      <li><code>Qosh</code>, <code>Ayir</code>, <code>Kopaytir</code> — <code>Amal</code> vorislari: konstruktorlari belgi (<code>+</code>, <code>-</code>, <code>*</code>) ni <code>super().__init__</code> ga beradi va faqat <code>hisobla()</code> ni override qiladi.</li>
+    </ul>
+    <p>Ifoda prefiks ko‘rinishda kiritiladi: <code>+ 2 * 3 4</code> = 2 + 3·4. O‘qish funksiyasi tayyor. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Ifoda daraxti" data-stdin="+ 2 * 3 4" data-rows="26">
+    <script type="text/plain" class="kod">
+class Ifoda:
+    def hisobla(self):
+        raise NotImplementedError
+
+# Son, Amal, Qosh, Ayir, Kopaytir sinflarini yozing
+
+
+def oqi(tokenlar):
+    t = tokenlar.pop(0)
+    sinflar = {"+": Qosh, "-": Ayir, "*": Kopaytir}
+    if t in sinflar:
+        chap = oqi(tokenlar)
+        ong = oqi(tokenlar)
+        return sinflar[t](chap, ong)
+    return Son(int(t))
+
+
+ifoda = oqi(input().split())
+print(ifoda, "=", ifoda.hisobla())
+print(isinstance(ifoda, Ifoda))
+    </script>
+    <script type="application/json" class="testlar">[{"in": "+ 2 * 3 4", "out": "(2 + (3 * 4)) = 14\nTrue"}, {"in": "* - 10 4 + 1 2", "out": "((10 - 4) * (1 + 2)) = 18\nTrue"}, {"in": "7", "out": "7 = 7\nTrue", "nom": "bitta son"}, {"in": "- - 20 5 * 2 - 3 8", "out": "((20 - 5) - (2 * (3 - 8))) = 25\nTrue", "nom": "chuqur daraxt"}]</script>
+    <script type="text/plain" class="yechim">
+class Ifoda:
+    def hisobla(self):
+        raise NotImplementedError
+
+
+class Son(Ifoda):
+    def __init__(self, q):
+        self.q = q
+    def hisobla(self):
+        return self.q
+    def __str__(self):
+        return str(self.q)
+
+
+class Amal(Ifoda):
+    def __init__(self, belgi, chap, ong):
+        self.belgi = belgi
+        self.chap = chap
+        self.ong = ong
+    def __str__(self):
+        return f"({self.chap} {self.belgi} {self.ong})"
+
+
+class Qosh(Amal):
+    def __init__(self, chap, ong):
+        super().__init__("+", chap, ong)
+    def hisobla(self):
+        return self.chap.hisobla() + self.ong.hisobla()
+
+
+class Ayir(Amal):
+    def __init__(self, chap, ong):
+        super().__init__("-", chap, ong)
+    def hisobla(self):
+        return self.chap.hisobla() - self.ong.hisobla()
+
+
+class Kopaytir(Amal):
+    def __init__(self, chap, ong):
+        super().__init__("*", chap, ong)
+    def hisobla(self):
+        return self.chap.hisobla() * self.ong.hisobla()
+
+
+def oqi(tokenlar):
+    t = tokenlar.pop(0)
+    sinflar = {"+": Qosh, "-": Ayir, "*": Kopaytir}
+    if t in sinflar:
+        chap = oqi(tokenlar)
+        ong = oqi(tokenlar)
+        return sinflar[t](chap, ong)
+    return Son(int(t))
+
+
+ifoda = oqi(input().split())
+print(ifoda, "=", ifoda.hisobla())
+print(isinstance(ifoda, Ifoda))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"<code>List.contains()</code> sizning sinfingizda qaysi metodni chaqiradi?","o":["equals(Object o)","equals(Nuqta n)","==","compareTo()"],"a":0,"e":"Kolleksiyalar faqat Object’dan meros qolgan signaturani biladi."},
+   {"q":"Python’da <code>3 * v</code> (v — Vektor) ishlashi uchun qaysi metod kerak?","o":["__rmul__","__mul__","__imul__","__matmul__"],"a":0,"e":"Chapdagi int Vektor’ni bilmaydi, shunda Python o‘ngdagi obyektning __rmul__ ini sinaydi."},
+   {"q":"<code>print([k])</code> (k — Kitob) qaysi metoddan foydalanadi?","o":["__repr__","__str__","toString","__format__"],"a":0,"e":"Ro‘yxat o‘z elementlarini repr() bilan ko‘rsatadi."},
+   {"q":"Polimorfik dizaynda yangi to‘lov turi qo‘shilsa, nima o‘zgaradi?","o":["Faqat yangi voris sinf yoziladi","hisobot() funksiyasidagi if-zanjir","Barcha mavjud sinflar","Ota sinf"],"a":0,"e":"Mijoz kod (hisobot) faqat ota tur bilan ishlaydi."},
+   {"q":"<code>f(Object)</code> va <code>f(String)</code> bor. <code>f(null)</code> qaysi birini chaqiradi?","o":["f(String) — aniqroq tur","f(Object)","Kompilyatsiya xatosi","NullPointerException"],"a":0,"e":"Kompilyator eng aniq (most specific) variantni tanlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Bildirishnomalar misolida qaysi chaqiruvlar compile-time, qaysilari run-time polimorfizm?</summary><p>Portal.yubor(...) variantini tanlash — compile-time (overload); k.yuborish(matn) va nom() — run-time (override, obyekt turiga qarab).</p></details>
+    <details class="qa"><summary>Nima uchun equals(Nuqta) yozish xato hisoblanadi?</summary><p>U Object.equals(Object) ni override qilmaydi, overload qiladi; kolleksiyalar va kutubxonalar Object versiyasini chaqiradi va mazmunan taqqoslash ishlamaydi.</p></details>
+    <details class="qa"><summary>equals va hashCode qanday shartnoma bilan bog‘langan?</summary><p>a.equals(b) true bo‘lsa, a.hashCode() == b.hashCode() bo‘lishi shart. Aks holda HashSet/HashMap noto‘g‘ri ishlaydi.</p></details>
+    <details class="qa"><summary>__str__ va __repr__ ning farqi nimada?</summary><p>__str__ — foydalanuvchi uchun chiroyli ko‘rinish (print); __repr__ — dasturchi uchun aniq ko‘rinish (konsol, ro‘yxat ichida, debug).</p></details>
+    <details class="qa"><summary>Python’da operatorlarni qayta yuklash qanday ishlaydi? Java’da-chi?</summary><p>Python operatorlarni maxsus metodlarga bog‘laydi (a + b → a.__add__(b)); Java’da operatorlarni qayta yuklab bo‘lmaydi — oddiy metodlar ishlatiladi. C#’da <code>operator +</code> bor.</p></details>
+    <details class="qa"><summary>Duck typing Pleylist misolida qanday namoyon bo‘ldi?</summary><p>Pleylist list’dan meros olmasa ham, __len__, __iter__, __contains__, __getitem__ tufayli len, for, in va [] bilan ro‘yxatdek ishladi.</p></details>
+    <details class="qa"><summary>Composite namunasi polimorfizmga qanday tayanadi?</summary><p>Barg (Son) va tugun (Amal) bir xil interfeysga (hisobla, __str__) ega; tugun o‘z bolalarining shu metodlarini chaqiradi va daraxt rekursiv hisoblanadi.</p></details>
+    <details class="qa"><summary>Overloading’ni Python’da qanday almashtirasiz?</summary><p>Sukut qiymatli parametrlar, *args/**kwargs yoki functools.singledispatch (birinchi argument turiga qarab tanlash).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«C# OOP imkoniyatlari»</b> (4 soat). Bu laboratoriyada uni polimorfizm nuqtai nazaridan bajarasiz: variantingizdagi sinfni <b>C#</b> da yozing va Java’dagi ekvivalenti bilan taqqoslang. Talablar: (1) ota sinfda <code>virtual</code> metod va kamida 2 ta voris <code>override</code> bilan; (2) bitta metodni <code>new</code> bilan yashirib, ota havola orqali natija farqini ko‘rsatish; (3) <code>ToString()</code>, <code>Equals(object)</code>, <code>GetHashCode()</code> ni override qilish; (4) kamida bitta operatorni qayta yuklash (<code>public static T operator +(T a, T b)</code>) — Java’da buning o‘rniga metod yozing. <code>dotnet new console</code> va <code>dotnet run</code> natijalarini ilova qiling.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Pul (summa, valyuta): operator +, Equals; vorislar: Naqd, Karta; virtual Komissiya().","Vektor2D (x, y): operator + va *, ToString; vorislar: Tezlik, Kuch; virtual Tavsif().","Kasr (surat, maxraj): operator + va ==, qisqartirish; vorislar: OddiyKasr, AralashKasr; virtual Korinish().","Vaqt (soat, daqiqa): operator +, CompareTo; vorislar: DarsVaqti, TanaffusVaqti; virtual Davomiylik().","Matritsa 2×2: operator *, Equals; vorislar: Birlik, Diagonal; virtual Determinant().","Koordinata (kenglik, uzunlik): operator -, ToString; vorislar: Shahar, Bekat; virtual Nom().","Ball (qiymat): operator + va &gt;; vorislar: JoriyNazorat, YakuniyNazorat; virtual Vazn().","Mahsulot (nom, narx): operator + (savatga), Equals; vorislar: Kitob, Elektronika; virtual QQS().","Harorat (gradus): operator - va &lt;; vorislar: Selsiy, Farengeyt; virtual Konvert().","Masofa (metr): operator +, ToString; vorislar: Piyoda, Avto; virtual Vaqt().","Rang (r, g, b): operator + (aralashtirish), Equals; vorislar: Fon, Matn; virtual Hex().","Ochko (o‘yin): operator +, CompareTo; vorislar: Bonus, Jarima; virtual Koeffitsient()."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>C# kodi ishlaydi: virtual/override, natija ilova qilingan</td><td>2</td></tr>
+    <tr><td><code>new</code> bilan yashirish va ota havola orqali farq ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>ToString/Equals/GetHashCode va operator qayta yuklash to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Java ekvivalenti va farqlar jadvali (virtual sukut bo‘yicha, operatorlar yo‘q)</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ikki shakl birga</b>Overload — qulay API (kompilyator tanlaydi), override — kengaytiriladigan xatti-harakat (JVM tanlaydi).</div>
+    <div><b>toString / equals / hashCode</b>Har doim @Override bilan, equals(Object) — aynan Object parametri bilan.</div>
+    <div><b>Maxsus metodlar</b>Python’da operatorlar polimorf: __str__, __eq__, __hash__, __add__, __lt__, __len__, __iter__.</div>
+    <div><b>Duck typing</b>Kerakli protokolni amalga oshirgan obyekt ichki funksiyalar bilan ishlaydi.</div>
+    <div><b>if-zanjirsiz</b>Mijoz kod faqat ota tur bilan ishlaydi; yangi tur — yangi sinf.</div>
+    <div><b>Composite</b>Daraxtdagi har bir element bir xil interfeysga ega — rekursiv polimorfizm.</div>
+    <div><b>Keyingi qadam</b>Ota sinfdagi «bo‘sh» metodlar (Ifoda.hisobla) — abstrakt metodga nomzod. 7-laboratoriya.</div>
+  </div>
+</section>

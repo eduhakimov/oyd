@@ -1,0 +1,950 @@
+<!--meta
+{
+  "lead": "3-ma’ruzada inkapsulyatsiya nazariyasini o‘rgandingiz: maydonlarni yashirish, getter va setter. Bugun — <b>qo‘l bilan ishlash</b> kuni. Bank kartasini PIN-himoya va bloklash bilan yozasiz, talaba bahosi, termometr, savat va telefon raqami sinflarini «buzilmaydigan» qilasiz. Java kodini o‘qib natijasini aytasiz, kompilyatsiya xatolarini topasiz, Python’da esa har bir topshiriq <b>avtomatik tekshiriladi</b>.",
+  "goals": [
+    "Java’da private maydon + public getter/setter bilan sinfni inkapsulyatsiya qila olasiz va setter ichida validatsiya yoza olasiz",
+    "kirish modifikatorlari (private, paket, protected, public) qayerdan ko‘rinishini jadvalsiz ayta olasiz",
+    "Python’da _ va __ konvensiyalari hamda @property / @x.setter yordamida xuddi shu himoyani qura olasiz",
+    "o‘zgaruvchan ichki ma’lumotni (ro‘yxat, massiv) tashqariga «oqizmaslik» uchun nusxa qaytara olasiz",
+    "o‘zgarmas (immutable) sinf yarata olasiz: Java’da final maydonlar va record, Python’da frozen dataclass",
+    "kamida 6 ta inkapsulyatsiyalangan sinfni yozib, testlardan o‘tkaza olasiz"
+  ],
+  "z": "Maydon — yopiq, metod — eshik",
+  "pyto": "Laboratoriya qoidasi: har bir sinfga qarab o‘zingizdan so‘rang — <b>«Bu obyektni noto‘g‘ri holatga keltirib bo‘ladimi?»</b> Manfiy balans, 150 ballik baho, −300 °C harorat… Agar ha bo‘lsa — inkapsulyatsiya hali tugamagan."
+}
+-->
+<div class="hook"><b class="q">Agar Payme ilovasida balans oddiy ochiq maydon bo‘lganda nima bo‘lardi?</b><p>Har qanday kod qatori <code>karta.balans = 99999999</code> deb yozib qo‘yishi mumkin bo‘lardi. Haqiqiy tizimlarda balans faqat <b>tekshiruvdan o‘tgan</b> amallar — to‘ldirish, yechish, o‘tkazma — orqali o‘zgaradi, har biri summani, PIN’ni va limitni tekshiradi. Bugungi laboratoriyada siz ham sinflaringizni shunday «qo‘riqchili» qilasiz: maydon — yopiq xazina, metod — qorovul turgan eshik.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Inkapsulyatsiya (encapsulation)","d":"Ma’lumot va u bilan ishlovchi metodlarni bitta sinfga birlashtirish hamda ichki holatni tashqaridan to‘g‘ridan-to‘g‘ri o‘zgartirishdan himoyalash."},
+   {"t":"Kirish modifikatori (access modifier)","d":"A’zo qayerdan ko‘rinishini belgilaydi. Java: private, (paket — modifikatorsiz), protected, public."},
+   {"t":"Getter / setter","d":"Yopiq maydonni o‘qish (getX) va tekshiruv bilan o‘zgartirish (setX) metodlari."},
+   {"t":"Invariant","d":"Obyekt uchun doim to‘g‘ri bo‘lishi kerak bo‘lgan shart: «balans ≥ 0», «baho 0–100 oralig‘ida»."},
+   {"t":"Validatsiya","d":"Qiymatni qabul qilishdan oldin tekshirish; noto‘g‘ri bo‘lsa — istisno (exception) tashlash."},
+   {"t":"@property (Python)","d":"Metodni atribut kabi o‘qish imkonini beradi; @x.setter bilan yozish ham tekshiruv orqali o‘tadi."},
+   {"t":"Name mangling (Python)","d":"<code>__balans</code> nomli atribut sinf ichida <code>_Sinf__balans</code> ga aylantiriladi — tasodifiy murojaatdan himoya."},
+   {"t":"O‘zgarmas obyekt (immutable)","d":"Yaratilgandan keyin holati o‘zgarmaydigan obyekt: Java’da String, record; Python’da tuple, frozen dataclass."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Inkapsulyatsiya tamoyillarini amalda qo‘llash: Java’da kirish modifikatorlari, getter/setter va validatsiya bilan himoyalangan sinflar yaratish; Python’da xuddi shu g‘oyalarni <code>@property</code> va konvensiyalar orqali amalga oshirish; ichki holat oqib chiqishining oldini olish va o‘zgarmas obyektlar yaratish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter; JDK 17+ (Eclipse Temurin yoki Oracle JDK) va IntelliJ IDEA (bepul rejim) / VS Code (Extension Pack for Java); Java kodini tezkor sinash uchun terminalda <code>javac Main.java</code>, so‘ng <code>java Main</code>; Python topshiriqlari — shu sahifaning o‘zida (brauzer Python’i).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatma va kirish darajalari matritsasini bajaring (10 daqiqa).</li>
+    <li>Namunaviy topshiriq: <code>BankKarta</code> sinfini Java’da qadamma-qadam yozing, IDE’da ishga tushirib natijani sahifadagi bilan solishtiring.</li>
+    <li>«Kompilyatorni aldab ko‘ring» sinov ishlarida natijani oldindan ayting.</li>
+    <li>Python’da 7 ta mustaqil topshiriqni bajaring (har biri avtomatik tekshiriladi), so‘ng Boss level.</li>
+    <li>Kamida 2 ta topshiriqni Java’da ham yozing (Python yechimingizni «tarjima» qiling).</li>
+    <li>Hisobotni quyidagi shaklda tayyorlang va Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">BankKarta.java kodi va IDE konsolidagi natija (ekran rasmi)</li>
+    <li data-pts="1">Kirish darajalari matritsasi to‘liq to‘ldirilgan (ekran rasmi)</li>
+    <li data-pts="1">Python topshiriqlari: kod va «Barcha testlar o‘tdi» natijasi</li>
+    <li data-pts="1">Kamida 2 ta topshiriqning Java versiyasi va konsol natijasi</li>
+    <li data-pts="1">Xulosa: sinflaringiz invariantlari ro‘yxati va ular qaysi metodlarda himoyalangani (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">4.1-jadval. Java kirish modifikatorlari</div>
+  <table><thead><tr><th>Modifikator</th><th>Shu sinf</th><th>Shu paket</th><th>Voris (boshqa paket)</th><th>Hamma joy</th></tr></thead><tbody>
+    <tr><td><code>private</code></td><td>✓</td><td>✕</td><td>✕</td><td>✕</td></tr>
+    <tr><td>(modifikatorsiz — paket)</td><td>✓</td><td>✓</td><td>✕</td><td>✕</td></tr>
+    <tr><td><code>protected</code></td><td>✓</td><td>✓</td><td>✓</td><td>✕</td></tr>
+    <tr><td><code>public</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">4.2-jadval. Bir g‘oya — ikki til</div>
+  <table><thead><tr><th>G‘oya</th><th>Java</th><th>Python</th></tr></thead><tbody>
+    <tr><td>Yopiq maydon</td><td><code>private long balans;</code> — kompilyator taqiqlaydi</td><td><code>self._balans</code> (kelishuv) yoki <code>self.__balans</code> (name mangling)</td></tr>
+    <tr><td>O‘qish</td><td><code>public long getBalans()</code></td><td><code>@property def balans(self)</code> → <code>k.balans</code></td></tr>
+    <tr><td>Tekshiruv bilan yozish</td><td><code>public void setBaho(int b) { if (…) throw …; }</code></td><td><code>@baho.setter def baho(self, b): if …: raise ValueError</code></td></tr>
+    <tr><td>Faqat o‘qiladigan</td><td>getter bor, setter yo‘q; <code>final</code> maydon</td><td>setter’siz <code>@property</code></td></tr>
+    <tr><td>O‘zgarmas sinf</td><td><code>record Nuqta(int x, int y) {}</code> (Java 16+)</td><td><code>@dataclass(frozen=True)</code></td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Asosiy farq</span><p>Java’da <code>private</code> — <b>qat’iy qoida</b>: boshqa sinfdan murojaat kompilyatsiya bo‘lmaydi. Python’da esa «biz hammamiz kattalarmiz» falsafasi: <code>_x</code> — «tegmang» degan <b>kelishuv</b>, <code>__x</code> — nomni o‘zgartirib tasodifiy murojaatni qiyinlashtiradi, lekin to‘liq taqiqlamaydi. Ikkala tilda ham asosiy himoya — <b>tekshiruvchi metodlar</b> (setter, property).</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>protected</code> maydon boshqa paketdagi voris sinfdan ko‘rinadi.","a":true,"e":"protected = paket + vorislar."},
+   {"s":"Modifikator yozilmagan maydon hamma joydan ko‘rinadi.","a":false,"e":"Modifikatorsiz — paket darajasi (package-private): faqat shu paket ichida."},
+   {"s":"Python’da <code>self.__x</code> ga tashqaridan umuman murojaat qilib bo‘lmaydi.","a":false,"e":"<code>obj._Sinf__x</code> orqali bo‘ladi. Name mangling — himoya emas, tasodifdan saqlash."},
+   {"s":"Setter faqat qiymatni yozadi, tekshirish uning vazifasi emas.","a":false,"e":"Setter’ning asosiy ma’nosi aynan tekshiruv — aks holda ochiq maydondan farqi yo‘q."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Inkapsulyatsiya amaliyoti" data-sub="4.1-mavzu">
+  <h2>Inkapsulyatsiya amaliyoti</h2>
+  <p class="lead-p">Avval Java’da to‘liq namunani qadamma-qadam quramiz, keyin xuddi shu g‘oyani Python’da sinaymiz va kompilyatorni «aldashga» urinamiz.</p>
+
+  <h3>Namunaviy topshiriq: PIN-himoyali bank kartasi (Java)</h3>
+  <p><b>Shart:</b> <code>BankKarta</code> sinfi karta raqami (16 raqam), egasi, PIN va balansni saqlaydi. Balansni faqat <code>toldirish()</code> va <code>yechish()</code> o‘zgartiradi. PIN 3 marta noto‘g‘ri kiritilsa, karta bloklanadi. Karta raqami tashqariga faqat oxirgi 4 raqami bilan beriladi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Invariantlarni yozing</div><p>balans ≥ 0; raqam — aynan 16 ta raqam; bloklangan karta bilan pul yechilmaydi; PIN tashqariga hech qachon chiqmaydi.</p></li>
+    <li><div class="st-title">Barcha maydonlar private</div><p>O‘zgarmaydiganlari (raqam, egasi, PIN) — <code>private final</code>. Balans va hisoblagichlar — <code>private</code>.</p></li>
+    <li><div class="st-title">Konstruktorda tekshiruv</div><p>Noto‘g‘ri raqam bilan obyekt umuman yaratilmasin: <code>IllegalArgumentException</code>.</p></li>
+    <li><div class="st-title">Faqat kerakli eshiklar</div><p><code>getBalans()</code> bor, <code>setBalans()</code> <b>yo‘q</b> — balans faqat biznes-amallar orqali o‘zgaradi. <code>getPin()</code> ham yo‘q!</p></li>
+    <li><div class="st-title">Natijani sinang</div><p>To‘g‘ri PIN, 3 ta noto‘g‘ri PIN va bloklangandan keyingi urinish.</p></li>
+  </ol>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">class</span> BankKarta {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> raqam;
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> egasi;
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> pin;
+    <span class="tk">private</span> <span class="tk">long</span> balans;                 <span class="tc">// setter yo'q!</span>
+    <span class="tk">private</span> <span class="tk">int</span> xatoPin;
+    <span class="tk">private</span> <span class="tk">boolean</span> bloklangan;
+
+    BankKarta(<span class="tb">String</span> raqam, <span class="tb">String</span> egasi, <span class="tb">String</span> pin) {
+        <span class="tk">if</span> (raqam == <span class="tk">null</span> || !raqam.matches(<span class="ts">"\\d{16}"</span>)) {
+            <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(<span class="ts">"Karta raqami 16 ta raqam bo'lishi kerak"</span>);
+        }
+        <span class="tk">this</span>.raqam = raqam;
+        <span class="tk">this</span>.egasi = egasi;
+        <span class="tk">this</span>.pin = pin;
+    }
+
+    <span class="tk">public</span> <span class="tb">String</span> getRaqam() { <span class="tk">return</span> <span class="ts">"**** **** **** "</span> + raqam.substring(<span class="tn">12</span>); }
+    <span class="tk">public</span> <span class="tb">String</span> getEgasi() { <span class="tk">return</span> egasi; }
+    <span class="tk">public</span> <span class="tk">long</span> getBalans()  { <span class="tk">return</span> balans; }
+
+    <span class="tk">public</span> <span class="tk">void</span> toldirish(<span class="tk">long</span> summa) {
+        <span class="tk">if</span> (summa &lt;= <span class="tn">0</span>) <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(<span class="ts">"Summa musbat bo'lishi kerak"</span>);
+        balans += summa;
+    }
+
+    <span class="tk">public</span> <span class="tk">boolean</span> yechish(<span class="tk">long</span> summa, <span class="tb">String</span> kiritilganPin) {
+        <span class="tk">if</span> (bloklangan) {
+            <span class="tb">System</span>.out.println(<span class="ts">"Karta bloklangan"</span>);
+            <span class="tk">return</span> <span class="tk">false</span>;
+        }
+        <span class="tk">if</span> (!pin.equals(kiritilganPin)) {
+            xatoPin++;
+            <span class="tk">if</span> (xatoPin &gt;= <span class="tn">3</span>) bloklangan = <span class="tk">true</span>;
+            <span class="tb">System</span>.out.println(<span class="ts">"Noto'g'ri PIN ("</span> + xatoPin + <span class="ts">"/3)"</span>);
+            <span class="tk">return</span> <span class="tk">false</span>;
+        }
+        xatoPin = <span class="tn">0</span>;
+        <span class="tk">if</span> (summa &gt; balans) {
+            <span class="tb">System</span>.out.println(<span class="ts">"Mablag' yetarli emas"</span>);
+            <span class="tk">return</span> <span class="tk">false</span>;
+        }
+        balans -= summa;
+        <span class="tk">return</span> <span class="tk">true</span>;
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        BankKarta k = <span class="tk">new</span> BankKarta(<span class="ts">"8600123412345678"</span>, <span class="ts">"Aziz"</span>, <span class="ts">"1234"</span>);
+        k.toldirish(<span class="tn">500000</span>);
+        <span class="tb">System</span>.out.println(k.getRaqam() + <span class="ts">" | "</span> + k.getBalans());
+        <span class="tb">System</span>.out.println(k.yechish(<span class="tn">200000</span>, <span class="ts">"1234"</span>));
+        <span class="tb">System</span>.out.println(k.yechish(<span class="tn">100000</span>, <span class="ts">"0000"</span>));
+        <span class="tb">System</span>.out.println(k.yechish(<span class="tn">100000</span>, <span class="ts">"1111"</span>));
+        <span class="tb">System</span>.out.println(k.yechish(<span class="tn">100000</span>, <span class="ts">"2222"</span>));
+        <span class="tb">System</span>.out.println(k.yechish(<span class="tn">100000</span>, <span class="ts">"1234"</span>));
+        <span class="tb">System</span>.out.println(<span class="ts">"Balans: "</span> + k.getBalans());
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main — natija</span></div><pre>**** **** **** 5678 | 500000
+true
+Noto'g'ri PIN (1/3)
+false
+Noto'g'ri PIN (2/3)
+false
+Noto'g'ri PIN (3/3)
+false
+Karta bloklangan
+false
+Balans: 300000</pre></div>
+  <div class="callout tip"><span class="ct">Nima uchun «Noto‘g‘ri PIN» false dan oldin chiqdi?</span><p><code>System.out.println(k.yechish(...))</code> da avval argument — <code>yechish()</code> metodi to‘liq bajariladi (u o‘z xabarini chiqaradi), so‘ng uning natijasi (<code>false</code>) chop etiladi.</p></div>
+
+  <p>Endi xuddi shu kartani Python’da kuzating. Java’dagi <code>private long balans</code> + <code>getBalans()</code> — Python’da <code>self.__balans</code> + <code>@property balans</code>. Oxirgi qatorlarda «xakerlik» urinishlarini ko‘ring:</p>
+  <div class="w-py" data-title="BankKarta — Python’da" data-desc="Ishga tushiring. k.balans = ... nima uchun ishlamadi? k.__balans = ... chi? Name mangling’ni oxirgi qator ko‘rsatadi.">
+  <script type="text/plain" class="kod">
+class BankKarta:
+    def __init__(self, raqam, egasi, pin):
+        if not (len(raqam) == 16 and raqam.isdigit()):
+            raise ValueError("Karta raqami 16 ta raqam bo'lishi kerak")
+        self.__raqam = raqam
+        self.__pin = pin
+        self.egasi = egasi
+        self.__balans = 0
+
+    @property
+    def balans(self):                 # Java: getBalans()
+        return self.__balans
+
+    @property
+    def raqam(self):
+        return "**** **** **** " + self.__raqam[-4:]
+
+    def toldirish(self, summa):
+        if summa <= 0:
+            raise ValueError("Summa musbat bo'lishi kerak")
+        self.__balans += summa
+
+
+k = BankKarta("8600123412345678", "Aziz", "1234")
+k.toldirish(500000)
+print(k.raqam, "|", k.balans)
+
+try:
+    k.balans = 10**9                  # setter yo'q -> AttributeError
+except AttributeError as e:
+    print("AttributeError:", e)
+
+k.__balans = 10**9                    # YANGI atribut yaratildi, xolos
+print("Balans hali ham:", k.balans)
+print([a for a in vars(k) if "balans" in a])
+  </script></div>
+
+  <h3>Interaktiv: kirish darajalari matritsasi</h3>
+  <p>Har bir katakni bosib ✓ (ko‘rinadi) yoki ✕ (ko‘rinmaydi) belgilang. «Vaziyat» ustunidagi kod qatori kompilyatsiya bo‘ladimi? Keyin <b>Tekshirish</b>.</p>
+  <div class="card" id="a04-mat">
+    <style>
+      #a04-mat table{width:100%;border-collapse:collapse;font-size:.92rem}
+      #a04-mat th,#a04-mat td{border:1px solid var(--line);padding:6px;text-align:center}
+      #a04-mat td.a04-c{cursor:pointer;font:700 1.1rem var(--f-mono);user-select:none;transition:background .2s}
+      #a04-mat td.a04-c:hover{background:var(--surface-2)}
+      #a04-mat td.a04-c.ha{color:var(--ok)}
+      #a04-mat td.a04-c.yoq{color:var(--bad)}
+      #a04-mat td.a04-c.togri{background:rgba(52,211,153,.18)}
+      #a04-mat td.a04-c.notogri{background:rgba(251,113,133,.25)}
+      #a04-mat .a04-v{font-size:.8rem;color:var(--text-2);font-weight:400;display:block;font-family:var(--f-mono)}
+      #a04-mat .a04-res{margin-top:10px;font-family:var(--f-mono);font-size:.92rem;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">:ik-qulf: Kim ko‘radi?</h4>
+    <div class="table-wrap" style="margin:0"><table>
+      <thead><tr><th>Maydon (paket <code>bank</code>, sinf <code>Karta</code>)</th>
+        <th>Shu sinf<span class="a04-v">Karta ichida</span></th>
+        <th>Shu paket<span class="a04-v">bank.Kassa</span></th>
+        <th>Voris, boshqa paket<span class="a04-v">ilova.VipKarta extends Karta</span></th>
+        <th>Boshqa paket<span class="a04-v">ilova.Main</span></th></tr></thead>
+      <tbody class="a04-tb"></tbody>
+    </table></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn sm primary a04-tek">:ik-tekshir: Tekshirish</button><button type="button" class="btn sm a04-toz">Tozalash</button></div>
+    <div class="a04-res">Kataklarni bosing: bo‘sh → ✓ → ✕ → bo‘sh.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a04-mat'); if(!w) return;
+    var Q=[["private long balans;",[1,0,0,0]],["long limit;  // modifikatorsiz",[1,1,0,0]],["protected String egasi;",[1,1,1,0]],["public String getRaqam()",[1,1,1,1]]];
+    var tb=w.querySelector('.a04-tb'), res=w.querySelector('.a04-res');
+    Q.forEach(function(q,i){
+      var tr=document.createElement('tr'); var th=document.createElement('td'); th.innerHTML='<code></code>'; th.firstChild.textContent=q[0]; th.style.textAlign='left'; tr.appendChild(th);
+      for(var j=0;j<4;j++){ var td=document.createElement('td'); td.className='a04-c'; td.setAttribute('data-i',i); td.setAttribute('data-j',j); td.setAttribute('tabindex','0'); td.setAttribute('data-h',''); tr.appendChild(td); }
+      tb.appendChild(tr);
+    });
+    var cells=w.querySelectorAll('.a04-c');
+    function aylan(td){ var h=td.getAttribute('data-h'); h=(h===''?'1':(h==='1'?'0':'')); td.setAttribute('data-h',h); td.textContent=(h==='1'?'✓':(h==='0'?'✕':'')); td.className='a04-c'+(h==='1'?' ha':(h==='0'?' yoq':'')); }
+    cells.forEach(function(td){ td.addEventListener('click',function(){aylan(td);}); td.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();aylan(td);} }); });
+    w.querySelector('.a04-tek').addEventListener('click',function(){
+      var t=0,b=0,xato=[];
+      cells.forEach(function(td){ var i=+td.getAttribute('data-i'), j=+td.getAttribute('data-j'), h=td.getAttribute('data-h'), k=Q[i][1][j];
+        if(h===''){ b++; td.classList.remove('togri','notogri'); return; }
+        if(+h===k){ t++; td.classList.add('togri'); td.classList.remove('notogri'); } else { td.classList.add('notogri'); td.classList.remove('togri'); xato.push(Q[i][0].split(' ')[0]); } });
+      var s=t+' / 16 to‘g‘ri'+(b?' ('+b+' ta katak bo‘sh)':'');
+      if(t===16) s=':ik-kubok: 16 / 16! Kirish darajalarini to‘liq o‘zlashtirdingiz.';
+      else if(xato.length) s+='\nQayta ko‘ring: '+xato.filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ')+'\nMaslahat: protected = paket + vorislar; modifikatorsiz = faqat paket.';
+      res.textContent=s;
+      if(window.KG && window.KG.setScore) try{ window.KG.setScore('a04-mat',t,16,'Kirish darajalari matritsasi'); }catch(e){}
+    });
+    w.querySelector('.a04-toz').addEventListener('click',function(){ cells.forEach(function(td){ td.setAttribute('data-h',''); td.textContent=''; td.className='a04-c'; }); res.textContent='Kataklarni bosing: bo‘sh → ✓ → ✕ → bo‘sh.'; });
+  })();
+  </script>
+
+  <h3>Sinov ishlari: kompilyatorni aldab ko‘ring</h3>
+  <div class="w-trials" data-title="Java: natija yoki xato?"><script type="application/json">
+  [{"t":"private maydonga tashqaridan","task":"<pre class=\"code\">// Main.java, main ichida:\nBankKarta k = new BankKarta(\"8600123412345678\", \"Aziz\", \"1234\");\nk.balans = 1000000;</pre>","predict":{"q":"Nima bo‘ladi?","o":["Kompilyatsiya xatosi","Balans 1 000 000 bo‘ladi","Ish vaqtida xato","Ogohlantirish chiqadi, lekin ishlaydi"],"a":0},"result":"<b>error: balans has private access in BankKarta</b>","why":"private a’zoga faqat o‘z sinfi ichidan murojaat qilinadi — kompilyator buni tekshiradi.","more":"Python’da esa <code>k.__balans = …</code> xato bermaydi — yangi atribut yaratadi (yuqoridagi misol)."},
+   {"t":"Konstruktordagi tekshiruv","task":"<pre class=\"code\">BankKarta k = new BankKarta(\"8600 1234\", \"Aziz\", \"1234\");\nSystem.out.println(\"Yaratildi\");</pre>","predict":{"q":"Nima chiqadi?","o":["Exception … IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak","Yaratildi","Kompilyatsiya xatosi","null"],"a":0},"result":"<code>Exception in thread \"main\" java.lang.IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak</code>","why":"Konstruktor istisno tashladi — obyekt yaratilmadi va keyingi qator bajarilmadi.","more":"Noto‘g‘ri obyekt umuman tug‘ilmasligi — eng kuchli himoya."},
+   {"t":"Massivni qaytaruvchi getter","task":"<pre class=\"code\">class Jurnal {\n  private final int[] baholar = {5, 4, 5};\n  public int[] getBaholar() { return baholar; }\n}\n// main:\nJurnal j = new Jurnal();\nj.getBaholar()[0] = 2;\nSystem.out.println(j.getBaholar()[0]);</pre>","predict":{"q":"Nima chiqadi?","o":["2","5","Kompilyatsiya xatosi: final","ArrayIndexOutOfBoundsException"],"a":0},"result":"<code>2</code>","why":"Getter ichki massivning <b>o‘zini</b> (havolasini) qaytardi. final faqat havolani qayta tayinlashni taqiqlaydi, massiv ichini emas. Inkapsulyatsiya «oqib» ketdi!","more":"To‘g‘risi: <code>return baholar.clone();</code> yoki <code>List.copyOf(...)</code>."},
+   {"t":"Setter’ni chetlab o‘tish","task":"<pre class=\"code\">class Talaba {\n  private int baho;\n  Talaba(int baho) { this.baho = baho; }\n  void setBaho(int b) {\n    if (b &lt; 0 || b &gt; 100) throw new IllegalArgumentException();\n    baho = b;\n  }\n  int getBaho() { return baho; }\n}\n// main:\nSystem.out.println(new Talaba(150).getBaho());</pre>","predict":{"q":"Nima chiqadi?","o":["150","Exception","0","100"],"a":0},"result":"<code>150</code>","why":"Konstruktor maydonga to‘g‘ridan-to‘g‘ri yozdi va setter’dagi tekshiruvni chetlab o‘tdi.","more":"Konstruktorda ham <code>setBaho(baho)</code> ni chaqiring (yoki tekshiruvni alohida private metodga chiqaring)."}]
+  </script></div>
+
+  <h3>O‘zgarmas obyektlar: eng ishonchli inkapsulyatsiya</h3>
+  <p>Agar obyekt yaratilgandan keyin <b>umuman o‘zgarmasa</b>, uni buzib bo‘lmaydi va bir nechta joyda bemalol ulashish mumkin. Java’da <code>String</code> va <code>Integer</code> aynan shunday. O‘zingiz ham yarata olasiz:</p>
+<pre class="code"><span class="code-cap">Main.java — record (Java 16+)</span><span class="tk">record</span> Nuqta(<span class="tk">int</span> x, <span class="tk">int</span> y) {
+    Nuqta {                                  <span class="tc">// ixcham konstruktor: tekshiruv</span>
+        <span class="tk">if</span> (x &lt; <span class="tn">0</span> || y &lt; <span class="tn">0</span>) <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(<span class="ts">"Manfiy koordinata"</span>);
+    }
+    Nuqta surish(<span class="tk">int</span> dx, <span class="tk">int</span> dy) {           <span class="tc">// o'zgartirmaydi - YANGI obyekt qaytaradi</span>
+        <span class="tk">return</span> <span class="tk">new</span> Nuqta(x + dx, y + dy);
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Nuqta a = <span class="tk">new</span> Nuqta(<span class="tn">2</span>, <span class="tn">3</span>);
+        Nuqta b = a.surish(<span class="tn">5</span>, <span class="tn">0</span>);
+        <span class="tb">System</span>.out.println(a);
+        <span class="tb">System</span>.out.println(b);
+        <span class="tb">System</span>.out.println(a.x() + b.y());       <span class="tc">// getterlar avtomatik: x(), y()</span>
+        <span class="tb">System</span>.out.println(a.equals(<span class="tk">new</span> Nuqta(<span class="tn">2</span>, <span class="tn">3</span>)));
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>natija</span></div><pre>Nuqta[x=2, y=3]
+Nuqta[x=7, y=3]
+5
+true</pre></div>
+  <div class="w-py" data-title="O‘zgarmas obyekt — Python’da" data-desc="Java’dagi record — Python’da @dataclass(frozen=True). Obyektni o‘zgartirishga urinish nima beradi?">
+  <script type="text/plain" class="kod">
+from dataclasses import dataclass, replace, FrozenInstanceError
+
+@dataclass(frozen=True)
+class Nuqta:
+    x: int
+    y: int
+
+    def __post_init__(self):               # Java: ixcham konstruktor
+        if self.x < 0 or self.y < 0:
+            raise ValueError("Manfiy koordinata")
+
+    def surish(self, dx, dy):
+        return replace(self, x=self.x + dx, y=self.y + dy)
+
+
+a = Nuqta(2, 3)
+b = a.surish(5, 0)
+print(a)
+print(b)
+print(a.x + b.y)
+print(a == Nuqta(2, 3))
+try:
+    a.x = 100
+except FrozenInstanceError as e:
+    print("FrozenInstanceError:", e)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. Har birida sinfni yozasiz, pastdagi «haydovchi» kod esa (uni o‘zgartirmang) sinfingizni kiritilgan ma’lumotlar bilan sinaydi. <code>input()</code> taklif matnisiz. :ik-tekshir: Tekshirish — barcha holatlar, jumladan noto‘g‘ri qiymatlar sinaladi.</p>
+
+  <div class="w-py" data-title="1. Talaba bahosi (property + setter)" data-desc="Talaba sinfida baho xususiyati (@property) bo‘lsin: 0–100 oralig‘idan tashqari qiymatda setter ValueError(&quot;Baho 0-100 oralig'ida bo'lishi kerak&quot;) tashlasin. Konstruktor ham setter orqali yozsin!" data-stdin="Aziz\n85\n120\n-5\n100">
+  <script type="text/plain" class="kod">
+class Talaba:
+    def __init__(self, ism, baho):
+        self.ism = ism
+        self.baho = baho          # setter orqali o'tadi
+
+    # baho uchun @property va @baho.setter yozing
+
+
+ism = input()
+t = Talaba(ism, int(input()))
+print(t.ism, t.baho)
+for _ in range(3):
+    try:
+        t.baho = int(input())
+        print("Yangi baho:", t.baho)
+    except ValueError as e:
+        print("Xato:", e)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Aziz\n85\n120\n-5\n100","out":"Aziz 85\nXato: Baho 0-100 oralig'ida bo'lishi kerak\nXato: Baho 0-100 oralig'ida bo'lishi kerak\nYangi baho: 100","nom":"chegaradan tashqari"},{"in":"Malika\n0\n55\n101\n0","out":"Malika 0\nYangi baho: 55\nXato: Baho 0-100 oralig'ida bo'lishi kerak\nYangi baho: 0","nom":"chegaralar 0 va 101"}]</script>
+  <script type="text/plain" class="yechim">
+class Talaba:
+    def __init__(self, ism, baho):
+        self.ism = ism
+        self.baho = baho
+
+    @property
+    def baho(self):
+        return self._baho
+
+    @baho.setter
+    def baho(self, qiymat):
+        if not 0 <= qiymat <= 100:
+            raise ValueError("Baho 0-100 oralig'ida bo'lishi kerak")
+        self._baho = qiymat
+
+
+ism = input()
+t = Talaba(ism, int(input()))
+print(t.ism, t.baho)
+for _ in range(3):
+    try:
+        t.baho = int(input())
+        print("Yangi baho:", t.baho)
+    except ValueError as e:
+        print("Xato:", e)
+  </script></div>
+
+  <div class="w-py" data-title="2. Termometr (hisoblanadigan property)" data-desc="celsius — o‘qiladigan va yoziladigan property, −273.15 dan past qiymatda ValueError(&quot;Absolyut noldan past&quot;). fahrenheit — faqat o‘qiladigan property: C × 9/5 + 32, round(..., 1). Setter’siz property’ga yozishga urinish AttributeError beradi." data-stdin="25\n-300\n100">
+  <script type="text/plain" class="kod">
+class Termometr:
+    def __init__(self, celsius):
+        self.celsius = celsius
+
+    # celsius (o'qish/yozish) va fahrenheit (faqat o'qish) yozing
+
+
+t = Termometr(float(input()))
+print(t.celsius, t.fahrenheit)
+for _ in range(2):
+    try:
+        t.celsius = float(input())
+        print(t.celsius, t.fahrenheit)
+    except ValueError as e:
+        print("Xato:", e)
+try:
+    t.fahrenheit = 0
+except AttributeError:
+    print("fahrenheit faqat o'qiladi")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"25\n-300\n100","out":"25.0 77.0\nXato: Absolyut noldan past\n100.0 212.0\nfahrenheit faqat o'qiladi"},{"in":"-40\n-273.15\n-273.16","out":"-40.0 -40.0\n-273.15 -459.7\nXato: Absolyut noldan past\nfahrenheit faqat o'qiladi","nom":"chegara −273.15"}]</script>
+  <script type="text/plain" class="yechim">
+class Termometr:
+    def __init__(self, celsius):
+        self.celsius = celsius
+
+    @property
+    def celsius(self):
+        return self._c
+
+    @celsius.setter
+    def celsius(self, qiymat):
+        if qiymat < -273.15:
+            raise ValueError("Absolyut noldan past")
+        self._c = qiymat
+
+    @property
+    def fahrenheit(self):
+        return round(self._c * 9 / 5 + 32, 1)
+
+
+t = Termometr(float(input()))
+print(t.celsius, t.fahrenheit)
+for _ in range(2):
+    try:
+        t.celsius = float(input())
+        print(t.celsius, t.fahrenheit)
+    except ValueError as e:
+        print("Xato:", e)
+try:
+    t.fahrenheit = 0
+except AttributeError:
+    print("fahrenheit faqat o'qiladi")
+  </script></div>
+
+  <div class="w-py" data-title="3. Hisoblagich (faqat o‘qiladigan qiymat)" data-desc="Hisoblagich: qiymat — faqat o‘qiladigan property (boshlang‘ich 0). oshir() 1 ga oshiradi, kamaytir() 1 ga kamaytiradi, lekin 0 dan pastga tushirmaydi (jim qoladi), tozala() — 0. Buyruqlar ketma-ketligi kiritiladi: + − 0 belgilari." data-stdin="++-+--+">
+  <script type="text/plain" class="kod">
+class Hisoblagich:
+    pass  # yozing
+
+
+h = Hisoblagich()
+for belgi in input():
+    if belgi == "+":
+        h.oshir()
+    elif belgi == "-":
+        h.kamaytir()
+    elif belgi == "0":
+        h.tozala()
+    print(h.qiymat, end=" ")
+print()
+try:
+    h.qiymat = 99
+    print("Buzildi!")
+except AttributeError:
+    print("Himoyalangan")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"++-+--+","out":"1 2 1 2 1 0 1\nHimoyalangan"},{"in":"--+0-+","out":"0 0 1 0 0 1\nHimoyalangan","nom":"0 dan pastga tushmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+class Hisoblagich:
+    def __init__(self):
+        self._q = 0
+
+    @property
+    def qiymat(self):
+        return self._q
+
+    def oshir(self):
+        self._q += 1
+
+    def kamaytir(self):
+        if self._q > 0:
+            self._q -= 1
+
+    def tozala(self):
+        self._q = 0
+
+
+h = Hisoblagich()
+for belgi in input():
+    if belgi == "+":
+        h.oshir()
+    elif belgi == "-":
+        h.kamaytir()
+    elif belgi == "0":
+        h.tozala()
+    print(h.qiymat, end=" ")
+print()
+try:
+    h.qiymat = 99
+    print("Buzildi!")
+except AttributeError:
+    print("Himoyalangan")
+  </script></div>
+
+  <div class="w-py" data-title="4. Telefon raqami (normallashtiruvchi setter)" data-desc="Kontakt sinfidagi telefon setter’i har qanday yozuvni qabul qilsin (bo‘sh joy, -, (, ) belgilari olib tashlanadi), natija +998 va 9 ta raqam (jami +998XXXXXXXXX) bo‘lsa saqlasin, aks holda ValueError(&quot;Noto'g'ri raqam&quot;). Raqam 998 bilan boshlanmay, 9 xonali bo‘lsa, oldiga 998 qo‘shilsin." data-stdin="4\n+998 90 123-45-67\n(91) 555 44 33\n12345\n+7 999 123 45 67">
+  <script type="text/plain" class="kod">
+class Kontakt:
+    def __init__(self, ism):
+        self.ism = ism
+        self._telefon = None
+
+    # telefon property va setter yozing
+
+
+k = Kontakt("Aziz")
+n = int(input())
+for _ in range(n):
+    try:
+        k.telefon = input()
+        print("Saqlandi:", k.telefon)
+    except ValueError as e:
+        print("Xato:", e)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n+998 90 123-45-67\n(91) 555 44 33\n12345\n+7 999 123 45 67","out":"Saqlandi: +998901234567\nSaqlandi: +998915554433\nXato: Noto'g'ri raqam\nXato: Noto'g'ri raqam"},{"in":"3\n998-33-700-00-11\n+998 88 12a 45 67\n933332211","out":"Saqlandi: +998337000011\nXato: Noto'g'ri raqam\nSaqlandi: +998933332211","nom":"harf aralashgan"}]</script>
+  <script type="text/plain" class="yechim">
+class Kontakt:
+    def __init__(self, ism):
+        self.ism = ism
+        self._telefon = None
+
+    @property
+    def telefon(self):
+        return self._telefon
+
+    @telefon.setter
+    def telefon(self, matn):
+        r = matn
+        for b in " -()+":
+            r = r.replace(b, "")
+        if len(r) == 9 and r.isdigit():
+            r = "998" + r
+        if not (len(r) == 12 and r.isdigit() and r.startswith("998")):
+            raise ValueError("Noto'g'ri raqam")
+        self._telefon = "+" + r
+
+
+k = Kontakt("Aziz")
+n = int(input())
+for _ in range(n):
+    try:
+        k.telefon = input()
+        print("Saqlandi:", k.telefon)
+    except ValueError as e:
+        print("Xato:", e)
+  </script></div>
+
+  <div class="w-py" data-title="5. Savat (ichki ro‘yxatni oqizmaslik)" data-desc="Savat sinfi mahsulotlarni ichki ro‘yxatda saqlaydi. qosh(nom, narx, soni): narx va soni musbat bo‘lmasa ValueError(&quot;Noto'g'ri mahsulot&quot;). jami — property. mahsulotlar — ichki ro‘yxatning NUSXASINI (tuple) qaytaradigan property, shunda tashqaridan o‘zgartirib bo‘lmaydi." data-stdin="3\nnon 4000 2\nsut 12000 1\nolma -5 3">
+  <script type="text/plain" class="kod">
+class Savat:
+    pass  # yozing
+
+
+s = Savat()
+n = int(input())
+for _ in range(n):
+    nom, narx, soni = input().split()
+    try:
+        s.qosh(nom, int(narx), int(soni))
+    except ValueError as e:
+        print("Xato:", e)
+print("Jami:", s.jami)
+royxat = s.mahsulotlar
+try:
+    royxat.append(("tilla", 1, 1))
+except AttributeError:
+    print("Ro'yxatni tashqaridan o'zgartirib bo'lmaydi")
+print(len(s.mahsulotlar), "ta mahsulot")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nnon 4000 2\nsut 12000 1\nolma -5 3","out":"Xato: Noto'g'ri mahsulot\nJami: 20000\nRo'yxatni tashqaridan o'zgartirib bo'lmaydi\n2 ta mahsulot"},{"in":"2\nchoy 15000 0\nshakar 9000 3","out":"Xato: Noto'g'ri mahsulot\nJami: 27000\nRo'yxatni tashqaridan o'zgartirib bo'lmaydi\n1 ta mahsulot","nom":"soni 0"}]</script>
+  <script type="text/plain" class="yechim">
+class Savat:
+    def __init__(self):
+        self._items = []
+
+    def qosh(self, nom, narx, soni):
+        if narx <= 0 or soni <= 0:
+            raise ValueError("Noto'g'ri mahsulot")
+        self._items.append((nom, narx, soni))
+
+    @property
+    def jami(self):
+        return sum(narx * soni for _, narx, soni in self._items)
+
+    @property
+    def mahsulotlar(self):
+        return tuple(self._items)
+
+
+s = Savat()
+n = int(input())
+for _ in range(n):
+    nom, narx, soni = input().split()
+    try:
+        s.qosh(nom, int(narx), int(soni))
+    except ValueError as e:
+        print("Xato:", e)
+print("Jami:", s.jami)
+royxat = s.mahsulotlar
+try:
+    royxat.append(("tilla", 1, 1))
+except AttributeError:
+    print("Ro'yxatni tashqaridan o'zgartirib bo'lmaydi")
+print(len(s.mahsulotlar), "ta mahsulot")
+  </script></div>
+
+  <div class="w-py" data-title="6. Parol (faqat yoziladigan maydon)" data-desc="Foydalanuvchi: parolni o‘qib bo‘lmasin (parolni_ozgartir(eski, yangi) va tekshir(p) metodlari bor, xolos). Yangi parol kamida 8 belgi va kamida bitta raqamli bo‘lsin, aks holda ValueError(&quot;Parol zaif&quot;). Eski parol noto‘g‘ri bo‘lsa — ValueError(&quot;Eski parol noto'g'ri&quot;). Parolni __parol da saqlang." data-stdin="salom2026\n3\nsalom2026 qisqa1\nxato123 yangiParol9\nsalom2026 andijon2026\nandijon2026">
+  <script type="text/plain" class="kod">
+class Foydalanuvchi:
+    def __init__(self, login, parol):
+        self.login = login
+        self.__parol = parol
+
+    # parolni_ozgartir va tekshir metodlarini yozing
+
+
+f = Foydalanuvchi("aziz", input())
+n = int(input())
+for _ in range(n):
+    eski, yangi = input().split()
+    try:
+        f.parolni_ozgartir(eski, yangi)
+        print("Parol yangilandi")
+    except ValueError as e:
+        print("Xato:", e)
+print(f.tekshir(input()))
+print(hasattr(f, "parol"), hasattr(f, "__parol"))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"salom2026\n3\nsalom2026 qisqa1\nxato123 yangiParol9\nsalom2026 andijon2026\nandijon2026","out":"Xato: Parol zaif\nXato: Eski parol noto'g'ri\nParol yangilandi\nTrue\nFalse False"},{"in":"qwerty12\n2\nqwerty12 raqamsizparol\nqwerty12 Uzbekiston1\nqwerty12","out":"Xato: Parol zaif\nParol yangilandi\nFalse\nFalse False","nom":"raqamsiz parol"}]</script>
+  <script type="text/plain" class="yechim">
+class Foydalanuvchi:
+    def __init__(self, login, parol):
+        self.login = login
+        self.__parol = parol
+
+    def tekshir(self, p):
+        return p == self.__parol
+
+    def parolni_ozgartir(self, eski, yangi):
+        if not self.tekshir(eski):
+            raise ValueError("Eski parol noto'g'ri")
+        if len(yangi) < 8 or not any(ch.isdigit() for ch in yangi):
+            raise ValueError("Parol zaif")
+        self.__parol = yangi
+
+
+f = Foydalanuvchi("aziz", input())
+n = int(input())
+for _ in range(n):
+    eski, yangi = input().split()
+    try:
+        f.parolni_ozgartir(eski, yangi)
+        print("Parol yangilandi")
+    except ValueError as e:
+        print("Xato:", e)
+print(f.tekshir(input()))
+print(hasattr(f, "parol"), hasattr(f, "__parol"))
+  </script></div>
+
+  <div class="w-py" data-title="7. Avtoturargoh (bir nechta invariant)" data-desc="Turargoh(sigim): band — faqat o‘qiladigan property. kir(raqam): joy yo‘q bo‘lsa ValueError(&quot;Joy yo'q&quot;), mashina allaqachon ichida bo‘lsa ValueError(&quot;Allaqachon ichkarida&quot;). chiq(raqam): ichkarida bo‘lmasa ValueError(&quot;Bunday mashina yo'q&quot;). Buyruqlar: «kir 01A123BC» yoki «chiq …»." data-stdin="2\n5\nkir 01A111AA\nkir 01A111AA\nkir 60B222BB\nkir 10C333CC\nchiq 60B222BB">
+  <script type="text/plain" class="kod">
+class Turargoh:
+    pass  # yozing
+
+
+t = Turargoh(int(input()))
+n = int(input())
+for _ in range(n):
+    buyruq, raqam = input().split()
+    try:
+        if buyruq == "kir":
+            t.kir(raqam)
+        else:
+            t.chiq(raqam)
+        print(f"{buyruq} {raqam}: OK, band {t.band}")
+    except ValueError as e:
+        print(f"{buyruq} {raqam}: {e}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\n5\nkir 01A111AA\nkir 01A111AA\nkir 60B222BB\nkir 10C333CC\nchiq 60B222BB","out":"kir 01A111AA: OK, band 1\nkir 01A111AA: Allaqachon ichkarida\nkir 60B222BB: OK, band 2\nkir 10C333CC: Joy yo'q\nchiq 60B222BB: OK, band 1"},{"in":"1\n4\nchiq 01A111AA\nkir 01A111AA\nchiq 01A111AA\nchiq 01A111AA","out":"chiq 01A111AA: Bunday mashina yo'q\nkir 01A111AA: OK, band 1\nchiq 01A111AA: OK, band 0\nchiq 01A111AA: Bunday mashina yo'q"}]</script>
+  <script type="text/plain" class="yechim">
+class Turargoh:
+    def __init__(self, sigim):
+        self._sigim = sigim
+        self._mashinalar = set()
+
+    @property
+    def band(self):
+        return len(self._mashinalar)
+
+    def kir(self, raqam):
+        if raqam in self._mashinalar:
+            raise ValueError("Allaqachon ichkarida")
+        if self.band >= self._sigim:
+            raise ValueError("Joy yo'q")
+        self._mashinalar.add(raqam)
+
+    def chiq(self, raqam):
+        if raqam not in self._mashinalar:
+            raise ValueError("Bunday mashina yo'q")
+        self._mashinalar.remove(raqam)
+
+
+t = Turargoh(int(input()))
+n = int(input())
+for _ in range(n):
+    buyruq, raqam = input().split()
+    try:
+        if buyruq == "kir":
+            t.kir(raqam)
+        else:
+            t.chiq(raqam)
+        print(f"{buyruq} {raqam}: OK, band {t.band}")
+    except ValueError as e:
+        print(f"{buyruq} {raqam}: {e}")
+  </script></div>
+
+  <h3>Java’ga tarjima: tartibni tiklang</h3>
+  <div class="w-order" data-title="Talaba sinfini Java’da inkapsulyatsiya qilish" data-desc="1-topshiriqdagi Talaba’ni Java’da yozish qadamlari. To‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Maydonlarni private qiling: private String ism; private int baho;","setBaho(int b) metodida 0–100 tekshiruvini yozing va noto‘g‘ri bo‘lsa IllegalArgumentException tashlang","Konstruktorda baho maydoniga to‘g‘ridan-to‘g‘ri emas, setBaho(baho) orqali yozing","public int getBaho() getter’ini qo‘shing","main da noto‘g‘ri qiymatni try/catch bilan sinab, xabarni chiqaring"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Har bir maydonga avtomatik getter <b>va</b> setter yaratish</td><td>ochiq maydondan farqi yo‘q — invariantlar himoyasiz</td><td>setter faqat kerak bo‘lsa va doim tekshiruv bilan</td></tr>
+    <tr><td>Konstruktor setter’ni chetlab o‘tadi</td><td>noto‘g‘ri obyekt yaratiladi (<code>new Talaba(150)</code>)</td><td>konstruktorda ham tekshiruvdan o‘tkazing</td></tr>
+    <tr><td>Getter ichki ro‘yxat/massivni qaytaradi</td><td>tashqi kod ichki holatni o‘zgartira oladi</td><td>nusxa yoki o‘zgarmas ko‘rinish: <code>List.copyOf</code>, <code>tuple(...)</code></td></tr>
+    <tr><td>Python: property ichida <code>self.baho = …</code></td><td><code>RecursionError</code> — setter o‘zini cheksiz chaqiradi</td><td>ichki nom boshqacha bo‘lsin: <code>self._baho</code></td></tr>
+    <tr><td>Python: <code>k.__balans = 0</code> bilan «himoya»ni sinash</td><td>yangi atribut yaratiladi, asl qiymat o‘zgarmaydi — chalg‘ituvchi</td><td>name mangling’ni tushuning: <code>_BankKarta__balans</code></td></tr>
+    <tr><td>Xato holatda <code>print("xato")</code> va davom etish</td><td>chaqiruvchi xatoni bilmaydi, obyekt noto‘g‘ri holatda qoladi</td><td>istisno tashlang: <code>throw</code> / <code>raise</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: stipendiya hisobi" data-desc="Stipendiya sinfida 3 ta xato bor: (1) property cheksiz rekursiyaga tushadi, (2) konstruktor tekshiruvni chetlab o‘tadi, (3) tarix getter’i ichki ro‘yxatni oqizadi. Tuzating." data-stdin="900000\n-100\n1100000">
+  <script type="text/plain" class="kod">
+class Stipendiya:
+    def __init__(self, summa):
+        self._summa = summa              # 2-xato: tekshiruvsiz
+        self._tarix = [summa]
+
+    @property
+    def summa(self):
+        return self._summa
+
+    @summa.setter
+    def summa(self, qiymat):
+        if qiymat < 0:
+            raise ValueError("Manfiy summa")
+        self.summa = qiymat              # 1-xato
+        self._tarix.append(qiymat)
+
+    @property
+    def tarix(self):
+        return self._tarix               # 3-xato
+
+
+s = Stipendiya(int(input()))
+for _ in range(2):
+    try:
+        s.summa = int(input())
+    except ValueError as e:
+        print("Xato:", e)
+t = s.tarix
+try:
+    t.clear()                            # ichki tarixni o'chirishga urinish
+except AttributeError:
+    pass
+print(s.summa, s.tarix)
+try:
+    Stipendiya(-5)
+    print("XATO: manfiy stipendiya yaratildi")
+except ValueError:
+    print("Manfiy stipendiya yaratilmadi")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"900000\n-100\n1100000","out":"Xato: Manfiy summa\n1100000 (900000, 1100000)\nManfiy stipendiya yaratilmadi"},{"in":"500000\n600000\n-1","out":"Xato: Manfiy summa\n600000 (500000, 600000)\nManfiy stipendiya yaratilmadi"}]</script>
+  <script type="text/plain" class="yechim">
+class Stipendiya:
+    def __init__(self, summa):
+        self._tarix = []
+        self.summa = summa               # setter orqali
+
+    @property
+    def summa(self):
+        return self._summa
+
+    @summa.setter
+    def summa(self, qiymat):
+        if qiymat < 0:
+            raise ValueError("Manfiy summa")
+        self._summa = qiymat
+        self._tarix.append(qiymat)
+
+    @property
+    def tarix(self):
+        return tuple(self._tarix)        # nusxa
+
+
+s = Stipendiya(int(input()))
+for _ in range(2):
+    try:
+        s.summa = int(input())
+    except ValueError as e:
+        print("Xato:", e)
+t = s.tarix
+try:
+    t.clear()
+except AttributeError:
+    pass
+print(s.summa, s.tarix)
+try:
+    Stipendiya(-5)
+    print("XATO: manfiy stipendiya yaratildi")
+except ValueError:
+    print("Manfiy stipendiya yaratilmadi")
+  </script></div>
+  <div class="callout note"><span class="ct">Bug hunt haqida eslatma</span><p>Xatoli versiyada <code>t.clear()</code> haqiqatan ham <b>ichki</b> tarixni o‘chirib yuboradi (getter ro‘yxatning o‘zini bergani uchun). Tarix nusxa (tuple) qilib qaytarilgach, <code>clear()</code> chaqiruvi <code>AttributeError</code> beradi va ichki ma’lumot butun qoladi.</p></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: PIN-himoyali karta (Python)</h3>
+    <p>Namunaviy Java <code>BankKarta</code> ni Python’ga to‘liq ko‘chiring. Talablar: balans — faqat o‘qiladigan property; <code>toldirish(summa)</code> summa ≤ 0 bo‘lsa <code>ValueError("Summa musbat bo'lishi kerak")</code>; <code>yechish(summa, pin)</code> Java’dagidek ishlasin va xabarlarni aynan shunday chiqarsin: <code>Karta bloklangan</code>, <code>Noto'g'ri PIN (k/3)</code>, <code>Mablag' yetarli emas</code>; muvaffaqiyatda <code>True</code>, aks holda <code>False</code> qaytarsin. To‘g‘ri PIN xato hisoblagichni nolga tushiradi. PIN va xato hisoblagich tashqaridan ko‘rinmasin (<code>__</code>). <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="BankKarta (Python)" data-stdin="1234\n500000\n6\n200000 1234\n100000 0000\n100000 1111\n400000 1234\n100000 2222\n50000 1234" data-rows="24">
+    <script type="text/plain" class="kod">
+class BankKarta:
+    def __init__(self, pin):
+        pass  # yozing
+
+
+k = BankKarta(input())
+k.toldirish(int(input()))
+n = int(input())
+for _ in range(n):
+    summa, pin = input().split()
+    print(k.yechish(int(summa), pin))
+print("Balans:", k.balans)
+try:
+    k.toldirish(0)
+except ValueError as e:
+    print("Xato:", e)
+print([a for a in vars(k) if "pin" in a.lower()])
+    </script>
+    <script type="application/json" class="testlar">[{"in":"1234\n500000\n6\n200000 1234\n100000 0000\n100000 1111\n400000 1234\n100000 2222\n50000 1234","out":"True\nNoto'g'ri PIN (1/3)\nFalse\nNoto'g'ri PIN (2/3)\nFalse\nMablag' yetarli emas\nFalse\nNoto'g'ri PIN (1/3)\nFalse\nTrue\nBalans: 250000\nXato: Summa musbat bo'lishi kerak\n['_BankKarta__pin', '_BankKarta__xato_pin']","nom":"to‘g‘ri PIN hisoblagichni tiklaydi"},{"in":"0000\n100000\n5\n10 1\n10 2\n10 3\n10 0000\n10 0000","out":"Noto'g'ri PIN (1/3)\nFalse\nNoto'g'ri PIN (2/3)\nFalse\nNoto'g'ri PIN (3/3)\nFalse\nKarta bloklangan\nFalse\nKarta bloklangan\nFalse\nBalans: 100000\nXato: Summa musbat bo'lishi kerak\n['_BankKarta__pin', '_BankKarta__xato_pin']","nom":"bloklanish"}]</script>
+    <script type="text/plain" class="yechim">
+class BankKarta:
+    def __init__(self, pin):
+        self.__pin = pin
+        self.__xato_pin = 0
+        self.__bloklangan = False
+        self.__balans = 0
+
+    @property
+    def balans(self):
+        return self.__balans
+
+    def toldirish(self, summa):
+        if summa <= 0:
+            raise ValueError("Summa musbat bo'lishi kerak")
+        self.__balans += summa
+
+    def yechish(self, summa, pin):
+        if self.__bloklangan:
+            print("Karta bloklangan")
+            return False
+        if pin != self.__pin:
+            self.__xato_pin += 1
+            if self.__xato_pin >= 3:
+                self.__bloklangan = True
+            print(f"Noto'g'ri PIN ({self.__xato_pin}/3)")
+            return False
+        self.__xato_pin = 0
+        if summa > self.__balans:
+            print("Mablag' yetarli emas")
+            return False
+        self.__balans -= summa
+        return True
+
+
+k = BankKarta(input())
+k.toldirish(int(input()))
+n = int(input())
+for _ in range(n):
+    summa, pin = input().split()
+    print(k.yechish(int(summa), pin))
+print("Balans:", k.balans)
+try:
+    k.toldirish(0)
+except ValueError as e:
+    print("Xato:", e)
+print([a for a in vars(k) if "pin" in a.lower()])
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Java’da qaysi modifikator «faqat shu paket ichida» degani?","o":["Modifikatorsiz (package-private)","protected","private","public"],"a":0,"e":"protected bunga qo‘shimcha ravishda boshqa paketdagi vorislarga ham ochiq."},
+   {"q":"Balans uchun qaysi dizayn to‘g‘ri?","o":["private balans + getBalans() + toldirish()/yechish() (tekshiruv bilan)","public balans","private balans + setBalans(long) tekshiruvsiz","protected balans"],"a":0,"e":"Balans faqat biznes-amallar orqali o‘zgarishi kerak."},
+   {"q":"Python’da setter’siz <code>@property</code> ga qiymat bersak?","o":["AttributeError","Qiymat yoziladi","ValueError","Hech narsa bo‘lmaydi"],"a":0,"e":"Faqat o‘qiladigan property — yozish taqiqlangan."},
+   {"q":"<code>private final List&lt;String&gt; r = new ArrayList&lt;&gt;();</code> va <code>getR() { return r; }</code> — muammo nimada?","o":["Tashqi kod getR().add(...) bilan ichki ro‘yxatni o‘zgartira oladi","final tufayli ro‘yxatga qo‘shib bo‘lmaydi","Kompilyatsiya xatosi","Muammo yo‘q"],"a":0,"e":"final — faqat havola uchun. Nusxa qaytaring: List.copyOf(r)."},
+   {"q":"<code>record Nuqta(int x, int y) {}</code> uchun avtomatik nima yaratiladi?","o":["private final maydonlar, x() va y() getterlari, equals, hashCode, toString","Setterlar ham","Faqat konstruktor","Hech narsa"],"a":0,"e":"record — o‘zgarmas ma’lumot tashuvchi sinf, setter yo‘q."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Inkapsulyatsiya nima va u qanday muammoni hal qiladi?</summary><p>Ma’lumot va metodlarni bir sinfga birlashtirish va ichki holatni yashirish; obyektni noto‘g‘ri holatga tushishdan (invariant buzilishidan) himoya qiladi.</p></details>
+    <details class="qa"><summary>Java’ning 4 ta kirish darajasini ko‘rinish doirasi bo‘yicha tartiblang.</summary><p>private (faqat sinf) → paket (modifikatorsiz) → protected (paket + vorislar) → public (hamma).</p></details>
+    <details class="qa"><summary>Nima uchun har bir maydonga setter yozish yomon amaliyot?</summary><p>Tekshiruvsiz setter maydonni ochiq qilish bilan barobar; ba’zi maydonlar (balans, id) faqat biznes-amallar orqali yoki umuman o‘zgarmasligi kerak.</p></details>
+    <details class="qa"><summary>Python’da _x va __x ning farqi nimada?</summary><p>_x — «ichki, tegmang» degan kelishuv; __x — name mangling: _Sinf__x ga aylanadi, vorislarda nom to‘qnashuvi va tasodifiy murojaatdan saqlaydi.</p></details>
+    <details class="qa"><summary>@property qanday ishlaydi?</summary><p>Metodni atribut sintaksisi bilan chaqirish imkonini beradi; @x.setter yozish amalini tekshiruvchi metodga yo‘naltiradi; setter bo‘lmasa — faqat o‘qiladi.</p></details>
+    <details class="qa"><summary>Ichki holat «oqib chiqishi» nima va undan qanday saqlanish mumkin?</summary><p>Getter o‘zgaruvchan ichki obyektning havolasini qaytarsa, tashqi kod uni o‘zgartira oladi. Nusxa (clone, List.copyOf, tuple) yoki o‘zgarmas ko‘rinish qaytarish kerak.</p></details>
+    <details class="qa"><summary>O‘zgarmas obyektning afzalliklari nimada?</summary><p>Holati buzilmaydi, xavfsiz ulashiladi, ko‘p oqimli dasturlarda sinxronizatsiyasiz ishlatiladi; Java’da String, record, Python’da tuple, frozen dataclass.</p></details>
+    <details class="qa"><summary>Validatsiyada nima uchun print emas, istisno ishlatiladi?</summary><p>Istisno chaqiruvchini xatoni qayta ishlashga majbur qiladi va obyektni noto‘g‘ri holatda qoldirmaydi; print esa xatoni «yutib yuboradi».</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Access modifierlarni o‘rganish»</b> (4 soat). Variantingizdagi sinfni <b>Java’da</b> to‘liq inkapsulyatsiya qiling: kamida 2 xil kirish darajasini asoslab ishlating, kamida 2 ta invariantni setter/metodlar orqali himoyalang, ichki kolleksiyani nusxa bilan qaytaring. Sinfni ikki paketga (<code>model</code> va <code>app</code>) ajratib, qaysi murojaat kompilyatsiya bo‘lishi va qaysi biri bo‘lmasligini (xato matni bilan) jadvalda ko‘rsating. Qo‘shimcha: xuddi shu sinfni Python’da <code>@property</code> bilan yozing.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kitob (kutubxona): nusxalar soni ≥ 0, ISBN — 13 raqam; berilganlar ro‘yxati — nusxa bilan qaytsin.","Avtomobil (taksi parki): yurgan masofa faqat oshadi, yoqilg‘i 0–60 litr; safarlar tarixi.","Talaba (dekanat): GPA 0.0–4.0, kurs 1–4; fanlar ro‘yxati.","Mahsulot (Uzum ombori): narx > 0, qoldiq ≥ 0; narx o‘zgarishlari tarixi.","Mobil abonent: balans ≥ −5000 (kredit chegarasi), tarif nomi bo‘sh emas; qo‘ng‘iroqlar jurnali.","Xodim (HR): oylik ≥ eng kam ish haqi, lavozim bo‘sh emas; ta’tillar ro‘yxati.","Bank depoziti: foiz 0–30%, muddat 1–60 oy; to‘ldirishlar tarixi.","Futbol jamoasi: o‘yinchilar soni ≤ 25, ochko ≥ 0; o‘yin natijalari ro‘yxati.","Kvartira (ijara): xonalar 1–10, narx > 0; ijarachilar tarixi.","Poyezd chiptasi: vagon 1–20, o‘rin 1–54; sotuvdan qaytarish taqiqlangan holat.","Smart soat: qadamlar faqat oshadi, batareya 0–100%; puls o‘lchovlari ro‘yxati.","Onlayn kurs: talabalar ≤ sig‘im, narx ≥ 0; baholar jurnali."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Java sinfi to‘liq inkapsulyatsiya qilingan, kod kompilyatsiya qilinadi</td><td>2</td></tr>
+    <tr><td>Kirish darajalari asoslangan, ikki paketdagi murojaatlar jadvali (xato matnlari bilan)</td><td>1</td></tr>
+    <tr><td>Invariantlar himoyalangan, kolleksiya nusxa bilan qaytariladi</td><td>1</td></tr>
+    <tr><td>Python versiyasi (@property) va qisqa taqqoslash</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Maydon — yopiq</b>Java’da private; Python’da _ / __ va property.</div>
+    <div><b>Eshik — tekshiruvli</b>Setter va biznes-metodlar invariantlarni saqlaydi; noto‘g‘ri qiymatda istisno.</div>
+    <div><b>Kirish darajalari</b>private → paket → protected → public.</div>
+    <div><b>Konstruktor ham</b>Tekshiruvni chetlab o‘tmasin — noto‘g‘ri obyekt tug‘ilmasin.</div>
+    <div><b>Oqib chiqish</b>Ichki ro‘yxat/massiv o‘rniga nusxa qaytaring.</div>
+    <div><b>O‘zgarmaslik</b>record va frozen dataclass — eng ishonchli inkapsulyatsiya.</div>
+    <div><b>Keyingi qadam</b>Inkapsulyatsiyalangan sinflardan voris sinflar quramiz — 5-laboratoriya.</div>
+  </div>
+</section>

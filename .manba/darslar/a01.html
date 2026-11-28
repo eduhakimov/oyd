@@ -1,0 +1,700 @@
+<!--meta
+{
+  "lead": "Bugun kompyuteringizni Java ustaxonasiga aylantiramiz: JDK ni o‘rnatasiz, PATH ni sozlaysiz, birinchi dasturni terminalda <code>javac</code> va <code>java</code> bilan, so‘ng IntelliJ IDEA’da ishga tushirasiz. Oxirida ikki fayldan iborat birinchi OOP dasturingiz — <b>Qahramon</b> sinfi va undan yaratilgan obyektlar tayyor bo‘ladi. Sahifadagi terminal va IDE simulyatorlarida avval xavfsiz mashq qilasiz, keyin xuddi shuni o‘z kompyuteringizda takrorlaysiz.",
+  "goals": [
+    "JDK, JRE va JVM ning farqini hamda .java → javac → .class → java zanjirini tushuntira olasiz",
+    "Windows’da JDK ni o‘rnatib, JAVA_HOME va PATH ni sozlay olasiz va java -version bilan tekshira olasiz",
+    "terminalda Java dasturini kompilyatsiya qilib, ishga tushira olasiz va eng ko‘p uchraydigan xato xabarlarini o‘qiy olasiz",
+    "IntelliJ IDEA’da yangi Java loyihasi yaratib, sinf qo‘shib, dasturni ishga tushira olasiz",
+    "ikki sinfdan (Qahramon va Main) iborat birinchi OOP dasturini yozib, natijasini oldindan ayta olasiz",
+    "xuddi shu OOP g‘oyasini Python’da yozib, avtomatik testlardan o‘tkaza olasiz"
+  ],
+  "z": "Ustaxonani qurish kuni",
+  "pyto": "Laboratoriya qoidasi: <b>avval simulyatorda, keyin haqiqiy kompyuterda</b>. Xato xabaridan qo‘rqmang — javac juda «gapdon»: fayl nomi, qator raqami va xato joyini ^ belgisi bilan ko‘rsatib beradi. Xabarni oxirigacha o‘qigan talaba xatoning yarmini allaqachon tuzatgan bo‘ladi."
+}
+-->
+<div class="hook"><b class="q">Kompyuteringiz Java tilini bilmaydi. Uni qanday «o‘rgatamiz»?</b><p>Protsessor faqat mashina kodini tushunadi. Java esa boshqa yo‘l tanlagan: kodingiz avval <b>bayt-kod</b>ga aylanadi, uni esa har bir kompyuterga o‘rnatilgan <b>Java virtual mashinasi (JVM)</b> bajaradi. Shuning uchun bitta <code>.class</code> fayl Windows’da ham, Linux’da ham, macOS’da ham ishlaydi. Bugun shu «tarjimonlar jamoasi»ni — JDK ni o‘rnatamiz va birinchi qahramonimizni dunyoga keltiramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"JDK (Java Development Kit)","d":"Dasturchi to‘plami: kompilyator <code>javac</code>, ishga tushiruvchi <code>java</code>, standart kutubxonalar va boshqa vositalar. Dastur <b>yozish</b> uchun aynan JDK kerak."},
+   {"t":"JRE (Java Runtime Environment)","d":"Faqat ishga tushirish muhiti: JVM + standart kutubxonalar. Zamonaviy Java’da alohida JRE tarqatilmaydi — JDK ichida keladi."},
+   {"t":"JVM (Java Virtual Machine)","d":"Bayt-kodni bajaradigan virtual mashina. Tez-tez bajariladigan qismlarni JIT-kompilyator mashina kodiga aylantiradi."},
+   {"t":"javac","d":"Java kompilyatori: <code>Salom.java</code> manba faylini <code>Salom.class</code> bayt-kod fayliga aylantiradi va sintaksis xatolarini topadi."},
+   {"t":"Bayt-kod (.class)","d":"JVM uchun oraliq kod. U protsessorga bog‘liq emas — «Write once, run anywhere»."},
+   {"t":"PATH va JAVA_HOME","d":"Muhit o‘zgaruvchilari. PATH — buyruqlar qidiriladigan papkalar ro‘yxati (unga <code>…\\jdk\\bin</code> qo‘shiladi); JAVA_HOME — JDK o‘rnatilgan papka."},
+   {"t":"IDE","d":"Integratsiyalashgan ishlab chiqish muhiti: muharrir + kompilyator + ishga tushirish + xatolarni ko‘rsatish. Java uchun: IntelliJ IDEA, Eclipse, VS Code (kengaytma bilan)."},
+   {"t":"main metodi","d":"Dasturning kirish nuqtasi: <code>public static void main(String[] args)</code>. JVM dasturni aynan shu metoddan boshlaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Java dasturlash muhitini (JDK, PATH, IDE) mustaqil o‘rnatish va sozlash, dasturni terminalda va IDE’da kompilyatsiya qilib ishga tushirish, kompilyator xabarlarini o‘qish hamda ikki sinfdan iborat birinchi obyektga yo‘naltirilgan dasturni yaratish ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter (Windows 10/11, Linux yoki macOS), internet; <b>JDK 21 LTS</b> (Eclipse Temurin yoki Oracle JDK; 2026-yil holatiga ko‘ra joriy LTS — 25, u ham mos), <b>IntelliJ IDEA</b> (bepul rejimi; 2025.3 versiyadan boshlab Community Edition alohida chiqmaydi — bepul imkoniyatlar yagona tarqatmada) yoki VS Code + «Extension Pack for Java»; buyruq satri (cmd yoki PowerShell); shu sahifadagi simulyatorlar va Python vidjetlari.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va kompilyatsiya zanjirini tartiblang (10 daqiqa).</li>
+    <li>Terminal simulyatorida 5 ta vazifani bajaring, so‘ng JDK ni o‘z kompyuteringizga o‘rnating va <code>java -version</code> natijasini rasmga oling.</li>
+    <li>Birinchi dasturni terminalda kompilyatsiya qiling va ishga tushiring; ataylab 2 ta xato kiritib, javac xabarlarini yozib oling.</li>
+    <li>IntelliJ IDEA simulyatorida, keyin haqiqiy IDE’da <code>lab1</code> loyihasini yarating.</li>
+    <li>Qahramon va Main sinflaridan iborat OOP dasturini yozing va ishga tushiring.</li>
+    <li>Mustaqil topshiriqlar va Boss level’ni bajaring; hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi, sana; kompyuteringizdagi OT va JDK versiyasi</li>
+    <li data-pts="1"><code>java -version</code> va <code>javac -version</code> natijasi, JAVA_HOME va PATH sozlamasi (ekran rasmlari)</li>
+    <li data-pts="1">Terminalda kompilyatsiya va ishga tushirish: <code>dir</code> da .class fayllar ko‘rinib tursin; 2 ta xato xabari va ularning izohi</li>
+    <li data-pts="1">IntelliJ IDEA’dagi lab1 loyihasi: loyiha daraxti, Qahramon.java, Main.java va Run oynasidagi natija</li>
+    <li data-pts="1">Mustaqil topshiriqlar natijalari (sahifadagi ballar) va Boss level kodi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>Java dasturi ikki bosqichda ishlaydi: avval <b>kompilyatsiya</b> (bir marta), keyin <b>bajarish</b> (istalgancha, istalgan JVM bo‘lgan kompyuterda).</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 190" role="img" aria-label="Java kompilyatsiya va bajarish zanjiri">
+      <defs><marker id="a01ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8E8270"/></marker></defs>
+      <g font-family="Fira Code, monospace" font-size="13" text-anchor="middle">
+        <rect x="10" y="30" width="120" height="58" rx="10" fill="rgba(251,191,36,.12)" stroke="#FBBF24"/><text x="70" y="55" fill="#FBBF24" font-weight="700">Salom.java</text><text x="70" y="75" fill="#CBBFA4" font-size="11">manba kod</text>
+        <rect x="175" y="30" width="110" height="58" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/><text x="230" y="55" fill="#A78BFA" font-weight="700">javac</text><text x="230" y="75" fill="#CBBFA4" font-size="11">kompilyator</text>
+        <rect x="330" y="30" width="120" height="58" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="390" y="55" fill="#34D399" font-weight="700">Salom.class</text><text x="390" y="75" fill="#CBBFA4" font-size="11">bayt-kod</text>
+        <rect x="495" y="30" width="170" height="58" rx="10" fill="rgba(96,165,250,.12)" stroke="#60A5FA"/><text x="580" y="55" fill="#60A5FA" font-weight="700">java → JVM</text><text x="580" y="75" fill="#CBBFA4" font-size="11">bajarish (+ JIT)</text>
+        <path d="M130 59H171M285 59H326M450 59H491" stroke="#8E8270" stroke-width="2" marker-end="url(#a01ar)"/>
+        <rect x="430" y="125" width="70" height="40" rx="8" fill="none" stroke="#8E8270"/><text x="465" y="150" fill="#CBBFA4" font-size="12">Windows</text>
+        <rect x="510" y="125" width="70" height="40" rx="8" fill="none" stroke="#8E8270"/><text x="545" y="150" fill="#CBBFA4" font-size="12">Linux</text>
+        <rect x="590" y="125" width="80" height="40" rx="8" fill="none" stroke="#8E8270"/><text x="630" y="150" fill="#CBBFA4" font-size="12">macOS</text>
+        <path d="M580 88V120" stroke="#8E8270" stroke-dasharray="4 3"/>
+        <text x="200" y="135" fill="#8E8270" font-size="12">1-bosqich: kompilyatsiya (xatolar shu yerda chiqadi)</text>
+        <text x="200" y="158" fill="#8E8270" font-size="12">2-bosqich: bajarish (istisnolar shu yerda chiqadi)</text>
+      </g>
+    </svg>
+    <figcaption><b>1-rasm.</b> Java zanjiri: bitta bayt-kod — ko‘p platforma.</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">1-jadval. JDK, JRE, JVM — kim nima qiladi?</div>
+  <table><thead><tr><th>Komponent</th><th>Tarkibi</th><th>Kimga kerak</th></tr></thead><tbody>
+    <tr><td><b>JVM</b></td><td>bayt-kod interpretatori, JIT-kompilyator, axlat yig‘uvchi</td><td>har qanday Java dasturini bajarish uchun</td></tr>
+    <tr><td><b>JRE</b></td><td>JVM + standart kutubxonalar (<code>java.lang</code>, <code>java.util</code> …)</td><td>faqat foydalanuvchi (eski tushuncha)</td></tr>
+    <tr><td><b>JDK</b></td><td>JRE + <code>javac</code>, <code>jar</code>, <code>javadoc</code>, <code>jshell</code>, <code>jdb</code> …</td><td><b>dasturchi — ya’ni siz</b></td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Java’da shunday — Python’da mana bunday</span><p>Python’da <code>python fayl.py</code> bitta buyruq: interpretator kodni o‘zi ichkarida bayt-kodga (<code>.pyc</code>) aylantirib, darhol bajaradi va turlarni ishlash vaqtida tekshiradi. Java’da esa kompilyator turlar xatosini <b>dastur ishga tushmasdan oldin</b> topadi — katta loyihalarda bu juda qimmatli. Java 11 dan boshlab bitta faylli dasturni <code>java Salom.java</code> deb ham ishga tushirish mumkin (kompilyatsiya xotirada bajariladi).</p></div>
+  <div class="w-order" data-title="Zanjirni tartiblang" data-desc="Java dasturi yozilgandan to natija chiqqungacha bo‘lgan bosqichlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Muharrirda <code>Salom.java</code> faylini yozish","<code>javac Salom.java</code> — kompilyator sintaksis va turlarni tekshiradi","<code>Salom.class</code> bayt-kod fayli hosil bo‘ladi","<code>java Salom</code> — JVM ishga tushadi va sinfni yuklaydi","JVM <code>main</code> metodini topib bajaradi","Konsolda natija chiqadi"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Muhit va birinchi dastur" data-sub="1-laboratoriya">
+  <h2>Java muhitini sozlash va birinchi OOP dasturi</h2>
+  <p class="lead-p">To‘rtta namunaviy topshiriq: JDK o‘rnatish → terminalda birinchi dastur → IntelliJ IDEA loyihasi → birinchi OOP dasturi. Har biridan keyin simulyatorda yoki Python oynasida o‘zingizni sinaysiz.</p>
+
+  <h3>Namunaviy topshiriq 1. JDK ni o‘rnatish va PATH ni sozlash</h3>
+  <ol class="steps">
+    <li><div class="st-title">JDK yuklab olish</div><p>Rasmiy saytlardan birini oching: <b>adoptium.net</b> (Eclipse Temurin — bepul, ochiq) yoki <b>oracle.com/java</b>. <b>JDK 21 (LTS)</b> versiyasini, OT ingiz uchun (Windows x64 — <code>.msi</code>) tanlang. LTS — uzoq muddat qo‘llab-quvvatlanadigan versiya; o‘quv va ish loyihalari uchun aynan LTS tavsiya etiladi.</p></li>
+    <li><div class="st-title">O‘rnatish</div><p>Temurin o‘rnatuvchisida <b>«Set JAVA_HOME variable»</b> va <b>«Add to PATH»</b> bandlarini yoqing — shunda muhit o‘zgaruvchilari avtomatik sozlanadi. Odatiy papka: <code>C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot\</code> (raqamlar versiyaga qarab farq qiladi).</p></li>
+    <li><div class="st-title">PATH ni qo‘lda sozlash (kerak bo‘lsa)</div><p><code>Win + R</code> → <code>sysdm.cpl</code> → «Advanced» («Qo‘shimcha») → «Environment Variables». Yangi tizim o‘zgaruvchisi: <code>JAVA_HOME</code> = JDK papkasi. <code>Path</code> ga yangi qator: <code>%JAVA_HOME%\bin</code>. Barcha oynalarni <b>OK</b> bilan yoping va <b>yangi</b> cmd oynasini oching (eski oyna yangi PATH ni ko‘rmaydi!).</p></li>
+    <li><div class="st-title">Tekshirish</div><p>Yangi cmd oynasida: <code>java -version</code> va <code>javac -version</code>. Ikkalasi ham bir xil versiyani ko‘rsatsa — muhit tayyor. Linux’da: <code>sudo apt install openjdk-21-jdk</code>, macOS’da — Temurin’ning <code>.pkg</code> o‘rnatuvchisi.</p></li>
+  </ol>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd — muvaffaqiyatli o‘rnatilgandan keyin</span></div><pre>C:\Users\Talaba&gt; java -version
+openjdk version "21.0.5" 2024-10-15 LTS
+OpenJDK Runtime Environment Temurin-21.0.5+11 (build 21.0.5+11-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.5+11 (build 21.0.5+11-LTS, mixed mode, sharing)
+
+C:\Users\Talaba&gt; javac -version
+javac 21.0.5
+
+C:\Users\Talaba&gt; echo %JAVA_HOME%
+C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot\</pre></div>
+  <div class="callout warn"><span class="ct">Eng ko‘p uchraydigan muammo</span><p><code>'javac' is not recognized as an internal or external command, operable program or batch file.</code> — demak <code>…\bin</code> papkasi PATH da yo‘q yoki cmd oynasi PATH o‘zgarishidan oldin ochilgan. Yana bir holat: <code>java</code> ishlaydi, <code>javac</code> yo‘q — kompyuterda faqat eski JRE bor, JDK o‘rnatilmagan.</p></div>
+
+  <h3>Namunaviy topshiriq 2. Terminalda birinchi dastur</h3>
+  <ol class="steps">
+    <li><div class="st-title">Papka va fayl</div><p><code>C:\oop\lab1</code> papkasini yarating. Bloknot yoki VS Code’da <code>Salom.java</code> faylini yozing. <b>Fayl nomi public sinf nomi bilan aynan bir xil</b> bo‘lishi shart — katta-kichik harfigacha.</p></li>
+    <li><div class="st-title">Kompilyatsiya</div><p><code>cd C:\oop\lab1</code>, so‘ng <code>javac Salom.java</code>. Xato bo‘lmasa, javac <b>hech narsa demaydi</b> — jimlik muvaffaqiyat belgisi. <code>dir</code> buyrug‘i yangi <code>Salom.class</code> faylini ko‘rsatadi.</p></li>
+    <li><div class="st-title">Ishga tushirish</div><p><code>java Salom</code> — <b>kengaytmasiz</b>! Bu yerda fayl emas, sinf nomi yoziladi.</p></li>
+  </ol>
+  <pre class="code jv"><span class="code-cap">Salom.java</span>public class Salom {
+    public static void main(String[] args) {
+        System.out.println("Salom, Java!");
+    }
+}</pre>
+  <div class="table-wrap"><div class="cap">2-jadval. main metodining har bir so‘zi</div>
+  <table><thead><tr><th>Qism</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td><code>public</code></td><td>JVM uni tashqaridan chaqira olishi uchun ochiq</td></tr>
+    <tr><td><code>static</code></td><td>obyekt yaratmasdan, sinfning o‘zi orqali chaqiriladi</td></tr>
+    <tr><td><code>void</code></td><td>hech qanday qiymat qaytarmaydi</td></tr>
+    <tr><td><code>main</code></td><td>JVM qidiradigan aniq nom</td></tr>
+    <tr><td><code>String[] args</code></td><td>buyruq satri argumentlari: <code>java Salom bir ikki</code> → <code>args[0]</code> = "bir"</td></tr>
+    <tr><td><code>System.out.println(…)</code></td><td><code>System</code> sinfining <code>out</code> obyekti (konsol oqimi) ning <code>println</code> metodi — matn + yangi qator</td></tr>
+  </tbody></table></div>
+
+  <h3>Terminal simulyatori</h3>
+  <p>Bu — Windows cmd oynasining o‘quv nusxasi. Papkada uchta fayl bor: <code>Salom.java</code>, <code>Qahramon.java</code>, <code>Main.java</code>. Boshida JDK PATH ga qo‘shilmagan! Pastdagi 5 ta vazifani bajaring. <code>help</code> — buyruqlar ro‘yxati, ↑ — oldingi buyruq.</p>
+  <div class="card" id="a01-term">
+    <style>
+      #a01-term .a01-tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;margin-bottom:10px}
+      #a01-term .a01-tasks div{font:12.5px var(--f-mono);padding:6px 9px;border-radius:9px;border:1px solid var(--line-2);color:var(--text-2)}
+      #a01-term .a01-tasks div.on{border-color:var(--ok);color:var(--ok);background:rgba(52,211,153,.08)}
+      #a01-term .a01-scr{height:300px;overflow:auto;background:#0C0C0C;color:#CCCCCC;font:13px/1.5 Consolas,var(--f-mono);padding:10px 12px;border-radius:10px;border:1px solid #333;white-space:pre-wrap;word-break:break-word;cursor:text}
+      #a01-term .a01-scr .er{color:#FF6B6B}#a01-term .a01-scr .ok{color:#7CFFB2}#a01-term .a01-scr .nt{color:#8E8270}
+      #a01-term .a01-in{display:flex;align-items:center;background:#0C0C0C;border:1px solid #333;border-top:0;border-radius:0 0 10px 10px;padding:6px 12px;margin-top:-6px}
+      #a01-term .a01-in span{font:13px Consolas,var(--f-mono);color:#CCCCCC;white-space:nowrap}
+      #a01-term .a01-in input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#FFFFFF;font:13px Consolas,var(--f-mono)}
+      #a01-term .a01-opt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">:ik-terminal: cmd — C:\oop\lab1</h4>
+    <div class="a01-tasks"></div>
+    <div class="a01-scr" aria-live="polite"></div>
+    <div class="a01-in"><span>C:\oop\lab1&gt;&nbsp;</span><input type="text" aria-label="buyruq" autocomplete="off" spellcheck="false"></div>
+    <div class="a01-opt">
+      <button class="btn sm a01-path" type="button">:ik-sozlama: JDK ni PATH ga qo‘shish (o‘rnatuvchi kabi)</button>
+      <label><input type="checkbox" class="a01-bug"> Salom.java da «;» ni o‘chirish (xato kiritish)</label>
+      <button class="btn sm a01-rs" type="button">:ik-takror: Qaytadan</button>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a01-term'); if(!w) return;
+    var scr=w.querySelector('.a01-scr'), inp=w.querySelector('.a01-in input');
+    var JDK='C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.5.11-hotspot';
+    var NOREC=function(c){return "'"+c+"' is not recognized as an internal or external command,\noperable program or batch file.";};
+    var SRC={
+      'Salom.java':'public class Salom {\n    public static void main(String[] args) {\n        System.out.println("Salom, Java!");\n    }\n}',
+      'Qahramon.java':'public class Qahramon {\n    String ism;\n    int hp;\n\n    Qahramon(String ism, int hp) {\n        this.ism = ism;\n        this.hp = hp;\n    }\n\n    void salomlash() {\n        System.out.println("Men " + ism + ", HP: " + hp);\n    }\n}',
+      'Main.java':'public class Main {\n    public static void main(String[] args) {\n        Qahramon q = new Qahramon("Aziz", 100);\n        q.salomlash();\n        Qahramon d = new Qahramon("Dev", 250);\n        d.salomlash();\n    }\n}'
+    };
+    var VAZ=[['ver','1. java -version'],['cs','2. javac Salom.java'],['rs','3. java Salom'],['cm','4. javac Main.java'],['rm','5. java Main']];
+    var st, hist=[], hi=0;
+    function reset(){ st={path:false,cls:{},bug:false,done:{}}; w.querySelector('.a01-bug').checked=false; scr.innerHTML=''; out('Microsoft Windows [Version 10.0.22631]\n(c) Microsoft Corporation. All rights reserved.\n','nt'); out('[simulyator] «help» deb yozing. Boshida JDK PATH da yo‘q.','nt'); vaz(); }
+    function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+    function out(t,c){ scr.innerHTML+=(c?'<span class="'+c+'">'+e(t)+'</span>':e(t))+'\n'; scr.scrollTop=scr.scrollHeight; }
+    function vaz(){ w.querySelector('.a01-tasks').innerHTML=VAZ.map(function(v){return '<div class="'+(st.done[v[0]]?'on':'')+'">'+(st.done[v[0]]?'✓ ':'')+e(v[1])+'</div>';}).join('');
+      if(VAZ.every(function(v){return st.done[v[0]];}) && !st.tab){ st.tab=1; out('[simulyator] :ik-kubok: Barcha 5 vazifa bajarildi! Endi xuddi shuni o‘z kompyuteringizda takrorlang.','ok'); } }
+    function dir(){
+      var f=Object.keys(SRC).concat(Object.keys(st.cls).map(function(k){return k+'.class';})).sort();
+      var s=' Volume in drive C has no label.\n Directory of C:\\oop\\lab1\n\n28.11.2026  10:15    <DIR>          .\n28.11.2026  10:15    <DIR>          ..\n';
+      f.forEach(function(n){ var sz=n.slice(-6)==='.class'?({Salom:417,Main:476,Qahramon:812})[n.slice(0,-6)]:SRC[n].length; s+='28.11.2026  10:'+(n.slice(-6)==='.class'?'21':'15')+'             '+('     '+sz).slice(-5)+' '+n+'\n'; });
+      s+='               '+f.length+' File(s)'; out(s);
+    }
+    function salomSrcOk(){ return !st.bug; }
+    function javac(args){
+      if(!args.length){ out('Usage: javac <options> <source files>\nuse --help for a list of possible options'); return; }
+      if(args[0]==='-version'||args[0]==='--version'){ out('javac 21.0.5'); return; }
+      var files=[];
+      args.forEach(function(a){ if(a==='*.java') files=files.concat(Object.keys(SRC)); else files.push(a); });
+      for(var i=0;i<files.length;i++){
+        var f=files[i], real=Object.keys(SRC).filter(function(k){return k.toLowerCase()===f.toLowerCase();})[0];
+        if(!real){ out('error: file not found: '+f+'\nUsage: javac <options> <source files>\nuse --help for a list of possible options','er'); return; }
+        if(real!==f){ out(f+':1: error: class '+real.slice(0,-5)+' is public, should be declared in a file named '+real+'\npublic class '+real.slice(0,-5)+' {\n       ^\n1 error','er'); return; }
+      }
+      var need={}; files.forEach(function(f){ need[f]=1; if(f==='Main.java') need['Qahramon.java']=1; });
+      if(need['Salom.java'] && !salomSrcOk()){ out('Salom.java:3: error: \';\' expected\n        System.out.println("Salom, Java!")\n                                          ^\n1 error','er'); return; }
+      Object.keys(need).forEach(function(f){ st.cls[f.slice(0,-5)]=1; });
+      if(need['Salom.java']) st.done.cs=1; if(need['Main.java']) st.done.cm=1;
+    }
+    function java(args){
+      if(!args.length){ out('Usage: java [options] <mainclass> [args...]\n           (to execute a class)\n   or  java [options] -jar <jarfile> [args...]\n           (to execute a jar file)\n   ...'); return; }
+      var a=args[0];
+      if(a==='-version'){ out('openjdk version "21.0.5" 2024-10-15 LTS\nOpenJDK Runtime Environment Temurin-21.0.5+11 (build 21.0.5+11-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.5+11 (build 21.0.5+11-LTS, mixed mode, sharing)'); st.done.ver=1; return; }
+      if(a==='--version'){ out('openjdk 21.0.5 2024-10-15 LTS\nOpenJDK Runtime Environment Temurin-21.0.5+11 (build 21.0.5+11-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.5+11 (build 21.0.5+11-LTS, mixed mode, sharing)'); st.done.ver=1; return; }
+      if(/\.java$/.test(a)){
+        if(a==='Salom.java'){ if(!salomSrcOk()){ out('Salom.java:3: error: \';\' expected\n        System.out.println("Salom, Java!")\n                                          ^\n1 error\nerror: compilation failed','er'); return; } out('Salom, Java!'); return; }
+        if(a==='Main.java'){ out('[simulyator] JDK 21 da manba-fayl rejimi (java Fayl.java) faqat BITTA fayl bilan ishlaydi — Qahramon.java ni ko‘rmaydi va «cannot find symbol» xatosi bilan to‘xtaydi. (JDK 22+ da qo‘shni fayllarni ham topadi.) Bu yerda javac + java ishlating.','nt'); return; }
+        if(SRC[a]){ out('error: can\'t find main(String[]) method in class: '+a.slice(0,-5),'er'); return; }
+        out('Error: Could not find or load main class '+a+'\nCaused by: java.lang.ClassNotFoundException: '+a,'er'); return;
+      }
+      if(/\.class$/.test(a)){ out('Error: Could not find or load main class '+a+'\nCaused by: java.lang.ClassNotFoundException: '+a,'er'); return; }
+      var real=Object.keys(st.cls).filter(function(k){return k.toLowerCase()===a.toLowerCase();})[0];
+      if(!real){ out('Error: Could not find or load main class '+a+'\nCaused by: java.lang.ClassNotFoundException: '+a,'er'); return; }
+      if(real!==a){ out('Error: Could not find or load main class '+a+'\nCaused by: java.lang.NoClassDefFoundError: '+real+' (wrong name: '+a+')','er'); return; }
+      if(a==='Salom'){ out('Salom, Java!'); st.done.rs=1; return; }
+      if(a==='Main'){ out('Men Aziz, HP: 100\nMen Dev, HP: 250'); st.done.rm=1; return; }
+      if(a==='Qahramon'){ out('Error: Main method not found in class Qahramon, please define the main method as:\n   public static void main(String[] args)\nor a JavaFX application class must extend javafx.application.Application','er'); return; }
+    }
+    function run(cmd){
+      out('C:\\oop\\lab1>'+cmd);
+      var p=cmd.trim().split(/\s+/), c=(p[0]||'').toLowerCase(), args=p.slice(1);
+      if(!c){ return; }
+      if(c==='help'){ out('[simulyator] buyruqlar: dir, type <fayl>, cls, cd, echo %JAVA_HOME%, echo %PATH%,\n  set PATH=<jdk>\\bin;%PATH%, java -version, javac -version,\n  javac <Fayl.java | *.java>, java <SinfNomi>, java <Fayl.java>','nt'); return; }
+      if(c==='cls'){ scr.innerHTML=''; return; }
+      if(c==='cd'){ out('C:\\oop\\lab1'); return; }
+      if(c==='dir'){ dir(); return; }
+      if(c==='type'){ var f=Object.keys(SRC).filter(function(k){return k.toLowerCase()===(args[0]||'').toLowerCase();})[0]; if(f){ var s=SRC[f]; if(f==='Salom.java'&&st.bug) s=s.replace('Java!");','Java!")'); out(s); } else if(args[0]&&/\.class$/i.test(args[0])&&st.cls[args[0].slice(0,-6)]){ out('CAFEBABE ... (bayt-kod — matn emas, JVM uchun)','nt'); } else out('The system cannot find the file specified.','er'); return; }
+      if(c==='echo'){ var t=args.join(' '); if(/%JAVA_HOME%/i.test(t)) out(st.path?JDK+'\\':'%JAVA_HOME%'); else if(/%PATH%/i.test(t)) out((st.path?JDK+'\\bin;':'')+'C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem'); else out(t); return; }
+      if(c==='set'){ var t2=args.join(' '); if(/^path=/i.test(t2) && /jdk/i.test(t2) && /\\bin/i.test(t2)){ st.path=true; out('[simulyator] PATH faqat SHU oyna uchun o‘zgardi. Doimiy sozlash: sysdm.cpl → Environment Variables.','nt'); } else if(/^path=/i.test(t2)){ out('[simulyator] PATH ga JDK ning bin papkasini qo‘shing: set PATH='+JDK+'\\bin;%PATH%','nt'); } else out(''); return; }
+      if(c==='java'||c==='javac'||c==='java.exe'||c==='javac.exe'){
+        if(!st.path){ out(NOREC(p[0]),'er'); out('[simulyator] Maslahat: JDK hali PATH da yo‘q. Pastdagi tugmani bosing yoki set PATH=... buyrug‘ini yozing.','nt'); return; }
+        (c.indexOf('javac')===0?javac:java)(args); vaz(); return;
+      }
+      if(c==='python'){ out(NOREC(p[0]),'er'); return; }
+      out(NOREC(p[0]),'er');
+    }
+    inp.addEventListener('keydown',function(ev){
+      if(ev.key==='Enter'){ var v=inp.value; inp.value=''; if(v.trim()){ hist.push(v); hi=hist.length; } run(v); }
+      else if(ev.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=hist[hi]; } ev.preventDefault(); }
+      else if(ev.key==='ArrowDown'){ if(hi<hist.length-1){ hi++; inp.value=hist[hi]; } else { hi=hist.length; inp.value=''; } ev.preventDefault(); }
+    });
+    scr.addEventListener('click',function(){ inp.focus(); });
+    w.querySelector('.a01-path').addEventListener('click',function(){ st.path=true; out('[simulyator] JAVA_HOME='+JDK+'\\\n[simulyator] PATH ga %JAVA_HOME%\\bin qo‘shildi. (Haqiqiy kompyuterda yangi cmd oynasini ochish kerak!)','ok'); });
+    w.querySelector('.a01-bug').addEventListener('change',function(){ st.bug=this.checked; out(st.bug?'[simulyator] Salom.java: 3-qatordagi «;» o‘chirildi. Endi kompilyatsiya qilib ko‘ring. (Eski Salom.class hali papkada!)':'[simulyator] Salom.java tuzatildi.','nt'); });
+    w.querySelector('.a01-rs').addEventListener('click',reset);
+    reset();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 3. IntelliJ IDEA’da loyiha</h3>
+  <ol class="steps">
+    <li><div class="st-title">O‘rnatish</div><p><b>jetbrains.com/idea</b> dan <b>IntelliJ IDEA</b> ni yuklab o‘rnating (bepul rejim yetarli; 2026-yil holatiga ko‘ra Community Edition alohida tarqatilmaydi). Talabalar uchun JetBrains ta’lim litsenziyasi orqali Ultimate versiyasi ham bepul bo‘lishi mumkin — lekin bizga bepul rejim yetarli.</p></li>
+    <li><div class="st-title">New Project</div><p>«New Project» → <b>Name</b>: <code>lab1</code>, <b>Language</b>: Java, <b>Build system</b>: IntelliJ (keyinchalik Maven/Gradle’ni o‘rganamiz), <b>JDK</b>: o‘rnatgan 21-versiyangiz. JDK ro‘yxati bo‘sh bo‘lsa — «Add JDK…» orqali papkasini ko‘rsating yoki «Download JDK…».</p></li>
+    <li><div class="st-title">Sinf qo‘shish</div><p>Loyiha daraxtida <code>src</code> → sichqonchaning o‘ng tugmasi → New → Java Class → <code>Qahramon</code>. IDE fayl nomi va sinf nomini o‘zi moslaydi.</p></li>
+    <li><div class="st-title">Ishga tushirish</div><p><code>main</code> yonidagi yashil ▶ belgisi yoki <code>Shift + F10</code>. Pastdagi «Run» oynasida natija va oxirida <code>Process finished with exit code 0</code> (0 — xatosiz tugadi) chiqadi.</p></li>
+  </ol>
+  <p>Quyidagi simulyatorda loyiha yaratish oynasini to‘ldiring. Noto‘g‘ri sozlamada «Create» tugmasi xuddi haqiqiy IDE kabi ogohlantiradi.</p>
+  <div class="card" id="a01-wiz">
+    <style>
+      #a01-wiz .a01-win{border:1px solid #3C3F41;border-radius:10px;overflow:hidden;background:#2B2D30;color:#DFE1E5;font:13px "Segoe UI",system-ui,sans-serif}
+      #a01-wiz .a01-tt{display:flex;justify-content:space-between;padding:8px 12px;background:#1E1F22;font-size:12.5px;color:#9DA0A8}
+      #a01-wiz .a01-body{display:grid;grid-template-columns:170px 1fr}
+      @media (max-width:640px){#a01-wiz .a01-body{grid-template-columns:1fr}#a01-wiz .a01-side{display:none}}
+      #a01-wiz .a01-side{background:#25272A;padding:10px 0;border-right:1px solid #3C3F41}
+      #a01-wiz .a01-side div{padding:6px 14px;color:#9DA0A8}
+      #a01-wiz .a01-side div.on{background:#2E436E;color:#fff}
+      #a01-wiz .a01-form{padding:14px 18px;display:grid;grid-template-columns:110px 1fr;gap:10px 12px;align-items:center}
+      #a01-wiz .a01-form label{color:#9DA0A8}
+      #a01-wiz input[type=text],#a01-wiz select{background:#1E1F22;border:1px solid #4E5157;border-radius:5px;color:#DFE1E5;padding:5px 8px;font:inherit;width:100%;box-sizing:border-box}
+      #a01-wiz input.bad,#a01-wiz select.bad{border-color:#E55B5B}
+      #a01-wiz .a01-seg{display:flex;flex-wrap:wrap;gap:0}
+      #a01-wiz .a01-seg button{background:#1E1F22;border:1px solid #4E5157;color:#DFE1E5;padding:4px 12px;font:inherit;cursor:pointer;margin-right:-1px}
+      #a01-wiz .a01-seg button.on{background:#3574F0;border-color:#3574F0;color:#fff}
+      #a01-wiz .a01-foot{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid #3C3F41}
+      #a01-wiz .a01-msg{color:#E55B5B;font-size:12.5px}
+      #a01-wiz .a01-create{background:#3574F0;color:#fff;border:0;border-radius:5px;padding:6px 18px;font:600 13px "Segoe UI",sans-serif;cursor:pointer}
+      #a01-wiz .a01-res{display:none;margin-top:12px;grid-template-columns:200px 1fr;gap:0;border:1px solid #3C3F41;border-radius:10px;overflow:hidden;background:#1E1F22;color:#DFE1E5;font:12.5px/1.6 var(--f-mono)}
+      #a01-wiz .a01-res.on{display:grid}
+      @media (max-width:640px){#a01-wiz .a01-res.on{grid-template-columns:1fr}}
+      #a01-wiz .a01-tree{padding:10px;border-right:1px solid #3C3F41;white-space:pre}
+      #a01-wiz .a01-ed{padding:10px;white-space:pre;overflow:auto}
+      #a01-wiz .a01-run{grid-column:1/-1;border-top:1px solid #3C3F41;padding:8px 10px;white-space:pre-wrap;color:#BBBBBB}
+    </style>
+    <h4 style="margin-top:0">:ik-kompyuter: IntelliJ IDEA — New Project (simulyator)</h4>
+    <div class="a01-win">
+      <div class="a01-tt"><span>New Project</span><span>✕</span></div>
+      <div class="a01-body">
+        <div class="a01-side"><div class="on">New Project</div><div>Empty Project</div><div style="font-size:11px;padding-top:12px">Generators</div><div>Maven Archetype</div><div>JavaFX</div><div>Kotlin Multiplatform</div></div>
+        <div class="a01-form">
+          <label>Name:</label><input type="text" class="a01-name" value="" placeholder="loyiha nomi">
+          <label>Location:</label><input type="text" class="a01-loc" value="~\IdeaProjects">
+          <label>Language:</label><div class="a01-seg" data-k="lang"><button type="button" class="on">Java</button><button type="button">Kotlin</button><button type="button">Groovy</button></div>
+          <label>Build system:</label><div class="a01-seg" data-k="build"><button type="button" class="on">IntelliJ</button><button type="button">Maven</button><button type="button">Gradle</button></div>
+          <label>JDK:</label><select class="a01-jdk"><option value="">&lt;No SDK&gt;</option><option value="21">21 Eclipse Temurin version 21.0.5</option><option value="8">1.8 Oracle OpenJDK version 1.8.0_421</option><option value="dl">Download JDK...</option></select>
+          <label></label><label style="color:#DFE1E5"><input type="checkbox" class="a01-sample" checked> Add sample code</label>
+        </div>
+      </div>
+      <div class="a01-foot"><span class="a01-msg"></span><button type="button" class="a01-create">Create</button></div>
+    </div>
+    <div class="a01-res"><div class="a01-tree"></div><div class="a01-ed"></div><div class="a01-run"></div></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a01-wiz'); if(!w) return;
+    var sel={lang:'Java',build:'IntelliJ'};
+    w.querySelectorAll('.a01-seg').forEach(function(g){
+      g.querySelectorAll('button').forEach(function(b){ b.addEventListener('click',function(){ g.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);}); sel[g.getAttribute('data-k')]=b.textContent; }); });
+    });
+    w.querySelector('.a01-create').addEventListener('click',function(){
+      var nm=w.querySelector('.a01-name'), jdk=w.querySelector('.a01-jdk'), msg=w.querySelector('.a01-msg'), name=nm.value.trim();
+      nm.classList.remove('bad'); jdk.classList.remove('bad'); msg.textContent=''; msg.style.color='';
+      w.querySelector('.a01-res').classList.remove('on');
+      if(!name){ nm.classList.add('bad'); msg.textContent='Project name should not be empty'; return; }
+      if(/[\\\/:*?"<>|]/.test(name)){ nm.classList.add('bad'); msg.textContent='Name contains illegal characters'; return; }
+      if(jdk.value===''){ jdk.classList.add('bad'); msg.textContent='JDK tanlanmagan: JDK’siz Java kodini kompilyatsiya qilib bo‘lmaydi'; return; }
+      if(jdk.value==='dl'){ jdk.classList.add('bad'); msg.textContent='[simulyator] Yuklab olish oynasi ochiladi — bu yerda o‘rnatilgan 21-versiyani tanlang'; return; }
+      if(sel.lang!=='Java'){ msg.textContent='[simulyator] Bu laboratoriya ishida Language: Java bo‘lishi kerak'; return; }
+      var ogoh=[];
+      if(jdk.value==='8') ogoh.push('// Diqqat: JDK 1.8 juda eski — var, record, text block kabi imkoniyatlar ishlamaydi. 21 ni tanlang.');
+      if(/\s/.test(name)) ogoh.push('// Maslahat: loyiha nomida bo‘sh joy ishlatmang (lab1, oop-lab1).');
+      if(sel.build!=='IntelliJ') ogoh.push('// '+sel.build+' tanlandi: loyiha tuzilmasi src/main/java bo‘ladi (keyingi laboratoriyalarda).');
+      var mv=sel.build!=='IntelliJ', sample=w.querySelector('.a01-sample').checked;
+      var src=mv?'src/main/java':'src';
+      w.querySelector('.a01-tree').textContent=name+'  ~\\IdeaProjects\\'+name+'\n├─ .idea\n'+(mv?'├─ src\n│  └─ main\n│     └─ java\n'+(sample?'│        └─ org.example\n│           └─ Main\n':''):'├─ src\n'+(sample?'│  └─ Main\n':''))+(sel.build==='Maven'?'├─ pom.xml\n':(sel.build==='Gradle'?'├─ build.gradle.kts\n':''))+(sel.build==='IntelliJ'?'├─ '+name+'.iml\n':'')+'└─ External Libraries\n   └─ < '+(jdk.value==='21'?'21':'1.8')+' >';
+      w.querySelector('.a01-ed').textContent=(ogoh.length?ogoh.join('\n')+'\n\n':'')+(sample?(mv?'package org.example;\n\n':'')+'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello world!");\n    }\n}\n\n// IDE versiyasiga qarab namunaviy kod biroz farq qilishi mumkin':'// src papkasi bo‘sh: New → Java Class → Main');
+      w.querySelector('.a01-run').textContent=sample?'Run: Main\n"C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.5.11-hotspot\\bin\\java.exe" ... '+(mv?'org.example.':'')+'Main\nHello world!\n\nProcess finished with exit code 0':'Run: (ishga tushiriladigan sinf yo‘q)';
+      w.querySelector('.a01-res').classList.add('on');
+      msg.style.color='#5FB865'; msg.textContent='Loyiha yaratildi ✓';
+    });
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">VS Code’ni afzal ko‘rsangiz</span><p>Microsoft’ning <b>Extension Pack for Java</b> kengaytmasini o‘rnating, so‘ng <code>Ctrl+Shift+P</code> → «Java: Create Java Project» → «No build tools». <code>main</code> ustida «Run» havolasi paydo bo‘ladi. JDK baribir alohida o‘rnatilgan bo‘lishi kerak.</p></div>
+
+  <h3>Namunaviy topshiriq 4. Birinchi OOP dasturi: Qahramon + Main</h3>
+  <p>Endi «Salom» dasturidan haqiqiy OOP ga o‘tamiz: bitta sinf — <b>shablon</b> (<code>Qahramon</code>), ikkinchisi — uni ishlatuvchi <b>asosiy dastur</b> (<code>Main</code>). Har bir public sinf o‘z faylida turadi.</p>
+  <div class="grid c2">
+    <div><pre class="code jv"><span class="code-cap">Qahramon.java</span>public class Qahramon {
+    String ism;   // atributlar
+    int hp;
+
+    Qahramon(String ism, int hp) {   // konstruktor
+        this.ism = ism;
+        this.hp = hp;
+    }
+
+    void salomlash() {                // metod
+        System.out.println("Men " + ism + ", HP: " + hp);
+    }
+}</pre></div>
+    <div><pre class="code jv"><span class="code-cap">Main.java</span>public class Main {
+    public static void main(String[] args) {
+        Qahramon q = new Qahramon("Aziz", 100);
+        q.salomlash();
+        Qahramon d = new Qahramon("Dev", 250);
+        d.salomlash();
+    }
+}</pre>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>Men Aziz, HP: 100
+Men Dev, HP: 250</pre></div></div>
+  </div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p><code>javac Main.java</code> buyrug‘i <code>Qahramon.java</code> ni ham o‘zi kompilyatsiya qiladi: Main’da <code>Qahramon</code> ishlatilganini ko‘rib, uni joriy papkadan topadi. Natijada ikkita <code>.class</code> fayl paydo bo‘ladi. Katta loyihalarda <code>javac -d out *.java</code> (bayt-kodni <code>out</code> papkasiga) va <code>java -cp out Main</code> ishlatiladi.</p></div>
+  <p><b>Java’da shunday — Python’da mana bunday.</b> Python’da ikkala «fayl» bitta oynada; <code>new</code> so‘zi yo‘q, sinf nomini funksiya kabi chaqirish yetarli.</p>
+  <div class="w-py" data-title="Qahramon + Main — Python’da" data-desc="Ishga tushiring, so‘ng uchinchi qahramon qo‘shing.">
+  <script type="text/plain" class="kod">
+class Qahramon:                       # Qahramon.java
+    def __init__(self, ism, hp):      # konstruktor
+        self.ism = ism
+        self.hp = hp
+
+    def salomlash(self):
+        print(f"Men {self.ism}, HP: {self.hp}")
+
+
+# Main.java dagi main() ning vazifasi:
+q = Qahramon("Aziz", 100)
+q.salomlash()
+d = Qahramon("Dev", 250)
+d.salomlash()
+  </script></div>
+
+  <h3>Sinov ishlari: javac va java nima deydi?</h3>
+  <div class="w-trials" data-title="Avval bashorat, keyin tekshiruv"><script type="application/json">
+  [{"t":"Nuqta-vergul unutildi","task":"<pre class=\"code\">public class Salom {\n    public static void main(String[] args) {\n        System.out.println(\"Salom, Java!\")\n    }\n}</pre><p><code>javac Salom.java</code></p>","predict":{"q":"Kompilyator nima deydi?","o":["Salom.java:3: error: ';' expected","Salom.java:4: error: missing semicolon","Hech narsa — Java nuqta-vergulsiz ham ishlaydi","Exception in thread \"main\""],"a":0},"result":"<pre class=\"code\">Salom.java:3: error: ';' expected\n        System.out.println(\"Salom, Java!\")\n                                          ^\n1 error</pre>","why":"Xato 3-qatorda, ^ belgisi aynan nuqta-vergul bo‘lishi kerak bo‘lgan joyni ko‘rsatadi.","more":"Python’dan farqli: Java’da har bir ifoda <code>;</code> bilan tugaydi."},
+   {"t":"Fayl nomi ≠ sinf nomi","task":"<p><code>public class Salom</code> yozilgan kod <code>Birinchi.java</code> faylida saqlandi: <code>javac Birinchi.java</code></p>","predict":{"q":"Natija?","o":["Birinchi.class hosil bo‘ladi","Salom.class hosil bo‘ladi","error: class Salom is public, should be declared in a file named Salom.java","Dastur ishlaydi, lekin ogohlantirish chiqadi"],"a":2},"result":"<code>Birinchi.java:1: error: class Salom is public, should be declared in a file named Salom.java</code>","why":"public sinf o‘z nomidagi faylda bo‘lishi shart.","more":"Faylni <code>Salom.java</code> deb qayta nomlang (yoki sinfni <code>Birinchi</code> deb)."},
+   {"t":".class bilan ishga tushirish","task":"<p>Kompilyatsiyadan keyin: <code>java Salom.class</code></p>","predict":{"q":"Nima bo‘ladi?","o":["Salom, Java!","Error: Could not find or load main class Salom.class","javac qayta ishga tushadi","Fayl o‘chiriladi"],"a":1},"result":"<pre class=\"code\">Error: Could not find or load main class Salom.class\nCaused by: java.lang.ClassNotFoundException: Salom.class</pre>","why":"<code>java</code> buyrug‘iga fayl emas, <b>sinf nomi</b> beriladi: <code>java Salom</code>.","more":"Ammo <code>java Salom.java</code> (manba fayl) Java 11+ da ishlaydi — u faylni xotirada kompilyatsiya qiladi."},
+   {"t":"Kichik harfli system","task":"<pre class=\"code\">system.out.println(\"Salom\");</pre>","predict":{"q":"javac nima deydi?","o":["error: package system does not exist","Hech narsa, ishlaydi","error: ';' expected","error: class System is public"],"a":0},"result":"<code>error: package system does not exist</code>","why":"Java katta-kichik harfga sezgir. <code>System</code> — sinf; <code>system</code> esa javac uchun noma’lum paket nomidek ko‘rinadi.","more":"Xuddi shunday <code>string</code> yozsangiz: <code>error: cannot find symbol</code> … <code>symbol: class string</code>."},
+   {"t":"main’siz sinfni ishga tushirish","task":"<p><code>javac Main.java</code> dan keyin: <code>java Qahramon</code></p>","predict":{"q":"Natija?","o":["Men null, HP: 0","Error: Main method not found in class Qahramon, ...","Hech narsa chiqmaydi","Qahramon yaratildi"],"a":1},"result":"<pre class=\"code\">Error: Main method not found in class Qahramon, please define the main method as:\n   public static void main(String[] args)\nor a JavaFX application class must extend javafx.application.Application</pre>","why":"JVM dasturni faqat <code>main</code> metodidan boshlay oladi. Qahramon — shablon, uning main’i yo‘q.","more":"Kirish nuqtasi — Main sinfi: <code>java Main</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq: avval Java muhiti va sintaksisi bo‘yicha (tartiblash, juftlash, xato topish, natija bashorati), so‘ng OOP g‘oyasini Python’da yozib, avtomatik testdan o‘tkazasiz.</p>
+
+  <div class="w-order" data-title="1. Terminal buyruqlari tartibi" data-desc="Yangi kompyuterda D:\oop papkasidagi ikki faylli dasturni (Qahramon.java, Main.java) ishga tushirish tartibini tiklang."><script type="application/json">
+  ["JDK o‘rnatuvchisida «Add to PATH» ni yoqib o‘rnatish","Yangi cmd oynasini ochib, <code>java -version</code> bilan tekshirish","<code>cd /d D:\\oop</code> — fayllar papkasiga o‘tish","<code>javac Main.java</code> — ikkala sinfni kompilyatsiya qilish","<code>dir</code> — Main.class va Qahramon.class paydo bo‘lganini ko‘rish","<code>java Main</code> — dasturni ishga tushirish"]
+  </script></div>
+
+  <div class="w-match" data-title="2. Buyruq va vazifasi"><script type="application/json">
+  [["<code>javac Salom.java</code>","Manba faylni bayt-kodga kompilyatsiya qiladi"],["<code>java Salom</code>","Salom sinfining main metodini JVM da bajaradi"],["<code>java Salom.java</code>","Bitta faylli dasturni xotirada kompilyatsiya qilib darhol ishlatadi (Java 11+)"],["<code>java -version</code>","O‘rnatilgan Java versiyasini ko‘rsatadi"],["<code>javac -d out *.java</code>","Barcha .java fayllarni kompilyatsiya qilib, .class larni out papkasiga yozadi"],["<code>echo %JAVA_HOME%</code>","JDK o‘rnatilgan papkani ko‘rsatadi (Windows cmd)"]]
+  </script></div>
+
+  <div class="w-quiz" data-title="3. Kompilyatsiya xatosini toping"><script type="application/json">
+  [{"q":"Qaysi kod <b>xatosiz</b> kompilyatsiya qilinadi (fayl nomi Salom.java)?","o":["<pre class=\"code\">public class Salom {\n  public static void main(String[] args) {\n    System.out.println(\"Hi\");\n  }\n}</pre>","<pre class=\"code\">public class salom {\n  public static void main(String[] args) {\n    System.out.println(\"Hi\");\n  }\n}</pre>","<pre class=\"code\">public class Salom {\n  public static void main(string[] args) {\n    System.out.println(\"Hi\");\n  }\n}</pre>","<pre class=\"code\">public class Salom {\n  public static void main(String[] args) {\n    System.out.println('Hi');\n  }\n}</pre>"],"a":0,"e":"2-variant: sinf nomi fayl nomiga mos emas. 3-variant: <code>string</code> — cannot find symbol. 4-variant: <code>'Hi'</code> — Java’da bitta qo‘shtirnoq faqat bitta belgi (char) uchun: unclosed character literal."},
+   {"q":"<pre class=\"code\">public class Main {\n    public static void main(String[] args) {\n        Qahramon q = new Qahramon(\"Aziz\", 100)\n        q.salomlash();\n    }\n}</pre>javac qaysi qatorni ko‘rsatadi?","o":["3-qator: ';' expected","4-qator: cannot find symbol","2-qator: missing return","Xato yo‘q"],"a":0,"e":"3-qator oxirida nuqta-vergul yo‘q."},
+   {"q":"<pre class=\"code\">Qahramon q = new Qahramon(\"Aziz\");</pre>Qahramon’da faqat <code>Qahramon(String ism, int hp)</code> konstruktori bo‘lsa?","o":["error: constructor Qahramon in class Qahramon cannot be applied to given types;","hp avtomatik 0 bo‘ladi","Ishlash vaqtida NullPointerException","Xato yo‘q"],"a":0,"e":"Argumentlar soni konstruktorga mos emas (3-laboratoriyada batafsil)."},
+   {"q":"<pre class=\"code\">Qahramon q = new Qahramon(\"Aziz\", 100);\nq.Salomlash();</pre>Metod nomi <code>salomlash</code> bo‘lsa?","o":["error: cannot find symbol (symbol: method Salomlash())","Metod baribir chaqiriladi","Ishlash vaqtida xato","warning: deprecated"],"a":0,"e":"Java katta-kichik harfga sezgir: Salomlash ≠ salomlash."}]
+  </script></div>
+
+  <div class="w-quiz" data-title="4. Natijani bashorat qiling"><script type="application/json">
+  [{"q":"<pre class=\"code\">Qahramon a = new Qahramon(\"Ali\", 80);\nQahramon b = new Qahramon(\"Vali\", 120);\nb.salomlash();\na.salomlash();</pre>","o":["Men Vali, HP: 120<br>Men Ali, HP: 80","Men Ali, HP: 80<br>Men Vali, HP: 120","Men Vali, HP: 80<br>Men Ali, HP: 120","Xato"],"a":0,"e":"Metodlar chaqirilgan tartibda bajariladi: avval b, keyin a."},
+   {"q":"<pre class=\"code\">System.out.println(\"HP: \" + 50 + 50);</pre>","o":["HP: 5050","HP: 100","HP: 50 50","Xato"],"a":0,"e":"Satrga son ulanganda u ham satrga aylanadi, chapdan o‘ngga: \"HP: 50\" + 50 → \"HP: 5050\". To‘g‘risi: <code>\"HP: \" + (50 + 50)</code>."},
+   {"q":"<pre class=\"code\">System.out.print(\"A\");\nSystem.out.println(\"B\");\nSystem.out.print(\"C\");</pre>","o":["AB<br>C","A<br>B<br>C","ABC","A B C"],"a":0,"e":"print — yangi qatorsiz, println — matndan keyin yangi qatorga o‘tadi."}]
+  </script></div>
+
+  <div class="w-py" data-title="5. Qahramon salomlashadi (Python)" data-desc="Java’dagi Qahramon sinfini Python’da yozing: __init__(ism, hp) va salomlash() — «Men ISM, HP: N» ni chiqarsin. Kiritish: ism va hp." data-stdin="Aziz\n100">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    pass
+
+
+q = Qahramon(input(), int(input()))
+q.salomlash()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Aziz\n100","out":"Men Aziz, HP: 100"},{"in":"Dev\n250","out":"Men Dev, HP: 250"}]</script>
+  <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, hp):
+        self.ism = ism
+        self.hp = hp
+
+    def salomlash(self):
+        print(f"Men {self.ism}, HP: {self.hp}")
+
+
+q = Qahramon(input(), int(input()))
+q.salomlash()
+  </script></div>
+
+  <div class="w-py" data-title="6. Talaba vizitkasi" data-desc="Talaba(ism, guruh, kurs) sinfi va vizitka() metodi «ISM | GURUH-guruh | KURS-kurs» satrini QAYTARSIN (print emas!). Kiritish: n, so‘ng n qator «ism guruh kurs». Har birining vizitkasini chiqaring." data-stdin="2\nMalika 301 3\nAziz 302 3">
+  <script type="text/plain" class="kod">
+class Talaba:
+    pass
+
+
+for _ in range(int(input())):
+    ism, guruh, kurs = input().split()
+    t = Talaba(ism, guruh, int(kurs))
+    print(t.vizitka())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\nMalika 301 3\nAziz 302 3","out":"Malika | 301-guruh | 3-kurs\nAziz | 302-guruh | 3-kurs"},{"in":"1\nBobur 115 1","out":"Bobur | 115-guruh | 1-kurs"}]</script>
+  <script type="text/plain" class="yechim">
+class Talaba:
+    def __init__(self, ism, guruh, kurs):
+        self.ism = ism
+        self.guruh = guruh
+        self.kurs = kurs
+
+    def vizitka(self):
+        return f"{self.ism} | {self.guruh}-guruh | {self.kurs}-kurs"
+
+
+for _ in range(int(input())):
+    ism, guruh, kurs = input().split()
+    t = Talaba(ism, guruh, int(kurs))
+    print(t.vizitka())
+  </script></div>
+
+  <div class="w-py" data-title="7. Jamoa: eng kuchli qahramon" data-desc="Qahramon(ism, hp, kuch) obyektlarini ro‘yxatga yig‘ing. Kiritish: n, so‘ng n qator «ism hp kuch». Chiqish: «Eng kuchli: ISM (kuch K)» va «Jami HP: S». Kuch teng bo‘lsa — ro‘yxatda birinchisi." data-stdin="3\nAziz 100 30\nMalika 70 45\nOrk 120 25">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, hp, kuch):
+        self.ism = ism
+        self.hp = hp
+        self.kuch = kuch
+
+
+jamoa = []
+for _ in range(int(input())):
+    ism, hp, kuch = input().split()
+    # obyekt yaratib, jamoaga qo'shing
+# natijani chiqaring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nAziz 100 30\nMalika 70 45\nOrk 120 25","out":"Eng kuchli: Malika (kuch 45)\nJami HP: 290"},{"in":"2\nA 10 5\nB 20 5","out":"Eng kuchli: A (kuch 5)\nJami HP: 30","nom":"teng kuch"}]</script>
+  <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, hp, kuch):
+        self.ism = ism
+        self.hp = hp
+        self.kuch = kuch
+
+
+jamoa = []
+for _ in range(int(input())):
+    ism, hp, kuch = input().split()
+    jamoa.append(Qahramon(ism, int(hp), int(kuch)))
+eng = jamoa[0]
+for q in jamoa:
+    if q.kuch > eng.kuch:
+        eng = q
+print(f"Eng kuchli: {eng.ism} (kuch {eng.kuch})")
+print("Jami HP:", sum(q.hp for q in jamoa))
+  </script></div>
+
+  <div class="w-py" data-title="8. args massivi (Python’da sys.argv o‘rniga)" data-desc="Java’da java Salom Aziz 3 deb ishga tushirilsa, args = {&quot;Aziz&quot;, &quot;3&quot;}. Shu mantiqni yozing: birinchi qatorda argumentlar bo‘sh joy bilan beriladi. Agar argument yo‘q bo‘lsa — «Foydalanish: java Salom ISM SONI», aks holda «Salom, ISM!» ni SONI marta chiqaring." data-stdin="Aziz 3">
+  <script type="text/plain" class="kod">
+args = input().split()      # Java'dagi String[] args
+# shu yerdan davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Aziz 3","out":"Salom, Aziz!\nSalom, Aziz!\nSalom, Aziz!"},{"in":"Malika 1","out":"Salom, Malika!"},{"in":"","out":"Foydalanish: java Salom ISM SONI","nom":"argumentsiz"}]</script>
+  <script type="text/plain" class="yechim">
+args = input().split()
+if len(args) < 2:
+    print("Foydalanish: java Salom ISM SONI")
+else:
+    for _ in range(int(args[1])):
+        print(f"Salom, {args[0]}!")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Belgi / xabar</th><th>Sababi</th><th>Yechim</th></tr></thead><tbody>
+    <tr><td><code>'javac' is not recognized…</code></td><td>JDK ning bin papkasi PATH da yo‘q yoki eski cmd oynasi</td><td>PATH ga <code>%JAVA_HOME%\bin</code>, yangi oyna</td></tr>
+    <tr><td><code>java</code> 1.8, <code>javac</code> 21 (versiyalar har xil)</td><td>PATH da eski Java oldinroq turibdi</td><td>PATH tartibida JDK 21 ni yuqoriga ko‘taring</td></tr>
+    <tr><td><code>class X is public, should be declared in a file named X.java</code></td><td>Fayl nomi sinf nomiga mos emas (katta-kichik harf ham!)</td><td>Faylni qayta nomlang</td></tr>
+    <tr><td><code>Could not find or load main class Salom</code></td><td>Kompilyatsiya qilinmagan, boshqa papkadasiz yoki <code>.class</code> qo‘shib yozilgan</td><td><code>dir</code> bilan tekshiring; <code>java Salom</code></td></tr>
+    <tr><td><code>NoClassDefFoundError: Salom (wrong name: salom)</code></td><td><code>java salom</code> — sinf nomi kichik harf bilan yozilgan</td><td>Aynan <code>java Salom</code></td></tr>
+    <tr><td>IDE’da qizil <code>String</code>, «Project JDK is not defined»</td><td>Loyihaga JDK ulanmagan</td><td>File → Project Structure → SDK: 21</td></tr>
+    <tr><td>Konsolda o‘zbekcha harflar o‘rnida «?»</td><td>Konsol kodlash jadvali UTF-8 emas</td><td>Hozircha matnlarni lotin ASCII’da yozing; IntelliJ’da File Encoding: UTF-8</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: «tarjima»dagi xatolar" data-desc="Talaba Java’dagi Qahramon dasturini Python’ga ko‘chirdi, lekin Java odatlari tufayli 4 ta xato qildi: self, this, new va satrga sonni ulash. (Qator oxiridagi «;» Python’da xato emas, lekin ortiqcha.) Dastur «Men Aziz, HP: 100» ni chiqarishi kerak." data-rows="12">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(ism, hp):
+        this.ism = ism
+        this.hp = hp
+
+    def salomlash(self):
+        print("Men " + self.ism + ", HP: " + self.hp);
+
+
+q = new Qahramon("Aziz", 100)
+q.salomlash()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Men Aziz, HP: 100"}]</script>
+  <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, hp):
+        self.ism = ism
+        self.hp = hp
+
+    def salomlash(self):
+        print("Men " + self.ism + ", HP: " + str(self.hp))
+
+
+q = Qahramon("Aziz", 100)
+q.salomlash()
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: javac xabarlari tahlilchisi</h3>
+    <p>Katta loyihada javac o‘nlab qator chiqaradi. Uni tartibga soluvchi OOP dastur yozing. <code>JavacXato</code> sinfi: atributlar <code>fayl</code>, <code>qator</code> (int), <code>xabar</code>; metod <code>qisqa()</code> → <code>FAYL (N-qator): XABAR</code>. <code>Hisobot</code> sinfi: <code>qosh(xato)</code>, <code>chiqar()</code> — avval har bir xatoning qisqa ko‘rinishi, keyin <code>Jami: K ta xato, F ta faylda</code>. Kiritish: n, so‘ng javac chiqishining n ta qatori. Xato qatorlari <code>Fayl.java:N: error: xabar</code> ko‘rinishida; qolgan qatorlar (kod, ^, «2 errors») e’tiborsiz qoldiriladi. Xato bo‘lmasa — <code>Xato yo‘q, kompilyatsiya muvaffaqiyatli</code>. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="javac tahlilchisi" data-stdin="7\nMain.java:3: error: ';' expected\n        Qahramon q = new Qahramon(&quot;Aziz&quot;, 100)\n                                              ^\nQahramon.java:11: error: cannot find symbol\n        System.out.println(ism + hpp);\n                                 ^\n2 errors" data-rows="24">
+    <script type="text/plain" class="kod">
+class JavacXato:
+    pass
+
+
+class Hisobot:
+    pass
+
+
+h = Hisobot()
+for _ in range(int(input())):
+    satr = input()
+    # xato qatorini ajratib oling: "Fayl.java:N: error: xabar"
+h.chiqar()
+    </script>
+    <script type="application/json" class="testlar">[{"in":"7\nMain.java:3: error: ';' expected\n        Qahramon q = new Qahramon(\"Aziz\", 100)\n                                              ^\nQahramon.java:11: error: cannot find symbol\n        System.out.println(ism + hpp);\n                                 ^\n2 errors","out":"Main.java (3-qator): ';' expected\nQahramon.java (11-qator): cannot find symbol\nJami: 2 ta xato, 2 ta faylda"},{"in":"4\nA.java:1: error: class B is public, should be declared in a file named B.java\nA.java:5: error: ';' expected\n   ^\n2 errors","out":"A.java (1-qator): class B is public, should be declared in a file named B.java\nA.java (5-qator): ';' expected\nJami: 2 ta xato, 1 ta faylda","nom":"bitta faylda 2 xato"},{"in":"1\nNote: Some input files use unchecked or unsafe operations.","out":"Xato yo‘q, kompilyatsiya muvaffaqiyatli","nom":"xatosiz"}]</script>
+    <script type="text/plain" class="yechim">
+class JavacXato:
+    def __init__(self, fayl, qator, xabar):
+        self.fayl = fayl
+        self.qator = qator
+        self.xabar = xabar
+
+    def qisqa(self):
+        return f"{self.fayl} ({self.qator}-qator): {self.xabar}"
+
+
+class Hisobot:
+    def __init__(self):
+        self.xatolar = []
+
+    def qosh(self, xato):
+        self.xatolar.append(xato)
+
+    def chiqar(self):
+        if not self.xatolar:
+            print("Xato yo‘q, kompilyatsiya muvaffaqiyatli")
+            return
+        for x in self.xatolar:
+            print(x.qisqa())
+        fayllar = len(set(x.fayl for x in self.xatolar))
+        print(f"Jami: {len(self.xatolar)} ta xato, {fayllar} ta faylda")
+
+
+h = Hisobot()
+for _ in range(int(input())):
+    satr = input()
+    qism = satr.split(":", 3)
+    if len(qism) == 4 and qism[0].endswith(".java") and qism[1].isdigit() and qism[2].strip() == "error":
+        h.qosh(JavacXato(qism[0], int(qism[1]), qism[3].strip()))
+h.chiqar()
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Java dasturini <b>yozish va kompilyatsiya qilish</b> uchun kompyuterga nima o‘rnatilishi shart?","o":["JDK","Faqat JRE","Faqat brauzer","Python"],"a":0,"e":"javac kompilyatori JDK tarkibida."},
+   {"q":"<code>javac Salom.java</code> muvaffaqiyatli bajarilsa, nima hosil bo‘ladi?","o":["Salom.class","Salom.exe","Salom.py","Salom.jar"],"a":0,"e":"Bayt-kod fayli — .class."},
+   {"q":"Qaysi buyruq Salom dasturini to‘g‘ri ishga tushiradi?","o":["java Salom","java Salom.class","javac Salom","run Salom.java"],"a":0,"e":"java ga sinf nomi kengaytmasiz beriladi."},
+   {"q":"PATH ni o‘zgartirgandan keyin ham <code>javac</code> «not recognized» bo‘lsa, birinchi navbatda nima qilinadi?","o":["Yangi cmd oynasini ochib, qayta tekshiriladi","JDK ni o‘chirib yuboriladi","Kompyuter formatlanadi","java o‘rniga python yoziladi"],"a":0,"e":"Ochiq turgan oyna eski PATH bilan ishlaydi."},
+   {"q":"IntelliJ’da dastur xatosiz tugaganini qaysi qator bildiradi?","o":["Process finished with exit code 0","Build failed","Exception in thread \"main\"","exit code 1"],"a":0,"e":"0 — muvaffaqiyatli tugash kodi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>JDK, JRE va JVM ning farqi nimada?</summary><p>JVM — bayt-kodni bajaradi; JRE — JVM + standart kutubxonalar; JDK — JRE + dasturchi vositalari (javac, jar, javadoc, jshell…).</p></details>
+    <details class="qa"><summary>«Write once, run anywhere» qanday ta’minlanadi?</summary><p>javac platformaga bog‘liq bo‘lmagan bayt-kod yaratadi, uni har bir OT ga o‘rnatilgan JVM bajaradi.</p></details>
+    <details class="qa"><summary>JAVA_HOME va PATH nima uchun kerak?</summary><p>PATH — cmd buyruqlarni (java, javac) qaysi papkalardan qidirishini belgilaydi; JAVA_HOME — JDK papkasi, uni IDE va qurish vositalari (Maven, Gradle) ishlatadi.</p></details>
+    <details class="qa"><summary>javac va java buyruqlariga nima beriladi?</summary><p>javac ga — fayl nomi (<code>Salom.java</code>), java ga — sinf nomi kengaytmasiz (<code>Salom</code>). Java 11+ da <code>java Salom.java</code> bitta faylli dasturni ham ishga tushiradi.</p></details>
+    <details class="qa"><summary><code>public static void main(String[] args)</code> ning har bir qismini izohlang.</summary><p>public — JVM chaqira oladi; static — obyektsiz chaqiriladi; void — qiymat qaytarmaydi; main — kirish nuqtasi nomi; args — buyruq satri argumentlari.</p></details>
+    <details class="qa"><summary>Nima uchun fayl nomi public sinf nomi bilan bir xil bo‘lishi kerak?</summary><p>Bu Java tilining qoidasi: kompilyator va JVM sinfni fayl nomi bo‘yicha topadi; mos kelmasa javac xato beradi.</p></details>
+    <details class="qa"><summary>IntelliJ IDEA’da yangi loyiha yaratish qadamlarini ayting.</summary><p>New Project → Name, Location → Language: Java → Build system → JDK tanlash → Create; src ga sinf qo‘shish; ▶ yoki Shift+F10 bilan ishga tushirish.</p></details>
+    <details class="qa"><summary>Ikki faylli dasturda (Qahramon.java, Main.java) qaysi sinf ishga tushiriladi va nima uchun?</summary><p>Main — chunki main metodi unda. Qahramon — shablon; <code>java Qahramon</code> «Main method not found» xatosini beradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Java OOP sintaksisini mustaqil o‘rganish»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi sinfni Java’da yozing (alohida faylda): kamida 3 ta atribut, konstruktor va 2 ta metod. <code>Main.java</code> da 3 ta obyekt yaratib, metodlarni chaqiring.</li>
+    <li>Dasturni <b>terminalda</b> (<code>javac</code> + <code>java</code>) va <b>IntelliJ IDEA’da</b> ishga tushiring; ikkala natijaning ekran rasmini oling.</li>
+    <li>Ataylab 3 xil xato kiriting (sintaksis, nom, tur) va javac xabarlarini izohlab yozing. Xuddi shu sinfni Python’da ham yozib, sintaksis farqlari jadvalini tuzing (kamida 8 qator).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Qahramon (ism, sinf, hp) — salomlash(), zararOl(n).","Telefon (model, narx, xotira) — malumot(), chegirma(foiz).","Kitob (nom, muallif, sahifalar) — tavsif(), oqishVaqti(sahifaDaqiqa).","Avtomobil (marka, yil, tezlik) — tezlash(n), malumot().","Talaba (ism, guruh, ball) — tanishtir(), bahoHisobla().","Taom (nom, narx, kaloriya) — menyuQatori(), porsiya(n).","Film (nom, yil, reyting) — tavsif(), tavsiyami().","Futbolchi (ism, raqam, gollar) — golUr(), statistika().","Shahar (nom, aholi, maydon) — zichlik(), malumot().","Smartfon ilovasi (nom, hajm, reyting) — ornat(), yangila(versiya).","Mahsulot (nom, narx, soni) — jami(), sotish(n).","Mashq (nom, takrorlar, yondirilganKaloriya) — bajar(), hisobot()."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Java sinfi va Main to‘g‘ri yozilgan, terminalda va IDE’da ishlaydi</td><td>2</td></tr>
+    <tr><td>3 ta xato xabari to‘g‘ri izohlangan</td><td>1</td></tr>
+    <tr><td>Python varianti va sintaksis farqlari jadvali</td><td>1</td></tr>
+    <tr><td>Ekran rasmlari va kod tartibli, nomlash qoidalariga mos</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>JDK ⊃ JRE ⊃ JVM</b>Dasturchiga JDK kerak: javac + java + kutubxonalar.</div>
+    <div><b>Zanjir</b>.java → javac → .class (bayt-kod) → java → JVM → natija.</div>
+    <div><b>PATH</b><code>%JAVA_HOME%\bin</code>; o‘zgartirgach — yangi cmd oynasi.</div>
+    <div><b>Buyruqlar</b><code>javac Salom.java</code> (fayl), <code>java Salom</code> (sinf, kengaytmasiz).</div>
+    <div><b>Qoidalar</b>Fayl nomi = public sinf nomi; katta-kichik harf muhim; har ifoda <code>;</code> bilan.</div>
+    <div><b>IntelliJ</b>New Project → Java → JDK 21 → src → New Java Class → ▶ Run.</div>
+    <div><b>Birinchi OOP</b>Qahramon — shablon, Main — kirish nuqtasi, <code>new</code> — obyekt.</div>
+    <div><b>Java ↔ Python</b>new yo‘q, this → self, ; shart emas, turlar yozilmaydi.</div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var KW=/^(public|private|protected|class|static|void|new|return|if|else|for|while|do|int|double|boolean|char|long|float|byte|short|this|null|true|false|extends|implements|interface|abstract|final|package|import|try|catch|finally|throw|throws|var|record|super|switch|case|break|continue|enum|instanceof)$/;
+  var TB=/^(String|System|Math|Object|Integer|Double|Scanner|ArrayList|List)$/;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function boya(t){
+    var re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?[dDfFlL]?\b)|(@?[A-Za-z_]\w*)/g, out='', last=0, m;
+    while((m=re.exec(t))){ out+=esc(t.slice(last,m.index)); var s=m[0], c='';
+      if(m[1]) c='tc'; else if(m[2]) c='ts'; else if(m[3]) c='tn'; else if(KW.test(s)) c='tk'; else if(TB.test(s)||s.charAt(0)==='@') c='tb';
+      out+=c?'<span class="'+c+'">'+esc(s)+'</span>':esc(s); last=re.lastIndex; }
+    return out+esc(t.slice(last));
+  }
+  document.querySelectorAll('pre.code.jv').forEach(function(p){
+    var cap=p.querySelector('.code-cap'), h=cap?cap.outerHTML:''; if(cap) cap.parentNode.removeChild(cap);
+    p.innerHTML=h+boya(p.textContent);
+  });
+})();
+</script>

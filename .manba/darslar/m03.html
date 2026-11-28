@@ -1,0 +1,845 @@
+<!--meta
+{
+  "lead": "Payme ilovasida balansingizni o‘zingiz «1 000 000» deb yozib qo‘ya olmaysiz — faqat «to‘ldirish» va «to‘lash» tugmalari bor. Dasturda ham shunday bo‘lishi kerak: obyektning ichki holati yashiriladi, tashqi dunyo esa faqat ruxsat etilgan «eshiklar» orqali kiradi. Bu darsda Java’ning to‘rt access modifierini, inkapsulyatsiya tamoyillarini, getter/setter va C#/Python’dagi property’larni o‘rganasiz.",
+  "goals": [
+    "inkapsulyatsiya va ma’lumotlarni yashirish tushunchalarini va ularning maqsadini tushuntira olasiz",
+    "Java’dagi private, default (package-private), protected va public modifierlarining ko‘rinish sohasini jadval asosida aniqlay olasiz",
+    "access modifier buzilganda javac beradigan xato xabarlarini o‘qib, sababini ayta olasiz",
+    "maydonlarni private qilib, tekshiruvli getter va setter yoza olasiz",
+    "C# property va Python @property sintaksisini Java getter/setter bilan taqqoslay olasiz",
+    "obyekt invariantini (doim to‘g‘ri bo‘lishi kerak bo‘lgan shart) saqlovchi sinf loyihalay olasiz"
+  ],
+  "z": "Qal’a darvozasi yopiq",
+  "pyto": "Qoida oddiy: <b>maydon — private, xatti-harakat — public</b>. Tashqi kod «qahramonning HP si qancha?» deb so‘rashi mumkin, lekin «HP ni −50 qil» deb buyruq bera olmaydi. Bugun shu qoidani Java’da kompilyator, Python’da esa kelishuv va property qanday himoya qilishini ko‘ramiz."
+}
+-->
+<div class="hook"><b class="q">Agar har kim qahramoningizning HP sini o‘zgartira olsa nima bo‘ladi?</b><p>Tasavvur qiling: o‘yinning «Do‘kon» moduli xato tufayli <code>q.hp = -50</code> yozib qo‘ydi. Qahramon na tirik, na o‘lik — «zombi» holatda: o‘yin qulaydi, xatoni esa yuz ming qatorli koddan qidirasiz. Agar <code>hp</code> ni faqat qahramonning o‘z metodlari o‘zgartira olsa, bunday xato <b>umuman yozilmaydi</b> — kompilyator uni darhol to‘xtatadi. Bu — inkapsulyatsiya.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Inkapsulyatsiya (encapsulation)","d":"Ma’lumot va uni qayta ishlovchi metodlarni bitta sinfga birlashtirish hamda ichki tuzilishni tashqaridan yashirish."},
+   {"t":"Ma’lumotlarni yashirish (data hiding)","d":"Maydonlarga to‘g‘ridan-to‘g‘ri murojaatni taqiqlab, faqat ruxsat etilgan metodlar orqali ishlashga majburlash."},
+   {"t":"Access modifier","d":"Sinf, maydon yoki metod qayerdan ko‘rinishini belgilovchi kalit so‘z: <code>private</code>, <code>protected</code>, <code>public</code> (va modifiersiz — default)."},
+   {"t":"private","d":"Faqat shu sinf ichida ko‘rinadi. Maydonlar uchun eng to‘g‘ri tanlov."},
+   {"t":"default (package-private)","d":"Modifier yozilmasa: faqat shu paketdagi sinflar ko‘radi."},
+   {"t":"protected","d":"Shu paket + boshqa paketlardagi voris sinflar ko‘radi (4-ma’ruza: vorislik)."},
+   {"t":"public","d":"Hamma joydan ko‘rinadi. Sinfning «tashqi interfeysi»."},
+   {"t":"Getter va setter","d":"Maydonni o‘qish (<code>getHp()</code>) va tekshiruv bilan o‘zgartirish (<code>setHp(int)</code>) uchun metodlar."},
+   {"t":"Property (xususiyat)","d":"Tashqaridan maydondek ko‘rinadigan, lekin ichida getter/setter ishlaydigan a’zo: C# — <code>Hp { get; set; }</code>, Python — <code>@property</code>."},
+   {"t":"Invariant","d":"Obyekt uchun doim rost bo‘lishi kerak bo‘lgan shart: <code>0 ≤ hp ≤ maxHp</code>, <code>balans ≥ 0</code>. Inkapsulyatsiya uni himoya qiladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Access modifierlar" data-sub="3.1-mavzu">
+  <h2>Access modifierlar va encapsulation tamoyillari o‘rganiladi</h2>
+  <p class="lead-p">Qal’ani tasavvur qiling: xazina (maydonlar) ichkarida, devor ortida. Tashqaridan kirish faqat darvozadan — soqchi (metod) tekshirgandan keyin. Access modifierlar qal’aning qaysi eshigi kimga ochiqligini belgilaydi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Inkapsulyatsiya</strong> — obyektning holati (maydonlari) va xatti-harakatini (metodlarini) bitta birlikka birlashtirib, holatga tashqaridan to‘g‘ridan-to‘g‘ri murojaatni cheklash tamoyili. Tashqi kod obyekt bilan faqat uning <b>ochiq interfeysi</b> (public metodlari) orqali ishlaydi; ichki amalga oshirish esa yashirin qoladi va uni boshqa kodni buzmasdan o‘zgartirish mumkin.</p></div>
+
+  <h3>Java’ning to‘rt darajasi</h3>
+  <div class="table-wrap"><div class="cap">3.1-jadval. Java access modifierlarining ko‘rinish sohasi</div>
+  <table><thead><tr><th>Modifier</th><th>Shu sinf</th><th>Shu paket</th><th>Boshqa paketdagi voris</th><th>Hamma joy</th><th>Odatiy qo‘llanish</th></tr></thead><tbody>
+    <tr><td><code>private</code></td><td>✓</td><td>✗</td><td>✗</td><td>✗</td><td>maydonlar, yordamchi metodlar</td></tr>
+    <tr><td><i>(modifiersiz)</i> default</td><td>✓</td><td>✓</td><td>✗</td><td>✗</td><td>paket ichidagi «ichki» sinflar</td></tr>
+    <tr><td><code>protected</code></td><td>✓</td><td>✓</td><td>✓</td><td>✗</td><td>voris sinflar uchun mo‘ljallangan metodlar</td></tr>
+    <tr><td><code>public</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>sinfning ochiq interfeysi</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Paket (package) nima?</span><p>Paket — bog‘liq sinflar papkasi: <code>package olam;</code> qatori fayl boshida yoziladi va fayl <code>olam/</code> katalogida turadi. Boshqa paketdagi sinfdan foydalanish uchun <code>import olam.Qahramon;</code> yoziladi. Yuqori darajadagi (top-level) sinf faqat <code>public</code> yoki default bo‘lishi mumkin: <code>private class Qahramon</code> → <code>error: modifier private not allowed here</code>.</p></div>
+
+  <h3>Qal’a darvozalari: bashorat qiling, keyin tekshiring</h3>
+  <p><code>olam</code> paketida <code>public class Qahramon { ??? int hp = 100; }</code> bor. Jadvaldagi har bir katakni bosib, <b>kompilyatsiya qilinadimi</b> (✓) yoki <b>xato</b> (✗) — bashoratingizni belgilang. So‘ng «Tekshirish» tugmasini bosing. Katakni bosganda pastda o‘sha joydagi kod va (tekshiruvdan keyin) javac javobi ko‘rinadi.</p>
+  <div class="card" id="m03-access">
+    <style>
+      #m03-access table{width:100%;border-collapse:collapse;font-size:.9rem}
+      #m03-access th,#m03-access td{border:1px solid var(--line);padding:8px;text-align:center}
+      #m03-access th{background:var(--surface-2);font-weight:600}
+      #m03-access td.c{cursor:pointer;font:700 1.15rem var(--f-mono);user-select:none;transition:.15s}
+      #m03-access td.c:hover{background:var(--surface-2)}
+      #m03-access td.c.sel{outline:2px solid var(--accent);outline-offset:-2px}
+      #m03-access td.c.ok{background:rgba(52,211,153,.18)}
+      #m03-access td.c.no{background:rgba(251,113,133,.18)}
+      #m03-access td.mod{font-family:var(--f-mono);text-align:left}
+      #m03-access .m03-det{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+      @media (max-width:700px){#m03-access .m03-det{grid-template-columns:1fr}}
+      #m03-access pre{margin:0;font-size:12.5px;white-space:pre-wrap;min-height:110px}
+      #m03-access .m03-res{margin-top:10px;font-weight:600}
+    </style>
+    <h4 style="margin-top:0">:ik-qalqon: Qal’a darvozalari (access matritsasi)</h4>
+    <div class="table-wrap" style="margin:0"><table><thead><tr><th>hp maydoni</th><th>Qahramon ichida</th><th>olam paketidagi Jang</th><th>sehr paketidagi Sehrgar (voris)</th><th>bozor paketidagi Bozor</th></tr></thead><tbody class="m03-tb"></tbody></table></div>
+    <div class="m03-det"><pre class="code m03-kod">// katakni bosing</pre><pre class="code m03-javac" style="color:#CFFFE3">// javac javobi tekshiruvdan keyin ko‘rinadi</pre></div>
+    <div class="m03-res"></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm primary m03-chk" type="button">:ik-tekshir: Tekshirish</button><button class="btn sm m03-rs" type="button">:ik-takror: Qaytadan</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-access'); if(!w) return;
+    var M=['private','(default)','protected','public'], MK=['private ','','protected ','public '];
+    var T=[[1,0,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1]];
+    var KOD=[
+      function(m){return 'package olam;                 // Qahramon.java\npublic class Qahramon {\n    '+MK[m]+'int hp = 100;\n    void davolan() { hp += 10; }   // o‘z sinfi ichida\n}';},
+      function(m){return 'package olam;                 // Jang.java\nclass Jang {\n    void zahar(Qahramon q) { q.hp -= 5; }\n}';},
+      function(m){return 'package sehr;                 // Sehrgar.java\nimport olam.Qahramon;\nclass Sehrgar extends Qahramon {\n    void sehr() { hp += 5; }\n}';},
+      function(m){return 'package bozor;                // Bozor.java\nimport olam.Qahramon;\nclass Bozor {\n    void sotish(Qahramon q) { q.hp = 0; }\n}';}
+    ];
+    var XAT={
+      1:function(m){return 'Jang.java:3: error: hp has private access in Qahramon\n    void zahar(Qahramon q) { q.hp -= 5; }\n                              ^\n1 error';},
+      2:function(m){return m===0?'Sehrgar.java:4: error: hp has private access in Qahramon\n    void sehr() { hp += 5; }\n                  ^\n1 error':'Sehrgar.java:4: error: hp is not public in Qahramon; cannot be accessed from outside package\n    void sehr() { hp += 5; }\n                  ^\n1 error';},
+      3:function(m){return m===0?'Bozor.java:4: error: hp has private access in Qahramon\n    void sotish(Qahramon q) { q.hp = 0; }\n                               ^\n1 error':(m===1?'Bozor.java:4: error: hp is not public in Qahramon; cannot be accessed from outside package\n    void sotish(Qahramon q) { q.hp = 0; }\n                               ^\n1 error':'Bozor.java:4: error: hp has protected access in Qahramon\n    void sotish(Qahramon q) { q.hp = 0; }\n                               ^\n1 error');}
+    };
+    var G=[], tek=false, tb=w.querySelector('.m03-tb'), sel=null;
+    function belgi(v){return v===1?'✓':(v===0?'✗':'?');}
+    function qur(){
+      tb.innerHTML=''; G=[[2,2,2,2],[2,2,2,2],[2,2,2,2],[2,2,2,2]]; tek=false; w.querySelector('.m03-res').textContent='';
+      M.forEach(function(m,i){
+        var tr=document.createElement('tr'); tr.innerHTML='<td class="mod">'+m+'</td>';
+        for(var j=0;j<4;j++){ (function(i,j){
+          var td=document.createElement('td'); td.className='c'; td.textContent='?';
+          td.addEventListener('click',function(){
+            if(!tek){ G[i][j]=G[i][j]===2?1:(G[i][j]===1?0:2); td.textContent=belgi(G[i][j]); }
+            tb.querySelectorAll('td.c').forEach(function(x){x.classList.remove('sel');}); td.classList.add('sel'); sel=[i,j]; det();
+          });
+          tr.appendChild(td); })(i,j); }
+        tb.appendChild(tr);
+      });
+      w.querySelector('.m03-kod').textContent='// katakni bosing';
+      w.querySelector('.m03-javac').textContent='// javac javobi tekshiruvdan keyin ko‘rinadi';
+    }
+    function det(){
+      if(!sel) return; var i=sel[0], j=sel[1];
+      w.querySelector('.m03-kod').textContent='// hp: '+M[i]+'\n'+KOD[j](i);
+      w.querySelector('.m03-javac').textContent=!tek?'// javac javobi tekshiruvdan keyin ko‘rinadi':(T[i][j]?'$ javac ...\n(xatosiz kompilyatsiya qilindi)':'$ javac ...\n'+XAT[j](i));
+    }
+    w.querySelector('.m03-chk').addEventListener('click',function(){
+      tek=true; var ok=0, tds=tb.querySelectorAll('td.c');
+      for(var i=0;i<4;i++) for(var j=0;j<4;j++){ var td=tds[i*4+j]; td.textContent=belgi(T[i][j]); td.classList.add(T[i][j]?'ok':'no'); if(G[i][j]===T[i][j]) ok++; }
+      w.querySelector('.m03-res').innerHTML=(ok===16?':ik-kubok: ':'')+'Bashoratlar: <b>'+ok+' / 16</b> to‘g‘ri. '+(ok===16?'Siz qal’aning barcha darvozalarini bilasiz!':'Xato bashoratli kataklarni bosib, javac xabarini o‘qing.');
+      det();
+    });
+    w.querySelector('.m03-rs').addEventListener('click',function(){ sel=null; qur(); });
+    qur();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Nozik joy: protected</span><p>Boshqa paketdagi voris sinf <code>protected</code> maydonni <b>o‘zi orqali</b> (<code>hp</code>, <code>this.hp</code>) ishlata oladi, lekin begona <code>Qahramon</code> obyekti orqali (<code>boshqaQahramon.hp</code>) — yo‘q. Shu sababli <code>protected</code> ni ham ehtiyotkorlik bilan ishlating: u ham voris sinflar uchun ochilgan «eshik».</p></div>
+
+  <h3>Inkapsulyatsiyalangan sinf: Payme hamyoni</h3>
+  <pre class="code jv"><span class="code-cap">Hisob.java</span>public class Hisob {
+    private final String egasi;     // o'zgarmas: final
+    private long balans;            // tashqaridan ko'rinmaydi
+
+    public Hisob(String egasi) {
+        this.egasi = egasi;
+    }
+
+    public long getBalans() {       // faqat o'qish (getter)
+        return balans;
+    }
+
+    public void toldir(long summa) {
+        if (summa <= 0) {
+            System.out.println("Xato: summa musbat bo'lishi kerak");
+            return;
+        }
+        balans += summa;
+    }
+
+    public boolean tola(long summa) {
+        if (summa <= 0 || summa > balans) {
+            return false;           // invariant: balans >= 0
+        }
+        balans -= summa;
+        return true;
+    }
+}</pre>
+  <pre class="code jv"><span class="code-cap">Main.java</span>public class Main {
+    public static void main(String[] args) {
+        Hisob h = new Hisob("Aziz");
+        h.toldir(50000);
+        System.out.println(h.tola(70000));
+        System.out.println(h.tola(20000));
+        System.out.println(h.getBalans());
+        // h.balans = 1000000;   // error: balans has private access in Hisob
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>konsol — javac Hisob.java Main.java &amp;&amp; java Main</span></div><pre>false
+true
+30000</pre></div>
+
+  <h3>Inkapsulyatsiya tamoyillari</h3>
+  <div class="num-list-wrap"><ol class="num-list">
+    <li><b>Maydonlar — private.</b> Holat faqat sinfning o‘z metodlari orqali o‘zgaradi.</li>
+    <li><b>Eng kam ruxsat (least privilege).</b> Har bir a’zoga u ishlashi uchun yetarli bo‘lgan eng tor modifierni bering; public — faqat haqiqatan tashqariga kerak bo‘lsa.</li>
+    <li><b>Invariantni himoya qiling.</b> Har bir o‘zgartiruvchi metod obyektni to‘g‘ri holatda qoldirishi shart: <code>balans ≥ 0</code>.</li>
+    <li><b>«So‘rama — buyur» (Tell, don’t ask).</b> <code>h.setBalans(h.getBalans() - 5000)</code> o‘rniga <code>h.tola(5000)</code> — qoida sinf ichida qoladi.</li>
+    <li><b>Ichki tuzilishni o‘zgartirish erkinligi.</b> Ertaga balansni <code>long</code> o‘rniga <code>BigDecimal</code> da saqlasangiz ham, tashqi kod (<code>tola</code>, <code>getBalans</code>) o‘zgarmaydi.</li>
+  </ol></div>
+
+  <h3>C# va Python’da</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">C#: oltita daraja</h4><p style="margin:0"><code>public</code>, <code>private</code>, <code>protected</code>, <code>internal</code> (shu assembly — loyiha ichida), <code>protected internal</code>, <code>private protected</code>. Sinf a’zolari uchun modifier yozilmasa — <b>private</b> (Java’da esa default — package-private!).</p></div>
+    <div class="card"><h4 style="margin-top:0">Python: kelishuv</h4><p style="margin:0">Python’da kompilyator taqiqlamaydi. Kelishuv: <code>_hp</code> — «ichki, tegmang»; <code>__hp</code> — nom buziladi (name mangling): Python uni <code>_Qahramon__hp</code> ga aylantiradi, tasodifiy murojaat ishlamaydi. «Biz hammamiz kattalarmiz» falsafasi.</p></div>
+  </div>
+  <div class="w-py" data-title="Python’da yashirish: _ va __" data-desc="Ishga tushiring: qaysi murojaat ishladi, qaysi biri AttributeError berdi? Oxirgi qatorga e’tibor bering — «yashirin» maydonga baribir yetib borish mumkin.">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism):
+        self.ism = ism        # ochiq
+        self._oltin = 50      # "himoyalangan" - kelishuv
+        self.__hp = 100       # "yashirin" - nomi buziladi
+
+
+q = Qahramon("Aziz")
+print(q.ism)
+print(q._oltin)               # ishlaydi, lekin odobsizlik
+try:
+    print(q.__hp)
+except AttributeError as e:
+    print("AttributeError:", e)
+print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
+  </script></div>
+
+  <div class="w-quiz" data-title="Kompilyatsiya xatosini toping"><script type="application/json">
+  [{"q":"<pre class=\"code\">class Qahramon {\n    private int hp = 100;\n}\npublic class Main {\n    public static void main(String[] args) {\n        Qahramon q = new Qahramon();\n        q.hp = 50;\n    }\n}</pre>Natija qanday?","o":["error: hp has private access in Qahramon","Xatosiz, hp = 50","NullPointerException","error: cannot find symbol"],"a":0,"e":"private maydon faqat Qahramon ichida ko‘rinadi. Main — boshqa sinf."},
+   {"q":"<pre class=\"code\">private class Qahramon {\n    int hp;\n}</pre>Bu fayl (Qahramon.java) kompilyatsiya qilinadimi?","o":["Yo‘q: modifier private not allowed here","Ha","Ha, lekin ogohlantirish bilan","Faqat Java 21 da"],"a":0,"e":"Yuqori darajadagi sinf faqat public yoki default bo‘lishi mumkin."},
+   {"q":"<pre class=\"code\">private String ism;\npublic int getIsm() {\n    return ism;\n}</pre>Qaysi xato chiqadi?","o":["error: incompatible types: String cannot be converted to int","error: ism has private access","Xatosiz","error: missing return statement"],"a":0,"e":"Getterning qaytaruvchi turi maydon turi bilan mos bo‘lishi kerak: <code>public String getIsm()</code>."},
+   {"q":"Java’da sinf maydoniga hech qanday modifier yozilmasa, u qayerdan ko‘rinadi?","o":["Faqat shu paket ichidan","Hamma joydan","Faqat shu sinfdan","Faqat voris sinflardan"],"a":0,"e":"Bu default (package-private) daraja. C# da esa modifiersiz a’zo private bo‘ladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Getter, setter, property" data-sub="3.2-mavzu">
+  <h2>Getter, setter va propertylardan foydalanish tushuntiriladi</h2>
+  <p class="lead-p">Maydon yopildi. Endi tashqi dunyoga «nazorat ostidagi eshik» kerak: o‘qish uchun — <b>getter</b>, o‘zgartirish uchun — <b>setter</b>. Setter oddiy «tayinlash» emas: u soqchi kabi qiymatni tekshiradi.</p>
+
+  <h3>Java’da getter va setter</h3>
+  <pre class="code jv"><span class="code-cap">Qahramon.java</span>public class Qahramon {
+    private String ism;
+    private int hp;
+    private int maxHp = 100;
+
+    public String getIsm() { return ism; }          // getter
+    public int getHp() { return hp; }
+    public boolean isTirik() { return hp > 0; }     // boolean uchun "is..."
+
+    public void setHp(int hp) {                     // setter + tekshiruv
+        if (hp < 0 || hp > maxHp) {
+            throw new IllegalArgumentException("HP 0.." + maxHp + " oralig'ida bo'lishi kerak: " + hp);
+        }
+        this.hp = hp;                               // this.hp — maydon, hp — parametr
+    }
+
+    public void setIsm(String ism) {
+        if (ism == null || ism.isBlank()) {
+            throw new IllegalArgumentException("Ism bo'sh bo'lmasin");
+        }
+        this.ism = ism;
+    }
+}</pre>
+  <pre class="code jv"><span class="code-cap">Main.java</span>public class Main {
+    public static void main(String[] args) {
+        Qahramon q = new Qahramon();
+        q.setHp(80);      // OK
+        q.setHp(-5);      // soqchi to'xtatadi
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>konsol — java Main</span></div><pre>Exception in thread "main" java.lang.IllegalArgumentException: HP 0..100 oralig'ida bo'lishi kerak: -5
+	at Qahramon.setHp(Qahramon.java:12)
+	at Main.main(Main.java:5)</pre></div>
+  <div class="table-wrap"><div class="cap">3.2-jadval. Nomlash kelishuvlari (JavaBeans)</div>
+  <table><thead><tr><th>Maydon</th><th>Getter</th><th>Setter</th></tr></thead><tbody>
+    <tr><td><code>private int hp</code></td><td><code>public int getHp()</code></td><td><code>public void setHp(int hp)</code></td></tr>
+    <tr><td><code>private String ism</code></td><td><code>public String getIsm()</code></td><td><code>public void setIsm(String ism)</code></td></tr>
+    <tr><td><code>private boolean tirik</code></td><td><code>public boolean isTirik()</code></td><td><code>public void setTirik(boolean t)</code></td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">«Ko‘r-ko‘rona» getter/setter — inkapsulyatsiya emas</span><p>Har bir private maydon uchun avtomatik <code>getX()</code>/<code>setX()</code> yasash maydonni amalda public qiladi. O‘zingizdan so‘rang: <b>tashqi kod buni o‘zgartirishi kerakmi?</b> Ko‘pincha <code>setHp</code> o‘rniga ma’noli metodlar yaxshiroq: <code>zararOl(int)</code>, <code>davolan(int)</code>. <code>ism</code> esa yaratilgandan keyin o‘zgarmasligi kerak bo‘lsa, setter umuman yozilmaydi (<code>final</code> maydon).</p></div>
+
+  <h3>Simulyator: himoyalangan sandiq</h3>
+  <p>Qahramon holati: HP va oltin. Invariantlar: <code>0 ≤ hp ≤ maxHp</code> va <code>oltin ≥ 0</code>. Avval <b>public maydonlar</b> rejimida «xakerlik» amallarini bajaring, so‘ng <b>private + metodlar</b> rejimiga o‘ting va xuddi shu amallarni takrorlang.</p>
+  <div class="card" id="m03-sandiq">
+    <style>
+      #m03-sandiq .m03-mode{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;overflow:hidden;margin-bottom:12px}
+      #m03-sandiq .m03-mode button{border:0;background:transparent;color:var(--text);padding:7px 14px;font:600 .88rem var(--f-mono);cursor:pointer}
+      #m03-sandiq .m03-mode button.on{background:var(--accent);color:var(--bg)}
+      #m03-sandiq .m03-g{display:grid;grid-template-columns:240px 1fr;gap:14px}
+      @media (max-width:700px){#m03-sandiq .m03-g{grid-template-columns:1fr}}
+      #m03-sandiq .m03-st{padding:12px;border-radius:12px;border:2px solid var(--accent-2);font:13.5px/1.7 var(--f-mono);transition:.3s}
+      #m03-sandiq .m03-st.bad{border-color:var(--bad);background:rgba(251,113,133,.08)}
+      #m03-sandiq .m03-inv{margin-top:8px;font-size:12.5px}
+      #m03-sandiq .m03-inv div.x{color:var(--bad);font-weight:700}
+      #m03-sandiq .m03-inv div.y{color:var(--ok)}
+      #m03-sandiq .m03-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+      #m03-sandiq .m03-log{font:12.5px/1.6 var(--f-mono);padding:10px 12px;border-radius:10px;background:var(--code-bg);color:#CFFFE3;min-height:120px;max-height:200px;overflow:auto;white-space:pre-wrap}
+      #m03-sandiq .m03-log .e{color:#FB7185}#m03-sandiq .m03-log .k{color:#FDE68A}
+    </style>
+    <h4 style="margin-top:0">:ik-qulf: Himoyalangan sandiq</h4>
+    <div class="m03-mode"><button type="button" class="on" data-m="pub">public maydonlar</button><button type="button" data-m="pri">private + metodlar</button></div>
+    <div class="m03-g">
+      <div><div class="m03-st"></div><div class="m03-inv"></div></div>
+      <div>
+        <div class="m03-btns">
+          <button class="btn sm" type="button" data-a="0">HP ni −50 qilish</button>
+          <button class="btn sm" type="button" data-a="1">HP ni 9999 qilish</button>
+          <button class="btn sm" type="button" data-a="2">100 oltin sarflash</button>
+          <button class="btn sm" type="button" data-a="3">40 zarar olish</button>
+          <button class="btn sm" type="button" data-a="4">50 ga davolash</button>
+          <button class="btn sm" type="button" data-a="9">:ik-takror: Tiklash</button>
+        </div>
+        <div class="m03-log"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-sandiq'); if(!w) return;
+    var mode='pub', s;
+    function tikla(){ s={hp:80,max:100,oltin:50}; }
+    function e(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+    function log(k,r,bad){ var l=w.querySelector('.m03-log'); l.innerHTML+='<span class="k">'+e(k)+'</span>\n'+(r?'<span class="'+(bad?'e':'')+'">  '+e(r)+'</span>\n':''); l.scrollTop=l.scrollHeight; }
+    function chiz(){
+      var i1=s.hp>=0&&s.hp<=s.max, i2=s.oltin>=0;
+      var st=w.querySelector('.m03-st'); st.className='m03-st'+(i1&&i2?'':' bad');
+      st.innerHTML='<b>q : Qahramon</b><br>'+(mode==='pub'?'public':'private')+' int hp = '+s.hp+'<br>'+(mode==='pub'?'public':'private')+' int maxHp = '+s.max+'<br>'+(mode==='pub'?'public':'private')+' int oltin = '+s.oltin;
+      w.querySelector('.m03-inv').innerHTML='<div class="'+(i1?'y':'x')+'">'+(i1?'✓':'✗')+' 0 ≤ hp ≤ maxHp</div><div class="'+(i2?'y':'x')+'">'+(i2?'✓':'✗')+' oltin ≥ 0</div>'+(i1&&i2?'':'<div class="x">Obyekt buzilgan holatda! O‘yin qulashi mumkin.</div>');
+    }
+    var A={
+      pub:[
+        function(){ s.hp=-50; log('q.hp = -50;','kompilyatsiya OK — hech kim to‘xtatmadi',true); },
+        function(){ s.hp=9999; log('q.hp = 9999;','kompilyatsiya OK — qahramon o‘lmas bo‘lib qoldi',true); },
+        function(){ s.oltin-=100; log('q.oltin -= 100;','oltin = '+s.oltin+' — qarzga sotib oldi',s.oltin<0); },
+        function(){ s.hp-=40; log('q.hp -= 40;','hp = '+s.hp,s.hp<0); },
+        function(){ s.hp+=50; log('q.hp += 50;','hp = '+s.hp+(s.hp>s.max?' — maxHp dan oshib ketdi':''),s.hp>s.max); }
+      ],
+      pri:[
+        function(){ log('q.hp = -50;','error: hp has private access in Qahramon',true); log('q.setHp(-50);','IllegalArgumentException: HP 0..100 oralig‘ida bo‘lishi kerak: -50',true); },
+        function(){ log('q.setHp(9999);','IllegalArgumentException: HP 0..100 oralig‘ida bo‘lishi kerak: 9999',true); },
+        function(){ var ok=s.oltin>=100; if(ok) s.oltin-=100; log('q.sarfla(100);  // -> '+ok, ok?'oltin = '+s.oltin:'false: oltin yetarli emas, holat o‘zgarmadi'); },
+        function(){ s.hp=Math.max(0,s.hp-40); log('q.zararOl(40);','hp = '+s.hp+(s.hp===0?' (0 dan pastga tushmaydi)':'')); },
+        function(){ s.hp=Math.min(s.max,s.hp+50); log('q.davolan(50);','hp = '+s.hp+(s.hp===s.max?' (maxHp dan oshmaydi)':'')); }
+      ]
+    };
+    w.querySelectorAll('.m03-btns button').forEach(function(b){
+      b.addEventListener('click',function(){
+        var a=+b.getAttribute('data-a');
+        if(a===9){ tikla(); log('// holat tiklandi: hp=80, oltin=50'); } else A[mode][a]();
+        chiz();
+      });
+    });
+    w.querySelectorAll('.m03-mode button').forEach(function(b){
+      b.addEventListener('click',function(){
+        mode=b.getAttribute('data-m'); w.querySelectorAll('.m03-mode button').forEach(function(x){x.classList.toggle('on',x===b);});
+        tikla(); w.querySelector('.m03-log').innerHTML=''; log(mode==='pub'?'// rejim: public maydonlar — hamma narsa ruxsat':'// rejim: private maydonlar, faqat metodlar orqali'); chiz();
+      });
+    });
+    tikla(); log('// rejim: public maydonlar — hamma narsa ruxsat'); chiz();
+  })();
+  </script>
+
+  <h3>C# property: getter va setter bitta joyda</h3>
+  <p>C# da getter/setter metodlari o‘rniga <b>property</b> yoziladi: tashqaridan u maydondek ishlatiladi (<code>q.Hp = 80</code>), ichida esa <code>get</code>/<code>set</code> bloklari ishlaydi. <code>value</code> — setterga berilgan qiymat.</p>
+  <div class="grid c2">
+    <div class="card"><pre class="code jv"><span class="code-cap">C# — to‘liq property</span>public class Qahramon
+{
+    private int hp;                 // yashirin maydon
+
+    public int Hp
+    {
+        get { return hp; }
+        set
+        {
+            if (value < 0) value = 0;
+            if (value > 100) value = 100;
+            hp = value;
+        }
+    }
+}
+// q.Hp = -20;   -> hp = 0
+// Console.WriteLine(q.Hp);   // 0</pre></div>
+    <div class="card"><pre class="code jv"><span class="code-cap">C# — avto-property</span>public class Qahramon
+{
+    // kompilyator maydonni o'zi yaratadi
+    public string Ism { get; private set; }
+    public int Daraja { get; private set; } = 1;
+
+    public Qahramon(string ism)
+    {
+        Ism = ism;
+    }
+    public void DarajaOsh() => Daraja++;
+}
+// q.Daraja = 99;  -> kompilyatsiya xatosi:
+// setter private (tashqaridan faqat o'qiladi)</pre></div>
+  </div>
+
+  <h3>Python: <code>@property</code></h3>
+  <p><b>Java’da shunday — Python’da mana bunday.</b> Python’da ham property bor: tashqaridan <code>q.hp = -20</code> deb oddiy atributdek yoziladi, lekin aslida setter metodi ishlaydi. Qiymat ichki <code>_hp</code> atributida saqlanadi.</p>
+  <div class="w-py" data-title="@property — tekshiruvchi «soqchi»" data-desc="Ishga tushiring. So‘ng setterdagi chegaralashni olib tashlab ko‘ring va farqni kuzating.">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, max_hp=100):
+        self._ism = ism
+        self.max_hp = max_hp
+        self.hp = max_hp            # bu ham setter orqali o'tadi!
+
+    @property
+    def ism(self):                  # faqat getter -> faqat o'qiladi
+        return self._ism
+
+    @property
+    def hp(self):                   # getter
+        return self._hp
+
+    @hp.setter
+    def hp(self, qiymat):           # setter
+        self._hp = max(0, min(qiymat, self.max_hp))
+
+
+q = Qahramon("Aziz")
+q.hp = -20
+print(q.ism, q.hp)                  # Aziz 0
+q.hp = 9999
+print(q.ism, q.hp)                  # Aziz 100
+try:
+    q.ism = "Dev"
+except AttributeError as e:
+    print("AttributeError:", e)
+  </script></div>
+  <div class="table-wrap"><div class="cap">3.3-jadval. Bir g‘oya — uch til</div>
+  <table><thead><tr><th></th><th>Java</th><th>C#</th><th>Python</th></tr></thead><tbody>
+    <tr><td>Yashirin maydon</td><td><code>private int hp;</code></td><td><code>private int hp;</code></td><td><code>self._hp</code> (kelishuv)</td></tr>
+    <tr><td>O‘qish</td><td><code>q.getHp()</code></td><td><code>q.Hp</code></td><td><code>q.hp</code></td></tr>
+    <tr><td>Yozish</td><td><code>q.setHp(80)</code></td><td><code>q.Hp = 80</code></td><td><code>q.hp = 80</code></td></tr>
+    <tr><td>Faqat o‘qiladigan</td><td>faqat getter / <code>final</code></td><td><code>{ get; }</code> yoki <code>private set</code></td><td>setter’siz <code>@property</code></td></tr>
+    <tr><td>Himoyani kim ta’minlaydi?</td><td>kompilyator</td><td>kompilyator</td><td>kelishuv + property</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Java 16 dan boshlab <b>record</b> bor: <code>record Nuqta(int x, int y) {}</code> — kompilyator private final maydonlarni, konstruktorni va <code>x()</code>, <code>y()</code> o‘qish metodlarini o‘zi yaratadi. Setterlar yo‘q: record — o‘zgarmas (immutable) ma’lumot tashuvchi. O‘zgarmas obyektlar inkapsulyatsiyaning eng kuchli shakli: buzib bo‘lmaydigan narsani buzib bo‘lmaydi.</p></div>
+
+  <h3>Sinov ishlari</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Setterdagi «this» unutildi","task":"<pre class=\"code\">private int hp = 100;\npublic void setHp(int hp) {\n    hp = hp;          // this yo‘q!\n}\n// main:\nq.setHp(30);\nSystem.out.println(q.getHp());</pre>","predict":{"q":"Nima chiqadi?","o":["30","100","0","Kompilyatsiya xatosi"],"a":1},"result":"<code>100</code>","why":"Metod ichida <code>hp</code> — parametr (u maydonni «to‘sib qo‘yadi»). <code>hp = hp</code> parametrni o‘ziga tenglaydi, maydon o‘zgarmaydi. Kompilyator xato bermaydi!","more":"To‘g‘risi: <code>this.hp = hp;</code>. IntelliJ bunday qatorni sariq rang bilan ogohlantiradi."},
+   {"t":"Getter ro‘yxatni qaytarsa","task":"<pre class=\"code\">private List&lt;String&gt; buyumlar = new ArrayList&lt;&gt;();\npublic List&lt;String&gt; getBuyumlar() { return buyumlar; }\n// main:\nq.getBuyumlar().add(\"Ajdar qilichi\");\nSystem.out.println(q.getBuyumlar().size());</pre>","predict":{"q":"Natija?","o":["0","1","Kompilyatsiya xatosi: private","UnsupportedOperationException"],"a":1},"result":"<code>1</code>","why":"Getter ro‘yxatning <b>havolasini</b> qaytardi — tashqi kod private ro‘yxatni bemalol o‘zgartirdi. Inkapsulyatsiya «teshildi».","more":"Yechim: <code>return List.copyOf(buyumlar);</code> (o‘zgarmas nusxa, Java 10+) yoki <code>Collections.unmodifiableList(buyumlar)</code>."},
+   {"t":"Python: setter ichida o‘ziga murojaat","task":"<pre class=\"code\">class Q:\n    @property\n    def hp(self): return self.hp\n\nprint(Q().hp)</pre>","predict":{"q":"Nima bo‘ladi?","o":["None","0","RecursionError","AttributeError"],"a":2},"result":"<code>RecursionError: maximum recursion depth exceeded</code>","why":"<code>self.hp</code> yana o‘sha property getterini chaqiradi — cheksiz rekursiya.","more":"Qiymat boshqa nomdagi atributda saqlanadi: <code>self._hp</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Maydonlarni <code>public</code> qoldirish</td><td>Har kim invariantni buzadi</td><td><code>private</code> + ma’noli metodlar</td></tr>
+    <tr><td>Setterda <code>hp = hp;</code></td><td>Maydon o‘zgarmaydi (xato xabarisiz!)</td><td><code>this.hp = hp;</code></td></tr>
+    <tr><td>Setter tekshiruvsiz</td><td>Getter/setter bor, himoya yo‘q</td><td>Chegaralarni tekshiring yoki istisno tashlang</td></tr>
+    <tr><td>Getter ichki ro‘yxat/massiv havolasini qaytaradi</td><td>Tashqi kod ichki holatni o‘zgartiradi</td><td>Nusxa yoki o‘zgarmas ko‘rinish qaytaring</td></tr>
+    <tr><td>Python: property ichida <code>self.hp</code></td><td><code>RecursionError</code></td><td><code>self._hp</code></td></tr>
+    <tr><td>Konstruktorda setterni chetlab o‘tish</td><td>Obyekt yaratilishidayoq noto‘g‘ri holatda</td><td>Konstruktor ham tekshiruvdan o‘tsin</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: teshik sandiq" data-desc="Hisob sinfida 3 ta xato bor: property o‘zini chaqiradi, yechib olish manfiy balansga yo‘l qo‘yadi, konstruktor tekshiruvni chetlab o‘tadi. Tuzating. To‘g‘ri dastur namunadagi natijani beradi." data-rows="20">
+  <script type="text/plain" class="kod">
+class Hisob:
+    def __init__(self, balans):
+        self._balans = balans          # manfiy boshlang'ich balans ham o'tib ketadi
+
+    @property
+    def balans(self):
+        return self.balans
+
+    def yech(self, summa):
+        self._balans -= summa
+        return True
+
+
+try:
+    Hisob(-100)
+    print("manfiy hisob yaratildi")
+except ValueError:
+    print("manfiy balans rad etildi")
+h = Hisob(1000)
+print(h.yech(1500), h.balans)
+print(h.yech(400), h.balans)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"manfiy balans rad etildi\nFalse 1000\nTrue 600","nom":"barcha tekshiruvlar"}]</script>
+  <script type="text/plain" class="yechim">
+class Hisob:
+    def __init__(self, balans):
+        if balans < 0:
+            raise ValueError("balans manfiy bo'lmaydi")
+        self._balans = balans
+
+    @property
+    def balans(self):
+        return self._balans
+
+    def yech(self, summa):
+        if summa <= 0 or summa > self._balans:
+            return False
+        self._balans -= summa
+        return True
+
+
+try:
+    Hisob(-100)
+    print("manfiy hisob yaratildi")
+except ValueError:
+    print("manfiy balans rad etildi")
+h = Hisob(1000)
+print(h.yech(1500), h.balans)
+print(h.yech(400), h.balans)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li><b>Inkapsulyatsiya</b> = ma’lumot + metodlar bitta sinfda + ichki holat yashirin.</li>
+    <li>Java: <code>private</code> (sinf) ⊂ default (paket) ⊂ <code>protected</code> (+ voris) ⊂ <code>public</code> (hamma).</li>
+    <li>Maydon — private; tashqariga faqat kerakli metodlar; invariant doim saqlansin.</li>
+    <li>Getter — o‘qish, setter — tekshiruv bilan yozish; boolean uchun <code>isX()</code>.</li>
+    <li>C# — <code>Hp { get; private set; }</code>; Python — <code>@property</code> va <code>_hp</code>.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-karta:</span><b>Bank kartasi</b>Balans private; «to‘ldirish», «to‘lash» — public metodlar; PIN kod — hatto getter’i ham yo‘q.</div>
+    <div><span class="e">:ik-telefon:</span><b>Smartfon</b>Batareya foizini ko‘rasiz (getter), lekin «100%» deb yozib qo‘ya olmaysiz — faqat zaryadlash (metod) orqali.</div>
+    <div><span class="e">:ik-hujjat:</span><b>my.gov.uz arizasi</b>Ariza holatini ko‘rish mumkin, lekin «tasdiqlandi» deb o‘zgartirishni faqat vakolatli xodim qila oladi.</div>
+  </div>
+  <div class="w-match" data-title="Modifier — ko‘rinish sohasi"><script type="application/json">
+  [["private","Faqat shu sinf ichida"],["(modifiersiz) default","Shu paketdagi barcha sinflar"],["protected","Shu paket + boshqa paketdagi voris sinflar"],["public","Hamma joydan"],["C# internal","Shu assembly (loyiha) ichida"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Har bir topshiriqda sinfni o‘zingiz yozasiz, pastdagi asosiy qism esa uni turli usullarda «buzishga» urinadi. Sinfingiz himoyani ushlab tursa — testlar o‘tadi.</p>
+
+  <div class="w-py" data-title="1. Click hamyoni: faqat o‘qiladigan balans" data-desc="Hamyon sinfi: balans — setter’siz @property (faqat o‘qiladi). toldir(summa) va tola(summa) True/False qaytarsin: summa ≤ 0 yoki balansdan katta to‘lov — False. Kiritish: n, so‘ng n qator «+ summa» yoki «- summa»." data-stdin="3\n+ 50000\n- 70000\n- 20000">
+  <script type="text/plain" class="kod">
+class Hamyon:
+    def __init__(self):
+        self._balans = 0
+
+    # balans property, toldir() va tola() ni yozing
+
+
+h = Hamyon()
+for _ in range(int(input())):
+    belgi, s = input().split()
+    ok = h.toldir(int(s)) if belgi == "+" else h.tola(int(s))
+    print("OK" if ok else "Rad etildi")
+print("Balans:", h.balans)
+try:
+    h.balans = 10 ** 6
+    print("Balans buzildi!")
+except AttributeError:
+    print("Balansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\n+ 50000\n- 70000\n- 20000","out":"OK\nRad etildi\nOK\nBalans: 30000\nBalansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi"},{"in":"2\n+ -500\n- 0","out":"Rad etildi\nRad etildi\nBalans: 0\nBalansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi","nom":"manfiy va nol summa"},{"in":"2\n+ 1000\n- 1000","out":"OK\nOK\nBalans: 0\nBalansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi","nom":"aynan butun balans"}]</script>
+  <script type="text/plain" class="yechim">
+class Hamyon:
+    def __init__(self):
+        self._balans = 0
+
+    @property
+    def balans(self):
+        return self._balans
+
+    def toldir(self, summa):
+        if summa <= 0:
+            return False
+        self._balans += summa
+        return True
+
+    def tola(self, summa):
+        if summa <= 0 or summa > self._balans:
+            return False
+        self._balans -= summa
+        return True
+
+
+h = Hamyon()
+for _ in range(int(input())):
+    belgi, s = input().split()
+    ok = h.toldir(int(s)) if belgi == "+" else h.tola(int(s))
+    print("OK" if ok else "Rad etildi")
+print("Balans:", h.balans)
+try:
+    h.balans = 10 ** 6
+    print("Balans buzildi!")
+except AttributeError:
+    print("Balansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi")
+  </script></div>
+
+  <div class="w-py" data-title="2. Talaba bali: setter + istisno" data-desc="Talaba sinfida ball property bo‘lsin: setter 0..100 dan tashqari qiymatda ValueError(«ball 0..100 oralig‘ida bo‘lishi kerak») tashlasin. Kiritish: n, so‘ng n ta ball." data-stdin="3\n87\n105\n-3">
+  <script type="text/plain" class="kod">
+class Talaba:
+    def __init__(self, ism):
+        self.ism = ism
+        self._ball = 0
+
+    # ball property va setter
+
+
+t = Talaba("Malika")
+for _ in range(int(input())):
+    v = int(input())
+    try:
+        t.ball = v
+        print("ball =", t.ball)
+    except ValueError as e:
+        print("Xato:", e)
+print("Yakuniy:", t.ball)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\n87\n105\n-3","out":"ball = 87\nXato: ball 0..100 oralig‘ida bo‘lishi kerak\nXato: ball 0..100 oralig‘ida bo‘lishi kerak\nYakuniy: 87"},{"in":"2\n0\n100","out":"ball = 0\nball = 100\nYakuniy: 100","nom":"chegaralar 0 va 100"},{"in":"1\n101","out":"Xato: ball 0..100 oralig‘ida bo‘lishi kerak\nYakuniy: 0"}]</script>
+  <script type="text/plain" class="yechim">
+class Talaba:
+    def __init__(self, ism):
+        self.ism = ism
+        self._ball = 0
+
+    @property
+    def ball(self):
+        return self._ball
+
+    @ball.setter
+    def ball(self, v):
+        if v < 0 or v > 100:
+            raise ValueError("ball 0..100 oralig‘ida bo‘lishi kerak")
+        self._ball = v
+
+
+t = Talaba("Malika")
+for _ in range(int(input())):
+    v = int(input())
+    try:
+        t.ball = v
+        print("ball =", t.ball)
+    except ValueError as e:
+        print("Xato:", e)
+print("Yakuniy:", t.ball)
+  </script></div>
+
+  <div class="w-py" data-title="3. Harorat: hisoblanadigan property" data-desc="Harorat sinfi: celsius property (−273.15 dan past bo‘lsa ValueError), fahrenheit — getter va setter’i bor hisoblanadigan property (F = C × 9/5 + 32). Fahrenheit alohida saqlanmasin! Kiritish: celsius." data-stdin="25">
+  <script type="text/plain" class="kod">
+class Harorat:
+    def __init__(self, celsius):
+        self.celsius = celsius      # setter orqali o'tsin
+
+    # celsius va fahrenheit property'larini yozing
+
+
+h = Harorat(float(input()))
+print(f"{h.celsius:.1f} C = {h.fahrenheit:.1f} F")
+h.fahrenheit = 212
+print(f"{h.celsius:.1f} C = {h.fahrenheit:.1f} F")
+try:
+    h.celsius = -300
+except ValueError:
+    print("Absolyut noldan past harorat yo‘q")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"25","out":"25.0 C = 77.0 F\n100.0 C = 212.0 F\nAbsolyut noldan past harorat yo‘q"},{"in":"-40","out":"-40.0 C = -40.0 F\n100.0 C = 212.0 F\nAbsolyut noldan past harorat yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+class Harorat:
+    def __init__(self, celsius):
+        self.celsius = celsius
+
+    @property
+    def celsius(self):
+        return self._c
+
+    @celsius.setter
+    def celsius(self, v):
+        if v < -273.15:
+            raise ValueError("absolyut noldan past")
+        self._c = v
+
+    @property
+    def fahrenheit(self):
+        return self._c * 9 / 5 + 32
+
+    @fahrenheit.setter
+    def fahrenheit(self, f):
+        self.celsius = (f - 32) * 5 / 9
+
+
+h = Harorat(float(input()))
+print(f"{h.celsius:.1f} C = {h.fahrenheit:.1f} F")
+h.fahrenheit = 212
+print(f"{h.celsius:.1f} C = {h.fahrenheit:.1f} F")
+try:
+    h.celsius = -300
+except ValueError:
+    print("Absolyut noldan past harorat yo‘q")
+  </script></div>
+
+  <div class="boss">
+    <h3>Boss level: daraja oshiruvchi qahramon</h3>
+    <p><code>Qahramon(ism)</code>: boshida 1-daraja, <code>max_hp = 100</code>, <code>hp = 100</code>, <code>xp = 0</code>. <code>hp</code> — setter’i qiymatni 0..max_hp oralig‘iga «qisadigan» property; <code>daraja</code> — faqat o‘qiladigan property. Metodlar: <code>zarar(n)</code>, <code>davola(n)</code>, <code>tajriba(n)</code> — har to‘plangan 100 XP uchun daraja +1, max_hp +20 va HP to‘ladi (ortiqcha XP saqlanadi), <code>holat()</code> — <code>Aziz: 2-daraja, HP 0/120, XP 50</code> ko‘rinishida chiqaradi. Kiritish: n, so‘ng n buyruq (<code>zarar 30</code>, <code>davola 50</code>, <code>xp 150</code>, <code>holat</code>). <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Daraja tizimi" data-stdin="5\nzarar 30\nholat\nxp 150\nzarar 200\nholat" data-rows="24">
+    <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism):
+        self.ism = ism
+        # qolganini yozing
+
+
+q = Qahramon("Aziz")
+for _ in range(int(input())):
+    b = input().split()
+    if b[0] == "zarar":
+        q.zarar(int(b[1]))
+    elif b[0] == "davola":
+        q.davola(int(b[1]))
+    elif b[0] == "xp":
+        q.tajriba(int(b[1]))
+    else:
+        q.holat()
+try:
+    q.daraja = 99
+    print("daraja buzildi!")
+except AttributeError:
+    print("daraja faqat o‘qiladi")
+q.hp = 10 ** 6
+print("hp:", q.hp)
+    </script>
+    <script type="application/json" class="testlar">[{"in":"5\nzarar 30\nholat\nxp 150\nzarar 200\nholat","out":"Aziz: 1-daraja, HP 70/100, XP 0\nAziz: 2-daraja, HP 0/120, XP 50\ndaraja faqat o‘qiladi\nhp: 120"},{"in":"4\nzarar 50\ndavola 80\nxp 250\nholat","out":"Aziz: 3-daraja, HP 140/140, XP 50\ndaraja faqat o‘qiladi\nhp: 140","nom":"ikki daraja birdan"},{"in":"3\nxp 99\ndavola 5\nholat","out":"Aziz: 1-daraja, HP 100/100, XP 99\ndaraja faqat o‘qiladi\nhp: 100","nom":"99 XP — hali daraja yo‘q"}]</script>
+    <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism):
+        self.ism = ism
+        self._daraja = 1
+        self.max_hp = 100
+        self._hp = 100
+        self.xp = 0
+
+    @property
+    def daraja(self):
+        return self._daraja
+
+    @property
+    def hp(self):
+        return self._hp
+
+    @hp.setter
+    def hp(self, v):
+        self._hp = max(0, min(v, self.max_hp))
+
+    def zarar(self, n):
+        self.hp = self.hp - n
+
+    def davola(self, n):
+        self.hp = self.hp + n
+
+    def tajriba(self, n):
+        self.xp += n
+        while self.xp >= 100:
+            self.xp -= 100
+            self._daraja += 1
+            self.max_hp += 20
+            self.hp = self.max_hp
+
+    def holat(self):
+        print(f"{self.ism}: {self.daraja}-daraja, HP {self.hp}/{self.max_hp}, XP {self.xp}")
+
+
+q = Qahramon("Aziz")
+for _ in range(int(input())):
+    b = input().split()
+    if b[0] == "zarar":
+        q.zarar(int(b[1]))
+    elif b[0] == "davola":
+        q.davola(int(b[1]))
+    elif b[0] == "xp":
+        q.tajriba(int(b[1]))
+    else:
+        q.holat()
+try:
+    q.daraja = 99
+    print("daraja buzildi!")
+except AttributeError:
+    print("daraja faqat o‘qiladi")
+q.hp = 10 ** 6
+print("hp:", q.hp)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="3-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Inkapsulyatsiyaning asosiy maqsadi nima?","o":["Obyekt holatini tashqaridan nazoratsiz o‘zgartirishdan himoyalash va ichki tuzilishni yashirish","Dasturni tezroq ishlatish","Sinflar sonini kamaytirish","Kodni qisqaroq yozish"],"a":0,"e":"Holat faqat ruxsat etilgan metodlar orqali va invariantni saqlab o‘zgaradi."},
+   {"q":"Java’da qaysi modifier eng tor ko‘rinish sohasini beradi?","o":["private","default","protected","public"],"a":0,"e":"private — faqat shu sinf ichida."},
+   {"q":"Boshqa paketdagi voris sinf ko‘ra oladigan, lekin boshqa paketdagi begona sinf ko‘ra olmaydigan modifier qaysi?","o":["protected","private","default","public"],"a":0,"e":"protected = paket + voris sinflar."},
+   {"q":"Modifiersiz maydonga boshqa paketdan murojaat qilinsa, javac nima deydi?","o":["error: hp is not public in Qahramon; cannot be accessed from outside package","error: hp has private access in Qahramon","Xatosiz","warning: unchecked"],"a":0,"e":"Default daraja — faqat paket ichida."},
+   {"q":"<code>private boolean tirik;</code> uchun JavaBeans kelishuvidagi getter nomi qanday?","o":["isTirik()","getTirik()","tirik()","readTirik()"],"a":0,"e":"boolean maydonlar uchun «is» prefiksi ishlatiladi."},
+   {"q":"<pre class=\"code\">public void setHp(int hp) { hp = hp; }</pre>Bu setter haqida to‘g‘ri fikr:","o":["Kompilyatsiya qilinadi, lekin maydon o‘zgarmaydi","Kompilyatsiya xatosi beradi","Maydonni to‘g‘ri o‘zgartiradi","NullPointerException beradi"],"a":0,"e":"Parametr maydonni to‘sib qo‘ygan; <code>this.hp = hp</code> kerak."},
+   {"q":"C# da <code>public int Daraja { get; private set; }</code> nimani bildiradi?","o":["Tashqaridan faqat o‘qiladi, o‘zgartirish faqat sinf ichida","Hamma joydan o‘zgartirish mumkin","Faqat yoziladi, o‘qilmaydi","Bu maydon emas, metod"],"a":0,"e":"get public, set private."},
+   {"q":"Python’da <code>self.__hp</code> atributi tashqaridan qanday nom bilan mavjud bo‘ladi?","o":["_Qahramon__hp","__hp","hp","private_hp"],"a":0,"e":"Name mangling: sinf nomi qo‘shiladi."},
+   {"q":"Getter ichki <code>ArrayList</code> havolasini to‘g‘ridan-to‘g‘ri qaytarsa, qanday xavf bor?","o":["Tashqi kod private ro‘yxatni o‘zgartira oladi","Kompilyatsiya xatosi","Ro‘yxat avtomatik nusxalanadi","Hech qanday xavf yo‘q"],"a":0,"e":"Nusxa yoki o‘zgarmas ko‘rinish qaytarish kerak."},
+   {"q":"Invariant deganda nima tushuniladi?","o":["Obyekt uchun doim rost bo‘lishi kerak bo‘lgan shart (masalan, balans ≥ 0)","O‘zgarmaydigan o‘zgaruvchi","Private metod","Sinfning nomi"],"a":0,"e":"Inkapsulyatsiya invariantlarni himoya qilish uchun kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Inkapsulyatsiya va ma’lumotlarni yashirish nima?</summary><p>Ma’lumot va metodlarni bitta sinfga birlashtirish va ichki holatga tashqaridan to‘g‘ridan-to‘g‘ri murojaatni cheklash; tashqi kod faqat ochiq metodlar orqali ishlaydi.</p></details>
+    <details class="qa"><summary>Java’ning to‘rt access darajasini ko‘rinish sohasi bilan ayting.</summary><p>private — sinf; default — paket; protected — paket + boshqa paketdagi vorislar; public — hamma joy.</p></details>
+    <details class="qa"><summary>Nima uchun maydonlarni private qilish tavsiya etiladi?</summary><p>Invariantni himoya qilish, o‘zgarishlarni bir joyda nazorat qilish va ichki amalga oshirishni tashqi kodni buzmasdan o‘zgartira olish uchun.</p></details>
+    <details class="qa"><summary>Getter va setter nima? Setter nima uchun tekshiruv qilishi kerak?</summary><p>Getter — maydonni o‘qish, setter — o‘zgartirish metodi. Tekshiruvsiz setter maydonni amalda public qiladi; tekshiruv noto‘g‘ri qiymatni (manfiy HP) rad etadi.</p></details>
+    <details class="qa"><summary>«Tell, don’t ask» tamoyilini misol bilan tushuntiring.</summary><p><code>h.setBalans(h.getBalans() - s)</code> o‘rniga <code>h.tola(s)</code> — qoida (yetarlimi?) sinf ichida qoladi, tashqi kod faqat buyruq beradi.</p></details>
+    <details class="qa"><summary>C# property Java getter/setter’dan nimasi bilan farq qiladi?</summary><p>Tashqaridan maydondek ishlatiladi (<code>q.Hp = 5</code>), lekin ichida get/set bloklari ishlaydi; avto-property bilan qisqa yoziladi.</p></details>
+    <details class="qa"><summary>Python’da yashirish qanday amalga oshiriladi?</summary><p>Kelishuv: <code>_x</code> — ichki; <code>__x</code> — name mangling (<code>_Sinf__x</code>); himoya va tekshiruv — <code>@property</code> orqali.</p></details>
+    <details class="qa"><summary>protected maydon bilan bog‘liq qanday nozik jihat bor?</summary><p>Boshqa paketdagi voris uni faqat o‘zi (this) orqali ishlata oladi, boshqa obyekt havolasi orqali emas; shuningdek protected shu paketga ham ochiq.</p></details>
+    <details class="qa"><summary>Faqat o‘qiladigan maydon qanday yaratiladi (Java, C#, Python)?</summary><p>Java — private final maydon + faqat getter (yoki record); C# — <code>{ get; }</code> yoki <code>private set</code>; Python — setter’siz <code>@property</code>.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Access modifierlarni o‘rganish»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi sinfni Java’da inkapsulyatsiya qoidalari bilan yozing: barcha maydonlar private, kamida 2 ta tekshiruvli setter yoki ma’noli o‘zgartiruvchi metod, kamida 1 ta faqat o‘qiladigan maydon.</li>
+    <li>Ikki paket yarating (masalan, <code>model</code> va <code>app</code>) va private, default, protected, public a’zolarga boshqa paketdan murojaat qilib ko‘ring. Har bir holat uchun javac xabarini jadvalga yozing.</li>
+    <li>Xuddi shu sinfni Python’da <code>@property</code> bilan yozing va Java/C#/Python access mexanizmlarini taqqoslovchi qisqa xulosa (1 sahifa) tayyorlang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Bank kartasi: balans ≥ 0, PIN 4 xonali, 3 marta noto‘g‘ri PIN — bloklanadi.","Talaba: ballar 0..100, guruh nomi bo‘sh emas, o‘rtacha ball faqat o‘qiladi.","Termostat: harorat 10..30 oralig‘ida, rejim («isitish»/«sovutish») faqat metod orqali o‘zgaradi.","Ombor mahsuloti: soni ≥ 0, narx > 0, sotish(n) mavjud miqdordan oshmaydi.","Avtobus: yo‘lovchilar 0..sig‘im, chiqish/tushish metodlari, sig‘im faqat o‘qiladi.","Telefon batareyasi: foiz 0..100, zaryadlash va sarflash metodlari, «tejamkor rejim» 20% dan pastda yoqiladi.","Futbol hisobi: gollar manfiy bo‘lmaydi, o‘yin tugagach hisob o‘zgarmaydi.","Kutubxona kitobi: holat (javonda/berilgan), berish faqat javonda bo‘lsa, muallif o‘zgarmas.","Parol: kamida 8 belgi va 1 raqam, parolni o‘qib bo‘lmaydi, faqat tekshirish(urinish) metodi.","Sport zali abonementi: qolgan tashriflar ≥ 0, muddati o‘tgach tashrif rad etiladi.","Elektron hisoblagich: ko‘rsatkich faqat oshadi, tarif > 0, to‘lov summasi hisoblanadi.","O‘yin qahramoni: hp 0..maxHp, oltin ≥ 0, daraja faqat tajriba orqali oshadi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Java sinfi to‘liq inkapsulyatsiyalangan, invariantlar buzilmaydi</td><td>2</td></tr>
+    <tr><td>Ikki paketli tajriba va javac xabarlari jadvali</td><td>1</td></tr>
+    <tr><td>Python @property varianti to‘g‘ri ishlaydi</td><td>1</td></tr>
+    <tr><td>Java / C# / Python taqqoslash xulosasi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Inkapsulyatsiya</b>Ma’lumot + metodlar birga; ichki holat yashirin, tashqariga faqat interfeys.</div>
+    <div><b>To‘rt daraja</b>private ⊂ default ⊂ protected ⊂ public.</div>
+    <div><b>javac himoyasi</b>«has private access», «is not public … outside package», «has protected access».</div>
+    <div><b>Tamoyillar</b>Maydon private, eng kam ruxsat, invariantni saqlash, «Tell, don’t ask».</div>
+    <div><b>Getter/setter</b>getX / setX / isX; setter tekshiradi; this.x = x ni unutmang.</div>
+    <div><b>C# property</b><code>Hp { get; private set; }</code> — maydondek ko‘rinadi, metoddek ishlaydi.</div>
+    <div><b>Python</b><code>_x</code>, <code>__x</code> (name mangling) va <code>@property</code>.</div>
+    <div><b>Ehtiyot</b>Ichki ro‘yxat havolasini qaytarmang; o‘zgarmas obyektlar — eng ishonchli.</div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var KW=/^(public|private|protected|class|static|void|new|return|if|else|for|while|do|int|double|boolean|char|long|float|byte|short|this|null|true|false|extends|implements|interface|abstract|final|package|import|try|catch|finally|throw|throws|var|record|super|switch|case|break|continue|enum|instanceof|get|set|value|string)$/;
+  var TB=/^(String|System|Math|Object|Integer|Double|Scanner|ArrayList|List|IllegalArgumentException|Console)$/;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function boya(t){
+    var re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?[dDfFlL]?\b)|(@?[A-Za-z_]\w*)/g, out='', last=0, m;
+    while((m=re.exec(t))){ out+=esc(t.slice(last,m.index)); var s=m[0], c='';
+      if(m[1]) c='tc'; else if(m[2]) c='ts'; else if(m[3]) c='tn'; else if(KW.test(s)) c='tk'; else if(TB.test(s)||s.charAt(0)==='@') c='tb';
+      out+=c?'<span class="'+c+'">'+esc(s)+'</span>':esc(s); last=re.lastIndex; }
+    return out+esc(t.slice(last));
+  }
+  document.querySelectorAll('pre.code.jv').forEach(function(p){
+    var cap=p.querySelector('.code-cap'), h=cap?cap.outerHTML:''; if(cap) cap.parentNode.removeChild(cap);
+    p.innerHTML=h+boya(p.textContent);
+  });
+})();
+</script>

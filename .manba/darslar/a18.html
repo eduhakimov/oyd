@@ -1,0 +1,929 @@
+<!--meta
+{
+  "lead": "Bugun konsoldan chiqib, «haqiqiy» oynali ilova yaratamiz. Avval Java Swing’da <b>stipendiya kalkulyatori</b>ni MVC tamoyili bilan quramiz: mantiq — alohida model sinfida, oyna — faqat ko‘rinish va boshqaruv. So‘ng <b>GUI quruvchi</b> simulyatorida o‘z formangizni yig‘ib, tayyor Java kodini olasiz, Python tkinter’da brauzerning o‘zida ishlaydigan oynalar yasaysiz va 6 ta model topshirig‘i hamda «XO» o‘yini boss-loyihasini avtomatik testlar bilan bajarasiz.",
+  "goals": [
+    "JFrame, JPanel, JLabel, JTextField, JButton, JCheckBox, JList va JOptionPane yordamida oynali ilova yig‘a olasiz",
+    "GridLayout va BorderLayout’ni birlashtirib, oynani tartibli joylashtira olasiz",
+    "tinglovchilar orqali kiritishni qabul qilib, xatolarni JOptionPane bilan ko‘rsata olasiz",
+    "ilovani Model va View/Controller qismlariga ajratib, modelni oynasiz testlay olasiz",
+    "DefaultListModel kabi kuzatiladigan modellar ro‘yxatni avtomatik yangilashini tushuntira olasiz",
+    "Python tkinter’da xuddi shu tamoyillar bilan ishlaydigan oyna yarata olasiz"
+  ],
+  "z": "Mantiq alohida, oyna alohida",
+  "pyto": "Laboratoriya qoidasi: <b>avval model, keyin oyna</b>. Hisob-kitobni oynasiz yozib, testdan o‘tkazing — oyna esa faqat «kiritish → model → natijani ko‘rsatish» vazifasini bajaruvchi yupqa qobiq bo‘lsin. Shunda tugmalar qanchalik ko‘paymasin, xatolar ko‘paymaydi."
+}
+-->
+<style>
+  .a18-win{display:inline-block;max-width:100%;border:1px solid #8a93a6;border-radius:8px;overflow:hidden;background:#eeeeee;color:#111;font:13px "Segoe UI",Tahoma,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.35);vertical-align:top;position:relative}
+  .a18-win .tb{display:flex;align-items:center;justify-content:space-between;gap:24px;background:#fff;border-bottom:1px solid #d6d9df;padding:6px 10px;font-size:12px}
+  .a18-win .tb b{font-weight:600}
+  .a18-win .tb span{display:flex;gap:14px;color:#444;align-items:center}
+  .a18-win .mx{display:inline-block;width:9px;height:9px;border:1.3px solid #444}
+  .a18-win .bd{padding:12px}
+  .a18-win input[type=text]{font:inherit;padding:3px 5px;border:1px solid #7a7a7a;border-radius:2px;background:#fff;color:#111;width:100%;box-sizing:border-box}
+  .a18-win button{font:inherit;padding:4px 12px;border:1px solid #adadad;border-radius:3px;background:#e1e1e1;color:#111;cursor:pointer}
+  .a18-win button:hover{background:#e5f1fb;border-color:#0078d7}
+  .a18-win select{font:inherit;color:#111;background:#fff}
+  .a18-win label{display:flex;align-items:center;gap:4px}
+  .a18-win .gr{display:grid;grid-template-columns:auto 130px;gap:6px;align-items:center}
+  .a18-win .res{margin-top:10px;text-align:center;font-size:14px;min-height:20px}
+  .a18-win .list{background:#fff;border:1px solid #7a7a7a;min-height:110px;padding:2px;margin-top:6px}
+  .a18-win .list div{padding:2px 6px;cursor:pointer}
+  .a18-win .list div.sel{background:#0078d7;color:#fff}
+  .a18-dlg{position:absolute;inset:0;background:rgba(0,0,0,.25);display:none;align-items:center;justify-content:center}
+  .a18-dlg .d{background:#f0f0f0;border:1px solid #888;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.4);min-width:240px}
+  .a18-dlg .d .tb{border-radius:6px 6px 0 0}
+  .a18-dlg .d .m{display:flex;gap:10px;align-items:center;padding:14px}
+  .a18-dlg .d .ic{width:28px;height:28px;border-radius:50%;background:#d93025;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .a18-dlg .d .ic.w{background:#f2b600;color:#111}
+  .a18-dlg .d .f{text-align:right;padding:0 14px 12px}
+  #a18-q .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+  #a18-q .ctl input,#a18-q .ctl select{font:inherit}
+  #a18-q .g2{display:grid;grid-template-columns:1fr 1.1fr;gap:12px;align-items:start}
+  @media (max-width:760px){#a18-q .g2{grid-template-columns:1fr}}
+  #a18-q .pv.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+  #a18-q .pv.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
+  #a18-q .pv.box{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  #a18-q pre{margin:0;max-height:330px}
+</style>
+
+<div class="hook"><b class="q">Guruh sardori har oy 25 kishining stipendiyasini Excel’da qo‘lda hisoblaydi. Unga 10 daqiqada qanday yordam berasiz?</b><p>Kichik oyna: ball kiritiladi, «faol talaba» belgilanadi, tugma bosiladi — natija tayyor. Noto‘g‘ri qiymat kiritilsa — tushunarli xato oynasi. Bu oddiy tuyuladi, ammo ichida bugungi kursning hamma g‘oyalari bor: sinflar va obyektlar, inkapsulyatsiya, interfeyslar (tinglovchilar), istisnolar, Observer va MVC. Bugun aynan shunday ilovani noldan quramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"JFrame","d":"Sarlavha, ramka va yopish tugmasiga ega asosiy oyna. Ichidagi tarkib <code>getContentPane()</code> konteynerida."},
+   {"t":"JPanel","d":"Komponentlarni guruhlash uchun «ko‘rinmas» konteyner; o‘z joylashuv menejeriga ega bo‘ladi."},
+   {"t":"JTextField / JCheckBox","d":"Bir qatorli matn maydoni (<code>getText()</code>) va belgilash katagi (<code>isSelected()</code>)."},
+   {"t":"JOptionPane","d":"Tayyor muloqot oynalari: <code>showMessageDialog</code> (xabar), <code>showConfirmDialog</code> (ha/yo‘q), <code>showInputDialog</code> (kiritish)."},
+   {"t":"JList + DefaultListModel","d":"Ro‘yxat komponenti va uning kuzatiladigan modeli: modelga element qo‘shilsa, JList o‘zini o‘zi qayta chizadi (Observer)."},
+   {"t":"MVC","d":"Model — ma’lumot va qoidalar; View — ko‘rinish; Controller — foydalanuvchi harakatini modelga yetkazuvchi qism. Swing’da View va Controller ko‘pincha bitta sinfda."},
+   {"t":"invokeLater","d":"<code>SwingUtilities.invokeLater(...)</code> — kodni EDT (UI oqimi)da bajarish. Oyna doim shu orqali yaratiladi."},
+   {"t":"tkinter","d":"Python’ning standart GUI kutubxonasi: <code>Tk</code> (oyna), <code>Label</code>, <code>Entry</code>, <code>Button(command=...)</code>, <code>grid()</code>/<code>pack()</code>."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Java Swing kutubxonasi yordamida MVC tamoyiliga asoslangan oynali ilova yaratish: komponentlarni joylashtirish, hodisalarni qayta ishlash, kiritishni tekshirish va mantiqni oynadan ajratib testlash ko‘nikmalarini shakllantirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter; JDK 17+ (Swing JDK tarkibida); IntelliJ IDEA (bepul rejim; ixtiyoriy: GUI Designer) yoki VS Code; JavaFX uchun — OpenJFX SDK; shu sahifadagi GUI quruvchi va Python tkinter vidjetlari.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmadagi komponentlar jadvalini ko‘rib chiqing.</li>
+    <li>Namunaviy topshiriq 1: <code>StipendiyaModel</code> ni yozing va <code>ModelSinov</code> bilan oynasiz tekshiring; so‘ng <code>StipendiyaOyna</code> ni yozib, ishga tushiring.</li>
+    <li>Namunaviy topshiriq 2: <code>JList</code> + <code>DefaultListModel</code> asosidagi vazifalar ro‘yxatini yozing.</li>
+    <li>GUI quruvchi simulyatorida o‘z variantingiz formasini yig‘ing va hosil bo‘lgan kodni IDE’da ishga tushiring.</li>
+    <li>tkinter vidjetlarida oynalarni brauzerda sinang; 6 ta model topshirig‘i va XO boss’ini <b>Tekshirish</b> bilan bajaring.</li>
+    <li>Hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Stipendiya kalkulyatori: Model va Oyna kodlari, 3 xil kiritish bilan oyna skrinshotlari (shu jumladan xato oynasi)</li>
+    <li data-pts="1">Komponentlar daraxti chizmasi (JFrame → JPanel → …) va qo‘llangan joylashuv menejerlari</li>
+    <li data-pts="1">Vazifalar ro‘yxati ilovasi (JList) yoki GUI quruvchida yig‘ilgan o‘z formangiz kodi va skrinshoti</li>
+    <li data-pts="1">Python model topshiriqlari va XO boss natijalari (yashil testlar), qisqa xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">18.1-jadval. Eng kerakli komponentlar: Swing, JavaFX va tkinter</div>
+  <table><thead><tr><th>Vazifa</th><th>Swing</th><th>Asosiy metodlar</th><th>JavaFX</th><th>tkinter</th></tr></thead><tbody>
+    <tr><td>Oyna</td><td><code>JFrame</code></td><td><code>setTitle</code>, <code>pack</code>, <code>setVisible</code></td><td><code>Stage</code></td><td><code>Tk()</code></td></tr>
+    <tr><td>Yozuv</td><td><code>JLabel</code></td><td><code>setText</code></td><td><code>Label</code></td><td><code>Label</code></td></tr>
+    <tr><td>Matn maydoni</td><td><code>JTextField</code></td><td><code>getText</code>, <code>setText</code></td><td><code>TextField</code></td><td><code>Entry</code> (<code>get</code>)</td></tr>
+    <tr><td>Tugma</td><td><code>JButton</code></td><td><code>addActionListener</code></td><td><code>Button.setOnAction</code></td><td><code>Button(command=f)</code></td></tr>
+    <tr><td>Belgilash katagi</td><td><code>JCheckBox</code></td><td><code>isSelected</code></td><td><code>CheckBox</code></td><td><code>Checkbutton(variable=v)</code></td></tr>
+    <tr><td>Bittasini tanlash</td><td><code>JRadioButton</code> + <code>ButtonGroup</code></td><td><code>isSelected</code></td><td><code>RadioButton</code> + <code>ToggleGroup</code></td><td><code>Radiobutton</code></td></tr>
+    <tr><td>Ochiluvchi ro‘yxat</td><td><code>JComboBox&lt;String&gt;</code></td><td><code>getSelectedItem</code></td><td><code>ComboBox</code></td><td><code>ttk.Combobox</code></td></tr>
+    <tr><td>Ro‘yxat</td><td><code>JList</code> + <code>DefaultListModel</code></td><td><code>addElement</code>, <code>getSelectedIndex</code></td><td><code>ListView</code> + <code>ObservableList</code></td><td><code>Listbox</code></td></tr>
+    <tr><td>Ko‘p qatorli matn</td><td><code>JTextArea</code> (+ <code>JScrollPane</code>)</td><td><code>append</code></td><td><code>TextArea</code></td><td><code>Text</code></td></tr>
+    <tr><td>Xabar oynasi</td><td><code>JOptionPane</code></td><td><code>showMessageDialog</code></td><td><code>Alert</code></td><td><code>messagebox.showinfo</code></td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Eslatma</span><p>Ma’ruzadan: barcha UI ishi EDT’da (<code>invokeLater</code>), og‘ir ish — <code>SwingWorker</code>da. <code>pack()</code> oynani komponentlarning «afzal» o‘lchamiga moslaydi — <code>setSize()</code> o‘rniga ko‘pincha shu qulayroq.</p></div>
+</section>
+
+<section class="sec" data-toc="GUI ilova" data-sub="18-laboratoriya">
+  <h2>GUI ilova yaratish</h2>
+  <p class="lead-p">Ikki namunaviy topshiriq: stipendiya kalkulyatori (forma + hisob + xato oynasi) va vazifalar ro‘yxati (JList + kuzatiladigan model). Har birida — Java kodi, ishlaydigan nusxa-oyna va oynasiz sinov.</p>
+
+  <h3>Namunaviy topshiriq 1. Stipendiya kalkulyatori (MVC)</h3>
+  <p><b>Darslik qoidasi</b> (o‘quv misoli): o‘rtacha ball 0..100, bazaviy summa musbat. Ball 71 dan kam — stipendiya yo‘q; 71 va undan yuqori — bazaviy summa; 86 va undan yuqori — yana +20%; «faol talaba» (stipendiyaga loyiq bo‘lsa) — yana bazaviyning +10%i.</p>
+  <ol class="steps">
+    <li><div class="st-title">Model — oynasiz</div><p><code>StipendiyaModel.hisobla(ball, bazaviy, faol)</code>: faqat hisob va tekshiruv, <code>javax.swing</code> importi yo‘q.</p></li>
+    <li><div class="st-title">Modelni sinash</div><p><code>ModelSinov</code> bilan 4 ta holatni konsolda tekshiring — oyna hali yo‘q!</p></li>
+    <li><div class="st-title">View</div><p><code>GridLayout(3, 2)</code> panel (yozuv + maydon juftlari) va pastda natija yorlig‘i (<code>BorderLayout.SOUTH</code>).</p></li>
+    <li><div class="st-title">Controller</div><p>Tugma va Enter tinglovchisi: matnni songa aylantiradi, modelni chaqiradi, natijani yoki <code>JOptionPane</code> xatosini ko‘rsatadi.</p></li>
+  </ol>
+  <div class="grid c2">
+    <div><pre class="code" data-lang="java"><span class="code-cap">StipendiyaModel.java</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">StipendiyaModel</span> {
+    <span class="tk">public</span> <span class="tk">long</span> hisobla(<span class="tk">int</span> ball, <span class="tk">long</span> bazaviy, <span class="tk">boolean</span> faol) {
+        <span class="tk">if</span> (ball &lt; <span class="tn">0</span> || ball &gt; <span class="tn">100</span>)
+            <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(<span class="ts">"Ball 0..100 bo'lishi kerak"</span>);
+        <span class="tk">if</span> (bazaviy &lt;= <span class="tn">0</span>)
+            <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(<span class="ts">"Bazaviy summa musbat bo'lishi kerak"</span>);
+        <span class="tk">if</span> (ball &lt; <span class="tn">71</span>) <span class="tk">return</span> <span class="tn">0</span>;
+        <span class="tk">long</span> summa = bazaviy;
+        <span class="tk">if</span> (ball &gt;= <span class="tn">86</span>) summa += bazaviy * <span class="tn">20</span> / <span class="tn">100</span>;
+        <span class="tk">if</span> (faol) summa += bazaviy * <span class="tn">10</span> / <span class="tn">100</span>;
+        <span class="tk">return</span> summa;
+    }
+}</pre></div>
+    <div><pre class="code" data-lang="java"><span class="code-cap">ModelSinov.java — oynasiz sinov</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">ModelSinov</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">StipendiyaModel</span> m = <span class="tk">new</span> <span class="tb">StipendiyaModel</span>();
+        <span class="tb">System</span>.out.println(m.hisobla(<span class="tn">92</span>, <span class="tn">700000</span>, <span class="tk">true</span>));
+        <span class="tb">System</span>.out.println(m.hisobla(<span class="tn">75</span>, <span class="tn">700000</span>, <span class="tk">false</span>));
+        <span class="tb">System</span>.out.println(m.hisobla(<span class="tn">60</span>, <span class="tn">700000</span>, <span class="tk">true</span>));
+        <span class="tk">try</span> {
+            m.hisobla(<span class="tn">105</span>, <span class="tn">700000</span>, <span class="tk">false</span>);
+        } <span class="tk">catch</span> (<span class="tb">IllegalArgumentException</span> e) {
+            <span class="tb">System</span>.out.println(<span class="ts">"Xato: "</span> + e.getMessage());
+        }
+    }
+}</pre>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>java ModelSinov</span></div><pre>910000
+700000
+0
+Xato: Ball 0..100 bo'lishi kerak</pre></div></div>
+  </div>
+  <pre class="code" data-lang="java"><span class="code-cap">StipendiyaOyna.java — View + Controller</span><span class="tk">import</span> javax.swing.*;
+<span class="tk">import</span> java.awt.*;
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">StipendiyaOyna</span> {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">StipendiyaModel</span> model = <span class="tk">new</span> <span class="tb">StipendiyaModel</span>();
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">JFrame</span> oyna = <span class="tk">new</span> <span class="tb">JFrame</span>("<span class="tb">Stipendiya</span> kalkulyatori");
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">JTextField</span> ballMaydon = <span class="tk">new</span> <span class="tb">JTextField</span>(<span class="tn">8</span>);
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">JTextField</span> bazaMaydon = <span class="tk">new</span> <span class="tb">JTextField</span>(<span class="ts">"700000"</span>, <span class="tn">8</span>);
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">JCheckBox</span> faolBelgi = <span class="tk">new</span> <span class="tb">JCheckBox</span>(<span class="ts">"Faol talaba (+10%)"</span>);
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">JLabel</span> natija = <span class="tk">new</span> <span class="tb">JLabel</span>(<span class="ts">"Natija: —"</span>, <span class="tb">SwingConstants</span>.<span class="tb">CENTER</span>);
+
+    <span class="tk">public</span> <span class="tb">StipendiyaOyna</span>() {
+        <span class="tb">JPanel</span> forma = <span class="tk">new</span> <span class="tb">JPanel</span>(<span class="tk">new</span> <span class="tb">GridLayout</span>(<span class="tn">3</span>, <span class="tn">2</span>, <span class="tn">6</span>, <span class="tn">6</span>));
+        forma.add(<span class="tk">new</span> <span class="tb">JLabel</span>(<span class="ts">"O'rtacha ball:"</span>));
+        forma.add(ballMaydon);
+        forma.add(<span class="tk">new</span> <span class="tb">JLabel</span>(<span class="ts">"Bazaviy summa:"</span>));
+        forma.add(bazaMaydon);
+        forma.add(faolBelgi);
+        <span class="tb">JButton</span> tugma = <span class="tk">new</span> <span class="tb">JButton</span>(<span class="ts">"Hisoblash"</span>);
+        forma.add(tugma);
+
+        tugma.addActionListener(e -&gt; hisobla());        <span class="tc">// Controller</span>
+        ballMaydon.addActionListener(e -&gt; hisobla());   <span class="tc">// Enter bosilganda ham</span>
+
+        <span class="tb">JPanel</span> ildiz = <span class="tk">new</span> <span class="tb">JPanel</span>(<span class="tk">new</span> <span class="tb">BorderLayout</span>(<span class="tn">10</span>, <span class="tn">10</span>));
+        ildiz.setBorder(<span class="tb">BorderFactory</span>.createEmptyBorder(<span class="tn">12</span>, <span class="tn">12</span>, <span class="tn">12</span>, <span class="tn">12</span>));
+        ildiz.add(forma, <span class="tb">BorderLayout</span>.<span class="tb">CENTER</span>);
+        ildiz.add(natija, <span class="tb">BorderLayout</span>.<span class="tb">SOUTH</span>);
+        oyna.setContentPane(ildiz);
+        oyna.setDefaultCloseOperation(<span class="tb">JFrame</span>.<span class="tb">EXIT_ON_CLOSE</span>);
+        oyna.pack();
+        oyna.setLocationRelativeTo(<span class="tk">null</span>);
+    }
+
+    <span class="tk">private</span> <span class="tk">void</span> hisobla() {
+        <span class="tk">try</span> {
+            <span class="tk">int</span> ball = <span class="tb">Integer</span>.parseInt(ballMaydon.getText().trim());
+            <span class="tk">long</span> baza = <span class="tb">Long</span>.parseLong(bazaMaydon.getText().trim());
+            <span class="tk">long</span> s = model.hisobla(ball, baza, faolBelgi.isSelected());
+            natija.setText(s == <span class="tn">0</span> ? "<span class="tb">Stipendiya</span> tayinlanmaydi<span class="ts">" : "</span><span class="tb">Stipendiya</span>: <span class="ts">" + s + "</span> so'm");
+        } <span class="tk">catch</span> (<span class="tb">NumberFormatException</span> ex) {
+            <span class="tb">JOptionPane</span>.showMessageDialog(oyna, "<span class="tb">Faqat</span> butun son kiriting!<span class="ts">",
+                    "</span><span class="tb">Xato</span>", <span class="tb">JOptionPane</span>.<span class="tb">ERROR_MESSAGE</span>);
+        } <span class="tk">catch</span> (<span class="tb">IllegalArgumentException</span> ex) {
+            <span class="tb">JOptionPane</span>.showMessageDialog(oyna, ex.getMessage(),
+                    "<span class="tb">Ogohlantirish</span>", <span class="tb">JOptionPane</span>.<span class="tb">WARNING_MESSAGE</span>);
+        }
+    }
+
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">SwingUtilities</span>.invokeLater(() -&gt; <span class="tk">new</span> <span class="tb">StipendiyaOyna</span>().oyna.setVisible(<span class="tk">true</span>));
+    }
+}</pre>
+  <p><b>Natija oynasi</b> — Windows’dagi ko‘rinishning aniq nusxasi, xuddi Java ilovasidek ishlaydi. Sinab ko‘ring: 92 + «faol» → 910 000; 75 → 700 000; 60 → stipendiya yo‘q; 105 → ogohlantirish; «abc» → xato oynasi. Catch bloklari tartibiga e’tibor bering: <code>NumberFormatException</code> — <code>IllegalArgumentException</code>ning vorisi, shuning uchun u <b>birinchi</b> turadi.</p>
+  <div class="a18-win" id="a18-w1">
+    <div class="tb"><b>Stipendiya kalkulyatori</b><span>–<i class="mx"></i>✕</span></div>
+    <div class="bd" style="width:300px;max-width:100%">
+      <div class="gr">
+        <span>O'rtacha ball:</span><input type="text" class="a18-b" value="92" aria-label="Ball">
+        <span>Bazaviy summa:</span><input type="text" class="a18-z" value="700000" aria-label="Bazaviy summa">
+        <label><input type="checkbox" class="a18-f" checked> Faol talaba (+10%)</label><button type="button" class="a18-h">Hisoblash</button>
+      </div>
+      <div class="res a18-r">Natija: —</div>
+    </div>
+    <div class="a18-dlg"><div class="d"><div class="tb"><b class="a18-dt">Xato</b><span>✕</span></div><div class="m"><div class="ic a18-di">!</div><span class="a18-dm"></span></div><div class="f"><button type="button" class="a18-ok">OK</button></div></div></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a18-w1'); if(!w) return;
+    var dlg=w.querySelector('.a18-dlg');
+    function oyna(t,m,ogoh){ w.querySelector('.a18-dt').textContent=t; w.querySelector('.a18-dm').textContent=m; w.querySelector('.a18-di').className='ic a18-di'+(ogoh?' w':''); dlg.style.display='flex'; }
+    function hisobla(){
+      var bs=w.querySelector('.a18-b').value.trim(), zs=w.querySelector('.a18-z').value.trim();
+      if(!/^-?\d+$/.test(bs)||!/^-?\d+$/.test(zs)){ oyna('Xato','Faqat butun son kiriting!',false); return; }
+      var b=parseInt(bs,10), z=parseInt(zs,10), f=w.querySelector('.a18-f').checked;
+      if(b<0||b>100){ oyna('Ogohlantirish','Ball 0..100 bo\'lishi kerak',true); return; }
+      if(z<=0){ oyna('Ogohlantirish','Bazaviy summa musbat bo\'lishi kerak',true); return; }
+      var s=0; if(b>=71){ s=z; if(b>=86) s+=Math.floor(z*20/100); if(f) s+=Math.floor(z*10/100); }
+      w.querySelector('.a18-r').textContent = s===0?'Stipendiya tayinlanmaydi':'Stipendiya: '+s+' so\'m';
+    }
+    w.querySelector('.a18-h').addEventListener('click',hisobla);
+    w.querySelector('.a18-b').addEventListener('keydown',function(e){ if(e.key==='Enter') hisobla(); });
+    w.querySelector('.a18-ok').addEventListener('click',function(){ dlg.style.display='none'; });
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 2. Vazifalar ro‘yxati: JList va kuzatiladigan model</h3>
+  <p><code>JList</code> ma’lumotni o‘zida saqlamaydi — u <code>ListModel</code>ni ko‘rsatadi. <code>DefaultListModel</code>ga element qo‘shsangiz, model o‘z tinglovchilariga (JList’ga) <code>ListDataEvent</code> yuboradi va ro‘yxat o‘zini qayta chizadi. Bu — o‘tgan laboratoriyadagi Observer’ning Swing ichidagi ko‘rinishi: biz <code>repaint()</code> ni umuman chaqirmaymiz.</p>
+  <pre class="code" data-lang="java"><span class="code-cap">Vazifalar.java</span><span class="tk">import</span> javax.swing.*;
+<span class="tk">import</span> java.awt.*;
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Vazifalar</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">SwingUtilities</span>.invokeLater(() -&gt; {
+            <span class="tb">DefaultListModel</span>&lt;<span class="tb">String</span>&gt; model = <span class="tk">new</span> <span class="tb">DefaultListModel</span>&lt;&gt;();   <span class="tc">// Model (Subject)</span>
+            <span class="tb">JList</span>&lt;<span class="tb">String</span>&gt; royxat = <span class="tk">new</span> <span class="tb">JList</span>&lt;&gt;(model);                    <span class="tc">// View (Observer)</span>
+            <span class="tb">JTextField</span> maydon = <span class="tk">new</span> <span class="tb">JTextField</span>(<span class="tn">14</span>);
+            <span class="tb">JButton</span> qosh = <span class="tk">new</span> <span class="tb">JButton</span>(<span class="ts">"Qo'shish"</span>);
+            <span class="tb">JButton</span> ochir = <span class="tk">new</span> <span class="tb">JButton</span>(<span class="ts">"O'chirish"</span>);
+
+            qosh.addActionListener(e -&gt; {
+                <span class="tb">String</span> t = maydon.getText().trim();
+                <span class="tk">if</span> (!t.isEmpty()) { model.addElement(t); maydon.setText(<span class="ts">""</span>); }
+            });
+            maydon.addActionListener(e -&gt; qosh.doClick());               <span class="tc">// Enter = Qo'shish</span>
+            ochir.addActionListener(e -&gt; {
+                <span class="tk">int</span> i = royxat.getSelectedIndex();
+                <span class="tk">if</span> (i &gt;= <span class="tn">0</span>) model.remove(i);
+                <span class="tk">else</span> <span class="tb">JOptionPane</span>.showMessageDialog(<span class="tk">null</span>, "<span class="tb">Avval</span> vazifani tanlang");
+            });
+
+            <span class="tb">JPanel</span> yuqori = <span class="tk">new</span> <span class="tb">JPanel</span>(<span class="tk">new</span> <span class="tb">FlowLayout</span>(<span class="tb">FlowLayout</span>.<span class="tb">LEFT</span>));
+            yuqori.add(maydon);
+            yuqori.add(qosh);
+            <span class="tb">JFrame</span> f = <span class="tk">new</span> <span class="tb">JFrame</span>(<span class="ts">"Vazifalar"</span>);
+            f.add(yuqori, <span class="tb">BorderLayout</span>.<span class="tb">NORTH</span>);
+            f.add(<span class="tk">new</span> <span class="tb">JScrollPane</span>(royxat), <span class="tb">BorderLayout</span>.<span class="tb">CENTER</span>);
+            f.add(ochir, <span class="tb">BorderLayout</span>.<span class="tb">SOUTH</span>);
+            f.setDefaultCloseOperation(<span class="tb">JFrame</span>.<span class="tb">EXIT_ON_CLOSE</span>);
+            f.setSize(<span class="tn">360</span>, <span class="tn">260</span>);
+            f.setVisible(<span class="tk">true</span>);
+        });
+    }
+}</pre>
+  <div class="a18-win" id="a18-w2">
+    <div class="tb"><b>Vazifalar</b><span>–<i class="mx"></i>✕</span></div>
+    <div class="bd" style="width:330px;max-width:100%">
+      <div style="display:flex;gap:6px"><input type="text" class="a18-t" placeholder="" aria-label="Vazifa"><button type="button" class="a18-q">Qo'shish</button></div>
+      <div class="list a18-l"></div>
+      <div style="margin-top:6px"><button type="button" class="a18-o" style="width:100%">O'chirish</button></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a18-w2'); if(!w) return;
+    var model=['Java 17 o‘rnatish','16-lab hisobotini yuborish'], sel=-1;
+    function chiz(){ var L=w.querySelector('.a18-l'); L.innerHTML=''; model.forEach(function(t,i){ var d=document.createElement('div'); d.textContent=t; if(i===sel) d.className='sel'; d.addEventListener('click',function(){ sel=i; chiz(); }); L.appendChild(d); }); }
+    function qosh(){ var inp=w.querySelector('.a18-t'), t=inp.value.trim(); if(t){ model.push(t); inp.value=''; chiz(); } }
+    w.querySelector('.a18-q').addEventListener('click',qosh);
+    w.querySelector('.a18-t').addEventListener('keydown',function(e){ if(e.key==='Enter') qosh(); });
+    w.querySelector('.a18-o').addEventListener('click',function(){ if(sel>=0){ model.splice(sel,1); sel=-1; chiz(); } else alert('Avval vazifani tanlang'); });
+    chiz();
+  })();
+  </script>
+
+  <h3>Simulyator: GUI quruvchi</h3>
+  <p>IntelliJ’dagi GUI Designer yoki NetBeans «Matisse» kabi vizual quruvchilar aslida shunday ishlaydi: siz komponentlarni tanlaysiz, ular esa Java kodini <b>generatsiya</b> qiladi. Joylashuv menejerini tanlang, komponent qo‘shing (matnini yozib) — o‘ngda tayyor, kompilyatsiya bo‘ladigan kod paydo bo‘ladi. <code>JComboBox</code> uchun variantlarni vergul bilan yozing.</p>
+  <div class="card" id="a18-q">
+    <div class="ctl">
+      <label>Oyna sarlavhasi: <input type="text" class="a18-sar" value="Ro‘yxatdan o‘tish" style="width:160px"></label>
+      <label>Joylashuv: <select class="a18-lay"><option value="grid">GridLayout(0, 2)</option><option value="flow">FlowLayout</option><option value="box">BoxLayout (Y_AXIS)</option></select></label>
+    </div>
+    <div class="ctl">
+      <label>Matn: <input type="text" class="a18-mt" value="Ism:" style="width:160px"></label>
+      <button class="btn sm" type="button" data-k="JLabel">+ JLabel</button>
+      <button class="btn sm" type="button" data-k="JTextField">+ JTextField</button>
+      <button class="btn sm" type="button" data-k="JButton">+ JButton</button>
+      <button class="btn sm" type="button" data-k="JCheckBox">+ JCheckBox</button>
+      <button class="btn sm" type="button" data-k="JComboBox">+ JComboBox</button>
+      <button class="btn sm" type="button" data-k="del">Oxirgisini o‘chirish</button>
+      <button class="btn sm" type="button" data-k="clr">Tozalash</button>
+    </div>
+    <div class="g2">
+      <div><div class="a18-win"><div class="tb"><b class="a18-pt">Ro‘yxatdan o‘tish</b><span>–<i class="mx"></i>✕</span></div><div class="bd" style="min-width:260px"><div class="pv grid a18-pv"></div></div></div>
+        <p class="a18-iz" style="color:var(--text-2);font-size:.9rem"></p></div>
+      <pre class="code a18-kod"></pre>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a18-q'); if(!w) return;
+    var K=[{k:'JLabel',m:'Ism:'},{k:'JTextField',m:''},{k:'JLabel',m:'Telefon:'},{k:'JTextField',m:'+998'},{k:'JCheckBox',m:'Shartlarga roziman'},{k:'JButton',m:'Yuborish'}];
+    function q(s){ return '"'+String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'; }
+    function chiz(){
+      var lay=w.querySelector('.a18-lay').value, sar=w.querySelector('.a18-sar').value||'Oyna', pv=w.querySelector('.a18-pv');
+      w.querySelector('.a18-pt').textContent=sar; pv.className='pv '+lay+' a18-pv'; pv.innerHTML='';
+      var sana={}, satr=[];
+      K.forEach(function(c){ var e;
+        if(c.k==='JLabel'){ e=document.createElement('span'); e.textContent=c.m||' '; }
+        else if(c.k==='JTextField'){ e=document.createElement('input'); e.type='text'; e.value=c.m; e.style.width=lay==='flow'?'110px':'100%'; }
+        else if(c.k==='JButton'){ e=document.createElement('button'); e.type='button'; e.textContent=c.m||'OK'; }
+        else if(c.k==='JCheckBox'){ e=document.createElement('label'); e.innerHTML='<input type="checkbox"> '; e.appendChild(document.createTextNode(c.m)); }
+        else { e=document.createElement('select'); (c.m||'Variant 1, Variant 2').split(',').forEach(function(v){ var o=document.createElement('option'); o.textContent=v.trim(); e.appendChild(o); }); }
+        pv.appendChild(e);
+        var pre={JLabel:'yorliq',JTextField:'maydon',JButton:'tugma',JCheckBox:'belgi',JComboBox:'tanlov'}[c.k]; sana[pre]=(sana[pre]||0)+1; var nom=pre+sana[pre];
+        if(c.k==='JComboBox'){ var its=(c.m||'Variant 1, Variant 2').split(',').map(function(v){return q(v.trim());}).join(', '); satr.push('        JComboBox<String> '+nom+' = new JComboBox<>(new String[]{'+its+'});'); }
+        else if(c.k==='JTextField'){ satr.push('        JTextField '+nom+' = new JTextField('+(c.m?q(c.m)+', ':'')+'12);'); }
+        else satr.push('        '+c.k+' '+nom+' = new '+c.k+'('+q(c.m)+');');
+        satr.push('        panel.add('+nom+');');
+        if(c.k==='JButton') satr.push('        '+nom+'.addActionListener(e -> System.out.println('+q(c.m+' bosildi')+'));');
+      });
+      var L = lay==='grid'?'new GridLayout(0, 2, 6, 6)':lay==='flow'?'new FlowLayout()':null;
+      var kod='import javax.swing.*;\nimport java.awt.*;\n\npublic class MeningOynam {\n    public static void main(String[] args) {\n        SwingUtilities.invokeLater(MeningOynam::yarat);\n    }\n\n    private static void yarat() {\n        JFrame oyna = new JFrame('+q(sar)+');\n        JPanel panel = new JPanel();\n'+
+        (L?'        panel.setLayout('+L+');\n':'        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));\n')+
+        '        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));\n\n'+satr.join('\n')+'\n\n        oyna.setContentPane(panel);\n        oyna.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);\n        oyna.pack();\n        oyna.setLocationRelativeTo(null);\n        oyna.setVisible(true);\n    }\n}';
+      w.querySelector('.a18-kod').textContent=kod;
+      w.querySelector('.a18-iz').textContent='Komponentlar: '+K.length+(lay==='grid'?' · GridLayout(0, 2): qatorlar soni avtomatik, har qatorda 2 ta katak — «yozuv + maydon» juftliklari uchun qulay.':lay==='flow'?' · FlowLayout: komponentlar qatorlab oqadi.':' · BoxLayout: bitta ustun.');
+    }
+    w.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click',function(){ var k=b.getAttribute('data-k');
+      if(k==='del') K.pop(); else if(k==='clr') K=[]; else if(K.length<14) K.push({k:k,m:w.querySelector('.a18-mt').value});
+      chiz(); }); });
+    w.querySelector('.a18-lay').addEventListener('change',chiz); w.querySelector('.a18-sar').addEventListener('input',chiz);
+    chiz();
+  })();
+  </script>
+
+  <h3>Brauzerda: xuddi shu kalkulyator tkinter’da</h3>
+  <p>Python versiyasida ham model (<code>hisobla</code>) oynadan alohida. Ishga tushiring, qiymatlarni o‘zgartirib «Hisoblash»ni bosing; noto‘g‘ri qiymatda brauzer xabar oynasi chiqadi (<code>messagebox</code>).</p>
+  <div class="w-py" data-title="tkinter: stipendiya kalkulyatori" data-rows="30">
+  <script type="text/plain" class="kod">
+import tkinter as tk
+from tkinter import messagebox
+
+# ---------- MODEL ----------
+def hisobla(ball, bazaviy, faol):
+    if not 0 <= ball <= 100:
+        raise ValueError("Ball 0..100 bo‘lishi kerak")
+    if bazaviy <= 0:
+        raise ValueError("Bazaviy summa musbat bo‘lishi kerak")
+    if ball < 71:
+        return 0
+    summa = bazaviy
+    if ball >= 86:
+        summa += bazaviy * 20 // 100
+    if faol:
+        summa += bazaviy * 10 // 100
+    return summa
+
+# ---------- VIEW + CONTROLLER ----------
+oyna = tk.Tk()
+oyna.title("Stipendiya kalkulyatori")
+tk.Label(oyna, text="O‘rtacha ball:").grid(row=0, column=0, sticky="w", padx=6, pady=4)
+ball_m = tk.Entry(oyna, width=10); ball_m.insert(0, "92"); ball_m.grid(row=0, column=1, padx=6)
+tk.Label(oyna, text="Bazaviy summa:").grid(row=1, column=0, sticky="w", padx=6, pady=4)
+baza_m = tk.Entry(oyna, width=10); baza_m.insert(0, "700000"); baza_m.grid(row=1, column=1, padx=6)
+faol = tk.BooleanVar(value=True)
+tk.Checkbutton(oyna, text="Faol talaba (+10%)", variable=faol).grid(row=2, column=0, padx=6)
+natija = tk.StringVar(value="Natija: —")
+
+def bosildi():
+    try:
+        s = hisobla(int(ball_m.get()), int(baza_m.get()), faol.get())
+        natija.set("Stipendiya tayinlanmaydi" if s == 0 else f"Stipendiya: {s} so‘m")
+    except ValueError as e:
+        messagebox.showwarning("Ogohlantirish", str(e) if "bo‘lishi" in str(e) else "Faqat butun son kiriting!")
+
+tk.Button(oyna, text="Hisoblash", command=bosildi).grid(row=2, column=1, padx=6, pady=4)
+tk.Label(oyna, textvariable=natija, font=("Segoe UI", 11, "bold")).grid(row=3, column=0, columnspan=2, pady=6)
+oyna.mainloop()
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Catch tartibi","task":"<p><code>hisobla()</code> da catch bloklari almashtirildi: avval <code>catch (IllegalArgumentException ex)</code>, keyin <code>catch (NumberFormatException ex)</code>.</p>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi avvalgidek ishlaydi","Kompilyatsiya xatosi: ikkinchi catch erishib bo‘lmaydigan","Faqat ogohlantirish chiqadi, ishlaydi","Runtime’da xato"],"a":1},"result":"<code>error: exception NumberFormatException has already been caught</code>","why":"NumberFormatException — IllegalArgumentException’ning vorisi; birinchi catch uni ham ushlaydi, ikkinchisiga hech qachon navbat kelmaydi — Java buni xato deb hisoblaydi.","more":"Qoida: catch bloklari aniqroq (voris) turdan umumiyroqqa qarab yoziladi."},
+   {"t":"GridLayout to‘ldirish tartibi","task":"<p><code>new GridLayout(3, 2)</code> panelga 6 ta komponent qo‘shildi: L1, M1, L2, M2, C, B.</p>","predict":{"q":"2-qatorning 1-katagida qaysi komponent?","o":["L2","M1","C","B"],"a":0},"result":"<b>L2</b>","why":"GridLayout kataklarni qatorma-qator, chapdan o‘ngga to‘ldiradi: (L1 M1) (L2 M2) (C B).","more":"Shuning uchun «yozuv + maydon» juftlarini ketma-ket qo‘shish kifoya."},
+   {"t":"pack() va setVisible()","task":"<p>Konstruktorda <code>oyna.pack()</code> o‘rniga hech narsa yozilmadi va o‘lcham ham berilmadi.</p>","predict":{"q":"Oyna qanday ko‘rinadi?","o":["Normal","Juda kichik (deyarli faqat sarlavha)","Butun ekranga","Umuman ko‘rinmaydi"],"a":1},"result":"Kichkina «tasma» oyna","why":"JFrame boshlang‘ich o‘lchami 0×0; o‘lcham <code>pack()</code> yoki <code>setSize()</code> bilan beriladi.","more":"<code>pack()</code> komponentlarning afzal o‘lchamini hisoblaydi — ko‘pincha eng yaxshi tanlov."},
+   {"t":"DefaultListModel","task":"<p>Vazifalar ilovasida <code>model.addElement(t)</code> dan keyin <code>royxat.repaint()</code> chaqirilmadi.</p>","predict":{"q":"Yangi vazifa ro‘yxatda ko‘rinadimi?","o":["Yo‘q, repaint shart","Ha, model JList’ni o‘zi xabardor qiladi","Faqat oyna kattalashtirilganda","Faqat Enter bosilganda"],"a":1},"result":"Ha, darhol ko‘rinadi.","why":"DefaultListModel — Subject, JList — uning tinglovchisi (ListDataListener). Observer avtomatik ishlaydi.","more":"Agar o‘z ma’lumotingizni oddiy ArrayList’da saqlasangiz, buni o‘zingiz hal qilishingiz kerak bo‘lardi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">GUI’ning eng ko‘p xato beradigan qismi — oyna emas, uning ortidagi <b>model va boshqaruv mantiqi</b>. Shuning uchun quyidagi 6 ta topshiriqda har bir oyna «tugma bosishlari» matn buyruqlari bilan almashtirilgan — modelni avtomatik testlash mumkin. Haydovchi kodni o‘zgartirmang.</p>
+
+  <div class="w-py" data-title="1. Stipendiya modeli" data-stdin="4\n92 700000 ha\n75 700000 yo‘q\n60 700000 ha\n105 700000 yo‘q" data-desc="hisobla(ball, bazaviy, faol) — yuqoridagi darslik qoidasi (butun sonli hisob, // 100). Xatolar: ValueError(«Ball 0..100 bo‘lishi kerak»), ValueError(«Bazaviy summa musbat bo‘lishi kerak»).">
+  <script type="text/plain" class="kod">
+def hisobla(ball, bazaviy, faol):
+    pass
+
+# ---- haydovchi ----
+for _ in range(int(input())):
+    b, z, f = input().split()
+    try:
+        s = hisobla(int(b), int(z), f == "ha")
+        print("Stipendiya tayinlanmaydi" if s == 0 else f"Stipendiya: {s} so‘m")
+    except ValueError as e:
+        print("Xato:", e)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n92 700000 ha\n75 700000 yo‘q\n60 700000 ha\n105 700000 yo‘q","out":"Stipendiya: 910000 so‘m\nStipendiya: 700000 so‘m\nStipendiya tayinlanmaydi\nXato: Ball 0..100 bo‘lishi kerak"},{"in":"4\n86 500000 yo‘q\n71 500000 ha\n80 0 ha\n85 333333 ha","out":"Stipendiya: 600000 so‘m\nStipendiya: 550000 so‘m\nXato: Bazaviy summa musbat bo‘lishi kerak\nStipendiya: 366666 so‘m","nom":"chegaralar 86 va 71, butun bo‘lish"},{"in":"2\n70 600000 ha\n-1 600000 ha","out":"Stipendiya tayinlanmaydi\nXato: Ball 0..100 bo‘lishi kerak"}]</script>
+  <script type="text/plain" class="yechim">
+def hisobla(ball, bazaviy, faol):
+    if not 0 <= ball <= 100:
+        raise ValueError("Ball 0..100 bo‘lishi kerak")
+    if bazaviy <= 0:
+        raise ValueError("Bazaviy summa musbat bo‘lishi kerak")
+    if ball < 71:
+        return 0
+    summa = bazaviy
+    if ball >= 86:
+        summa += bazaviy * 20 // 100
+    if faol:
+        summa += bazaviy * 10 // 100
+    return summa
+
+for _ in range(int(input())):
+    b, z, f = input().split()
+    try:
+        s = hisobla(int(b), int(z), f == "ha")
+        print("Stipendiya tayinlanmaydi" if s == 0 else f"Stipendiya: {s} so‘m")
+    except ValueError as e:
+        print("Xato:", e)
+  </script></div>
+
+  <div class="w-py" data-title="2. Ro‘yxatdan o‘tish formasi validatori" data-stdin="3\nAziz 19 +998901234567 parol123\nA 15 998901234567 qisqa\nMalika yigirma +99890123456 uzunparolbezraqam" data-desc="tekshir(ism, yosh, tel, parol) xatolar ro‘yxatini shu tartibda qaytaradi: ism faqat harflardan va kamida 2 ta — «Ism kamida 2 harf bo‘lsin»; yosh butun son 16..60 — «Yosh 16..60 oralig‘ida bo‘lsin»; telefon «+998» bilan boshlanib jami 13 belgi, qolgani raqam — «Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin»; parol kamida 8 belgi va kamida 1 raqam — «Parol kamida 8 belgi va 1 raqam».">
+  <script type="text/plain" class="kod">
+def tekshir(ism, yosh, tel, parol):
+    xatolar = []
+    # ...
+    return xatolar
+
+# ---- haydovchi ----
+for i in range(1, int(input()) + 1):
+    x = tekshir(*input().split())
+    print(f"Forma {i}: " + ("to‘g‘ri" if not x else "; ".join(x)))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nAziz 19 +998901234567 parol123\nA 15 998901234567 qisqa\nMalika yigirma +99890123456 uzunparolbezraqam","out":"Forma 1: to‘g‘ri\nForma 2: Ism kamida 2 harf bo‘lsin; Yosh 16..60 oralig‘ida bo‘lsin; Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin; Parol kamida 8 belgi va 1 raqam\nForma 3: Yosh 16..60 oralig‘ida bo‘lsin; Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin; Parol kamida 8 belgi va 1 raqam"},{"in":"2\nOlim2 60 +998712345678 12345678\nZuhra 16 +99871234567a abcdefg1","out":"Forma 1: Ism kamida 2 harf bo‘lsin\nForma 2: Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin","nom":"chegaralar va harf aralash telefon"}]</script>
+  <script type="text/plain" class="yechim">
+def tekshir(ism, yosh, tel, parol):
+    xatolar = []
+    if not (ism.isalpha() and len(ism) >= 2):
+        xatolar.append("Ism kamida 2 harf bo‘lsin")
+    if not (yosh.isdigit() and 16 <= int(yosh) <= 60):
+        xatolar.append("Yosh 16..60 oralig‘ida bo‘lsin")
+    if not (tel.startswith("+998") and len(tel) == 13 and tel[1:].isdigit()):
+        xatolar.append("Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin")
+    if not (len(parol) >= 8 and any(c.isdigit() for c in parol)):
+        xatolar.append("Parol kamida 8 belgi va 1 raqam")
+    return xatolar
+
+for i in range(1, int(input()) + 1):
+    x = tekshir(*input().split())
+    print(f"Forma {i}: " + ("to‘g‘ri" if not x else "; ".join(x)))
+  </script></div>
+
+  <div class="w-py" data-title="3. Kalkulyator modeli (tugmalar ketma-ketligi)" data-stdin="2 * 3 + 4 =" data-desc="Har bir tugmadan keyin ekranda nima turishini chiqaring (bitta qatorda, bo‘sh joy bilan). Raqam — ekranga qo‘shiladi (yangi son boshlanayotgan bo‘lsa yoki ekranda «0» bo‘lsa — almashtiradi). Amal (+ - * /) — kutilayotgan amal bo‘lsa va yangi son kiritilgan bo‘lsa, avval uni hisoblaydi. «=» — hisoblaydi. «/» — butun bo‘lish (//), nolga bo‘lishda ekranda «Xato». «C» — hammasi 0.">
+  <script type="text/plain" class="kod">
+class Kalkulyator:
+    def __init__(self):
+        self.ekran = "0"
+        self.a = None          # birinchi operand
+        self.amal = None       # kutilayotgan amal
+        self.yangi = True      # keyingi raqam yangi sonni boshlaydimi
+
+    def bos(self, t):
+        pass
+
+# ---- haydovchi ----
+k = Kalkulyator()
+natija = []
+for t in input().split():
+    k.bos(t)
+    natija.append(k.ekran)
+print(" ".join(natija))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2 * 3 + 4 =","out":"2 2 3 6 4 10","nom":"zanjirli amal"},{"in":"1 2 + 3 =","out":"1 12 12 3 15"},{"in":"9 / 0 = 5","out":"9 9 0 Xato 5","nom":"nolga bo‘lish"},{"in":"7 C 8 - 1 0 =","out":"7 0 8 8 1 10 -2","nom":"C va manfiy natija"},{"in":"0 0 7 / 2 =","out":"0 0 7 7 2 3"}]</script>
+  <script type="text/plain" class="yechim">
+class Kalkulyator:
+    def __init__(self):
+        self.ekran = "0"
+        self.a = None
+        self.amal = None
+        self.yangi = True
+
+    def _hisobla(self):
+        a, b = self.a, int(self.ekran)
+        if self.amal == "+": r = a + b
+        elif self.amal == "-": r = a - b
+        elif self.amal == "*": r = a * b
+        else:
+            if b == 0:
+                self.ekran, self.a, self.amal = "Xato", None, None
+                return
+            r = a // b
+        self.ekran = str(r)
+
+    def bos(self, t):
+        if t.isdigit():
+            if self.yangi or self.ekran == "0":
+                self.ekran = t
+            else:
+                self.ekran += t
+            self.yangi = False
+        elif t in "+-*/":
+            if self.amal and not self.yangi:
+                self._hisobla()
+            if self.ekran != "Xato":
+                self.a = int(self.ekran)
+                self.amal = t
+            self.yangi = True
+        elif t == "=":
+            if self.amal:
+                self._hisobla()
+                self.amal = None
+            self.yangi = True
+        elif t == "C":
+            self.__init__()
+
+k = Kalkulyator()
+natija = []
+for t in input().split():
+    k.bos(t)
+    natija.append(k.ekran)
+print(" ".join(natija))
+  </script></div>
+
+  <div class="w-py" data-title="4. Vazifalar modeli (DefaultListModel kabi)" data-stdin="4\nadd Java o‘rnatish\nadd Lab hisobot\ndone 1\ndel 3" data-desc="ToDoModel har muvaffaqiyatli o‘zgarishdan keyin barcha tinglovchilarni f(model) bilan chaqiradi. done/del raqami 1 dan boshlanadi; noto‘g‘ri raqamda IndexError(«Bunday vazifa yo‘q»). Tayyor ko‘rinishlar: ro‘yxat («[x] 1. matn» / «[ ] 2. matn», bo‘sh bo‘lsa «(bo‘sh)») va «Qoldi: k».">
+  <script type="text/plain" class="kod">
+class ToDoModel:
+    def __init__(self):
+        self.vazifalar = []          # [matn, bajarildi]
+        self._tinglovchilar = []
+    def on_change(self, f):
+        self._tinglovchilar.append(f)
+    def _xabar(self):
+        pass
+    def qosh(self, matn):
+        pass
+    def bajarildi(self, i):
+        pass
+    def ochir(self, i):
+        pass
+
+# ---- haydovchi: ko‘rinishlar va controller ----
+def royxat_view(m):
+    if not m.vazifalar:
+        print("(bo‘sh)")
+    for i, (matn, ok) in enumerate(m.vazifalar, 1):
+        print(f"[{'x' if ok else ' '}] {i}. {matn}")
+def sanagich_view(m):
+    print("Qoldi:", sum(1 for _, ok in m.vazifalar if not ok))
+
+m = ToDoModel()
+m.on_change(royxat_view)
+m.on_change(sanagich_view)
+for _ in range(int(input())):
+    buyruq, arg = input().split(maxsplit=1)
+    try:
+        if buyruq == "add": m.qosh(arg)
+        elif buyruq == "done": m.bajarildi(int(arg))
+        elif buyruq == "del": m.ochir(int(arg))
+    except IndexError as e:
+        print("Xato:", e)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nadd Java o‘rnatish\nadd Lab hisobot\ndone 1\ndel 3","out":"[ ] 1. Java o‘rnatish\nQoldi: 1\n[ ] 1. Java o‘rnatish\n[ ] 2. Lab hisobot\nQoldi: 2\n[x] 1. Java o‘rnatish\n[ ] 2. Lab hisobot\nQoldi: 1\nXato: Bunday vazifa yo‘q"},{"in":"3\nadd A\ndel 1\ndone 1","out":"[ ] 1. A\nQoldi: 1\n(bo‘sh)\nQoldi: 0\nXato: Bunday vazifa yo‘q"},{"in":"1\ndone 0","out":"Xato: Bunday vazifa yo‘q","nom":"0 raqam ham noto‘g‘ri"}]</script>
+  <script type="text/plain" class="yechim">
+class ToDoModel:
+    def __init__(self):
+        self.vazifalar = []
+        self._tinglovchilar = []
+    def on_change(self, f):
+        self._tinglovchilar.append(f)
+    def _xabar(self):
+        for f in list(self._tinglovchilar):
+            f(self)
+    def _tekshir(self, i):
+        if not 1 <= i <= len(self.vazifalar):
+            raise IndexError("Bunday vazifa yo‘q")
+    def qosh(self, matn):
+        self.vazifalar.append([matn, False])
+        self._xabar()
+    def bajarildi(self, i):
+        self._tekshir(i)
+        self.vazifalar[i - 1][1] = True
+        self._xabar()
+    def ochir(self, i):
+        self._tekshir(i)
+        del self.vazifalar[i - 1]
+        self._xabar()
+
+def royxat_view(m):
+    if not m.vazifalar:
+        print("(bo‘sh)")
+    for i, (matn, ok) in enumerate(m.vazifalar, 1):
+        print(f"[{'x' if ok else ' '}] {i}. {matn}")
+def sanagich_view(m):
+    print("Qoldi:", sum(1 for _, ok in m.vazifalar if not ok))
+
+m = ToDoModel()
+m.on_change(royxat_view)
+m.on_change(sanagich_view)
+for _ in range(int(input())):
+    buyruq, arg = input().split(maxsplit=1)
+    try:
+        if buyruq == "add": m.qosh(arg)
+        elif buyruq == "done": m.bajarildi(int(arg))
+        elif buyruq == "del": m.ochir(int(arg))
+    except IndexError as e:
+        print("Xato:", e)
+  </script></div>
+
+  <div class="w-py" data-title="5. Ikki tomonlama bog‘lanish: °C ↔ °F" data-stdin="4\nC 100\nF 32\nC -40\nF -40" data-desc="Konvertor oynasida ikkita maydon bor: birini o‘zgartirsangiz ikkinchisi yangilanadi. Harorat modeli: set_c(x) va set_f(x) ichki qiymatni (Selsiyda) o‘rnatadi; qiymat haqiqatan o‘zgargandagina (6 xona aniqlikda solishtiring) tinglovchilar f(c, fahr) bilan chaqiriladi. F = C × 9/5 + 32.">
+  <script type="text/plain" class="kod">
+class Harorat:
+    def __init__(self):
+        self._c = None
+        self._t = []
+    def on_change(self, f):
+        self._t.append(f)
+    def set_c(self, c):
+        pass
+    def set_f(self, f):
+        pass
+
+# ---- haydovchi ----
+h = Harorat()
+h.on_change(lambda c, f: print(f"{c:.1f}°C = {f:.1f}°F"))
+for _ in range(int(input())):
+    birlik, qiymat = input().split()
+    (h.set_c if birlik == "C" else h.set_f)(float(qiymat))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nC 100\nF 32\nC -40\nF -40","out":"100.0°C = 212.0°F\n0.0°C = 32.0°F\n-40.0°C = -40.0°F","nom":"-40 da o‘zgarish yo‘q"},{"in":"3\nF 98.6\nC 37\nC 0","out":"37.0°C = 98.6°F\n0.0°C = 32.0°F","nom":"98.6°F = 37°C (qayta yuborilmaydi)"}]</script>
+  <script type="text/plain" class="yechim">
+class Harorat:
+    def __init__(self):
+        self._c = None
+        self._t = []
+    def on_change(self, f):
+        self._t.append(f)
+    def _ornat(self, c):
+        if self._c is not None and round(c, 6) == round(self._c, 6):
+            return
+        self._c = c
+        for f in self._t:
+            f(c, c * 9 / 5 + 32)
+    def set_c(self, c):
+        self._ornat(c)
+    def set_f(self, f):
+        self._ornat((f - 32) * 5 / 9)
+
+h = Harorat()
+h.on_change(lambda c, f: print(f"{c:.1f}°C = {f:.1f}°F"))
+for _ in range(int(input())):
+    birlik, qiymat = input().split()
+    (h.set_c if birlik == "C" else h.set_f)(float(qiymat))
+  </script></div>
+
+  <div class="w-py" data-title="6. Muharrir: Undo / Redo" data-stdin="8\nyoz Salom\nyoz _dunyo\nundo\nredo\nochir 3\nundo\nundo\nredo" data-desc="Matn muharriri modeli: yoz(s) — oxiriga qo‘shadi; ochir(n) — oxirgi n belgini o‘chiradi; undo() — oxirgi o‘zgarishni bekor qiladi; redo() — bekor qilinganni qaytaradi. Yangi o‘zgarish redo tarixini tozalaydi. Bo‘sh tarixda undo/redo hech narsa qilmaydi. Har buyruqdan keyin matn qo‘shtirnoqda chiqariladi.">
+  <script type="text/plain" class="kod">
+class Muharrir:
+    def __init__(self):
+        self.matn = ""
+        self._undo = []
+        self._redo = []
+    def yoz(self, s):
+        pass
+    def ochir(self, n):
+        pass
+    def undo(self):
+        pass
+    def redo(self):
+        pass
+
+# ---- haydovchi ----
+m = Muharrir()
+for _ in range(int(input())):
+    q = input().split(maxsplit=1)
+    if q[0] == "yoz": m.yoz(q[1])
+    elif q[0] == "ochir": m.ochir(int(q[1]))
+    elif q[0] == "undo": m.undo()
+    elif q[0] == "redo": m.redo()
+    print(f"'{m.matn}'")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"8\nyoz Salom\nyoz _dunyo\nundo\nredo\nochir 3\nundo\nundo\nredo","out":"'Salom'\n'Salom_dunyo'\n'Salom'\n'Salom_dunyo'\n'Salom_du'\n'Salom_dunyo'\n'Salom'\n'Salom_dunyo'"},{"in":"5\nundo\nyoz a\nredo\nundo\nyoz b","out":"''\n'a'\n'a'\n''\n'b'","nom":"bo‘sh tarix"},{"in":"5\nyoz abc\nundo\nyoz x\nredo\nundo","out":"'abc'\n''\n'x'\n'x'\n''","nom":"yangi o‘zgarish redo’ni tozalaydi"}]</script>
+  <script type="text/plain" class="yechim">
+class Muharrir:
+    def __init__(self):
+        self.matn = ""
+        self._undo = []
+        self._redo = []
+    def _ozgartir(self, yangi):
+        self._undo.append(self.matn)
+        self._redo.clear()
+        self.matn = yangi
+    def yoz(self, s):
+        self._ozgartir(self.matn + s)
+    def ochir(self, n):
+        self._ozgartir(self.matn[:max(0, len(self.matn) - n)])
+    def undo(self):
+        if self._undo:
+            self._redo.append(self.matn)
+            self.matn = self._undo.pop()
+    def redo(self):
+        if self._redo:
+            self._undo.append(self.matn)
+            self.matn = self._redo.pop()
+
+m = Muharrir()
+for _ in range(int(input())):
+    q = input().split(maxsplit=1)
+    if q[0] == "yoz": m.yoz(q[1])
+    elif q[0] == "ochir": m.ochir(int(q[1]))
+    elif q[0] == "undo": m.undo()
+    elif q[0] == "redo": m.redo()
+    print(f"'{m.matn}'")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>Integer.parseInt</code> ni try’siz chaqirish</td><td>Foydalanuvchi «abc» yozsa — konsolda stack trace, oynada hech narsa</td><td><code>NumberFormatException</code>ni ushlab, <code>JOptionPane</code> bilan xabar</td></tr>
+    <tr><td>Hisob-kitob tinglovchi ichida</td><td>Testlab bo‘lmaydi, ikkinchi oynada takrorlanadi</td><td>Model sinfi (MVC)</td></tr>
+    <tr><td><code>pack()</code>/<code>setSize()</code> yo‘q</td><td>Kichkina, bo‘sh oyna</td><td>Komponentlar qo‘shilgach <code>pack()</code></td></tr>
+    <tr><td>Hamma narsa bitta <code>FlowLayout</code>da</td><td>Oyna kengligi o‘zgarsa forma «sochilib ketadi»</td><td>Ichma-ich panellar: <code>BorderLayout</code> + <code>GridLayout</code></td></tr>
+    <tr><td>Bir xil xato xabarini <code>System.out</code> ga chiqarish</td><td>Foydalanuvchi xatoni ko‘rmaydi</td><td>GUI’da xato — oynada (<code>JOptionPane</code>, rangli yorliq)</td></tr>
+    <tr><td><code>JList</code> uchun oddiy massiv: <code>new JList&lt;&gt;(massiv)</code></td><td>Keyin element qo‘shib bo‘lmaydi</td><td><code>DefaultListModel</code></td></tr>
+    <tr><td>tkinter’da <code>command=f()</code> (qavs bilan)</td><td>Funksiya oyna yaratilayotganda bir marta ishlaydi, tugma esa «o‘lik»</td><td><code>command=f</code> yoki <code>command=lambda: f(x)</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: XO (krestik-nolik) — model va oyna</h3>
+    <p>Avval o‘yin <b>modelini</b> yozing: <code>XO.yur(k)</code> (k — 1..9 katak, chapdan o‘ngga, yuqoridan pastga) quyidagidan birini qaytaradi: <code>X yurdi</code> / <code>O yurdi</code>, <code>X g‘olib!</code> / <code>O g‘olib!</code>, <code>Durang!</code>, <code>Band katak</code>, <code>Noto‘g‘ri katak</code> (1..9 dan tashqari), <code>O‘yin tugagan</code>. Band yoki noto‘g‘ri katakda navbat o‘zgarmaydi. <code>taxta()</code> — 3 qator, kataklar <code>|</code> bilan, bo‘sh katak — <code>.</code>. Modelni testlardan o‘tkazgach, pastdagi tkinter oynasida o‘ynab ko‘ring. <span class="xp">+70 XP</span></p>
+    <div class="w-py" data-title="XO modeli" data-stdin="1 4 2 5 3 9" data-rows="22">
+    <script type="text/plain" class="kod">
+class XO:
+    QATORLAR = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
+
+    def __init__(self):
+        self.kataklar = ["."] * 9
+        self.navbat = "X"
+        self.tugadi = False
+
+    def yur(self, k):
+        pass
+
+    def taxta(self):
+        pass
+
+# ---- haydovchi ----
+o = XO()
+for k in input().split():
+    print(o.yur(int(k)))
+print(o.taxta())
+    </script>
+    <script type="application/json" class="testlar">[{"in":"1 4 2 5 3 9","out":"X yurdi\nO yurdi\nX yurdi\nO yurdi\nX g‘olib!\nO‘yin tugagan\nX|X|X\nO|O|.\n.|.|.","nom":"X yuqori qatorda yutadi"},{"in":"5 5 0 10 1","out":"X yurdi\nBand katak\nNoto‘g‘ri katak\nNoto‘g‘ri katak\nO yurdi\nO|.|.\n.|X|.\n.|.|.","nom":"band va noto‘g‘ri kataklar"},{"in":"1 2 3 5 4 6 8 7 9","out":"X yurdi\nO yurdi\nX yurdi\nO yurdi\nX yurdi\nO yurdi\nX yurdi\nO yurdi\nDurang!\nX|O|X\nX|O|O\nO|X|X","nom":"durang"},{"in":"3 1 5 2 7","out":"X yurdi\nO yurdi\nX yurdi\nO yurdi\nX g‘olib!\nO|O|X\n.|X|.\nX|.|.","nom":"diagonal"}]</script>
+    <script type="text/plain" class="yechim">
+class XO:
+    QATORLAR = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
+
+    def __init__(self):
+        self.kataklar = ["."] * 9
+        self.navbat = "X"
+        self.tugadi = False
+
+    def yur(self, k):
+        if self.tugadi:
+            return "O‘yin tugagan"
+        if not 1 <= k <= 9:
+            return "Noto‘g‘ri katak"
+        if self.kataklar[k - 1] != ".":
+            return "Band katak"
+        b = self.navbat
+        self.kataklar[k - 1] = b
+        if any(all(self.kataklar[i] == b for i in q) for q in self.QATORLAR):
+            self.tugadi = True
+            return f"{b} g‘olib!"
+        if "." not in self.kataklar:
+            self.tugadi = True
+            return "Durang!"
+        self.navbat = "O" if b == "X" else "X"
+        return f"{b} yurdi"
+
+    def taxta(self):
+        return "\n".join("|".join(self.kataklar[i:i + 3]) for i in (0, 3, 6))
+
+o = XO()
+for k in input().split():
+    print(o.yur(int(k)))
+print(o.taxta())
+    </script></div>
+    <p>Model tayyor bo‘lgach — unga oyna (View + Controller). Quyidagi kodda model sizning yechimingiz bilan bir xil; ishga tushiring va do‘stingiz bilan o‘ynang:</p>
+    <div class="w-py" data-title="tkinter: XO oynasi" data-rows="30">
+    <script type="text/plain" class="kod">
+import tkinter as tk
+
+class XO:                                              # MODEL
+    QATORLAR = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
+    def __init__(self):
+        self.kataklar, self.navbat, self.tugadi = ["."] * 9, "X", False
+    def yur(self, k):
+        if self.tugadi: return "O‘yin tugagan"
+        if self.kataklar[k - 1] != ".": return "Band katak"
+        b = self.navbat
+        self.kataklar[k - 1] = b
+        if any(all(self.kataklar[i] == b for i in q) for q in self.QATORLAR):
+            self.tugadi = True; return f"{b} g‘olib!"
+        if "." not in self.kataklar:
+            self.tugadi = True; return "Durang!"
+        self.navbat = "O" if b == "X" else "X"
+        return f"Navbat: {self.navbat}"
+
+oyna = tk.Tk()                                         # VIEW
+oyna.title("XO")
+model = XO()
+holat = tk.StringVar(value="Navbat: X")
+tugmalar = []
+
+def bosildi(k):                                        # CONTROLLER
+    holat.set(model.yur(k))
+    for i, t in enumerate(tugmalar):
+        t.config(text=" " if model.kataklar[i] == "." else model.kataklar[i])
+
+def yangi_oyin():
+    global model
+    model = XO()
+    holat.set("Navbat: X")
+    for t in tugmalar:
+        t.config(text=" ")
+
+for i in range(9):
+    t = tk.Button(oyna, text=" ", width=4, font=("Consolas", 18, "bold"), command=lambda k=i + 1: bosildi(k))
+    t.grid(row=i // 3, column=i % 3, padx=2, pady=2)
+    tugmalar.append(t)
+tk.Label(oyna, textvariable=holat, font=("Segoe UI", 11, "bold")).grid(row=3, column=0, columnspan=3, pady=6)
+tk.Button(oyna, text="Yangi o‘yin", command=yangi_oyin).grid(row=4, column=0, columnspan=3)
+oyna.mainloop()
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Swing ilovasida hisob-kitob mantiqi qayerda bo‘lishi kerak?","o":["Alohida model sinfida","actionPerformed ichida","main() ichida","JFrame’dan meros olgan sinfning konstruktorida"],"a":0,"e":"Model oynasiz yoziladi va testlanadi; tinglovchi faqat uni chaqiradi."},
+   {"q":"<code>new GridLayout(0, 2)</code> nimani bildiradi?","o":["Ustunlar 2 ta, qatorlar soni avtomatik","Qatorlar 0 ta — xato","2 qator, ustunlar avtomatik","Bitta katak"],"a":0,"e":"0 — «kerakli miqdorda» degani."},
+   {"q":"Matn maydonidagi «abc» ni <code>Integer.parseInt</code> qilganda qaysi istisno chiqadi?","o":["NumberFormatException","NullPointerException","ArithmeticException","ClassCastException"],"a":0,"e":"Uni ushlab, foydalanuvchiga JOptionPane bilan xabar beriladi."},
+   {"q":"JList’ga element qo‘shilganda o‘zi yangilanishi uchun nima ishlatiladi?","o":["DefaultListModel","ArrayList","String[] massiv","JTextArea"],"a":0,"e":"DefaultListModel — kuzatiladigan model (Observer)."},
+   {"q":"tkinter’da tugmaga funksiyani to‘g‘ri bog‘lash?","o":["<code>Button(oyna, text=\"OK\", command=bosildi)</code>","<code>Button(oyna, text=\"OK\", command=bosildi())</code>","<code>Button(oyna, bosildi)</code>","<code>Button.onclick = bosildi</code>"],"a":0,"e":"Qavssiz — funksiyaning o‘zi uzatiladi, bosilganda chaqiriladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Swing ilovasining minimal tuzilishini (sinflar va metodlar) tavsiflang.</summary><p>JFrame yaratiladi, ichiga joylashuv menejerli JPanel’lar va komponentlar qo‘shiladi, tinglovchilar ulanadi, <code>setDefaultCloseOperation</code>, <code>pack</code>, <code>setVisible(true)</code>; hammasi <code>invokeLater</code> ichida.</p></details>
+    <details class="qa"><summary>Nima uchun model sinfi javax.swing’ni import qilmasligi kerak?</summary><p>Shunda u UI’dan mustaqil: oynasiz testlanadi, konsol, veb yoki mobil interfeysda qayta ishlatiladi.</p></details>
+    <details class="qa"><summary>JOptionPane’ning uchta asosiy metodini ayting.</summary><p><code>showMessageDialog</code> — xabar; <code>showConfirmDialog</code> — tasdiqlash (ha/yo‘q); <code>showInputDialog</code> — qiymat kiritish.</p></details>
+    <details class="qa"><summary>Ichma-ich panellar nima uchun kerak?</summary><p>Har bir panel o‘z joylashuv menejeriga ega: masalan, tashqi BorderLayout va ichida GridLayout forma — murakkab, lekin tartibli oyna hosil bo‘ladi.</p></details>
+    <details class="qa"><summary>DefaultListModel va JList qanday bog‘langan?</summary><p>JList modelning tinglovchisi: model o‘zgarganda ListDataEvent yuboradi, JList o‘zini qayta chizadi (Observer).</p></details>
+    <details class="qa"><summary>Kiritishni tekshirish (validatsiya) qaysi bosqichlarda bo‘ladi?</summary><p>Formatni (son/matn) Controller tekshiradi, biznes qoidalarini (0..100) model tekshiradi; xato foydalanuvchiga oynada ko‘rsatiladi.</p></details>
+    <details class="qa"><summary>tkinter va Swing atamalarini moslang.</summary><p>Tk — JFrame, Frame — JPanel, Label — JLabel, Entry — JTextField, Button(command) — JButton + ActionListener, grid/pack — layout manager, mainloop — hodisa sikli.</p></details>
+    <details class="qa"><summary>GUI quruvchilar (GUI Designer) qanday ishlaydi va ularning kamchiligi nimada?</summary><p>Vizual tanlangan komponentlardan Java kodini generatsiya qiladi. Kamchiligi: generatsiya qilingan kodni qo‘lda tahrirlash qiyin, mantiq oyna sinfiga «yopishib» qolishi oson.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«MVC arxitekturasi»</b> (4 soat). Variantingizdagi ilovani Java Swing’da MVC bo‘yicha yarating: <code>Model</code> (mantiq, Swing’siz, kuzatuvchilarni xabardor qiladi), <code>View</code> (oyna, modelga obuna bo‘lib o‘zini yangilaydi), <code>Controller</code> (tinglovchilar, kiritishni tekshiradi). Bitta modelga kamida ikkita turli ko‘rinish ulansin (masalan, jadval va yig‘indi yorlig‘i). Model uchun kamida 3 ta JUnit testi.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Xarajatlar daftari: xarajat qo‘shish (summa, toifa); ko‘rinishlar — ro‘yxat va oylik jami.","Talabalar davomati: ism va «keldi/kelmadi»; ko‘rinishlar — ro‘yxat va davomat foizi.","Kafe buyurtmasi: taom tanlash (JCheckBox); ko‘rinishlar — chek va umumiy summa.","Kutubxona: kitob qo‘shish/berish; ko‘rinishlar — katalog (JList) va «bandlar soni».","Qahramon yaratish: kuch/epchillik/aql nuqtalari (JSpinner); ko‘rinishlar — xususiyatlar va «qolgan nuqtalar».","Valyuta ayirboshlagich: summa va valyuta (JComboBox); ko‘rinishlar — natija va amallar tarixi.","To-do ro‘yxati muddatlar bilan; ko‘rinishlar — ro‘yxat va «bugun muddati tugaydiganlar».","Test-viktorina: savol va variantlar (JRadioButton); ko‘rinishlar — savol oynasi va ball paneli.","Mahsulot ombori: kirim/chiqim; ko‘rinishlar — qoldiqlar jadvali (JTable) va kam qolganlar ogohlantirishi.","Sport musobaqasi: natija kiritish; ko‘rinishlar — reyting jadvali va g‘olib yorlig‘i.","Telefon daftarchasi: kontakt qo‘shish/qidirish; ko‘rinishlar — ro‘yxat va topilganlar soni.","Kommunal to‘lov kalkulyatori: elektr, gaz, suv ko‘rsatkichlari; ko‘rinishlar — har biri va jami."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Model, View va Controller aniq ajratilgan; model Swing’siz</td><td>2</td></tr>
+    <tr><td>Bitta modelga kamida 2 ta ko‘rinish Observer orqali ulangan</td><td>1</td></tr>
+    <tr><td>Kiritish tekshiruvi va JOptionPane xabarlari, EDT qoidasi</td><td>1</td></tr>
+    <tr><td>Model uchun 3 ta JUnit testi, skrinshotlar va hisobot</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Avval model</b>Hisob va qoidalar Swing’siz sinfda — oynasiz testlanadi.</div>
+    <div><b>Oyna — yupqa qobiq</b>Controller kiritishni o‘qiydi, modelni chaqiradi, natija yoki xatoni ko‘rsatadi.</div>
+    <div><b>Joylashuv</b>Ichma-ich panellar: BorderLayout karkas, GridLayout forma; pack() o‘lchamni hisoblaydi.</div>
+    <div><b>Xatolar oynada</b>NumberFormatException va qoidalar buzilishi — JOptionPane orqali; catch tartibi: avval voris.</div>
+    <div><b>Kuzatiladigan modellar</b>DefaultListModel — JList’ni o‘zi yangilaydi (Observer).</div>
+    <div><b>GUI quruvchi</b>Vizual vositalar kod generatsiya qiladi — lekin mantiqni baribir modelga chiqaring.</div>
+    <div><b>tkinter</b>Tk/Label/Entry/Button(command)/grid — Swing bilan bir xil g‘oya.</div>
+  </div>
+</section>

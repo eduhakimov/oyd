@@ -1,0 +1,706 @@
+<!--meta
+{
+  "lead": "Uzum’da «Buyurtma berish» tugmasini bosganingizda so‘rov kamida uchta «qavat»dan o‘tadi: ekran (Presentation), biznes qoidalari (Business) va ma’lumotlar ombori (Data). Bu darsda ko‘p qatlamli arxitekturani — har qatlam nimaga javob berishi, qatlamlar qanday bog‘lanishi va nega pastki qatlam yuqoridagini bilmasligi kerakligini — Java misolida qadamma-qadam quramiz, so‘ng zamonaviy korporativ ilovalar (Spring Boot, Jakarta EE) qaysi tamoyillarga tayanishini ko‘rib chiqamiz.",
+  "goals": [
+    "Presentation, Business (Service) va Data (Repository) qatlamlarining vazifalarini farqlay olasiz",
+    "qatlamlararo bog‘liqlik qoidasini va «layer» bilan «tier» farqini tushuntira olasiz",
+    "interfeys orqali bog‘langan Controller → Service → Repository zanjirini Java’da yoza olasiz",
+    "so‘rov va istisnoning qatlamlar bo‘ylab harakatini kuzatib, xato qayerda ushlanishini aniqlay olasiz",
+    "dependency injection, tranzaksiya, DTO, markazlashgan xatolarni qayta ishlash tamoyillarini qo‘llay olasiz",
+    "qatlamli, hexagonal va mikroservis arxitekturalarini taqqoslay olasiz"
+  ],
+  "z": "Har qavatning o‘z vazifasi",
+  "pyto": "Qal’a qanday quriladi? Pastda — xazina (ma’lumotlar), o‘rtada — qonunlar zali (biznes qoidalari), tepada — darvoza (foydalanuvchi bilan muloqot). Darvozabon xazinaga to‘g‘ridan-to‘g‘ri kirmaydi — faqat qonunlar zali orqali. Bugungi butun dars shu bitta qoida haqida."
+}
+-->
+<style>
+  .m15-svg text{fill:var(--text);font-family:var(--f-mono);font-size:12px}
+  .m15-svg .sm{font-size:10.5px;fill:var(--text-2)}
+  .m15-svg .ln{stroke:var(--line-2);stroke-width:1.6;fill:none}
+  #m15-oqim .g2{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+  @media (max-width:720px){#m15-oqim .g2{grid-template-columns:1fr}}
+  #m15-oqim .qat{position:relative;display:flex;flex-direction:column;gap:10px}
+  #m15-oqim .q{border:1.5px solid var(--line-2);border-radius:12px;padding:8px 12px;background:var(--surface-2);transition:all .25s}
+  #m15-oqim .q b{display:block;font:600 .85rem var(--f-mono)}
+  #m15-oqim .q small{color:var(--text-2)}
+  #m15-oqim .q.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.25)}
+  #m15-oqim .q.xato{border-color:var(--bad);box-shadow:0 0 0 3px rgba(251,113,133,.25)}
+  #m15-oqim .q .msg{display:block;font:12px var(--f-mono);color:var(--accent);min-height:1.2em}
+  #m15-oqim .q.xato .msg{color:var(--bad)}
+  #m15-oqim .log{font:12.5px/1.6 var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:260px;white-space:pre-wrap}
+  #m15-oqim .log .d{color:var(--accent)} #m15-oqim .log .u{color:var(--ok)} #m15-oqim .log .x{color:var(--bad)}
+  #m15-oqim .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  #m15-oqim select{font:inherit}
+</style>
+
+<div class="hook"><b class="q">Agar HEMIS’dagi har bir tugma o‘zi to‘g‘ridan-to‘g‘ri SQL so‘rov yuborsa nima bo‘lardi?</b><p>Birinchi oyda hammasi tez ishlaydi. Keyin «stipendiya qoidasi o‘zgardi» degan buyruq keladi — va ma’lum bo‘ladiki, bu qoida 14 ta oynaning tinglovchisi ichida 14 xil ko‘rinishda yozilgan. Mobil ilova chiqarish kerak bo‘lganda esa hamma narsani boshidan yozishga to‘g‘ri keladi. Ko‘p qatlamli arxitektura aynan shu muammoni hal qiladi: <b>har bir qoida bir joyda</b>, interfeys esa almashtiriladigan «qobiq».</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Qatlam (layer)","d":"Bir xil turdagi mas’uliyatlarni birlashtirgan mantiqiy qism: taqdimot, biznes mantiq, ma’lumotlarga kirish."},
+   {"t":"Presentation qatlami","d":"Foydalanuvchi bilan muloqot: oyna, veb-sahifa, REST controller. Kiritishni qabul qiladi, formatlaydi, natijani ko‘rsatadi."},
+   {"t":"Business (Service) qatlami","d":"Domen qoidalari: «ball 0..100», «ID takrorlanmasin», «86+ — oshirilgan stipendiya». Tranzaksiyalar shu yerda boshqariladi."},
+   {"t":"Data (Repository/DAO) qatlami","d":"Ma’lumotlarni saqlash va o‘qish: SQL, ORM (JPA/Hibernate), fayl. Yuqoriga obyektlar qaytaradi, SQL’ni yashiradi."},
+   {"t":"Repository namunasi","d":"Obyektlar to‘plamiga o‘xshash interfeys (<code>saqla</code>, <code>top</code>, <code>hammasi</code>) orqali ma’lumot omborini yashiradi."},
+   {"t":"DTO (Data Transfer Object)","d":"Qatlamlar yoki tizimlar orasida ma’lumot tashish uchun oddiy obyekt (Java’da ko‘pincha <code>record</code>)."},
+   {"t":"Dependency Injection (DI)","d":"Obyekt o‘z bog‘liqliklarini o‘zi yaratmaydi — ular tashqaridan (konstruktor orqali) beriladi. Spring’da buni IoC konteyner bajaradi."},
+   {"t":"Tranzaksiya (transaction)","d":"Bir nechta amalni «hammasi yoki hech biri» tamoyili bilan bajarish (ACID). Spring’da <code>@Transactional</code>."},
+   {"t":"Layer va tier","d":"Layer — kod ichidagi mantiqiy ajratish; tier — fizik ajratish (mijoz, ilova serveri, baza serveri alohida kompyuterlarda)."},
+   {"t":"Hexagonal (Ports &amp; Adapters)","d":"Domen markazda, tashqi dunyo (UI, baza, xabar navbati) unga «port» interfeyslari orqali «adapter»lar bilan ulanadigan arxitektura."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Uch qatlamli arxitektura" data-sub="15.1-mavzu">
+  <h2>Presentation, Business va Data qatlamlaridan iborat arxitektura tushuntiriladi</h2>
+  <p class="lead-p">Ko‘p qatlamli (n-layer) arxitekturada ilova bir-birining ustiga qo‘yilgan qatlamlarga bo‘linadi. Har bir qatlam faqat o‘zidan <b>bevosita pastdagi</b> qatlam xizmatlaridan foydalanadi va yuqoridagilar haqida hech narsa bilmaydi. Bu — mas’uliyatni ajratish (separation of concerns) tamoyilining arxitektura darajasidagi ko‘rinishi.</p>
+
+  <figure class="fig">
+    <svg class="m15-svg" viewBox="0 0 660 260" role="img" aria-label="Uch qatlamli arxitektura">
+      <rect x="140" y="10" width="380" height="50" rx="10" fill="rgba(96,165,250,.15)" stroke="#60A5FA"/>
+      <text x="330" y="32" text-anchor="middle">PRESENTATION: Controller, View</text><text class="sm" x="330" y="50" text-anchor="middle">Swing oyna · veb-sahifa · REST API · konsol</text>
+      <rect x="140" y="90" width="380" height="50" rx="10" fill="rgba(251,191,36,.15)" stroke="#FBBF24"/>
+      <text x="330" y="112" text-anchor="middle">BUSINESS: Service, domen obyektlari</text><text class="sm" x="330" y="130" text-anchor="middle">qoidalar · hisob-kitob · tranzaksiya</text>
+      <rect x="140" y="170" width="380" height="50" rx="10" fill="rgba(52,211,153,.15)" stroke="#34D399"/>
+      <text x="330" y="192" text-anchor="middle">DATA: Repository / DAO</text><text class="sm" x="330" y="210" text-anchor="middle">SQL · JPA/Hibernate · fayl</text>
+      <ellipse cx="330" cy="244" rx="70" ry="12" fill="rgba(255,255,255,.06)" stroke="var(--line-2)"/><text class="sm" x="330" y="248" text-anchor="middle">Ma’lumotlar bazasi</text>
+      <path class="ln" d="M330 60 V90 M330 140 V170 M330 220 V232"/>
+      <path class="ln" d="M322 82 L330 90 L338 82 M322 162 L330 170 L338 162"/>
+      <rect x="540" y="10" width="110" height="210" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/>
+      <text x="595" y="100" text-anchor="middle">Kesib</text><text x="595" y="116" text-anchor="middle">o‘tuvchi:</text><text class="sm" x="595" y="136" text-anchor="middle">log, xavfsizlik,</text><text class="sm" x="595" y="150" text-anchor="middle">konfiguratsiya</text>
+      <text class="sm" x="10" y="80">chaqiruv faqat</text><text class="sm" x="10" y="94">yuqoridan pastga ↓</text>
+      <text class="sm" x="10" y="160">natija/istisno</text><text class="sm" x="10" y="174">pastdan yuqoriga ↑</text>
+    </svg>
+    <figcaption><b>15.1-rasm.</b> Uch qatlamli arxitektura. Strelkalar bog‘liqlik yo‘nalishini ko‘rsatadi: yuqori qatlam pastki qatlamni biladi, aksincha emas.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">15.1-jadval. Qatlamlar va ularning mas’uliyati</div>
+  <table><thead><tr><th>Qatlam</th><th>Nima qiladi</th><th>Nima QILMAYDI</th><th>Java’dagi odatiy sinflar</th></tr></thead><tbody>
+    <tr><td><b>Presentation</b></td><td>Kiritishni qabul qiladi, matnni songa aylantiradi, natijani formatlaydi, xatoni foydalanuvchiga tushunarli ko‘rsatadi</td><td>Biznes qoidalarini tekshirmaydi, SQL yozmaydi</td><td><code>TalabaController</code>, <code>JFrame</code>, <code>@RestController</code></td></tr>
+    <tr><td><b>Business</b></td><td>Domen qoidalari, hisob-kitob, bir nechta repository amallarini bitta tranzaksiyada birlashtirish</td><td>Oyna yoki HTTP haqida bilmaydi, SQL yozmaydi</td><td><code>TalabaService</code>, <code>@Service</code>, domen sinflari</td></tr>
+    <tr><td><b>Data</b></td><td>Obyektni saqlash, topish, o‘chirish; SQL/ORM tafsilotlarini yashirish</td><td>Qoidalarni bilmaydi («86+ stipendiya» — uning ishi emas)</td><td><code>TalabaRepository</code>, <code>@Repository</code>, <code>JpaRepository</code></td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Layer va tier</span><p><b>Layer</b> — kod ichidagi mantiqiy ajratish: uchala qatlam bitta <code>.jar</code> faylda, bitta kompyuterda ishlashi mumkin. <b>Tier</b> — fizik ajratish: brauzer (mijoz), ilova serveri va ma’lumotlar bazasi serveri alohida mashinalarda. «Uch qatlamli» (3-layer) ilova ko‘pincha «uch bo‘g‘inli» (3-tier) tarzda joylashtiriladi, lekin bu bir xil narsa emas.</p></div>
+
+  <h3>Qatlamli ilova Java’da: talabalar reyestri</h3>
+  <p>Kichik, lekin to‘liq misol: talabani ro‘yxatga olish va stipendiya turini aniqlash. E’tibor bering — har bir qatlam o‘zidan pastdagisini <b>interfeys</b> orqali biladi va uni konstruktor orqali oladi. Barcha obyektlar <code>main()</code> da — «kompozitsiya ildizi»da (composition root) — bir-biriga ulanadi.</p>
+  <pre class="code" data-lang="java"><span class="code-cap">TalabaController.java (Java 17)</span><span class="tk">import</span> java.util.*;
+
+<span class="tc">// ---------- Domen ----------</span>
+<span class="tk">record</span> <span class="tb">Talaba</span>(<span class="tk">int</span> id, <span class="tb">String</span> ism, <span class="tk">int</span> ball) { }
+
+<span class="tc">// ---------- DATA qatlami ----------</span>
+<span class="tk">interface</span> <span class="tb">TalabaRepository</span> {
+    <span class="tk">void</span> saqla(<span class="tb">Talaba</span> t);
+    <span class="tb">Optional</span>&lt;<span class="tb">Talaba</span>&gt; top(<span class="tk">int</span> id);
+    <span class="tb">List</span>&lt;<span class="tb">Talaba</span>&gt; hammasi();
+}
+
+<span class="tk">class</span> <span class="tb">XotiraRepository</span> <span class="tk">implements</span> <span class="tb">TalabaRepository</span> {     <span class="tc">// hozircha bazasiz</span>
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">Map</span>&lt;<span class="tb">Integer</span>, <span class="tb">Talaba</span>&gt; baza = <span class="tk">new</span> <span class="tb">LinkedHashMap</span>&lt;&gt;();
+    <span class="tk">public</span> <span class="tk">void</span> saqla(<span class="tb">Talaba</span> t) { baza.put(t.id(), t); }
+    <span class="tk">public</span> <span class="tb">Optional</span>&lt;<span class="tb">Talaba</span>&gt; top(<span class="tk">int</span> id) { <span class="tk">return</span> <span class="tb">Optional</span>.ofNullable(baza.get(id)); }
+    <span class="tk">public</span> <span class="tb">List</span>&lt;<span class="tb">Talaba</span>&gt; hammasi() { <span class="tk">return</span> <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;(baza.values()); }
+}
+
+<span class="tc">// ---------- BUSINESS qatlami ----------</span>
+<span class="tk">class</span> <span class="tb">TalabaService</span> {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">TalabaRepository</span> repo;
+    <span class="tb">TalabaService</span>(<span class="tb">TalabaRepository</span> repo) { <span class="tk">this</span>.repo = repo; }
+
+    <span class="tb">Talaba</span> royxatgaOl(<span class="tk">int</span> id, <span class="tb">String</span> ism, <span class="tk">int</span> ball) {
+        <span class="tk">if</span> (ball &lt; <span class="tn">0</span> || ball &gt; <span class="tn">100</span>)
+            <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(<span class="ts">"Ball 0..100 oralig'ida bo'lishi kerak"</span>);
+        <span class="tk">if</span> (repo.top(id).isPresent())
+            <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalStateException</span>("<span class="tb">ID</span> band: " + id);
+        <span class="tb">Talaba</span> t = <span class="tk">new</span> <span class="tb">Talaba</span>(id, ism.trim(), ball);
+        repo.saqla(t);
+        <span class="tk">return</span> t;
+    }
+
+    <span class="tb">String</span> stipendiya(<span class="tk">int</span> id) {
+        <span class="tb">Talaba</span> t = repo.top(id).orElseThrow(
+                () -&gt; <span class="tk">new</span> <span class="tb">NoSuchElementException</span>(<span class="ts">"Talaba topilmadi: "</span> + id));
+        <span class="tk">if</span> (t.ball() &gt;= <span class="tn">86</span>) <span class="tk">return</span> "oshirilgan";
+        <span class="tk">if</span> (t.ball() &gt;= <span class="tn">71</span>) <span class="tk">return</span> <span class="ts">"oddiy"</span>;
+        <span class="tk">return</span> <span class="ts">"yo'q"</span>;
+    }
+}
+
+<span class="tc">// ---------- PRESENTATION qatlami (konsol) ----------</span>
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">TalabaController</span> {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">TalabaService</span> service;
+    <span class="tb">TalabaController</span>(<span class="tb">TalabaService</span> service) { <span class="tk">this</span>.service = service; }
+
+    <span class="tk">void</span> buyruq(<span class="tb">String</span> satr) {
+        <span class="tb">String</span>[] q = satr.split(<span class="ts">" "</span>);
+        <span class="tk">try</span> {
+            <span class="tk">switch</span> (q[<span class="tn">0</span>]) {
+                <span class="tk">case</span> <span class="ts">"add"</span> -&gt; {
+                    <span class="tb">Talaba</span> t = service.royxatgaOl(<span class="tb">Integer</span>.parseInt(q[<span class="tn">1</span>]), q[<span class="tn">2</span>], <span class="tb">Integer</span>.parseInt(q[<span class="tn">3</span>]));
+                    <span class="tb">System</span>.out.println(<span class="ts">"OK: "</span> + t);
+                }
+                <span class="tk">case</span> <span class="ts">"stip"</span> -&gt; <span class="tb">System</span>.out.println("<span class="tb">Stipendiya</span>: " + service.stipendiya(<span class="tb">Integer</span>.parseInt(q[<span class="tn">1</span>])));
+                <span class="tk">default</span> -&gt; <span class="tb">System</span>.out.println(<span class="ts">"Noma'lum buyruq: "</span> + q[<span class="tn">0</span>]);
+            }
+        } <span class="tk">catch</span> (<span class="tb">NumberFormatException</span> e) {
+            <span class="tb">System</span>.out.println("<span class="tb">Xato</span>: son kutilgan");
+        } <span class="tk">catch</span> (<span class="tb">RuntimeException</span> e) {
+            <span class="tb">System</span>.out.println(<span class="ts">"Xato: "</span> + e.getMessage());
+        }
+    }
+
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {           <span class="tc">// kompozitsiya ildizi</span>
+        <span class="tb">TalabaRepository</span> repo = <span class="tk">new</span> <span class="tb">XotiraRepository</span>();
+        <span class="tb">TalabaService</span> service = <span class="tk">new</span> <span class="tb">TalabaService</span>(repo);
+        <span class="tb">TalabaController</span> ui = <span class="tk">new</span> <span class="tb">TalabaController</span>(service);
+        ui.buyruq(<span class="ts">"add 1 Aziza 91"</span>);
+        ui.buyruq(<span class="ts">"add 2 Bobur 74"</span>);
+        ui.buyruq(<span class="ts">"add 2 Dilshod 60"</span>);
+        ui.buyruq(<span class="ts">"add 3 Sardor 120"</span>);
+        ui.buyruq(<span class="ts">"stip 1"</span>);
+        ui.buyruq(<span class="ts">"stip 2"</span>);
+        ui.buyruq(<span class="ts">"stip 7"</span>);
+        ui.buyruq(<span class="ts">"add x Olim 80"</span>);
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac TalabaController.java &amp;&amp; java TalabaController</span></div><pre>OK: Talaba[id=1, ism=Aziza, ball=91]
+OK: Talaba[id=2, ism=Bobur, ball=74]
+Xato: ID band: 2
+Xato: Ball 0..100 oralig'ida bo'lishi kerak
+Stipendiya: oshirilgan
+Stipendiya: oddiy
+Xato: Talaba topilmadi: 7
+Xato: son kutilgan</pre></div>
+  <p>Natijani qatorma-qator tahlil qiling: <code>Talaba[id=1, ...]</code> — <code>record</code>ning avtomatik <code>toString()</code>i. «ID band» xatosini <b>Service</b> aniqladi, chunki bu biznes qoidasi. «son kutilgan» xatosi esa Service’ga yetib ham bormadi — matnni songa aylantirish <b>Presentation</b>ning ishi. Diqqat: bu faylni <code>java TalabaController.java</code> (bitta fayl rejimi) bilan ishga tushirsangiz, Java fayldagi birinchi sinfni (<code>Talaba</code>) ishga tushirishga urinadi — shuning uchun avval <code>javac</code> bilan kompilyatsiya qiling.</p>
+
+  <h3>So‘rov qatlamlar bo‘ylab qanday yuradi?</h3>
+  <div class="card" id="m15-oqim">
+    <h4 style="margin-top:0">:ik-tarmoq: Qatlamlar bo‘ylab so‘rov kuzatuvchisi</h4>
+    <div class="ctl">
+      <label>Buyruq: <select class="m15-s">
+        <option value="ok">add 4 Malika 88 (muvaffaqiyatli)</option>
+        <option value="val">add 3 Sardor 120 (qoida buzilgan)</option>
+        <option value="nf">stip 9 (topilmadi)</option>
+        <option value="fmt">add x Olim 80 (format xatosi)</option>
+      </select></label>
+      <button class="btn sm primary m15-q1" type="button">Keyingi qadam</button>
+      <button class="btn sm m15-auto" type="button">Avtomatik</button>
+      <button class="btn sm m15-rs" type="button">Qayta</button>
+    </div>
+    <div class="g2">
+      <div class="qat">
+        <div class="q" data-q="0"><b>Foydalanuvchi</b><small>konsol / oyna</small><span class="msg"></span></div>
+        <div class="q" data-q="1"><b>TalabaController</b><small>Presentation</small><span class="msg"></span></div>
+        <div class="q" data-q="2"><b>TalabaService</b><small>Business</small><span class="msg"></span></div>
+        <div class="q" data-q="3"><b>XotiraRepository</b><small>Data</small><span class="msg"></span></div>
+        <div class="q" data-q="4"><b>Map / Ma’lumotlar bazasi</b><small>saqlash joyi</small><span class="msg"></span></div>
+      </div>
+      <div class="log m15-log"></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-oqim'); if(!w) return;
+    var S={
+      ok:[[0,'d','"add 4 Malika 88" kiritildi'],[1,'d','buyruq(): split → parseInt(4), parseInt(88)'],[2,'d','royxatgaOl(4, "Malika", 88): ball 0..100 ✓'],[3,'d','top(4) → ID bandmi?'],[4,'d','baza.get(4) → null'],[3,'u','Optional.empty() qaytdi'],[2,'d','ID bo‘sh ✓ → new Talaba(4, "Malika", 88)'],[3,'d','saqla(t)'],[4,'d','baza.put(4, t)'],[2,'u','Talaba obyekti qaytarildi'],[1,'u','"OK: Talaba[id=4, ism=Malika, ball=88]" formatlandi'],[0,'u','Ekranda: OK: Talaba[id=4, ism=Malika, ball=88]']],
+      val:[[0,'d','"add 3 Sardor 120" kiritildi'],[1,'d','buyruq(): parseInt(3), parseInt(120) ✓'],[2,'x','royxatgaOl(): 120 > 100 → throw IllegalArgumentException'],[1,'x','catch (RuntimeException e) — istisno shu yerda ushlandi'],[0,'u','Ekranda: Xato: Ball 0..100 oralig\'ida bo\'lishi kerak']],
+      nf:[[0,'d','"stip 9" kiritildi'],[1,'d','buyruq(): parseInt(9)'],[2,'d','stipendiya(9)'],[3,'d','top(9)'],[4,'d','baza.get(9) → null'],[3,'u','Optional.empty()'],[2,'x','orElseThrow → NoSuchElementException'],[1,'x','catch (RuntimeException e)'],[0,'u','Ekranda: Xato: Talaba topilmadi: 9']],
+      fmt:[[0,'d','"add x Olim 80" kiritildi'],[1,'x','parseInt("x") → NumberFormatException; Service umuman chaqirilmadi!'],[0,'u','Ekranda: Xato: son kutilgan']]
+    };
+    var sel=w.querySelector('.m15-s'), i=0, tm=null;
+    function tozala(){ i=0; if(tm){clearInterval(tm);tm=null;} w.querySelectorAll('.q').forEach(function(q){q.className='q';q.querySelector('.msg').textContent='';}); w.querySelector('.m15-log').innerHTML='<span style="color:var(--muted)">«Keyingi qadam»ni bosing…</span>'; }
+    function qadam(){
+      var s=S[sel.value]; if(i>=s.length){ if(tm){clearInterval(tm);tm=null;} return; }
+      if(i===0) w.querySelector('.m15-log').innerHTML='';
+      var st=s[i]; w.querySelectorAll('.q').forEach(function(q){q.className='q';});
+      var q=w.querySelector('.q[data-q="'+st[0]+'"]'); q.className='q '+(st[1]==='x'?'xato':'on'); q.querySelector('.msg').textContent=st[2];
+      var nom=q.querySelector('b').textContent, ok=st[1]==='d'?'↓':st[1]==='u'?'↑':'✗';
+      w.querySelector('.m15-log').innerHTML+='<span class="'+st[1]+'">'+ok+' '+nom+': '+st[2].replace(/</g,'&lt;')+'</span>\n';
+      i++; if(i>=s.length){ w.querySelector('.m15-log').innerHTML+='\n<b>Qadamlar: '+s.length+'.</b> '+(sel.value==='fmt'?'Format xatosini eng yuqori qatlam ushladi — pastki qatlamlar «bezovta qilinmadi».':sel.value==='ok'?'So‘rov pastga tushdi, natija yuqoriga qaytdi.':'Istisno pastdan yuqoriga «ko‘tarildi» va Presentation’da foydalanuvchi tiliga o‘girildi.'); }
+    }
+    w.querySelector('.m15-q1').addEventListener('click',qadam);
+    w.querySelector('.m15-auto').addEventListener('click',function(){ tozala(); tm=setInterval(qadam,900); });
+    w.querySelector('.m15-rs').addEventListener('click',tozala);
+    sel.addEventListener('change',tozala); tozala();
+  })();
+  </script>
+
+  <h3>Qatlamlar qoidalari</h3>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">:ik-pasayish:</div><h4>Bog‘liqlik faqat pastga</h4><p>Repository Service’ni import qilmaydi, Service Swing yoki HTTP sinflarini import qilmaydi. Shu sababli bitta Service’ni konsol, oyna va REST API birdek ishlatadi.</p></div>
+    <div class="feature"><div class="ic">:ik-pazl:</div><h4>Interfeys orqali bog‘lanish</h4><p>Service <code>TalabaRepository</code> interfeysini biladi, <code>XotiraRepository</code>ni emas. Ertaga PostgreSQL’ga o‘tish — bitta yangi sinf va <code>main()</code> dagi bitta qator.</p></div>
+    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Qoidalar bitta joyda</h4><p>«86+ — oshirilgan stipendiya» faqat Service’da. UI uni takrorlamaydi — aks holda qoida o‘zgarganda bir joy unutiladi.</p></div>
+    <div class="feature"><div class="ic">:ik-ogoh:</div><h4>Qat’iy va erkin qatlamlash</h4><p>Qat’iy (strict) — faqat bevosita pastdagi qatlamga murojaat. Erkin (relaxed) — pastdagi istalgan qatlamga. Controller → Repository «yorlig‘i» ko‘pincha xato belgisi.</p></div>
+  </div>
+
+  <h3>Brauzerda: qatlamli tizimni Python’da yakunlang</h3>
+  <p>Data va Presentation qatlamlari tayyor. Siz <b>Business</b> qatlamini yozasiz — xuddi Java’dagidek qoidalar bilan, qo‘shimcha ravishda <code>reyting()</code> metodi: talabalarni ball bo‘yicha kamayish tartibida (teng ballda ID bo‘yicha o‘sish) qaytaradi. Service hech narsa chop etmaydi — faqat qiymat qaytaradi yoki istisno tashlaydi!</p>
+  <div class="w-py" data-title="TalabaService (Business qatlami)" data-stdin="7\nadd 1 Aziza 91\nadd 2 Bobur 74\nadd 2 Dilshod 60\nadd 3 Sardor 120\nstip 1\nstip 7\ntop" data-rows="26">
+  <script type="text/plain" class="kod">
+from dataclasses import dataclass
+
+class BandError(Exception): pass
+class TopilmadiError(Exception): pass
+
+@dataclass(frozen=True)
+class Talaba:
+    id: int
+    ism: str
+    ball: int
+
+# ---------- DATA (fake repository) ----------
+class XotiraRepository:
+    def __init__(self):
+        self._baza = {}
+    def saqla(self, t): self._baza[t.id] = t
+    def top(self, id): return self._baza.get(id)        # yo‘q bo‘lsa None
+    def hammasi(self): return list(self._baza.values())
+
+# ---------- BUSINESS: shu sinfni yozing ----------
+class TalabaService:
+    def __init__(self, repo):
+        self.repo = repo
+
+    def royxatga_ol(self, id, ism, ball):
+        # ball 0..100 bo‘lmasa: ValueError("Ball 0..100 oralig‘ida bo‘lishi kerak")
+        # id band bo‘lsa:       BandError(f"ID band: {id}")
+        # aks holda Talaba yaratib saqlang va qaytaring
+        pass
+
+    def stipendiya(self, id):
+        # topilmasa TopilmadiError(f"Talaba topilmadi: {id}")
+        # 86+ "oshirilgan", 71+ "oddiy", aks holda "yo‘q"
+        pass
+
+    def reyting(self):
+        pass
+
+# ---------- PRESENTATION (tayyor, o‘zgartirmang) ----------
+service = TalabaService(XotiraRepository())
+
+def buyruq(satr):
+    q = satr.split()
+    try:
+        if q[0] == "add":
+            try:
+                id, ball = int(q[1]), int(q[3])
+            except ValueError:
+                print("Xato: son kutilgan")
+                return
+            print("OK:", service.royxatga_ol(id, q[2], ball))
+        elif q[0] == "stip":
+            print("Stipendiya:", service.stipendiya(int(q[1])))
+        elif q[0] == "top":
+            for i, t in enumerate(service.reyting(), 1):
+                print(f"{i}. {t.ism} - {t.ball}")
+    except (ValueError, BandError, TopilmadiError) as e:
+        print("Xato:", e)
+
+for _ in range(int(input())):
+    buyruq(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"7\nadd 1 Aziza 91\nadd 2 Bobur 74\nadd 2 Dilshod 60\nadd 3 Sardor 120\nstip 1\nstip 7\ntop","out":"OK: Talaba(id=1, ism='Aziza', ball=91)\nOK: Talaba(id=2, ism='Bobur', ball=74)\nXato: ID band: 2\nXato: Ball 0..100 oralig‘ida bo‘lishi kerak\nStipendiya: oshirilgan\nXato: Talaba topilmadi: 7\n1. Aziza - 91\n2. Bobur - 74","nom":"namuna"},{"in":"5\nadd 5 Olim 70\nadd 4 Zuhra 86\nadd x Ali 50\nstip 5\ntop","out":"OK: Talaba(id=5, ism='Olim', ball=70)\nOK: Talaba(id=4, ism='Zuhra', ball=86)\nXato: son kutilgan\nStipendiya: yo‘q\n1. Zuhra - 86\n2. Olim - 70","nom":"70 ball, 86 chegarasi"},{"in":"5\nadd 2 B 80\nadd 1 A 80\nadd 3 C -1\nstip 2\ntop","out":"OK: Talaba(id=2, ism='B', ball=80)\nOK: Talaba(id=1, ism='A', ball=80)\nXato: Ball 0..100 oralig‘ida bo‘lishi kerak\nStipendiya: oddiy\n1. A - 80\n2. B - 80","nom":"teng ball — ID bo‘yicha"}]</script>
+  <script type="text/plain" class="yechim">
+from dataclasses import dataclass
+
+class BandError(Exception): pass
+class TopilmadiError(Exception): pass
+
+@dataclass(frozen=True)
+class Talaba:
+    id: int
+    ism: str
+    ball: int
+
+class XotiraRepository:
+    def __init__(self):
+        self._baza = {}
+    def saqla(self, t): self._baza[t.id] = t
+    def top(self, id): return self._baza.get(id)
+    def hammasi(self): return list(self._baza.values())
+
+class TalabaService:
+    def __init__(self, repo):
+        self.repo = repo
+
+    def royxatga_ol(self, id, ism, ball):
+        if not 0 <= ball <= 100:
+            raise ValueError("Ball 0..100 oralig‘ida bo‘lishi kerak")
+        if self.repo.top(id) is not None:
+            raise BandError(f"ID band: {id}")
+        t = Talaba(id, ism.strip(), ball)
+        self.repo.saqla(t)
+        return t
+
+    def stipendiya(self, id):
+        t = self.repo.top(id)
+        if t is None:
+            raise TopilmadiError(f"Talaba topilmadi: {id}")
+        if t.ball >= 86:
+            return "oshirilgan"
+        if t.ball >= 71:
+            return "oddiy"
+        return "yo‘q"
+
+    def reyting(self):
+        return sorted(self.repo.hammasi(), key=lambda t: (-t.ball, t.id))
+
+service = TalabaService(XotiraRepository())
+
+def buyruq(satr):
+    q = satr.split()
+    try:
+        if q[0] == "add":
+            try:
+                id, ball = int(q[1]), int(q[3])
+            except ValueError:
+                print("Xato: son kutilgan")
+                return
+            print("OK:", service.royxatga_ol(id, q[2], ball))
+        elif q[0] == "stip":
+            print("Stipendiya:", service.stipendiya(int(q[1])))
+        elif q[0] == "top":
+            for i, t in enumerate(service.reyting(), 1):
+                print(f"{i}. {t.ism} - {t.ball}")
+    except (ValueError, BandError, TopilmadiError) as e:
+        print("Xato:", e)
+
+for _ in range(int(input())):
+    buyruq(input())
+  </script></div>
+
+  <div class="w-match" data-title="Bu ish qaysi qatlamniki?"><script type="application/json">
+  [["<code>INSERT INTO talaba ...</code> so‘rovini bajarish","Data (Repository)"],["«Ball 0..100» qoidasini tekshirish","Business (Service)"],["Matn maydonidagi «88» ni <code>int</code> ga aylantirish","Presentation (Controller)"],["Natijani jadval yoki JSON ko‘rinishida ko‘rsatish","Presentation (View)"],["Ma’lumotlar diskda uzoq muddat saqlanadigan joy","Ma’lumotlar bazasi (DBMS)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Korporativ ilova tamoyillari" data-sub="15.2-mavzu">
+  <h2>Zamonaviy korporativ ilovalarni yaratish tamoyillari yoritiladi</h2>
+  <p class="lead-p">Korporativ (enterprise) ilova — bank, soliq, universitet, logistika tizimlari: minglab foydalanuvchi, yillab yashaydigan ma’lumot, o‘nlab dasturchi va doimiy o‘zgaruvchan qoidalar. Bunday tizimlarda «ishlayapti» yetarli emas — kod <b>o‘zgartirish, testlash, kengaytirish va xavfsiz ishlatish</b> uchun qulay bo‘lishi kerak.</p>
+
+  <div class="table-wrap"><div class="cap">15.2-jadval. Korporativ ilovalarning asosiy tamoyillari</div>
+  <table><thead><tr><th>Tamoyil</th><th>Mazmuni</th><th>Java/Spring’dagi ko‘rinishi</th></tr></thead><tbody>
+    <tr><td>Mas’uliyatni ajratish</td><td>Qatlamlar, modullar, SRP</td><td>Controller / Service / Repository paketlari</td></tr>
+    <tr><td>Bog‘liqlikni teskari qilish (DIP) va DI</td><td>Yuqori daraja abstraksiyaga bog‘liq; obyektlarni konteyner ulaydi</td><td>Spring IoC: <code>@Service</code>, konstruktor orqali in’eksiya</td></tr>
+    <tr><td>Tranzaksiyalar</td><td>«Hammasi yoki hech biri» (ACID)</td><td><code>@Transactional</code> Service metodlarida</td></tr>
+    <tr><td>Chegara validatsiyasi</td><td>Kirish ma’lumotlari tizimga kirishda tekshiriladi</td><td>Jakarta Bean Validation: <code>@NotBlank</code>, <code>@Min</code>, <code>@Valid</code></td></tr>
+    <tr><td>DTO va Entity farqi</td><td>Bazadagi obyekt (Entity) tashqariga to‘g‘ridan-to‘g‘ri chiqarilmaydi</td><td><code>record TalabaDto(...)</code>, MapStruct</td></tr>
+    <tr><td>Markazlashgan xatolarni qayta ishlash</td><td>Istisno → bir joyda HTTP javobga aylanadi</td><td><code>@RestControllerAdvice</code> + <code>@ExceptionHandler</code></td></tr>
+    <tr><td>Konfiguratsiya koddan tashqarida</td><td>Parol, URL, limitlar — muhit sozlamalarida</td><td><code>application.yml</code>, muhit o‘zgaruvchilari</td></tr>
+    <tr><td>Kuzatuvchanlik (observability)</td><td>Log, metrika, trace</td><td>SLF4J/Logback, Micrometer, Actuator</td></tr>
+    <tr><td>Xavfsizlik</td><td>Autentifikatsiya va avtorizatsiya, minimal huquq</td><td>Spring Security, rollar</td></tr>
+    <tr><td>Holatsiz (stateless) servislar</td><td>So‘rovlar orasida xotirada holat saqlanmaydi → gorizontal masshtablash</td><td>Sessiya o‘rniga token (JWT), holat bazada</td></tr>
+  </tbody></table></div>
+
+  <h3>Xuddi shu ilova Spring Boot’da</h3>
+  <p>Spring Boot — Java’dagi eng mashhur korporativ freymvork. Qatlamlar o‘sha-o‘sha, faqat obyektlarni endi biz emas, <b>IoC konteyner</b> yaratadi va ulaydi: u <code>@Service</code>, <code>@RestController</code> belgili sinflarni topib, konstruktorlariga kerakli bog‘liqliklarni beradi. Repository’ni esa umuman yozmaymiz — Spring Data JPA interfeysdan amalga oshirishni o‘zi yaratadi.</p>
+  <pre class="code" data-lang="java"><span class="code-cap">Spring Boot 3.x (Jakarta EE nomlar fazosi: jakarta.*; 2026-yil holatiga ko‘ra Spring Boot 4 ham shu fazoda) — importlar qisqartirilgan</span><span class="tb">@Entity</span>
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Talaba</span> {                                   <span class="tc">// DATA: jadval qatori</span>
+    <span class="tb">@Id</span> <span class="tk">private</span> <span class="tb">Integer</span> id;
+    <span class="tk">private</span> <span class="tb">String</span> ism;
+    <span class="tk">private</span> <span class="tk">int</span> ball;
+    <span class="tk">protected</span> <span class="tb">Talaba</span>() { }                              <span class="tc">// JPA uchun bo‘sh konstruktor</span>
+    <span class="tk">public</span> <span class="tb">Talaba</span>(<span class="tb">Integer</span> id, <span class="tb">String</span> ism, <span class="tk">int</span> ball) { <span class="tk">this</span>.id = id; <span class="tk">this</span>.ism = ism; <span class="tk">this</span>.ball = ball; }
+    <span class="tk">public</span> <span class="tb">Integer</span> getId() { <span class="tk">return</span> id; }
+    <span class="tk">public</span> <span class="tb">String</span> getIsm() { <span class="tk">return</span> ism; }
+    <span class="tk">public</span> <span class="tk">int</span> getBall() { <span class="tk">return</span> ball; }
+}
+
+<span class="tk">public</span> <span class="tk">interface</span> <span class="tb">TalabaRepository</span> <span class="tk">extends</span> <span class="tb">JpaRepository</span>&lt;<span class="tb">Talaba</span>, <span class="tb">Integer</span>&gt; { }   <span class="tc">// DATA</span>
+
+<span class="tk">public</span> <span class="tk">record</span> <span class="tb">TalabaDto</span>(<span class="tb">Integer</span> id, <span class="tb">String</span> ism, <span class="tk">int</span> ball) { }                  <span class="tc">// DTO</span>
+
+<span class="tb">@Service</span>
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">TalabaService</span> {                            <span class="tc">// BUSINESS</span>
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">TalabaRepository</span> repo;
+    <span class="tk">public</span> <span class="tb">TalabaService</span>(<span class="tb">TalabaRepository</span> repo) { <span class="tk">this</span>.repo = repo; }   <span class="tc">// konstruktor DI</span>
+
+    <span class="tb">@Transactional</span>
+    <span class="tk">public</span> <span class="tb">TalabaDto</span> royxatgaOl(<span class="tb">TalabaDto</span> d) {
+        <span class="tk">if</span> (d.ball() &lt; <span class="tn">0</span> || d.ball() &gt; <span class="tn">100</span>)
+            <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(<span class="ts">"Ball 0..100 oralig'ida bo'lishi kerak"</span>);
+        <span class="tk">if</span> (repo.existsById(d.id()))
+            <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalStateException</span>("<span class="tb">ID</span> band: " + d.id());
+        <span class="tb">Talaba</span> t = repo.save(<span class="tk">new</span> <span class="tb">Talaba</span>(d.id(), d.ism().trim(), d.ball()));
+        <span class="tk">return</span> <span class="tk">new</span> <span class="tb">TalabaDto</span>(t.getId(), t.getIsm(), t.getBall());
+    }
+}
+
+<span class="tb">@RestController</span>
+<span class="tb">@RequestMapping</span>(<span class="ts">"/api/talabalar"</span>)
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">TalabaController</span> {                         <span class="tc">// PRESENTATION (REST)</span>
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">TalabaService</span> service;
+    <span class="tk">public</span> <span class="tb">TalabaController</span>(<span class="tb">TalabaService</span> service) { <span class="tk">this</span>.service = service; }
+
+    <span class="tb">@PostMapping</span>
+    <span class="tk">public</span> <span class="tb">ResponseEntity</span>&lt;<span class="tb">TalabaDto</span>&gt; qosh(<span class="tb">@RequestBody</span> <span class="tb">TalabaDto</span> d) {
+        <span class="tk">return</span> <span class="tb">ResponseEntity</span>.status(<span class="tb">HttpStatus</span>.<span class="tb">CREATED</span>).body(service.royxatgaOl(d));
+    }
+}
+
+<span class="tb">@RestControllerAdvice</span>
+<span class="tk">class</span> <span class="tb">XatoIshlovchi</span> {                                   <span class="tc">// markazlashgan xatolar</span>
+    <span class="tb">@ExceptionHandler</span>(<span class="tb">IllegalArgumentException</span>.<span class="tk">class</span>)
+    <span class="tb">ResponseEntity</span>&lt;<span class="tb">Map</span>&lt;<span class="tb">String</span>, <span class="tb">String</span>&gt;&gt; notogri(<span class="tb">IllegalArgumentException</span> e) {
+        <span class="tk">return</span> <span class="tb">ResponseEntity</span>.badRequest().body(<span class="tb">Map</span>.of(<span class="ts">"xato"</span>, e.getMessage()));
+    }
+    <span class="tb">@ExceptionHandler</span>(<span class="tb">IllegalStateException</span>.<span class="tk">class</span>)
+    <span class="tb">ResponseEntity</span>&lt;<span class="tb">Map</span>&lt;<span class="tb">String</span>, <span class="tb">String</span>&gt;&gt; band(<span class="tb">IllegalStateException</span> e) {
+        <span class="tk">return</span> <span class="tb">ResponseEntity</span>.status(<span class="tb">HttpStatus</span>.<span class="tb">CONFLICT</span>).body(<span class="tb">Map</span>.of(<span class="ts">"xato"</span>, e.getMessage()));
+    }
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>curl bilan sinov (javob sarlavhalari qisqartirilgan)</span></div><pre>$ curl -i -X POST localhost:8080/api/talabalar -H "Content-Type: application/json" -d '{"id":1,"ism":"Aziza","ball":91}'
+HTTP/1.1 201
+Content-Type: application/json
+
+{"id":1,"ism":"Aziza","ball":91}
+
+$ curl -i -X POST localhost:8080/api/talabalar -H "Content-Type: application/json" -d '{"id":1,"ism":"Aziza","ball":91}'
+HTTP/1.1 409
+Content-Type: application/json
+
+{"xato":"ID band: 1"}
+
+$ curl -i -X POST localhost:8080/api/talabalar -H "Content-Type: application/json" -d '{"id":2,"ism":"Sardor","ball":120}'
+HTTP/1.1 400
+Content-Type: application/json
+
+{"xato":"Ball 0..100 oralig'ida bo'lishi kerak"}</pre></div>
+  <p>Solishtiring: Service mantig‘i konsol versiyasidagi bilan deyarli bir xil — qatlamlarga ajratilgan kod freymvorkka <b>oson ko‘chdi</b>. Faqat Presentation qatlami (konsol → REST) va Data qatlami (Map → JPA) almashdi. <code>@Transactional</code> tufayli metod ichida istisno chiqsa, bazadagi o‘zgarishlar orqaga qaytariladi (rollback). Diqqat: Spring Boot 3 va undan keyingi versiyalar Jakarta EE nomlar fazosiga o‘tgan — <code>javax.persistence.Entity</code> emas, <code>jakarta.persistence.Entity</code>.</p>
+
+  <h3>Interfeys kuchi: omborni almashtiramiz</h3>
+  <p>Repository interfeysi tufayli Service’ni o‘zgartirmasdan ma’lumotlar omborini almashtirish mumkin. Pastdagi kodda Python’ning o‘rnatilgan <b>SQLite</b> bazasi ishlatiladi — Service va Controller xotiradagi versiyadagi bilan bir harf ham farq qilmaydi, natija ham bir xil.</p>
+  <div class="w-py" data-title="Repository’ni SQLite bilan almashtirish" data-rows="24">
+  <script type="text/plain" class="kod">
+import sqlite3
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Talaba:
+    id: int
+    ism: str
+    ball: int
+
+class SqliteRepository:                    # yangi DATA qatlami — interfeys o‘sha-o‘sha
+    def __init__(self):
+        self.con = sqlite3.connect(":memory:")
+        self.con.execute("CREATE TABLE talaba (id INTEGER PRIMARY KEY, ism TEXT, ball INTEGER)")
+    def saqla(self, t):
+        self.con.execute("INSERT INTO talaba VALUES (?, ?, ?)", (t.id, t.ism, t.ball))
+    def top(self, id):
+        r = self.con.execute("SELECT id, ism, ball FROM talaba WHERE id = ?", (id,)).fetchone()
+        return Talaba(*r) if r else None
+    def hammasi(self):
+        return [Talaba(*r) for r in self.con.execute("SELECT id, ism, ball FROM talaba")]
+
+class TalabaService:                       # BUSINESS — o‘zgarmagan
+    def __init__(self, repo): self.repo = repo
+    def royxatga_ol(self, id, ism, ball):
+        if not 0 <= ball <= 100: raise ValueError("Ball 0..100 oralig‘ida bo‘lishi kerak")
+        if self.repo.top(id) is not None: raise ValueError(f"ID band: {id}")
+        t = Talaba(id, ism, ball); self.repo.saqla(t); return t
+    def reyting(self):
+        return sorted(self.repo.hammasi(), key=lambda t: (-t.ball, t.id))
+
+service = TalabaService(SqliteRepository())     # faqat shu qator o‘zgardi!
+for id, ism, ball in [(1, "Aziza", 91), (2, "Bobur", 74), (3, "Malika", 88), (2, "Dilshod", 60)]:
+    try:
+        print("OK:", service.royxatga_ol(id, ism, ball))
+    except ValueError as e:
+        print("Xato:", e)
+for i, t in enumerate(service.reyting(), 1):
+    print(f"{i}. {t.ism} - {t.ball}")
+  </script></div>
+
+  <h3>Arxitektura uslublari: qaysi birini qachon?</h3>
+  <div class="table-wrap"><div class="cap">15.3-jadval. Uch mashhur yondashuv</div>
+  <table><thead><tr><th>Uslub</th><th>G‘oyasi</th><th>Kuchli tomoni</th><th>Zaif tomoni</th></tr></thead><tbody>
+    <tr><td>Qatlamli (layered) monolit</td><td>Bitta ilova, ichida qatlamlar</td><td>Oddiy, tez boshlanadi, kichik va o‘rta tizimlar uchun ideal</td><td>Katta bo‘lib ketsa, hamma narsa bitta joylashtirish (deploy)</td></tr>
+    <tr><td>Hexagonal / Clean Architecture</td><td>Domen markazda; baza va UI — tashqi «adapter»lar; bog‘liqliklar ichkariga qaraydi</td><td>Domen freymvorkdan mustaqil, juda yaxshi testlanadi</td><td>Ko‘proq interfeys va sinflar, boshlovchilarga murakkab</td></tr>
+    <tr><td>Mikroservislar</td><td>Har biznes imkoniyati — alohida servis, o‘z bazasi, tarmoq orqali muloqot</td><td>Mustaqil joylashtirish va masshtablash, katta jamoalar uchun</td><td>Tarmoq xatolari, ma’lumotlar izchilligi, kuzatish murakkab</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Amaliy maslahat</span><p>Ko‘p muvaffaqiyatli tizimlar <b>yaxshi qatlamlangan modulli monolit</b>dan boshlanadi. Agar qatlamlar va modullar orasidagi chegaralar toza bo‘lsa, keyinchalik alohida modulni mikroservisga ajratish oson. Chegaralar chalkash bo‘lsa, mikroservislar faqat «tarqoq chalkashlik» (distributed monolith) yaratadi.</p></div>
+
+  <div class="w-order" data-title="REST so‘rovining yo‘li" data-desc="POST /api/talabalar so‘rovi Spring Boot ilovasida qanday tartibda qayta ishlanadi?"><script type="application/json">
+  ["HTTP so‘rov keladi, Spring JSON’ni <code>TalabaDto</code> ga aylantiradi","<code>TalabaController.qosh()</code> chaqiriladi (Presentation)","<code>TalabaService.royxatgaOl()</code> — tranzaksiya ochiladi, qoidalar tekshiriladi (Business)","<code>repo.save()</code> — JPA SQL INSERT bajaradi (Data)","Tranzaksiya yakunlanadi (commit), DTO yuqoriga qaytadi","Controller <code>201 Created</code> va JSON javob qaytaradi"]
+  </script></div>
+
+  <div class="boss">
+    <h3>Boss: o‘zingizning IoC konteyneringiz</h3>
+    <p>Spring’ning yuragi — obyektlarni yaratib, bir-biriga ulaydigan konteyner. Kichik nusxasini yozing: <code>royxat(nom, fabrika, yagona=False)</code> — nom ostida fabrika funksiyasini saqlaydi (fabrika konteynerning o‘zini argument sifatida oladi, shu orqali bog‘liqliklarni so‘raydi); <code>ol(nom)</code> — obyektni qaytaradi: <code>yagona=True</code> bo‘lsa birinchi yaratilganini qayta-qayta (singleton ko‘lami), aks holda har safar yangisini (prototype). Ro‘yxatda yo‘q nom uchun <code>LookupError(f"Ro‘yxatda yo‘q: {nom}")</code>. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Mini IoC konteyner" data-stdin="4\nservice\nservice\nrepo\nlogger" data-rows="18">
+    <script type="text/plain" class="kod">
+class Konteyner:
+    def __init__(self):
+        pass
+
+    def royxat(self, nom, fabrika, yagona=False):
+        pass
+
+    def ol(self, nom):
+        pass
+
+# ---- haydovchi kod (o‘zgartirmang) ----
+hisob = {"n": 0}
+class Repo:
+    def __init__(self):
+        hisob["n"] += 1; self.no = hisob["n"]
+class Service:
+    def __init__(self, repo):
+        hisob["n"] += 1; self.no = hisob["n"]; self.repo = repo
+
+k = Konteyner()
+k.royxat("repo", lambda k: Repo(), yagona=True)
+k.royxat("service", lambda k: Service(k.ol("repo")))
+for _ in range(int(input())):
+    nom = input()
+    try:
+        o = k.ol(nom)
+        qosh = f", repo #{o.repo.no}" if hasattr(o, "repo") else ""
+        print(f"{nom} -> {type(o).__name__} #{o.no}{qosh}")
+    except LookupError as e:
+        print("Xato:", e)
+    </script>
+    <script type="application/json" class="testlar">[{"in":"4\nservice\nservice\nrepo\nlogger","out":"service -> Service #2, repo #1\nservice -> Service #3, repo #1\nrepo -> Repo #1\nXato: Ro‘yxatda yo‘q: logger","nom":"namuna: repo yagona, service har safar yangi"},{"in":"2\nrepo\nrepo","out":"repo -> Repo #1\nrepo -> Repo #1"},{"in":"3\nx\nrepo\nservice","out":"Xato: Ro‘yxatda yo‘q: x\nrepo -> Repo #1\nservice -> Service #2, repo #1"}]</script>
+    <script type="text/plain" class="yechim">
+class Konteyner:
+    def __init__(self):
+        self._fabrikalar = {}
+        self._yagonalar = {}
+
+    def royxat(self, nom, fabrika, yagona=False):
+        self._fabrikalar[nom] = (fabrika, yagona)
+
+    def ol(self, nom):
+        if nom not in self._fabrikalar:
+            raise LookupError(f"Ro‘yxatda yo‘q: {nom}")
+        fabrika, yagona = self._fabrikalar[nom]
+        if not yagona:
+            return fabrika(self)
+        if nom not in self._yagonalar:
+            self._yagonalar[nom] = fabrika(self)
+        return self._yagonalar[nom]
+
+hisob = {"n": 0}
+class Repo:
+    def __init__(self):
+        hisob["n"] += 1; self.no = hisob["n"]
+class Service:
+    def __init__(self, repo):
+        hisob["n"] += 1; self.no = hisob["n"]; self.repo = repo
+
+k = Konteyner()
+k.royxat("repo", lambda k: Repo(), yagona=True)
+k.royxat("service", lambda k: Service(k.ol("repo")))
+for _ in range(int(input())):
+    nom = input()
+    try:
+        o = k.ol(nom)
+        qosh = f", repo #{o.repo.no}" if hasattr(o, "repo") else ""
+        print(f"{nom} -> {type(o).__name__} #{o.no}{qosh}")
+    except LookupError as e:
+        print("Xato:", e)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Biznes qoidasi Controller’da (yoki tugma tinglovchisida)</td><td>Qoida takrorlanadi, REST va GUI har xil ishlaydi</td><td>Qoidalar faqat Service’da</td></tr>
+    <tr><td>Controller Repository’ni to‘g‘ridan-to‘g‘ri chaqiradi</td><td>Tekshiruv va tranzaksiya chetlab o‘tiladi</td><td>Controller → Service → Repository</td></tr>
+    <tr><td>Service <code>System.out.println</code> yoki <code>JOptionPane</code> ishlatadi</td><td>Service UI’ga bog‘lanib qoladi, test qilish qiyin</td><td>Service qiymat qaytaradi yoki istisno tashlaydi</td></tr>
+    <tr><td>Service ichida <code>new XotiraRepository()</code></td><td>Omborni almashtirib bo‘lmaydi, soxta obyekt qo‘yib bo‘lmaydi</td><td>Konstruktor orqali interfeys turida bering (DI)</td></tr>
+    <tr><td>Entity’ni to‘g‘ridan-to‘g‘ri JSON qilib chiqarish</td><td>Parol xeshi kabi maxfiy maydonlar sizib chiqadi, API baza tuzilishiga bog‘lanadi</td><td>DTO orqali</td></tr>
+    <tr><td>Har bir qatlamda bir xil istisnoni ushlab, «yutib yuborish»</td><td>Xato sababi yo‘qoladi</td><td>Istisno yuqoriga ko‘tarilsin, bitta joyda (advice) qayta ishlansin</td></tr>
+    <tr><td>Oddiy CRUD uchun 7 qavatli arxitektura</td><td>Ortiqcha murakkablik (over-engineering)</td><td>Masala hajmiga mos arxitektura (YAGNI)</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Presentation — kiritish/chiqarish; Business — qoidalar va tranzaksiya; Data — saqlash/o‘qish.</li>
+    <li>Bog‘liqlik faqat pastga, interfeys orqali; obyektlar kompozitsiya ildizida (yoki IoC konteynerda) ulanadi.</li>
+    <li>So‘rov pastga tushadi, natija va istisno yuqoriga ko‘tariladi; xato foydalanuvchi tiliga Presentation’da o‘giriladi.</li>
+    <li>Layer — mantiqiy, tier — fizik ajratish.</li>
+    <li>Korporativ tamoyillar: DI, @Transactional, DTO, validatsiya, @RestControllerAdvice, tashqi konfiguratsiya, xavfsizlik, holatsizlik.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-bino:</span><b>my.gov.uz</b>Veb-sayt, mobil ilova va Telegram bot — turli Presentation’lar; ular bitta biznes qatlam va servislarga murojaat qiladi.</div>
+    <div><span class="e">:ik-talaba:</span><b>HEMIS</b>Baho kiritish oynasi (Presentation), «qayta topshirish qoidalari» (Business), baholar jadvali (Data).</div>
+    <div><span class="e">:ik-savat:</span><b>Uzum Market</b>Buyurtma tranzaksiyasi: ombordan ayirish, to‘lov, buyurtma yozuvi — hammasi yoki hech biri.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Repository qatlami stipendiya qoidasini tekshirishi kerak.","a":false,"e":"Bu biznes qoidasi — Service’ning ishi. Repository faqat saqlaydi va topadi."},
+   {"s":"Uch qatlamli ilova albatta uchta alohida serverda ishlaydi.","a":false,"e":"Bu tier haqida. Layer — mantiqiy ajratish, bitta jarayonda bo‘lishi mumkin."},
+   {"s":"Service Repository’ni interfeys orqali bilsa, ma’lumotlar omborini almashtirish oson.","a":true,"e":"Faqat yangi amalga oshirish va kompozitsiya ildizidagi bitta qator o‘zgaradi."},
+   {"s":"<code>@Transactional</code> metodda istisno chiqsa, bazadagi o‘zgarishlar orqaga qaytariladi.","a":true,"e":"Sukut bo‘yicha RuntimeException’da rollback bo‘ladi."},
+   {"s":"Mikroservislar har doim monolitdan yaxshiroq.","a":false,"e":"Ular tarmoq va izchillik murakkabligini qo‘shadi; kichik jamoa uchun modulli monolit ko‘pincha yaxshiroq."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="15-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Biznes qoidalari (masalan, «ball 0..100») qaysi qatlamda bo‘lishi kerak?","o":["Business (Service)","Presentation","Data","Ma’lumotlar bazasi triggerlarida"],"a":0,"e":"Qoidalar bitta joyda — Service’da."},
+   {"q":"Qatlamli arxitekturada bog‘liqlik yo‘nalishi qanday?","o":["Yuqoridan pastga: Presentation → Business → Data","Pastdan yuqoriga","Ikki tomonlama","Hamma qatlam hammani biladi"],"a":0,"e":"Pastki qatlam yuqoridagini bilmaydi."},
+   {"q":"«Layer» va «tier» farqi?","o":["Layer — mantiqiy, tier — fizik ajratish","Ular sinonim","Tier — mantiqiy, layer — fizik","Layer faqat veb ilovalarda bo‘ladi"],"a":0,"e":"Uchta qatlam bitta serverda ham ishlashi mumkin."},
+   {"q":"Service ichida <code>new XotiraRepository()</code> yozish nega yomon?","o":["Omborni almashtirish va testda soxta obyekt qo‘yish imkoni yo‘qoladi","Kompilyatsiya xatosi beradi","Xotira tugaydi","Repository faqat statik bo‘lishi kerak"],"a":0,"e":"Bog‘liqlik konstruktor orqali interfeys turida berilishi kerak (DI)."},
+   {"q":"Spring’da Service sinfi qaysi annotatsiya bilan belgilanadi?","o":["@Service","@Repository","@Entity","@RequestMapping"],"a":0,"e":"@Repository — Data, @RestController — Presentation."},
+   {"q":"<code>@Transactional</code> nimani ta’minlaydi?","o":["Metoddagi baza amallari «hammasi yoki hech biri» bajarilishini","Metod tezroq ishlashini","Metod faqat bir marta chaqirilishini","JSON formatlashni"],"a":0,"e":"Xatoda rollback qilinadi."},
+   {"q":"Nega Entity’ni to‘g‘ridan-to‘g‘ri API javobi qilib qaytarmaslik kerak?","o":["Maxfiy maydonlar sizishi va API baza tuzilishiga bog‘lanib qolishi mumkin","Entity’ni JSON qilib bo‘lmaydi","Bu Java’da taqiqlangan","Entity faqat bitta qatlamda yashaydi"],"a":0,"e":"Buning uchun DTO ishlatiladi."},
+   {"q":"<code>parseInt(\"x\")</code> dan kelgan NumberFormatException qaysi qatlamda ushlanishi to‘g‘ri?","o":["Presentation","Business","Data","Ma’lumotlar bazasi"],"a":0,"e":"Matnni songa aylantirish — kiritishni qabul qilish ishi."},
+   {"q":"Domen markazda, baza va UI esa port interfeyslariga ulangan adapterlar bo‘lgan arxitektura?","o":["Hexagonal (Ports &amp; Adapters)","Mikroservis","Monolit","MVC"],"a":0,"e":"Bog‘liqliklar domen tomon ichkariga qaraydi."},
+   {"q":"Spring Boot 3 da JPA annotatsiyalari qaysi paketdan import qilinadi?","o":["jakarta.persistence","javax.persistence","java.sql","org.hibernate.jpa"],"a":0,"e":"Spring Boot 3 Jakarta EE 9+ nomlar fazosiga o‘tgan."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Uch qatlamli arxitekturaning qatlamlari va har birining vazifasini ayting.</summary><p>Presentation — foydalanuvchi bilan muloqot; Business — domen qoidalari va tranzaksiyalar; Data — ma’lumotlarni saqlash va o‘qish.</p></details>
+    <details class="qa"><summary>Qatlamlararo bog‘liqlik qoidasi nima va nima uchun muhim?</summary><p>Har qatlam faqat pastdagi qatlamga (interfeys orqali) bog‘liq. Shunda yuqori qatlamni (UI) yoki pastki qatlam amalga oshirishini (baza) boshqalarga tegmasdan almashtirish mumkin.</p></details>
+    <details class="qa"><summary>Layer va tier tushunchalarini farqlang.</summary><p>Layer — kod ichidagi mantiqiy ajratish; tier — tizim qismlarining alohida fizik mashinalarda joylashuvi.</p></details>
+    <details class="qa"><summary>Repository namunasi nimani yashiradi?</summary><p>Ma’lumotlar qayerda va qanday saqlanishini (SQL, ORM, fayl, xotira) — yuqoriga oddiy obyektlar to‘plami interfeysi beriladi.</p></details>
+    <details class="qa"><summary>Istisno qatlamlar bo‘ylab qanday harakatlanadi va qayerda qayta ishlanadi?</summary><p>Pastki qatlamda tashlangan istisno yuqoriga ko‘tariladi; odatda Presentation qatlamida (yoki markazlashgan ishlovchida) foydalanuvchiga tushunarli xabarga aylantiriladi.</p></details>
+    <details class="qa"><summary>Dependency Injection nima va IoC konteyner qanday ishlaydi?</summary><p>Obyekt bog‘liqliklarini o‘zi yaratmaydi, ular tashqaridan beriladi. IoC konteyner sinflarni ro‘yxatga oladi, ularni yaratadi va konstruktorlariga kerakli obyektlarni uzatadi (singleton yoki prototype ko‘lamida).</p></details>
+    <details class="qa"><summary>DTO nima uchun kerak?</summary><p>Qatlamlar/tizimlar orasida faqat kerakli ma’lumotni tashish, maxfiy maydonlarni yashirish va API’ni baza tuzilishidan mustaqil qilish uchun.</p></details>
+    <details class="qa"><summary>Korporativ ilovalarning kamida 6 ta tamoyilini sanab bering.</summary><p>Mas’uliyatni ajratish, DI/DIP, tranzaksiyalar, chegara validatsiyasi, DTO, markazlashgan xatolar, tashqi konfiguratsiya, kuzatuvchanlik, xavfsizlik, holatsizlik.</p></details>
+    <details class="qa"><summary>Qatlamli monolit, hexagonal arxitektura va mikroservislarni taqqoslang.</summary><p>Monolit — oddiy va tez; hexagonal — domen freymvorkdan mustaqil va yaxshi testlanadi; mikroservislar — mustaqil joylashtirish va masshtablash, lekin tarqoq tizim murakkabligi bilan.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«OOP asosida mini axborot tizimini ishlab chiqish»</b> (4 soat). Variantingiz bo‘yicha Java’da uch qatlamli mini axborot tizimi yarating: domen sinfi (<code>record</code> yoki oddiy sinf), <code>Repository</code> interfeysi va kamida ikki amalga oshirishi (xotirada va faylda/SQLite’da), kamida 3 ta biznes qoidasi bor <code>Service</code>, konsol yoki Swing <code>Controller</code>. Service uchun kamida 4 ta JUnit testi (soxta repository bilan). Hisobotda qatlamlar diagrammasi bo‘lsin.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kutubxona: kitob berish/qaytarish; qoidalar — bir talabada 3 tadan ko‘p kitob bo‘lmaydi, muddati o‘tsa jarima.","Yotoqxona: xonaga joylashtirish; qoidalar — xona sig‘imi, jinsi bo‘yicha qavat, qarzdorlar joylashtirilmaydi.","Poliklinika navbati: shifokorga yozilish; qoidalar — bir vaqtga bitta bemor, ish vaqti 8:00–17:00.","Avtoturargoh: kirish/chiqish; qoidalar — joylar soni, tarif, abonement egalari bepul.","Sport zali: abonement sotish; qoidalar — muddat, mehmon tashriflari soni, muzlatish.","Kino kassasi: chipta bron qilish; qoidalar — joy band bo‘lmasin, talabaga chegirma, seans boshlangach sotilmaydi.","Ombor: mahsulot kirim/chiqim; qoidalar — qoldiq manfiy bo‘lmaydi, minimal zaxira ogohlantirishi.","O‘quv markazi: guruhga yozilish; qoidalar — guruh sig‘imi, daraja testi, to‘lov.","Taksi buyurtmasi: haydovchi tayinlash; qoidalar — eng yaqin bo‘sh haydovchi, tungi tarif.","Imtihon jadvali: auditoriya band qilish; qoidalar — bir vaqtda bitta guruh, sig‘im.","Ijara (velosiped/samokat): olish va qaytarish; qoidalar — depozit, daqiqalik tarif, maksimal muddat.","O‘yin qahramonlari reyestri: qahramon yaratish va darajasini oshirish; qoidalar — noyob nom, XP chegaralari, sinf cheklovlari."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Uch qatlam aniq ajratilgan, bog‘liqlik faqat pastga va interfeys orqali</td><td>2</td></tr>
+    <tr><td>Kamida 3 ta biznes qoidasi Service’da, istisnolar Presentation’da qayta ishlanadi</td><td>1</td></tr>
+    <tr><td>Repository’ning ikki amalga oshirishi, almashtirish bitta qatorda</td><td>1</td></tr>
+    <tr><td>Service uchun JUnit testlari (soxta repository bilan), qatlamlar diagrammasi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Uch qatlam</b>Presentation (muloqot), Business (qoidalar), Data (saqlash).</div>
+    <div><b>Bog‘liqlik qoidasi</b>Faqat pastga va interfeys orqali; pastki qatlam yuqoridagini bilmaydi.</div>
+    <div><b>Layer ≠ tier</b>Mantiqiy ajratish va fizik joylashuv — boshqa-boshqa narsalar.</div>
+    <div><b>So‘rov va istisno</b>So‘rov pastga tushadi, natija/istisno yuqoriga ko‘tariladi va Presentation’da foydalanuvchi tiliga o‘giriladi.</div>
+    <div><b>Repository</b>Ma’lumotlar omborini yashiradi — xotira, SQLite, JPA bir-birini almashtiradi.</div>
+    <div><b>DI va IoC</b>Obyektlarni kompozitsiya ildizi yoki konteyner ulaydi; singleton va prototype ko‘lamlari.</div>
+    <div><b>Korporativ tamoyillar</b>@Transactional, DTO, validatsiya, markazlashgan xatolar, konfiguratsiya, xavfsizlik, holatsizlik.</div>
+    <div><b>To‘g‘ri hajm</b>Modulli monolitdan boshlang; chegaralar toza bo‘lsa, kerak bo‘lganda mikroservisga ajrating.</div>
+  </div>
+</section>

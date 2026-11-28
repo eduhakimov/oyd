@@ -1,0 +1,1540 @@
+<!--meta
+{
+  "lead": "So‘nggi kvest — <b>boss jangi</b>. Butun kurs davomida yig‘gan qurollaringiz: sinflar, inkapsulyatsiya, vorislik, polimorfizm, interfeyslar, istisnolar, kolleksiyalar, UML, SOLID, dizayn namunalari, testlar va Git — endi bitta ishlaydigan tizimda birlashadi. Namuna sifatida «Kutubxona» axborot tizimini talablardan himoyagacha birga quramiz, so‘ng o‘z loyihangizni tanlab, rejalashtirib, himoyaga tayyorlanasiz.",
+  "goals": [
+    "loyiha mavzusi uchun funksional va nofunksional talablarni, foydalanuvchi hikoyalarini (user stories) va MVP doirasini aniqlay olasiz",
+    "Use Case va Class diagrammalarini chizib, domen modelini sinflar ierarxiyasiga aylantira olasiz",
+    "tizimni taqdimot, servis, ma’lumotlar va model qatlamlariga ajratib, qatlamlar orasidagi bog‘liqlik qoidasiga rioya qila olasiz",
+    "Strategy, Observer, Factory va Repository namunalarini real masalada asosli qo‘llay olasiz",
+    "servis qatlami uchun JUnit testlari yozib, loyihani Git/GitHub’da yuritira olasiz",
+    "loyihani baholash mezonlari bo‘yicha o‘zingiz baholab, himoyaga (taqdimot va savollarga javob) tayyorlana olasiz"
+  ],
+  "z": "Final boss: o‘z tizimingiz",
+  "pyto": "Sehrgarning so‘nggi maslahati: katta loyiha — bu ko‘p kichik, ishlaydigan qadamlar. Avval eng sodda ishlaydigan variant (MVP): 3–4 sinf, konsol menyu, bitta test. Har bir qadamdan keyin <b>commit</b>. Chiroyli GUI va qo‘shimcha imkoniyatlar — faqat yadro ishlagandan keyin. Komissiya ko‘p funksiyani emas, <b>tushunib yozilgan</b> kodni qadrlaydi."
+}
+-->
+<div class="hook"><b class="q">«Nega bu sinf 900 qatordan iborat?»</b><p>O‘tgan yili himoyada talaba ajoyib ishlaydigan «Do‘kon» dasturini ko‘rsatdi. Komissiya a’zosi kodni ochdi: hamma narsa bitta <code>Main.java</code> ichida — menyu ham, narx hisoblash ham, fayldan o‘qish ham. «Agar chegirma qoidasi o‘zgarsa, nimani o‘zgartirasiz?» — talaba 5 joyni ko‘rsatdi. «Test bormi?» — yo‘q. Dastur ishlaydi, lekin bu <b>obyektga yo‘naltirilgan</b> loyiha emas. Bugun boshqacha quramiz: har bir sinf — bitta vazifa, har bir qatlam — o‘z joyida, har bir qoida — test bilan qo‘riqlangan.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="10 ta atama"><script type="application/json">
+  [
+   {"t":"Funksional talab","d":"Tizim <b>nima qilishi</b> kerak: «a’zo kitob ijaraga oladi», «kechikkan kitob uchun jarima hisoblanadi»."},
+   {"t":"Nofunksional talab","d":"Tizim <b>qanday</b> bo‘lishi kerak: tezlik, ishonchlilik, kengaytiriluvchanlik, ma’lumotlar faylda saqlanishi, o‘zbek tilidagi interfeys."},
+   {"t":"User story","d":"Foydalanuvchi hikoyasi: «<i>Talaba</i> sifatida men <i>kitobni band qilmoqchiman</i>, <i>toki u boshqaga berilib ketmasin</i>». Kim — nima — nega."},
+   {"t":"MVP","d":"Minimum Viable Product — eng kam, lekin to‘liq ishlaydigan versiya. Avval MVP, keyin qo‘shimchalar."},
+   {"t":"Domen modeli","d":"Mavzu sohasidagi asosiy tushunchalar va ular orasidagi bog‘lanishlar: Kitob, A’zo, Ijara. Class diagramma — uning chizmasi."},
+   {"t":"Qatlamli arxitektura","d":"Taqdimot (UI) → Servis (biznes mantiq) → Ma’lumotlar (repository) → Model. Bog‘liqlik faqat pastga yo‘naladi (15-ma’ruza)."},
+   {"t":"Repository","d":"Ma’lumotlarni saqlash va qidirishni yashiruvchi interfeys: servis «qayerda saqlanishini» bilmaydi — xotirada, faylda yoki bazada."},
+   {"t":"Dependency injection","d":"Obyekt o‘ziga kerakli bog‘liqliklarni o‘zi yaratmaydi — tashqaridan (konstruktor orqali) oladi. Natijada testda soxta (fake) repository berish oson."},
+   {"t":"Refaktoring","d":"Xatti-harakatni o‘zgartirmasdan kod tuzilmasini yaxshilash: metod ajratish, sinfni bo‘lish, nomlarni tuzatish. Testlar — xavfsizlik to‘ri."},
+   {"t":"Himoya","d":"Loyihani komissiya oldida taqdim etish: muammo, yechim, arxitektura, jonli namoyish, testlar, savollarga javob."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>Kurs davomida o‘zlashtirilgan OOP tamoyillari, UML modellashtirish, SOLID, dizayn namunalari, istisnolarni qayta ishlash, kolleksiyalar, unit testlash va Git bo‘yicha bilimlarni birlashtirib, qatlamli arxitekturaga ega to‘liq axborot tizimini loyihalash, dasturlash, testlash va himoya qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><ul><li>JDK 17+, IntelliJ IDEA, Maven</li><li>JUnit 5 (19-laboratoriya), Git va GitHub (20-laboratoriya)</li><li>UML: PlantUML (plantuml.com), draw.io yoki StarUML (14-laboratoriya)</li><li>Ixtiyoriy: Swing/JavaFX (18-laboratoriya) — GUI uchun</li><li>Taqdimot: PowerPoint / Google Slides</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi (2 hafta)</h3>
+  <ol class="steps">
+    <li><div class="st-title">1-bosqich. Mavzu va talablar</div><p>Mavzu tanlash, 5–8 ta user story, MVP doirasi. Loyiha konstruktori yordam beradi.</p></li>
+    <li><div class="st-title">2-bosqich. UML</div><p>Use Case va Class diagramma (kamida 6 sinf, vorislik, interfeys, bog‘lanishlar).</p></li>
+    <li><div class="st-title">3-bosqich. Skelet va Git</div><p>Maven loyihasi, paketlar (qatlamlar), GitHub ombori, .gitignore, README.</p></li>
+    <li><div class="st-title">4-bosqich. Model va repository</div><p>Domen sinflari, validatsiya, o‘z istisnolaringiz, xotiradagi (keyin faylli) repository.</p></li>
+    <li><div class="st-title">5-bosqich. Servis va namunalar</div><p>Biznes qoidalar, kamida 2 ta dizayn namunasi (Strategy, Observer, Factory, Singleton…).</p></li>
+    <li><div class="st-title">6-bosqich. Taqdimot qatlami</div><p>Konsol menyu yoki GUI; foydalanuvchi xatolariga chidamli.</p></li>
+    <li><div class="st-title">7-bosqich. Testlar va refaktoring</div><p>Servis uchun kamida 10 ta JUnit testi; CI (GitHub Actions) yashil.</p></li>
+    <li><div class="st-title">8-bosqich. Himoya</div><p>10 slaydli taqdimot, jonli namoyish, savollarga javob. Himoya trenajori bilan mashq qiling.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Loyiha hujjati: mavzu, talablar (funksional va nofunksional), user story’lar, MVP</li>
+    <li data-pts="1">UML: Use Case va Class diagrammalari (PlantUML kodi yoki rasm)</li>
+    <li data-pts="1">GitHub ombori: qatlamli paketlar, README, kamida 15 ta ma’noli commit, CI yashil</li>
+    <li data-pts="1">Testlar hisoboti (mvn test natijasi va qamrov), qo‘llangan dizayn namunalari izohi</li>
+    <li data-pts="1">Taqdimot fayli va himoya: o‘z-o‘zini baholash jadvali (trenajordagi mezonlar)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>Yakuniy loyiha — yangi mavzu emas, butun kursning <b>yig‘indisi</b>. Quyidagi jadval — loyihangizni tekshirish xaritasi: har bir qator uchun kodingizda aniq misol ko‘rsata olishingiz kerak.</p>
+  <div class="table-wrap"><div class="cap">21.1-jadval. Kurs → loyiha: nima, qayerda?</div>
+  <table><thead><tr><th>Kursdagi mavzu</th><th>Loyihada qanday ko‘rinadi («Kutubxona» misolida)</th></tr></thead><tbody>
+    <tr><td>Sinflar va obyektlar, konstruktorlar (2-, 3-, 7-dars)</td><td><code>Kitob</code>, <code>Ijara</code> — konstruktorda validatsiya, obyekt doim to‘g‘ri holatda</td></tr>
+    <tr><td>Inkapsulyatsiya (3-ma’ruza, 4-lab)</td><td>maydonlar <code>private final</code>, faqat kerakli getterlar; <code>setBand</code> — servis uchun</td></tr>
+    <tr><td>Vorislik va polimorfizm (4–6)</td><td><code>abstract class Azo</code> → <code>Talaba</code>, <code>Oqituvchi</code>; <code>kitobLimiti()</code> har birida boshqacha</td></tr>
+    <tr><td>Abstrakt sinf va interfeys (6-ma’ruza, 7–8-lab)</td><td><code>KitobRepository</code>, <code>JarimaStrategiyasi</code>, <code>KutubxonaKuzatuvchi</code> interfeyslari</td></tr>
+    <tr><td>Exception handling (8-ma’ruza, 9-lab)</td><td>o‘z istisnomiz <code>KutubxonaException</code>; UI uni ushlab, tushunarli xabar beradi</td></tr>
+    <tr><td>Fayllar, generic, kolleksiyalar, lambda (10–13-lab)</td><td><code>Map&lt;String, Kitob&gt;</code>, <code>Optional</code>, <code>stream().filter(...)</code>, lambda-kuzatuvchi; ixtiyoriy — CSV faylga saqlash</td></tr>
+    <tr><td>UML (10-ma’ruza, 14-lab)</td><td>Use Case va Class diagramma — kod yozishdan <b>oldin</b></td></tr>
+    <tr><td>SOLID (11-ma’ruza, 15-lab)</td><td>SRP — har sinf bitta vazifa; OCP — yangi jarima turi = yangi sinf; DIP — servis interfeysga bog‘liq</td></tr>
+    <tr><td>Dizayn namunalari (12-ma’ruza, 16–17-lab)</td><td>Strategy (jarima), Observer (jurnal/bildirishnoma), Factory (a’zo yaratish), Repository</td></tr>
+    <tr><td>GUI (13-ma’ruza, 18-lab)</td><td>ixtiyoriy: Swing oynasi xuddi shu servisdan foydalanadi — servis o‘zgarmaydi!</td></tr>
+    <tr><td>Unit test, Git (14-ma’ruza, 19–20-lab)</td><td><code>KutubxonaServiceTest</code>; GitHub’da tarmoqlar, PR, CI</td></tr>
+    <tr><td>Ko‘p qatlamli ilovalar (15-ma’ruza)</td><td>paketlar: <code>ui</code> → <code>service</code> → <code>repository</code> → <code>model</code></td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 5 ta fikr"><script type="application/json">
+  [{"s":"Yakuniy loyihada eng muhimi — iloji boricha ko‘p funksiya.","a":false,"e":"Muhimi — to‘g‘ri tuzilgan, tushunib yozilgan va testlangan yadro. 5 ta puxta funksiya 15 ta chala funksiyadan qimmatroq."},
+   {"s":"Servis qatlami konsol (System.out) haqida hech narsa bilmasligi kerak.","a":true,"e":"Shunda xuddi shu servisni GUI, veb yoki testdan qayta ishlatish mumkin. Chiqarish — taqdimot qatlamining ishi."},
+   {"s":"Class diagramma kod yozib bo‘lingandan keyin chiziladi.","a":false,"e":"Avval loyiha (dizayn), keyin kod. Diagramma kod bilan birga yangilanib boradi, lekin u boshlanish nuqtasi."},
+   {"s":"Repository interfeysi bo‘lsa, ma’lumotlarni xotiradan faylga ko‘chirish servisni o‘zgartirmaydi.","a":true,"e":"Yangi <code>FaylKitobRepository implements KitobRepository</code> yoziladi va Main’da almashtiriladi — DIP va OCP amalda."},
+   {"s":"Loyihani oxirgi kuni bitta commit bilan GitHub’ga yuklash yetarli.","a":false,"e":"Commit tarixi — ishning isboti. Komissiya 15+ ma’noli commit va tarmoqlarni ko‘rishni kutadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy OOP loyihasi" data-sub="21.1-ish">
+  <h2>Yakuniy OOP loyihasi</h2>
+  <p class="lead-p">Avval namunaviy loyihani — «Kutubxona» axborot tizimini — 8 bosqichdan o‘tkazamiz. Siz o‘z mavzuingizda aynan shu yo‘lni takrorlaysiz.</p>
+
+  <h3>1-bosqich. Mavzu, talablar va MVP</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Funksional talablar (MVP)</h4><ol class="num-list"><li>Kitob qo‘shish, ISBN bo‘yicha qidirish, ro‘yxat.</li><li>A’zo ro‘yxatga olish: talaba (3 ta kitobgacha), o‘qituvchi (5 tagacha).</li><li>Kitob berish: band kitob va limit tekshiriladi.</li><li>Qaytarish: 14 kunlik muddatdan kechiksa — jarima (turga qarab).</li><li>Har bir amal jurnalga yoziladi.</li></ol></div>
+    <div class="card"><h4 style="margin-top:0">Nofunksional talablar</h4><ul><li>Konsol interfeysi o‘zbek tilida, noto‘g‘ri kiritishda dastur «yiqilmaydi».</li><li>Yangi a’zo turi yoki jarima qoidasi mavjud kodni o‘zgartirmasdan qo‘shiladi (OCP).</li><li>Servis qatlami kamida 80% testlar bilan qamralgan.</li><li>Keyingi versiya: CSV faylga saqlash, Swing oynasi.</li></ul></div>
+  </div>
+  <div class="callout tip"><span class="ct">User story namunalari</span><p>«<b>Kutubxonachi</b> sifatida men kitobni ISBN bo‘yicha topmoqchiman, toki uni tez beray.» · «<b>Talaba</b> sifatida men kitob muddati qachon tugashini bilmoqchiman, toki jarima to‘lamay.» · «<b>Mudir</b> sifatida men eng ko‘p o‘qilgan kitoblarni ko‘rmoqchiman, toki xarid rejasini tuzay.»</p></div>
+
+  <h3>Laboratoriya: loyiha konstruktori</h3>
+  <p>Mavzuingizni tanlang — konstruktor domen sinflari, qaysi dizayn namunasi qayerga mos kelishi, user story’lar, MVP va PlantUML skeletini taklif qiladi. Bu — boshlang‘ich nuqta, ko‘chirib olib, o‘zingiz rivojlantirasiz.</p>
+  <div class="card" id="a21-kon">
+    <style>
+      #a21-kon .a21-tp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+      #a21-kon .a21-tp button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer;font:inherit;font-size:.9rem}
+      #a21-kon .a21-tp button.on{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
+      #a21-kon .a21-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:760px){#a21-kon .a21-g{grid-template-columns:1fr}}
+      #a21-kon .a21-b{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface-2);font-size:.92rem}
+      #a21-kon .a21-b h5{margin:0 0 6px;color:var(--accent);font-size:.95rem}
+      #a21-kon .a21-b ul{margin:0;padding-left:18px}
+      #a21-kon .a21-pat{display:flex;flex-wrap:wrap;gap:6px}
+      #a21-kon .a21-pat span{font-size:.82rem;padding:3px 8px;border-radius:8px;border:1px solid var(--line)}
+      #a21-kon pre{margin:0;max-height:260px;overflow:auto;font-size:.8rem}
+    </style>
+    <h4 style="margin-top:0">:ik-asbob: Loyiha konstruktori</h4>
+    <div class="a21-tp"></div>
+    <div class="a21-out"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a21-kon'); if(!W) return;
+    var D={
+      'Kutubxona':{s:['Kitob (isbn, nom, muallif, band)','Azo — abstract (id, ism) → Talaba, Oqituvchi','Ijara (azo, kitob, berilgan, muddat)','KitobRepository — interfeys','KutubxonaService'],p:[['Strategy','jarima: a’zo turiga qarab'],['Observer','jurnal, «kitob bo‘shadi» xabari'],['Factory','a’zo turini satrdan yaratish'],['Repository','kitoblar ombori']],u:['Kutubxonachi sifatida kitobni ISBN bo‘yicha topmoqchiman','Talaba sifatida bo‘shamagan kitobga navbatga yozilmoqchiman','Mudir sifatida kechikkan qarzdorlar ro‘yxatini ko‘rmoqchiman'],m:['kitob/a’zo qo‘shish','berish va qaytarish (limit, band)','jarima hisoblash','ro‘yxat va qidiruv'],q:['CSV faylga saqlash','navbat (Observer)','Swing oynasi'],uml:'abstract class Azo {\n  -id: String\n  -ism: String\n  +{abstract} kitobLimiti(): int\n}\nclass Talaba\nclass Oqituvchi\nAzo <|-- Talaba\nAzo <|-- Oqituvchi\nclass Kitob {\n  -isbn: String\n  -nom: String\n  -band: boolean\n}\nclass Ijara\nIjara --> Azo\nIjara --> Kitob\ninterface KitobRepository\nclass KutubxonaService\nKutubxonaService --> KitobRepository\ninterface JarimaStrategiyasi\nKutubxonaService --> JarimaStrategiyasi'},
+      'Do‘kon':{s:['Mahsulot (kod, nom, narx, soni)','Savat (qatorlar: mahsulot × soni)','Buyurtma (raqam, sana, summa, holat)','Mijoz — abstract → OddiyMijoz, VipMijoz','MahsulotRepository — interfeys','DokonService'],p:[['Strategy','promokod va chegirmalar'],['Observer','ombor kamaysa — ogohlantirish'],['Factory','buyurtma turini yaratish (yetkazish / olib ketish)'],['Singleton','buyurtma raqami generatori']],u:['Mijoz sifatida mahsulotni savatga qo‘shmoqchiman','Mijoz sifatida promokod kiritib chegirma olmoqchiman','Sotuvchi sifatida omborda kam qolgan mahsulotlarni ko‘rmoqchiman'],m:['mahsulotlar katalogi','savat va jami summa','promokod (2 tur)','buyurtma va ombor kamayishi'],q:['buyurtmalar tarixi faylda','VIP mijozga qo‘shimcha chegirma','hisobot: eng ko‘p sotilganlar'],uml:'class Mahsulot {\n  -kod: String\n  -narx: long\n  -soni: int\n}\nclass Savat\nSavat "1" o-- "*" Mahsulot\nabstract class Mijoz\nMijoz <|-- OddiyMijoz\nMijoz <|-- VipMijoz\ninterface Promokod {\n  +chegirma(summa: long): long\n}\nPromokod <|.. FoizPromokod\nPromokod <|.. SummaPromokod\nclass DokonService\nDokonService --> Promokod'},
+      'Poliklinika navbati':{s:['Bemor (id, ism, tug‘ilgan yil)','Shifokor — abstract → Terapevt, Stomatolog, Pediatr','Qabul (bemor, shifokor, vaqt, holat)','NavbatRepository — interfeys','NavbatService'],p:[['Strategy','navbat tartibi: oddiy, ustuvor (keksa, homilador)'],['Observer','«navbatingiz yaqinlashdi» xabari'],['Factory','shifokor turini yaratish'],['State','qabul holati: kutilmoqda → qabulda → yakunlangan']],u:['Bemor sifatida shifokorga vaqt band qilmoqchiman','Registrator sifatida kunlik navbatni ko‘rmoqchiman','Shifokor sifatida keyingi bemorni chaqirmoqchiman'],m:['bemor va shifokorlar','vaqt band qilish (to‘qnashuvsiz)','navbatni chaqirish','kunlik hisobot'],q:['ustuvor navbat','bekor qilish va qayta band','statistika'],uml:'class Bemor\nabstract class Shifokor\nShifokor <|-- Terapevt\nShifokor <|-- Stomatolog\nclass Qabul {\n  -vaqt: LocalDateTime\n  -holat: QabulHolati\n}\nQabul --> Bemor\nQabul --> Shifokor\nenum QabulHolati\ninterface NavbatStrategiyasi\nclass NavbatService\nNavbatService --> NavbatStrategiyasi'},
+      'Avtoturargoh':{s:['Transport — abstract → Yengil, Yuk, Mototsikl','Joy (raqam, o‘lcham, band)','Chipta (transport, joy, kirish, chiqish)','TarifStrategiyasi — interfeys','TurargohService'],p:[['Strategy','tarif: kunduzgi, tungi, abonement'],['Factory','transport turini yaratish'],['Singleton','turargoh holati (bitta obyekt)'],['Observer','joy bo‘shadi — tablo yangilanadi']],u:['Haydovchi sifatida bo‘sh joy borligini bilmoqchiman','Kassir sifatida chiqishda to‘lovni hisoblamoqchiman','Admin sifatida kunlik daromadni ko‘rmoqchiman'],m:['kirish: mos joy ajratish','chiqish: to‘lov hisoblash','bo‘sh joylar soni','kunlik hisobot'],q:['abonementlar','tungi tarif','faylga jurnal'],uml:'abstract class Transport {\n  -raqam: String\n  +{abstract} olcham(): Olcham\n}\nTransport <|-- Yengil\nTransport <|-- Yuk\nclass Joy\nclass Chipta\nChipta --> Transport\nChipta --> Joy\ninterface TarifStrategiyasi\nclass TurargohService\nTurargohService --> TarifStrategiyasi'},
+      'Kinoteatr bron':{s:['Film (nom, davomiylik, yosh chegarasi)','Seans (film, zal, vaqt)','Zal (qatorlar × o‘rindiqlar)','Chipta (seans, o‘rindiq, narx)','NarxStrategiyasi — interfeys','BronService'],p:[['Strategy','narx: oddiy, talaba, ertalabki seans'],['Observer','bron tasdiqlandi — SMS/e-mail'],['Factory','zal turini yaratish (2D, 3D, VIP)'],['Builder','murakkab Seans obyektini qurish']],u:['Tomoshabin sifatida bo‘sh o‘rindiqlar xaritasini ko‘rmoqchiman','Tomoshabin sifatida bir nechta o‘rindiqni bron qilmoqchiman','Admin sifatida seans qo‘shmoqchiman (zal to‘qnashuvsiz)'],m:['filmlar va seanslar','o‘rindiq xaritasi','bron va bekor qilish','narx hisoblash'],q:['talaba chegirmasi','yosh chegarasi tekshiruvi','sotuv hisoboti'],uml:'class Film\nclass Seans\nSeans --> Film\nSeans --> Zal\nclass Zal {\n  -qatorlar: int\n  -orindiqlar: int\n}\nclass Chipta\nChipta --> Seans\ninterface NarxStrategiyasi\nclass BronService\nBronService --> NarxStrategiyasi'},
+      'Fitnes klub':{s:['Azo (id, ism, telefon)','Abonement — abstract → Oylik, Yillik, Bir martalik','Mashg‘ulot (murabbiy, vaqt, joylar)','Tashrif (azo, sana)','AbonementService'],p:[['Strategy','narx va chegirma: talaba, oilaviy'],['Observer','abonement tugashiga 3 kun qoldi'],['Factory','abonement turini yaratish'],['Template Method','abonementni faollashtirish qadamlari']],u:['A’zo sifatida guruh mashg‘ulotiga yozilmoqchiman','Administrator sifatida kirishda abonement amalda ekanini tekshirmoqchiman','Menejer sifatida oylik tashriflar statistikasini ko‘rmoqchiman'],m:['a’zolar va abonementlar','kirishni tekshirish','mashg‘ulotga yozilish (joy soni)','muddati tugash ogohlantirishi'],q:['muzlatish','murabbiy reytingi','faylga saqlash'],uml:'class Azo\nabstract class Abonement {\n  -boshlanish: LocalDate\n  +{abstract} amaldami(sana): boolean\n}\nAbonement <|-- Oylik\nAbonement <|-- Yillik\nAzo --> Abonement\nclass Mashgulot\nclass AbonementService'},
+      'Talabalar yotoqxonasi':{s:['Talaba (id, ism, fakultet, kurs)','Xona (raqam, qavat, sig‘im)','Joylashtirish (talaba, xona, sana)','Tolov (talaba, oy, summa)','YotoqxonaService'],p:[['Strategy','joylashtirish: fakultet bo‘yicha, kurs bo‘yicha'],['Observer','to‘lov muddati o‘tdi — ogohlantirish'],['Factory','xona turini yaratish (2, 3, 4 kishilik)'],['Repository','talabalar va xonalar']],u:['Komendant sifatida bo‘sh joylarni ko‘rmoqchiman','Talaba sifatida to‘lov qarzimni bilmoqchiman','Dekanat sifatida fakultet bo‘yicha ro‘yxat olmoqchiman'],m:['xonalar va bo‘sh joylar','joylashtirish/ko‘chirish','oylik to‘lovlar','qarzdorlar ro‘yxati'],q:['xona almashish so‘rovi','navbatchilik jadvali','hisobot faylga'],uml:'class Talaba\nclass Xona {\n  -sigim: int\n  +boshJoylar(): int\n}\nclass Joylashtirish\nJoylashtirish --> Talaba\nJoylashtirish --> Xona\nclass Tolov\nTolov --> Talaba\ninterface JoylashtirishStrategiyasi\nclass YotoqxonaService'},
+      'Restoran buyurtmalari':{s:['Taom — abstract → AsosiyTaom, Ichimlik, Shirinlik','Stol (raqam, joylar, holat)','Buyurtma (stol, qatorlar, holat)','Chek (buyurtma, xizmat haqi, jami)','RestoranService'],p:[['Strategy','xizmat haqi: kunduzgi 10%, kechki 15%, banket'],['Observer','oshxonaga yangi buyurtma xabari'],['Factory','taom turini yaratish'],['State','buyurtma: qabul → tayyorlanmoqda → berildi → to‘landi']],u:['Ofitsiant sifatida stolga buyurtma ochmoqchiman','Oshpaz sifatida tayyorlanishi kerak taomlarni ko‘rmoqchiman','Kassir sifatida chekni chiqarmoqchiman'],m:['menyu','stol va buyurtma','buyurtma holatlari','chek va xizmat haqi'],q:['chegirmalar','kunlik savdo hisoboti','stol bron'],uml:'abstract class Taom {\n  -nom: String\n  -narx: long\n}\nTaom <|-- AsosiyTaom\nTaom <|-- Ichimlik\nclass Stol\nclass Buyurtma\nBuyurtma --> Stol\nBuyurtma "1" o-- "*" Taom\nenum BuyurtmaHolati\nclass RestoranService'}
+    };
+    var tp=W.querySelector('.a21-tp'), out=W.querySelector('.a21-out');
+    function li(a){ return '<ul>'+a.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'; }
+    function pkg(n){ return n.replace(/‘/g,'').replace(/[^A-Za-z]/g,'').toLowerCase(); }
+    function chiz(n){
+      tp.querySelectorAll('button').forEach(function(b){ b.className=b.textContent===n?'on':''; });
+      var d=D[n], p=pkg(n), uml='@startuml\n'+d.uml+'\n@enduml';
+      out.innerHTML='<div class="a21-g">'+
+        '<div class="a21-b"><h5>Domen sinflari</h5>'+li(d.s)+'</div>'+
+        '<div class="a21-b"><h5>Dizayn namunalari</h5><div class="a21-pat">'+d.p.map(function(x){return '<span><b>'+x[0]+'</b> — '+x[1]+'</span>';}).join('')+'</div><p style="margin:8px 0 0;font-size:.85rem;color:var(--text-2)">Kamida ikkitasini asosli qo‘llang va himoyada «nega aynan shu?» savoliga javob bering.</p></div>'+
+        '<div class="a21-b"><h5>User story’lar</h5>'+li(d.u)+'</div>'+
+        '<div class="a21-b"><h5>MVP (1-hafta) va keyingi qadamlar</h5><b>MVP:</b>'+li(d.m)+'<b>Keyin:</b>'+li(d.q)+'</div>'+
+        '<div class="a21-b"><h5>Paketlar tuzilmasi</h5><pre class="code">src/main/java/uz/adu/'+p+'/\n  Main.java          (taqdimot)\n  ui/                (menyu yoki GUI)\n  service/           (biznes qoidalar)\n  repository/        (saqlash)\n  model/             (domen sinflari)\nsrc/test/java/uz/adu/'+p+'/\n  service/           (JUnit testlar)</pre></div>'+
+        '<div class="a21-b"><h5>PlantUML skeleti <button type="button" class="btn sm a21-cp" style="float:right">Nusxalash</button></h5><pre class="code a21-uml"></pre></div>'+
+        '</div>';
+      out.querySelector('.a21-uml').textContent=uml;
+      out.querySelector('.a21-cp').addEventListener('click',function(){ var b=this; try{ navigator.clipboard.writeText(uml).then(function(){ b.textContent='Nusxalandi ✓'; },function(){ b.textContent='Qo‘lda belgilang'; }); }catch(e){ b.textContent='Qo‘lda belgilang'; } });
+    }
+    Object.keys(D).forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.textContent=n; b.addEventListener('click',function(){ chiz(n); }); tp.appendChild(b); });
+    chiz('Kutubxona');
+  })();
+  </script>
+
+  <h3>2-bosqich. UML: Use Case va Class diagramma</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 680 270" role="img" aria-label="Kutubxona tizimining Use Case diagrammasi">
+      <g font-family="Lora, serif" font-size="13" fill="currentColor">
+        <rect x="170" y="10" width="340" height="250" rx="16" fill="none" stroke="currentColor" opacity=".5"/>
+        <text x="340" y="30" text-anchor="middle" font-weight="700">Kutubxona tizimi</text>
+        <g fill="none" stroke="#F59E0B" stroke-width="2">
+          <ellipse cx="340" cy="62" rx="120" ry="18"/><ellipse cx="340" cy="104" rx="120" ry="18"/><ellipse cx="340" cy="146" rx="120" ry="18"/><ellipse cx="340" cy="188" rx="120" ry="18"/><ellipse cx="340" cy="230" rx="120" ry="18"/>
+        </g>
+        <g text-anchor="middle"><text x="340" y="67">Kitob qidirish</text><text x="340" y="109">Kitob berish</text><text x="340" y="151">Kitobni qaytarish</text><text x="340" y="193">Jarima hisoblash</text><text x="340" y="235">Kitob qo‘shish</text></g>
+        <g stroke="currentColor" stroke-width="2" fill="none"><circle cx="70" cy="80" r="11"/><path d="M70,91 v26 M52,100 h36 M70,117 l-14,20 M70,117 l14,20"/>
+          <circle cx="610" cy="140" r="11"/><path d="M610,151 v26 M592,160 h36 M610,177 l-14,20 M610,177 l14,20"/></g>
+        <text x="70" y="158" text-anchor="middle">A’zo</text><text x="610" y="218" text-anchor="middle">Kutubxonachi</text>
+        <g stroke="currentColor" opacity=".7"><path d="M88,100 L220,62"/><path d="M88,104 L220,104"/><path d="M88,108 L220,146"/><path d="M592,160 L460,104"/><path d="M592,164 L460,146"/><path d="M592,170 L460,230"/><path d="M592,150 L460,62"/></g>
+        <path d="M340,164 L340,170" stroke="#A855F7" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="470" y="182" font-size="11" fill="#A855F7">«include»</text>
+      </g>
+    </svg>
+    <figcaption><b>21.1-rasm.</b> Use Case: ikki aktor va besh foydalanish holati. «Kitobni qaytarish» har doim «Jarima hisoblash»ni o‘z ichiga oladi (include).</figcaption>
+  </figure>
+  <figure class="fig">
+    <svg viewBox="0 0 700 330" role="img" aria-label="Kutubxona tizimining Class diagrammasi">
+      <defs>
+        <marker id="a21tri" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M1,1 L13,7 L1,13 z" style="fill:var(--bg,#140A26)" stroke="currentColor"/></marker>
+        <marker id="a21ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="currentColor"/></marker>
+      </defs>
+      <g font-family="Fira Code, monospace" font-size="11" fill="currentColor">
+        <g stroke="currentColor" fill="none" opacity=".85">
+          <rect x="10" y="10" width="170" height="78" rx="6"/><path d="M10,30 h170 M10,66 h170"/>
+          <rect x="10" y="230" width="80" height="34" rx="6"/><rect x="100" y="230" width="90" height="34" rx="6"/>
+          <rect x="250" y="10" width="190" height="96" rx="6"/><path d="M250,30 h190 M250,84 h190"/>
+          <rect x="250" y="150" width="190" height="50" rx="6"/><path d="M250,170 h190"/>
+          <rect x="500" y="10" width="190" height="96" rx="6" stroke="#F59E0B"/><path d="M500,30 h190 M500,62 h190" stroke="#F59E0B"/>
+          <rect x="500" y="150" width="190" height="50" rx="6" stroke="#22D3EE"/><path d="M500,170 h190" stroke="#22D3EE"/>
+          <rect x="250" y="250" width="190" height="50" rx="6" stroke="#22D3EE"/><path d="M250,270 h190" stroke="#22D3EE"/>
+          <rect x="500" y="250" width="190" height="50" rx="6"/><path d="M500,270 h190"/>
+        </g>
+        <text x="95" y="24" text-anchor="middle" font-style="italic" font-weight="700">«abstract» Azo</text>
+        <text x="16" y="44">-id: String</text><text x="16" y="58">-ism: String</text><text x="16" y="81" font-style="italic">+kitobLimiti(): int</text>
+        <text x="50" y="251" text-anchor="middle">Talaba</text><text x="145" y="251" text-anchor="middle">Oqituvchi</text>
+        <text x="345" y="24" text-anchor="middle" font-weight="700">Kitob</text>
+        <text x="256" y="44">-isbn: String</text><text x="256" y="58">-nom: String</text><text x="256" y="72">-band: boolean</text><text x="256" y="98">+isBand(): boolean</text>
+        <text x="345" y="164" text-anchor="middle" font-weight="700">«record» Ijara</text><text x="256" y="188">azo, kitob, muddat</text>
+        <text x="595" y="24" text-anchor="middle" font-weight="700">KutubxonaService</text>
+        <text x="506" y="48">-kitoblar: KitobRepository</text><text x="506" y="78">+ber(azo, isbn, sana)</text><text x="506" y="94">+qaytar(isbn, sana): long</text>
+        <text x="595" y="164" text-anchor="middle" font-weight="700">«interface»</text><text x="595" y="186" text-anchor="middle">JarimaStrategiyasi</text>
+        <text x="345" y="264" text-anchor="middle" font-weight="700">«interface»</text><text x="345" y="288" text-anchor="middle">KitobRepository</text>
+        <text x="595" y="264" text-anchor="middle" font-weight="700">InMemoryKitobRepository</text><text x="506" y="288">-kitoblar: Map</text>
+        <g stroke="currentColor" fill="none">
+          <path d="M50,230 L70,90" marker-end="url(#a21tri)"/><path d="M145,230 L120,90" marker-end="url(#a21tri)"/>
+          <path d="M290,150 L120,88" marker-end="url(#a21ar)"/><path d="M345,150 L345,108" marker-end="url(#a21ar)"/>
+          <path d="M500,58 L442,58" marker-end="url(#a21ar)"/><path d="M595,106 L595,148" marker-end="url(#a21ar)"/>
+          <path d="M540,106 L420,248" marker-end="url(#a21ar)"/><path d="M500,275 L442,275" stroke-dasharray="6 4" marker-end="url(#a21tri)"/>
+          <path d="M520,106 L440,168" marker-end="url(#a21ar)"/>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>21.2-rasm.</b> Class diagramma: vorislik (yopiq uchburchak), interfeysni amalga oshirish (uzuq chiziq + uchburchak), bog‘lanish (oddiy strelka). Servis faqat interfeyslarga bog‘liq — DIP.</figcaption>
+  </figure>
+
+  <h3>3-bosqich. Qatlamli arxitektura</h3>
+  <div class="grid c2">
+    <div>
+<pre class="code"><span class="code-cap">Loyiha tuzilmasi (Maven)</span>kutubxona/
+├── pom.xml
+├── README.md
+├── .gitignore
+└── src/
+    ├── main/java/uz/adu/kutubxona/
+    │   ├── Main.java          ← taqdimot: menyu, kiritish
+    │   ├── model/             ← Kitob, Azo, Talaba, Oqituvchi, Ijara
+    │   ├── repository/        ← KitobRepository, InMemoryKitobRepository
+    │   ├── service/           ← KutubxonaService, jarima strategiyalari,
+    │   │                         kuzatuvchi, KutubxonaException
+    │   └── factory/           ← AzoFactory
+    └── test/java/uz/adu/kutubxona/
+        └── service/           ← KutubxonaServiceTest</pre>
+    </div>
+    <div class="callout def"><span class="ct">Bog‘liqlik qoidasi</span><p>Har bir qatlam faqat <b>o‘zidan pastdagi</b> qatlamni biladi: <code>Main</code> → <code>service</code> → <code>repository</code> → <code>model</code>. Model hech kimni bilmaydi. Servis <code>System.out</code> ni ham, <code>Scanner</code> ni ham ishlatmaydi — natijani qaytaradi yoki istisno otadi; chiqarish — taqdimotning ishi. Shu qoida tufayli bitta servisni konsol, Swing va testdan birday ishlatish mumkin.</p></div>
+  </div>
+
+  <h3>Laboratoriya: arxitektura nazoratchisi</h3>
+  <p>Har bir sinfni o‘z qatlamiga joylang va «Tekshirish»ni bosing. Sxemada sinflar orasidagi haqiqiy bog‘liqliklar chiziladi: <span style="color:#34D399">yashil</span> — qoida bo‘yicha (pastga), <span style="color:#F87171">qizil</span> — buzilish. So‘ng «yomon kod» belgilarini yoqib, qanday buzilishlar paydo bo‘lishini ko‘ring.</p>
+  <div class="card" id="a21-arx">
+    <style>
+      #a21-arx .a21a-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+      #a21-arx .a21a-l label{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:.88rem}
+      #a21-arx .a21a-l label.ok{border-color:#34D399}#a21-arx .a21a-l label.no{border-color:#F87171}
+      #a21-arx select{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:4px 6px;font:inherit;font-size:.85rem}
+      #a21-arx .a21a-sv{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow-x:auto;background:var(--surface-2)}
+      #a21-arx .a21a-sv svg{display:block;max-width:none}
+      #a21-arx .a21a-x{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:.9rem}
+      #a21-arx .a21a-m{margin-top:8px;font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">:ik-qalqon: Arxitektura nazoratchisi</h4>
+    <div class="a21a-l"></div>
+    <div class="a21a-x">
+      <label><input type="checkbox" data-b="0"> «Tezkor yechim»: menyu <code>InMemoryKitobRepository</code> ga to‘g‘ridan-to‘g‘ri murojaat qiladi</label>
+      <label><input type="checkbox" data-b="1"> <code>Kitob.toString()</code> o‘rniga <code>Kitob</code> o‘zi <code>KonsolMenyu.chiqar()</code> ni chaqiradi</label>
+      <label><input type="checkbox" data-b="2"> Servis <code>new InMemoryKitobRepository()</code> ni o‘zi yaratadi (interfeys o‘rniga aniq sinf)</label>
+    </div>
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary a21a-t" type="button">Tekshirish</button><button class="btn sm a21a-y" type="button">To‘g‘ri joylashuvni ko‘rsatish</button></div>
+    <div class="a21a-m"></div>
+    <div class="a21a-sv"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a21-arx'); if(!W) return;
+    var Q=['Taqdimot (UI)','Servis (biznes)','Ma’lumotlar (repository)','Model (domen)'];
+    var C=[['KonsolMenyu',0],['KutubxonaService',1],['JarimaStrategiyasi',1],['AzoFactory',1],['KitobRepository',2],['InMemoryKitobRepository',2],['FaylKitobRepository',2],['Kitob',3],['Azo',3],['Ijara',3]];
+    var DEP=[['KonsolMenyu','KutubxonaService'],['KonsolMenyu','Kitob'],['KutubxonaService','KitobRepository'],['KutubxonaService','JarimaStrategiyasi'],['KutubxonaService','Ijara'],['KutubxonaService','Azo'],['AzoFactory','Azo'],['InMemoryKitobRepository','KitobRepository'],['FaylKitobRepository','KitobRepository'],['KitobRepository','Kitob'],['Ijara','Kitob']];
+    var YOMON=[['KonsolMenyu','InMemoryKitobRepository'],['Kitob','KonsolMenyu'],['KutubxonaService','InMemoryKitobRepository']];
+    var L=W.querySelector('.a21a-l'), sv=W.querySelector('.a21a-sv'), msg=W.querySelector('.a21a-m');
+    var tartib=[5,9,0,3,7,1,8,2,6,4];
+    tartib.forEach(function(i){ var c=C[i]; var l=document.createElement('label'); l.dataset.n=c[0];
+      l.innerHTML='<b><code>'+c[0]+'</code></b><select><option value="-1">— qatlamni tanlang —</option>'+Q.map(function(q,j){return '<option value="'+j+'">'+q+'</option>';}).join('')+'</select>'; L.appendChild(l); });
+    function joy(){ var r={}; L.querySelectorAll('label').forEach(function(l){ r[l.dataset.n]=+l.querySelector('select').value; }); return r; }
+    function chiz(J){
+      var by=[[],[],[],[]], pos={}, w=760, bh=74, top=8;
+      C.forEach(function(c){ if(J[c[0]]>=0) by[J[c[0]]].push(c[0]); });
+      var s='<svg width="'+w+'" height="'+(top+4*bh+6)+'" viewBox="0 0 '+w+' '+(top+4*bh+6)+'" font-family="Fira Code, monospace" font-size="11">';
+      s+='<defs><marker id="a21ag" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#34D399"/></marker><marker id="a21ab" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#F87171"/></marker></defs>';
+      Q.forEach(function(q,i){ var y=top+i*bh; s+='<rect x="4" y="'+y+'" width="'+(w-8)+'" height="'+(bh-6)+'" rx="10" fill="'+['#7C3AED','#9333EA','#F59E0B','#10B981'][i]+'" opacity=".12"/><text x="12" y="'+(y+15)+'" fill="currentColor" opacity=".75">'+q+'</text>';
+        by[i].forEach(function(n,k){ var x=150+(k+.5)*((w-160)/by[i].length); pos[n]={x:x,y:y+bh/2}; }); });
+      var dep=DEP.slice(); W.querySelectorAll('.a21a-x input').forEach(function(x){ if(x.checked) dep.push(YOMON[+x.dataset.b]); });
+      var buz=[];
+      dep.forEach(function(d){ var a=pos[d[0]], b=pos[d[1]]; if(!a||!b) return; var la=J[d[0]], lb=J[d[1]], ok=lb>=la, sak=(la===0&&lb===2), aniq=(d[0]==='KutubxonaService'&&d[1]==='InMemoryKitobRepository');
+        var yomon=!ok||sak||aniq; if(yomon) buz.push(d[0]+' → '+d[1]+': '+(!ok?'yuqoriga bog‘liqlik (pastki qatlam yuqoridagini bilmasligi kerak)':sak?'qatlam sakrash (UI servisni chetlab o‘tdi)':'aniq sinfga bog‘liqlik — DIP buzildi, testda almashtirib bo‘lmaydi'));
+        var dy=b.y-a.y, ya=a.y+(dy>0?12:dy<0?-12:0), yb=b.y+(dy>0?-14:dy<0?14:0), xa=a.x, xb=b.x+(dy===0?(b.x>a.x?-60:60):0);
+        s+='<path d="M'+xa+','+ya+' L'+xb+','+yb+'" stroke="'+(yomon?'#F87171':'#34D399')+'" stroke-width="'+(yomon?2.6:1.6)+'" fill="none" opacity=".85" marker-end="url(#'+(yomon?'a21ab':'a21ag')+')"/>'; });
+      Object.keys(pos).forEach(function(n){ var p=pos[n], tw=n.length*6.7+14; s+='<rect x="'+(p.x-tw/2)+'" y="'+(p.y-11)+'" width="'+tw+'" height="22" rx="6" style="fill:var(--surface,#1E1433)" stroke="currentColor" stroke-opacity=".4"/><text x="'+p.x+'" y="'+(p.y+4)+'" text-anchor="middle" fill="currentColor">'+n+'</text>'; });
+      sv.innerHTML=s+'</svg>'; return buz;
+    }
+    function tekshir(){
+      var J=joy(), t=0;
+      L.querySelectorAll('label').forEach(function(l){ var c=C.filter(function(x){return x[0]===l.dataset.n;})[0], v=J[l.dataset.n]; l.className=v<0?'':(v===c[1]?'ok':'no'); if(v===c[1]) t++; });
+      var buz=chiz(J);
+      msg.innerHTML='<b>To‘g‘ri joylangan: '+t+'/10.</b> '+(buz.length?'<span style="color:#F87171">Buzilishlar ('+buz.length+'):</span><br>'+buz.map(function(b){return '• '+b;}).join('<br>'):(t===10?'<span style="color:#34D399">Barcha bog‘liqliklar pastga yo‘nalgan — arxitektura toza!</span>':'Qatlamini tanlamagan sinflar sxemaga chiqmaydi.'));
+    }
+    W.querySelector('.a21a-t').addEventListener('click',tekshir);
+    W.querySelectorAll('.a21a-x input').forEach(function(x){ x.addEventListener('change',tekshir); });
+    W.querySelector('.a21a-y').addEventListener('click',function(){ L.querySelectorAll('label').forEach(function(l){ var c=C.filter(function(x){return x[0]===l.dataset.n;})[0]; l.querySelector('select').value=c[1]; }); tekshir(); });
+    chiz({});
+  })();
+  </script>
+
+  <h3>4–6-bosqich. Kod: model → repository → servis → taqdimot</h3>
+  <p>Quyida «Kutubxona» MVP’sining to‘liq Java kodi (JDK 17). Har bir fayl — bitta tab. E’tibor bering: hech bir sinf 60 qatordan oshmaydi, har birining bitta vazifasi bor.</p>
+  <div class="tabs">
+    <div class="tab" data-label="model">
+<pre class="code"><span class="code-cap">model/Kitob.java</span><span class="tk">package</span> uz.adu.kutubxona.model;
+
+<span class="tk">public</span> <span class="tk">class</span> Kitob {
+    <span class="tk">private</span> <span class="tk">final</span> String isbn;
+    <span class="tk">private</span> <span class="tk">final</span> String nom;
+    <span class="tk">private</span> <span class="tk">final</span> String muallif;
+    <span class="tk">private</span> <span class="tk">boolean</span> band;
+
+    <span class="tk">public</span> Kitob(String isbn, String nom, String muallif) {
+        <span class="tk">if</span> (isbn == <span class="tk">null</span> || !isbn.matches(<span class="ts">"\\d{13}"</span>))
+            <span class="tk">throw</span> <span class="tk">new</span> IllegalArgumentException(<span class="ts">"ISBN 13 ta raqamdan iborat bo‘lishi kerak: "</span> + isbn);
+        <span class="tk">if</span> (nom == <span class="tk">null</span> || nom.isBlank())
+            <span class="tk">throw</span> <span class="tk">new</span> IllegalArgumentException(<span class="ts">"Kitob nomi bo‘sh"</span>);
+        <span class="tk">this</span>.isbn = isbn;
+        <span class="tk">this</span>.nom = nom;
+        <span class="tk">this</span>.muallif = muallif;
+    }
+
+    <span class="tk">public</span> String getIsbn()    { <span class="tk">return</span> isbn; }
+    <span class="tk">public</span> String getNom()     { <span class="tk">return</span> nom; }
+    <span class="tk">public</span> String getMuallif() { <span class="tk">return</span> muallif; }
+    <span class="tk">public</span> <span class="tk">boolean</span> isBand()    { <span class="tk">return</span> band; }
+    <span class="tk">public</span> <span class="tk">void</span> setBand(<span class="tk">boolean</span> band) { <span class="tk">this</span>.band = band; }
+
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> String toString() {
+        <span class="tk">return</span> <span class="ts">"«"</span> + nom + <span class="ts">"» — "</span> + muallif + (band ? <span class="ts">" [band]"</span> : <span class="ts">""</span>);
+    }
+}</pre>
+<pre class="code"><span class="code-cap">model/Azo.java, Talaba.java, Oqituvchi.java, Ijara.java</span><span class="tc">// Azo.java</span>
+<span class="tk">public</span> <span class="tk">abstract</span> <span class="tk">class</span> Azo {
+    <span class="tk">private</span> <span class="tk">final</span> String id;
+    <span class="tk">private</span> <span class="tk">final</span> String ism;
+
+    <span class="tk">protected</span> Azo(String id, String ism) { <span class="tk">this</span>.id = id; <span class="tk">this</span>.ism = ism; }
+
+    <span class="tk">public</span> String getId()  { <span class="tk">return</span> id; }
+    <span class="tk">public</span> String getIsm() { <span class="tk">return</span> ism; }
+    <span class="tk">public</span> <span class="tk">abstract</span> <span class="tk">int</span> kitobLimiti();          <span class="tc">// polimorfizm</span>
+    <span class="tk">public</span> <span class="tk">abstract</span> String turi();
+}
+
+<span class="tc">// Talaba.java</span>
+<span class="tk">public</span> <span class="tk">class</span> Talaba <span class="tk">extends</span> Azo {
+    <span class="tk">public</span> Talaba(String id, String ism) { <span class="tk">super</span>(id, ism); }
+    <span class="tb">@Override</span> <span class="tk">public</span> <span class="tk">int</span> kitobLimiti() { <span class="tk">return</span> <span class="tn">3</span>; }
+    <span class="tb">@Override</span> <span class="tk">public</span> String turi()     { <span class="tk">return</span> <span class="ts">"talaba"</span>; }
+}
+
+<span class="tc">// Oqituvchi.java</span>
+<span class="tk">public</span> <span class="tk">class</span> Oqituvchi <span class="tk">extends</span> Azo {
+    <span class="tk">public</span> Oqituvchi(String id, String ism) { <span class="tk">super</span>(id, ism); }
+    <span class="tb">@Override</span> <span class="tk">public</span> <span class="tk">int</span> kitobLimiti() { <span class="tk">return</span> <span class="tn">5</span>; }
+    <span class="tb">@Override</span> <span class="tk">public</span> String turi()     { <span class="tk">return</span> <span class="ts">"o‘qituvchi"</span>; }
+}
+
+<span class="tc">// Ijara.java — o‘zgarmas ma’lumot tashuvchi (Java 16+ record)</span>
+<span class="tk">public</span> <span class="tk">record</span> Ijara(Azo azo, Kitob kitob, LocalDate berilgan, LocalDate muddat) { }</pre>
+    </div>
+    <div class="tab" data-label="repository">
+<pre class="code"><span class="code-cap">repository/KitobRepository.java, InMemoryKitobRepository.java</span><span class="tc">// KitobRepository.java — servis faqat shu interfeysni biladi</span>
+<span class="tk">public</span> <span class="tk">interface</span> KitobRepository {
+    <span class="tk">void</span> saqla(Kitob kitob);
+    Optional&lt;Kitob&gt; topIsbn(String isbn);
+    List&lt;Kitob&gt; hammasi();
+}
+
+<span class="tc">// InMemoryKitobRepository.java — MVP uchun xotirada; keyin FaylKitobRepository</span>
+<span class="tk">public</span> <span class="tk">class</span> InMemoryKitobRepository <span class="tk">implements</span> KitobRepository {
+    <span class="tk">private</span> <span class="tk">final</span> Map&lt;String, Kitob&gt; kitoblar = <span class="tk">new</span> LinkedHashMap&lt;&gt;();
+
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tk">void</span> saqla(Kitob kitob) {
+        <span class="tk">if</span> (kitoblar.containsKey(kitob.getIsbn()))
+            <span class="tk">throw</span> <span class="tk">new</span> KutubxonaException(<span class="ts">"ISBN allaqachon bor: "</span> + kitob.getIsbn());
+        kitoblar.put(kitob.getIsbn(), kitob);
+    }
+
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> Optional&lt;Kitob&gt; topIsbn(String isbn) {
+        <span class="tk">return</span> Optional.ofNullable(kitoblar.get(isbn));
+    }
+
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> List&lt;Kitob&gt; hammasi() {
+        <span class="tk">return</span> List.copyOf(kitoblar.values());   <span class="tc">// tashqariga o‘zgarmas nusxa</span>
+    }
+}</pre>
+    </div>
+    <div class="tab" data-label="service">
+<pre class="code"><span class="code-cap">service/ — strategiya, kuzatuvchi, istisno</span><span class="tc">// JarimaStrategiyasi.java — Strategy</span>
+<span class="tk">public</span> <span class="tk">interface</span> JarimaStrategiyasi {
+    <span class="tk">long</span> hisobla(<span class="tk">long</span> kechikishKunlari);
+}
+
+<span class="tk">public</span> <span class="tk">class</span> TalabaJarima <span class="tk">implements</span> JarimaStrategiyasi {
+    <span class="tk">public</span> <span class="tk">long</span> hisobla(<span class="tk">long</span> kun) { <span class="tk">return</span> kun * <span class="tn">1000</span>; }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> OqituvchiJarima <span class="tk">implements</span> JarimaStrategiyasi {
+    <span class="tk">public</span> <span class="tk">long</span> hisobla(<span class="tk">long</span> kun) { <span class="tk">return</span> Math.min(20_000, kun * <span class="tn">500</span>); }
+}
+
+<span class="tc">// KutubxonaKuzatuvchi.java — Observer (funksional interfeys: lambda bilan ham bo‘ladi)</span>
+<span class="tb">@FunctionalInterface</span>
+<span class="tk">public</span> <span class="tk">interface</span> KutubxonaKuzatuvchi {
+    <span class="tk">void</span> xabar(String matn);
+}
+
+<span class="tc">// KutubxonaException.java — biznes qoidasi buzilganda</span>
+<span class="tk">public</span> <span class="tk">class</span> KutubxonaException <span class="tk">extends</span> RuntimeException {
+    <span class="tk">public</span> KutubxonaException(String xabar) { <span class="tk">super</span>(xabar); }
+}</pre>
+<pre class="code"><span class="code-cap">service/KutubxonaService.java — biznes qoidalar shu yerda</span><span class="tk">public</span> <span class="tk">class</span> KutubxonaService {
+    <span class="tk">private</span> <span class="tk">static</span> <span class="tk">final</span> <span class="tk">int</span> MUDDAT_KUN = <span class="tn">14</span>;
+
+    <span class="tk">private</span> <span class="tk">final</span> KitobRepository kitoblar;
+    <span class="tk">private</span> <span class="tk">final</span> Map&lt;String, JarimaStrategiyasi&gt; jarimalar;
+    <span class="tk">private</span> <span class="tk">final</span> List&lt;Ijara&gt; ijaralar = <span class="tk">new</span> ArrayList&lt;&gt;();
+    <span class="tk">private</span> <span class="tk">final</span> List&lt;KutubxonaKuzatuvchi&gt; kuzatuvchilar = <span class="tk">new</span> ArrayList&lt;&gt;();
+
+    <span class="tc">// Dependency injection: bog‘liqliklar tashqaridan beriladi</span>
+    <span class="tk">public</span> KutubxonaService(KitobRepository kitoblar, Map&lt;String, JarimaStrategiyasi&gt; jarimalar) {
+        <span class="tk">this</span>.kitoblar = kitoblar;
+        <span class="tk">this</span>.jarimalar = jarimalar;
+    }
+
+    <span class="tk">public</span> <span class="tk">void</span> obunaBol(KutubxonaKuzatuvchi k) { kuzatuvchilar.add(k); }
+
+    <span class="tk">public</span> Ijara ber(Azo azo, String isbn, LocalDate bugun) {
+        Kitob k = kitoblar.topIsbn(isbn)
+                .orElseThrow(() -&gt; <span class="tk">new</span> KutubxonaException(<span class="ts">"Kitob topilmadi: "</span> + isbn));
+        <span class="tk">if</span> (k.isBand())
+            <span class="tk">throw</span> <span class="tk">new</span> KutubxonaException(<span class="ts">"Kitob band: "</span> + k.getNom());
+        <span class="tk">long</span> bor = ijaralar.stream().filter(i -&gt; i.azo().equals(azo)).count();
+        <span class="tk">if</span> (bor &gt;= azo.kitobLimiti())
+            <span class="tk">throw</span> <span class="tk">new</span> KutubxonaException(azo.getIsm() + <span class="ts">" limiti tugagan ("</span> + azo.kitobLimiti() + <span class="ts">" ta)"</span>);
+        k.setBand(<span class="tk">true</span>);
+        Ijara ijara = <span class="tk">new</span> Ijara(azo, k, bugun, bugun.plusDays(MUDDAT_KUN));
+        ijaralar.add(ijara);
+        xabarBer(azo.getIsm() + <span class="ts">" oldi: "</span> + k.getNom());
+        <span class="tk">return</span> ijara;
+    }
+
+    <span class="tk">public</span> <span class="tk">long</span> qaytar(String isbn, LocalDate bugun) {
+        Ijara ijara = ijaralar.stream()
+                .filter(i -&gt; i.kitob().getIsbn().equals(isbn))
+                .findFirst()
+                .orElseThrow(() -&gt; <span class="tk">new</span> KutubxonaException(<span class="ts">"Bu kitob ijarada emas: "</span> + isbn));
+        ijaralar.remove(ijara);
+        ijara.kitob().setBand(<span class="tk">false</span>);
+        <span class="tk">long</span> kech = Math.max(<span class="tn">0</span>, ChronoUnit.DAYS.between(ijara.muddat(), bugun));
+        <span class="tk">long</span> jarima = jarimalar.get(ijara.azo().turi()).hisobla(kech);
+        xabarBer(ijara.azo().getIsm() + <span class="ts">" qaytardi: "</span> + ijara.kitob().getNom()
+                + (jarima &gt; <span class="tn">0</span> ? <span class="ts">", jarima "</span> + jarima + <span class="ts">" so‘m"</span> : <span class="ts">""</span>));
+        <span class="tk">return</span> jarima;
+    }
+
+    <span class="tk">private</span> <span class="tk">void</span> xabarBer(String matn) {
+        kuzatuvchilar.forEach(k -&gt; k.xabar(matn));
+    }
+}</pre>
+    </div>
+    <div class="tab" data-label="factory + Main">
+<pre class="code"><span class="code-cap">factory/AzoFactory.java — Factory</span><span class="tk">public</span> <span class="tk">final</span> <span class="tk">class</span> AzoFactory {
+    <span class="tk">private</span> AzoFactory() { }                 <span class="tc">// faqat statik metod</span>
+
+    <span class="tk">public</span> <span class="tk">static</span> Azo yarat(String tur, String id, String ism) {
+        <span class="tk">return</span> <span class="tk">switch</span> (tur) {
+            <span class="tk">case</span> <span class="ts">"talaba"</span>    -&gt; <span class="tk">new</span> Talaba(id, ism);
+            <span class="tk">case</span> <span class="ts">"oqituvchi"</span> -&gt; <span class="tk">new</span> Oqituvchi(id, ism);
+            <span class="tk">default</span> -&gt; <span class="tk">throw</span> <span class="tk">new</span> IllegalArgumentException(<span class="ts">"Noma’lum a’zo turi: "</span> + tur);
+        };
+    }
+}</pre>
+<pre class="code"><span class="code-cap">Main.java — barcha qismlarni «yig‘uvchi» nuqta (composition root)</span><span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(String[] args) {
+        KitobRepository repo = <span class="tk">new</span> InMemoryKitobRepository();
+        repo.saqla(<span class="tk">new</span> Kitob(<span class="ts">"9789943000018"</span>, <span class="ts">"O‘tkan kunlar"</span>, <span class="ts">"Abdulla Qodiriy"</span>));
+        repo.saqla(<span class="tk">new</span> Kitob(<span class="ts">"9789943000025"</span>, <span class="ts">"Clean Code"</span>, <span class="ts">"Robert C. Martin"</span>));
+        repo.saqla(<span class="tk">new</span> Kitob(<span class="ts">"9789943000032"</span>, <span class="ts">"Head First Java"</span>, <span class="ts">"K. Sierra, B. Bates"</span>));
+
+        KutubxonaService servis = <span class="tk">new</span> KutubxonaService(repo, Map.of(
+                <span class="ts">"talaba"</span>, <span class="tk">new</span> TalabaJarima(),
+                <span class="ts">"o‘qituvchi"</span>, <span class="tk">new</span> OqituvchiJarima()));
+        servis.obunaBol(m -&gt; System.out.println(<span class="ts">"[jurnal] "</span> + m));   <span class="tc">// kuzatuvchi — lambda</span>
+
+        Azo ali = AzoFactory.yarat(<span class="ts">"talaba"</span>, <span class="ts">"T-001"</span>, <span class="ts">"Ali"</span>);
+        Azo nodira = AzoFactory.yarat(<span class="ts">"oqituvchi"</span>, <span class="ts">"O-007"</span>, <span class="ts">"Nodira Karimova"</span>);
+        LocalDate bugun = LocalDate.of(<span class="tn">2026</span>, <span class="tn">12</span>, <span class="tn">1</span>);
+
+        servis.ber(ali, <span class="ts">"9789943000018"</span>, bugun);
+        servis.ber(nodira, <span class="ts">"9789943000025"</span>, bugun);
+        <span class="tk">try</span> {
+            servis.ber(ali, <span class="ts">"9789943000025"</span>, bugun);
+        } <span class="tk">catch</span> (KutubxonaException e) {
+            System.out.println(<span class="ts">"Xato: "</span> + e.getMessage());
+        }
+        <span class="tk">long</span> j1 = servis.qaytar(<span class="ts">"9789943000018"</span>, bugun.plusDays(<span class="tn">20</span>));
+        <span class="tk">long</span> j2 = servis.qaytar(<span class="ts">"9789943000025"</span>, bugun.plusDays(<span class="tn">60</span>));
+        System.out.println(<span class="ts">"Jami jarima: "</span> + (j1 + j2) + <span class="ts">" so‘m"</span>);
+        repo.hammasi().forEach(System.out::println);
+    }
+}</pre>
+    </div>
+  </div>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Terminal — mvn compile exec:java (yoki IntelliJ ▶ Run)</span></div><pre>[jurnal] Ali oldi: O‘tkan kunlar
+[jurnal] Nodira Karimova oldi: Clean Code
+Xato: Kitob band: Clean Code
+[jurnal] Ali qaytardi: O‘tkan kunlar, jarima 6000 so‘m
+[jurnal] Nodira Karimova qaytardi: Clean Code, jarima 20000 so‘m
+Jami jarima: 26000 so‘m
+«O‘tkan kunlar» — Abdulla Qodiriy
+«Clean Code» — Robert C. Martin
+«Head First Java» — K. Sierra, B. Bates</pre></div>
+  <div class="callout note"><span class="ct">Natijani tahlil qiling</span><p>Ali kitobni 20-kuni qaytardi: muddat 14 kun → 6 kun kechikish × 1000 = <b>6000</b>. Nodira 60-kuni: 46 kun × 500 = 23 000, lekin o‘qituvchi strategiyasi 20 000 bilan cheklaydi → <b>20 000</b>. Servis bu raqamlarni qanday hisoblashni bilmaydi — u faqat strategiyadan so‘raydi (OCP: «mehmon» turi uchun yangi sinf yetarli). Windows terminalida <code>‘ « »</code> belgilari buzilsa: <code>chcp 65001</code> yoki IntelliJ konsoli.</p></div>
+
+  <p><b>Brauzerda sinab ko‘ring:</b> xuddi shu arxitektura Python’da — qatlamlar, ABC (abstrakt sinf), Strategy, Observer va Factory. Natija Java versiyasi bilan bir xil. Biror qoidani o‘zgartiring (masalan, talaba limiti yoki o‘qituvchi jarima chegarasi) va qaysi bitta sinfni tahrirlash kifoya qilishini kuzating.</p>
+  <div class="w-py" data-title="Kutubxona MVP (Python’dagi ekvivalent)" data-rows="24">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+from datetime import date, timedelta
+
+# ---------- model ----------
+class Kitob:
+    def __init__(self, isbn, nom, muallif):
+        if not (len(isbn) == 13 and isbn.isdigit()):
+            raise ValueError("ISBN 13 ta raqamdan iborat bo‘lishi kerak: " + isbn)
+        self.isbn, self.nom, self.muallif, self.band = isbn, nom, muallif, False
+    def __str__(self):
+        return f"«{self.nom}» — {self.muallif}" + (" [band]" if self.band else "")
+
+class Azo(ABC):
+    def __init__(self, id_, ism):
+        self.id, self.ism = id_, ism
+    @abstractmethod
+    def kitob_limiti(self): ...
+    @abstractmethod
+    def turi(self): ...
+
+class Talaba(Azo):
+    def kitob_limiti(self): return 3
+    def turi(self): return "talaba"
+
+class Oqituvchi(Azo):
+    def kitob_limiti(self): return 5
+    def turi(self): return "o‘qituvchi"
+
+class Ijara:
+    def __init__(self, azo, kitob, berilgan, muddat):
+        self.azo, self.kitob, self.berilgan, self.muddat = azo, kitob, berilgan, muddat
+
+# ---------- repository ----------
+class InMemoryKitobRepository:
+    def __init__(self):
+        self._k = {}
+    def saqla(self, k):
+        if k.isbn in self._k:
+            raise KutubxonaXatosi("ISBN allaqachon bor: " + k.isbn)
+        self._k[k.isbn] = k
+    def top_isbn(self, isbn):
+        return self._k.get(isbn)
+    def hammasi(self):
+        return list(self._k.values())
+
+# ---------- service ----------
+class KutubxonaXatosi(Exception):
+    pass
+
+class TalabaJarima:
+    def hisobla(self, kun): return kun * 1000
+
+class OqituvchiJarima:
+    def hisobla(self, kun): return min(20_000, kun * 500)
+
+class KutubxonaService:
+    MUDDAT_KUN = 14
+    def __init__(self, kitoblar, jarimalar):        # dependency injection
+        self.kitoblar, self.jarimalar = kitoblar, jarimalar
+        self.ijaralar, self.kuzatuvchilar = [], []
+    def obuna_bol(self, k):
+        self.kuzatuvchilar.append(k)
+    def _xabar(self, matn):
+        for k in self.kuzatuvchilar:
+            k(matn)
+    def ber(self, azo, isbn, bugun):
+        k = self.kitoblar.top_isbn(isbn)
+        if k is None:
+            raise KutubxonaXatosi("Kitob topilmadi: " + isbn)
+        if k.band:
+            raise KutubxonaXatosi("Kitob band: " + k.nom)
+        if sum(1 for i in self.ijaralar if i.azo is azo) >= azo.kitob_limiti():
+            raise KutubxonaXatosi(f"{azo.ism} limiti tugagan ({azo.kitob_limiti()} ta)")
+        k.band = True
+        ij = Ijara(azo, k, bugun, bugun + timedelta(days=self.MUDDAT_KUN))
+        self.ijaralar.append(ij)
+        self._xabar(f"{azo.ism} oldi: {k.nom}")
+        return ij
+    def qaytar(self, isbn, bugun):
+        ij = next((i for i in self.ijaralar if i.kitob.isbn == isbn), None)
+        if ij is None:
+            raise KutubxonaXatosi("Bu kitob ijarada emas: " + isbn)
+        self.ijaralar.remove(ij)
+        ij.kitob.band = False
+        kech = max(0, (bugun - ij.muddat).days)
+        jarima = self.jarimalar[ij.azo.turi()].hisobla(kech)
+        self._xabar(f"{ij.azo.ism} qaytardi: {ij.kitob.nom}" + (f", jarima {jarima} so‘m" if jarima else ""))
+        return jarima
+
+# ---------- factory ----------
+def azo_yarat(tur, id_, ism):
+    turlar = {"talaba": Talaba, "oqituvchi": Oqituvchi}
+    if tur not in turlar:
+        raise ValueError("Noma’lum a’zo turi: " + tur)
+    return turlar[tur](id_, ism)
+
+# ---------- taqdimot (Main) ----------
+repo = InMemoryKitobRepository()
+repo.saqla(Kitob("9789943000018", "O‘tkan kunlar", "Abdulla Qodiriy"))
+repo.saqla(Kitob("9789943000025", "Clean Code", "Robert C. Martin"))
+repo.saqla(Kitob("9789943000032", "Head First Java", "K. Sierra, B. Bates"))
+servis = KutubxonaService(repo, {"talaba": TalabaJarima(), "o‘qituvchi": OqituvchiJarima()})
+servis.obuna_bol(lambda m: print("[jurnal]", m))
+
+ali = azo_yarat("talaba", "T-001", "Ali")
+nodira = azo_yarat("oqituvchi", "O-007", "Nodira Karimova")
+bugun = date(2026, 12, 1)
+
+servis.ber(ali, "9789943000018", bugun)
+servis.ber(nodira, "9789943000025", bugun)
+try:
+    servis.ber(ali, "9789943000025", bugun)
+except KutubxonaXatosi as e:
+    print("Xato:", e)
+j1 = servis.qaytar("9789943000018", bugun + timedelta(days=20))
+j2 = servis.qaytar("9789943000025", bugun + timedelta(days=60))
+print(f"Jami jarima: {j1 + j2} so‘m")
+for k in repo.hammasi():
+    print(k)
+  </script></div>
+
+  <h3>7-bosqich. Servis uchun testlar</h3>
+  <p>Biznes qoidalar servisda — demak testlar ham asosan servisga. Repository interfeys bo‘lgani uchun testda haqiqiy fayl yoki baza kerak emas: <code>InMemoryKitobRepository</code> beramiz. Kuzatuvchini tekshirish uchun esa ro‘yxatga yozuvchi lambda — <code>log::add</code>.</p>
+<pre class="code"><span class="code-cap">src/test/java/uz/adu/kutubxona/service/KutubxonaServiceTest.java</span><span class="tk">class</span> KutubxonaServiceTest {
+    <span class="tk">private</span> <span class="tk">static</span> <span class="tk">final</span> LocalDate BUGUN = LocalDate.of(<span class="tn">2026</span>, <span class="tn">12</span>, <span class="tn">1</span>);
+    <span class="tk">private</span> KutubxonaService servis;
+    <span class="tk">private</span> <span class="tk">final</span> List&lt;String&gt; jurnal = <span class="tk">new</span> ArrayList&lt;&gt;();
+    <span class="tk">private</span> <span class="tk">final</span> Azo ali = <span class="tk">new</span> Talaba(<span class="ts">"T-1"</span>, <span class="ts">"Ali"</span>);
+    <span class="tk">private</span> <span class="tk">final</span> Azo nodira = <span class="tk">new</span> Oqituvchi(<span class="ts">"O-1"</span>, <span class="ts">"Nodira"</span>);
+
+    <span class="tb">@BeforeEach</span>
+    <span class="tk">void</span> setUp() {
+        KitobRepository repo = <span class="tk">new</span> InMemoryKitobRepository();
+        repo.saqla(<span class="tk">new</span> Kitob(<span class="ts">"9789943000018"</span>, <span class="ts">"O‘tkan kunlar"</span>, <span class="ts">"A. Qodiriy"</span>));
+        repo.saqla(<span class="tk">new</span> Kitob(<span class="ts">"9789943000025"</span>, <span class="ts">"Clean Code"</span>, <span class="ts">"R. Martin"</span>));
+        repo.saqla(<span class="tk">new</span> Kitob(<span class="ts">"9789943000032"</span>, <span class="ts">"Head First Java"</span>, <span class="ts">"K. Sierra"</span>));
+        repo.saqla(<span class="tk">new</span> Kitob(<span class="ts">"9789943000049"</span>, <span class="ts">"Design Patterns"</span>, <span class="ts">"GoF"</span>));
+        servis = <span class="tk">new</span> KutubxonaService(repo, Map.of(
+                <span class="ts">"talaba"</span>, <span class="tk">new</span> TalabaJarima(), <span class="ts">"o‘qituvchi"</span>, <span class="tk">new</span> OqituvchiJarima()));
+        servis.obunaBol(jurnal::add);
+    }
+
+    <span class="tb">@Test</span>
+    <span class="tk">void</span> bandKitobniBerishMumkinEmas() {
+        servis.ber(ali, <span class="ts">"9789943000018"</span>, BUGUN);
+        <span class="tk">var</span> e = assertThrows(KutubxonaException.<span class="tk">class</span>,
+                () -&gt; servis.ber(nodira, <span class="ts">"9789943000018"</span>, BUGUN));
+        assertEquals(<span class="ts">"Kitob band: O‘tkan kunlar"</span>, e.getMessage());
+    }
+
+    <span class="tb">@Test</span>
+    <span class="tk">void</span> talabaLimitiUchta() {
+        servis.ber(ali, <span class="ts">"9789943000018"</span>, BUGUN);
+        servis.ber(ali, <span class="ts">"9789943000025"</span>, BUGUN);
+        servis.ber(ali, <span class="ts">"9789943000032"</span>, BUGUN);
+        assertThrows(KutubxonaException.<span class="tk">class</span>, () -&gt; servis.ber(ali, <span class="ts">"9789943000049"</span>, BUGUN));
+    }
+
+    <span class="tb">@Test</span>
+    <span class="tk">void</span> muddatidaQaytarsaJarimaYoq() {
+        servis.ber(ali, <span class="ts">"9789943000018"</span>, BUGUN);
+        assertEquals(<span class="tn">0</span>, servis.qaytar(<span class="ts">"9789943000018"</span>, BUGUN.plusDays(<span class="tn">14</span>)));
+    }
+
+    <span class="tb">@ParameterizedTest</span>(name = <span class="ts">"{0} kun -&gt; {1} so‘m"</span>)
+    <span class="tb">@CsvSource</span>({ <span class="ts">"15, 1000"</span>, <span class="ts">"20, 6000"</span>, <span class="ts">"100, 86000"</span> })
+    <span class="tk">void</span> talabaJarimasi(<span class="tk">int</span> kun, <span class="tk">long</span> kutilgan) {
+        servis.ber(ali, <span class="ts">"9789943000018"</span>, BUGUN);
+        assertEquals(kutilgan, servis.qaytar(<span class="ts">"9789943000018"</span>, BUGUN.plusDays(kun)));
+    }
+
+    <span class="tb">@Test</span>
+    <span class="tk">void</span> oqituvchiJarimasiChegaralangan() {
+        servis.ber(nodira, <span class="ts">"9789943000025"</span>, BUGUN);
+        assertEquals(20_000, servis.qaytar(<span class="ts">"9789943000025"</span>, BUGUN.plusDays(<span class="tn">60</span>)));
+    }
+
+    <span class="tb">@Test</span>
+    <span class="tk">void</span> kuzatuvchiXabarOladi() {
+        servis.ber(ali, <span class="ts">"9789943000018"</span>, BUGUN);
+        assertEquals(List.of(<span class="ts">"Ali oldi: O‘tkan kunlar"</span>), jurnal);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Terminal — mvn test</span></div><pre>[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running uz.adu.kutubxona.service.KutubxonaServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.083 s -- in uz.adu.kutubxona.service.KutubxonaServiceTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] BUILD SUCCESS</pre></div>
+
+  <h3>8-bosqich. Himoya: baholash mezonlari va trenajor</h3>
+  <div class="table-wrap"><div class="cap">21.2-jadval. Yakuniy loyihani baholash mezonlari (100 ball)</div>
+  <table><thead><tr><th>Mezon</th><th>Nima tekshiriladi</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Funksionallik</td><td>MVP talablari to‘liq ishlaydi, noto‘g‘ri kiritishda dastur yiqilmaydi</td><td>20</td></tr>
+    <tr><td>OOP tamoyillari</td><td>inkapsulyatsiya, vorislik, polimorfizm, abstraksiya — asosli joylarda</td><td>20</td></tr>
+    <tr><td>Arxitektura va namunalar</td><td>qatlamlar, SOLID, kamida 2 ta dizayn namunasi, UML kodga mos</td><td>15</td></tr>
+    <tr><td>Testlar</td><td>kamida 10 ta JUnit testi, chegaraviy holatlar, CI yashil</td><td>15</td></tr>
+    <tr><td>Kod sifati</td><td>nomlash, kichik metodlar, istisnolar, takrorlanmaslik</td><td>10</td></tr>
+    <tr><td>Git va hujjat</td><td>ma’noli commit tarixi, tarmoqlar/PR, README</td><td>10</td></tr>
+    <tr><td>Taqdimot va javoblar</td><td>10 slayd, jonli namoyish, savollarga aniq javob</td><td>10</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Taqdimot tuzilmasi (7–10 daqiqa)</h4><ol class="num-list"><li>Muammo va foydalanuvchilar (1 slayd)</li><li>Talablar va MVP (1)</li><li>Use Case va Class diagramma (2)</li><li>Arxitektura: qatlamlar, namunalar — «nega?» (2)</li><li>Jonli namoyish: asosiy ssenariy + xato holat (2–3 daqiqa)</li><li>Testlar va CI natijasi (1)</li><li>Nimani o‘rgandim, keyingi versiya (1)</li></ol></div>
+    <div class="card"><h4 style="margin-top:0">Komissiya nimaga qaraydi?</h4><ul><li>Kodni <b>siz</b> yozganingiz — istalgan sinfni tushuntira olasizmi?</li><li>«Agar … o‘zgarsa, nimani o‘zgartirasiz?» — kengaytiriluvchanlik</li><li>Xato holatlar: noto‘g‘ri kiritish, bo‘sh ro‘yxat, takroriy ID</li><li>Commit tarixi oxirgi kecha emas, 2 hafta bo‘ylab</li></ul></div>
+  </div>
+  <p>Trenajorda o‘zingizni baholang va tasodifiy himoya savollariga javob berishni mashq qiling: har bir savolga 60 soniya, so‘ng javob rejasini solishtiring.</p>
+  <div class="card" id="a21-him">
+    <style>
+      #a21-him .a21h-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media (max-width:760px){#a21-him .a21h-g{grid-template-columns:1fr}}
+      #a21-him .a21h-r{display:grid;grid-template-columns:1fr 110px 44px;gap:6px 10px;align-items:center;font-size:.9rem}
+      #a21-him input[type=range]{width:100%;accent-color:#F59E0B}
+      #a21-him .a21h-t{margin-top:10px;font:700 1.15rem var(--f-mono)}
+      #a21-him .a21h-bar{height:10px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin-top:6px}
+      #a21-him .a21h-bar i{display:block;height:100%;width:0;transition:width .3s}
+      #a21-him .a21h-q{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface-2);min-height:120px}
+      #a21-him .a21h-s{font:700 2rem var(--f-mono);color:var(--accent)}
+      #a21-him .a21h-j{margin-top:8px;font-size:.9rem;display:none}
+    </style>
+    <h4 style="margin-top:0">:ik-kubok: Himoya trenajori</h4>
+    <div class="a21h-g">
+      <div><b>O‘z-o‘zini baholash</b><div class="a21h-r" style="margin-top:8px"></div><div class="a21h-t"></div><div class="a21h-bar"><i></i></div><div class="a21h-z" style="margin-top:8px;font-size:.88rem;color:var(--text-2)"></div></div>
+      <div><b>Komissiya savoli</b><div class="a21h-q"><div class="a21h-qt" style="color:var(--text-2)">«Savol olish» tugmasini bosing.</div><div class="a21h-j"></div></div>
+        <div class="row" style="margin-top:8px;gap:8px;align-items:center"><button class="btn sm primary a21h-new" type="button">Savol olish</button><button class="btn sm a21h-show" type="button">Javob rejasi</button><span class="a21h-s">60</span></div>
+        <div class="a21h-c" style="font-size:.85rem;color:var(--text-2);margin-top:4px">Mashq qilingan savollar: 0</div></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a21-him'); if(!W) return;
+    var M=[['Funksionallik',20],['OOP tamoyillari',20],['Arxitektura va namunalar',15],['Testlar',15],['Kod sifati',10],['Git va hujjat',10],['Taqdimot va javoblar',10]];
+    var R=W.querySelector('.a21h-r');
+    M.forEach(function(m,i){ R.insertAdjacentHTML('beforeend','<span>'+m[0]+'</span><input type="range" min="0" max="'+m[1]+'" value="'+Math.round(m[1]*.7)+'" aria-label="'+m[0]+'"><b class="a21h-v">'+Math.round(m[1]*.7)+'/'+m[1]+'</b>'); });
+    function hisob(){ var t=0; R.querySelectorAll('input').forEach(function(x,i){ t+=+x.value; R.querySelectorAll('.a21h-v')[i].textContent=x.value+'/'+M[i][1]; });
+      var b=t>=86?['5 (a’lo)','#16A34A']:t>=71?['4 (yaxshi)','#65A30D']:t>=55?['3 (qoniqarli)','#D97706']:['2 (qoniqarsiz)','#DC2626'];
+      W.querySelector('.a21h-t').textContent='Jami: '+t+'/100 → '+b[0]; var bar=W.querySelector('.a21h-bar i'); bar.style.width=t+'%'; bar.style.background=b[1];
+      var past=M.map(function(m,i){ return [m[0], +R.querySelectorAll('input')[i].value/m[1]]; }).sort(function(a,c){return a[1]-c[1];})[0];
+      W.querySelector('.a21h-z').textContent='Eng zaif joy: «'+past[0]+'» — himoyagacha shunga e’tibor bering.'; }
+    R.addEventListener('input',hisob); hisob();
+    var S=[
+      ['Nega Azo sinfini abstrakt qildingiz? Interfeys bo‘lsa bo‘lmasmidi?','Umumiy holat (id, ism) va kod bor — abstrakt sinf; faqat shartnoma bo‘lsa — interfeys. Azo’ning o‘zidan obyekt yaratilmasligi kerak.'],
+      ['Agar yangi a’zo turi — «mehmon» qo‘shilsa, qaysi fayllarni o‘zgartirasiz?','Yangi Mehmon sinfi, yangi MehmonJarima strategiyasi, Factory’da bitta case. Servis o‘zgarmaydi — OCP.'],
+      ['Strategy namunasini qayerda va nega ishlatdingiz?','Jarima hisoblash a’zo turiga qarab farq qiladi; if/else zanjiri o‘rniga almashtiriladigan obyektlar. Yangi qoida — yangi sinf.'],
+      ['Servis nega konsolga hech narsa chiqarmaydi?','SRP va qatlamlar: chiqarish — taqdimotning ishi. Shunda servisni GUI va testlarda qayta ishlatish mumkin; xabarlar kuzatuvchi orqali.'],
+      ['Inkapsulyatsiya loyihangizda qayerda ko‘rinadi?','private final maydonlar, validatsiyali konstruktor, faqat kerakli getterlar, hammasi() dan o‘zgarmas nusxa (List.copyOf).'],
+      ['Polimorfizmga loyihangizdan misol keltiring.','azo.kitobLimiti() — Talaba’da 3, Oqituvchi’da 5; servis aniq turni bilmaydi. jarimalar.get(tur).hisobla(...) — strategiyalar ham polimorf.'],
+      ['Qanday istisnolarni qayta ishlaysiz va qayerda?','Biznes qoidalari — o‘z KutubxonaException (unchecked) servisda otiladi, UI’da ushlanib tushunarli xabar chiqadi; noto‘g‘ri argument — IllegalArgumentException konstruktorda.'],
+      ['Testlaringiz nimani kafolatlaydi? Qaysi chegaraviy holatlarni sinadingiz?','Band kitob, limit (3-chi o‘tadi, 4-chi yo‘q), aynan 14-kun — jarimasiz, 15-kun — 1000, o‘qituvchi chegarasi 20000, kuzatuvchi xabari.'],
+      ['Repository interfeysi nima beradi?','Saqlash usuli (xotira, fayl, baza) servisdan yashirin; testda InMemory beriladi; faylga o‘tish — yangi sinf, servis o‘zgarmaydi (DIP).'],
+      ['SOLID dan qaysi tamoyillar loyihangizda bor?','S — har sinf bitta vazifa; O — strategiyalar; L — Talaba/Oqituvchi Azo o‘rnida ishlaydi; I — kichik interfeyslar; D — servis interfeyslarga bog‘liq.'],
+      ['Class diagrammangizdagi strelkalar nimani bildiradi?','Yopiq uchburchak — vorislik, uzuq chiziq + uchburchak — interfeysni amalga oshirish, oddiy strelka — bog‘lanish/foydalanish, romb — agregatsiya/kompozitsiya.'],
+      ['Git tarixingizdan bitta commit’ni tushuntiring.','Commit xabari nima va nega o‘zgarganini aytadi; diff ni ko‘rsatish; tarmoq va PR orqali qo‘shilgani.'],
+      ['Ma’lumotlar dastur yopilganda yo‘qoladimi? Qanday hal qilasiz?','MVP’da — ha (xotirada). Keyingi qadam: FaylKitobRepository (CSV/JSON) yoki JDBC; interfeys tufayli servis o‘zgarmaydi.'],
+      ['Bir vaqtda ikki kutubxonachi bir kitobni bersa nima bo‘ladi?','Hozirgi konsol versiyasida bir oqim — muammo yo‘q. Ko‘p foydalanuvchida — sinxronizatsiya yoki bazada tranzaksiya/qulf kerak bo‘ladi.'],
+      ['Nega LocalDate ni metodga parametr qilib berdingiz, LocalDate.now() emas?','Testlanuvchanlik: vaqtni boshqarish mumkin (aynan 14-kun, 60-kun). Ishlab chiqarishda Clock obyekti kiritiladi.'],
+      ['Loyihangizda qaysi qismdan eng ko‘p faxrlanasiz va nimani boshqacha qilgan bo‘lardingiz?','Aniq misol + o‘rgangan saboq: masalan, testlar refaktoringda qanday yordam bergani; keyingi safar avval UML chizish.']
+    ];
+    var qt=W.querySelector('.a21h-qt'), j=W.querySelector('.a21h-j'), sn=W.querySelector('.a21h-s'), tm=null, n=0, oldingi=-1;
+    W.querySelector('.a21h-new').addEventListener('click',function(){
+      var i; do{ i=Math.floor(Math.random()*S.length); }while(i===oldingi&&S.length>1); oldingi=i;
+      qt.style.color=''; qt.innerHTML='<b>'+S[i][0]+'</b>'; j.style.display='none'; j.innerHTML='<b>Javob rejasi:</b> '+S[i][1];
+      n++; W.querySelector('.a21h-c').textContent='Mashq qilingan savollar: '+n;
+      var t=60; sn.textContent=t; sn.style.color=''; clearInterval(tm);
+      tm=setInterval(function(){ t--; sn.textContent=t; if(t<=10) sn.style.color='#F87171'; if(t<=0){ clearInterval(tm); j.style.display='block'; } },1000);
+    });
+    W.querySelector('.a21h-show').addEventListener('click',function(){ if(j.innerHTML){ j.style.display='block'; clearInterval(tm); } });
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Arxitektor ko‘zi bilan"><script type="application/json">
+  [{"t":"Qaysi qatlam?","task":"<pre class=\"code\">public long qaytar(String isbn, LocalDate bugun) {\n    ...\n    Scanner sc = new Scanner(System.in);\n    System.out.print(\"Jarimani to‘laysizmi? \");\n    ...\n}</pre>","predict":{"q":"Bu kod KutubxonaService ichida. Muammo bormi?","o":["Yo‘q, hammasi joyida","Ha: servis konsolga bog‘lanib qoldi — GUI va testda ishlamaydi","Ha: Scanner yopilmagan, boshqa muammo yo‘q","Ha: LocalDate noto‘g‘ri"],"a":1},"result":"Servis qatlami kiritish/chiqarishni bilmasligi kerak","why":"Testda System.in dan javob kutib dastur «osilib» qoladi; Swing oynasida konsol yo‘q.","more":"Servis natija qaytaradi yoki istisno otadi; savolni taqdimot qatlami beradi."},
+   {"t":"OCP sinovi","task":"<pre class=\"code\">long jarima;\nif (azo instanceof Talaba) jarima = kun * 1000;\nelse if (azo instanceof Oqituvchi) jarima = Math.min(20000, kun * 500);\nelse jarima = 0;</pre>","predict":{"q":"«Mehmon» turi qo‘shilsa nima bo‘ladi?","o":["Hech narsa qilish shart emas","Shu if zanjirini (va shunga o‘xshash boshqa joylarni) tahrirlash kerak","Faqat Mehmon sinfini yozish yetadi","Kompilyatsiya xatosi"],"a":1},"result":"Mavjud kodni o‘zgartirish kerak — OCP buzilgan","why":"Tur bo‘yicha tarmoqlanish har yangi turda kengayadi va unutilgan joy xatoga olib keladi; mehmon jim 0 jarima oladi.","more":"Strategy: <code>jarimalar.get(azo.turi()).hisobla(kun)</code> yoki polimorf metod <code>azo.jarima(kun)</code>."},
+   {"t":"O‘zgarmas nusxa","task":"<pre class=\"code\">List&lt;Kitob&gt; r = repo.hammasi();\nr.clear();</pre>","predict":{"q":"hammasi() List.copyOf(...) qaytaradi. Natija?","o":["Ombor bo‘shaydi","UnsupportedOperationException","Hech narsa bo‘lmaydi","NullPointerException"],"a":1},"result":"<code>java.lang.UnsupportedOperationException</code>","why":"List.copyOf o‘zgarmas ro‘yxat qaytaradi — tashqi kod omborni «orqa eshikdan» buzolmaydi.","more":"Bu inkapsulyatsiyaning kolleksiyalardagi ko‘rinishi."},
+   {"t":"Testda vaqt","task":"<pre class=\"code\">@Test\nvoid muddatidaQaytarsaJarimaYoq() {\n    servis.ber(ali, ISBN, LocalDate.now());\n    assertEquals(0, servis.qaytar(ISBN, LocalDate.now().plusDays(14)));\n}</pre>","predict":{"q":"Bu test qanday?","o":["Har doim barqaror","Deyarli doim o‘tadi, lekin yarim tunda ishga tushsa qizarishi mumkin","Har doim yiqiladi","Kompilyatsiya bo‘lmaydi"],"a":1},"result":"«Flaky» test: ikki <code>now()</code> chaqiruvi orasida sana almashsa, kechikish 1 kun bo‘ladi","why":"Vaqtga bog‘liq testlar sanani aniq belgilashi kerak.","more":"<code>LocalDate.of(2026, 12, 1)</code> yoki servisga <code>Clock</code> kiritish."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">«Kutubxona» tizimining qatlamlarini birma-bir o‘zingiz qurasiz: model → repository → strategiya → factory → observer → servis → hisobot. Har bir topshiriqda pastdagi «o‘zgartirmang» qismi — boshqa qatlam (UI), siz o‘z qatlamingizni yozasiz.</p>
+
+  <div class="w-py" data-title="1. Model: ISBN-13 validatsiyasi" data-desc="Kitob sinfi konstruktori ISBN ni tekshiradi. Defis va probellarni olib tashlang. 13 ta raqam bo‘lmasa — «X: XATO — 13 ta raqam emas». Nazorat yig‘indisi: raqamlar navbat bilan 1 va 3 ga ko‘paytirilib qo‘shiladi, yig‘indi 10 ga bo‘linishi kerak; bo‘linmasa — «X: XATO — nazorat raqami». Aks holda «X: OK». X — kiritilgan satr o‘zi. Kirish: n, keyin n ta satr." data-stdin="4\n978-0-306-40615-7\n9780306406158\n12345\n978-9943-0000-1-8">
+  <script type="text/plain" class="kod">
+class Kitob:
+    def __init__(self, isbn, nom):
+        self.isbn = self.tekshir(isbn)
+        self.nom = nom
+
+    @staticmethod
+    def tekshir(isbn):
+        # TODO: tozalang, tekshiring, xato bo‘lsa ValueError("13 ta raqam emas")
+        #       yoki ValueError("nazorat raqami") ko‘taring; to‘g‘ri bo‘lsa toza ISBN ni qaytaring
+        return isbn
+
+# ---- o‘zgartirmang ----
+for _ in range(int(input())):
+    s = input()
+    try:
+        Kitob(s, "sinov")
+        print(f"{s}: OK")
+    except ValueError as e:
+        print(f"{s}: XATO — {e}")
+  </script>
+  <script type="application/json" class="testlar">[{"in": "4\n978-0-306-40615-7\n9780306406158\n12345\n978-9943-0000-1-8", "out": "978-0-306-40615-7: OK\n9780306406158: XATO — nazorat raqami\n12345: XATO — 13 ta raqam emas\n978-9943-0000-1-8: OK"}, {"in": "3\n97803064061X7\n978 0 14 044913 6\n9789943000049", "out": "97803064061X7: XATO — 13 ta raqam emas\n978 0 14 044913 6: OK\n9789943000049: OK", "nom": "harf, probel"}, {"in": "2\n9789943000032\n9789943000033", "out": "9789943000032: OK\n9789943000033: XATO — nazorat raqami", "nom": "bitta raqam farqi"}]</script>
+  <script type="text/plain" class="yechim">
+class Kitob:
+    def __init__(self, isbn, nom):
+        self.isbn = self.tekshir(isbn)
+        self.nom = nom
+
+    @staticmethod
+    def tekshir(isbn):
+        toza = isbn.replace("-", "").replace(" ", "")
+        if len(toza) != 13 or not toza.isdigit():
+            raise ValueError("13 ta raqam emas")
+        yigindi = sum(int(r) * (1 if i % 2 == 0 else 3) for i, r in enumerate(toza))
+        if yigindi % 10 != 0:
+            raise ValueError("nazorat raqami")
+        return toza
+
+# ---- o‘zgartirmang ----
+for _ in range(int(input())):
+    s = input()
+    try:
+        Kitob(s, "sinov")
+        print(f"{s}: OK")
+    except ValueError as e:
+        print(f"{s}: XATO — {e}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Repository: xotiradagi kitoblar ombori" data-desc="InMemoryKitobRepository sinfini yozing: saqla(kitob) — shu ISBN bor bo‘lsa KeyError(«ISBN allaqachon bor: X»); top(isbn) — kitob yoki None; ochir(isbn) — o‘chirib, kitobni qaytaradi, yo‘q bo‘lsa KeyError(«Topilmadi: X»); hammasi() — nomi bo‘yicha alifbo tartibidagi ro‘yxat. Pastdagi «UI» qatlamini o‘zgartirmang." data-stdin="saqla 9789943000018 O‘tkan kunlar\nsaqla 9789943000025 Clean Code\nsaqla 9789943000018 Boshqa kitob\ntop 9789943000025\nroyxat\nochir 9789943000018\nochir 9789943000018\nroyxat" data-rows="16">
+  <script type="text/plain" class="kod">
+class Kitob:
+    def __init__(self, isbn, nom):
+        self.isbn, self.nom = isbn, nom
+
+class InMemoryKitobRepository:
+    def __init__(self):
+        self._kitoblar = {}          # isbn -> Kitob
+
+    # TODO: saqla, top, ochir, hammasi
+
+
+# ---- o‘zgartirmang: taqdimot (UI) qatlami ----
+repo = InMemoryKitobRepository()
+while True:
+    try:
+        q = input()
+    except EOFError:
+        break
+    buyruq, *qism = q.split(maxsplit=2)
+    try:
+        if buyruq == "saqla":
+            repo.saqla(Kitob(qism[0], qism[1]))
+            print("Saqlandi:", qism[1])
+        elif buyruq == "top":
+            k = repo.top(qism[0])
+            print(k.nom if k else "Topilmadi")
+        elif buyruq == "ochir":
+            print("O‘chirildi:", repo.ochir(qism[0]).nom)
+        elif buyruq == "royxat":
+            r = repo.hammasi()
+            print("\n".join("- " + k.nom for k in r) if r else "(bo‘sh)")
+    except KeyError as e:
+        print("Xato:", e.args[0])
+  </script>
+  <script type="application/json" class="testlar">[{"in": "saqla 9789943000018 O‘tkan kunlar\nsaqla 9789943000025 Clean Code\nsaqla 9789943000018 Boshqa kitob\ntop 9789943000025\nroyxat\nochir 9789943000018\nochir 9789943000018\nroyxat", "out": "Saqlandi: O‘tkan kunlar\nSaqlandi: Clean Code\nXato: ISBN allaqachon bor: 9789943000018\nClean Code\n- Clean Code\n- O‘tkan kunlar\nO‘chirildi: O‘tkan kunlar\nXato: Topilmadi: 9789943000018\n- Clean Code"}, {"in": "royxat\ntop 1\nsaqla 3 Zarafshon\nsaqla 1 Alpomish\nsaqla 2 Mehrobdan chayon\nroyxat", "out": "(bo‘sh)\nTopilmadi\nSaqlandi: Zarafshon\nSaqlandi: Alpomish\nSaqlandi: Mehrobdan chayon\n- Alpomish\n- Mehrobdan chayon\n- Zarafshon", "nom": "bo‘sh ombor va alifbo tartibi"}]</script>
+  <script type="text/plain" class="yechim">
+class Kitob:
+    def __init__(self, isbn, nom):
+        self.isbn, self.nom = isbn, nom
+
+class InMemoryKitobRepository:
+    def __init__(self):
+        self._kitoblar = {}          # isbn -> Kitob
+
+    def saqla(self, kitob):
+        if kitob.isbn in self._kitoblar:
+            raise KeyError(f"ISBN allaqachon bor: {kitob.isbn}")
+        self._kitoblar[kitob.isbn] = kitob
+
+    def top(self, isbn):
+        return self._kitoblar.get(isbn)
+
+    def ochir(self, isbn):
+        if isbn not in self._kitoblar:
+            raise KeyError(f"Topilmadi: {isbn}")
+        return self._kitoblar.pop(isbn)
+
+    def hammasi(self):
+        return sorted(self._kitoblar.values(), key=lambda k: k.nom)
+
+
+# ---- o‘zgartirmang: taqdimot (UI) qatlami ----
+repo = InMemoryKitobRepository()
+while True:
+    try:
+        q = input()
+    except EOFError:
+        break
+    buyruq, *qism = q.split(maxsplit=2)
+    try:
+        if buyruq == "saqla":
+            repo.saqla(Kitob(qism[0], qism[1]))
+            print("Saqlandi:", qism[1])
+        elif buyruq == "top":
+            k = repo.top(qism[0])
+            print(k.nom if k else "Topilmadi")
+        elif buyruq == "ochir":
+            print("O‘chirildi:", repo.ochir(qism[0]).nom)
+        elif buyruq == "royxat":
+            r = repo.hammasi()
+            print("\n".join("- " + k.nom for k in r) if r else "(bo‘sh)")
+    except KeyError as e:
+        print("Xato:", e.args[0])
+  </script></div>
+
+  <div class="w-py" data-title="3. Strategy: jarima strategiyalari" data-desc="Har bir a’zo turi uchun alohida strategiya sinfi (umumiy hisobla(kech) metodi bilan): talaba — kuniga 1000 so‘m; oqituvchi — kuniga 500 so‘m, lekin jami 20000 dan oshmaydi; mehmon — kuniga 2000 so‘m va kechikish bo‘lsa qo‘shimcha 5000 so‘m. Kechikish 0 yoki manfiy bo‘lsa — jarima 0. STRATEGIYALAR lug‘atini to‘ldiring. Natija: «tur: X so‘m», noma’lum tur — «tur: noma’lum tur»." data-stdin="5\ntalaba 6\noqituvchi 46\nmehmon 3\ntalaba -2\nrektor 5">
+  <script type="text/plain" class="kod">
+class JarimaStrategiyasi:
+    def hisobla(self, kech):
+        raise NotImplementedError
+
+# TODO: TalabaJarima, OqituvchiJarima, MehmonJarima
+
+STRATEGIYALAR = {
+    # "talaba": TalabaJarima(), ...
+}
+
+# ---- o‘zgartirmang ----
+for _ in range(int(input())):
+    tur, kun = input().split()
+    s = STRATEGIYALAR.get(tur)
+    print(f"{tur}: {s.hisobla(int(kun))} so‘m" if s else f"{tur}: noma’lum tur")
+  </script>
+  <script type="application/json" class="testlar">[{"in": "5\ntalaba 6\noqituvchi 46\nmehmon 3\ntalaba -2\nrektor 5", "out": "talaba: 6000 so‘m\noqituvchi: 20000 so‘m\nmehmon: 11000 so‘m\ntalaba: 0 so‘m\nrektor: noma’lum tur"}, {"in": "4\noqituvchi 40\noqituvchi 39\nmehmon 0\nmehmon 1", "out": "oqituvchi: 20000 so‘m\noqituvchi: 19500 so‘m\nmehmon: 0 so‘m\nmehmon: 7000 so‘m", "nom": "chegaralar: 40 kun = 20000, 0 kun"}]</script>
+  <script type="text/plain" class="yechim">
+class JarimaStrategiyasi:
+    def hisobla(self, kech):
+        raise NotImplementedError
+
+class TalabaJarima(JarimaStrategiyasi):
+    def hisobla(self, kech):
+        return max(0, kech) * 1000
+
+class OqituvchiJarima(JarimaStrategiyasi):
+    def hisobla(self, kech):
+        return min(20000, max(0, kech) * 500)
+
+class MehmonJarima(JarimaStrategiyasi):
+    def hisobla(self, kech):
+        return kech * 2000 + 5000 if kech > 0 else 0
+
+STRATEGIYALAR = {
+    "talaba": TalabaJarima(),
+    "oqituvchi": OqituvchiJarima(),
+    "mehmon": MehmonJarima(),
+}
+
+# ---- o‘zgartirmang ----
+for _ in range(int(input())):
+    tur, kun = input().split()
+    s = STRATEGIYALAR.get(tur)
+    print(f"{tur}: {s.hisobla(int(kun))} so‘m" if s else f"{tur}: noma’lum tur")
+  </script></div>
+
+  <div class="w-py" data-title="4. Factory va polimorfizm: a’zolar" data-desc="Abstrakt Azo sinfi (ism, limit() metodi) va uning vorislari: Talaba (limit 3), Oqituvchi (limit 5), Mehmon (limit 1). AzoFactory.yarat(tur, ism) statik metodi turga qarab obyekt qaytarsin (talaba, oqituvchi, mehmon); noma’lum tur — ValueError(«Noma’lum a’zo turi: X»). Natija qatori: «Ism (SinfNomi) — limit N»." data-stdin="4\ntalaba Ali\noqituvchi Nodira\nmehmon Jasur\nrektor Bobur">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Azo(ABC):
+    def __init__(self, ism):
+        self.ism = ism
+
+    @abstractmethod
+    def limit(self):
+        ...
+
+# TODO: Talaba, Oqituvchi, Mehmon va AzoFactory
+
+
+# ---- o‘zgartirmang ----
+for _ in range(int(input())):
+    tur, ism = input().split(maxsplit=1)
+    try:
+        a = AzoFactory.yarat(tur, ism)
+        print(f"{a.ism} ({type(a).__name__}) — limit {a.limit()}")
+    except ValueError as e:
+        print("Xato:", e)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "4\ntalaba Ali\noqituvchi Nodira\nmehmon Jasur\nrektor Bobur", "out": "Ali (Talaba) — limit 3\nNodira (Oqituvchi) — limit 5\nJasur (Mehmon) — limit 1\nXato: Noma’lum a’zo turi: rektor"}, {"in": "2\noqituvchi Nodira Karimova\nTalaba Ali", "out": "Nodira Karimova (Oqituvchi) — limit 5\nXato: Noma’lum a’zo turi: Talaba", "nom": "ikki so‘zli ism, katta harfli tur"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class Azo(ABC):
+    def __init__(self, ism):
+        self.ism = ism
+
+    @abstractmethod
+    def limit(self):
+        ...
+
+class Talaba(Azo):
+    def limit(self):
+        return 3
+
+class Oqituvchi(Azo):
+    def limit(self):
+        return 5
+
+class Mehmon(Azo):
+    def limit(self):
+        return 1
+
+class AzoFactory:
+    _turlar = {"talaba": Talaba, "oqituvchi": Oqituvchi, "mehmon": Mehmon}
+
+    @staticmethod
+    def yarat(tur, ism):
+        sinf = AzoFactory._turlar.get(tur)
+        if sinf is None:
+            raise ValueError(f"Noma’lum a’zo turi: {tur}")
+        return sinf(ism)
+
+
+# ---- o‘zgartirmang ----
+for _ in range(int(input())):
+    tur, ism = input().split(maxsplit=1)
+    try:
+        a = AzoFactory.yarat(tur, ism)
+        print(f"{a.ism} ({type(a).__name__}) — limit {a.limit()}")
+    except ValueError as e:
+        print("Xato:", e)
+  </script></div>
+
+  <div class="w-py" data-title="5. Observer: kitob navbati" data-desc="Band kitobni kutayotganlar navbati. kut ISM KITOB — navbatga qo‘shish (allaqachon bo‘lsa «ISM allaqachon navbatda»), aks holda «ISM navbatga yozildi: KITOB». qaytar KITOB — navbat bo‘sh bo‘lmasa birinchi kutuvchiga xabar: «ISM ga xabar: «KITOB» bo‘shadi» (va u navbatdan chiqadi), bo‘sh bo‘lsa ««KITOB» javonga qaytdi». navbat KITOB — «KITOB: Ism1, Ism2» yoki «KITOB: bo‘sh». Kitob nomi bir nechta so‘zli bo‘lishi mumkin; ism — bitta so‘z." data-stdin="kut Ali Clean Code\nkut Vali Clean Code\nkut Ali Clean Code\nnavbat Clean Code\nqaytar Clean Code\nqaytar Clean Code\nqaytar Clean Code\nnavbat Clean Code" data-rows="16">
+  <script type="text/plain" class="kod">
+class KitobNavbati:
+    """Subject (kuzatiladigan obyekt): kitob bo‘shaganda kuzatuvchilarni xabardor qiladi."""
+    def __init__(self):
+        self.navbat = {}     # kitob -> [ism, ...]
+
+    # TODO: kut, qaytar, korsat
+
+
+# ---- o‘zgartirmang ----
+n = KitobNavbati()
+while True:
+    try:
+        q = input()
+    except EOFError:
+        break
+    buyruq, _, qolgan = q.partition(" ")
+    if buyruq == "kut":
+        ism, kitob = qolgan.split(maxsplit=1)
+        n.kut(ism, kitob)
+    elif buyruq == "qaytar":
+        n.qaytar(qolgan)
+    elif buyruq == "navbat":
+        n.korsat(qolgan)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "kut Ali Clean Code\nkut Vali Clean Code\nkut Ali Clean Code\nnavbat Clean Code\nqaytar Clean Code\nqaytar Clean Code\nqaytar Clean Code\nnavbat Clean Code", "out": "Ali navbatga yozildi: Clean Code\nVali navbatga yozildi: Clean Code\nAli allaqachon navbatda\nClean Code: Ali, Vali\nAli ga xabar: «Clean Code» bo‘shadi\nVali ga xabar: «Clean Code» bo‘shadi\n«Clean Code» javonga qaytdi\nClean Code: bo‘sh"}, {"in": "navbat Alpomish\nqaytar Alpomish\nkut Guli Alpomish\nkut Guli O‘tkan kunlar\nnavbat O‘tkan kunlar\nqaytar Alpomish\nkut Guli Alpomish\nnavbat Alpomish", "out": "Alpomish: bo‘sh\n«Alpomish» javonga qaytdi\nGuli navbatga yozildi: Alpomish\nGuli navbatga yozildi: O‘tkan kunlar\nO‘tkan kunlar: Guli\nGuli ga xabar: «Alpomish» bo‘shadi\nGuli navbatga yozildi: Alpomish\nAlpomish: Guli", "nom": "turli kitoblar, qayta yozilish"}]</script>
+  <script type="text/plain" class="yechim">
+class KitobNavbati:
+    """Subject (kuzatiladigan obyekt): kitob bo‘shaganda kuzatuvchilarni xabardor qiladi."""
+    def __init__(self):
+        self.navbat = {}     # kitob -> [ism, ...]
+
+    def kut(self, ism, kitob):
+        royxat = self.navbat.setdefault(kitob, [])
+        if ism in royxat:
+            print(f"{ism} allaqachon navbatda")
+        else:
+            royxat.append(ism)
+            print(f"{ism} navbatga yozildi: {kitob}")
+
+    def qaytar(self, kitob):
+        royxat = self.navbat.get(kitob, [])
+        if royxat:
+            ism = royxat.pop(0)
+            print(f"{ism} ga xabar: «{kitob}» bo‘shadi")
+        else:
+            print(f"«{kitob}» javonga qaytdi")
+
+    def korsat(self, kitob):
+        royxat = self.navbat.get(kitob, [])
+        print(f"{kitob}: " + (", ".join(royxat) if royxat else "bo‘sh"))
+
+
+# ---- o‘zgartirmang ----
+n = KitobNavbati()
+while True:
+    try:
+        q = input()
+    except EOFError:
+        break
+    buyruq, _, qolgan = q.partition(" ")
+    if buyruq == "kut":
+        ism, kitob = qolgan.split(maxsplit=1)
+        n.kut(ism, kitob)
+    elif buyruq == "qaytar":
+        n.qaytar(qolgan)
+    elif buyruq == "navbat":
+        n.korsat(qolgan)
+  </script></div>
+
+  <div class="w-py" data-title="6. Service qatlami: kutubxona qoidalari" data-desc="Buyruqlar: «azo TUR ISM» (talaba — limit 3, oqituvchi — limit 5), «kitob ISBN NOM», «ber ISM ISBN», «qaytar ISBN KUN» (KUN — kitob necha kun qo‘lda bo‘lgan; muddat 14 kun; talaba jarimasi 1000 so‘m/kun, oqituvchi 500 so‘m/kun va ko‘pi bilan 20000), «hisobot». Tekshiruv tartibi (ber): a’zo bor → kitob bor → kitob band emas → limit. Xabarlar namunadagidek; xatolar «Xato: …»." data-stdin="azo talaba Ali\nazo oqituvchi Nodira\nkitob 9789943000018 O‘tkan kunlar\nkitob 9789943000025 Clean Code\nber Ali 9789943000018\nber Nodira 9789943000018\nber Nodira 9789943000025\nqaytar 9789943000018 20\nqaytar 9789943000025 60\nqaytar 9789943000025 1\nhisobot" data-rows="22">
+  <script type="text/plain" class="kod">
+class KutubxonaXatosi(Exception):
+    pass
+
+class KutubxonaService:
+    MUDDAT = 14
+
+    def __init__(self):
+        self.azolar = {}      # ism -> (tur, limit)
+        self.kitoblar = {}    # isbn -> nom
+        self.ijaralar = {}    # isbn -> ism
+        self.jami_jarima = 0
+
+    # TODO: azo_qosh, kitob_qosh, ber, qaytar, hisobot
+    # Xatolarda: raise KutubxonaXatosi("a’zo topilmadi") va h.k.
+
+
+# ---- o‘zgartirmang: taqdimot qatlami ----
+s = KutubxonaService()
+while True:
+    try:
+        q = input().split()
+    except EOFError:
+        break
+    try:
+        if q[0] == "azo":
+            s.azo_qosh(q[1], q[2])
+        elif q[0] == "kitob":
+            s.kitob_qosh(q[1], " ".join(q[2:]))
+        elif q[0] == "ber":
+            print(s.ber(q[1], q[2]))
+        elif q[0] == "qaytar":
+            print(s.qaytar(q[1], int(q[2])))
+        elif q[0] == "hisobot":
+            print(s.hisobot())
+    except KutubxonaXatosi as e:
+        print("Xato:", e)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "azo talaba Ali\nazo oqituvchi Nodira\nkitob 9789943000018 O‘tkan kunlar\nkitob 9789943000025 Clean Code\nber Ali 9789943000018\nber Nodira 9789943000018\nber Nodira 9789943000025\nqaytar 9789943000018 20\nqaytar 9789943000025 60\nqaytar 9789943000025 1\nhisobot", "out": "Ali oldi: O‘tkan kunlar\nXato: kitob band\nNodira oldi: Clean Code\nAli qaytardi: O‘tkan kunlar, jarima 6000 so‘m\nNodira qaytardi: Clean Code, jarima 20000 so‘m\nXato: kitob ijarada emas\nIjarada: 0 ta, jami jarima: 26000 so‘m"}, {"in": "azo talaba Ali\nkitob 1 A\nkitob 2 B\nkitob 3 C\nkitob 4 D\nber Ali 1\nber Ali 2\nber Ali 3\nber Ali 4\nber Vali 4\nber Ali 9\nqaytar 2 14\nber Ali 4\nhisobot", "out": "Ali oldi: A\nAli oldi: B\nAli oldi: C\nXato: Ali limiti tugagan (3)\nXato: a’zo topilmadi\nXato: kitob topilmadi\nAli qaytardi: B\nAli oldi: D\nIjarada: 3 ta, jami jarima: 0 so‘m", "nom": "limit, muddat chegarasi 14 kun"}, {"in": "azo oqituvchi Nodira\nkitob 5 Design Patterns\nber Nodira 5\nqaytar 5 15\nber Nodira 5\nqaytar 5 54\nhisobot", "out": "Nodira oldi: Design Patterns\nNodira qaytardi: Design Patterns, jarima 500 so‘m\nNodira oldi: Design Patterns\nNodira qaytardi: Design Patterns, jarima 20000 so‘m\nIjarada: 0 ta, jami jarima: 20500 so‘m", "nom": "o‘qituvchi: 1 kun va chegaraviy 20000"}]</script>
+  <script type="text/plain" class="yechim">
+class KutubxonaXatosi(Exception):
+    pass
+
+class KutubxonaService:
+    MUDDAT = 14
+
+    def __init__(self):
+        self.azolar = {}      # ism -> (tur, limit)
+        self.kitoblar = {}    # isbn -> nom
+        self.ijaralar = {}    # isbn -> ism
+        self.jami_jarima = 0
+
+    def azo_qosh(self, tur, ism):
+        self.azolar[ism] = (tur, 3 if tur == "talaba" else 5)
+
+    def kitob_qosh(self, isbn, nom):
+        self.kitoblar[isbn] = nom
+
+    def ber(self, ism, isbn):
+        if ism not in self.azolar:
+            raise KutubxonaXatosi("a’zo topilmadi")
+        if isbn not in self.kitoblar:
+            raise KutubxonaXatosi("kitob topilmadi")
+        if isbn in self.ijaralar:
+            raise KutubxonaXatosi("kitob band")
+        limit = self.azolar[ism][1]
+        if list(self.ijaralar.values()).count(ism) >= limit:
+            raise KutubxonaXatosi(f"{ism} limiti tugagan ({limit})")
+        self.ijaralar[isbn] = ism
+        return f"{ism} oldi: {self.kitoblar[isbn]}"
+
+    def qaytar(self, isbn, kun):
+        if isbn not in self.ijaralar:
+            raise KutubxonaXatosi("kitob ijarada emas")
+        ism = self.ijaralar.pop(isbn)
+        kech = max(0, kun - self.MUDDAT)
+        if self.azolar[ism][0] == "talaba":
+            jarima = kech * 1000
+        else:
+            jarima = min(20000, kech * 500)
+        self.jami_jarima += jarima
+        matn = f"{ism} qaytardi: {self.kitoblar[isbn]}"
+        return matn + (f", jarima {jarima} so‘m" if jarima else "")
+
+    def hisobot(self):
+        return f"Ijarada: {len(self.ijaralar)} ta, jami jarima: {self.jami_jarima} so‘m"
+
+
+# ---- o‘zgartirmang: taqdimot qatlami ----
+s = KutubxonaService()
+while True:
+    try:
+        q = input().split()
+    except EOFError:
+        break
+    try:
+        if q[0] == "azo":
+            s.azo_qosh(q[1], q[2])
+        elif q[0] == "kitob":
+            s.kitob_qosh(q[1], " ".join(q[2:]))
+        elif q[0] == "ber":
+            print(s.ber(q[1], q[2]))
+        elif q[0] == "qaytar":
+            print(s.qaytar(q[1], int(q[2])))
+        elif q[0] == "hisobot":
+            print(s.hisobot())
+    except KutubxonaXatosi as e:
+        print("Xato:", e)
+  </script></div>
+
+  <div class="w-py" data-title="7. Hisobot: eng mashhur kitoblar va qarzdorlar" data-desc="Ijara jurnali: n qator «Ism;Kitob;kunlar». Chiqaring: eng ko‘p olingan 3 ta kitob «1. Kitob — k marta» (teng bo‘lsa — nomi bo‘yicha alifbo tartibida; kitoblar 3 tadan kam bo‘lsa — borlari), so‘ng «Kechikkanlar: Ism1, Ism2» — kunlar 14 dan ko‘p bo‘lgan a’zolar (takrorsiz, alifbo tartibida) yoki «Kechikkanlar: yo‘q»." data-stdin="6\nAli;Clean Code;10\nVali;O‘tkan kunlar;20\nGuli;Clean Code;15\nAli;Alpomish;3\nVali;Clean Code;30\nJasur;O‘tkan kunlar;7">
+  <script type="text/plain" class="kod">
+n = int(input())
+jurnal = [input().split(";") for _ in range(n)]
+# TODO
+  </script>
+  <script type="application/json" class="testlar">[{"in": "6\nAli;Clean Code;10\nVali;O‘tkan kunlar;20\nGuli;Clean Code;15\nAli;Alpomish;3\nVali;Clean Code;30\nJasur;O‘tkan kunlar;7", "out": "1. Clean Code — 3 marta\n2. O‘tkan kunlar — 2 marta\n3. Alpomish — 1 marta\nKechikkanlar: Guli, Vali"}, {"in": "2\nBobur;Zarafshon;14\nAziz;Alpomish;1", "out": "1. Alpomish — 1 marta\n2. Zarafshon — 1 marta\nKechikkanlar: yo‘q", "nom": "teng sanoq va kechikkan yo‘q"}, {"in": "5\nA;D;1\nB;C;2\nC;B;3\nD;A;4\nE;E;15", "out": "1. A — 1 marta\n2. B — 1 marta\n3. C — 1 marta\nKechikkanlar: E", "nom": "5 ta teng kitob: alifbo"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import Counter
+
+n = int(input())
+jurnal = [input().split(";") for _ in range(n)]
+sanoq = Counter(kitob for _, kitob, _ in jurnal)
+top = sorted(sanoq.items(), key=lambda x: (-x[1], x[0]))[:3]
+for i, (kitob, k) in enumerate(top, 1):
+    print(f"{i}. {kitob} — {k} marta")
+kech = sorted({ism for ism, _, kun in jurnal if int(kun) > 14})
+print("Kechikkanlar:", ", ".join(kech) if kech else "yo‘q")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato («kod hidi»)</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«Xudo sinf» (God class): hammasi <code>Main</code> da</td><td>o‘zgartirish qiyin, test yozib bo‘lmaydi, himoyada birinchi savol</td><td>qatlamlar va SRP: har sinf — bitta vazifa</td></tr>
+    <tr><td>public maydonlar, setter’lar hamma narsaga</td><td>obyekt noto‘g‘ri holatga tushadi (manfiy narx, bo‘sh nom)</td><td>private + validatsiyali konstruktor + kerakli metodlar</td></tr>
+    <tr><td>Servisda <code>System.out</code> / <code>Scanner</code></td><td>GUI va testda qayta ishlatib bo‘lmaydi</td><td>servis qaytaradi yoki istisno otadi, UI chiqaradi</td></tr>
+    <tr><td><code>catch (Exception e) {}</code></td><td>xatolar jimgina yo‘qoladi</td><td>aniq istisno turlari, foydalanuvchiga tushunarli xabar</td></tr>
+    <tr><td><code>instanceof</code> zanjirlari</td><td>har yangi turda bir nechta joyni tahrirlash</td><td>polimorfizm yoki Strategy</td></tr>
+    <tr><td>Hamma narsa <code>static</code></td><td>OOP emas, protsedurali kod; almashtirib, testlab bo‘lmaydi</td><td>obyektlar va konstruktor orqali bog‘liqliklar</td></tr>
+    <tr><td>Pattern «ko‘rsatish uchun»</td><td>keraksiz murakkablik, himoyada «nega?» savoliga javob yo‘q</td><td>namunani faqat aniq muammo bo‘lsa qo‘llang</td></tr>
+    <tr><td>Testsiz, bitta commit bilan topshirish</td><td>ishonchsiz kod, mualliflik shubhasi</td><td>har bosqichda test va commit</td></tr>
+  </tbody></table></div>
+  <div class="w-match" data-title="Kod hidi → davo"><script type="application/json">
+  [["Main.java 900 qator","Qatlamlarga ajratish (SRP)"],["if (tur.equals(\"talaba\")) … else if …","Strategy yoki polimorfizm"],["Servis new MySqlRepository() yaratadi","Konstruktor orqali interfeys berish (DIP)"],["Bir xil 20 qatorlik kod 3 joyda","Metod ajratish (Extract Method)"],["Kitob.narx = -5000 mumkin","Inkapsulyatsiya va validatsiya"],["Testda LocalDate.now()","Sanani parametr yoki Clock bilan berish"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Final boss: «Do‘kon» boshqaruv tizimi</h3>
+    <p>Butun kurs bitta topshiriqda: model, Strategy (promokodlar), servis qoidalari, istisnolar va taqdimot qatlami — hammasini o‘zingiz loyihalaysiz. Kod tuzilmasi erkin, lekin natija aynan quyidagi formatda bo‘lsin. <span class="xp">+100 XP</span></p>
+    <div class="table-wrap"><table><thead><tr><th>Buyruq</th><th>Natija</th></tr></thead><tbody>
+      <tr><td><code>mahsulot KOD NARX SONI NOM…</code></td><td><code>Qo‘shildi: NOM</code></td></tr>
+      <tr><td><code>savat KOD N</code></td><td><code>Savatga: NOM × N</code>; mahsulot yo‘q — <code>Xato: mahsulot topilmadi</code>; savatdagisi bilan birga ombordagidan oshsa — <code>Xato: omborda yetarli emas (bor: SONI)</code></td></tr>
+      <tr><td><code>promo KOD</code></td><td><code>FOIZ10</code> — summaning 10% (butun bo‘lish); <code>MINUS20000</code> — 20000 so‘m, faqat summa ≥ 100000 bo‘lsa (aks holda <code>Xato: promokod 100000 so‘mdan boshlab</code>); <code>YOQ</code> — bekor qilish. Natija <code>Promokod: FOIZ10</code> (YOQ uchun <code>Promokod: yo‘q</code>); boshqasi — <code>Xato: noma’lum promokod</code></td></tr>
+      <tr><td><code>jami</code></td><td><code>Summa: S, chegirma: C, to‘lov: T</code> (promokod sharti endi bajarilmasa, chegirma 0)</td></tr>
+      <tr><td><code>buyurtma</code></td><td>ombor kamayadi, savat va promokod tozalanadi: <code>Buyurtma #N: T so‘m</code>; savat bo‘sh — <code>Xato: savat bo‘sh</code></td></tr>
+      <tr><td><code>ombor</code></td><td>kod bo‘yicha tartibda har qatorda <code>KOD NOM: SONI</code></td></tr>
+    </tbody></table></div>
+    <div class="w-py" data-title="Do‘kon boshqaruv tizimi" data-stdin="mahsulot P1 45000 5 Simsiz sichqoncha\nmahsulot P2 120000 2 Mexanik klaviatura\nsavat P1 2\nsavat P2 3\nsavat P2 1\njami\npromo MINUS20000\njami\nbuyurtma\nombor\nbuyurtma" data-rows="24">
+    <script type="text/plain" class="kod">
+# Qatlamlarga ajrating: model (Mahsulot), promokod strategiyalari, servis (Dokon), taqdimot (pastdagi sikl).
+
+class Dokon:
+    def __init__(self):
+        pass
+    # TODO
+
+
+# ---- taqdimot qatlami: buyruqlarni o‘qing va Dokon metodlarini chaqiring ----
+dokon = Dokon()
+while True:
+    try:
+        q = input()
+    except EOFError:
+        break
+    # TODO
+    </script>
+    <script type="application/json" class="testlar">[{"in": "mahsulot P1 45000 5 Simsiz sichqoncha\nmahsulot P2 120000 2 Mexanik klaviatura\nsavat P1 2\nsavat P2 3\nsavat P2 1\njami\npromo MINUS20000\njami\nbuyurtma\nombor\nbuyurtma", "out": "Qo‘shildi: Simsiz sichqoncha\nQo‘shildi: Mexanik klaviatura\nSavatga: Simsiz sichqoncha × 2\nXato: omborda yetarli emas (bor: 2)\nSavatga: Mexanik klaviatura × 1\nSumma: 210000, chegirma: 0, to‘lov: 210000\nPromokod: MINUS20000\nSumma: 210000, chegirma: 20000, to‘lov: 190000\nBuyurtma #1: 190000 so‘m\nP1 Simsiz sichqoncha: 3\nP2 Mexanik klaviatura: 1\nXato: savat bo‘sh", "nom": "asosiy ssenariy"}, {"in": "mahsulot K1 30000 10 Daftar\nsavat K1 2\npromo MINUS20000\npromo SALE\npromo FOIZ10\njami\nsavat K9 1\nsavat K1 9\nbuyurtma\nsavat K1 8\npromo YOQ\njami\nbuyurtma\nombor", "out": "Qo‘shildi: Daftar\nSavatga: Daftar × 2\nXato: promokod 100000 so‘mdan boshlab\nXato: noma’lum promokod\nPromokod: FOIZ10\nSumma: 60000, chegirma: 6000, to‘lov: 54000\nXato: mahsulot topilmadi\nXato: omborda yetarli emas (bor: 10)\nBuyurtma #1: 54000 so‘m\nSavatga: Daftar × 8\nPromokod: yo‘q\nSumma: 240000, chegirma: 0, to‘lov: 240000\nBuyurtma #2: 240000 so‘m\nK1 Daftar: 0", "nom": "promokod qoidalari va ombor chegarasi"}]</script>
+    <script type="text/plain" class="yechim">
+class DokonXatosi(Exception):
+    pass
+
+class Mahsulot:
+    def __init__(self, kod, narx, soni, nom):
+        self.kod, self.narx, self.soni, self.nom = kod, narx, soni, nom
+
+# --- Strategy: promokodlar ---
+class Promo:
+    nom = "yo‘q"
+    def chegirma(self, summa):
+        return 0
+
+class Foiz10(Promo):
+    nom = "FOIZ10"
+    def chegirma(self, summa):
+        return summa * 10 // 100
+
+class Minus20000(Promo):
+    nom = "MINUS20000"
+    def chegirma(self, summa):
+        if summa < 100000:
+            raise DokonXatosi("promokod 100000 so‘mdan boshlab")
+        return 20000
+
+PROMOLAR = {"FOIZ10": Foiz10, "MINUS20000": Minus20000, "YOQ": Promo}
+
+# --- Service ---
+class Dokon:
+    def __init__(self):
+        self.mahsulotlar = {}
+        self.savat = {}          # kod -> soni
+        self.promo = Promo()
+        self.raqam = 0
+
+    def qosh(self, kod, narx, soni, nom):
+        self.mahsulotlar[kod] = Mahsulot(kod, narx, soni, nom)
+        return f"Qo‘shildi: {nom}"
+
+    def savatga(self, kod, n):
+        m = self.mahsulotlar.get(kod)
+        if m is None:
+            raise DokonXatosi("mahsulot topilmadi")
+        if self.savat.get(kod, 0) + n > m.soni:
+            raise DokonXatosi(f"omborda yetarli emas (bor: {m.soni})")
+        self.savat[kod] = self.savat.get(kod, 0) + n
+        return f"Savatga: {m.nom} × {n}"
+
+    def summa(self):
+        return sum(self.mahsulotlar[k].narx * n for k, n in self.savat.items())
+
+    def promo_qoy(self, kod):
+        sinf = PROMOLAR.get(kod)
+        if sinf is None:
+            raise DokonXatosi("noma’lum promokod")
+        p = sinf()
+        p.chegirma(self.summa())          # shart bajarilmasa xato
+        self.promo = p
+        return f"Promokod: {p.nom}"
+
+    def jami(self):
+        s = self.summa()
+        try:
+            c = self.promo.chegirma(s)
+        except DokonXatosi:
+            c = 0
+        return s, c, s - c
+
+    def buyurtma(self):
+        if not self.savat:
+            raise DokonXatosi("savat bo‘sh")
+        _, _, t = self.jami()
+        for k, n in self.savat.items():
+            self.mahsulotlar[k].soni -= n
+        self.savat.clear()
+        self.promo = Promo()
+        self.raqam += 1
+        return f"Buyurtma #{self.raqam}: {t} so‘m"
+
+    def ombor(self):
+        return [f"{k} {m.nom}: {m.soni}" for k, m in sorted(self.mahsulotlar.items())]
+
+
+# ---- taqdimot qatlami ----
+dokon = Dokon()
+while True:
+    try:
+        q = input()
+    except EOFError:
+        break
+    b = q.split()
+    try:
+        if b[0] == "mahsulot":
+            print(dokon.qosh(b[1], int(b[2]), int(b[3]), " ".join(b[4:])))
+        elif b[0] == "savat":
+            print(dokon.savatga(b[1], int(b[2])))
+        elif b[0] == "promo":
+            print(dokon.promo_qoy(b[1]))
+        elif b[0] == "jami":
+            s, c, t = dokon.jami()
+            print(f"Summa: {s}, chegirma: {c}, to‘lov: {t}")
+        elif b[0] == "buyurtma":
+            print(dokon.buyurtma())
+        elif b[0] == "ombor":
+            print("\n".join(dokon.ombor()))
+    except DokonXatosi as e:
+        print("Xato:", e)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Talablar → UML → skelet + Git → model → repository → servis → UI → testlar → himoya.</li>
+    <li>Avval MVP; har bosqichdan keyin commit.</li>
+    <li>Bog‘liqlik faqat pastga: UI → servis → repository → model.</li>
+    <li>Servis interfeyslarga bog‘liq, bog‘liqliklar konstruktor orqali keladi.</li>
+    <li>Namuna — muammo bo‘lsa: Strategy (o‘zgaruvchan qoida), Observer (xabar), Factory (yaratish).</li>
+    <li>Himoya: «nega?» va «agar o‘zgarsa?» savollariga tayyor bo‘ling.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-sumka:</span><b>Portfolio</b>Yaxshi README va toza tarixli yakuniy loyiha — birinchi stajirovka suhbatida ko‘rsatadigan eng kuchli dalilingiz.</div>
+    <div><span class="e">:ik-bino:</span><b>Real tizimlar</b>Bank ilovalari, Uzum Market, my.gov.uz xizmatlari — xuddi shu qatlamlar: UI, biznes qoidalar, ma’lumotlar; faqat kattaroq.</div>
+    <div><span class="e">:ik-odamlar:</span><b>Jamoaviy ish</b>Har bir qatlamni boshqa a’zo yozishi mumkin — interfeyslar kelishuv vazifasini bajaradi.</div>
+  </div>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Jarima hisoblash qoidasi a’zo turiga qarab farq qiladi va yangi turlar qo‘shilishi kutilmoqda. Eng mos namuna?","o":["Strategy","Singleton","Observer","Builder"],"a":0,"e":"Almashtiriladigan algoritmlar oilasi — Strategy; yangi qoida = yangi sinf (OCP)."},
+   {"q":"Qaysi bog‘liqlik qatlamli arxitektura qoidasini buzadi?","o":["Repository sinfi servis metodini chaqiradi","Servis repository interfeysini chaqiradi","UI servisni chaqiradi","Servis model sinfini ishlatadi"],"a":0,"e":"Pastki qatlam yuqoridagini bilmasligi kerak — bog‘liqlik faqat pastga."},
+   {"q":"Servisga repository’ni konstruktor orqali berishning asosiy foydasi?","o":["Testda va keyinchalik boshqa saqlash usulini oson almashtirish","Kod tezroq ishlaydi","Kamroq xotira","Inkapsulyatsiyani o‘chiradi"],"a":0,"e":"Dependency injection — DIP ning amaliy ko‘rinishi."},
+   {"q":"MVP nima?","o":["Eng kam, lekin to‘liq ishlaydigan birinchi versiya","Eng ko‘p funksiyali versiya","Faqat dizayn maketi","Faqat test to‘plami"],"a":0,"e":"Minimum Viable Product — avval yadro, keyin kengaytma."},
+   {"q":"Himoyada «Agar yangi a’zo turi qo‘shilsa nimani o‘zgartirasiz?» savoli nimani tekshiradi?","o":["Tizimning kengaytiriluvchanligini (OCP)","Kod uzunligini","Git bilimini","GUI dizaynini"],"a":0,"e":"Yaxshi javob: «yangi sinf + factory’da bitta qator, servis o‘zgarmaydi»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Funksional va nofunksional talablar farqi nimada? Misollar keltiring.</summary><p>Funksional — tizim nima qiladi (kitob berish, jarima hisoblash). Nofunksional — qanday sifatda (tezlik, ishonchlilik, kengaytiriluvchanlik, interfeys tili, saqlash usuli).</p></details>
+    <details class="qa"><summary>User story qanday yoziladi?</summary><p>«[Rol] sifatida men [harakat]ni xohlayman, toki [foyda]». Har biri tekshiriladigan qabul shartlari bilan to‘ldiriladi.</p></details>
+    <details class="qa"><summary>Qatlamli arxitekturaning qatlamlari va bog‘liqlik qoidasi qanday?</summary><p>Taqdimot (UI) → servis (biznes mantiq) → ma’lumotlar (repository) → model (domen). Har qatlam faqat pastdagisiga bog‘liq; model hech kimga bog‘liq emas.</p></details>
+    <details class="qa"><summary>Repository namunasi nima uchun kerak?</summary><p>Saqlash texnologiyasini biznes mantiqdan yashiradi: servis interfeys orqali ishlaydi, xotira/fayl/baza amalga oshirishlari almashtiriladi; testlarda soxta repository ishlatiladi.</p></details>
+    <details class="qa"><summary>Loyihangizda Strategy, Observer va Factory qayerda qo‘llanadi?</summary><p>Strategy — o‘zgaruvchan algoritm (jarima, chegirma, tarif); Observer — hodisa haqida bir nechta qabul qiluvchini xabardor qilish (jurnal, bildirishnoma); Factory — satr yoki parametr bo‘yicha mos sinf obyektini yaratish.</p></details>
+    <details class="qa"><summary>Dependency injection nima va u testlashga qanday yordam beradi?</summary><p>Obyekt bog‘liqliklarini o‘zi yaratmasdan, tashqaridan (odatda konstruktor orqali) oladi. Testda haqiqiy baza o‘rniga xotiradagi yoki soxta amalga oshirish beriladi.</p></details>
+    <details class="qa"><summary>Servis qatlamida qanday istisnolardan foydalanish maqsadga muvofiq?</summary><p>Biznes qoidalari uchun o‘z istisno sinfi (masalan, KutubxonaException) — aniq xabar bilan; noto‘g‘ri argumentlar uchun IllegalArgumentException. UI ularni ushlab, foydalanuvchiga tushunarli shaklda ko‘rsatadi.</p></details>
+    <details class="qa"><summary>Yakuniy loyiha uchun qanday testlar yoziladi?</summary><p>Asosan servis qatlami uchun unit testlar: oddiy ssenariylar, chegaraviy qiymatlar, xato holatlar (assertThrows), kuzatuvchi xabarlari; parametrlangan testlar; CI’da avtomatik ishga tushirish.</p></details>
+    <details class="qa"><summary>Himoya taqdimoti qanday tuziladi?</summary><p>Muammo va foydalanuvchilar, talablar va MVP, UML, arxitektura va namunalar (nega?), jonli namoyish (asosiy va xato ssenariy), testlar va CI, xulosa va keyingi versiya.</p></details>
+    <details class="qa"><summary>«Kod hidi» deganda nima tushuniladi? 3 ta misol.</summary><p>Yomon dizayn belgisi: Xudo sinf, takrorlangan kod, uzun metodlar, instanceof zanjirlari, public maydonlar, jim catch bloklari. Davosi — refaktoring.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«OOP asosida mini axborot tizimini ishlab chiqish»</b> (4 soat) va <b>«Yakuniy loyiha va taqdimot tayyorlash»</b> (4 soat). Variantingizdagi mavzu bo‘yicha (yoki o‘qituvchi bilan kelishilgan o‘z mavzuingiz) yakuniy loyihani bajaring va himoyaga tayyorlang.</p>
+  <ol class="num-list">
+    <li>Hujjat: talablar, 5–8 ta user story, MVP, Use Case va Class diagramma.</li>
+    <li>Kod: kamida 8 ta sinf, abstrakt sinf yoki interfeys bilan ierarxiya, o‘z istisno sinfi, kamida 2 ta dizayn namunasi, qatlamli paketlar.</li>
+    <li>Testlar: kamida 10 ta JUnit testi (parametrlangan va assertThrows bilan), GitHub Actions yashil.</li>
+    <li>GitHub: README (tavsif, ishga tushirish, ekran rasmlari), 15+ ma’noli commit.</li>
+    <li>Taqdimot: 7–10 slayd, 7–10 daqiqalik himoya; trenajordagi mezonlar bo‘yicha o‘z-o‘zini baholash.</li>
+  </ol>
+  <div class="w-variant" data-title="Yakuniy loyiha mavzusi"><script type="application/json">
+  ["Kutubxona axborot tizimi: ijara, navbat, jarima strategiyalari, CSV’ga saqlash.",
+   "Onlayn do‘kon: katalog, savat, promokodlar (Strategy), ombor ogohlantirishi (Observer).",
+   "Poliklinika navbati: shifokorlar ierarxiyasi, vaqt band qilish, ustuvor navbat.",
+   "Avtoturargoh: transport turlari, tariflar, bo‘sh joylar tablosi.",
+   "Kinoteatr bron tizimi: seanslar, o‘rindiq xaritasi, narx strategiyalari.",
+   "Fitnes klub: abonement turlari, kirish nazorati, mashg‘ulotga yozilish.",
+   "Talabalar yotoqxonasi: xonalar, joylashtirish, oylik to‘lovlar va qarzdorlar.",
+   "Restoran buyurtmalari: menyu, stollar, buyurtma holatlari (State), chek.",
+   "Talabalar reytingi va GPA: fanlar, baholar, transkript, reyting hisoboti.",
+   "Avtosalon / ijaraga avtomobil: avtomobil turlari, ijara muddati, depozit va jarimalar.",
+   "Mehmonxona bron tizimi: xona turlari, mavsumiy narxlar, bron va bekor qilish.",
+   "RPG o‘yin: qahramon sinflari, inventar, jang tizimi, saqlash/yuklash."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (mustaqil ish — yakuniy loyihaning yozma qismi)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Talablar, user story’lar va UML diagrammalar to‘liq va kodga mos</td><td>1</td></tr>
+    <tr><td>OOP tamoyillari, qatlamlar va dizayn namunalari asosli qo‘llangan</td><td>2</td></tr>
+    <tr><td>Testlar, CI va Git tarixi talablarga javob beradi</td><td>1</td></tr>
+    <tr><td>Taqdimot tayyor, README va o‘z-o‘zini baholash jadvali</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Yo‘l xaritasi</b>Talablar → UML → skelet va Git → model → repository → servis → UI → testlar → himoya.</div>
+    <div><b>MVP</b>Avval kichik, to‘liq ishlaydigan yadro; qo‘shimchalar — keyin.</div>
+    <div><b>Qatlamlar</b>UI → servis → repository → model; bog‘liqlik faqat pastga, servis konsolni bilmaydi.</div>
+    <div><b>OOP</b>Inkapsulyatsiya (validatsiya), vorislik va polimorfizm (a’zo turlari), abstraksiya (interfeyslar).</div>
+    <div><b>Namunalar</b>Strategy, Observer, Factory, Repository — har biri aniq muammo uchun.</div>
+    <div><b>DI</b>Bog‘liqliklar konstruktor orqali — almashtirish va testlash oson.</div>
+    <div><b>Sifat</b>JUnit testlari, CI, ma’noli commit tarixi — ishonch va mualliflik isboti.</div>
+    <div><b>Himoya</b>«Nega shunday?» va «Agar o‘zgarsa?» savollariga kod bilan javob bering.</div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Kurs yakuni" data-sub="Final">
+  <h2>Kurs yakuni: qahramonning yo‘li</h2>
+  <p>Tabriklaymiz! Siz «Obyektga yo‘naltirilgan dasturlash tillari» kursining barcha <b>15 ma’ruza</b> va <b>21 laboratoriya</b> kvestini bosib o‘tdingiz. Birinchi darsda sinf — «qahramon shabloni», obyekt — «qahramonning o‘zi» edi. Bugun esa siz qahramonlar <b>olamini</b> — qatlamlari, qoidalari, testlari va tarixi bor tizimni loyihalay olasiz.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 150" role="img" aria-label="Kurs yo‘li: to‘rt bosqich">
+      <g font-family="Lora, serif" font-size="13" text-anchor="middle" fill="currentColor">
+        <path d="M60,75 C160,10 220,140 340,75 S520,10 620,75" fill="none" stroke="#F59E0B" stroke-width="3" stroke-dasharray="8 6"/>
+        <g><circle cx="60" cy="75" r="22" fill="#7C3AED"/><text x="60" y="80" fill="#fff" font-weight="700">1</text><text x="60" y="122">Sinf va obyekt</text><text x="60" y="138" font-size="11" opacity=".7">1–3-dars</text></g>
+        <g><circle cx="250" cy="88" r="22" fill="#9333EA"/><text x="250" y="93" fill="#fff" font-weight="700">2</text><text x="250" y="130">OOP ustunlari</text><text x="250" y="146" font-size="11" opacity=".7">vorislik, polimorfizm, interfeys</text></g>
+        <g><circle cx="440" cy="52" r="22" fill="#C026D3"/><text x="440" y="57" fill="#fff" font-weight="700">3</text><text x="440" y="98">Loyihalash</text><text x="440" y="114" font-size="11" opacity=".7">UML, SOLID, patternlar</text></g>
+        <g><circle cx="620" cy="75" r="22" fill="#F59E0B"/><text x="620" y="80" fill="#1a1200" font-weight="700">4</text><text x="620" y="122">Professional</text><text x="620" y="138" font-size="11" opacity=".7">test, Git, loyiha</text></g>
+      </g>
+    </svg>
+    <figcaption><b>21.3-rasm.</b> Kurs davomida bosib o‘tilgan yo‘l.</figcaption>
+  </figure>
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0">:ik-raketa: Keyingi qadamlar</h4><ul><li>Spring Boot — Java’da veb-ilovalar va REST API</li><li>JDBC / JPA — ma’lumotlar bazasi bilan ishlash</li><li>Kotlin va Android — mobil ilovalar</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">:ik-kitob: O‘qish uchun</h4><ul><li>R. Martin. Clean Code</li><li>E. Gamma va boshq. Design Patterns</li><li>J. Bloch. Effective Java</li><li>M. Fowler. Refactoring</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">:ik-globus: Amaliyot</h4><ul><li>GitHub’dagi ochiq manba loyihalarga kichik PR</li><li>Kodlash masalalari (LeetCode, Codeforces)</li><li>Hackathon va stajirovkalar</li></ul></div>
+  </div>
+  <div class="callout tip"><span class="ct">Sehrgarning xayrlashuv so‘zi</span><p>Dasturlash tili o‘zgaradi — bugun Java, ertaga Kotlin, C# yoki Python. Lekin obyektlar bilan fikrlash, mas’uliyatni to‘g‘ri taqsimlash, kodni test bilan himoya qilish va jamoada ishlash — umrbod qoladigan «sehr». Yakuniy loyihangizni GitHub’da ochiq qoldiring: u sizning birinchi qahramonlik dostoningiz. Omad, qahramon!</p></div>
+</section>

@@ -1,0 +1,766 @@
+<!--meta
+{
+  "lead": "Telefoningizdagi «Ulashish» tugmasi bitta, lekin Telegram, Instagram yoki Bluetooth uni har xil bajaradi. Dasturda ham shunday: bitta chaqiruv — <code>q.hujum()</code> — Jangchida qilich, Sehrgarda olov bo‘lib chiqadi. Bu darsda <b>polimorfizm</b>ning ikki turi — kompilyatsiya vaqtidagi (overloading) va ish vaqtidagi (overriding) — hamda JVM qaysi metodni qanday tanlashi (<b>dynamic binding</b>) bilan tanishasiz.",
+  "goals": [
+    "polimorfizm tushunchasini va uning compile-time va run-time turlarini misollar bilan tushuntira olasiz",
+    "Java’da metodlarni overload qila olasiz va kompilyator qaysi variantni tanlashini oldindan ayta olasiz",
+    "havola turi (reference type) va obyekt turi (object type) farqini ajrata olasiz",
+    "virtual metod, statik va dinamik bog‘lanish (binding) qanday ishlashini, nima dinamik bog‘lanmasligini tushuntira olasiz",
+    "Java, C# va Python’da polimorfizm qanday ifodalanishini (virtual/override, duck typing) taqqoslay olasiz",
+    "polimorfik kod yozib, if-zanjirlarni metod chaqiruvi bilan almashtira olasiz"
+  ],
+  "z": "Bitta buyruq — ko‘p shakl",
+  "pyto": "Bugungi asosiy savol: <b>«Qaysi metod ishlaydi?»</b> Javob ikki bosqichli: kompilyator <b>havola turiga</b> qarab «bunday metod bormi?» deb tekshiradi, JVM esa ish vaqtida <b>obyektning haqiqiy turiga</b> qarab kerakli versiyani tanlaydi. Animatorda buni o‘z ko‘zingiz bilan ko‘rasiz."
+}
+-->
+<div class="hook"><b class="q">Nega Click ilovasi har bir yangi to‘lov turi uchun qayta yozilmaydi?</b><p>Click’da yuzlab xizmat bor: mobil aloqa, kommunal, internet, jarimalar. Agar «to‘lash» tugmasi ichida <code>if (tur == "mobil") … else if (tur == "gaz") …</code> deb yozilganda, har yangi xizmat qo‘shilganda shu kodni o‘zgartirish kerak bo‘lardi. Buning o‘rniga har bir xizmat sinfi o‘zining <code>tolash()</code> metodini yozadi, tugma esa shunchaki <code>xizmat.tolash()</code> ni chaqiradi — qaysi versiya ishlashini <b>obyektning o‘zi</b> hal qiladi. Bu — polimorfizm.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Atamani avval o‘zingiz ta’riflab ko‘ring, keyin kartani bosing.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Polimorfizm (polymorphism)","d":"Yunoncha «ko‘p shakllilik»: bitta nom yoki interfeys orqali turli xatti-harakatlarni chaqirish imkoniyati."},
+   {"t":"Compile-time polimorfizm","d":"Statik polimorfizm: qaysi metod chaqirilishi kompilyatsiya vaqtida aniqlanadi. Asosiy ko‘rinishi — overloading."},
+   {"t":"Run-time polimorfizm","d":"Dinamik polimorfizm: qaysi metod ishlashi dastur bajarilayotganda obyektning haqiqiy turiga qarab aniqlanadi. Asosi — overriding."},
+   {"t":"Overloading (ortiqcha yuklash)","d":"Bir sinfda bir xil nomli, lekin parametrlar ro‘yxati (soni, turi, tartibi) har xil metodlar."},
+   {"t":"Signatura (signature)","d":"Metod nomi + parametrlar turlari ro‘yxati. Qaytish turi signaturaga kirmaydi."},
+   {"t":"Havola turi (reference type)","d":"O‘zgaruvchi e’lon qilingan tur: <code>Qahramon q</code> da — Qahramon. Kompilyator shunga qarab tekshiradi."},
+   {"t":"Obyekt turi (runtime type)","d":"new bilan yaratilgan haqiqiy tur: <code>new Sehrgar()</code> — Sehrgar. JVM shunga qarab metod tanlaydi."},
+   {"t":"Upcasting","d":"Voris obyektni ota tur havolasiga berish: <code>Qahramon q = new Sehrgar();</code> Avtomatik va xavfsiz."},
+   {"t":"Virtual metod","d":"Voris sinfda qayta yozilishi va ish vaqtida obyekt turiga qarab tanlanishi mumkin bo‘lgan metod. Java’da deyarli barcha metodlar virtual."},
+   {"t":"Dynamic binding (kechiktirilgan bog‘lanish)","d":"Metod chaqiruvini aniq implementatsiyaga dastur bajarilish vaqtida bog‘lash (late binding)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Compile-time va run-time" data-sub="5.1-mavzu">
+  <h2>Compile-time va run-time polimorfizm tushunchalari o‘rganiladi</h2>
+  <p class="lead-p">«Polimorfizm» so‘zi yunoncha <i>poly</i> (ko‘p) va <i>morphe</i> (shakl) dan olingan. OOP’da bu — <b>bitta nom ortida bir nechta xatti-harakat</b>. Eng muhim savol: qaysi xatti-harakat tanlanishini <b>kim va qachon</b> hal qiladi?</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Polimorfizm</strong> — bir xil nomdagi amal (metod, operator) turli turdagi ma’lumotlar uchun turlicha bajarilishi. Agar tanlov <b>kompilyatsiya vaqtida</b> qilinsa — <b>compile-time (statik)</b> polimorfizm, agar <b>dastur ishlayotganda</b> qilinsa — <b>run-time (dinamik)</b> polimorfizm.</p></div>
+  <div class="table-wrap"><div class="cap">5.1-jadval. Polimorfizmning ikki turi</div>
+  <table><thead><tr><th>Mezon</th><th>Compile-time (statik)</th><th>Run-time (dinamik)</th></tr></thead><tbody>
+    <tr><td>Asosiy mexanizm</td><td>overloading (metod), operatorlarni qayta yuklash (C#, C++)</td><td>overriding + ota tur havolasi</td></tr>
+    <tr><td>Kim tanlaydi</td><td>kompilyator (javac)</td><td>JVM (ish vaqtida)</td></tr>
+    <tr><td>Nimaga qarab</td><td>argumentlarning <b>e’lon qilingan</b> turlari</td><td>obyektning <b>haqiqiy</b> turi</td></tr>
+    <tr><td>Nechta sinf kerak</td><td>bitta sinf ham yetadi</td><td>vorislik (yoki interfeys) kerak</td></tr>
+    <tr><td>Boshqa nomlari</td><td>early binding, static dispatch</td><td>late binding, dynamic dispatch</td></tr>
+    <tr><td>Hayotdan misol</td><td>«Qo‘shish» tugmasi: sonlarni qo‘shadi, matnlarni ulaydi</td><td>«Ulashish»: har bir ilova o‘zicha bajaradi</td></tr>
+  </tbody></table></div>
+
+  <h3>Compile-time polimorfizm: metodlarni overload qilish</h3>
+  <p>Bir sinfda <b>nomi bir xil</b>, lekin <b>parametrlari har xil</b> bo‘lgan bir nechta metod yozish mumkin. Kompilyator chaqiruvdagi argumentlarga qarab kerakli variantni tanlaydi. Siz buni har kuni ishlatasiz: <code>System.out.println</code> ning <code>int</code>, <code>double</code>, <code>String</code>, <code>char</code>… uchun alohida variantlari bor.</p>
+<pre class="code"><span class="code-cap">Main.java — bitta nom, uchta shakl</span><span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">static</span> <span class="tk">int</span> yuza(<span class="tk">int</span> a) {                 <span class="tc">// kvadrat</span>
+        <span class="tk">return</span> a * a;
+    }
+    <span class="tk">static</span> <span class="tk">int</span> yuza(<span class="tk">int</span> a, <span class="tk">int</span> b) {          <span class="tc">// to'g'ri to'rtburchak</span>
+        <span class="tk">return</span> a * b;
+    }
+    <span class="tk">static</span> <span class="tk">double</span> yuza(<span class="tk">double</span> r) {           <span class="tc">// doira</span>
+        <span class="tk">return</span> <span class="tb">Math</span>.PI * r * r;
+    }
+
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">System</span>.out.println(yuza(<span class="tn">4</span>));
+        <span class="tb">System</span>.out.println(yuza(<span class="tn">3</span>, <span class="tn">5</span>));
+        <span class="tb">System</span>.out.println(yuza(<span class="tn">1.0</span>));
+        <span class="tb">System</span>.out.println(<span class="tb">Math</span>.round(yuza(<span class="tn">2.0</span>) * <span class="tn">100</span>) / <span class="tn">100.0</span>);  <span class="tc">// 2 xonagacha</span>
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>natija</span></div><pre>16
+15
+3.141592653589793
+12.57</pre></div>
+  <div class="callout warn"><span class="ct">Qaytish turi hisobga olinmaydi</span><p>Overloading faqat <b>parametrlar ro‘yxati</b> bilan farqlanadi. <code>int f()</code> va <code>double f()</code> ni bir sinfda yozsangiz — kompilyatsiya xatosi: <code>method f() is already defined in class Main</code>. Sabab: <code>f();</code> chaqiruvidan qaysi biri kerakligini aniqlab bo‘lmaydi.</p></div>
+
+  <h3>Kompilyator qaysi variantni tanlaydi?</h3>
+  <p>Aniq mos variant bo‘lmasa, Java uch bosqichda qidiradi va <b>birinchi topilgan bosqichda</b> to‘xtaydi: (1) aniq mos yoki <b>kengaytirish</b> (int → long → float → double), (2) <b>boxing/unboxing</b> (int ↔ Integer), (3) <b>varargs</b> (<code>int...</code>).</p>
+<pre class="code"><span class="code-cap">Main.java — tanlash bosqichlari</span><span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">static</span> <span class="tk">void</span> chop(<span class="tk">long</span> x)    { <span class="tb">System</span>.out.println(<span class="ts">"long: "</span> + x); }
+    <span class="tk">static</span> <span class="tk">void</span> chop(<span class="tb">Integer</span> x) { <span class="tb">System</span>.out.println(<span class="ts">"Integer: "</span> + x); }
+    <span class="tk">static</span> <span class="tk">void</span> chop(<span class="tk">int</span>... x)  { <span class="tb">System</span>.out.println(<span class="ts">"varargs: "</span> + x.length + <span class="ts">" ta"</span>); }
+
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tk">int</span> a = <span class="tn">5</span>;
+        chop(a);                  <span class="tc">// 1-bosqich: int -&gt; long kengaytirish</span>
+        chop(<span class="tb">Integer</span>.valueOf(<span class="tn">7</span>)); <span class="tc">// 1-bosqich: Integer aniq mos</span>
+        chop(<span class="tn">1</span>, <span class="tn">2</span>, <span class="tn">3</span>);            <span class="tc">// 3-bosqich: faqat varargs mos</span>
+        chop();                   <span class="tc">// varargs, 0 ta argument</span>
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>natija</span></div><pre>long: 5
+Integer: 7
+varargs: 3 ta
+varargs: 0 ta</pre></div>
+  <p>Diqqat: <code>chop(a)</code> uchun <code>Integer</code> varianti ham ishlay olardi (boxing orqali), lekin kengaytirish 1-bosqichda topilgani uchun <code>long</code> yutadi. Ikki variant bir xil darajada mos bo‘lsa, kompilyator tanlay olmaydi:</p>
+<pre class="code"><span class="code-cap">Main.java — noaniq chaqiruv</span><span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">static</span> <span class="tk">void</span> g(<span class="tk">int</span> a, <span class="tk">double</span> b) { }
+    <span class="tk">static</span> <span class="tk">void</span> g(<span class="tk">double</span> a, <span class="tk">int</span> b) { }
+
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        g(<span class="tn">1</span>, <span class="tn">2</span>);     <span class="tc">// ikkalasi ham mos!</span>
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac</span></div><pre>Main.java:6: error: reference to g is ambiguous
+        g(1, 2);     // ikkalasi ham mos!
+        ^
+  both method g(int,double) in Main and method g(double,int) in Main match
+1 error</pre></div>
+
+  <h3>Interaktiv: overload tanlovchisi</h3>
+  <p>Argument turini tanlang — kompilyator mantig‘i qaysi metod variantini va qaysi bosqichda topishini ko‘rsatadi.</p>
+  <div class="card" id="m05-ovl">
+    <style>
+      #m05-ovl .m05-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+      #m05-ovl button.m05-t{font-family:var(--f-mono)}
+      #m05-ovl button.m05-t.on{background:var(--accent);color:var(--bg)}
+      #m05-ovl .m05-m{font-family:var(--f-mono);padding:6px 10px;border-radius:10px;border:1px solid var(--line);margin:4px 0;transition:all .25s}
+      #m05-ovl .m05-m.yut{border-color:var(--ok);background:rgba(52,211,153,.15)}
+      #m05-ovl .m05-m.mos{border-color:var(--info)}
+      #m05-ovl .m05-m.yoq{opacity:.45}
+      #m05-ovl .m05-out{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-family:var(--f-mono);font-size:.92rem;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: Qaysi chop(...) chaqiriladi?</h4>
+    <div class="m05-row"><span>Chaqiruv: <code>chop(</code></span>
+      <button type="button" class="btn sm m05-t" data-t="int">int 5</button>
+      <button type="button" class="btn sm m05-t" data-t="short">short s = 3</button>
+      <button type="button" class="btn sm m05-t" data-t="long">5L</button>
+      <button type="button" class="btn sm m05-t" data-t="double">5.0</button>
+      <button type="button" class="btn sm m05-t" data-t="Integer">Integer.valueOf(5)</button>
+      <button type="button" class="btn sm m05-t" data-t="ikki">1, 2</button>
+      <button type="button" class="btn sm m05-t" data-t="bosh">(bo‘sh)</button>
+      <span><code>)</code></span></div>
+    <div class="m05-m" data-m="long">static void chop(long x)</div>
+    <div class="m05-m" data-m="Integer">static void chop(Integer x)</div>
+    <div class="m05-m" data-m="var">static void chop(int... x)</div>
+    <div class="m05-out">Argument turini tanlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-ovl'); if(!w) return;
+    var R={
+      "int":{mos:["long","Integer","var"],yut:"long",b:"1-bosqich (kengaytirish int → long)",o:"long: 5",i:"Integer ham mos edi (boxing, 2-bosqich), varargs ham (3-bosqich), lekin 1-bosqichda topilgani g‘olib."},
+      "short":{mos:["long","var"],yut:"long",b:"1-bosqich (kengaytirish short → long)",o:"long: 3",i:"short → Integer bo‘lmaydi (short faqat Short ga o‘raladi). varargs int... ham mos (short → int), lekin u 3-bosqich."},
+      "long":{mos:["long"],yut:"long",b:"1-bosqich (aniq mos)",o:"long: 5",i:"long → int toraytirish avtomatik emas, shuning uchun Integer va int... mos kelmaydi."},
+      "double":{mos:[],yut:null,b:"hech bir bosqichda topilmadi",o:"error: no suitable method found for chop(double)",i:"double → long toraytirish (ma’lumot yo‘qotilishi mumkin) avtomatik bajarilmaydi. Kompilyatsiya xatosi."},
+      "Integer":{mos:["long","Integer","var"],yut:"Integer",b:"1-bosqich (aniq mos)",o:"Integer: 5",i:"long (unboxing + kengaytirish) va varargs ham mos, lekin ular keyingi bosqichlar."},
+      "ikki":{mos:["var"],yut:"var",b:"3-bosqich (varargs)",o:"varargs: 2 ta",i:"Ikki argumentli boshqa variant yo‘q — faqat int... qabul qiladi."},
+      "bosh":{mos:["var"],yut:"var",b:"3-bosqich (varargs)",o:"varargs: 0 ta",i:"Argumentsiz chaqiruvga faqat varargs mos: x — bo‘sh massiv."}
+    };
+    var bt=w.querySelectorAll('.m05-t'), ms=w.querySelectorAll('.m05-m'), out=w.querySelector('.m05-out');
+    function tanla(t){
+      var r=R[t];
+      bt.forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); });
+      ms.forEach(function(m){ var k=m.getAttribute('data-m'); m.className='m05-m '+(k===r.yut?'yut':(r.mos.indexOf(k)>=0?'mos':'yoq')); });
+      out.textContent=(r.yut?':ik-ok: Tanlandi — ':':ik-xato: ')+r.b+'\nKonsol: '+r.o+'\n'+r.i;
+    }
+    bt.forEach(function(b){ b.addEventListener('click',function(){ tanla(b.getAttribute('data-t')); }); });
+    tanla('int');
+  })();
+  </script>
+
+  <h3>Python’da overloading yo‘q — buning o‘rniga nima bor?</h3>
+  <p>Java’da <code>yuza(int)</code> va <code>yuza(int, int)</code> — ikki alohida metod. Python’da esa bir xil nomli ikkinchi <code>def</code> birinchisini shunchaki <b>ustidan yozadi</b>. Python’da «ko‘p shakl» boshqacha beriladi: <b>sukut bo‘yicha qiymatli parametrlar</b>, <code>*args</code> va turni tekshirish yoki standart kutubxonadagi <code>functools.singledispatch</code>.</p>
+  <div class="w-py" data-title="Java’dagi overloading — Python’da" data-desc="Avval kodni ishga tushiring: birinchi yuza() nima bo‘ldi? Keyin pastki qismdagi «Python usuli»ni o‘rganing.">
+  <script type="text/plain" class="kod">
+import math
+
+# 1) Java'dagidek yozishga urinish
+def yuza(a):
+    return a * a
+
+def yuza(a, b):          # birinchi yuza() ni USTIDAN YOZDI
+    return a * b
+
+try:
+    print(yuza(4))
+except TypeError as e:
+    print("TypeError:", e)
+
+# 2) Python usuli: sukut bo'yicha qiymat
+def yuza(a, b=None):
+    if b is None:
+        return a * a     # kvadrat
+    return a * b         # to'rtburchak
+
+print(yuza(4), yuza(3, 5))
+
+# 3) Turga qarab tanlash: functools.singledispatch
+from functools import singledispatch
+
+@singledispatch
+def tavsif(x):
+    return "noma'lum tur"
+
+@tavsif.register
+def _(x: int):
+    return f"butun son: {x}"
+
+@tavsif.register
+def _(x: float):
+    return f"doira yuzasi: {math.pi * x * x:.2f}"
+
+@tavsif.register
+def _(x: str):
+    return f"matn, uzunligi {len(x)}"
+
+print(tavsif(7))
+print(tavsif(2.0))
+print(tavsif("Andijon"))
+print(tavsif([1, 2]))
+  </script></div>
+
+  <h3>Operatorlarni qayta yuklash — yana bir statik shakl</h3>
+  <p>Java’da operatorlarni qayta yuklab bo‘lmaydi (yagona istisno — satrlar uchun <code>+</code>). C# va C++’da esa mumkin (<code>public static Vektor operator +(Vektor a, Vektor b)</code>), Python’da — maxsus metodlar orqali: <code>a + b</code> aslida <code>a.__add__(b)</code> chaqiruvi. Buni 6-laboratoriya ishida batafsil mashq qilasiz.</p>
+<pre class="code"><span class="code-cap">Python: + operatori sizning sinfingiz uchun</span><span class="tk">class</span> Tanga:
+    <span class="tk">def</span> __init__(self, som):
+        self.som = som
+    <span class="tk">def</span> __add__(self, boshqa):          <span class="tc"># a + b</span>
+        <span class="tk">return</span> Tanga(self.som + boshqa.som)
+    <span class="tk">def</span> __str__(self):
+        <span class="tk">return</span> <span class="ts">f"{self.som} so'm"</span>
+
+<span class="tb">print</span>(Tanga(<span class="tn">5000</span>) + Tanga(<span class="tn">2000</span>))        <span class="tc"># 7000 so'm</span></pre>
+
+  <h3>Run-time polimorfizm: bitta havola — ko‘p obyekt</h3>
+  <p>Endi asosiysi. Voris obyektni <b>ota tur havolasiga</b> berish mumkin (<b>upcasting</b>): «Sehrgar — bu Qahramon», demak <code>Qahramon q = new Sehrgar(...)</code> to‘g‘ri. Shunda bir massivda turli qahramonlarni saqlab, ularning barchasiga <b>bitta buyruq</b> berish mumkin:</p>
+<pre class="code"><span class="code-cap">Main.java — polimorfik jamoa</span><span class="tk">class</span> Qahramon {
+    <span class="tb">String</span> ism;
+    Qahramon(<span class="tb">String</span> ism) { <span class="tk">this</span>.ism = ism; }
+    <span class="tb">String</span> hujum() { <span class="tk">return</span> ism + <span class="ts">": oddiy zarba"</span>; }
+}
+
+<span class="tk">class</span> Jangchi <span class="tk">extends</span> Qahramon {
+    Jangchi(<span class="tb">String</span> ism) { <span class="tk">super</span>(ism); }
+    <span class="tb">@Override</span> <span class="tb">String</span> hujum() { <span class="tk">return</span> ism + <span class="ts">": qilich zarbasi"</span>; }
+}
+
+<span class="tk">class</span> Sehrgar <span class="tk">extends</span> Qahramon {
+    Sehrgar(<span class="tb">String</span> ism) { <span class="tk">super</span>(ism); }
+    <span class="tb">@Override</span> <span class="tb">String</span> hujum() { <span class="tk">return</span> ism + <span class="ts">": olov shari"</span>; }
+}
+
+<span class="tk">class</span> Kamonchi <span class="tk">extends</span> Qahramon {
+    Kamonchi(<span class="tb">String</span> ism) { <span class="tk">super</span>(ism); }    <span class="tc">// hujum() qayta yozilmagan</span>
+}
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Qahramon[] jamoa = {
+            <span class="tk">new</span> Jangchi(<span class="ts">"Alpomish"</span>),
+            <span class="tk">new</span> Sehrgar(<span class="ts">"Barchinoy"</span>),
+            <span class="tk">new</span> Kamonchi(<span class="ts">"Arslon"</span>)
+        };
+        <span class="tk">for</span> (Qahramon q : jamoa) {
+            <span class="tb">System</span>.out.println(q.hujum());  <span class="tc">// bitta qator — uch xil natija</span>
+        }
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>natija</span></div><pre>Alpomish: qilich zarbasi
+Barchinoy: olov shari
+Arslon: oddiy zarba</pre></div>
+  <p>Sikl ichidagi <code>q.hujum()</code> qatori <b>yangi qahramon turini qo‘shganda ham o‘zgarmaydi</b>. Ertaga <code>Ajdarho extends Qahramon</code> qo‘shsangiz, sikl uni ham to‘g‘ri «tushunadi». Polimorfizmning amaliy foydasi aynan shu: <b>if-zanjirlar o‘rniga metod chaqiruvi</b>.</p>
+
+  <p>Python’da esa umumiy ota sinf ham shart emas — bu <b>duck typing</b> («o‘rdakdek yursa va o‘rdakdek g‘aqillasa — demak o‘rdak»). Java’da <code>Qahramon[]</code> massiviga Qahramon bo‘lmagan obyektni qo‘yib bo‘lmaydi (kompilyatsiya xatosi), Python’da esa <code>hujum()</code> metodi bor <b>har qanday</b> obyekt ishlaydi:</p>
+  <div class="w-py" data-title="Polimorfik jamoa + duck typing" data-desc="Ajdarho sinfi Qahramon’dan meros olmagan, lekin baribir sikl ichida ishlaydi. Unga hujum() metodini olib tashlab ko‘ring — qanday xato chiqadi?">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism):
+        self.ism = ism
+    def hujum(self):
+        return f"{self.ism}: oddiy zarba"
+
+class Jangchi(Qahramon):
+    def hujum(self):
+        return f"{self.ism}: qilich zarbasi"
+
+class Sehrgar(Qahramon):
+    def hujum(self):
+        return f"{self.ism}: olov shari"
+
+class Kamonchi(Qahramon):
+    pass                                  # hujum() meros
+
+class Ajdarho:                            # Qahramon EMAS!
+    def hujum(self):
+        return "Ajdarho: alanga to'lqini"
+
+jamoa = [Jangchi("Alpomish"), Sehrgar("Barchinoy"), Kamonchi("Arslon"), Ajdarho()]
+for q in jamoa:
+    print(q.hujum())                      # duck typing
+
+print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 5.1-mavzu"><script type="application/json">
+  [{"s":"Overloading — bu run-time polimorfizm.","a":false,"e":"Overload variantini kompilyator tanlaydi — compile-time (statik) polimorfizm."},
+   {"s":"Faqat qaytish turi bilan farqlanadigan ikki metod overload hisoblanadi.","a":false,"e":"Qaytish turi signaturaga kirmaydi — bu kompilyatsiya xatosi."},
+   {"s":"<code>Qahramon q = new Sehrgar(\"B\");</code> — to‘g‘ri yozuv (upcasting).","a":true,"e":"Sehrgar — bu Qahramon, shuning uchun voris obyektni ota tur havolasiga berish mumkin."},
+   {"s":"Python’da bir xil nomli ikki <code>def</code> overloading hosil qiladi.","a":false,"e":"Ikkinchi def birinchisini ustidan yozadi. Python’da sukut qiymatlar, *args yoki singledispatch ishlatiladi."},
+   {"s":"Python’da polimorfik chaqiruv uchun obyektlar umumiy ota sinfga ega bo‘lishi shart emas.","a":true,"e":"Duck typing: kerakli metod bor bo‘lsa yetarli."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Virtual metodlar va binding" data-sub="5.2-mavzu">
+  <h2>Virtual metodlar va dynamic binding ishlash prinsipi tushuntiriladi</h2>
+  <p class="lead-p">Kompilyator <code>q.hujum()</code> ni ko‘rganda, <code>q</code> ichida aynan qaysi obyekt bo‘lishini bilmaydi — u faqat dastur ishlaganda ma’lum bo‘ladi (masalan, foydalanuvchi qaysi qahramonni tanlaganiga qarab). Shuning uchun Java <b>ikki bosqichli</b> qaror qabul qiladi.</p>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">1</div><h4>Kompilyatsiya vaqti — havola turi</h4><p><code>Qahramon q</code> — kompilyator faqat <code>Qahramon</code> (va uning ajdodlari) da <code>hujum()</code> borligini tekshiradi. Yo‘q bo‘lsa — xato: <i>cannot find symbol</i>.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Ish vaqti — obyekt turi</h4><p>JVM <code>q</code> ichidagi obyektning haqiqiy sinfini oladi va metodni <b>shu sinfdan boshlab yuqoriga</b> qidiradi. Birinchi topilgan versiya ishlaydi.</p></div>
+  </div>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Virtual metod</strong> — chaqiruvi obyektning haqiqiy turiga qarab ish vaqtida bog‘lanadigan metod. <strong>Dynamic binding</strong> (dinamik, kechiktirilgan bog‘lanish) — metod chaqiruvini aniq implementatsiyaga dastur bajarilayotganda bog‘lash. <strong>Static binding</strong> — bog‘lanish kompilyatsiya vaqtida, havola turiga qarab amalga oshadi. Java’da <code>static</code>, <code>private</code>, <code>final</code> bo‘lmagan barcha instance-metodlar sukut bo‘yicha virtual.</p></div>
+
+  <h3>Interaktiv: dynamic dispatch animatori</h3>
+  <p>Havola turini, yaratiladigan obyektni va chaqiriladigan metodni tanlang, so‘ng <b>▶ Ishga tushirish</b> ni bosing. Animator avval kompilyator tekshiruvini, keyin JVM ning ierarxiya bo‘ylab pastdan yuqoriga qidiruvini ko‘rsatadi. Sinab ko‘ring: <code>Qahramon q = new Sehrgar(); q.olovSochish();</code> nima bo‘ladi?</p>
+  <div class="card" id="m05-dd">
+    <style>
+      #m05-dd .m05-sel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--f-mono);font-size:.95rem}
+      #m05-dd select{font:inherit;background:var(--bg-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:4px 6px}
+      #m05-dd svg.m05-d{width:100%;max-width:680px;display:block;margin:12px auto 4px}
+      #m05-dd .m05-k rect{fill:var(--bg-2);stroke:var(--line-2);stroke-width:1.5;transition:all .3s}
+      #m05-dd .m05-k text{fill:var(--text);font:600 13px var(--f-mono);text-anchor:middle}
+      #m05-dd .m05-k text.m05-mt{font-weight:400;font-size:11px;fill:var(--text-2)}
+      #m05-dd .m05-k.ref rect{stroke:var(--info);stroke-width:2.5;stroke-dasharray:6 3}
+      #m05-dd .m05-k.obj rect{stroke:var(--accent-2);stroke-width:2.5}
+      #m05-dd .m05-k.qidir rect{fill:rgba(var(--accent-rgb),.25);stroke:var(--accent);stroke-width:3}
+      #m05-dd .m05-k.topildi rect{fill:rgba(52,211,153,.3);stroke:var(--ok);stroke-width:3}
+      #m05-dd svg.m05-d line{stroke:var(--line-2);stroke-width:1.5}
+      #m05-dd .m05-log{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-family:var(--f-mono);font-size:.88rem;white-space:pre-wrap;min-height:5.5em}
+      #m05-dd .m05-leg{font-size:.82rem;color:var(--text-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-ijro: Qaysi metod ishlaydi?</h4>
+    <div class="m05-sel">
+      <select class="m05-ref" aria-label="havola turi"><option>Object</option><option selected>Qahramon</option><option>Jangchi</option><option>Sehrgar</option><option>Kamonchi</option><option>Paladin</option></select>
+      <span>q = new</span>
+      <select class="m05-obj" aria-label="obyekt turi"><option>Qahramon</option><option>Jangchi</option><option selected>Sehrgar</option><option>Kamonchi</option><option>Paladin</option></select>
+      <span>(); q.</span>
+      <select class="m05-met" aria-label="metod"><option value="hujum">hujum()</option><option value="yurish">yurish()</option><option value="olovSochish">olovSochish()</option><option value="toString">toString()</option><option value="salom">salom() [static]</option></select>
+      <span>;</span>
+      <button type="button" class="btn sm primary m05-go">▶ Ishga tushirish</button>
+    </div>
+    <svg class="m05-d" viewBox="0 0 680 230" aria-label="Sinflar va ularda e’lon qilingan metodlar">
+      <line x1="340" y1="46" x2="340" y2="70"/><line x1="340" y1="114" x2="110" y2="138"/><line x1="340" y1="114" x2="340" y2="138"/><line x1="340" y1="114" x2="570" y2="138"/><line x1="110" y1="182" x2="110" y2="186"/>
+      <g class="m05-k" data-k="Object"><rect x="250" y="6" width="180" height="40" rx="9"/><text x="340" y="23">Object</text><text class="m05-mt" x="340" y="39">toString()</text></g>
+      <g class="m05-k" data-k="Qahramon"><rect x="195" y="70" width="290" height="44" rx="9"/><text x="340" y="88">Qahramon</text><text class="m05-mt" x="340" y="105">hujum() yurish() toString() salom()s</text></g>
+      <g class="m05-k" data-k="Jangchi"><rect x="30" y="138" width="160" height="44" rx="9"/><text x="110" y="156">Jangchi</text><text class="m05-mt" x="110" y="173">hujum()</text></g>
+      <g class="m05-k" data-k="Sehrgar"><rect x="250" y="138" width="180" height="44" rx="9"/><text x="340" y="156">Sehrgar</text><text class="m05-mt" x="340" y="173">hujum() olovSochish()</text></g>
+      <g class="m05-k" data-k="Kamonchi"><rect x="490" y="138" width="160" height="44" rx="9"/><text x="570" y="156">Kamonchi</text><text class="m05-mt" x="570" y="173">— (hech narsa)</text></g>
+      <g class="m05-k" data-k="Paladin"><rect x="30" y="186" width="160" height="40" rx="9"/><text x="110" y="203">Paladin</text><text class="m05-mt" x="110" y="219">hujum() salom()s</text></g>
+    </svg>
+    <div class="m05-leg">Belgilar: uzuq ko‘k chegara — havola turi; yashil chegara — obyekt turi; sariq — qidirilmoqda; yashil fon — metod topildi. «s» — static metod.</div>
+    <div class="m05-log">Tanlang va ▶ ni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-dd'); if(!w) return;
+    var OTA={Object:null,Qahramon:"Object",Jangchi:"Qahramon",Sehrgar:"Qahramon",Kamonchi:"Qahramon",Paladin:"Jangchi"};
+    var M={Object:{toString:"Qahramon@1b6d3586 (sinf nomi + xesh)"},
+      Qahramon:{hujum:"«oddiy zarba»",yurish:"«oldinga yurdi»",toString:"«Qahramon(ism)»",salom:"«Men qahramonman»"},
+      Jangchi:{hujum:"«qilich zarbasi»"},
+      Sehrgar:{hujum:"«olov shari»",olovSochish:"«olov sochdi, mana −20»"},
+      Kamonchi:{},
+      Paladin:{hujum:"super.hujum() + «muqaddas nur» → «qilich zarbasi + muqaddas nur»",salom:"«Men paladinman»"}};
+    var sR=w.querySelector('.m05-ref'), sO=w.querySelector('.m05-obj'), sM=w.querySelector('.m05-met'), log=w.querySelector('.m05-log');
+    var g={}; w.querySelectorAll('.m05-k').forEach(function(x){ g[x.getAttribute('data-k')]=x; });
+    var timers=[];
+    function zanjir(k){ var z=[]; while(k){ z.push(k); k=OTA[k]; } return z; }
+    function tozala(){ timers.forEach(clearTimeout); timers=[]; Object.keys(g).forEach(function(k){ g[k].setAttribute('class','m05-k'); }); }
+    function belgi(){ tozala(); g[sR.value].classList.add('ref'); g[sO.value].classList.add('obj'); }
+    function keyin(ms,f){ timers.push(setTimeout(f,ms)); }
+    function top(z,m){ for(var i=0;i<z.length;i++){ if(M[z[i]][m]) return z[i]; } return null; }
+    function yugur(){
+      belgi();
+      var R=sR.value,O=sO.value,m=sM.value, mn=(m==='salom'?'salom()':m+'()');
+      var satr=[R+' q = new '+O+'(); q.'+mn+';',''];
+      satr.push(':ik-kod: 1) Kompilyator (havola turi = '+R+'):');
+      if(zanjir(O).indexOf(R)<0){
+        satr.push('   ✕ '+O+' — '+R+' emas. error: incompatible types: '+O+' cannot be converted to '+R);
+        log.textContent=satr.join('\n'); return;
+      }
+      satr.push('   ✓ '+O+' — bu '+R+' (upcasting mumkin)');
+      var rz=zanjir(R), rt=top(rz,m);
+      if(!rt){
+        satr.push('   ✕ '+R+' va uning ajdodlarida '+mn+' yo‘q → error: cannot find symbol');
+        satr.push('   Maslahat: if (q instanceof Sehrgar s) s.olovSochish();');
+        log.textContent=satr.join('\n'); return;
+      }
+      satr.push('   ✓ '+mn+' '+R+' uchun ko‘rinadi ('+rt+' da e’lon qilingan)');
+      log.textContent=satr.join('\n');
+      if(m==='salom'){
+        keyin(700,function(){ g[rt].classList.add('topildi');
+          satr.push('',':ik-qulf: 2) static metod — dinamik bog‘lanmaydi! Havola turi bo‘yicha kompilyatsiyada tanlangan:');
+          satr.push('   → '+rt+'.salom(): '+M[rt].salom);
+          if(top(zanjir(O),'salom')!==rt) satr.push('   (Obyekt '+O+' bo‘lsa ham, '+top(zanjir(O),'salom')+'.salom() ishlamaydi — bu «hiding», override emas.)');
+          log.textContent=satr.join('\n'); });
+        return;
+      }
+      satr.push('',':ik-ijro: 2) JVM (obyekt turi = '+O+'): pastdan yuqoriga qidiradi');
+      log.textContent=satr.join('\n');
+      var oz=zanjir(O), t=0;
+      oz.some(function(k,i){
+        t+=750;
+        keyin(t,function(){
+          if(i>0) g[oz[i-1]].classList.remove('qidir');
+          if(M[k][m]){ g[k].classList.add('topildi'); satr.push('   '+k+': '+mn+' bor ✓ → ishlaydi: '+M[k][m]); }
+          else { g[k].classList.add('qidir'); satr.push('   '+k+': yo‘q, otasiga o‘tamiz…'); }
+          log.textContent=satr.join('\n');
+        });
+        return !!M[k][m];
+      });
+    }
+    w.querySelector('.m05-go').addEventListener('click',yugur);
+    [sR,sO,sM].forEach(function(s){ s.addEventListener('change',function(){ belgi(); log.textContent='Tanlang va ▶ ni bosing.'; }); });
+    belgi();
+  })();
+  </script>
+
+  <h3>Havola turi chegaralaydi: downcasting va instanceof</h3>
+  <p>Animatorda ko‘rdingiz: <code>Qahramon q = new Sehrgar()</code> bo‘lsa, <code>q.olovSochish()</code> kompilyatsiya bo‘lmaydi — obyekt Sehrgar bo‘lsa ham, kompilyator faqat havola turiga qaraydi. Voris metodiga murojaat uchun <b>downcasting</b> (pastga keltirish) kerak va uni har doim tekshirib qilish lozim:</p>
+<pre class="code"><span class="code-cap">Main.java (Java 16+ pattern matching)</span><span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Qahramon[] jamoa = { <span class="tk">new</span> Jangchi(<span class="ts">"Alpomish"</span>), <span class="tk">new</span> Sehrgar(<span class="ts">"Barchinoy"</span>) };
+        <span class="tk">for</span> (Qahramon q : jamoa) {
+            <span class="tk">if</span> (q <span class="tk">instanceof</span> Sehrgar s) {      <span class="tc">// tekshirish + o'zgaruvchi</span>
+                s.olovSochish();
+            } <span class="tk">else</span> {
+                <span class="tb">System</span>.out.println(q.ism + <span class="ts">" sehr bilmaydi"</span>);
+            }
+        }
+        Qahramon q = jamoa[<span class="tn">0</span>];
+        Sehrgar x = (Sehrgar) q;               <span class="tc">// Jangchi -&gt; Sehrgar: xato!</span>
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main (olovSochish() «ism olov sochdi!» deb chiqaradi)</span></div><pre>Alpomish sehr bilmaydi
+Barchinoy olov sochdi!
+Exception in thread "main" java.lang.ClassCastException: class Jangchi cannot be cast to class Sehrgar (Jangchi and Sehrgar are in unnamed module of loader 'app')
+	at Main.main(Main.java:12)</pre></div>
+  <div class="callout warn"><span class="ct">Downcasting — oxirgi chora</span><p>Kodda <code>instanceof</code> va cast ko‘payib ketsa, bu polimorfizm yaxshi ishlatilmaganining belgisi. Odatda yechim — kerakli metodni ota sinfga (yoki interfeysga) chiqarib, vorislarda override qilish.</p></div>
+
+  <h3>Nima dinamik bog‘lanmaydi?</h3>
+  <p>Java’da <b>faqat instance-metodlar</b> virtual. Maydonlar va static metodlar <b>havola turi</b> bo‘yicha, kompilyatsiya vaqtida tanlanadi. Bu ko‘p imtihon savollarining «tuzog‘i»:</p>
+<pre class="code"><span class="code-cap">Main.java — maydon, static va instance metod</span><span class="tk">class</span> Ota {
+    <span class="tb">String</span> nom = <span class="ts">"Ota maydoni"</span>;
+    <span class="tk">static</span> <span class="tb">String</span> salom() { <span class="tk">return</span> <span class="ts">"Ota.salom (static)"</span>; }
+    <span class="tb">String</span> kim() { <span class="tk">return</span> <span class="ts">"Ota.kim"</span>; }
+}
+
+<span class="tk">class</span> Bola <span class="tk">extends</span> Ota {
+    <span class="tb">String</span> nom = <span class="ts">"Bola maydoni"</span>;             <span class="tc">// maydonni "yashirish"</span>
+    <span class="tk">static</span> <span class="tb">String</span> salom() { <span class="tk">return</span> <span class="ts">"Bola.salom (static)"</span>; }
+    <span class="tb">@Override</span> <span class="tb">String</span> kim() { <span class="tk">return</span> <span class="ts">"Bola.kim"</span>; }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> Main {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        Ota o = <span class="tk">new</span> Bola();
+        <span class="tb">System</span>.out.println(o.kim());     <span class="tc">// instance metod: dinamik</span>
+        <span class="tb">System</span>.out.println(o.nom);       <span class="tc">// maydon: havola turi bo'yicha</span>
+        <span class="tb">System</span>.out.println(o.salom());   <span class="tc">// static: havola turi bo'yicha (shunday yozmang!)</span>
+        <span class="tb">System</span>.out.println(((Bola) o).nom);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>natija</span></div><pre>Bola.kim
+Ota maydoni
+Ota.salom (static)
+Bola maydoni</pre></div>
+  <div class="table-wrap"><div class="cap">5.2-jadval. Java’da bog‘lanish turlari</div>
+  <table><thead><tr><th>A’zo</th><th>Bog‘lanish</th><th>Nimaga qarab</th></tr></thead><tbody>
+    <tr><td>Oddiy instance-metod</td><td>dinamik (virtual)</td><td>obyekt turi</td></tr>
+    <tr><td><code>static</code> metod</td><td>statik (hiding)</td><td>havola turi</td></tr>
+    <tr><td><code>private</code> metod</td><td>statik</td><td>e’lon qilingan sinf (vorisga ko‘rinmaydi)</td></tr>
+    <tr><td><code>final</code> metod</td><td>override qilib bo‘lmaydi — natija doim bitta</td><td>—</td></tr>
+    <tr><td>Maydon (field)</td><td>statik</td><td>havola turi</td></tr>
+    <tr><td>Overload variantini tanlash</td><td>statik</td><td>argumentlarning e’lon qilingan turi</td></tr>
+  </tbody></table></div>
+
+  <h3>Ichkarida: virtual metodlar jadvali (vtable)</h3>
+  <p>JVM har bir metod chaqiruvida ierarxiyani boshidan qidirmaydi — bu sekin bo‘lardi. Odatiy JVM implementatsiyalari (masalan, HotSpot) har bir sinf uchun <b>virtual metodlar jadvali</b> (vtable) tuzadi: jadvalning har bir katagida metodning aniq implementatsiyasiga ko‘rsatkich turadi. Voris sinf otasining jadvalini nusxalaydi va override qilingan kataklarni <b>o‘z versiyasiga almashtiradi</b>. Chaqiruv vaqtida JVM obyektning sinfidan jadvalni olib, kerakli katakka sakraydi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 200" role="img" aria-label="Qahramon va Sehrgar sinflarining vtable jadvallari">
+      <g font-family="Fira Code, monospace" font-size="13">
+        <text x="40" y="24" fill="#FBBF24">Qahramon vtable</text>
+        <rect x="40" y="34" width="250" height="34" fill="#1D1035" stroke="#8E8270"/><text x="52" y="56" fill="#CBBFA4">[0] toString → Qahramon.toString</text>
+        <rect x="40" y="68" width="250" height="34" fill="#1D1035" stroke="#8E8270"/><text x="52" y="90" fill="#CBBFA4">[1] hujum → Qahramon.hujum</text>
+        <rect x="40" y="102" width="250" height="34" fill="#1D1035" stroke="#8E8270"/><text x="52" y="124" fill="#CBBFA4">[2] yurish → Qahramon.yurish</text>
+        <text x="390" y="24" fill="#60A5FA">Sehrgar vtable</text>
+        <rect x="390" y="34" width="260" height="34" fill="#1D1035" stroke="#8E8270"/><text x="402" y="56" fill="#CBBFA4">[0] toString → Qahramon.toString</text>
+        <rect x="390" y="68" width="260" height="34" fill="rgba(52,211,153,.18)" stroke="#34D399" stroke-width="2"/><text x="402" y="90" fill="#34D399">[1] hujum → Sehrgar.hujum</text>
+        <rect x="390" y="102" width="260" height="34" fill="#1D1035" stroke="#8E8270"/><text x="402" y="124" fill="#CBBFA4">[2] yurish → Qahramon.yurish</text>
+        <rect x="390" y="136" width="260" height="34" fill="rgba(96,165,250,.15)" stroke="#60A5FA"/><text x="402" y="158" fill="#60A5FA">[3] olovSochish → Sehrgar...</text>
+        <text x="40" y="190" fill="#8E8270" font-size="12">q.hujum() → «q obyektining sinfi jadvalidagi [1]-katak» — qaysi sinf bo‘lmasin, indeks bir xil</text>
+      </g>
+    </svg>
+    <figcaption><b>5.1-rasm.</b> Override vtable’dagi katakni almashtiradi; yangi metod jadval oxiriga qo‘shiladi. (Soddalashtirilgan sxema — haqiqiy jadvalda Object’ning barcha metodlari ham bor.)</figcaption>
+  </figure>
+
+  <h3>C# va C++’da: virtual — ixtiyoriy</h3>
+  <p>Java’da metodlar sukut bo‘yicha virtual. C# va C++’da esa aksincha: metod faqat <code>virtual</code> deb belgilansa dinamik bog‘lanadi. C#’da voris metodni <code>override</code> bilan emas, <code>new</code> bilan yozsa — bu yangi, «yashiruvchi» metod bo‘ladi va havola turi hal qiladi:</p>
+<pre class="code"><span class="code-cap">Program.cs (C# 9+, top-level statements)</span>Ota o = <span class="tk">new</span> Bola();
+<span class="tb">System</span>.<span class="tb">Console</span>.WriteLine(o.A());   <span class="tc">// virtual + override: dinamik</span>
+<span class="tb">System</span>.<span class="tb">Console</span>.WriteLine(o.B());   <span class="tc">// virtual emas, new: statik</span>
+
+<span class="tk">class</span> Ota
+{
+    <span class="tk">public</span> <span class="tk">virtual</span> <span class="tk">string</span> A() =&gt; <span class="ts">"Ota.A"</span>;
+    <span class="tk">public</span> <span class="tk">string</span> B() =&gt; <span class="ts">"Ota.B"</span>;
+}
+
+<span class="tk">class</span> Bola : Ota
+{
+    <span class="tk">public</span> <span class="tk">override</span> <span class="tk">string</span> A() =&gt; <span class="ts">"Bola.A"</span>;
+    <span class="tk">public</span> <span class="tk">new</span> <span class="tk">string</span> B() =&gt; <span class="ts">"Bola.B"</span>;
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>dotnet run — natija</span></div><pre>Bola.A
+Ota.B</pre></div>
+  <div class="table-wrap"><div class="cap">5.3-jadval. Dinamik bog‘lanish — tillar bo‘yicha</div>
+  <table><thead><tr><th></th><th>Java</th><th>C#</th><th>C++</th><th>Python</th></tr></thead><tbody>
+    <tr><td>Metodlar sukut bo‘yicha</td><td>virtual</td><td>virtual emas</td><td>virtual emas</td><td>har doim dinamik</td></tr>
+    <tr><td>Dinamik qilish</td><td>— (o‘chirish: <code>final</code>)</td><td><code>virtual</code> + <code>override</code></td><td><code>virtual</code> (+ <code>override</code>, C++11)</td><td>—</td></tr>
+    <tr><td>Tekshiruv vaqti</td><td>kompilyatsiyada (havola turi)</td><td>kompilyatsiyada</td><td>kompilyatsiyada</td><td>faqat ish vaqtida</td></tr>
+    <tr><td>Metod yo‘q bo‘lsa</td><td>kompilyatsiya xatosi</td><td>kompilyatsiya xatosi</td><td>kompilyatsiya xatosi</td><td><code>AttributeError</code> ish vaqtida</td></tr>
+  </tbody></table></div>
+
+  <p>Python’da har bir metod chaqiruvi — haqiqiy <b>ish vaqtidagi qidiruv</b>: <code>obj.hujum</code> yozilganda Python <code>type(obj).__mro__</code> bo‘ylab metodni qidiradi. Buni o‘zingiz «qo‘lda» takrorlab ko‘ring:</p>
+  <div class="w-py" data-title="Python’da dynamic dispatch qo‘lda" data-desc="qidir() funksiyasi Python’ning o‘zi bajaradigan ishni ko‘rsatadi: obyekt sinfidan boshlab MRO bo‘ylab metod qidiradi.">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def hujum(self): return "oddiy zarba"
+    def yurish(self): return "oldinga yurdi"
+
+class Jangchi(Qahramon):
+    def hujum(self): return "qilich zarbasi"
+
+class Paladin(Jangchi):
+    def hujum(self): return super().hujum() + " + muqaddas nur"
+
+
+def qidir(obj, nom):
+    for sinf in type(obj).__mro__:
+        if nom in sinf.__dict__:              # shu sinfda e'lon qilinganmi?
+            print(f"  {sinf.__name__}: topildi")
+            return sinf.__dict__[nom](obj)
+        print(f"  {sinf.__name__}: yo'q, yuqoriga...")
+    raise AttributeError(nom)
+
+
+p = Paladin()
+print("p.hujum() qidiruvi:")
+print(" ->", qidir(p, "hujum"))
+print("p.yurish() qidiruvi:")
+print(" ->", qidir(p, "yurish"))
+print("Haqiqiy Python bilan bir xilmi?", qidir(p, "hujum") == p.hujum())
+  </script></div>
+
+  <div class="w-trials" data-title="Java: kompilyator yoki JVM?"><script type="application/json">
+  [{"t":"Havola turi chegarasi","task":"<pre class=\"code\">Qahramon q = new Sehrgar(\"Barchinoy\");\nq.olovSochish();</pre>","predict":{"q":"Nima bo‘ladi?","o":["Kompilyatsiya xatosi: cannot find symbol","Barchinoy olov sochdi","Ish vaqtida ClassCastException","Hech narsa chiqmaydi"],"a":0},"result":"<b>error: cannot find symbol</b> — symbol: method olovSochish()","why":"Kompilyator faqat havola turi (Qahramon) a’zolarini biladi. Obyekt Sehrgar bo‘lishi uni qiziqtirmaydi.","more":"Yechim: <code>if (q instanceof Sehrgar s) s.olovSochish();</code>"},
+   {"t":"Konstruktordan chaqirilgan override","task":"<pre class=\"code\">class A {\n  A() { System.out.println(kim()); }\n  String kim() { return \"A\"; }\n}\nclass B extends A {\n  String nom = \"B\";\n  @Override String kim() { return nom; }\n}\n// main:\nnew B();</pre>","predict":{"q":"Nima chiqadi?","o":["null","A","B","Kompilyatsiya xatosi"],"a":0},"result":"<code>null</code>","why":"A konstruktori ishlaganda obyekt allaqachon B — dinamik bog‘lanish B.kim() ni chaqiradi. Lekin B ning maydonlari hali initsializatsiya qilinmagan (A konstruktori birinchi ishlaydi), nom = null.","more":"Shuning uchun konstruktor ichida override qilinadigan metodlarni chaqirmaslik tavsiya etiladi."},
+   {"t":"Overload + override aralash","task":"<pre class=\"code\">class A { String f(Object o) { return \"A.Object\"; } }\nclass B extends A {\n  String f(String s) { return \"B.String\"; }\n}\n// main:\nA x = new B();\nSystem.out.println(x.f(\"salom\"));</pre>","predict":{"q":"Nima chiqadi?","o":["A.Object","B.String","Kompilyatsiya xatosi","null"],"a":0},"result":"<code>A.Object</code>","why":"Kompilyator havola turi A da qidiradi: faqat f(Object) bor — u tanlanadi. B.f(String) — override emas (parametr turi boshqa), shuning uchun vtable’da f(Object) katagi o‘zgarmagan.","more":"Overload — kompilyatsiya vaqtida havola turi bo‘yicha, override — ish vaqtida obyekt turi bo‘yicha."},
+   {"t":"Static metod","task":"<pre class=\"code\">class A { static String s() { return \"A\"; } }\nclass B extends A { static String s() { return \"B\"; } }\n// main:\nA x = new B();\nSystem.out.println(x.s());</pre>","predict":{"q":"Natija?","o":["A","B","Kompilyatsiya xatosi","null"],"a":0},"result":"<code>A</code>","why":"Static metodlar virtual emas: x.s() aslida A.s() deb kompilyatsiya qilinadi (havola turi A).","more":"Static metodni har doim sinf nomi bilan chaqiring: <code>A.s()</code>."}]
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: Uzum yetkazib berish vaqti</h3>
+    <p>Ota sinf <code>Kuryer</code> tayyor: <code>vaqt(km)</code> metodi 1 km uchun 4 daqiqa hisoblaydi. Ikki voris yozing: <code>Velokuryer</code> (1 km — 3 daqiqa) va <code>Avtokuryer</code> (har doim +10 daqiqa yuklash va 1 km — 2 daqiqa). Haydovchi kod har bir buyurtma uchun mos obyektni tanlaydi va <b>bitta polimorfik chaqiruv</b> bilan vaqtni chiqaradi. if-zanjirni faqat obyekt yaratishda ishlating, vaqtni hisoblashda emas! <span class="xp">+40 XP</span></p>
+    <div class="w-py" data-title="Polimorfik kuryerlar" data-stdin="3\npiyoda 5\nvelo 5\navto 5" data-rows="20">
+    <script type="text/plain" class="kod">
+class Kuryer:
+    nom = "Piyoda kuryer"
+    def vaqt(self, km):
+        return km * 4
+
+# Velokuryer va Avtokuryer sinflarini yozing
+
+
+turlar = {"piyoda": Kuryer, "velo": Velokuryer, "avto": Avtokuryer}
+n = int(input())
+for _ in range(n):
+    tur, km = input().split()
+    k = turlar[tur]()
+    print(f"{k.nom}: {k.vaqt(int(km))} daqiqa")
+    </script>
+    <script type="application/json" class="testlar">[{"in":"3\npiyoda 5\nvelo 5\navto 5","out":"Piyoda kuryer: 20 daqiqa\nVelokuryer: 15 daqiqa\nAvtokuryer: 20 daqiqa","nom":"har xil tur, 5 km"},{"in":"2\navto 12\nvelo 2","out":"Avtokuryer: 34 daqiqa\nVelokuryer: 6 daqiqa"},{"in":"1\npiyoda 1","out":"Piyoda kuryer: 4 daqiqa"}]</script>
+    <script type="text/plain" class="yechim">
+class Kuryer:
+    nom = "Piyoda kuryer"
+    def vaqt(self, km):
+        return km * 4
+
+class Velokuryer(Kuryer):
+    nom = "Velokuryer"
+    def vaqt(self, km):
+        return km * 3
+
+class Avtokuryer(Kuryer):
+    nom = "Avtokuryer"
+    def vaqt(self, km):
+        return 10 + km * 2
+
+
+turlar = {"piyoda": Kuryer, "velo": Velokuryer, "avto": Avtokuryer}
+n = int(input())
+for _ in range(n):
+    tur, km = input().split()
+    k = turlar[tur]()
+    print(f"{k.nom}: {k.vaqt(int(km))} daqiqa")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Overload’ni faqat qaytish turi bilan farqlash</td><td><i>method … is already defined</i></td><td>parametrlar soni yoki turini farqlang</td></tr>
+    <tr><td>Override o‘rniga tasodifan overload (<code>equals(Qahramon q)</code> o‘rniga <code>equals(Object o)</code> kerak edi)</td><td>kolleksiyalar sizning equals() ingizni chaqirmaydi</td><td><code>@Override public boolean equals(Object o)</code></td></tr>
+    <tr><td>Ota havola orqali voris metodini chaqirish</td><td><i>cannot find symbol</i></td><td>metodni otaga chiqaring yoki <code>instanceof</code> bilan tekshirib cast qiling</td></tr>
+    <tr><td>Tekshiruvsiz downcasting</td><td>ish vaqtida <code>ClassCastException</code></td><td><code>if (q instanceof Sehrgar s)</code></td></tr>
+    <tr><td>Static metod yoki maydon «polimorfik ishlaydi» deb kutish</td><td>ota versiyasi ishlaydi</td><td>polimorfizm faqat instance-metodlarda</td></tr>
+    <tr><td>Har bir tur uchun <code>if (q instanceof …)</code> zanjiri</td><td>yangi tur qo‘shilganda kodni hamma joyda o‘zgartirish kerak</td><td>metodni override qiling va shunchaki <code>q.metod()</code> chaqiring</td></tr>
+    <tr><td>C#’da <code>virtual</code> unutilgan</td><td>voris versiyasi ota havola orqali ishlamaydi</td><td>otada <code>virtual</code>, vorisda <code>override</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: if-zanjirdan polimorfizmga" data-desc="Bu kod ishlaydi, lekin yomon: maydon() funksiyasi har bir shakl turini if bilan tekshiradi va Uchburchak uchun noto‘g‘ri ishlaydi. Har bir sinfga o‘z maydon() metodini yozing va funksiyadagi if-zanjirni bitta polimorfik chaqiruvga almashtiring. Test natijalarni tekshiradi." data-stdin="4\n3\n6">
+  <script type="text/plain" class="kod">
+class Shakl:
+    pass
+
+class Kvadrat(Shakl):
+    def __init__(self, a): self.a = a
+
+class Doira(Shakl):
+    def __init__(self, r): self.r = r
+
+class Uchburchak(Shakl):
+    def __init__(self, a, h): self.a, self.h = a, h
+
+def maydon(s):
+    if isinstance(s, Kvadrat):
+        return s.a * s.a
+    elif isinstance(s, Doira):
+        return round(3.14159 * s.r * s.r, 2)
+    return 0                       # Uchburchak unutilgan!
+
+a = int(input()); r = int(input()); h = int(input())
+for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
+    print(type(s).__name__, maydon(s))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n3\n6","out":"Kvadrat 16\nDoira 28.27\nUchburchak 12.0"},{"in":"2\n1\n5","out":"Kvadrat 4\nDoira 3.14\nUchburchak 5.0"}]</script>
+  <script type="text/plain" class="yechim">
+class Shakl:
+    def maydon(self):
+        return 0
+
+class Kvadrat(Shakl):
+    def __init__(self, a): self.a = a
+    def maydon(self): return self.a * self.a
+
+class Doira(Shakl):
+    def __init__(self, r): self.r = r
+    def maydon(self): return round(3.14159 * self.r * self.r, 2)
+
+class Uchburchak(Shakl):
+    def __init__(self, a, h): self.a, self.h = a, h
+    def maydon(self): return self.a * self.h / 2
+
+def maydon(s):
+    return s.maydon()              # bitta polimorfik chaqiruv
+
+a = int(input()); r = int(input()); h = int(input())
+for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
+    print(type(s).__name__, maydon(s))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Polimorfizm — bitta nom, ko‘p xatti-harakat. Compile-time: overloading. Run-time: overriding + ota havola.</li>
+    <li>Overload: nom bir xil, parametrlar har xil; qaytish turi hisobga olinmaydi. Tanlash: aniq/kengaytirish → boxing → varargs.</li>
+    <li>Kompilyator <b>havola turiga</b> qarab «bormi?» deb tekshiradi; JVM <b>obyekt turiga</b> qarab versiyani tanlaydi.</li>
+    <li>Java’da instance-metodlar virtual; static, private metodlar va maydonlar — statik bog‘lanadi.</li>
+    <li>C#/C++: <code>virtual</code> + <code>override</code> kerak. Python: hammasi dinamik, duck typing.</li>
+    <li>if/instanceof zanjiri o‘rniga override qilingan metodni chaqiring.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-telefon:</span><b>«Ulashish» tugmasi</b>Android’da har bir ilova bir xil «share» so‘rovini o‘zicha bajaradi — run-time polimorfizm.</div>
+    <div><span class="e">:ik-pul:</span><b>Click / Payme</b><code>xizmat.tolash()</code>: mobil, kommunal, jarima — har biri o‘z sinfida.</div>
+    <div><span class="e">:ik-musiqa:</span><b>Media pleer</b><code>fayl.ijro()</code>: MP3, FLAC, MP4 — kodek har xil, tugma bitta.</div>
+  </div>
+  <div class="w-match" data-title="Tushuncha va misol"><script type="application/json">
+  [["Overloading","yuza(int) va yuza(int, int)"],["Overriding","Sehrgar.hujum() Qahramon.hujum() ni qayta yozadi"],["Upcasting","Qahramon q = new Sehrgar();"],["Downcasting","Sehrgar s = (Sehrgar) q;"],["Duck typing","hujum() bor har qanday obyekt mos keladi (Python)"],["Static binding","static metod havola turi bo‘yicha tanlanadi"]]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Java’da maydonlar ham metodlar kabi polimorfik ishlaydi.","a":false,"e":"Maydonlar havola turi bo‘yicha tanlanadi (field hiding)."},
+   {"s":"<code>Qahramon q = new Sehrgar();</code> uchun <code>q.hujum()</code> Sehrgar versiyasini chaqiradi.","a":true,"e":"Dinamik bog‘lanish: obyekt turi Sehrgar."},
+   {"s":"C#’da <code>new</code> bilan yozilgan metod ota havola orqali chaqirilganda voris versiyasi ishlaydi.","a":false,"e":"new — yashirish (hiding): ota havola orqali ota versiyasi ishlaydi."},
+   {"s":"<code>chop(int... x)</code> varianti faqat boshqa mos variant topilmaganda tanlanadi.","a":true,"e":"Varargs — uchinchi, oxirgi bosqich."},
+   {"s":"Python’da metod mavjudligi kompilyatsiya vaqtida tekshiriladi.","a":false,"e":"Python’da tekshiruv faqat ish vaqtida — metod topilmasa AttributeError."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="5-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Compile-time polimorfizmning asosiy ko‘rinishi qaysi?","o":["Metodlarni overload qilish","Metodlarni override qilish","Downcasting","Abstrakt sinf"],"a":0,"e":"Overload variantini kompilyator tanlaydi."},
+   {"q":"Qaysi juftlik to‘g‘ri overloading?","o":["int f(int a) va int f(double a)","int f(int a) va double f(int a)","int f(int a) va int f(int b)","void f() va int f()"],"a":0,"e":"Parametr turi farq qiladi. Qolganlarida signatura bir xil."},
+   {"q":"<code>static void p(long x)</code> va <code>static void p(Integer x)</code> bor. <code>p(5)</code> qaysini chaqiradi?","o":["p(long)","p(Integer)","Kompilyatsiya xatosi","Ish vaqtida tanlanadi"],"a":0,"e":"Kengaytirish (1-bosqich) boxing’dan (2-bosqich) ustun."},
+   {"q":"<code>Qahramon q = new Jangchi();</code> Bu yerda havola turi qaysi?","o":["Qahramon","Jangchi","Object","Aniqlab bo‘lmaydi"],"a":0,"e":"Havola turi — e’lon qilingan tur; obyekt turi — Jangchi."},
+   {"q":"Java’da qaysi a’zo dinamik bog‘lanadi?","o":["Override qilingan instance-metod","static metod","Maydon","private metod"],"a":0,"e":"Faqat instance-metodlar virtual."},
+   {"q":"<code>Qahramon q = new Sehrgar(); q.olovSochish();</code> (olovSochish faqat Sehrgar’da) — natija?","o":["Kompilyatsiya xatosi","Sehrgar.olovSochish() ishlaydi","ClassCastException","NullPointerException"],"a":0,"e":"Kompilyator havola turi Qahramon’da bunday metodni topmaydi."},
+   {"q":"<code>Sehrgar s = (Sehrgar) new Jangchi(\"A\");</code> nima beradi?","o":["Kompilyatsiya xatosi: incompatible types","ClassCastException ish vaqtida","Muvaffaqiyatli cast","null"],"a":0,"e":"Jangchi va Sehrgar aka-uka sinflar: Jangchi turidagi ifoda hech qachon Sehrgar bo‘la olmaydi, kompilyator buni darhol ko‘radi. ClassCastException esa havola ota turida bo‘lganda (Qahramon q = …; (Sehrgar) q) chiqadi."},
+   {"q":"C#’da metod dinamik bog‘lanishi uchun nima kerak?","o":["Otada virtual, vorisda override","Faqat vorisda new","Faqat @Override","Hech narsa — sukut bo‘yicha"],"a":0,"e":"C#’da metodlar sukut bo‘yicha virtual emas."},
+   {"q":"Duck typing nima?","o":["Obyekt turi emas, kerakli metodlari borligi muhim","Ko‘p vorislik","Metodlarni yashirish","Tur o‘zgartirish"],"a":0,"e":"Python’da hujum() metodi bor istalgan obyekt polimorfik chaqiruvga mos."},
+   {"q":"vtable nima?","o":["Sinfning virtual metodlariga ko‘rsatkichlar jadvali","Maydonlar ro‘yxati","Konstruktorlar zanjiri","Overload variantlari jadvali"],"a":0,"e":"Override qilingan metod vorisning vtable’ida mos katakni almashtiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Polimorfizm nima? Uning qanday turlari bor?</summary><p>Bitta nom orqali turli xatti-harakatlarni chaqirish imkoniyati. Compile-time (overloading, operatorlarni qayta yuklash) va run-time (overriding + ota tur havolasi). Yana parametrik polimorfizm (generics) ham bor — 9-ma’ruzada.</p></details>
+    <details class="qa"><summary>Overloading va overriding farqini ayting.</summary><p>Overloading — bir sinfda bir xil nom, har xil parametrlar; kompilyatsiyada tanlanadi. Overriding — vorisda bir xil signatura bilan qayta yozish; ish vaqtida obyekt turiga qarab tanlanadi.</p></details>
+    <details class="qa"><summary>Java overload variantini qaysi tartibda qidiradi?</summary><p>1) aniq moslik yoki primitiv kengaytirish; 2) boxing/unboxing; 3) varargs. Bir bosqichda bir nechta teng mos variant bo‘lsa — «ambiguous» xatosi.</p></details>
+    <details class="qa"><summary>Havola turi va obyekt turi nima?</summary><p>Havola turi — o‘zgaruvchi e’lon qilingan tur (kompilyator tekshiruvi uchun). Obyekt turi — new bilan yaratilgan haqiqiy sinf (JVM metod tanlashi uchun).</p></details>
+    <details class="qa"><summary>Dynamic binding qanday ishlaydi?</summary><p>Kompilyator metod havola turida borligini tekshiradi; ish vaqtida JVM obyekt sinfining vtable’idan metodning aniq implementatsiyasini olib chaqiradi.</p></details>
+    <details class="qa"><summary>Java’da nimalar dinamik bog‘lanmaydi?</summary><p>static metodlar (hiding), private metodlar, maydonlar va overload variantini tanlash. final metodlarni esa override qilib bo‘lmaydi.</p></details>
+    <details class="qa"><summary>Upcasting va downcasting nima? Qaysi biri xavfli?</summary><p>Upcasting — voris obyektni ota havolaga berish (avtomatik, xavfsiz). Downcasting — ota havolani voris turiga keltirish (aniq cast, noto‘g‘ri bo‘lsa ClassCastException); instanceof bilan tekshirish kerak.</p></details>
+    <details class="qa"><summary>C#’dagi virtual, override va new kalit so‘zlarining vazifasi?</summary><p>virtual — metodni qayta yozishga ruxsat beradi; override — dinamik qayta yozish; new — ota metodini yashiruvchi yangi metod (ota havola orqali ota versiyasi ishlaydi).</p></details>
+    <details class="qa"><summary>Python’da polimorfizm Java’dan nimasi bilan farq qiladi?</summary><p>Python’da metod mavjudligi faqat ish vaqtida tekshiriladi, umumiy ota sinf shart emas (duck typing); overloading o‘rniga sukut qiymatlar, *args yoki singledispatch ishlatiladi.</p></details>
+    <details class="qa"><summary>Polimorfizm kodni qanday qilib kengaytiriladigan qiladi?</summary><p>Mijoz kodi ota tur (yoki interfeys) bilan ishlaydi; yangi tur qo‘shish uchun faqat yangi voris sinf yoziladi, mavjud if-zanjirlarni o‘zgartirish shart emas.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Method overloading va overriding»</b> (4 soat). Variantingiz bo‘yicha Java dasturi yozing va natijani Python versiyasi bilan solishtiring.</p>
+  <ol class="num-list">
+    <li>Kamida 3 ta overload variantli metod yozing (parametrlar soni va turi bilan farqlansin) va har bir variant qachon tanlanishini izohlang.</li>
+    <li>Ota sinf va kamida 3 ta voris yozing; bitta metodni barchasida <code>@Override</code> qiling.</li>
+    <li>Ota tur massivida turli obyektlarni saqlab, sikl ichida bitta polimorfik chaqiruv qiling. Konsol natijasini ilova qiling.</li>
+    <li>Kamida bitta «tuzoq» ni namoyish qiling: static metod yoki maydon havola turi bo‘yicha tanlanishi.</li>
+    <li>Xuddi shu dasturni Python’da yozing (overloading o‘rniga sukut qiymat yoki singledispatch).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kalkulyator: qosh(int,int), qosh(double,double), qosh(int...); Amal → Qoshish, Ayirish, Kopaytirish, override: bajar().","Taksi: narx(km), narx(km, tun), narx(km, tun, promokod); Tarif → Ekonom, Komfort, Biznes, override: narx().","Kutubxona: qidir(String nom), qidir(int yil), qidir(String muallif, int yil); Nashr → Kitob, Jurnal, Gazeta, override: tavsif().","Bank: otkaz(summa), otkaz(summa, valyuta), otkaz(summa, valyuta, izoh); Karta → Uzcard, Humo, Visa, override: komissiya().","Geometriya: perimetr(a), perimetr(a,b), perimetr(a,b,c); Shakl → Kvadrat, Togrtortburchak, Uchburchak, override: yuza().","O‘yin: hujum(), hujum(int kuch), hujum(String qurol); Qahramon → Ritsar, Jodugar, Ovchi, override: maxsusQobiliyat().","Bildirishnoma: yubor(String), yubor(String, int ustuvorlik), yubor(String...); Kanal → SMS, Email, Telegram, override: yubor().","Mahsulot: chegirma(), chegirma(int foiz), chegirma(int foiz, boolean talaba); Mahsulot → Kitob, Kiyim, Texnika, override: narx().","Harorat: konvert(double c), konvert(double c, char shkala), konvert(int... qiymatlar); Datchik → Ichki, Tashqi, Suv, override: olchash().","Transport: yolHaqi(), yolHaqi(int zona), yolHaqi(int zona, boolean imtiyoz); Transport → Metro, Avtobus, Taksi, override: yolHaqi().","Media: ijro(String fayl), ijro(String fayl, int boshlash), ijro(String... royxat); Fayl → MP3, MP4, WAV, override: ijro().","Xodim: oylik(), oylik(int bonus), oylik(int bonus, int soat); Xodim → Dasturchi, Menejer, Stajyor, override: oylik()."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Overload variantlari to‘g‘ri, har birining tanlanishi izohlangan</td><td>1</td></tr>
+    <tr><td>Override (@Override bilan) va polimorfik sikl ishlaydi, natija konsoldan ilova qilingan</td><td>2</td></tr>
+    <tr><td>«Tuzoq» (static/maydon) namoyishi va tushuntirishi</td><td>1</td></tr>
+    <tr><td>Python versiyasi va ikki til taqqoslanishi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Polimorfizm</b>Bitta nom — ko‘p xatti-harakat; if-zanjirlar o‘rniga metod chaqiruvi.</div>
+    <div><b>Compile-time</b>Overloading: kompilyator argument turlariga qarab tanlaydi (aniq → kengaytirish → boxing → varargs).</div>
+    <div><b>Run-time</b>Overriding + upcasting: JVM obyekt turiga qarab tanlaydi.</div>
+    <div><b>Ikki bosqich</b>Kompilyator havola turini tekshiradi, JVM obyekt turidan versiya tanlaydi.</div>
+    <div><b>Virtual metod</b>Java’da instance-metodlar virtual; static, private va maydonlar — statik.</div>
+    <div><b>vtable</b>Override vorisning jadvalidagi katakni almashtiradi — chaqiruv tez.</div>
+    <div><b>C# / C++</b><code>virtual</code> + <code>override</code> kerak; <code>new</code> — yashirish.</div>
+    <div><b>Python</b>Hammasi dinamik, duck typing; overloading o‘rniga sukut qiymatlar va singledispatch.</div>
+  </div>
+</section>

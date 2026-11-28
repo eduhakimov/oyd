@@ -1,0 +1,891 @@
+<!--meta
+{
+  "lead": "6-ma’ruzada interfeys — «shartnoma» ekanini bildingiz: u <b>nima</b> qilish kerakligini aytadi, <b>qanday</b> qilishni esa sinflar o‘zi hal qiladi. Bugun shartnomalarni o‘zingiz yozasiz: uchuvchi va suzuvchi mavjudotlar, uchta to‘lov usuli, saralanadigan qahramonlar. Java kodini konsol natijasi bilan o‘rganasiz, «Shartnoma ustaxonasi»da kompilyator qachon norozi bo‘lishini sinaysiz, so‘ng xuddi shu g‘oyalarni Python’ning <code>abc</code> moduli bilan brauzerda yozib, avtomatik testlardan o‘tkazasiz.",
+  "goals": [
+    "interfeysni e’lon qilib, uni bir yoki bir nechta sinfda implements orqali amalga oshira olasiz",
+    "interfeysdagi abstrakt, default, static va private metodlar hamda konstantalarning qoidalarini qo‘llay olasiz",
+    "o‘zgaruvchi va parametrlarni interfeys turi bilan e’lon qilib, «interfeysga qarab dasturlash» tamoyilini qo‘llay olasiz",
+    "Comparable kabi standart kutubxona interfeyslarini o‘z sinfingizda amalga oshira olasiz",
+    "interfeys bilan bog‘liq kompilyatsiya xatolarini (amalga oshirilmagan metod, kuchsizroq kirish huquqi, default metodlar to‘qnashuvi) tushuntira olasiz",
+    "Python’da ABC va abstractmethod yordamida interfeys yozib, kamida 6 ta avtomatik tekshiriladigan topshiriqni bajara olasiz"
+  ],
+  "z": "Shartnoma — bajarish shart",
+  "pyto": "Interfeys nomini <b>qobiliyat</b> sifatida tanlang: Uchuvchi, Suzuvchi, Saralanuvchi (Comparable), Yopiluvchi (AutoCloseable). Sinf «kim»ligini (extends) bitta bo‘ladi, «nima qila olishi» (implements) esa — istalgancha."
+}
+-->
+<div class="hook"><b class="q">Nega bitta «To‘lash» tugmasi Payme’ni ham, Click’ni ham, naqd pulni ham tushunadi?</b><p>Onlayn do‘kon kassasi dasturini yozgan dasturchi har bir to‘lov tizimini alohida bilishi shart emas. U faqat bitta <b>shartnoma</b>ni biladi: «har qanday to‘lov usuli <code>tola(summa)</code> metodiga ega». Ertaga yangi tizim qo‘shilsa — kassa kodi o‘zgarmaydi, yangi sinf shartnomani bajarsa bas. Java’da bunday shartnoma <b>interfeys</b> deyiladi. Bugun shartnomalarni yozamiz, bajaramiz va ataylab buzib, kompilyator qanday «jarima» berishini ko‘ramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Interfeys (interface)","d":"Sinf bajarishi kerak bo‘lgan metodlar ro‘yxati — shartnoma. <code>interface Uchuvchi { void uch(); }</code>. Undan obyekt yaratib bo‘lmaydi."},
+   {"t":"implements","d":"Sinf interfeysni amalga oshirishini bildiradi: <code>class Ajdar implements Uchuvchi, Suzuvchi</code>. Bir nechta interfeys vergul bilan."},
+   {"t":"Abstrakt metod","d":"Tanasiz metod. Interfeysda sukut bo‘yicha <code>public abstract</code>. Amalga oshiruvchi sinf uni <code>public</code> qilib yozishi shart."},
+   {"t":"default metod","d":"Java 8+: interfeysdagi tanali metod. Amalga oshiruvchi sinflar uni meros oladi yoki qayta yozadi (override)."},
+   {"t":"static metod","d":"Java 8+: interfeysga tegishli yordamchi metod, interfeys nomi orqali chaqiriladi: <code>TolovTizimi.tanla(\"naqd\")</code>."},
+   {"t":"Interfeys konstantasi","d":"Interfeysdagi maydon har doim <code>public static final</code>: <code>int MAX_BALANDLIK = 10_000;</code>"},
+   {"t":"Comparable&lt;T&gt;","d":"Standart interfeys: <code>int compareTo(T b)</code> — manfiy, 0 yoki musbat. Uni amalga oshirgan sinf obyektlari <code>Collections.sort</code> bilan saralanadi."},
+   {"t":"ABC (Python)","d":"<code>abc.ABC</code> va <code>@abstractmethod</code> — Python’dagi interfeys muqobili. Abstrakt metodi qolgan sinfdan obyekt yaratilsa — TypeError."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Java’da interfeyslarni e’lon qilish va amalga oshirish, default/static metodlar, bir nechta interfeysni amalga oshirish va standart <code>Comparable</code> interfeysidan foydalanish ko‘nikmalarini hosil qilish; xuddi shu tamoyillarni Python’ning <code>abc</code> moduli bilan mustahkamlash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter, <b>JDK 17</b> yoki undan yangi (1-laboratoriya ishida o‘rnatilgan), IntelliJ IDEA (bepul rejim) yoki VS Code + «Extension Pack for Java». Brauzer — shu sahifadagi Python vidjetlari va «Shartnoma ustaxonasi» uchun.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing; 6-ma’ruzadagi abstrakt sinf va interfeys farqini eslang.</li>
+    <li>Uchta namunaviy topshiriqning Java kodini IDE’da yozing (ko‘chirmang!), ishga tushiring va natijani sahifadagi konsol bilan solishtiring.</li>
+    <li>«Shartnoma ustaxonasi»da 4 ta missiyani bajaring.</li>
+    <li>Sinov ishlarida natijani oldindan bashorat qiling.</li>
+    <li>Kamida 6 ta mustaqil topshiriqni Python’da yozib, «Tekshirish» testlaridan o‘tkazing; «Boss level»ni bajaring.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, ish maqsadi, JDK versiyasi (<code>java -version</code> natijasi)</li>
+    <li data-pts="2">Uchta namunaviy topshiriqning Java kodi va IDE’dagi natijasi (ekran rasmlari)</li>
+    <li data-pts="1">Namunaviy kodga o‘zingiz qo‘shgan bitta yangi sinf (masalan, <code>Qanotli ot implements Uchuvchi</code>) va natijasi</li>
+    <li data-pts="1">Ataylab qilingan 2 ta kompilyatsiya xatosi va javac xabarlari tahlili</li>
+    <li data-pts="2">Mustaqil topshiriqlar (Python kodi va «Barcha testlar o‘tdi» ekran rasmi)</li>
+    <li data-pts="1">Xulosa: interfeys va abstrakt sinf qachon tanlanadi (5–7 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+<pre class="code"><span class="code-cap">Interfeysning barcha a’zolari (Java 17)</span><span class="tk">public</span> <span class="tk">interface</span> <span class="tb">Uchuvchi</span> {
+    <span class="tk">int</span> <span class="tb">MAX_BALANDLIK</span> = <span class="tn">10_000</span>;           <span class="tc">// = public static final</span>
+
+    <span class="tk">void</span> uch();                            <span class="tc">// = public abstract — tanasiz</span>
+
+    <span class="tk">default</span> <span class="tk">void</span> qon() {                   <span class="tc">// Java 8: tanali, meros olinadi</span>
+        log(<span class="ts">"qo‘ndi"</span>);
+    }
+    <span class="tk">static</span> <span class="tb">Uchuvchi</span> engTez() {             <span class="tc">// Java 8: Uchuvchi.engTez()</span>
+        <span class="tk">return</span> () -&gt; <span class="tb">System</span>.out.println(<span class="ts">"Shamol tezligida!"</span>);
+    }
+    <span class="tk">private</span> <span class="tk">void</span> log(<span class="tb">String</span> s) {           <span class="tc">// Java 9: faqat interfeys ichida</span>
+        <span class="tb">System</span>.out.println(getClass().getSimpleName() + <span class="ts">" "</span> + s);
+    }
+}</pre>
+  <div class="table-wrap"><div class="cap">8.1-jadval. Interfeys yoki abstrakt sinf?</div>
+  <table><thead><tr><th>Mezon</th><th>Interfeys</th><th>Abstrakt sinf</th></tr></thead><tbody>
+    <tr><td>Nechtasidan meros olish mumkin</td><td>Istalgancha (<code>implements A, B, C</code>)</td><td>Faqat bitta (<code>extends</code>)</td></tr>
+    <tr><td>Holat (obyekt maydonlari)</td><td>Yo‘q — faqat konstantalar</td><td>Bor</td></tr>
+    <tr><td>Konstruktor</td><td>Yo‘q</td><td>Bor</td></tr>
+    <tr><td>Metodlar kirish huquqi</td><td>public (private — faqat yordamchi)</td><td>Istalgan</td></tr>
+    <tr><td>Ma’nosi</td><td>«Nima qila oladi» — qobiliyat</td><td>«Kim» — umumiy ajdod</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Interfeysdagi <code>void uch();</code> sukut bo‘yicha <code>public abstract</code>.","a":true,"e":"Shuning uchun sinfda uni <code>public void uch()</code> deb yozish shart."},
+   {"s":"<code>new Uchuvchi()</code> bilan interfeys obyektini yaratish mumkin.","a":false,"e":"Interfeys abstrakt: «Uchuvchi is abstract; cannot be instantiated». (Anonim sinf yoki lambda esa mumkin.)"},
+   {"s":"Bitta sinf ham <code>extends</code>, ham bir nechta <code>implements</code> qila oladi.","a":true,"e":"Masalan: <code>class Ajdar extends Mavjudot implements Uchuvchi, Suzuvchi</code>."},
+   {"s":"Interfeysdagi <code>int MAX = 5;</code> maydonini sinfda o‘zgartirish mumkin.","a":false,"e":"U <code>public static final</code> — konstanta."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Interfeyslarni yaratish" data-sub="8-laboratoriya">
+  <h2>Interfeyslarni yaratish</h2>
+  <p class="lead-p">Uchta namunaviy topshiriq: oddiydan murakkabga. Har birida avval qadamlar, so‘ng Java kodi va uning <b>aniq</b> konsol natijasi, oxirida — o‘sha g‘oyaning Python’dagi ishlaydigan nusxasi.</p>
+
+  <h3>Namunaviy topshiriq 1. Uchuvchilar va suzuvchilar</h3>
+  <p><b>Shart:</b> RPG olamida Burgut faqat uchadi, Baliq faqat suzadi, Ajdar esa ikkalasini ham qiladi. Har bir qobiliyatni alohida interfeys qiling va mavjudotlarni qobiliyati bo‘yicha massivlarga yig‘ib, polimorf chaqiring.</p>
+  <ol class="steps">
+    <li><div class="st-title">Qobiliyatlarni ajrating</div><p>«Uchish» va «suzish» — ikki mustaqil qobiliyat → ikki interfeys: <code>Uchuvchi</code> (<code>uch()</code>) va <code>Suzuvchi</code> (<code>suz()</code>).</p></li>
+    <li><div class="st-title">Umumiy xulqni default metodga</div><p>Har bir uchuvchi «qo‘nadi» — bu deyarli bir xil, shuning uchun <code>default void qon()</code>.</p></li>
+    <li><div class="st-title">Sinflar shartnomani bajaradi</div><p><code>Ajdar implements Uchuvchi, Suzuvchi</code> — ikkala abstrakt metodni ham <code>public</code> qilib yozadi.</p></li>
+    <li><div class="st-title">Interfeys turidagi massiv</div><p><code>Uchuvchi[] osmon</code> ichida turli sinflar — polimorfizm (5-ma’ruza).</p></li>
+  </ol>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">interface</span> <span class="tb">Uchuvchi</span> {
+    <span class="tk">int</span> <span class="tb">MAX_BALANDLIK</span> = <span class="tn">10_000</span>;
+    <span class="tk">void</span> uch();
+    <span class="tk">default</span> <span class="tk">void</span> qon() {
+        <span class="tb">System</span>.out.println(getClass().getSimpleName() + <span class="ts">" qo‘ndi"</span>);
+    }
+}
+
+<span class="tk">interface</span> <span class="tb">Suzuvchi</span> {
+    <span class="tk">void</span> suz();
+}
+
+<span class="tk">class</span> <span class="tb">Burgut</span> <span class="tk">implements</span> <span class="tb">Uchuvchi</span> {
+    <span class="tk">public</span> <span class="tk">void</span> uch() { <span class="tb">System</span>.out.println(<span class="ts">"Burgut cho‘qqilar uzra uchmoqda"</span>); }
+}
+
+<span class="tk">class</span> <span class="tb">Ajdar</span> <span class="tk">implements</span> <span class="tb">Uchuvchi</span>, <span class="tb">Suzuvchi</span> {
+    <span class="tk">public</span> <span class="tk">void</span> uch() { <span class="tb">System</span>.out.println(<span class="ts">"Ajdar olov purkab uchmoqda"</span>); }
+    <span class="tk">public</span> <span class="tk">void</span> suz() { <span class="tb">System</span>.out.println(<span class="ts">"Ajdar ko‘lda suzmoqda"</span>); }
+}
+
+<span class="tk">class</span> <span class="tb">Baliq</span> <span class="tk">implements</span> <span class="tb">Suzuvchi</span> {
+    <span class="tk">public</span> <span class="tk">void</span> suz() { <span class="tb">System</span>.out.println(<span class="ts">"Baliq daryoda suzmoqda"</span>); }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Uchuvchi</span>[] osmon = { <span class="tk">new</span> <span class="tb">Burgut</span>(), <span class="tk">new</span> <span class="tb">Ajdar</span>() };
+        <span class="tk">for</span> (<span class="tb">Uchuvchi</span> u : osmon) {
+            u.uch();
+            u.qon();
+        }
+        <span class="tb">Suzuvchi</span>[] suv = { <span class="tk">new</span> <span class="tb">Ajdar</span>(), <span class="tk">new</span> <span class="tb">Baliq</span>() };
+        <span class="tk">for</span> (<span class="tb">Suzuvchi</span> s : suv) {
+            s.suz();
+        }
+        <span class="tb">Object</span> o = <span class="tk">new</span> <span class="tb">Ajdar</span>();
+        <span class="tb">System</span>.out.println(o <span class="tk">instanceof</span> <span class="tb">Uchuvchi</span> &amp;&amp; o <span class="tk">instanceof</span> <span class="tb">Suzuvchi</span>);
+        <span class="tb">System</span>.out.println(<span class="ts">"Maksimal balandlik: "</span> + <span class="tb">Uchuvchi</span>.<span class="tb">MAX_BALANDLIK</span> + <span class="ts">" m"</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol (javac Main.java &amp;&amp; java Main)</span></div><pre>Burgut cho‘qqilar uzra uchmoqda
+Burgut qo‘ndi
+Ajdar olov purkab uchmoqda
+Ajdar qo‘ndi
+Ajdar ko‘lda suzmoqda
+Baliq daryoda suzmoqda
+true
+Maksimal balandlik: 10000 m</pre></div>
+  <p><code>qon()</code> interfeysda yozilgan bo‘lsa ham, <code>getClass()</code> ishlash vaqtidagi haqiqiy sinfni qaytaradi — shuning uchun «Burgut qo‘ndi» va «Ajdar qo‘ndi» chiqdi.</p>
+  <p><b>Python’dagi nusxasi.</b> Python’da interfeys rolini <b>abstrakt bazaviy sinf</b> (<code>abc.ABC</code>) bajaradi. Python’da bir nechta sinfdan meros olish mumkin, shuning uchun <code>class Ajdar(Uchuvchi, Suzuvchi)</code> — Java’dagi <code>implements Uchuvchi, Suzuvchi</code> ning aynan o‘zi.</p>
+  <div class="w-py" data-title="Python: ABC bilan interfeyslar" data-desc="Ishga tushiring. Keyin Burgut sinfidagi uch metodini o‘chirib ko‘ring — obyekt yaratishda TypeError chiqadi (Java’dagi kompilyatsiya xatosining muqobili, lekin ishlash vaqtida).">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Uchuvchi(ABC):
+    MAX_BALANDLIK = 10_000
+
+    @abstractmethod
+    def uch(self): ...
+
+    def qon(self):                          # Java'dagi default metod
+        print(type(self).__name__, "qo'ndi")
+
+class Suzuvchi(ABC):
+    @abstractmethod
+    def suz(self): ...
+
+class Burgut(Uchuvchi):
+    def uch(self): print("Burgut cho'qqilar uzra uchmoqda")
+
+class Ajdar(Uchuvchi, Suzuvchi):            # implements Uchuvchi, Suzuvchi
+    def uch(self): print("Ajdar olov purkab uchmoqda")
+    def suz(self): print("Ajdar ko'lda suzmoqda")
+
+class Baliq(Suzuvchi):
+    def suz(self): print("Baliq daryoda suzmoqda")
+
+for u in [Burgut(), Ajdar()]:
+    u.uch()
+    u.qon()
+for s in [Ajdar(), Baliq()]:
+    s.suz()
+o = Ajdar()
+print(isinstance(o, Uchuvchi) and isinstance(o, Suzuvchi))
+try:
+    Uchuvchi()                              # new Uchuvchi() ga o'xshash
+except TypeError as e:
+    print("Interfeysdan obyekt yaratib bo'lmaydi:", type(e).__name__)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. To‘lov usullari: interfeysga qarab dasturlash</h3>
+  <p><b>Shart:</b> kassa uchta to‘lov usulini qabul qiladi: mobil ilova (komissiya 1%), bank kartasi (0,5%) va naqd pul (0%). Foizlar — o‘quv misoli uchun shartli. Kassa kodi faqat <code>TolovTizimi</code> interfeysini bilsin; usul kod bo‘yicha interfeysdagi <b>static fabrika metodi</b> orqali tanlansin.</p>
+  <ol class="steps">
+    <li><div class="st-title">Shartnoma</div><p>Har bir usul o‘z nomini va komissiya foizini aytadi: <code>nomi()</code>, <code>foiz()</code> — abstrakt.</p></li>
+    <li><div class="st-title">Umumiy hisob — default</div><p>Komissiya va chek chiqarish hamma uchun bir xil formula: <code>default long komissiya(long)</code>, <code>default void tola(long)</code>.</p></li>
+    <li><div class="st-title">Fabrika — static</div><p><code>static TolovTizimi tanla(String kod)</code> — switch ifodasi (Java 14+) bilan kerakli obyektni qaytaradi; noma’lum kod uchun istisno.</p></li>
+  </ol>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">interface</span> <span class="tb">TolovTizimi</span> {
+    <span class="tb">String</span> nomi();
+    <span class="tk">double</span> foiz();
+
+    <span class="tk">default</span> <span class="tk">long</span> komissiya(<span class="tk">long</span> summa) {
+        <span class="tk">return</span> <span class="tb">Math</span>.round(summa * foiz() / <span class="tn">100</span>);
+    }
+    <span class="tk">default</span> <span class="tk">void</span> tola(<span class="tk">long</span> summa) {
+        <span class="tk">long</span> k = komissiya(summa);
+        <span class="tb">System</span>.out.println(nomi() + <span class="ts">": "</span> + summa + <span class="ts">" + "</span> + k + <span class="ts">" = "</span> + (summa + k) + <span class="ts">" so‘m"</span>);
+    }
+    <span class="tk">static</span> <span class="tb">TolovTizimi</span> tanla(<span class="tb">String</span> kod) {
+        <span class="tk">return</span> <span class="tk">switch</span> (kod) {
+            <span class="tk">case</span> <span class="ts">"ilova"</span> -&gt; <span class="tk">new</span> <span class="tb">MobilIlova</span>();
+            <span class="tk">case</span> <span class="ts">"karta"</span> -&gt; <span class="tk">new</span> <span class="tb">BankKartasi</span>();
+            <span class="tk">case</span> <span class="ts">"naqd"</span>  -&gt; <span class="tk">new</span> <span class="tb">Naqd</span>();
+            <span class="tk">default</span> -&gt; <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalArgumentException</span>(<span class="ts">"Noma’lum usul: "</span> + kod);
+        };
+    }
+}
+
+<span class="tk">class</span> <span class="tb">MobilIlova</span> <span class="tk">implements</span> <span class="tb">TolovTizimi</span> {
+    <span class="tk">public</span> <span class="tb">String</span> nomi() { <span class="tk">return</span> <span class="ts">"Mobil ilova"</span>; }
+    <span class="tk">public</span> <span class="tk">double</span> foiz() { <span class="tk">return</span> <span class="tn">1.0</span>; }
+}
+<span class="tk">class</span> <span class="tb">BankKartasi</span> <span class="tk">implements</span> <span class="tb">TolovTizimi</span> {
+    <span class="tk">public</span> <span class="tb">String</span> nomi() { <span class="tk">return</span> <span class="ts">"Bank kartasi"</span>; }
+    <span class="tk">public</span> <span class="tk">double</span> foiz() { <span class="tk">return</span> <span class="tn">0.5</span>; }
+}
+<span class="tk">class</span> <span class="tb">Naqd</span> <span class="tk">implements</span> <span class="tb">TolovTizimi</span> {
+    <span class="tk">public</span> <span class="tb">String</span> nomi() { <span class="tk">return</span> <span class="ts">"Naqd"</span>; }
+    <span class="tk">public</span> <span class="tk">double</span> foiz() { <span class="tk">return</span> <span class="tn">0</span>; }
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tk">void</span> tola(<span class="tk">long</span> summa) {                 <span class="tc">// default metodni qayta yozish</span>
+        <span class="tb">System</span>.out.println(<span class="ts">"Naqd: "</span> + summa + <span class="ts">" so‘m, qaytim kassada"</span>);
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tk">for</span> (<span class="tb">String</span> kod : <span class="tk">new</span> <span class="tb">String</span>[]{<span class="ts">"ilova"</span>, <span class="ts">"karta"</span>, <span class="ts">"naqd"</span>, <span class="ts">"kripto"</span>}) {
+            <span class="tk">try</span> {
+                <span class="tb">TolovTizimi</span> t = <span class="tb">TolovTizimi</span>.tanla(kod);   <span class="tc">// faqat interfeys turi!</span>
+                t.tola(<span class="tn">120_000</span>);
+            } <span class="tk">catch</span> (<span class="tb">IllegalArgumentException</span> e) {
+                <span class="tb">System</span>.out.println(e.getMessage());
+            }
+        }
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>Mobil ilova: 120000 + 1200 = 121200 so‘m
+Bank kartasi: 120000 + 600 = 120600 so‘m
+Naqd: 120000 so‘m, qaytim kassada
+Noma’lum usul: kripto</pre></div>
+  <div class="callout tip"><span class="ct">Interfeysga qarab dasturlash</span><p><code>main</code> da birorta ham <code>MobilIlova</code> yoki <code>BankKartasi</code> so‘zi yo‘q — faqat <code>TolovTizimi</code>. Yangi usul qo‘shish uchun yangi sinf yozish va fabrikaga bitta <code>case</code> qo‘shish kifoya. Bu — SOLID’ning «ochiq/yopiq» tamoyiliga (11-ma’ruza) ko‘prik.</p></div>
+
+  <h3>Namunaviy topshiriq 3. Standart interfeys: Comparable</h3>
+  <p><b>Shart:</b> klan a’zolarini daraja bo‘yicha kamayish, teng darajada ism bo‘yicha alifbo tartibida saralang. <code>Collections.sort</code> ishlashi uchun <code>Qahramon</code> sinfi <code>Comparable&lt;Qahramon&gt;</code> shartnomasini bajarishi kerak.</p>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.*;
+
+<span class="tk">class</span> <span class="tb">Qahramon</span> <span class="tk">implements</span> <span class="tb">Comparable</span>&lt;<span class="tb">Qahramon</span>&gt; {
+    <span class="tk">final</span> <span class="tb">String</span> ism;
+    <span class="tk">final</span> <span class="tk">int</span> daraja;
+    <span class="tb">Qahramon</span>(<span class="tb">String</span> ism, <span class="tk">int</span> daraja) { <span class="tk">this</span>.ism = ism; <span class="tk">this</span>.daraja = daraja; }
+
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tk">int</span> compareTo(<span class="tb">Qahramon</span> b) {
+        <span class="tk">if</span> (daraja != b.daraja) {
+            <span class="tk">return</span> <span class="tb">Integer</span>.compare(b.daraja, daraja);   <span class="tc">// kamayish</span>
+        }
+        <span class="tk">return</span> ism.compareTo(b.ism);                    <span class="tc">// o‘sish</span>
+    }
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tb">String</span> toString() { <span class="tk">return</span> ism + <span class="ts">"("</span> + daraja + <span class="ts">")"</span>; }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">List</span>&lt;<span class="tb">Qahramon</span>&gt; klan = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;(<span class="tb">List</span>.of(
+            <span class="tk">new</span> <span class="tb">Qahramon</span>(<span class="ts">"Ayoz"</span>, <span class="tn">5</span>),
+            <span class="tk">new</span> <span class="tb">Qahramon</span>(<span class="ts">"Barchinoy"</span>, <span class="tn">8</span>),
+            <span class="tk">new</span> <span class="tb">Qahramon</span>(<span class="ts">"Alpomish"</span>, <span class="tn">5</span>)));
+        <span class="tb">Collections</span>.sort(klan);
+        <span class="tb">System</span>.out.println(klan);
+        <span class="tb">System</span>.out.println(klan.get(<span class="tn">0</span>).compareTo(klan.get(<span class="tn">1</span>)) &lt; <span class="tn">0</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Konsol</span></div><pre>[Barchinoy(8), Alpomish(5), Ayoz(5)]
+true</pre></div>
+  <p><code>compareTo</code> shartnomasi: <b>manfiy</b> — joriy obyekt oldin turadi, <b>0</b> — teng, <b>musbat</b> — keyin. <code>Integer.compare(b.daraja, daraja)</code> argumentlar o‘rni almashtirilgani uchun kamayish tartibini beradi. Ayirish (<code>b.daraja - daraja</code>) ham ishlaydi, lekin juda katta sonlarda to‘lib ketish (overflow) xavfi bor.</p>
+
+  <h3>Laboratoriya: shartnoma ustaxonasi</h3>
+  <p>Sinf tanlang, u qaysi interfeyslarni <code>implements</code> qilishini va qaysi metodlarni yozganini belgilang. Kod jonli yangilanadi. <b>«Kompilyatsiya»</b> tugmasi javac kabi tekshiradi va qaysi o‘zgaruvchiga obyektni yozish mumkinligini ko‘rsatadi. 4 ta missiyani bajaring.</p>
+  <div class="card" id="a08-ifc">
+    <style>
+      #a08-ifc .if-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}
+      @media (max-width:720px){#a08-ifc .if-g{grid-template-columns:1fr}}
+      #a08-ifc fieldset{border:1px solid var(--line-2);border-radius:12px;padding:8px 12px;margin:0 0 10px}
+      #a08-ifc legend{padding:0 6px;color:var(--accent);font-weight:700}
+      #a08-ifc label{display:block;margin:4px 0;font-family:var(--f-mono);font-size:.9rem;cursor:pointer}
+      #a08-ifc select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:4px 8px;font:13px var(--f-mono)}
+      #a08-ifc pre{margin:0;padding:12px 14px;border-radius:12px;background:var(--code-bg);border:1px solid var(--code-line);color:#E6EAFF;font:13px/1.55 var(--f-mono);white-space:pre;overflow:auto;min-height:220px}
+      #a08-ifc .if-out{margin-top:10px;padding:10px 12px;border-radius:10px;background:#05080F;font:12.5px/1.6 var(--f-mono);white-space:pre-wrap;color:#CFFFE3;min-height:3em}
+      #a08-ifc .if-out .e{color:#FCA5A5} #a08-ifc .if-out .o{color:#6EE7B7}
+      #a08-ifc .if-mis{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--surface-2)}
+      #a08-ifc .if-mis b{color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-hujjat: Shartnoma ustaxonasi</h4>
+    <div class="if-mis"></div>
+    <div class="if-g">
+      <div>
+        <fieldset><legend>Sinf</legend><select class="if-cls"><option>Ajdar</option><option>Burgut</option><option>Robot</option></select></fieldset>
+        <fieldset><legend>implements</legend>
+          <label><input type="checkbox" class="if-i" value="Uchuvchi"> Uchuvchi { void uch(); }</label>
+          <label><input type="checkbox" class="if-i" value="Suzuvchi"> Suzuvchi { void suz(); }</label>
+          <label><input type="checkbox" class="if-i" value="Jangchi"> Jangchi { int hujum(); }</label>
+        </fieldset>
+        <fieldset><legend>Yozilgan metodlar</legend>
+          <label><input type="checkbox" class="if-m" value="uch"> uch()</label>
+          <label><input type="checkbox" class="if-m" value="suz"> suz()</label>
+          <label><input type="checkbox" class="if-m" value="hujum"> hujum()</label>
+          <label>kirish huquqi: <select class="if-acc"><option value="public">public</option><option value="">(yozilmagan)</option></select></label>
+        </fieldset>
+      </div>
+      <pre class="if-code"></pre>
+    </div>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn sm primary if-run" type="button">:ik-asbob: Kompilyatsiya</button>
+      <button class="btn sm if-nx" type="button">Keyingi missiya →</button>
+    </div>
+    <div class="if-out">Natija shu yerda chiqadi.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a08-ifc'); if(!w) return;
+    var IM={Uchuvchi:'uch',Suzuvchi:'suz',Jangchi:'hujum'}, SIG={uch:'void uch()',suz:'void suz()',hujum:'int hujum()'};
+    var BODY={uch:'System.out.println("Uchdim!");',suz:'System.out.println("Suzdim!");',hujum:'return 25;'};
+    var MIS=[
+      {cls:'Ajdar',need:['Uchuvchi','Suzuvchi'],t:'Ajdar uchsin va suzsin: Uchuvchi u = new Ajdar(); va Suzuvchi s = new Ajdar(); ikkalasi ham kompilyatsiya bo‘lsin.'},
+      {cls:'Burgut',need:['Uchuvchi'],t:'Burgut faqat uchsin. Uni Suzuvchi o‘zgaruvchiga yozib BO‘LMASIN.'},
+      {cls:'Robot',need:['Jangchi'],t:'Robot jang qilsin, lekin uchmasin va suzmasin.'},
+      {cls:'Ajdar',need:['Uchuvchi','Suzuvchi','Jangchi'],t:'Afsonaviy Ajdar: uchuvchi, suzuvchi va jangchi.'}
+    ];
+    var mi=0, done={};
+    function q(s){ return w.querySelector(s); }
+    function st(){
+      var I=[], M=[]; Array.prototype.forEach.call(w.querySelectorAll('.if-i'),function(c){ if(c.checked) I.push(c.value); });
+      Array.prototype.forEach.call(w.querySelectorAll('.if-m'),function(c){ if(c.checked) M.push(c.value); });
+      return {c:q('.if-cls').value,I:I,M:M,acc:q('.if-acc').value};
+    }
+    function code(){
+      var s=st(), L=[];
+      L.push('class '+s.c+(s.I.length?' implements '+s.I.join(', '):'')+' {');
+      s.M.forEach(function(m){ L.push('    '+(s.acc?s.acc+' ':'')+SIG[m]+' {'); L.push('        '+BODY[m]); L.push('    }'); });
+      L.push('}'); q('.if-code').textContent=L.join('\n');
+    }
+    function mis(){ var m=MIS[mi]; q('.if-mis').innerHTML='<b>Missiya '+(mi+1)+'/'+MIS.length+(done[mi]?' :ik-ok:':'')+':</b> '+m.t+' (sinf: <code>'+m.cls+'</code>)'; }
+    function line(t,c){ var d=document.createElement('div'); if(c) d.className=c; d.textContent=t; q('.if-out').appendChild(d); }
+    function run(){
+      var s=st(), out=q('.if-out'); out.innerHTML='';
+      var miss=null; s.I.forEach(function(i){ if(!miss && s.M.indexOf(IM[i])<0) miss=i; });
+      if(miss){ line('Main.java:1: error: '+s.c+' is not abstract and does not override abstract method '+IM[miss]+'() in '+miss,'e'); line('1 error','e'); line('Yechim: '+IM[miss]+'() metodini yozing yoki '+miss+' ni implements ro‘yxatidan olib tashlang.'); return; }
+      var weak=null; if(!s.acc) s.I.forEach(function(i){ if(!weak) weak=i; });
+      if(weak){ var m=IM[weak]; line('Main.java:'+(2+3*s.M.indexOf(m))+': error: '+m+'() in '+s.c+' cannot implement '+m+'() in '+weak,'e'); line('  attempting to assign weaker access privileges; was public','e'); line('1 error','e'); line('Yechim: interfeys metodlari public — sinfda ham public yozing.'); return; }
+      line('Kompilyatsiya muvaffaqiyatli ✓','o');
+      ['Uchuvchi','Suzuvchi','Jangchi'].forEach(function(i){
+        if(s.I.indexOf(i)>=0) line(i+' x = new '+s.c+'();   ✓','o');
+        else line(i+' x = new '+s.c+'();   ✗ incompatible types: '+s.c+' cannot be converted to '+i,'e');
+      });
+      var m=MIS[mi], ok=(s.c===m.cls && m.need.length===s.I.length && m.need.every(function(x){return s.I.indexOf(x)>=0;}));
+      if(ok){ done[mi]=true; line(':ik-kubok: Missiya bajarildi!','o'); mis(); var n=Object.keys(done).length; if(window.KG) window.KG.setScore('a08-ifc',n,MIS.length,'Shartnoma ustaxonasi'); }
+      else line('Kod to‘g‘ri, lekin missiya sharti hali bajarilmagan.');
+    }
+    Array.prototype.forEach.call(w.querySelectorAll('input,select'),function(e){ e.addEventListener('change',code); });
+    q('.if-run').addEventListener('click',run);
+    q('.if-nx').addEventListener('click',function(){ mi=(mi+1)%MIS.length; q('.if-cls').value=MIS[mi].cls; code(); mis(); q('.if-out').textContent='Natija shu yerda chiqadi.'; });
+    q('.if-cls').value=MIS[0].cls; code(); mis();
+  })();
+  </script>
+  <div class="callout warn"><span class="ct">Default metodlar to‘qnashuvi</span><p>Agar <code>Uchuvchi</code> va <code>Suzuvchi</code> ikkalasida ham <code>default void tovush()</code> bo‘lsa, <code>class Ajdar implements Uchuvchi, Suzuvchi</code> kompilyatsiya bo‘lmaydi («class Ajdar inherits unrelated defaults for tovush() from types Uchuvchi and Suzuvchi»). Yechim — metodni sinfda qayta yozish va kerak bo‘lsa aniq birini chaqirish: <code>public void tovush() { Uchuvchi.super.tovush(); }</code>.</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Default metodni qayta yozish","task":"<pre class=\"code\">interface Salom { default String ayt() { return \"Salom\"; } }\nclass Bot implements Salom {\n    public String ayt() { return Salom.super.ayt() + \", men botman\"; }\n}\n// main: System.out.println(new Bot().ayt());</pre>","predict":{"q":"Nima chiqadi?","o":["Salom","Salom, men botman",", men botman","Kompilyatsiya xatosi"],"a":1},"result":"<code>Salom, men botman</code>","why":"<code>Salom.super.ayt()</code> — interfeysning default realizatsiyasini chaqirish sintaksisi."},
+   {"t":"static metod qanday chaqiriladi?","task":"<pre class=\"code\">interface Matn { static String katta(String s) { return s.toUpperCase(); } }\nclass Xabar implements Matn { }\n// main:\nSystem.out.println(Matn.katta(\"olov\"));\n// System.out.println(new Xabar().katta(\"olov\"));  ?</pre>","predict":{"q":"Izohdagi qator kompilyatsiya bo‘ladimi?","o":["Ha, OLOV chiqadi","Yo‘q — interfeysning static metodi meros olinmaydi","Ha, olov chiqadi","Faqat Xabar ham static bo‘lsa"],"a":1},"result":"Birinchi qator <code>OLOV</code>; izohdagisi — kompilyatsiya xatosi","why":"Sinflarning static metodlaridan farqli ravishda, interfeysning static metodlari amalga oshiruvchi sinflarga meros o‘tmaydi — faqat <code>Matn.katta(...)</code>."},
+   {"t":"Interfeys turidagi o‘zgaruvchi","task":"<pre class=\"code\">Uchuvchi u = new Ajdar();   // Ajdar implements Uchuvchi, Suzuvchi\nu.suz();</pre>","predict":{"q":"Nima bo‘ladi?","o":["Ajdar ko‘lda suzmoqda","Kompilyatsiya xatosi: Uchuvchi turida suz() yo‘q","ClassCastException","Hech narsa"],"a":1},"result":"<b>error: cannot find symbol</b> (symbol: method suz())","why":"Kompilyator o‘zgaruvchi <b>turiga</b> qaraydi: Uchuvchi shartnomasida suz() yo‘q. Kerak bo‘lsa: <code>if (u instanceof Suzuvchi s) s.suz();</code> (Java 16+ pattern matching)."},
+   {"t":"compareTo natijasi","task":"<pre class=\"code\">System.out.println(\"Olma\".compareTo(\"Nok\") &gt; 0);\nSystem.out.println(Integer.compare(5, 9));</pre>","predict":{"q":"Ikki qator natijasi?","o":["true / -1","false / -1","true / 1","false / 4"],"a":0},"result":"<code>true</code> va <code>-1</code>","why":"«O» (79) «N» (78) dan keyin keladi — musbat. Integer.compare 5 &lt; 9 uchun -1 qaytaradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Java’da yozgan interfeyslaringizni endi Python’da qayta quramiz va avtomatik testlar bilan tekshiramiz. <code>input()</code> ni taklif matnisiz yozing. Har bir topshiriqda ABC/abstractmethod (yoki dunder-protokol) ishlatish — tamoyilning o‘zi; testlar esa natijani tekshiradi.</p>
+
+  <div class="w-py" data-title="1. Shakllar shartnomasi" data-desc="Shakl(ABC) yozing: abstrakt yuza() va perimetr(), oddiy (default) tavsif() metodi «Nomi: yuza=Y, perimetr=P» satrini qaytarsin (2 xona aniqlikda). Doira(r), Tortburchak(a, b), Uchburchak(a, b, c) — Geron formulasi. Kiritish: n, keyin n qator: «doira 5», «tortburchak 3 4», «uchburchak 3 4 5»." data-stdin="3\ndoira 5\ntortburchak 3 4\nuchburchak 3 4 5">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+import math
+
+class Shakl(ABC):
+    nomi = "Shakl"
+    # abstrakt yuza(), perimetr() va oddiy tavsif()
+
+
+n = int(input())
+for _ in range(n):
+    q = input().split()
+    # mos obyektni yarating va tavsif() ni chiqaring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\ndoira 5\ntortburchak 3 4\nuchburchak 3 4 5","out":"Doira: yuza=78.54, perimetr=31.42\nTo‘rtburchak: yuza=12.00, perimetr=14.00\nUchburchak: yuza=6.00, perimetr=12.00","nom":"namuna"},{"in":"2\ndoira 1\nuchburchak 5 5 6","out":"Doira: yuza=3.14, perimetr=6.28\nUchburchak: yuza=12.00, perimetr=16.00","nom":"teng yonli uchburchak"},{"in":"1\ntortburchak 2.5 4","out":"To‘rtburchak: yuza=10.00, perimetr=13.00","nom":"kasr tomon"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+import math
+
+class Shakl(ABC):
+    nomi = "Shakl"
+
+    @abstractmethod
+    def yuza(self): ...
+
+    @abstractmethod
+    def perimetr(self): ...
+
+    def tavsif(self):
+        return f"{self.nomi}: yuza={self.yuza():.2f}, perimetr={self.perimetr():.2f}"
+
+class Doira(Shakl):
+    nomi = "Doira"
+    def __init__(self, r): self.r = r
+    def yuza(self): return math.pi * self.r ** 2
+    def perimetr(self): return 2 * math.pi * self.r
+
+class Tortburchak(Shakl):
+    nomi = "To‘rtburchak"
+    def __init__(self, a, b): self.a, self.b = a, b
+    def yuza(self): return self.a * self.b
+    def perimetr(self): return 2 * (self.a + self.b)
+
+class Uchburchak(Shakl):
+    nomi = "Uchburchak"
+    def __init__(self, a, b, c): self.a, self.b, self.c = a, b, c
+    def perimetr(self): return self.a + self.b + self.c
+    def yuza(self):
+        p = self.perimetr() / 2
+        return math.sqrt(p * (p - self.a) * (p - self.b) * (p - self.c))
+
+SINFLAR = {"doira": Doira, "tortburchak": Tortburchak, "uchburchak": Uchburchak}
+n = int(input())
+for _ in range(n):
+    q = input().split()
+    sh = SINFLAR[q[0]](*map(float, q[1:]))
+    print(sh.tavsif())
+  </script></div>
+
+  <div class="w-py" data-title="2. To‘lov usullari" data-desc="TolovTizimi(ABC): abstrakt nomi() va promille() (mingdan ulush), default komissiya(summa) = summa * promille() // 1000 va tola(summa) — «Nomi: S + K = J so‘m». MobilIlova — 10, BankKartasi — 5, Naqd — 0 (Naqd tola() ni qayta yozadi: «Naqd: S so‘m, qaytim kassada»). Har qatorda «usul summa», «stop» — tugash. Noma’lum usul: «Noma’lum usul: X»." data-stdin="ilova 120000\nkarta 99999\nnaqd 5000\nkripto 100\nstop">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class TolovTizimi(ABC):
+    pass   # shartnomani yozing
+
+
+while True:
+    satr = input()
+    if satr == "stop":
+        break
+    usul, summa = satr.split()
+    # fabrika: usul -> obyekt
+  </script>
+  <script type="application/json" class="testlar">[{"in":"ilova 120000\nkarta 99999\nnaqd 5000\nkripto 100\nstop","out":"Mobil ilova: 120000 + 1200 = 121200 so‘m\nBank kartasi: 99999 + 499 = 100498 so‘m\nNaqd: 5000 so‘m, qaytim kassada\nNoma’lum usul: kripto","nom":"namuna"},{"in":"karta 1000\nilova 50\nstop","out":"Bank kartasi: 1000 + 5 = 1005 so‘m\nMobil ilova: 50 + 0 = 50 so‘m","nom":"kichik summalar"},{"in":"stop","out":"","nom":"bo‘sh kassa"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class TolovTizimi(ABC):
+    @abstractmethod
+    def nomi(self): ...
+
+    @abstractmethod
+    def promille(self): ...
+
+    def komissiya(self, summa):
+        return summa * self.promille() // 1000
+
+    def tola(self, summa):
+        k = self.komissiya(summa)
+        print(f"{self.nomi()}: {summa} + {k} = {summa + k} so‘m")
+
+class MobilIlova(TolovTizimi):
+    def nomi(self): return "Mobil ilova"
+    def promille(self): return 10
+
+class BankKartasi(TolovTizimi):
+    def nomi(self): return "Bank kartasi"
+    def promille(self): return 5
+
+class Naqd(TolovTizimi):
+    def nomi(self): return "Naqd"
+    def promille(self): return 0
+    def tola(self, summa):
+        print(f"Naqd: {summa} so‘m, qaytim kassada")
+
+FABRIKA = {"ilova": MobilIlova, "karta": BankKartasi, "naqd": Naqd}
+while True:
+    satr = input()
+    if satr == "stop":
+        break
+    usul, summa = satr.split()
+    if usul in FABRIKA:
+        FABRIKA[usul]().tola(int(summa))
+    else:
+        print("Noma’lum usul:", usul)
+  </script></div>
+
+  <div class="w-py" data-title="3. Saralanuvchi qahramonlar (Comparable)" data-desc="Java’dagi Comparable o‘rniga Python’da __lt__ («kichikmi») metodi yoziladi — sorted() aynan undan foydalanadi. Qahramon sinfida __lt__ ni yozing: daraja bo‘yicha kamayish, tenglikda ism bo‘yicha o‘sish. key= ishlatmang! Kiritish: n, keyin n qator «ism daraja». Chiqish: «ism(daraja)» lar vergul va bo‘sh joy bilan." data-stdin="3\nAyoz 5\nBarchinoy 8\nAlpomish 5">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, daraja):
+        self.ism = ism
+        self.daraja = daraja
+
+    # __lt__ va __repr__ ni yozing
+
+
+n = int(input())
+klan = [Qahramon(*input().split()) for _ in range(n)]
+print(", ".join(map(repr, sorted(klan))))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nAyoz 5\nBarchinoy 8\nAlpomish 5","out":"Barchinoy(8), Alpomish(5), Ayoz(5)","nom":"Java misoli"},{"in":"4\nD 10\nC 2\nB 10\nA 9","out":"B(10), D(10), A(9), C(2)","nom":"ikki darajali tenglik"},{"in":"2\nSmaug 100\nDrogon 99","out":"Smaug(100), Drogon(99)","nom":"son sifatida taqqoslash (100 > 99)"}]</script>
+  <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, daraja):
+        self.ism = ism
+        self.daraja = int(daraja)
+
+    def __lt__(self, b):
+        if self.daraja != b.daraja:
+            return self.daraja > b.daraja
+        return self.ism < b.ism
+
+    def __repr__(self):
+        return f"{self.ism}({self.daraja})"
+
+
+n = int(input())
+klan = [Qahramon(*input().split()) for _ in range(n)]
+print(", ".join(map(repr, sorted(klan))))
+  </script></div>
+
+  <div class="w-py" data-title="4. Iterable shartnomasi: klan" data-desc="Java’da for-each ishlashi uchun sinf Iterable&lt;T&gt; ni amalga oshiradi. Python’da — __iter__, __len__ va __contains__ (in operatori) protokollari. Klan sinfini yozing. Kiritish: 1-qatorda a’zolar (bo‘sh joy bilan), 2-qatorda tekshiriladigan ism. Chiqish: a’zolar soni, «ISM klanda: True/False», so‘ng a’zolar katta harflarda, har biri yangi qatorda, for orqali." data-stdin="Alpomish Barchinoy Ayoz\nAyoz">
+  <script type="text/plain" class="kod">
+class Klan:
+    def __init__(self, azolar):
+        self._azolar = list(azolar)
+    # __iter__, __len__, __contains__
+
+
+k = Klan(input().split())
+ism = input()
+print(len(k))
+print(f"{ism} klanda:", ism in k)
+for a in k:
+    print(a.upper())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Alpomish Barchinoy Ayoz\nAyoz","out":"3\nAyoz klanda: True\nALPOMISH\nBARCHINOY\nAYOZ","nom":"namuna"},{"in":"Smaug\nDrogon","out":"1\nDrogon klanda: False\nSMAUG","nom":"bitta a’zo"}]</script>
+  <script type="text/plain" class="yechim">
+class Klan:
+    def __init__(self, azolar):
+        self._azolar = list(azolar)
+
+    def __iter__(self):
+        return iter(self._azolar)
+
+    def __len__(self):
+        return len(self._azolar)
+
+    def __contains__(self, ism):
+        return ism in self._azolar
+
+
+k = Klan(input().split())
+ism = input()
+print(len(k))
+print(f"{ism} klanda:", ism in k)
+for a in k:
+    print(a.upper())
+  </script></div>
+
+  <div class="w-py" data-title="5. Default metod: Tavsiflanuvchi" data-desc="Tavsiflanuvchi(ABC): abstrakt nomi() va turi(), default tavsif() = «[TURI] nomi» (turi katta harflarda). Qahramon (turi «qahramon») va Buyum (turi «buyum») shu shartnomani bajaradi; Buyum tavsif() ni qayta yozib, oxiriga « (narxi: N oltin)» qo‘shadi. Kiritish: n, keyin «q Ism» yoki «b Nom Narx» qatorlari." data-stdin="3\nq Alpomish\nb Qilich 300\nq Barchinoy">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Tavsiflanuvchi(ABC):
+    pass   # yozing
+
+
+n = int(input())
+for _ in range(n):
+    q = input().split()
+    # obyekt yarating va tavsif() ni chiqaring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nq Alpomish\nb Qilich 300\nq Barchinoy","out":"[QAHRAMON] Alpomish\n[BUYUM] Qilich (narxi: 300 oltin)\n[QAHRAMON] Barchinoy","nom":"namuna"},{"in":"1\nb Eliksir 15","out":"[BUYUM] Eliksir (narxi: 15 oltin)","nom":"faqat buyum"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class Tavsiflanuvchi(ABC):
+    @abstractmethod
+    def nomi(self): ...
+
+    @abstractmethod
+    def turi(self): ...
+
+    def tavsif(self):
+        return f"[{self.turi().upper()}] {self.nomi()}"
+
+class Qahramon(Tavsiflanuvchi):
+    def __init__(self, ism): self.ism = ism
+    def nomi(self): return self.ism
+    def turi(self): return "qahramon"
+
+class Buyum(Tavsiflanuvchi):
+    def __init__(self, nom, narx): self.nom, self.narx = nom, narx
+    def nomi(self): return self.nom
+    def turi(self): return "buyum"
+    def tavsif(self):
+        return super().tavsif() + f" (narxi: {self.narx} oltin)"
+
+n = int(input())
+for _ in range(n):
+    q = input().split()
+    obj = Qahramon(q[1]) if q[0] == "q" else Buyum(q[1], q[2])
+    print(obj.tavsif())
+  </script></div>
+
+  <div class="w-py" data-title="6. Bir nechta interfeys va isinstance" data-desc="Uchuvchi va Suzuvchi ABC’larini yozing. Ajdar — ikkalasi, Burgut — faqat Uchuvchi, Baliq — faqat Suzuvchi, Mushuk — hech biri. Har bir kiritilgan nom uchun obyekt yarating va isinstance bilan qobiliyatlarini aniqlang: «Ajdar: uchadi, suzadi», «Mushuk: qobiliyat yo‘q». Noma’lum nom — «X: bunday mavjudot yo‘q». Kiritish: bir qatorda nomlar." data-stdin="Ajdar Mushuk Baliq Burgut Unikorn">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+# Uchuvchi, Suzuvchi va 4 ta sinfni yozing
+
+
+for nom in input().split():
+    pass   # isinstance bilan qobiliyatlarni aniqlang
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Ajdar Mushuk Baliq Burgut Unikorn","out":"Ajdar: uchadi, suzadi\nMushuk: qobiliyat yo‘q\nBaliq: suzadi\nBurgut: uchadi\nUnikorn: bunday mavjudot yo‘q","nom":"namuna"},{"in":"Baliq Baliq","out":"Baliq: suzadi\nBaliq: suzadi","nom":"takror"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class Uchuvchi(ABC):
+    @abstractmethod
+    def uch(self): ...
+
+class Suzuvchi(ABC):
+    @abstractmethod
+    def suz(self): ...
+
+class Ajdar(Uchuvchi, Suzuvchi):
+    def uch(self): return "uchadi"
+    def suz(self): return "suzadi"
+
+class Burgut(Uchuvchi):
+    def uch(self): return "uchadi"
+
+class Baliq(Suzuvchi):
+    def suz(self): return "suzadi"
+
+class Mushuk:
+    pass
+
+TURLAR = {"Ajdar": Ajdar, "Burgut": Burgut, "Baliq": Baliq, "Mushuk": Mushuk}
+for nom in input().split():
+    if nom not in TURLAR:
+        print(f"{nom}: bunday mavjudot yo‘q")
+        continue
+    m = TURLAR[nom]()
+    q = []
+    if isinstance(m, Uchuvchi):
+        q.append(m.uch())
+    if isinstance(m, Suzuvchi):
+        q.append(m.suz())
+    print(f"{nom}: " + (", ".join(q) if q else "qobiliyat yo‘q"))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>javac xabari / oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Interfeys metodini sinfda <code>public</code>siz yozish</td><td>«attempting to assign weaker access privileges; was public»</td><td><code>public void uch()</code></td></tr>
+    <tr><td>Metodlardan birini yozishni unutish</td><td>«Ajdar is not abstract and does not override abstract method suz() in Suzuvchi»</td><td>Hamma abstrakt metodlarni yozing (yoki sinfni abstract qiling)</td></tr>
+    <tr><td><code>new Uchuvchi()</code></td><td>«Uchuvchi is abstract; cannot be instantiated»</td><td>Amalga oshiruvchi sinf obyekti: <code>new Burgut()</code></td></tr>
+    <tr><td><code>class A extends Uchuvchi</code></td><td>«no interface expected here»</td><td>Sinf interfeysni <code>implements</code> qiladi; interfeys interfeysni <code>extends</code> qiladi</td></tr>
+    <tr><td>Interfeys konstantasini o‘zgartirish</td><td>«cannot assign a value to final variable MAX_BALANDLIK»</td><td>Holat kerak bo‘lsa — sinf maydoni</td></tr>
+    <tr><td>Ikki interfeysda bir xil default metod</td><td>«inherits unrelated defaults»</td><td>Sinfda qayta yozing, <code>X.super.m()</code></td></tr>
+    <tr><td>Python: abstrakt metod nomida xato (<code>def uchh</code>)</td><td>Obyekt yaratishda TypeError</td><td>Nomlarni aynan bir xil yozing</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: buzilgan shartnoma" data-desc="Ikki xil xabar yuboruvchi sinf bitta XabarYuboruvchi shartnomasini bajarishi kerak. Dastur xato bilan to‘xtayapti. Kiritilgan matnni ikkala kanal orqali yuborish natijasi: «SMS: matn» va «Telegram: matn». 2 ta xatoni toping." data-stdin="Dars 10:00 da">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class XabarYuboruvchi(ABC):
+    @abstractmethod
+    def yubor(self, matn): ...
+
+class SMS(XabarYuboruvchi):
+    def yubor(self, matn):
+        print("SMS:", matn)
+
+class Telegram(XabarYuboruvchi):
+    def yuborish(self, matn):
+        print("Telegram:", matn)
+
+kanallar = [SMS, Telegram()]
+m = input()
+for k in kanallar:
+    k.yubor(m)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Dars 10:00 da","out":"SMS: Dars 10:00 da\nTelegram: Dars 10:00 da","nom":"namuna"},{"in":"Salom","out":"SMS: Salom\nTelegram: Salom","nom":"qisqa xabar"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class XabarYuboruvchi(ABC):
+    @abstractmethod
+    def yubor(self, matn): ...
+
+class SMS(XabarYuboruvchi):
+    def yubor(self, matn):
+        print("SMS:", matn)
+
+class Telegram(XabarYuboruvchi):
+    def yubor(self, matn):
+        print("Telegram:", matn)
+
+kanallar = [SMS(), Telegram()]
+m = input()
+for k in kanallar:
+    k.yubor(m)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: plaginli chat-bot</h3>
+    <p>Telegram bot uchun <b>plagin tizimi</b> yozing. <code>Buyruq(ABC)</code> shartnomasi: abstrakt <code>nom()</code> va <code>bajar(args: list[str]) -> str</code>. Plaginlar: <code>salom Ism</code> → «Assalomu alaykum, Ism!»; <code>qosh a b ...</code> → sonlar yig‘indisi; <code>teskari soz</code> → so‘z teskari; <code>yordam</code> → barcha buyruq nomlari alifbo tartibida vergul bilan. Bot plaginlarni <b>ro‘yxatdan o‘tkazish</b> (registratsiya) orqali biladi: <code>bot.qosh_plagin(Salom())</code>. Noma’lum buyruq — «Noma’lum buyruq: X»; plagin ichidagi ValueError (masalan, son emas) — «Xato: argumentlar noto‘g‘ri». Kiritish: «stop» gacha qatorlar. <span class="xp">+50 XP</span></p>
+    <p><b>Maslahat:</b> <code>yordam</code> plagini botning o‘ziga havola saqlasin (konstruktorda oladi) — shunda u ro‘yxatdagi barcha plaginlarni ko‘radi.</p>
+    <div class="w-py" data-title="Plaginli bot" data-stdin="salom Aziz\nqosh 2 3 10\nteskari olma\nyordam\nob-havo\nqosh 2 uch\nstop" data-rows="16">
+    <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+
+class Buyruq(ABC):
+    pass   # shartnoma
+
+
+class Bot:
+    def __init__(self):
+        self.plaginlar = {}
+    # qosh_plagin(p) va ishlov(satr)
+
+
+bot = Bot()
+# plaginlarni ro'yxatdan o'tkazing
+while True:
+    satr = input()
+    if satr == "stop":
+        break
+    print(bot.ishlov(satr))
+    </script>
+    <script type="application/json" class="testlar">[{"in":"salom Aziz\nqosh 2 3 10\nteskari olma\nyordam\nob-havo\nqosh 2 uch\nstop","out":"Assalomu alaykum, Aziz!\n15\namlo\nqosh, salom, teskari, yordam\nNoma’lum buyruq: ob-havo\nXato: argumentlar noto‘g‘ri","nom":"namuna"},{"in":"qosh\nsalom Malika\nstop","out":"0\nAssalomu alaykum, Malika!","nom":"argumentsiz qosh"},{"in":"stop","out":"","nom":"bo‘sh"}]</script>
+    <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+
+class Buyruq(ABC):
+    @abstractmethod
+    def nom(self) -> str: ...
+
+    @abstractmethod
+    def bajar(self, args: list) -> str: ...
+
+
+class Salom(Buyruq):
+    def nom(self): return "salom"
+    def bajar(self, args): return f"Assalomu alaykum, {args[0]}!"
+
+class Qosh(Buyruq):
+    def nom(self): return "qosh"
+    def bajar(self, args): return str(sum(int(x) for x in args))
+
+class Teskari(Buyruq):
+    def nom(self): return "teskari"
+    def bajar(self, args): return args[0][::-1]
+
+class Yordam(Buyruq):
+    def __init__(self, bot): self.bot = bot
+    def nom(self): return "yordam"
+    def bajar(self, args): return ", ".join(sorted(self.bot.plaginlar))
+
+
+class Bot:
+    def __init__(self):
+        self.plaginlar = {}
+
+    def qosh_plagin(self, p: Buyruq):
+        self.plaginlar[p.nom()] = p
+
+    def ishlov(self, satr):
+        qismlar = satr.split()
+        nom, args = qismlar[0], qismlar[1:]
+        if nom not in self.plaginlar:
+            return f"Noma’lum buyruq: {nom}"
+        try:
+            return self.plaginlar[nom].bajar(args)
+        except ValueError:
+            return "Xato: argumentlar noto‘g‘ri"
+
+
+bot = Bot()
+for p in (Salom(), Qosh(), Teskari(), Yordam(bot)):
+    bot.qosh_plagin(p)
+while True:
+    satr = input()
+    if satr == "stop":
+        break
+    print(bot.ishlov(satr))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Interfeysdagi <code>double foiz();</code> metodini sinfda qanday yozish kerak?","o":["<code>public double foiz() { ... }</code>","<code>double foiz() { ... }</code>","<code>protected double foiz() { ... }</code>","<code>static double foiz() { ... }</code>"],"a":0,"e":"Interfeys metodlari public; amalga oshirishda kirish huquqini toraytirib bo‘lmaydi."},
+   {"q":"Java 8 dan boshlab interfeysda tanali qaysi metodlar bo‘lishi mumkin?","o":["default va static (Java 9 dan private ham)","Faqat abstract","Faqat final","Konstruktorlar"],"a":0,"e":"Interfeysda konstruktor hech qachon bo‘lmaydi."},
+   {"q":"<code>class Ajdar extends Mavjudot implements Uchuvchi, Suzuvchi</code> — bu qanday?","o":["To‘g‘ri: bitta extends, istalgancha implements","Xato: implements faqat bitta","Xato: extends va implements birga bo‘lmaydi","Xato: tartib teskari bo‘lishi kerak"],"a":0,"e":"extends har doim implements’dan oldin yoziladi."},
+   {"q":"<code>Uchuvchi u = new Ajdar(); u.suz();</code> (Ajdar ikkala interfeysni bajaradi) natijasi?","o":["Kompilyatsiya xatosi","Ajdar suzadi","ClassCastException","Hech narsa"],"a":0,"e":"Kompilyator o‘zgaruvchi turini ko‘radi: Uchuvchi’da suz() yo‘q."},
+   {"q":"Python’da Java interfeysining eng yaqin muqobili qaysi?","o":["<code>abc.ABC</code> + <code>@abstractmethod</code>","<code>@staticmethod</code>","<code>dataclass</code>","<code>interface</code> kalit so‘zi"],"a":0,"e":"Python’da interface kalit so‘zi yo‘q; ABC yoki typing.Protocol ishlatiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Interfeys nima va u qanday e’lon qilinadi?</summary><p>Sinf bajarishi kerak bo‘lgan metodlar shartnomasi: <code>interface Nom { void metod(); }</code>. Undan obyekt yaratilmaydi, sinflar uni implements orqali amalga oshiradi.</p></details>
+    <details class="qa"><summary>Interfeysda qanday a’zolar bo‘lishi mumkin (Java 17)?</summary><p>public abstract metodlar, default va static metodlar (Java 8), private metodlar (Java 9), public static final konstantalar, ichki turlar. Obyekt maydonlari va konstruktor bo‘lmaydi.</p></details>
+    <details class="qa"><summary>Nega interfeys metodini amalga oshirishda public yozish shart?</summary><p>Interfeys metodlari public; Java vorisda kirish huquqini toraytirishga ruxsat bermaydi («weaker access privileges»).</p></details>
+    <details class="qa"><summary>default metod nima uchun qo‘shilgan?</summary><p>Mavjud interfeysga (masalan, Collection’ga forEach, removeIf) yangi metod qo‘shganda eski amalga oshiruvchi sinflar buzilmasligi uchun — tayyor realizatsiya bilan.</p></details>
+    <details class="qa"><summary>Ikki interfeysda bir xil default metod bo‘lsa nima qilinadi?</summary><p>Sinf u metodni qayta yozishi shart; ichida kerakli versiyani <code>Interfeys.super.metod()</code> bilan chaqirish mumkin.</p></details>
+    <details class="qa"><summary>«Interfeysga qarab dasturlash» nimani anglatadi?</summary><p>O‘zgaruvchi, parametr va qaytarish turlarini aniq sinf emas, interfeys bilan e’lon qilish: <code>TolovTizimi t</code>, <code>List&lt;String&gt; r</code>. Bu realizatsiyani almashtirishni osonlashtiradi.</p></details>
+    <details class="qa"><summary>Comparable interfeysining compareTo metodi qanday qiymat qaytarishi kerak?</summary><p>Joriy obyekt oldin tursa — manfiy, teng bo‘lsa — 0, keyin tursa — musbat son.</p></details>
+    <details class="qa"><summary>Interfeys va abstrakt sinf qachon tanlanadi?</summary><p>Turli ierarxiyalardagi sinflarga umumiy qobiliyat kerak bo‘lsa — interfeys; umumiy holat (maydonlar), konstruktor va kodni bo‘lishadigan yaqin «qarindosh» sinflar uchun — abstrakt sinf.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Interfeyslar bilan ishlash»</b> (4 soat). Variantingiz bo‘yicha Java’da kamida <b>2 ta interfeys</b> (bittasida default metod bo‘lsin), ularni turli kombinatsiyada amalga oshiruvchi <b>3 ta sinf</b> va interfeys turidagi ro‘yxat bilan ishlovchi <code>main</code> yozing; sinflardan biri <code>Comparable</code> ni ham amalga oshirsin. Xuddi shu modelni Python’da ABC bilan takrorlang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Transport: Haydaluvchi, Uchuvchi; Avtomobil, Samolyot, Amfibiya (ikkalasi). Saralash — maksimal tezlik bo‘yicha.",
+   "Smartfon ilovalari: Bildirishnoma yuboruvchi, Fon rejimida ishlovchi; Telegram, Kalkulyator, Musiqa pleyeri.",
+   "Bank: Hisob (balans), Kredit beruvchi; Jamg‘arma hisobi, Kredit karta, Debet karta. Saralash — balans bo‘yicha.",
+   "Universitet: O‘qituvchi, Tadqiqotchi; Assistent, Professor, Laborant. Saralash — ish staji bo‘yicha.",
+   "RPG: Sehrgar, Jangchi; Paladin (ikkalasi), Mag, Ritsar. Saralash — daraja bo‘yicha.",
+   "Aqlli uy: Yoqiluvchi, Sozlanuvchi (harorat/yorug‘lik); Lampa, Konditsioner, Televizor.",
+   "Onlayn do‘kon: Chegirmali, Yetkaziladigan; Kitob, Elektron kitob, Muzlatgich. Saralash — narx bo‘yicha.",
+   "Hayvonot bog‘i: Yuguruvchi, Suzuvchi, Uchuvchi; Pingvin, Burgut, Gepard. Saralash — vazn bo‘yicha.",
+   "Fayllar: O‘qiluvchi, Yoziluvchi; Matn fayli, Faqat o‘qish uchun PDF, Log fayli. Saralash — hajm bo‘yicha.",
+   "Sport: Jamoaviy, Olimpiya sporti; Futbol, Shaxmat, Basketbol.",
+   "Shakllar: Yuzali, Chiziladigan; Doira, Kvadrat, Uchburchak. Saralash — yuza bo‘yicha.",
+   "Xodimlar: Maosh oluvchi, Bonus oluvchi; Dasturchi, Menejer, Stajyor. Saralash — maosh bo‘yicha."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>2 ta interfeys (default metod bilan), 3 ta sinf to‘g‘ri amalga oshirgan; dastur kompilyatsiya bo‘ladi va ishlaydi</td><td>2</td></tr>
+    <tr><td>Interfeys turidagi ro‘yxat va polimorf chaqiruvlar; Comparable bilan saralash</td><td>1</td></tr>
+    <tr><td>Python’dagi ABC varianti</td><td>1</td></tr>
+    <tr><td>Hisobot: natija ekran rasmlari, interfeys/abstrakt sinf tanlovi asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Interfeys</b>Shartnoma: «nima qilish kerak». Obyekti yaratilmaydi.</div>
+    <div><b>implements</b>Bir sinf — istalgancha interfeys; metodlar public bo‘lishi shart.</div>
+    <div><b>A’zolar</b>abstract, default, static, private metodlar; public static final konstantalar.</div>
+    <div><b>Polimorfizm</b>Interfeys turidagi o‘zgaruvchi va massiv istalgan amalga oshiruvchi obyektni saqlaydi.</div>
+    <div><b>Interfeysga qarab</b>Kod aniq sinflarni emas, shartnomani biladi — yangi realizatsiya qo‘shish oson.</div>
+    <div><b>Comparable</b>compareTo: manfiy / 0 / musbat; Collections.sort shunga tayanadi.</div>
+    <div><b>Python</b>ABC + @abstractmethod; protokollar: __lt__, __iter__, __len__, __contains__.</div>
+  </div>
+</section>
