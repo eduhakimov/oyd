@@ -1,0 +1,1892 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第7讲 构造器和破坏器  对象导向的编程语言</title>
+<meta name="description" content="在游戏中，你点击&quot;新英雄&quot;按，即刻就会出现一个名字，第一级，100马力和空库存的角色. 输入的代码是构造者. 当你离开游戏时，你必须关闭存储文件，切断服务器连接. 这是资源管理. 这是一个教程中的目标">
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
+<link rel="canonical" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html">
+<meta name="theme-color" content="#140A26">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:wght@400;600&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('oy26:theme')||'dark')}catch(e){}</script>
+<script src="../../sayt.js" data-ks-ulangan></script>
+<style>
+/* ===== Kompyuter grafikasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px;overflow-wrap:anywhere}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.topbar .brand{min-width:0;flex:0 1 auto;overflow:hidden}.topbar .brand>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.topbar .brand .logo{flex:none}.topbar .actions{flex:none}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:26px}
+.pager a{display:block;min-width:0;overflow-wrap:anywhere;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+@media (max-width:480px){.pager{grid-template-columns:minmax(0,1fr)}.pager .ph{display:none}.pager a.next{text-align:left}}
+.checklist li{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}.checklist li>*{min-width:0}.checklist li .pts{min-width:0}.checklist li code{white-space:normal}.checklist li>.ct{flex:1 1 0;min-width:0}
+.pager a b{overflow-wrap:anywhere}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* telefon (375px) uchun himoya — vidjet ichidagi flex/grid bolalari toshmasin */
+.sec-head>div{min-width:0}.sec .card div,.sec .card label{min-width:0}.sec .card select,.sec .card input,.sec .card textarea{min-width:0;max-width:100%}.hook{overflow-wrap:anywhere}
+/* 390px: uzun variant/identifikatorlar katakni kengaytirmasin (tarjima-4 QA) */
+.ord-list{grid-template-columns:minmax(0,1fr)}
+.ord-list li>*{min-width:0}.ord-list li .t{min-width:0;overflow-wrap:anywhere}
+.q-opts{grid-template-columns:minmax(0,1fr)}
+.q-opt{min-width:0;overflow-wrap:anywhere}
+
+:root{--code-bg:#0B1020;--code-line:#1B2440}
+/* --- statik kod bloklari --- */
+pre.code,pre.pe-static{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--code-bg);border:1px solid var(--code-line);color:#E6EAFF;font:14px/1.6 var(--f-mono);overflow:auto;white-space:pre;tab-size:4}
+pre.code .cap,.code-cap{display:block;font:600 11px/1 var(--f-mono);color:#7A84A8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.tc{color:#6B7699;font-style:italic}.ts{color:#FDE68A}.tk{color:#C4B5FD;font-weight:600}.tb{color:#5EEAD4}.tn{color:#FDBA74}
+/* terminal ko'rinishidagi natija */
+.term{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:#05080F}
+.term .tbar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#0E1426;font:600 12px var(--f-mono);color:#7A84A8}
+.term .tbar i{width:10px;height:10px;border-radius:50%;background:#FF5F57}.term .tbar i:nth-child(2){background:#FEBC2E}.term .tbar i:nth-child(3){background:#28C840}
+.term .tbar span{margin-left:8px}
+.term pre{margin:0;padding:12px 16px;color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap}
+
+/* --- Python vidjeti --- */
+.pyw .pe-wrap{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:var(--code-bg);font:14px/1.55 var(--f-mono)}
+.pe-gut{flex:0 0 auto;padding:.65em .55em;text-align:right;color:#4B5577;background:#080D1C;user-select:none;overflow:hidden;min-width:2.6em}
+.pe-gut span{display:block;line-height:1.55}
+.pe-box{position:relative;flex:1;min-width:0}
+.pe-hl,.pe-ta{position:absolute;inset:0;margin:0;padding:.65em .9em;font:inherit;line-height:1.55;white-space:pre;overflow:auto;tab-size:4;border:0;letter-spacing:0;word-spacing:0}
+.pe-hl{color:#E6EAFF;pointer-events:none}
+.pe-ta{background:transparent;color:transparent;caret-color:var(--accent);resize:none;outline:none;-webkit-text-fill-color:transparent}
+.pe-ta::selection{background:rgba(var(--accent-rgb),.25);-webkit-text-fill-color:#fff}
+.pe-wrap:focus-within{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+.pe-stdin{margin-top:10px}
+.pe-stdin label{display:block;font-size:.85rem;color:var(--text-2);margin-bottom:4px}
+.pe-stdin label small{color:var(--muted)}
+.pe-stdin textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:14px/1.5 var(--f-mono);padding:8px 10px;resize:vertical}
+.pe-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px}
+.pe-bar .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent));color:var(--bg);border-color:transparent;font-weight:700}
+.py-holat{font-size:.85rem;color:var(--muted);font-family:var(--f-mono)}
+.pe-out{margin:0;min-height:2.6em;max-height:340px;overflow:auto;padding:10px 14px;border-radius:12px;background:#05080F;border:1px solid var(--code-line);color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+.pe-out .pe-err{color:#FF8FA3}.pe-out .pe-in{color:#FACC15}.pe-ph{color:#4B5577;font-style:italic}
+.pe-hint{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35);font-size:.94rem}
+.pe-hint .pe-q{color:var(--warn);font-weight:600}
+.pe-gui{margin-top:12px}
+.pe-turtle{display:block;margin:12px auto 0;max-width:100%;border-radius:12px;border:1px solid var(--line-2);background:#fff}
+.pe-tests{margin-top:10px}
+.pe-tsum{padding:10px 14px;border-radius:12px;font-weight:600;margin-bottom:8px}
+.pe-tsum.ok{background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.45);color:var(--ok)}
+.pe-tsum.no{background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.4);color:var(--bad)}
+details.pe-t{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--surface)}
+details.pe-t summary{cursor:pointer;padding:8px 12px;font-weight:600}
+details.pe-t.ok summary{color:var(--ok)}details.pe-t.no summary{color:var(--bad)}
+details.pe-t div{padding:0 12px 10px;display:grid;gap:4px}
+details.pe-t code{display:block;white-space:pre-wrap;padding:6px 10px;color:var(--text)}
+/* qadamma-qadam */
+.pe-iz{margin-top:14px;border:1px solid var(--line-2);border-radius:14px;padding:12px;background:var(--surface)}
+.iz-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.iz-n{font:600 .85rem var(--f-mono);color:var(--accent)}
+.iz-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.iz-grid{grid-template-columns:1fr}}
+.iz-kod{max-height:320px;overflow:auto;border-radius:10px;background:var(--code-bg);padding:8px 0;font:13.5px/1.6 var(--f-mono);color:#E6EAFF}
+.iz-l{display:flex;gap:10px;padding:0 10px;border-left:3px solid transparent;white-space:pre}
+.iz-l code{background:none;padding:0;color:inherit;font:inherit}
+.iz-l.on{background:rgba(var(--accent-rgb),.14);border-left-color:var(--accent)}
+.iz-l.on .iz-no:before{content:"➜ ";color:var(--accent)}
+.iz-no{color:#4B5577;min-width:2.4em;text-align:right;user-select:none}
+.iz-stek{font-size:.85rem;color:var(--text-2);margin-bottom:6px}
+.iz-var{width:100%;border-collapse:collapse;font:13px var(--f-mono)}
+.iz-var th,.iz-var td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.iz-var th{background:var(--surface-2);font-family:var(--f-body);font-size:.8rem}
+.iz-var tr.yangi td{background:rgba(250,204,21,.14);transition:background .3s}
+.iz-var tr.glob td{background:var(--surface-2);color:var(--muted);font-size:.75rem}
+.iz-lab{margin:8px 0 4px;font-size:.8rem;color:var(--muted)}
+.iz-out{margin:0;padding:8px 10px;border-radius:8px;background:#05080F;color:#CFFFE3;font:13px/1.5 var(--f-mono);min-height:2em;max-height:140px;overflow:auto;white-space:pre-wrap}
+.iz-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.iz-nav input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+/* tkinter oynasi */
+.tk-oyna{display:inline-block;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid #9aa3b5;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#f0f0f0;color:#111;font:14px "Segoe UI",system-ui,sans-serif;margin:0 12px 12px 0;vertical-align:top}
+.tk-sarl{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:6px 10px;background:#fff;border-bottom:1px solid #d5d8de;font-size:12.5px}
+.tk-b{display:flex;gap:12px}.tk-b i{display:block;width:10px;height:10px;border-radius:2px;border:1.5px solid #666}.tk-b i:last-child{border-color:#c33}
+.tk-ich{padding:10px;min-width:220px;min-height:60px;box-sizing:border-box;position:relative}
+.tk-ich.tk-grid,.tk-frame.tk-grid{display:grid;align-items:center;justify-items:start}
+.tkw{box-sizing:border-box;font:inherit;color:inherit}
+.tk-label{padding:2px 4px}
+.tk-btn{padding:5px 14px;border:1px solid #adadad;border-radius:3px;background:#e1e1e1;color:#111;cursor:pointer}
+.tk-btn:hover{background:#e5f1fb;border-color:#0078d7}.tk-btn:active{background:#cce4f7}
+.tk-entry,.tk-text,.tk-list,.tk-check input{font:inherit}
+.tk-entry{padding:4px 6px;border:1px solid #7a7a7a;background:#fff;color:#111;border-radius:2px}
+.tk-text{border:1px solid #7a7a7a;background:#fff;color:#111;padding:4px;min-width:30ch}
+.tk-list{border:1px solid #7a7a7a;background:#fff;color:#111;min-width:16ch}
+.tk-frame{display:block;padding:2px}
+.tk-lframe{border:1px solid #c6c6c6;border-radius:4px;padding:14px 8px 8px;position:relative;margin-top:8px}
+.tk-lframe:before{content:attr(data-t);position:absolute;top:-9px;left:8px;background:#f0f0f0;padding:0 4px;font-size:12px}
+.tk-check{display:inline-flex;align-items:center;gap:2px;cursor:pointer}
+.tk-canvas{border:1px solid #bbb;background:#fff}
+/* Z-avlod elementlari */
+.hook{position:relative;margin:4px 0 22px;padding:18px 20px 18px 64px;border-radius:18px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(167,139,250,.12));border:1px solid rgba(var(--accent-rgb),.28)}
+.hook:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;position:absolute;left:18px;top:16px;font-size:28px}
+.hook b.q{display:block;font-family:var(--f-display);font-size:1.08rem;margin-bottom:4px}
+.hook p{margin:.2em 0 0}
+.minut{margin:22px 0;padding:18px 20px;border-radius:18px;border:1px dashed rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.05)}
+.minut h4{margin:0 0 8px;font-family:var(--f-mono);color:var(--accent);font-size:.95rem;letter-spacing:.04em}
+.minut ol{margin:0;padding-left:1.3em}.minut li{margin:4px 0}
+.hayot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.hayot>div{padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.hayot>div b{display:block;margin-bottom:4px}
+.hayot>div .e{font-size:1.6rem;line-height:1;display:block;margin-bottom:6px}
+.pyto{display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:12px 16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.pyto:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;font-size:26px;line-height:1}
+.pyto p{margin:0}
+.xp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.4);color:var(--warn);font:700 .8rem var(--f-mono)}
+.boss{margin:26px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(135deg,rgba(255,92,122,.12),rgba(167,139,250,.14));border:1px solid rgba(255,92,122,.35)}
+.boss h3{margin-top:0}
+.boss h3:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;margin-right:.35em;}
+.xarita{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.xarita a,.xarita div{display:block;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text)}
+.xarita small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:.75rem}
+@media (max-width:600px){.pe-out{font-size:13px}.pyw .pe-wrap{font-size:13px}.hook{padding-left:54px}}
+
+/* --- SQL va veb vidjetlari --- */
+.sql-out{margin-top:4px}.sql-nat{margin:0}.sql-nat table{font:13.5px var(--f-mono)}.sql-nat td,.sql-nat th{padding:6px 10px}
+.sql-n{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}.nul{color:var(--muted)}
+.sql-jad{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem}
+.web-tab{display:flex;gap:6px;margin-bottom:8px}
+.web-natija{display:block;width:100%;border:1px solid var(--line-2);border-radius:12px;background:#fff}
+.web-t{padding:6px 12px;border-radius:10px;margin:4px 0;font-size:.92rem}.web-t.ok{color:var(--ok);background:rgba(var(--accent-rgb),.06)}.web-t.no{color:var(--bad);background:rgba(255,92,122,.06)}
+/* 390px: uzun so'z/identifikatorlar chiqib ketmasin (tarjima-4 QA) */
+.minut li{overflow-wrap:anywhere}
+
+/* --- Moslashuvchanlik himoyasi (telefon 360px dan katta monitorgacha) --- */
+img,video,canvas,iframe{max-width:100%}
+img,video{height:auto}
+.sec{min-width:0;overflow-wrap:break-word}
+.sec .widget,.sec .card,.sec figure,.sec .tabs,.sec .grid>*{min-width:0;max-width:100%}
+.sec .widget,.sec figure{overflow-x:auto}
+.sec button,.sec .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.sec code,.sec kbd,.sec .menu{overflow-wrap:anywhere}
+.sec table{max-width:100%}
+.sec svg{max-width:100%}
+@media (max-width:820px){.sec [style*="width:"]{max-width:100%}.sec pre{max-width:100%}}
+@media (max-width:480px){.steps .st-check{flex:0 1 auto;white-space:normal;text-align:center}.steps>li{flex-wrap:wrap}.sec select{max-width:100%;min-width:0}}
+
+/* «RPG fentezi — qahramonlar olami» mavzusi */
+:root{--accent:#FBBF24;--accent-2:#34D399;--accent-rgb:251,191,36;--bg:#140A26;--bg-2:#1D1035;--text:#F5EEDC;--text-2:#CBBFA4;--muted:#8E8270;--code-bg:#0B1020;--code-line:#1B2440;--surface:rgba(255,255,255,.05);--surface-2:rgba(255,255,255,.085);--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);
+  --ok:#34D399;--bad:#FB7185;--warn:#FBBF24;--info:#60A5FA;
+  --f-display:"Cinzel","Segoe UI",system-ui,sans-serif;--f-body:"Lora","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--f-mono:"Fira Code",Consolas,Menlo,monospace}
+[data-theme="light"]{--accent:#7C2D12;--accent-2:#047857;--accent-rgb:124,45,18;--bg:#FBF5E6;--bg-2:#F2E8D0;--text:#21160A;--text-2:#584633;--muted:#8A7860;--code-bg:#0F172A;--code-line:#1B2440;--surface:#FFFFFF;--surface-2:rgba(0,0,0,.035);--line:rgba(20,30,60,.12);--line-2:rgba(20,30,60,.22);
+  --ok:#059669;--bad:#DC2626;--warn:#B45309;--info:#2563EB}
+body{background-image:radial-gradient(1000px 480px at 80% -10%,rgba(167,139,250,.18),transparent 60%),radial-gradient(700px 360px at 0% 40%,rgba(251,191,36,.08),transparent 60%);background-attachment:fixed}
+.brand .logo{background:linear-gradient(135deg,var(--accent),var(--accent-2))!important;color:var(--bg)!important;font-weight:800}
+.hero h1{font-size:clamp(1.6rem,3.4vw,2.6rem)!important;line-height:1.15}
+.hero h1.uzun{font-size:clamp(1.35rem,2.6vw,2.05rem)!important}
+code{color:var(--accent)}
+.pyto:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat}
+.pe-bar .btn.primary{color:#fff}
+[data-theme="dark"] .pe-bar .btn.primary{color:var(--bg)}
+
+
+/* QA-mobil (2026-11): tor ekranda gorizontal toshishning oldini olish */
+@media (max-width:640px){
+  .sec select,.widget select{max-width:100%!important;min-width:0!important}
+  .sec :not(pre)>code{overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+  .sec pre{max-width:100%!important;overflow-x:auto}
+  .sec svg{max-width:100%;height:auto}
+  .q-opt,.btn{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+  .pager{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .pager a{min-width:0;overflow-wrap:anywhere}
+  .checklist li{flex-wrap:wrap}
+  .sec li,.sec p{overflow-wrap:break-word}
+  /* QA-mobil-2 */
+  /* QA-mobil-4 */ .sec div,.sec pre,.sec label,.sec section{min-width:0}
+  /* QA-mobil-3 */ .sec .card>*,.sec .card svg,.sec label,.sec h5,.sec li{max-width:100%;box-sizing:border-box}
+  .sec .card [style*="grid"],.sec .card [class$="-cov"],.sec .card [class$="-pat"]{grid-template-columns:minmax(0,1fr)!important}
+  .sec .card table:not(.table-wrap table){display:block;overflow-x:auto;max-width:100%}
+  .sec [class*="tab"]:not(table):not(tbody):not(tr):not(td){flex-wrap:wrap}
+  .sec .card,.sec .widget{max-width:100%;min-width:0}
+}
+
+</style>
+<link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html">
+</head>
+<body data-prog="oyd">
+<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "oyd", "title": "设计师和破坏者", "lead": "在游戏中，只要点击\"新英雄\"，就会出现一个名字，第一等级，100马力和空库存的角色. <b>设计师</b>当你退出游戏时，存储文件会被关闭，服务器连接也会被切断. <b>资源管理</b>在这个课程中，你将学习 Java 实例中的对象生成和分离过程，与 C++ 的构造器进行比较，并在此页面上测试 Python 中的概念.", "duration": "2 个学时（80 分钟）", "goals": ["解释什么是构造函数，它与简单方法的区别以及如何使用new运算符.", "standart, parametrsiz, parametrli va nusxa konstruktorlarini yozib, ularni this(...) bilan zanjirlay olasiz", "您可以定义一个字段初始化器，一个初始化块，一个静态块和一个构造器的执行顺序.", "Java’da destruktor yo‘qligini, Garbage Collector qanday ishlashini va finalize() nima uchun eskirganini tushuntira olasiz", "使用 try-with-resources 和 AutoCloseable 可安全地关闭文件，连接等资源", "你可以将 C++ 的构造器和 RAII 和 Python 中的 __init__， __del__ 和 with 结构与 Java 相比较"], "plan": ["研究构造者的类型，对象的恢复方法", "查看资源管理原则"], "file": "07_Konstruktorlar_va_destruktorlar.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象的编程语言</span></a>
+  <span class="crumb">/ 讲座课程 / 第7讲</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="目录">
+  <div class="toc-title">目录</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">掌握程度：<span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">演讲课程 · OOP · Java 和 C#</span>
+  <h1>设计师和破坏者</h1>
+  <p class="lead">在游戏中，只要点击"新英雄"，就会出现一个名字，第一等级，100马力和空库存的角色. <b>设计师</b>当你退出游戏时，存储文件会被关闭，服务器连接也会被切断. <b>资源管理</b>在这个课程中，你将学习 Java 实例中的对象生成和分离过程，与 C++ 的构造器进行比较，并在此页面上测试 Python 中的概念.</p>
+  <div class="meta">
+    <span class="chip">：双册： <b>第七次报告</b></span>
+    <span class="chip">⏱ <b>2个学术小时 （80分钟）</b></span>
+    <span class="chip">🛡 <b>类 = 英雄</b> · 调查</span>
+    <span class="chip">出生和告别</span>
+  </div>
+  <div class="num">07</div>
+</header>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>解释什么是构造函数，它与简单方法的区别以及如何使用new运算符.</li><li>standart, parametrsiz, parametrli va nusxa konstruktorlarini yozib, ularni this(...) bilan zanjirlay olasiz</li><li>您可以定义一个字段初始化器，一个初始化块，一个静态块和一个构造器的执行顺序.</li><li>Java’da destruktor yo‘qligini, Garbage Collector qanday ishlashini va finalize() nima uchun eskirganini tushuntira olasiz</li><li>使用 try-with-resources 和 AutoCloseable 可安全地关闭文件，连接等资源</li><li>你可以将 C++ 的构造器和 RAII 和 Python 中的 __init__， __del__ 和 with 结构与 Java 相比较</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>研究构造者的类型，对象的恢复方法</li><li>查看资源管理原则</li></ol></div></div><div class="pyto"><p>两个黄金规则： <b>1)</b> 构造者可以把一个物体完全准备好，而半准备好的英雄则不能参加战斗. <b>2)</b> 谁打开了资源，谁也会关闭它：在Java中 <code>尝试 （_）</code>在 Python 中 <code>在</code>在C++中，这是一个破坏者.</p></div></section>
+<div class="hook"><b class="q">英雄是如何出生和死亡的？</b><p>在RPG游戏中，你创造了一个新角色：名字是·阿尔波米什 （Alpomish），等级是战士. 画面上他已经拥有100马力，1级和一把剑了. 没有人手写过"hp为100". <b>设计师</b> 现在，反面的问题是：当英雄被删除时，谁会回收它所拥有的存储？ <b>破坏者</b> 在Java中，我们没有. <b>垃圾收集器</b> 和第 <b>尝试与资源</b> 今天，我们将探讨一个物体生命的两个终点 - 开始和结束.</p></div>
+
+<section class="sec" data-toc="关键术语" data-sub="术语表">
+  <h2>关键术语</h2>
+  <p class="lead-p">首先，请记住这个词的意思，然后点击查看.</p>
+  <div class="w-flip" data-title="10 个核心术语"><script type="application/json">
+  [
+   {"t":"Konstruktor (constructor)","d":"在创建对象时 （<code>新的</code>） 是一个自动调用的特殊块. 名称与类名相同，没有返回类型. 它的任务是将对象恢复到原始状态."},
+   {"t":"标准构造器 （默认构造器）","d":"如果类中没有构造函数，那么编译器将是一个空的构造函数.只要输入一个构造函数，它就会消失."},
+   {"t":"Parametrli konstruktor","d":"Qiymatlarni argument sifatida qabul qiladigan konstruktor: <code>new Qahramon(\"Alpomish\", 100)</code>."},
+   {"t":"重载构造器 （过载）","d":"在一个类中，有多个参数的构造器，它们的参数数量或类型不同."},
+   {"t":"this(...) zanjiri","d":"在构造器中调用同类的另一个构造器.在 Java 24 之前，它必须是构造器中的第一个命令 （Java 25， JEP 513 允许以前不引用对象的简单命令）."},
+   {"t":"复制构造器 （copy constructor）","d":"构造函数是指一个类中的另一个对象，并将其复制. 在Java中它可以手写，在C++中也可以编译."},
+   {"t":"Initsializatsiya bloki","d":"Sinf ichidagi <code>{ ... }</code> (har bir obyekt uchun) yoki <code>static { ... }</code> (sinf yuklanganda bir marta) bloki."},
+   {"t":"Destruktor (destructor)","d":"Obyekt yo‘q qilinayotganda chaqiriladigan maxsus metod. C++’da <code>~Sinf()</code>. Java’da destruktor yo‘q."},
+   {"t":"垃圾收集器 （GC）","d":"这是一个自动释放对象内存的 JVM 部件，它无法从任何地方访问. JVM 自行决定何时启动."},
+   {"t":"try-with-resources / AutoCloseable","d":"Java 7 dan beri: <code>try (Resurs r = ...) { }</code> — blok tugashi bilan <code>r.close()</code> albatta chaqiriladi. Resurs sinfi <code>AutoCloseable</code> interfeysini amalga oshiradi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="构造器类型" data-sub="主题 7.1">
+  <h2>研究构造者的类型，对象的恢复方法</h2>
+  <p class="lead-p">在第2报告中 <code>新的</code> 现在我们来看一下 <code>新的</code> 打开里面的东西：JVM将存储空间，用标准值填写字段，然后 <b>设计师</b>构造器是对象的出生地.</p>
+
+  <div class="callout def"><span class="ct">定义</span><p><strong>设计人员</strong> 是一个自动调用类对象创建时，给该对象的字段提供初始值的特殊成员. 在Java中：名称与类名 <b>完全相同的</b>, <b>没有返回类型</b> （包括 <code>没有空白</code> 没有），但 <code>新的</code> 现在我们可以通过</p></div>
+
+<pre class="code"><span class="code-cap">Main.java — birinchi konstruktor</span><span class="tk">class</span> <span class="tb">Qahramon</span> {
+    <span class="tb">String</span> ism;
+    <span class="tk">int</span> daraja;
+    <span class="tk">int</span> hp;
+
+    <span class="tb">Qahramon</span>(<span class="tb">String</span> ism) {          <span class="tc">// konstruktor: nomi = sinf nomi, qaytarish turi yo‘q</span>
+        <span class="tk">this</span>.ism = ism;             <span class="tc">// this.ism — maydon, ism — parametr</span>
+        <span class="tk">this</span>.daraja = <span class="tn">1</span>;
+        <span class="tk">this</span>.hp = <span class="tn">100</span>;
+        <span class="tb">System</span>.out.println(ism + <span class="ts">" maydonga tushdi!"</span>);
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Qahramon</span> q = <span class="tk">new</span> <span class="tb">Qahramon</span>(<span class="ts">"Alpomish"</span>);
+        <span class="tb">System</span>.out.println(q.ism + <span class="ts">": "</span> + q.daraja + <span class="ts">"-daraja, "</span> + q.hp + <span class="ts">" HP"</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台 （javac 主.java &amp;&amp; 在Java中：</span></div><pre>果树已经落地了！</pre></div>
+  <p><code>this.ism = 名字</code> 注意：如果参数名称与字段名称相同，则该参数将隐藏字段. <code>这里</code> 是当前正在创建的对象，所以 <code>这个名字</code> 平面，普通 <code>名字</code> 这个参数</p>
+
+  <div class="table-wrap"><div class="cap">表7.1. 构造方法与简单方法的区别</div>
+  <table><thead><tr><th>标志</th><th>设计人员</th><th>简单方法</th></tr></thead><tbody>
+    <tr><td>名称</td><td>与类名称完全相同</td><td>任意 （通常是动词： <code>hujum()</code>)</td></tr>
+    <tr><td>返回类型</td><td>没有 （甚至 <code>没有空白</code> 没有）</td><td>强制： <code>没有空白</code>, <code>这里</code>, …</td></tr>
+    <tr><td>何时调用</td><td>只有 <code>新的</code> 在一次</td><td>随时随地使用</td></tr>
+    <tr><td>是否可以继承</td><td>没有 （但 <code>超级的</code> （本文标题为</td><td>是 （可以重写）</td></tr>
+    <tr><td>修饰器</td><td><code>公开/ 保护/ 私有</code>; <code>静态的</code>, <code>最后一个</code>, <code>摘要 的</code> 不可能</td><td>所有可以</td></tr>
+  </tbody></table></div>
+
+  <h3>1 类 . 标准 （默认） 构造器</h3>
+  <p>如果类中 <b>没有</b> 如果没有写出构造函数，编译器会自行添加一个无参数的构造函数. <b>标准值</b>得到： 数字 <code>0</code>, <code>这里是 boolean</code> — <code>错误的</code>, <code>查尔</code> — <code>'\u0000'</code>，链接 （对象） 类型 <code>没有 null</code>.</p>
+<pre class="code"><span class="code-cap">Standart konstruktor va standart qiymatlar</span><span class="tk">class</span> <span class="tb">Buyum</span> {
+    <span class="tb">String</span> nom;        <span class="tc">// null</span>
+    <span class="tk">int</span> narx;          <span class="tc">// 0</span>
+    <span class="tk">double</span> ogirlik;    <span class="tc">// 0.0</span>
+    <span class="tk">boolean</span> sehrli;    <span class="tc">// false</span>
+    <span class="tc">// konstruktor yozilmagan — kompilyator Buyum() { } qo‘shadi</span>
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Buyum</span> b = <span class="tk">new</span> <span class="tb">Buyum</span>();
+        <span class="tb">System</span>.out.println(b.nom + <span class="ts">" | "</span> + b.narx + <span class="ts">" | "</span> + b.ogirlik + <span class="ts">" | "</span> + b.sehrli);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>null.0 没有错误</pre></div>
+  <div class="callout warn"><span class="ct">注意： 失踪的构造器</span><p>编译器现在可以使用一个标准的构造函数 <b>没有添加</b>. 此后 ， <code>新英雄 （）</code> 如果你需要一个没有参数的选项，那就自己写.</p></div>
+
+  <h3>23型. 无参数和参数构造器，重载</h3>
+  <p>一个类可以有多个构造器 ，它们因参数的数量或类型而异 （<b>过载</b>为了避免写重复代码 ，它们可以相互连接 . <code>这里</code> 他会通过最完整的构造者来调用"基本"，然后让其余的人把工作交给他.</p>
+<pre class="code"><span class="code-cap">Konstruktorlar zanjiri: this(...)</span><span class="tk">class</span> <span class="tb">Qahramon</span> {
+    <span class="tk">private</span> <span class="tb">String</span> ism;
+    <span class="tk">private</span> <span class="tb">String</span> sinf;
+    <span class="tk">private</span> <span class="tk">int</span> hp;
+
+    <span class="tb">Qahramon</span>() {                              <span class="tc">// parametrsiz</span>
+        <span class="tk">this</span>(<span class="ts">"Nomsiz"</span>, <span class="ts">"Jangchi"</span>);            <span class="tc">// → 2 parametrli</span>
+        <span class="tb">System</span>.out.println(<span class="ts">"  [parametrsiz] tugadi"</span>);
+    }
+    <span class="tb">Qahramon</span>(<span class="tb">String</span> ism, <span class="tb">String</span> sinf) {       <span class="tc">// 2 parametrli</span>
+        <span class="tk">this</span>(ism, sinf, <span class="tn">100</span>);                 <span class="tc">// → 3 parametrli</span>
+        <span class="tb">System</span>.out.println(<span class="ts">"  [2 parametrli] tugadi"</span>);
+    }
+    <span class="tb">Qahramon</span>(<span class="tb">String</span> ism, <span class="tb">String</span> sinf, <span class="tk">int</span> hp) {   <span class="tc">// asosiy konstruktor</span>
+        <span class="tk">this</span>.ism = ism;
+        <span class="tk">this</span>.sinf = sinf;
+        <span class="tk">this</span>.hp = hp;
+        <span class="tb">System</span>.out.println(<span class="ts">"  [asosiy] "</span> + ism + <span class="ts">" ("</span> + sinf + <span class="ts">", "</span> + hp + <span class="ts">" HP)"</span>);
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">System</span>.out.println(<span class="ts">"1) new Qahramon()"</span>);
+        <span class="tk">new</span> <span class="tb">Qahramon</span>();
+        <span class="tb">System</span>.out.println(<span class="ts">"2) new Qahramon(\"Barchinoy\", \"Sehrgar\", 80)"</span>);
+        <span class="tk">new</span> <span class="tb">Qahramon</span>(<span class="ts">"Barchinoy"</span>, <span class="ts">"Sehrgar"</span>, <span class="tn">80</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>1） 新英雄 （（（） [主] 没有名字 （战士，100马力） [2参数]结束[无参数]结束 2） 新英雄 （（"Barchinoy"， "魔术师"， 80） [主] Barchinoy （魔术师，80马力）</pre></div>
+  <p>查看结果的顺序：调用 <b>从上到下</b> （没有参数 → 有 2 个参数 → 主要） 但行 <b>逆向的</b> 结果是 ， 因为每个构造符都在 <code>这里</code> 这就像连串的电话：你给你奶奶一个任务，你给你一个任务. 你完成后，轮到你的母亲了.</p>
+
+  <h3>4 类 . 副本构造器 （copy constructor）</h3>
+  <p>有时 ，当前对象的 <b>独立副本</b> 在游戏中，你需要一个模拟角色的现状 （例如： 存储点）. 在Java中，你必须编写一个构造器来接收这个类对象. 如果它包含了一个变量，比如库存，那么你也可以将其添加到当前位置. <b>进行深度复制</b> 不然，两个英雄就会分开一个库存.</p>
+<pre class="code"><span class="code-cap">Yuza va chuqur nusxa</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
+<span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">class</span> <span class="tb">Qahramon</span> {
+    <span class="tb">String</span> ism;
+    <span class="tb">List</span>&lt;<span class="tb">String</span>&gt; inventar = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;();
+
+    <span class="tb">Qahramon</span>(<span class="tb">String</span> ism) { <span class="tk">this</span>.ism = ism; }
+
+    <span class="tb">Qahramon</span>(<span class="tb">Qahramon</span> boshqa) {                          <span class="tc">// nusxa konstruktori</span>
+        <span class="tk">this</span>.ism = boshqa.ism;
+        <span class="tk">this</span>.inventar = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;(boshqa.inventar); <span class="tc">// CHUQUR nusxa</span>
+        <span class="tc">// this.inventar = boshqa.inventar;              // YUZA nusxa bo‘lardi</span>
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Qahramon</span> asl = <span class="tk">new</span> <span class="tb">Qahramon</span>(<span class="ts">"Alpomish"</span>);
+        asl.inventar.add(<span class="ts">"Qilich"</span>);
+        <span class="tb">Qahramon</span> saqlangan = <span class="tk">new</span> <span class="tb">Qahramon</span>(asl);      <span class="tc">// saqlash nuqtasi</span>
+        asl.inventar.add(<span class="ts">"Qalqon"</span>);
+        <span class="tb">System</span>.out.println(<span class="ts">"Asl:       "</span> + asl.inventar);
+        <span class="tb">System</span>.out.println(<span class="ts">"Saqlangan: "</span> + saqlangan.inventar);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>原创： [剑，盾牌] 保存： [剑]</pre></div>
+  <p>如果我们使用注释中的，那么这两行都是 <code>[Qilich, Qalqon]</code> 两个对象是一个 <code>在 ArrayList</code> 现在，我们可以说这是一件非常有趣的事情.</p>
+
+  <h3>5类私人设计师和记录</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">私人设计师</h4><p style="margin:0">从外部 <code>新的</code> 只有在两种情况下. <code>静态的</code> 一个辅助的方法类 （例如， <code>在 java.lang.Math</code> （本文标题： 没有） <b>辛格尔顿</b> 整个程序中的一个对象 （在第12报告中）.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">记录 （Java 16+）</h4><p style="margin:0"><code>record Nuqta(int x, int y) { }</code> — kompilyator maydonlar, konstruktor, <code>equals</code>, <code>toString</code> ni o‘zi yaratadi. Tekshiruv uchun <b>ixcham konstruktor</b> yoziladi: <code>Nuqta { if (x &lt; 0) throw new IllegalArgumentException(); }</code>.</p></div>
+  </div>
+
+  <h3>恢复原始状态的方法和程序</h3>
+  <p>字段不是唯一可以赋值的地方.在Java中，有四个位置，它们是 <b>在严格的</b> 在：</p>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">1</div><h4>静态块和静态字段</h4><p>类型 <b>首次使用</b>在整个程序中只有一次.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Standart qiymatlar</h4><p>每一个 <code>新的</code> 在：所有字段为 0 / false / null</p></div>
+    <div class="feature"><div class="ic">3</div><h4>域启动器和 { } 块</h4><p>从上到下，按照文字的顺序.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Konstruktor tanasi</h4><p>最后一个. （在继承过程中，他之前的是类构造者.）</p></div>
+  </div>
+<pre class="code"><span class="code-cap">Initsializatsiya tartibi</span><span class="tk">class</span> <span class="tb">Ajdar</span> {
+    <span class="tk">static</span> <span class="tk">int</span> soni;
+    <span class="tk">static</span> { <span class="tb">System</span>.out.println(<span class="ts">"1) static blok: Ajdar sinfi yuklandi"</span>); }
+
+    <span class="tb">String</span> ism = ismBer();                                   <span class="tc">// maydon initsializatori</span>
+    { <span class="tb">System</span>.out.println(<span class="ts">"3) initsializatsiya bloki"</span>); }     <span class="tc">// obyekt bloki</span>
+
+    <span class="tb">Ajdar</span>(<span class="tb">String</span> ism) {
+        <span class="tb">System</span>.out.println(<span class="ts">"4) konstruktor: "</span> + ism);
+        <span class="tk">this</span>.ism = ism;
+        soni++;
+    }
+    <span class="tb">String</span> ismBer() {
+        <span class="tb">System</span>.out.println(<span class="ts">"2) maydon initsializatori"</span>);
+        <span class="tk">return</span> <span class="ts">"Nomsiz"</span>;
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">System</span>.out.println(<span class="ts">"main boshlandi"</span>);
+        <span class="tk">new</span> <span class="tb">Ajdar</span>(<span class="ts">"Smaug"</span>);
+        <span class="tk">new</span> <span class="tb">Ajdar</span>(<span class="ts">"Drogon"</span>);
+        <span class="tb">System</span>.out.println(<span class="ts">"Ajdarlar soni: "</span> + <span class="tb">Ajdar</span>.soni);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>开始了 1） static块： 上传了龙类 2） 场域初始化器 3） 初始化块 4） 构造者： Smaug 2） 场域初步化器 3） 初始化的块 4） 构建者： Drogon 数量： 2</pre></div>
+  <p>静态块 <code>开始main</code> 标题： <b>然后</b> 输出： JVM 类不是预先，而是第一个 <code>新的阿杰达</code> 对于第二个龙，静态块没有被处理.</p>
+  <p>在继承中 （第4讲） 链接又增加了一个环：任何构造者的第一项任务是调用父级构造者 （<code>超级的</code>如果没有，则编译器 <code>super()</code> 这样一来 ，我们就能得到更多的信息了 . <code>新的 魔法师 （）</code> 在此之前 <code>人物特征</code> 第三十五条，然后 <code>一个魔法师</code> 房子从基础开始.</p>
+<pre class="code"><span class="code-cap">Vorislikda konstruktorlar tartibi</span><span class="tk">class</span> <span class="tb">Personaj</span> {
+    <span class="tb">Personaj</span>() { <span class="tb">System</span>.out.println(<span class="ts">"Personaj konstruktori"</span>); }
+}
+<span class="tk">class</span> <span class="tb">Sehrgar</span> <span class="tk">extends</span> <span class="tb">Personaj</span> {
+    <span class="tb">Sehrgar</span>() {
+        <span class="tc">// kompilyator bu yerga super(); ni o‘zi qo‘yadi</span>
+        <span class="tb">System</span>.out.println(<span class="ts">"Sehrgar konstruktori"</span>);
+    }
+}
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tk">new</span> <span class="tb">Sehrgar</span>();
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>人物构造器 魔术师构造器</pre></div>
+
+  <div class="w-order" data-title="如何创建对象？ 排序" data-desc="新的 标签"Smaug\") birinchi marta bajarilganda nimalar sodir bo‘ladi? Bosqichlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Sinf yuklanadi va <code>static { }</code> bloki bir marta bajariladi","将 JVM 堆中的对象抽出空间","所有的字段都会得到标准值 （0，false，null）","Ota sinf konstruktori (<code>super()</code>) bajariladi","Maydon initsializatorlari va <code>{ }</code> bloklari yozilish tartibida bajariladi","构造器体已经完成","<code>新的</code> 返回链接到已成对象"]
+  </script></div>
+
+  <h3>在编译器中：查找构造错误</h3>
+  <p>虽然Java不能在浏览器中运行，但我们可以像编译器那样练习阅读它. <b>点击 javac 给出错误的行</b>注意：在一个例子中，错误出现在意想不到的地方！</p>
+  <div class="card" id="m07-ce">
+    <style>
+      #m07-ce .ce-code{font:14px/1.75 var(--f-mono);background:var(--code-bg);border:1px solid var(--code-line);border-radius:12px;padding:10px 0;overflow:auto;color:#E6EAFF}
+      #m07-ce .ce-l{display:block;padding:0 14px;white-space:pre;cursor:pointer;border-left:3px solid transparent}
+      #m07-ce .ce-l:hover{background:rgba(255,255,255,.06)}
+      #m07-ce .ce-l.ok{background:rgba(52,211,153,.18);border-left-color:var(--ok)}
+      #m07-ce .ce-l.no{background:rgba(251,113,133,.16);border-left-color:var(--bad)}
+      #m07-ce .ce-n{display:inline-block;width:2.2em;color:#7A84A8;user-select:none}
+      #m07-ce .ce-msg{margin-top:10px;white-space:pre-wrap;font:13px/1.55 var(--f-mono);padding:10px 12px;border-radius:10px;background:#05080F;color:#FCA5A5;display:none}
+      #m07-ce .ce-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+      #m07-ce .ce-cnt{font-family:var(--f-mono);color:var(--muted)}
+    </style>
+    <h4 style="margin-top:0">搜索：错误的是哪一行？</h4>
+    <p class="ce-task" style="margin-top:0"></p>
+    <div class="ce-code"></div>
+    <div class="ce-msg"></div>
+    <p class="ce-why"></p>
+    <div class="ce-bar"><button class="btn sm ce-prev" type="button">← 上一页</button><span class="ce-cnt"></span><button class="btn sm primary ce-next" type="button">下一页 →</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m07-ce'); if(!w) return;
+    var D=[
+      {t:"这是一个参数构造函数的类. 编译器在哪一行停留？",
+       c:["class Qahramon {","    String ism;","    Qahramon(String ism) {","        this.ism = ism;","    }","}","public class Main {","    public static void main(String[] args) {","        Qahramon q = new Qahramon();","    }","}"],x:9,
+       m:"Main.java:9: error: constructor Qahramon in class Qahramon cannot be applied to given types;\n        Qahramon q = new Qahramon();\n                     ^\n  required: String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length",
+       w:"Parametrli konstruktor yozilgani uchun kompilyator standart Qahramon() ni qo‘shmadi. Yechim: parametrsiz konstruktorni ham yozing yoki new Qahramon(\"Ali\") deb chaqiring."},
+      {t:"学生写了\"构造者\"，但他给它加了一个空格.错误在哪里？",
+       c:["class Qahramon {","    String ism;","    void Qahramon(String ism) {","        this.ism = ism;","    }","}","public class Main {","    public static void main(String[] args) {","        Qahramon q = new Qahramon(\"Ali\");","    }","}"],x:9,
+       m:"Main.java:9: error: constructor Qahramon in class Qahramon cannot be applied to given types;\n        Qahramon q = new Qahramon(\"Ali\");\n                     ^\n  required: no arguments\n  found:    String\n  reason: actual and formal argument lists differ in length",
+       w:"Tuzoq! 3-qator xato emas: void yozilgani uchun bu konstruktor emas, sinf nomi bilan atalgan ODDIY METOD bo‘lib qoldi. Konstruktor yo‘q — kompilyator standart Qahramon() ni qo‘shdi, u esa argument qabul qilmaydi."},
+      {t:"构造者的链条.哪个行违反了规则？",
+       c:["class Qahramon {","    String ism;","    int hp;","    Qahramon(String ism, int hp) {","        this.ism = ism;","        this.hp = hp;","    }","    Qahramon() {","        System.out.println(\"Yangi qahramon\");","        this(\"Nomsiz\", 100);","    }","}"],x:10,
+       m:"Main.java:10: error: call to this must be first statement in constructor\n        this(\"Nomsiz\", 100);\n            ^",
+       w:"Java 24 gacha (shu jumladan Java 17 da) this(...) va super(...) konstruktorning birinchi buyrug‘i bo‘lishi shart. println ni this(...) dan keyinga o‘tkazing."},
+      {t:"父类只有参数构造器. 子类的错误在哪里？",
+       c:["class Personaj {","    String ism;","    Personaj(String ism) { this.ism = ism; }","}","class Sehrgar extends Personaj {","    int mana;","    Sehrgar() {","        mana = 50;","    }","}"],x:7,
+       m:"Main.java:7: error: constructor Personaj in class Personaj cannot be applied to given types;\n    Sehrgar() {\n              ^\n  required: String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length",
+       w:"Sehrgar() ichiga kompilyator yashirin super(); qo‘yadi, lekin Personaj() mavjud emas. Yechim: Sehrgar() { super(\"Merlin\"); mana = 50; }"}
+    ];
+    var i=0, sol={};
+    var code=w.querySelector('.ce-code'), msg=w.querySelector('.ce-msg'), why=w.querySelector('.ce-why');
+    function draw(){
+      var d=D[i]; w.querySelector('.ce-task').textContent=(i+1)+'/'+D.length+'. '+d.t;
+      code.innerHTML=''; msg.style.display='none'; why.textContent='';
+      d.c.forEach(function(s,k){
+        var l=document.createElement('span'); l.className='ce-l';
+        var n=document.createElement('span'); n.className='ce-n'; n.textContent=(k+1);
+        l.appendChild(n); l.appendChild(document.createTextNode(s));
+        l.addEventListener('click',function(){
+          if(sol[i]!=null) return;
+          var ok=(k+1)===d.x; sol[i]=ok;
+          l.classList.add(ok?'ok':'no');
+          if(!ok) code.children[d.x-1].classList.add('ok');
+          msg.textContent=d.m; msg.style.display='block';
+          why.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: To‘g‘ri topdingiz!</b> ':'<b style="color:var(--bad)">:ik-xato: Bu qator emas.</b> ')+d.w;
+          upd();
+        });
+        code.appendChild(l);
+      });
+      if(sol[i]!=null){ code.children[d.x-1].classList.add('ok'); msg.textContent=d.m; msg.style.display='block'; why.textContent=d.w; }
+      upd();
+    }
+    function upd(){
+      var n=0,g=0; for(var k in sol){ n++; if(sol[k]) g++; }
+      w.querySelector('.ce-cnt').textContent='Topildi: '+g+' / '+D.length;
+      if(n===D.length && window.KG) window.KG.setScore('m07-ce',g,D.length,'Kompilyator rolida');
+    }
+    w.querySelector('.ce-prev').addEventListener('click',function(){ i=(i+D.length-1)%D.length; draw(); });
+    w.querySelector('.ce-next').addEventListener('click',function(){ i=(i+1)%D.length; draw(); });
+    draw();
+  })();
+  </script>
+
+  <h3>Java → Python 的桥梁： __init__</h3>
+  <p>在 Python 中使用构造函数 <code>__init__</code> 执行一个方法 （也就是对象 <code>__new__</code> 他创造万物， <code>__init__</code> 在Python中，你不能重新加载构造函数 只有一个同名的方法. <b>标准参数</b> 和第 <code>@ 类方法</code> 编写为 <b>其他构造商</b> 在Java中使用3个构造函数 <code>这就是英雄</code>在Python中写：</p>
+  <div class="grid c2">
+<pre class="code"><span class="code-cap">Java： 三个构造器</span><span class="tb">这就是英雄</span>()                          <span class="tc">// "无名"，"战士"， 100</span>
+<span class="tb">这就是英雄</span>(<span class="tb">字符串</span> 姓名 <span class="tb">字符串</span> 其他类   <span class="tc">// hp = 100 没有</span>
+<span class="tb">这就是英雄</span>(<span class="tb">字符串</span> 姓名 <span class="tb">字符串</span> 课堂， <span class="tk">这里</span> （时间）
+<span class="tb">这就是英雄</span>(<span class="tb">这就是英雄</span> 其他）           <span class="tc">// 复制</span></pre>
+<pre class="code"><span class="code-cap">Python： 一个 __init__ + classmethod</span><span class="tk">时间：</span> __init__(<span class="tb">自我 （self）</span>， 名字=<span class="ts">"Nomsiz"</span>， 类=<span class="ts">"Jangchi"</span>， hp= 没有<span class="tn">100</span>): ...
+
+<span class="tb">@ 类方法</span>
+<span class="tk">时间：</span> nusxa(<span class="tb">cls 文件</span>，其他）： ...         <span class="tc"># 另一个构造器</span></pre>
+  </div>
+  <div class="w-py" id="py-1" data-title="在 Python 中的构造函数" data-desc="运行它.然后给 hp=150 的 q3，看看结果是如何变化的.">
+  <script type="text/plain" class="kod">
+import copy
+
+class Qahramon:
+    soni = 0                                  # Java'dagi static maydon
+
+    def __init__(self, ism="Nomsiz", sinf="Jangchi", hp=100):
+        self.ism = ism
+        self.sinf = sinf
+        self.hp = hp
+        self.inventar = []                    # har bir obyektga YANGI ro'yxat
+        Qahramon.soni += 1
+
+    @classmethod
+    def nusxa(cls, boshqa):                   # nusxa "konstruktori"
+        yangi = cls(boshqa.ism, boshqa.sinf, boshqa.hp)
+        yangi.inventar = copy.deepcopy(boshqa.inventar)
+        return yangi
+
+    @classmethod
+    def satrdan(cls, satr):                   # "Ism;Sinf;HP" satridan
+        ism, sinf, hp = satr.split(";")
+        return cls(ism, sinf, int(hp))
+
+    def __str__(self):
+        return f"{self.ism} ({self.sinf}, {self.hp} HP) {self.inventar}"
+
+q1 = Qahramon()
+q2 = Qahramon("Barchinoy", "Sehrgar")
+q3 = Qahramon.satrdan("Qorajon;Kamonchi;90")
+q2.inventar.append("Sehr tayoqchasi")
+q4 = Qahramon.nusxa(q2)
+q2.inventar.append("Eliksir")
+for q in (q1, q2, q3, q4):
+    print(q)
+print("Jami yaratildi:", Qahramon.soni)
+  </script></div>
+
+  <div class="w-trials" data-title="预测：构造者"><script type="application/json">
+  [{"t":"Zanjir tartibi","task":"<pre class=\"code\">class A {\n  A() { this(5); System.out.print(\"A \"); }\n  A(int x) { System.out.print(\"B\" + x + \" \"); }\n}\n// main: new A();</pre>","predict":{"q":"控制台会输出什么？","o":["A B5","B5 A","A","B5"],"a":1},"result":"<code>B5 A</code>","why":"<code>A()</code> avval <code>this(5)</code> ni bajaradi — u «B5 » ni chiqaradi; keyin boshqaruv <code>A()</code> ga qaytib, «A » chiqadi.","more":"this(...) har doim birinchi buyruq, shuning uchun «ichki» konstruktor matni doim oldin chiqadi."},
+   {"t":"Standart qiymatlar","task":"<pre class=\"code\">class Sandiq { int oltin; String egasi; boolean ochiq; }\n// main:\nSandiq s = new Sandiq();\nSystem.out.println(s.oltin + \" \" + s.egasi + \" \" + s.ochiq);</pre>","predict":{"q":"Natija?","o":["0 null false","编译错误：未初始化字段","0  false","null null null"],"a":0},"result":"<code>0 null false</code>","why":"这是一个 <b>面积为</b> 它总是得到一个标准值. <b>在本地</b> 变量是不能使用的，如果不使用它们就会导致编译错误."},
+   {"t":"继承和静态","task":"<pre class=\"code\">class P { static { System.out.print(\"Ps \"); }\n          P() { System.out.print(\"P \"); } }\nclass S extends P { static { System.out.print(\"Ss \"); }\n          S() { System.out.print(\"S \"); } }\n// main: new S(); new S();</pre>","predict":{"q":"Natija?","o":["Ps Ss P S P S","Ps P Ss S Ps P Ss S","Ss Ps S P S P","P S P S"],"a":0},"result":"<code>Ps Ss P S P S</code>","why":"Bola sinfni yuklashdan oldin ota sinf yuklanadi: avval ikkala static blok (bir martadan), keyin har bir <code>new S()</code> da P va S konstruktorlari."},
+   {"t":"表面复制陷","task":"<pre class=\"code\">int[] a = {1, 2, 3};\nint[] b = a;          // nusxa emas!\nb[0] = 99;\nSystem.out.println(a[0]);</pre>","predict":{"q":"a[0] = ?","o":["1","99","0","错误"],"a":1},"result":"<code>99</code>","why":"<code>b = a</code> yangi massiv yaratmaydi — ikki o‘zgaruvchi bitta massivga ko‘rsatadi. Mustaqil nusxa uchun <code>a.clone()</code> yoki <code>Arrays.copyOf(a, a.length)</code>.","more":"这就是为什么我们要在复制构造器中重新创建数组/列表字段."}]
+  </script></div>
+
+  <div class="boss">
+    <h3>小任务：从字符中创建一个角色</h3>
+    <p>输入一个行： <code>Ism;Sinf;HP</code> （例如， <code>Alpomish;Jangchi;120</code>） 部分可能是空的 （<code>Barchinoy;Sehrgar;</code>） 取 100; 如果类是空的 <code>一个战士</code>. <code>这就是英雄</code> 具有标准参数的类 <code>__init__</code> 和第 <code>从一行</code> 使用 classmethod 写出一个对象 <code>名字 班级 HP</code> 让我们看一下它. <span class="xp">+ 30 的 XP</span></p>
+    <div class="w-py" id="py-2" data-title="从英雄.行开始" data-stdin="Alpomish;Jangchi;120">
+    <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, sinf="Jangchi", hp=100):
+        pass   # maydonlarni to'ldiring
+
+    @classmethod
+    def satrdan(cls, satr):
+        pass   # satrni ajrating, bo'sh qismlarni tashlab yuboring
+
+q = Qahramon.satrdan(input())
+print(f"{q.ism} | {q.sinf} | {q.hp}")
+    </script>
+    <script type="application/json" class="testlar">[{"in":"Alpomish;Jangchi;120","out":"Alpomish | Jangchi | 120","nom":"hammasi berilgan"},{"in":"Barchinoy;Sehrgar;","out":"Barchinoy | Sehrgar | 100","nom":"HP bo‘sh"},{"in":"Qorajon;;","out":"Qorajon | Jangchi | 100","nom":"sinf va HP bo‘sh"},{"in":"Ayoz;;75","out":"Ayoz | Jangchi | 75","nom":"faqat sinf bo‘sh"}]</script>
+    <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, sinf="Jangchi", hp=100):
+        self.ism = ism
+        self.sinf = sinf
+        self.hp = hp
+
+    @classmethod
+    def satrdan(cls, satr):
+        ism, sinf, hp = satr.split(";")
+        q = cls(ism)
+        if sinf:
+            q.sinf = sinf
+        if hp:
+            q.hp = int(hp)
+        return q
+
+q = Qahramon.satrdan(input())
+print(f"{q.ism} | {q.sinf} | {q.hp}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="资源管理" data-sub="主题 7.2">
+  <h2>查看资源管理原则</h2>
+  <p class="lead-p">现在它必须死，并且还给我们它所拥有的. <b>资源 的</b>存储器，开放的文件，网络连接，数据库连接，锁具. 如果你不把你从图书馆借来的本子还给别的学生， 你就不能再拿到它了.</p>
+
+  <div class="table-wrap"><div class="cap">表 7.2. 资源类型以及如果它们没有返回时会发生什么</div>
+  <table><thead><tr><th>资源</th><th>示例</th><th>如果没有返回...</th><th>返回的是谁 （Java）</th></tr></thead><tbody>
+    <tr><td>存储 （堆）</td><td><code>新英雄 （）</code></td><td>充满了回忆 <code>在OutOfMemory</code></td><td>垃圾收集器  自动</td></tr>
+    <tr><td>文件</td><td>保存文件，日志</td><td>无法将数据写入磁盘，操作系统已达到文件限制</td><td>程序员： <code>close()</code></td></tr>
+    <tr><td>网络连接</td><td>支付/点击支付的 API</td><td>服务器连接终止</td><td>程序员： <code>close()</code></td></tr>
+    <tr><td>MB连接</td><td>JDBC <code>连接</code></td><td>连接池空了，网站丢失了</td><td>程序员： <code>close()</code></td></tr>
+    <tr><td>锁（lock）</td><td><code>返回时间</code></td><td>其他流将永远等待 （死锁）</td><td>程序员： <code>unlock()</code></td></tr>
+  </tbody></table></div>
+  <p>基本原则是： <b>在内存中</b> 在现代语言中控制自动化， <b>其他资源</b> 三种语言有三种不同的解决方案.</p>
+
+  <h3>C++： 破坏器和 RAII</h3>
+  <p>在C++中删除对象 <b>破坏者</b> — <code>~ 年级名称 （（））</code> .重要的是，这是 <b>在特定的时间</b> 发生在一个局部对象的区块 （<code>{ }</code>） 发行时 ，或 <code>新的</code> 创建的对象 <code>删除</code> 一个区块中的一个对象是被创建的顺序. <b>逆向的</b> 按规定进行销毁</p>
+<pre class="code"><span class="code-cap">main.cpp — konstruktor va destruktor (C++)</span><span class="tk">#include &lt;iostream&gt;</span>
+<span class="tk">#include &lt;string&gt;</span>
+<span class="tk">using</span> <span class="tk">namespace</span> std;
+
+<span class="tk">class</span> <span class="tb">Qahramon</span> {
+    string ism;
+<span class="tk">public</span>:
+    <span class="tb">Qahramon</span>(string i) : ism(i) { cout &lt;&lt; ism &lt;&lt; <span class="ts">" tug‘ildi\n"</span>; }
+    ~<span class="tb">Qahramon</span>()                  { cout &lt;&lt; ism &lt;&lt; <span class="ts">" xayrlashdi\n"</span>; }   <span class="tc">// destruktor</span>
+};
+
+<span class="tk">int</span> main() {
+    <span class="tb">Qahramon</span> a(<span class="ts">"Alpomish"</span>);
+    {
+        <span class="tb">Qahramon</span> b(<span class="ts">"Barchinoy"</span>);
+        cout &lt;&lt; <span class="ts">"ichki blok tugayapti\n"</span>;
+    }                                   <span class="tc">// ← b shu yerda yo‘q qilinadi</span>
+    <span class="tb">Qahramon</span>* c = <span class="tk">new</span> <span class="tb">Qahramon</span>(<span class="ts">"Qorajon"</span>);
+    <span class="tk">delete</span> c;                           <span class="tc">// ← c ning destruktori shu yerda</span>
+    cout &lt;&lt; <span class="ts">"main tugayapti\n"</span>;
+    <span class="tk">return</span> <span class="tn">0</span>;
+}                                       <span class="tc">// ← a shu yerda yo‘q qilinadi</span></pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台 （g++ main.cpp） &amp;&amp; 已删除</span></div><pre>阿尔波米什出生 巴奇诺伊出生 内部区块结束 巴奇诺伊说再见 卡拉乔恩出生 卡拉乔恩说再见 艾普罗米什说再见</pre></div>
+  <div class="callout def"><span class="ct">RAII</span><p><strong>资源获取是初始化 （RAII）</strong> 获取资源=创建对象. 在构造器中获取资源，在破坏器中返回资源. 当一个对象脱离块时，该资源 <b>的确</b> 返回 即使发生了异常. 在C++标准库中 <code>在线视频：</code>, <code>标签： 中文</code>, <code>std：： 锁定</code> 这就是它的运作方式.</p></div>
+
+  <h3>Java： 没有清除器  有垃圾收集器</h3>
+  <p>在Java中 <code>删除</code> 没有破坏者，也没有来自任何地方的变量. <code>静态的</code> 其他生物体无法到达的空间， <b>作为GC的候选</b> 这就是我们的起点. <b>GC 的根</b> 垃圾收集器可以从根到可访问的对象.<b>标记：</b>），删除其余部分 （<b>扫描</b>） 规定了什么时候 <b>JVM 自行解决</b>; <code>System.gc()</code> 这只是我的请求，而不是命令.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-ok:</div><h4>优势</h4><p>大部分的内存泄漏和掉指针错误都会被删除.</p></div>
+    <div class="feature"><div class="ic">:ik-ogoh:</div><h4>缺点</h4><p>这是一个 <b>什么时候</b> 不知道是否会被删除. 文件或连接不能信任GC</p></div>
+    <div class="feature"><div class="ic">:ik-aralash:</div><h4>圈子：</h4><p>如果两个对象互相指向，但被切断了根，GC会将它们加在一起.</p></div>
+  </div>
+
+  <h3>实验室：垃圾收集器动画</h3>
+  <p>在左边 <code>主要</code> 方法的steck变量 （GC根），右边是堆中的对象. <b>下一步</b> 运行Java代码. 在任何时候，你可能会发现一个被认为是乱的对象 <b>按下标记</b>，然后 <b>运行GC</b> 按一下，GC将以绿色标记所有活着的物体，然后删除剩下的物体并与您的预测进行比较.</p>
+  <div class="card" id="m07-gc">
+    <style>
+      #m07-gc .gc-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px}
+      @media (max-width:720px){#m07-gc .gc-g{grid-template-columns:1fr}}
+      #m07-gc ol.gc-code{margin:0;padding:8px 8px 8px 2.6em;background:var(--code-bg);border:1px solid var(--code-line);border-radius:12px;font:12.5px/1.65 var(--f-mono);color:#CBD5E1;max-height:330px;overflow:auto}
+      #m07-gc ol.gc-code li{padding:0 6px;border-radius:5px;white-space:pre-wrap}
+      #m07-gc ol.gc-code li.done{color:#7A84A8}
+      #m07-gc ol.gc-code li.cur{background:rgba(251,191,36,.22);color:#FDE68A}
+      #m07-gc svg.gc-svg{width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+      #m07-gc .gc-obj{cursor:pointer}
+      #m07-gc .gc-log{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:.95rem;min-height:3em}
+      #m07-gc .gc-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+      #m07-gc .gc-leg{font-size:.85rem;color:var(--muted);margin-top:6px}
+    </style>
+    <h4 style="margin-top:0">基类： Heap 和 GC 的根</h4>
+    <div class="gc-g">
+      <ol class="gc-code"></ol>
+      <div><svg class="gc-svg" viewBox="0 0 560 330" role="img" aria-label="堆和堆"></svg>
+      <div class="gc-leg">黄色框是您标记为"异物"的对象.绿色框是GC发现的活体对象.红色框已关闭.</div></div>
+    </div>
+    <div class="gc-log">点击下一步按开始.</div>
+    <div class="gc-bar">
+      <button class="btn sm primary gc-next" type="button">下一步 ▶</button>
+      <button class="btn sm gc-run" type="button">启动：ik- population： GC</button>
+      <button class="btn sm gc-reset" type="button">↺ 重来</button>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m07-gc'); if(!w) return;
+    var NS='http://www.w3.org/2000/svg', svg=w.querySelector("svg.gc-svg"), log=w.querySelector('.gc-log'), ol=w.querySelector('.gc-code');
+    var VARS=['a','b','c','x','y'];
+    var POS={1:[250,50],2:[440,50],3:[250,165],4:[300,235],5:[480,290]};
+    var STEPS=[
+      {c:'Qahramon a = new Qahramon("Alpomish");',f:function(s){s.o[1]={n:'Alpomish',t:'Qahramon',r:{}};s.v.a=1;},m:'创建了一个Alpomish对象，a将指向它.'},
+      {c:'Qahramon b = new Qahramon("Barchinoy");',f:function(s){s.o[2]={n:'Barchinoy',t:'Qahramon',r:{}};s.v.b=2;},m:'第二个目标，他们两个都活着.'},
+      {c:'a.dost = b;',f:function(s){s.o[1].r.dost=2;},m:'石对象的图形面积指向巴奇诺伊.'},
+      {c:'b = null;',f:function(s){s.v.b=null;},m:'现在他什么都没有.但Barchinoy还活着：a → dost的传递.'},
+      {c:'Qahramon c = new Qahramon("Qorajon");',f:function(s){s.o[3]={n:'Qorajon',t:'Qahramon',r:{}};s.v.c=3;},m:'创建了第三个对象.'},
+      {c:'c = a;',f:function(s){s.v.c=1;},m:'c 现在指向阿尔波米斯.没有人会指向黑，因为她是GC的候选人.'},
+      {c:'a.dost = null;',f:function(s){delete s.o[1].r.dost;},m:'现在，他已经是最后一个候选人了.'},
+      {c:'Ajdar x = new Ajdar("Smaug");',f:function(s){s.o[4]={n:'Smaug',t:'Ajdar',r:{}};s.v.x=4;},m:'Ajdar obyekti.'},
+      {c:'Ajdar y = new Ajdar("Drogon");',f:function(s){s.o[5]={n:'Drogon',t:'Ajdar',r:{}};s.v.y=5;},m:'Ikkinchi ajdar.'},
+      {c:'x.dushman = y; y.dushman = x;',f:function(s){s.o[4].r.dushman=5;s.o[5].r.dushman=4;},m:'龙指向对方，形成一个循环.'},
+      {c:'x = null; y = null;',f:function(s){s.v.x=null;s.v.y=null;},m:'两只蛇互相看着，但它们突然没有根源.他们也是灰尘.'},
+      {c:'a = null;',f:function(s){s.v.a=null;},m:'虽然a是null，但是Alpomish还活着： c仍然指向他.'}
+    ];
+    var S,k,guess,busy;
+    function reset(){ S={o:{},v:{a:null,b:null,c:null,x:null,y:null},live:{},dead:{}}; k=0; guess={}; busy=false;
+      ol.innerHTML=''; STEPS.forEach(function(st){ var li=document.createElement('li'); li.textContent=st.c; ol.appendChild(li); });
+      log.textContent='点击下一步按开始.'; draw(); }
+    function E(t,a,txt){ var e=document.createElementNS(NS,t); for(var q in a) e.setAttribute(q,a[q]); if(txt!=null) e.textContent=txt; svg.appendChild(e); return e; }
+    function arrow(x1,y1,x2,y2,col,dash){
+      var dx=x2-x1, dy=y2-y1, L=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/L, uy=dy/L;
+      var ex=x2-ux*44, ey=y2-uy*28;
+      E('line',{x1:x1,y1:y1,x2:ex,y2:ey,stroke:col,'stroke-width':2,'stroke-dasharray':dash||''});
+      var a1=Math.atan2(ey-y1,ex-x1);
+      E('polygon',{points:ex+','+ey+' '+(ex-10*Math.cos(a1-0.4))+','+(ey-10*Math.sin(a1-0.4))+' '+(ex-10*Math.cos(a1+0.4))+','+(ey-10*Math.sin(a1+0.4)),fill:col});
+    }
+    function draw(){
+      while(svg.firstChild) svg.removeChild(svg.firstChild);
+      E('rect',{x:8,y:8,width:120,height:314,rx:12,fill:'rgba(96,165,250,.08)',stroke:'#60A5FA'});
+      E('text',{x:68,y:30,'text-anchor':'middle',fill:'#60A5FA','font-size':13,'font-weight':700},'STEK (main)');
+      E('text',{x:345,y:24,'text-anchor':'middle',fill:'#CBBFA4','font-size':13,'font-weight':700},'HEAP');
+      VARS.forEach(function(v,i){
+        var y=60+i*55; E('rect',{x:22,y:y-18,width:92,height:36,rx:8,fill:'#0B1020',stroke:'#60A5FA'});
+        E('text',{x:40,y:y+5,fill:'#FDE68A','font-size':15,'font-family':'monospace'},v);
+        var t=S.v[v]; E('text',{x:100,y:y+5,'text-anchor':'end',fill:t?'#34D399':'#7A84A8','font-size':12,'font-family':'monospace'},t?'●':'null');
+      });
+      Object.keys(S.o).forEach(function(id){ var o=S.o[id]; if(S.dead[id]==='gone') return; Object.keys(o.r).forEach(function(f){ var t=o.r[f]; if(!S.o[t]||S.dead[t]==='gone') return; var p=POS[id],q=POS[t];
+        var mut=Object.keys(S.o[t].r).some(function(ff){return S.o[t].r[ff]==id;}); var off=mut?(+id<+t?-7:7):0;
+        arrow(p[0]+off,p[1]+off,q[0]+off,q[1]+off,'#A78BFA'); E('text',{x:(p[0]+q[0])/2+off,y:(p[1]+q[1])/2-6+off,'text-anchor':'middle',fill:'#A78BFA','font-size':11},f); }); });
+      VARS.forEach(function(v,i){ var t=S.v[v]; if(t && S.o[t] && S.dead[t]!=='gone'){ var q=POS[t]; arrow(114,60+i*55,q[0],q[1],'#34D399'); } });
+      Object.keys(S.o).forEach(function(id){
+        if(S.dead[id]==='gone') return;
+        var o=S.o[id], p=POS[id], g=document.createElementNS(NS,'g'); g.setAttribute('class','gc-obj'); svg.appendChild(g);
+        var st='#CBBFA4', fill='rgba(255,255,255,.06)', sw=1.5, da='';
+        if(S.live[id]){ st='#34D399'; fill='rgba(52,211,153,.2)'; sw=3; }
+        if(S.dead[id]==='dying'){ st='#FB7185'; fill='rgba(251,113,133,.25)'; sw=3; }
+        if(guess[id]){ da='6 4'; if(!S.live[id]&&S.dead[id]!=='dying'){ st='#FBBF24'; sw=3; } }
+        var r=document.createElementNS(NS,'rect'); var at={x:p[0]-44,y:p[1]-28,width:88,height:56,rx:12,fill:fill,stroke:st,'stroke-width':sw,'stroke-dasharray':da}; for(var q in at) r.setAttribute(q,at[q]); g.appendChild(r);
+        var t1=document.createElementNS(NS,'text'); t1.setAttribute('x',p[0]); t1.setAttribute('y',p[1]-4); t1.setAttribute('text-anchor','middle'); t1.setAttribute('fill','#F5EEDC'); t1.setAttribute('font-size','13'); t1.setAttribute('font-weight','700'); t1.textContent=o.n; g.appendChild(t1);
+        var t2=document.createElementNS(NS,'text'); t2.setAttribute('x',p[0]); t2.setAttribute('y',p[1]+15); t2.setAttribute('text-anchor','middle'); t2.setAttribute('fill','#8E8270'); t2.setAttribute('font-size','11'); t2.textContent=o.t+(guess[id]?' · axlat?':''); g.appendChild(t2);
+        g.addEventListener('click',function(){ if(busy) return; guess[id]=!guess[id]; draw(); });
+      });
+      Array.prototype.forEach.call(ol.children,function(li,i){ li.className=i<k-1?'done':(i===k-1?'cur':''); });
+    }
+    function next(){ if(busy) return; if(k>=STEPS.length){ log.innerHTML=':ik-bayroq: Dastur tugadi. GC ni ishga tushiring yoki «Qaytadan» bosing.'; return; }
+      S.live={}; STEPS[k].f(S); log.textContent=(k+1)+'-qadam: '+STEPS[k].m; k++; draw(); }
+    function gc(){
+      if(busy) return; var ids=Object.keys(S.o).filter(function(id){return S.dead[id]!=='gone';});
+      if(!ids.length){ log.textContent='是空的，没有 GC.'; return; }
+      busy=true; S.live={};
+      var order=[], seen={}, qu=[];
+      VARS.forEach(function(v){ var t=S.v[v]; if(t&&!seen[t]&&S.dead[t]!=='gone'){ seen[t]=1; qu.push(t); } });
+      while(qu.length){ var id=qu.shift(); order.push(id); Object.keys(S.o[id].r).forEach(function(f){ var t=S.o[id].r[f]; if(!seen[t]&&S.dead[t]!=='gone'){ seen[t]=1; qu.push(t); } }); }
+      log.textContent='标记：从root （stech变量） 开始，将现实对象设置为...';
+      var i=0; (function step(){ if(i<order.length){ S.live[order[i]]=1; i++; draw(); setTimeout(step,450); return; }
+        var dead=ids.filter(function(id){return !seen[id];});
+        dead.forEach(function(id){ S.dead[id]='dying'; }); draw();
+        var togri=dead.filter(function(id){return guess[id];}).length, ortiqcha=ids.filter(function(id){return guess[id]&&seen[id];}).length;
+        var nom=dead.map(function(id){return S.o[id].n;}).join(', ')||'hech narsa';
+        log.innerHTML='SWEEP: o‘chiriladi — <b>'+nom+'</b>. Bashoratingiz: to‘g‘ri topilgan '+togri+' / '+dead.length+(ortiqcha?'标定现存物体为垃圾时： '+ortiqcha:'')+'.'+(togri===dead.length&&!ortiqcha?' :ik-kubok: Siz GC dan qolishmaysiz!':'');
+        if(window.KG && k>=STEPS.length) window.KG.setScore('m07-gc',(togri===dead.length&&!ortiqcha)?1:0,1,'GC animatori');
+        setTimeout(function(){ dead.forEach(function(id){ S.dead[id]='gone'; delete guess[id]; }); S.live={}; busy=false; draw(); },1400);
+      })();
+    }
+    w.querySelector('.gc-next').addEventListener('click',next);
+    w.querySelector('.gc-run').addEventListener('click',gc);
+    w.querySelector('.gc-reset').addEventListener('click',reset);
+    reset();
+  })();
+  </script>
+  <div class="callout info"><span class="ct">你知道吗？</span><p>HotSpot 将 JVM 堆划分为 代： 新对象 <b>年轻人</b> 许多GC的幸存者 <b>在前面</b> 原因是：大多数对象都会死 （比如方法中的临时行）. 自从Java 9以来，标准编译器 <b>G1</b>. <code>java -Xlog：gc Main 没有</code> 命令在控制台上显示GC已经运行.</p></div>
+
+  <h3>finalize（） 为什么被拒绝了？</h3>
+  <p>在早期 Java 版本中 ，类似于destructor <code>protected void finalize （中文版）</code> 有一个方法：在删除之前调用GC对象 <b>可以</b> 实际上，这是一件很糟糕的事情.</p>
+  <ul class="checklist">
+    <li><b>什么时候</b> 不知何时或几秒钟后调用，也可能在程序结束之前完全不调用.</li>
+    <li>减缓 GC：最终的物体至少可以经历两次 GC.</li>
+    <li>在内部重新活物体 （ <code>这里</code> 这可能是危险的，令人困惑的.</li>
+    <li>它们会默默地吞出其中的异常.</li>
+  </ul>
+  <p>这就是为什么 <code>finalize()</code> <b>在Java 9中</b> 已经过时 （<code>@ 错误的</code>） 确定为 <b>在Java 18中</b> 在Java 9中， JEP 421将会被删除. <code>java.lang.ref.Cleaner 进行清理</code> 有，但主要的方法是资源. <b>清晰关闭</b>.</p>
+
+  <h3>在 try-with-resources 和 AutoCloseable 中</h3>
+  <p>这个构造起源于Java 7，它是Java最接近RAII的答案.每个在子中声明的资源 <code>自动关闭</code> 接口 （单一方法） <code>close()</code>不管一个区块的结局是什么， 很简单. <code>return</code> 或错误的 <code>close()</code> 如果有多个资源，就会被调用 <b>在逆序列中</b>.</p>
+<pre class="code"><span class="code-cap">Main.java — mash’al g‘orda</span><span class="tk">class</span> <span class="tb">Mashal</span> <span class="tk">implements</span> <span class="tb">AutoCloseable</span> {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> nom;
+    <span class="tb">Mashal</span>(<span class="tb">String</span> nom) {
+        <span class="tk">this</span>.nom = nom;
+        <span class="tb">System</span>.out.println(nom + <span class="ts">" yoqildi"</span>);
+    }
+    <span class="tk">void</span> yorit() { <span class="tb">System</span>.out.println(nom + <span class="ts">" g‘orni yoritmoqda"</span>); }
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tk">void</span> close() { <span class="tb">System</span>.out.println(nom + <span class="ts">" o‘chirildi"</span>); }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tk">try</span> (<span class="tb">Mashal</span> a = <span class="tk">new</span> <span class="tb">Mashal</span>(<span class="ts">"1-mash’al"</span>);
+             <span class="tb">Mashal</span> b = <span class="tk">new</span> <span class="tb">Mashal</span>(<span class="ts">"2-mash’al"</span>)) {
+            a.yorit();
+            b.yorit();
+        }                                   <span class="tc">// ← b.close(), keyin a.close()</span>
+        <span class="tb">System</span>.out.println(<span class="ts">"G‘ordan chiqdik"</span>);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>1个火打开 2个火打开 1个火点亮2个火点亮 2个火关闭 1个火关闭 我们离开了火</pre></div>
+  <p>现在让我们看一下，如果一个区块出现错误会发生什么.注意： <code>close()</code> <b>抓住 （catch）</b> 现在，它可以在每一小时内完成.</p>
+<pre class="code"><span class="code-cap">Xato paytida ham resurs yopiladi</span><span class="tk">try</span> (<span class="tb">Mashal</span> m = <span class="tk">new</span> <span class="tb">Mashal</span>(<span class="ts">"Mash’al"</span>)) {
+    <span class="tb">System</span>.out.println(<span class="ts">"Ajdar hujum qildi!"</span>);
+    <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalStateException</span>(<span class="ts">"qahramon yiqildi"</span>);
+} <span class="tk">catch</span> (<span class="tb">IllegalStateException</span> e) {
+    <span class="tb">System</span>.out.println(<span class="ts">"catch: "</span> + e.getMessage());
+} <span class="tk">finally</span> {
+    <span class="tb">System</span>.out.println(<span class="ts">"finally"</span>);
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>火被点燃 龙袭击！火被关闭 catch：英雄终于倒下了</pre></div>
+  <div class="grid c2">
+<pre class="code"><span class="code-cap">Eski usul (Java 6): uzun va xatoga moyil</span><span class="tb">BufferedReader</span> r = <span class="tk">null</span>;
+<span class="tk">try</span> {
+    r = <span class="tk">new</span> <span class="tb">BufferedReader</span>(<span class="tk">new</span> <span class="tb">FileReader</span>(<span class="ts">"save.txt"</span>));
+    <span class="tb">System</span>.out.println(r.readLine());
+} <span class="tk">finally</span> {
+    <span class="tk">if</span> (r != <span class="tk">null</span>) {
+        r.close();       <span class="tc">// bu ham xato berishi mumkin!</span>
+    }
+}</pre>
+<pre class="code"><span class="code-cap">现代方式 （Java 7+）</span><span class="tk">尝试</span> (<span class="tb">缓冲阅读器</span> r = 时间 <span class="tb">文件：</span>.newBufferedReader(
+                            <span class="tb">的路径</span>.of(<span class="ts">"save.txt"</span>))) {
+    <span class="tb">系统</span>.out.println(r.readLine());
+}
+<span class="tc">// r.close（） 自动关闭，即使是错误</span>
+<span class="tc">// （详见第10实验室工作）</span></pre>
+  </div>
+
+  <h3>Java → Python 桥梁： __del__ 和 with</h3>
+  <p>在Python中 （也就是标准CPython） 每个对象的 <b>链接计算器</b> （reference count） 存在： 当计数器达到0时 ，该对象会被关闭并 <code>__del__</code> 这就是为什么 <code>__del__</code> 这看起来像是C++的破坏者，但它也不能被信任来关闭资源：环链接会用单独的编译器清理，稍后，而其他Python实现 （PyPy） 的时间完全不同. <code>在</code> 运营商和 <code>__enter__</code>/<code>__exit__</code> 他们的方法.</p>
+  <div class="w-py" id="py-3" data-title="__del__： 当计数器变为零时" data-desc="运行：注意哪个列会出现后面的&quot;喜欢&quot;. 然后删除del b.">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism):
+        self.ism = ism
+        print(f"{ism} tug'ildi")
+
+    def __del__(self):                       # "destruktor"ga o'xshash
+        print(f"{self.ism} xayrlashdi")
+
+a = Qahramon("Alpomish")
+b = a                                        # ikkinchi havola
+del a
+print("a o'chirildi, lekin b hali bor")
+del b                                        # oxirgi havola -> __del__
+print("Dastur oxiri")
+  </script></div>
+  <div class="w-py" id="py-4" data-title="在 Python 中使用 try-with-resources" data-desc="类与Java中的AutoCloseable相同. 注意第二个错误区块也会出现&quot;被删除&quot;.">
+  <script type="text/plain" class="kod">
+class Mashal:
+    def __init__(self, nom):
+        self.nom = nom
+        print(nom, "yoqildi")
+
+    def __enter__(self):                     # try ( ... ) qismi
+        return self
+
+    def __exit__(self, tur, qiymat, iz):     # close() vazifasi
+        print(self.nom, "o'chirildi")
+        return False                         # xatoni yutib yubormaymiz
+
+    def yorit(self):
+        print(self.nom, "g'orni yoritmoqda")
+
+with Mashal("1-mash'al") as a, Mashal("2-mash'al") as b:
+    a.yorit()
+    b.yorit()
+print("G'ordan chiqdik")
+print("---")
+try:
+    with Mashal("Mash'al") as m:
+        print("Ajdar hujum qildi!")
+        raise RuntimeError("qahramon yiqildi")
+except RuntimeError as e:
+    print("except:", e)
+finally:
+    print("finally")
+  </script></div>
+
+  <div class="table-wrap"><div class="cap">图表7.3 . 三种语言的物体诞生和告别</div>
+  <table><thead><tr><th></th><th>在C++中</th><th>Java</th><th>Python</th></tr></thead><tbody>
+    <tr><td>设计人员</td><td><code>班级是 （）</code>有过载</td><td><code>班级是 （）</code>有过载</td><td><code>__init__</code> （位），标准参数， <code>@ 类方法</code></td></tr>
+    <tr><td>谁可以释放内存</td><td>程序员 （<code>删除</code>） 或RII</td><td>垃圾收集器</td><td>链接计数器 + 环集</td></tr>
+    <tr><td>破坏者</td><td><code>（第十四节）</code> 当前</td><td>没有 （<code>finalize()</code> 已过时的）</td><td><code>__del__</code> 没有保证</td></tr>
+    <tr><td>可靠关闭资源</td><td>销毁器 （RAII）</td><td><code>尝试 （_） { }</code> + <code>自动关闭</code></td><td><code>在</code> + <code>没有任何问题.</code></td></tr>
+  </tbody></table></div>
+
+  <div class="w-py" id="py-5" data-title="任务：付款会话" data-desc="类似于支付的支付会话. 在第一个行中输入用户名，在第二个行中输入可分割数. 请输入会话类：开始时Sessio开启： ISM，结束时 （即使错误！） Sessio关闭：ISM. 区块内 100000 // 数值结果是 每个为： N. 将外部except  Error： 让我们把它除以零." data-stdin="Aziz\n4">
+  <script type="text/plain" class="kod">
+class Sessiya:
+    def __init__(self, ism):
+        self.ism = ism
+
+    # __enter__ va __exit__ ni yozing
+
+
+ism = input()
+son = int(input())
+try:
+    with Sessiya(ism):
+        print("Har biriga:", 100000 // son)
+except ZeroDivisionError:
+    print("Xato: nolga bo'lish")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Aziz\n4","out":"Sessiya ochildi: Aziz\nHar biriga: 25000\nSessiya yopildi: Aziz","nom":"oddiy holat"},{"in":"Malika\n0","out":"Sessiya ochildi: Malika\nSessiya yopildi: Malika\nXato: nolga bo'lish","nom":"xato bo‘lganda ham yopiladi"},{"in":"Bobur\n3","out":"Sessiya ochildi: Bobur\nHar biriga: 33333\nSessiya yopildi: Bobur","nom":"butun bo‘lish"}]</script>
+  <script type="text/plain" class="yechim">
+class Sessiya:
+    def __init__(self, ism):
+        self.ism = ism
+
+    def __enter__(self):
+        print("Sessiya ochildi:", self.ism)
+        return self
+
+    def __exit__(self, tur, qiymat, iz):
+        print("Sessiya yopildi:", self.ism)
+        return False
+
+
+ism = input()
+son = int(input())
+try:
+    with Sessiya(ism):
+        print("Har biriga:", 100000 // son)
+except ZeroDivisionError:
+    print("Xato: nolga bo'lish")
+  </script></div>
+
+  <div class="w-quiz" data-title="快速检查：资源"><script type="application/json">
+  [{"q":"在Java中，什么时候一个对象是GC的候选者？","o":["如果它没有从 GC 根 （stech，静态域） 的路径","最后调用它的方法","<code>finalize()</code> chaqirilganda","应用程序运行 1 分钟"],"a":0,"e":"无法到达 （unreachability） 是唯一的标准. 如果一个环形物体被切断，它也会被折叠."},
+   {"q":"<code>System.gc()</code> chaqirilsa nima bo‘ladi?","o":["建议JVM运行GC，但没有保证","立即删除所有对象","Dastur to‘xtaydi","Kompilyatsiya xatosi"],"a":0,"e":"这只是一个请求. JVM 也可以忽略它."},
+   {"q":"try-with-resources’da ikkita resurs e’lon qilingan: <code>try (A a = ...; B b = ...)</code>. Qaysi tartibda yopiladi?","o":["Avval b, keyin a","Avval a, keyin b","Bir vaqtda","Faqat a yopiladi"],"a":0,"e":"是C++中最常见的解码器：最后打开的会被第一个关闭."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="常见错误" data-sub="注意">
+  <h2>常见错误</h2>
+  <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
+    <tr><td><code>public void 角色 （（字符串名称）</code></td><td>这不是一个构造器，而是一个简单的方法. <code>新的英雄 （（"阿里"）</code> 没有编译</td><td>删除返回类型： <code>public 角色 （字符串名称）</code></td></tr>
+    <tr><td><code>名称 = 名字;</code> （在构造器内）</td><td>参数可以自写，字段 <code>没有 null</code> 剩余时间</td><td><code>this.ism = 名字;</code></td></tr>
+    <tr><td>写出一个参数构造器， <code>新英雄 （）</code> 调用</td><td>constructor ... 不能应用于给定的类型</td><td>添加一个无参数的构造函数</td></tr>
+    <tr><td><code>这里</code> 在构造者中间</td><td>对此的调用必须是构造器中的第一个语句</td><td>将其移动到第一行</td></tr>
+    <tr><td>在复制器中 <code>this.list = 其他</code></td><td>两个对象共享一个列表</td><td><code>新的数组列表&lt;&gt;（其他. list）</code></td></tr>
+    <tr><td>文件： <code>finalize()</code> 或相信GC并保持开放</td><td>文件无法关闭，数据丢失</td><td><code>尝试 （_） { }</code></td></tr>
+    <tr><td>Python： 没有 <code>__ definit__（self， inventar=[]） 没有一个字符.</code></td><td>所有对象 <b>一个</b> 将列表共享</td><td><code>inventar=None</code>， 在内 <code>self.inventar = 库存 or []</code> 或根据 <code>列表 （_ _）</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" id="py-6" data-bug data-title="标签： 通用库存" data-desc="两个英雄被创造出来，每个角色都有一件东西.但是第二个英雄也拥有第一位的财富！这个程序有两种错误 （其中一个是没有的名字）.让每个英雄只能获得自己的财富." data-stdin="Qilich\nKamon">
+  <script type="text/plain" class="kod">
+class Qahramon:
+    def __init__(self, ism, inventar=[]):
+        ism = ism
+        self.inventar = inventar
+
+    def ol(self, buyum):
+        self.inventar.append(buyum)
+
+a = Qahramon("Alpomish")
+b = Qahramon("Barchinoy")
+a.ol(input())
+b.ol(input())
+print(a.ism, a.inventar)
+print(b.ism, b.inventar)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Qilich\nKamon","out":"Alpomish ['Qilich']\nBarchinoy ['Kamon']","nom":"Qilich / Kamon"},{"in":"Qalqon\nEliksir","out":"Alpomish ['Qalqon']\nBarchinoy ['Eliksir']","nom":"Qalqon / Eliksir"}]</script>
+  <script type="text/plain" class="yechim">
+class Qahramon:
+    def __init__(self, ism, inventar=None):
+        self.ism = ism
+        self.inventar = list(inventar) if inventar else []
+
+    def ol(self, buyum):
+        self.inventar.append(buyum)
+
+a = Qahramon("Alpomish")
+b = Qahramon("Barchinoy")
+a.ol(input())
+b.ol(input())
+print(a.ism, a.inventar)
+print(b.ism, b.inventar)
+  </script></div>
+  <div class="callout note"><span class="ct">为什么呢？</span><p>Python’da standart qiymat <code>[]</code> funksiya <b>e’lon qilinganda bir marta</b> yaratiladi va barcha chaqiruvlarda qayta ishlatiladi. Java’da bunday tuzoq yo‘q: maydon initsializatori <code>List&lt;String&gt; inventar = new ArrayList&lt;&gt;();</code> har bir <code>new</code> da qaytadan bajariladi.</p></div>
+</section>
+
+<section class="sec" data-toc="巩固" data-sub="练习">
+  <h2>巩固</h2>
+  <div class="minut"><h4>// 1 分钟记住</h4><ol>
+    <li>构造函数：名称=类名，没有返回类型，只有 <code>新的</code> 现在，我们需要</li>
+    <li>如果没有写出一个构造函数，那么它就是标准的;如果只写了一个构造函数，它就会被删除.</li>
+    <li><code>这里</code> / <code>超级的</code> 是第一个命令. 在链中，这个内在的构造符会先执行文本.</li>
+    <li>排序：静态块 （一次） → 标准值 → 超级（） → 域初始化器和 { } → 构造体.</li>
+    <li>在Java中没有消灭器： GC 收集内存，不知何时; <code>finalize()</code> 它们已经过时了.</li>
+    <li>文件，连接，锁定 <code>尝试 （_） { }</code> 关闭顺序是逆的，在catch之前.</li>
+    <li>在C++中： <code>（第十四节）</code> + RAII; Python： 没有 <code>__init__</code>, <code>在</code> (<code>__del__</code> （请不要相信）.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">： 两个：</span><b>游戏：</b>新游戏 构建器;存储点副本构建器;关闭退出存储文件资源管理.</div>
+    <div><span class="e">： 小额：</span><b>支付系统</b>在 Payme/Click 服务器上，每个付款都会获得 MB 的连接 <code>尝试 （_）</code> 否则会在几分钟之内丢失.</div>
+    <div><span class="e">：双册：</span><b>在 ARM 库中</b>获取书籍 获取资源，返回 <code>close()</code>. 没有返回的书不适合下一个学生.</div>
+  </div>
+  <div class="w-tf" data-title="对还是错？"><script type="application/json">
+  [{"s":"Java 构造器 <code>没有空白</code> 它们会返回.","a":false,"e":"在构造函数中，返回的类型是完全不写出来的. <code>没有空白</code> 这样一来，它就变成了一种简单的方法."},
+   {"s":"如果一个类只有一个参数构造函数，编译器也会添加一个没有参数的构造函数.","a":false,"e":"只有当没有任何构造符写入时，标准的构造符才会被添加."},
+   {"s":"每一个静态初始化块 <code>新的</code> 这样做是很好的.","a":false,"e":"U sinf yuklanganda faqat bir marta bajariladi. Har bir <code>new</code> da <code>{ }</code> (static’siz) blok bajariladi."},
+   {"s":"两个相互指向的Java对象，但它们与steck没有联系，可以被GC组合.","a":true,"e":"在Java GC中，它不计算链接，而是检查从root到达的链路."},
+   {"s":"try-with-resources’da <code>close()</code> catch blokidan keyin chaqiriladi.","a":false,"e":"资源在 try 区块结束时，从 catch 和 finally <b>在此之前</b> 现在关闭."},
+   {"s":"在C++中，当一个局部对象构造器在它宣布的区块结束时就会被调用.","a":true,"e":"这种决定性消灭是RII的基础."}]
+  </script></div>
+  <div class="w-match" data-title="概念及其描述"><script type="application/json">
+  [["<code>this(...)</code>","调用同类的另一个构造函数"],["<code>super(...)</code>","调用父类构造器"],["<code>~Qahramon()</code>","C++ destruktori"],["<code>AutoCloseable</code>","用于尝试资源的接口"],["<code>finalize()</code>","Java 9 的过时的清除方法"],["<code>__exit__</code>","在 Python with 块结束时调用"],["<code>static { }</code>","在加载类时只执行一次"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="结业测试" data-sub="检测">
+  <h2>结业测试</h2>
+  <div class="w-quiz" data-title="讲座 7 结业测试"><script type="application/json">
+  [{"q":"下面哪一个是正确的Java构造器标题 （<code>一个魔法师</code> 在班上？","o":["<code>public Sehrgar(String ism)</code>","<code>public void Sehrgar(String ism)</code>","<code>public static Sehrgar(String ism)</code>","<code>public Sehrgar Sehrgar(String ism)</code>"],"a":0,"e":"构造函数没有返回类型，也不能是静态的."},
+   {"q":"Sinfda faqat <code>Qahramon(String ism)</code> konstruktori bor. <code>new Qahramon()</code> nima beradi?","o":["Kompilyatsiya xatosi","ism = null bo‘lgan obyekt","ism = \"\" bo‘lgan obyekt","在运行中使用NullPointerException"],"a":0,"e":"没有添加标准构造符的编译器无法找到相应的构造符."},
+   {"q":"<code>new Ajdar()</code> bajarilganda birinchi navbatda nima ishlaydi (sinf hali yuklanmagan)?","o":["静态初始化块","Konstruktor tanasi","Maydon initsializatorlari","Obyekt initsializatsiya bloki { }"],"a":0,"e":"类在第一次使用时会被加载，而静态块只执行一次."},
+   {"q":"Nusxa konstruktorida ro‘yxat maydonini <code>this.inv = boshqa.inv;</code> deb nusxalash nimaga olib keladi?","o":["两个对象共享一个列表 （一百个副本）","清单深度复制","Kompilyatsiya xatosi","清单将保持空白"],"a":0,"e":"Faqat havola nusxalanadi. Chuqur nusxa uchun <code>new ArrayList&lt;&gt;(boshqa.inv)</code>."},
+   {"q":"<code>A() { this(1); System.out.print(\"X\"); }</code> va <code>A(int n) { System.out.print(\"Y\"); }</code>. <code>new A()</code> natijasi?","o":["YX","XY","X","Y"],"a":0,"e":"this(1) birinchi bajariladi (Y), keyin A() qolgan qismi (X)."},
+   {"q":"在Java中，哪个方法可以作为一个破解函数？","o":["<code>finalize()</code>","<code>close()</code>","<code>dispose()</code>","<code>~Object()</code>"],"a":0,"e":"finalize() Java 9 da deprecated, Java 18 da (JEP 421) olib tashlanishga belgilangan."},
+   {"q":"在 try-with-resources 中使用的类应该实现哪个接口？","o":["<code>自动关闭</code> （或根据 <code>可关闭</code>)","<code>Runnable</code>","<code>Serializable</code>","<code>Comparable</code>"],"a":0,"e":"编译器检查资源类型是否是AutoCloseable. Closeable  是其IOException的继承者."},
+   {"q":"C++’da bitta blokda <code>A a; B b;</code> e’lon qilingan. Blok tugaganda destruktorlar tartibi?","o":["~B, keyin ~A","~A, keyin ~B","Tartib noma’lum","Faqat ~A"],"a":0,"e":"局部对象被消灭的顺序是创建的反向顺序."},
+   {"q":"在Python中，哪个工具最接近Java的资源尝试？","o":["<code>在</code> 运营商和 <code>没有任何问题.</code>","<code>__del__</code> metodi","<code>gc.collect()</code>","<code>del</code> operatori"],"a":0,"e":"当with块结束时， __exit__ 必须被调用. __del__ 的时间不保证"},
+   {"q":"在什么情况下，Java对象不能被GC编译？","o":["如果它通过静态字段链接","如果两个对象互相指向，但被切断","如果指定变量为null","如果创建的方法已过期"],"a":0,"e":"static maydonlar — GC ildizlari; ular orqali yetib boriladigan obyekt «tirik»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="复习题" data-sub="问答">
+  <h2>复习题</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>什么是构造器，它与简单的方法有何区别？</summary><p>在创建对象时 （<code>新的</code>） 是一个自动召唤的成员，它赋予了空间初始值.名称与类名相同，没有回报形式，不被继承，只能一次召集.</p></details>
+    <details class="qa"><summary>什么时候会有标准的构造函数，这些字段会得到哪些值？</summary><p>如果类中没有构造函数，编译器将其添加. 字段： 数值0， boolean false， char '\u0000'，链接为 null.</p></details>
+    <details class="qa"><summary>为什么我们需要重载构造器和this（...） 链？</summary><p>编写多个构造器来创建一个对象，使用不同的数据集;剩下的是将重复代码组合到单一的基础构造器中 <code>这里</code> 这必须是第一个命令.</p></details>
+    <details class="qa"><summary>复制构造者是什么？ 面积与深度之间的区别</summary><p>构造者是接收该类对象并创建一个副本.在表面的复制中，内置对象的链接会被复制 （共享），而在深度中的内置对象也会重新生成.</p></details>
+    <details class="qa"><summary>创建一个对象时，该序列的初始化是什么？</summary><p>类在第一个使用时是静态字段和静态块 （一次）; 在每一个new：标准值 → super（...） → 字段启动器和 { } 块 （按文本顺序） → 构造体.</p></details>
+    <details class="qa"><summary>什么是驱逐程序？为什么Java没有驱逐程序？</summary><p>在Java中，GC是自动控制内存的，因为对象在什么时候被删除是未知的因此没有特定时间运行的破坏者概念.</p></details>
+    <details class="qa"><summary>垃圾收集器是如何发现一个物体的？</summary><p>从 GC 根 （本站的局部变量，静态字段等） 到链接中移动并标记可访问的对象. 如果没有标记的话，就会被扫除.</p></details>
+    <details class="qa"><summary>finalize（） 的缺点是什么？它可以用什么代替呢？</summary><p>调用时间不确定 （可能不会调用消息），可以减缓GC，可恢复对象，可以消灭错误. 在Java 9中已经过时; try-with-resources + AutoCloseable作为替代，Cleaner作为备份.</p></details>
+    <details class="qa"><summary>如何使用资源尝试？</summary><p>Qavs ichida e’lon qilingan AutoCloseable resurslar blok qanday tugashidan qat’i nazar (oddiy, return, exception) avtomatik yopiladi — teskari tartibda, catch va finally bloklaridan oldin.</p></details>
+    <details class="qa"><summary>解释RAII的原理，并介绍其在Java/Python中的替代方案.</summary><p>资源在构造器中被获取并返回驱逐程序，对象的寿命等于资源的寿命. 在Java中，参数是 try-with-resources， Python中的 with结构.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="自主学习" data-sub="任务">
+  <h2>自主学习</h2>
+  <p>科目课程中的独立教育主题： <b>C++ 的 OOP 原则</b> （4小时） 驱逐程序和RAM是C++的开放式操作原理之一，所以在本课程中我们将与Java进行比较.</p>
+  <ol class="num-list">
+    <li>选择的类 <b>在Java中</b>写下：至少有3个构造器 （没有参数，完整的，副本）， <code>这里</code> 一个静态计算器.</li>
+    <li>查看资源部分 <code>自动关闭</code> 写成一个 <code>主要</code> 在 try-with-resources 中使用;将控制台输出附加到屏幕截图中.</li>
+    <li>同一个类 <b>在C++中</b>用构造者和驱逐符写出调用驱逐符的顺序.</li>
+    <li>简短的比较 （1页）： C++ 的破坏者， Java GC + try-with-resources， Python <code>在</code>.</li>
+  </ol>
+  <div class="w-variant" data-title="个人任务"><script type="application/json">
+  ["图书 （ARM图书馆）：名称，作者，数量.资源 租：打开时给了书，关闭时退回书.",
+   "角色 （RPG）：名字，类，HP，库存列表.资源 保存文件：打开下载游戏关闭保存游戏",
+   "银行卡 （Uzcard/Humo）：号码，持有者，余额.资源 BankSessies （类似于Click）：打开和关闭时的消息.",
+   "Talaba: F.I.Sh., guruh, kurs, baholar ro‘yxati. Resurs — «HEMIS ulanishi»: ochilganda «tizimga kirildi», yopilganda «chiqildi».",
+   "MetroChipta：站点，日期，剩余的行程. 资源 门：打开时 通道，关闭时 门已关闭.",
+   "产品 （Uzum Market）：名称，价格，库存量.资源： 购物会：当收盘时，购物篮被清除.",
+   "汽车：型号，年份，行驶距离. 资源 发动机：打开时火，关闭时灭.",
+   "TelegramBot：名称，代币，用户数. 资源 连接：开启时连接到服务器，关闭时删除.",
+   "Ajdar (RPG): ism, olov kuchi, oltin xazinasi. Resurs — «G‘or eshigi»: ochilganda va yopilganda xabar; ikki eshik — teskari tartibni ko‘rsating.",
+   "课程 （在线平台）：名称，课程列表，学生人数. 资源 视频流：打开时开始关闭时结束",
+   "房间 （卧室）：号码，容量，居民名单.资源 关键：收到和交付时的消息.",
+   "订单 （送货服务）：号码，地址，菜单.资源 快递员会话：打开时快递员出发，关闭时到达."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
+  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>Java 类：有 3 个构造符，this（...） 链，复制构造符进行深度复制</td><td>2</td></tr>
+    <tr><td>正确使用AutoCloseable资源和试用资源，结果显示屏幕截图</td><td>1</td></tr>
+    <tr><td>C++ 版本：构造器/破坏器，调用顺序已被解释</td><td>1</td></tr>
+    <tr><td>三种语言的比较清晰且独立</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="小结" data-sub="总结">
+  <h2>小结</h2>
+  <div class="takeaways">
+    <div><b>设计人员</b>返回一个"完全完成的"对象：name = class name，没有返回类型.</div>
+    <div><b>类型</b>标准，无参数，有参数，副本;私人 （Singleton） 和记录的小型构造器.</div>
+    <div><b>这里 （） / 超级 （）</b>只有第一个命令在链中的内置构造符之前结束.</div>
+    <div><b>程序：</b>static （一次） → 标准值 → 超级 → 启动器 → 构造体.</div>
+    <div><b>资源：</b>存储器是自动化;文件，连接和锁定由程序员负责.</div>
+    <div><b>在 Java GC</b>收集无法从根到达的对象;时间不清楚;最终确定 （） 是过时的.</div>
+    <div><b>尝试与资源</b>自动关闭的资源会在 catch 之前自动关闭.</div>
+    <div><b>C++ 和 Python 语言</b>在C++中，我们使用的是：~Sinf（） + RAII. Python： __init__， with/__exit__; 不信任 __del__.</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>你的本课成绩</h2>
+  <p style="color:var(--text-2);margin:0">成绩保存在此浏览器中。请阅读所有章节，完成练习和任务。</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>我的笔记</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
+</section>
+<nav class="pager"><a class="prev" href="06_Abstrakt_sinflar_va_interfeyslar.html"><small>← 上一个课</small><b>第6期 抽象类和接口</b></a><a class="next" href="08_Exception_Handling.html"><small>下一个课 →</small><b>第8节 异常处理</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 基于对象导向编程语言 （OYDT2506） 的科学程序 · 安迪жан州立大学 <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">： 首页 · eduhakimov.github.io</a></footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>
+<script>
+/* ===== Dasturlash asoslari — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'oy26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'oy26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('oy26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('oy26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'章节'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' 个章节'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('标签页 '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'测试','检验你的知识');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">问题 '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>正确！</b> ':'<b>错误。</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← 上一页'); var nextBtn=el('button','btn sm primary','下一页 →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'结果':'下一页 →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'测试'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'优秀！你已经很好地掌握了本主题。':p>=71?'成绩不错。回顾一下你答错的题目。':p>=56?'及格。请再读一遍本主题。':'请重新阅读本主题，然后再做一次测试。';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' 个正确答案（共 '+data.length+' 题）</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ 重做</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='上次成绩：'+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'正确 / 错误','这个说法正确吗？');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">正确</button><button class="btn sm" type="button" data-v="0">错误</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'正确':'错误')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'正确/错误'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ 再来'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'匹配','配对');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','先点击左列中的一项，再点击右列中与之对应的一项。'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列中选择'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'匹配'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">哪个键？</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>正确：<b>'+right+'</b> / '+total+'</span><span>连对：<b>'+streak+'</b></span><span>最佳：<b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'快捷键'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'界面导览','点击各个圆点进行了解');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>选择一个圆点</b><p>点击图片上带编号的圆点——每个元素的作用会显示在这里。</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' 已学习'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'个人任务','查找你的题目');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">你在点名册中的序号：</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="例如 7"><button class="btn primary sm" type="button">显示</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('请输入数字');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">你的题目 — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' 号：按列表循环，对应第 '+(k+1)+' 题。</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','已完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'已完成'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' 分'):(n+' / '+items.length+' 已完成'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ /* li matnini bitta flex bandga o‘raymiz: ichidagi <code>/<b> alohida flex bo‘lib qolmasin (telefonda toshib ketadi) */
+    var ct=document.createElement('span'); ct.className='ct'; while(li.firstChild) ct.appendChild(li.firstChild); li.appendChild(ct);
+    li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' 分</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- JADVALLAR: .table-wrap siz jadvalni o‘rash (telefonda gorizontal aylantiriladi, sahifa toshmaydi) ---- */
+$$('table').forEach(function(t){ if(t.closest('.table-wrap,.widget,.pyw,pre')) return; var w=el('div','table-wrap',''); t.parentNode.insertBefore(w,t); w.appendChild(t); });
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">开始</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='继续';return;} bs[0].textContent='暂停'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='开始';toast('⏰ 时间到！');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='开始'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length+$$('.w-py').filter(function(w){return w.querySelector('script.testlar');}).length+$$('.w-sql').filter(function(w){return w.querySelector('script.yechim');}).length+$$('.w-web').filter(function(w){return w.querySelector('script.talablar');}).length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>已读章节</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>已完成的练习</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>练习总成绩</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>已完成的实践步骤</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd,.w-py,.w-sql,.w-web').forEach(function(w){ if(!w.id) return; var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('要删除本课的所有成绩和标记吗？')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='已完成：<b>'+d+' / '+data.length+'</b>'+(p?' · 预测正确：<b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'实验预测'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'全部收起':'全部展开'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>实验 '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ 任务——动手完成</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先做预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">:ik-qalam: 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 查看结果与解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'已完成')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先做预测，学习效果更好。仍要打开解释吗？')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'已完成'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+
+</script>
+<script src="../py.js?v=080afe63"></script>
+</body>
+</html>

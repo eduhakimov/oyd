@@ -1,0 +1,2016 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验室工作11 . 创建通用类对象导向编程语言</title>
+<meta name="description" content="第九条 准备的通用类 （列表&amp;lt;T&amp;gt;， Map （没有）&amp;lt;K,V&amp;今天你会自己制作它们：容量袋&amp;lt;T&amp;gt;，两种参数的对&amp;lt;K,V&amp;gt; （带有通用记录），仅接受物品的库&amp;lt; T extends 这个项目&amp;gt;. 类替换实验室">
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
+<link rel="canonical" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html">
+<meta name="theme-color" content="#140A26">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:wght@400;600&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('oy26:theme')||'dark')}catch(e){}</script>
+<script src="../../sayt.js" data-ks-ulangan></script>
+<style>
+/* ===== Kompyuter grafikasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px;overflow-wrap:anywhere}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.topbar .brand{min-width:0;flex:0 1 auto;overflow:hidden}.topbar .brand>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.topbar .brand .logo{flex:none}.topbar .actions{flex:none}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:26px}
+.pager a{display:block;min-width:0;overflow-wrap:anywhere;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+@media (max-width:480px){.pager{grid-template-columns:minmax(0,1fr)}.pager .ph{display:none}.pager a.next{text-align:left}}
+.checklist li{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}.checklist li>*{min-width:0}.checklist li .pts{min-width:0}.checklist li code{white-space:normal}.checklist li>.ct{flex:1 1 0;min-width:0}
+.pager a b{overflow-wrap:anywhere}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* telefon (375px) uchun himoya — vidjet ichidagi flex/grid bolalari toshmasin */
+.sec-head>div{min-width:0}.sec .card div,.sec .card label{min-width:0}.sec .card select,.sec .card input,.sec .card textarea{min-width:0;max-width:100%}.hook{overflow-wrap:anywhere}
+/* 390px: uzun variant/identifikatorlar katakni kengaytirmasin (tarjima-4 QA) */
+.ord-list{grid-template-columns:minmax(0,1fr)}
+.ord-list li>*{min-width:0}.ord-list li .t{min-width:0;overflow-wrap:anywhere}
+.q-opts{grid-template-columns:minmax(0,1fr)}
+.q-opt{min-width:0;overflow-wrap:anywhere}
+
+:root{--code-bg:#0B1020;--code-line:#1B2440}
+/* --- statik kod bloklari --- */
+pre.code,pre.pe-static{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--code-bg);border:1px solid var(--code-line);color:#E6EAFF;font:14px/1.6 var(--f-mono);overflow:auto;white-space:pre;tab-size:4}
+pre.code .cap,.code-cap{display:block;font:600 11px/1 var(--f-mono);color:#7A84A8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.tc{color:#6B7699;font-style:italic}.ts{color:#FDE68A}.tk{color:#C4B5FD;font-weight:600}.tb{color:#5EEAD4}.tn{color:#FDBA74}
+/* terminal ko'rinishidagi natija */
+.term{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:#05080F}
+.term .tbar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#0E1426;font:600 12px var(--f-mono);color:#7A84A8}
+.term .tbar i{width:10px;height:10px;border-radius:50%;background:#FF5F57}.term .tbar i:nth-child(2){background:#FEBC2E}.term .tbar i:nth-child(3){background:#28C840}
+.term .tbar span{margin-left:8px}
+.term pre{margin:0;padding:12px 16px;color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap}
+
+/* --- Python vidjeti --- */
+.pyw .pe-wrap{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:var(--code-bg);font:14px/1.55 var(--f-mono)}
+.pe-gut{flex:0 0 auto;padding:.65em .55em;text-align:right;color:#4B5577;background:#080D1C;user-select:none;overflow:hidden;min-width:2.6em}
+.pe-gut span{display:block;line-height:1.55}
+.pe-box{position:relative;flex:1;min-width:0}
+.pe-hl,.pe-ta{position:absolute;inset:0;margin:0;padding:.65em .9em;font:inherit;line-height:1.55;white-space:pre;overflow:auto;tab-size:4;border:0;letter-spacing:0;word-spacing:0}
+.pe-hl{color:#E6EAFF;pointer-events:none}
+.pe-ta{background:transparent;color:transparent;caret-color:var(--accent);resize:none;outline:none;-webkit-text-fill-color:transparent}
+.pe-ta::selection{background:rgba(var(--accent-rgb),.25);-webkit-text-fill-color:#fff}
+.pe-wrap:focus-within{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+.pe-stdin{margin-top:10px}
+.pe-stdin label{display:block;font-size:.85rem;color:var(--text-2);margin-bottom:4px}
+.pe-stdin label small{color:var(--muted)}
+.pe-stdin textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:14px/1.5 var(--f-mono);padding:8px 10px;resize:vertical}
+.pe-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px}
+.pe-bar .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent));color:var(--bg);border-color:transparent;font-weight:700}
+.py-holat{font-size:.85rem;color:var(--muted);font-family:var(--f-mono)}
+.pe-out{margin:0;min-height:2.6em;max-height:340px;overflow:auto;padding:10px 14px;border-radius:12px;background:#05080F;border:1px solid var(--code-line);color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+.pe-out .pe-err{color:#FF8FA3}.pe-out .pe-in{color:#FACC15}.pe-ph{color:#4B5577;font-style:italic}
+.pe-hint{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35);font-size:.94rem}
+.pe-hint .pe-q{color:var(--warn);font-weight:600}
+.pe-gui{margin-top:12px}
+.pe-turtle{display:block;margin:12px auto 0;max-width:100%;border-radius:12px;border:1px solid var(--line-2);background:#fff}
+.pe-tests{margin-top:10px}
+.pe-tsum{padding:10px 14px;border-radius:12px;font-weight:600;margin-bottom:8px}
+.pe-tsum.ok{background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.45);color:var(--ok)}
+.pe-tsum.no{background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.4);color:var(--bad)}
+details.pe-t{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--surface)}
+details.pe-t summary{cursor:pointer;padding:8px 12px;font-weight:600}
+details.pe-t.ok summary{color:var(--ok)}details.pe-t.no summary{color:var(--bad)}
+details.pe-t div{padding:0 12px 10px;display:grid;gap:4px}
+details.pe-t code{display:block;white-space:pre-wrap;padding:6px 10px;color:var(--text)}
+/* qadamma-qadam */
+.pe-iz{margin-top:14px;border:1px solid var(--line-2);border-radius:14px;padding:12px;background:var(--surface)}
+.iz-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.iz-n{font:600 .85rem var(--f-mono);color:var(--accent)}
+.iz-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.iz-grid{grid-template-columns:1fr}}
+.iz-kod{max-height:320px;overflow:auto;border-radius:10px;background:var(--code-bg);padding:8px 0;font:13.5px/1.6 var(--f-mono);color:#E6EAFF}
+.iz-l{display:flex;gap:10px;padding:0 10px;border-left:3px solid transparent;white-space:pre}
+.iz-l code{background:none;padding:0;color:inherit;font:inherit}
+.iz-l.on{background:rgba(var(--accent-rgb),.14);border-left-color:var(--accent)}
+.iz-l.on .iz-no:before{content:"➜ ";color:var(--accent)}
+.iz-no{color:#4B5577;min-width:2.4em;text-align:right;user-select:none}
+.iz-stek{font-size:.85rem;color:var(--text-2);margin-bottom:6px}
+.iz-var{width:100%;border-collapse:collapse;font:13px var(--f-mono)}
+.iz-var th,.iz-var td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.iz-var th{background:var(--surface-2);font-family:var(--f-body);font-size:.8rem}
+.iz-var tr.yangi td{background:rgba(250,204,21,.14);transition:background .3s}
+.iz-var tr.glob td{background:var(--surface-2);color:var(--muted);font-size:.75rem}
+.iz-lab{margin:8px 0 4px;font-size:.8rem;color:var(--muted)}
+.iz-out{margin:0;padding:8px 10px;border-radius:8px;background:#05080F;color:#CFFFE3;font:13px/1.5 var(--f-mono);min-height:2em;max-height:140px;overflow:auto;white-space:pre-wrap}
+.iz-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.iz-nav input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+/* tkinter oynasi */
+.tk-oyna{display:inline-block;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid #9aa3b5;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#f0f0f0;color:#111;font:14px "Segoe UI",system-ui,sans-serif;margin:0 12px 12px 0;vertical-align:top}
+.tk-sarl{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:6px 10px;background:#fff;border-bottom:1px solid #d5d8de;font-size:12.5px}
+.tk-b{display:flex;gap:12px}.tk-b i{display:block;width:10px;height:10px;border-radius:2px;border:1.5px solid #666}.tk-b i:last-child{border-color:#c33}
+.tk-ich{padding:10px;min-width:220px;min-height:60px;box-sizing:border-box;position:relative}
+.tk-ich.tk-grid,.tk-frame.tk-grid{display:grid;align-items:center;justify-items:start}
+.tkw{box-sizing:border-box;font:inherit;color:inherit}
+.tk-label{padding:2px 4px}
+.tk-btn{padding:5px 14px;border:1px solid #adadad;border-radius:3px;background:#e1e1e1;color:#111;cursor:pointer}
+.tk-btn:hover{background:#e5f1fb;border-color:#0078d7}.tk-btn:active{background:#cce4f7}
+.tk-entry,.tk-text,.tk-list,.tk-check input{font:inherit}
+.tk-entry{padding:4px 6px;border:1px solid #7a7a7a;background:#fff;color:#111;border-radius:2px}
+.tk-text{border:1px solid #7a7a7a;background:#fff;color:#111;padding:4px;min-width:30ch}
+.tk-list{border:1px solid #7a7a7a;background:#fff;color:#111;min-width:16ch}
+.tk-frame{display:block;padding:2px}
+.tk-lframe{border:1px solid #c6c6c6;border-radius:4px;padding:14px 8px 8px;position:relative;margin-top:8px}
+.tk-lframe:before{content:attr(data-t);position:absolute;top:-9px;left:8px;background:#f0f0f0;padding:0 4px;font-size:12px}
+.tk-check{display:inline-flex;align-items:center;gap:2px;cursor:pointer}
+.tk-canvas{border:1px solid #bbb;background:#fff}
+/* Z-avlod elementlari */
+.hook{position:relative;margin:4px 0 22px;padding:18px 20px 18px 64px;border-radius:18px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(167,139,250,.12));border:1px solid rgba(var(--accent-rgb),.28)}
+.hook:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;position:absolute;left:18px;top:16px;font-size:28px}
+.hook b.q{display:block;font-family:var(--f-display);font-size:1.08rem;margin-bottom:4px}
+.hook p{margin:.2em 0 0}
+.minut{margin:22px 0;padding:18px 20px;border-radius:18px;border:1px dashed rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.05)}
+.minut h4{margin:0 0 8px;font-family:var(--f-mono);color:var(--accent);font-size:.95rem;letter-spacing:.04em}
+.minut ol{margin:0;padding-left:1.3em}.minut li{margin:4px 0}
+.hayot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.hayot>div{padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.hayot>div b{display:block;margin-bottom:4px}
+.hayot>div .e{font-size:1.6rem;line-height:1;display:block;margin-bottom:6px}
+.pyto{display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:12px 16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.pyto:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;font-size:26px;line-height:1}
+.pyto p{margin:0}
+.xp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.4);color:var(--warn);font:700 .8rem var(--f-mono)}
+.boss{margin:26px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(135deg,rgba(255,92,122,.12),rgba(167,139,250,.14));border:1px solid rgba(255,92,122,.35)}
+.boss h3{margin-top:0}
+.boss h3:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;margin-right:.35em;}
+.xarita{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.xarita a,.xarita div{display:block;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text)}
+.xarita small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:.75rem}
+@media (max-width:600px){.pe-out{font-size:13px}.pyw .pe-wrap{font-size:13px}.hook{padding-left:54px}}
+
+/* --- SQL va veb vidjetlari --- */
+.sql-out{margin-top:4px}.sql-nat{margin:0}.sql-nat table{font:13.5px var(--f-mono)}.sql-nat td,.sql-nat th{padding:6px 10px}
+.sql-n{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}.nul{color:var(--muted)}
+.sql-jad{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem}
+.web-tab{display:flex;gap:6px;margin-bottom:8px}
+.web-natija{display:block;width:100%;border:1px solid var(--line-2);border-radius:12px;background:#fff}
+.web-t{padding:6px 12px;border-radius:10px;margin:4px 0;font-size:.92rem}.web-t.ok{color:var(--ok);background:rgba(var(--accent-rgb),.06)}.web-t.no{color:var(--bad);background:rgba(255,92,122,.06)}
+/* 390px: uzun so'z/identifikatorlar chiqib ketmasin (tarjima-4 QA) */
+.minut li{overflow-wrap:anywhere}
+
+/* --- Moslashuvchanlik himoyasi (telefon 360px dan katta monitorgacha) --- */
+img,video,canvas,iframe{max-width:100%}
+img,video{height:auto}
+.sec{min-width:0;overflow-wrap:break-word}
+.sec .widget,.sec .card,.sec figure,.sec .tabs,.sec .grid>*{min-width:0;max-width:100%}
+.sec .widget,.sec figure{overflow-x:auto}
+.sec button,.sec .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.sec code,.sec kbd,.sec .menu{overflow-wrap:anywhere}
+.sec table{max-width:100%}
+.sec svg{max-width:100%}
+@media (max-width:820px){.sec [style*="width:"]{max-width:100%}.sec pre{max-width:100%}}
+@media (max-width:480px){.steps .st-check{flex:0 1 auto;white-space:normal;text-align:center}.steps>li{flex-wrap:wrap}.sec select{max-width:100%;min-width:0}}
+
+/* «RPG fentezi — qahramonlar olami» mavzusi */
+:root{--accent:#FBBF24;--accent-2:#34D399;--accent-rgb:251,191,36;--bg:#140A26;--bg-2:#1D1035;--text:#F5EEDC;--text-2:#CBBFA4;--muted:#8E8270;--code-bg:#0B1020;--code-line:#1B2440;--surface:rgba(255,255,255,.05);--surface-2:rgba(255,255,255,.085);--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);
+  --ok:#34D399;--bad:#FB7185;--warn:#FBBF24;--info:#60A5FA;
+  --f-display:"Cinzel","Segoe UI",system-ui,sans-serif;--f-body:"Lora","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--f-mono:"Fira Code",Consolas,Menlo,monospace}
+[data-theme="light"]{--accent:#7C2D12;--accent-2:#047857;--accent-rgb:124,45,18;--bg:#FBF5E6;--bg-2:#F2E8D0;--text:#21160A;--text-2:#584633;--muted:#8A7860;--code-bg:#0F172A;--code-line:#1B2440;--surface:#FFFFFF;--surface-2:rgba(0,0,0,.035);--line:rgba(20,30,60,.12);--line-2:rgba(20,30,60,.22);
+  --ok:#059669;--bad:#DC2626;--warn:#B45309;--info:#2563EB}
+body{background-image:radial-gradient(1000px 480px at 80% -10%,rgba(167,139,250,.18),transparent 60%),radial-gradient(700px 360px at 0% 40%,rgba(251,191,36,.08),transparent 60%);background-attachment:fixed}
+.brand .logo{background:linear-gradient(135deg,var(--accent),var(--accent-2))!important;color:var(--bg)!important;font-weight:800}
+.hero h1{font-size:clamp(1.6rem,3.4vw,2.6rem)!important;line-height:1.15}
+.hero h1.uzun{font-size:clamp(1.35rem,2.6vw,2.05rem)!important}
+code{color:var(--accent)}
+.pyto:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat}
+.pe-bar .btn.primary{color:#fff}
+[data-theme="dark"] .pe-bar .btn.primary{color:var(--bg)}
+
+
+/* QA-mobil (2026-11): tor ekranda gorizontal toshishning oldini olish */
+@media (max-width:640px){
+  .sec select,.widget select{max-width:100%!important;min-width:0!important}
+  .sec :not(pre)>code{overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+  .sec pre{max-width:100%!important;overflow-x:auto}
+  .sec svg{max-width:100%;height:auto}
+  .q-opt,.btn{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+  .pager{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .pager a{min-width:0;overflow-wrap:anywhere}
+  .checklist li{flex-wrap:wrap}
+  .sec li,.sec p{overflow-wrap:break-word}
+  /* QA-mobil-2 */
+  /* QA-mobil-4 */ .sec div,.sec pre,.sec label,.sec section{min-width:0}
+  /* QA-mobil-3 */ .sec .card>*,.sec .card svg,.sec label,.sec h5,.sec li{max-width:100%;box-sizing:border-box}
+  .sec .card [style*="grid"],.sec .card [class$="-cov"],.sec .card [class$="-pat"]{grid-template-columns:minmax(0,1fr)!important}
+  .sec .card table:not(.table-wrap table){display:block;overflow-x:auto;max-width:100%}
+  .sec [class*="tab"]:not(table):not(tbody):not(tr):not(td){flex-wrap:wrap}
+  .sec .card,.sec .widget{max-width:100%;min-width:0}
+}
+
+</style>
+<link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html">
+</head>
+<body data-prog="oyd">
+<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "oyd", "title": "创建通用类", "lead": "报告9中列出了准备好的通用品类 （<code>一个列表&lt;在&gt;</code>, <code>在地图&lt;时间：&gt;</code>今天，我们将使用 <b>您可以自行制作</b>容量： <code>包装方式&lt;在&gt;</code>两种类型的 <code>一对&lt;时间：&gt;</code> （具有通用记录），仅接受物品的 <code>这里是库&lt;T extends 这个物品&gt;</code>在\"类替换实验室\"，我们可以看到编译器将T取代什么，然后在删除后留下什么. <code>没有TypeVar</code> 和第 <code>一般的</code> 通过自动化测试.", "duration": "2 个学时（80 分钟）", "goals": ["您可以从头开始设计和编写一个具有单一参数的通用类 （包含集合）", "您可以创建具有两种参数的通用类和通用记录，并添加通用的方法.", "使用有限类型参数 （T extends Object） 可以使用 T 的方法", "可以预测在给出不同类型参数的通用类中 ，哪些操作会被编译", "您可以解释一下类型删除后的通用类", "在Python中，你可以使用TypeVar，Generic和bound编写通用容器 （steck，queue，cache，tree）"], "plan": ["创建通用类"], "file": "11_Generic_klasslar_yaratish.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象的编程语言</span></a>
+  <span class="crumb">/ 实验室工作 / 11号</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="目录">
+  <div class="toc-title">目录</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">掌握程度：<span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">实验室工作 · OOP · Java 和 C#</span>
+  <h1>创建通用类</h1>
+  <p class="lead">报告9中列出了准备好的通用品类 （<code>一个列表&lt;在&gt;</code>, <code>在地图&lt;时间：&gt;</code>今天，我们将使用 <b>您可以自行制作</b>容量： <code>包装方式&lt;在&gt;</code>两种类型的 <code>一对&lt;时间：&gt;</code> （具有通用记录），仅接受物品的 <code>这里是库&lt;T extends 这个物品&gt;</code>在"类替换实验室"，我们可以看到编译器将T取代什么，然后在删除后留下什么. <code>没有TypeVar</code> 和第 <code>一般的</code> 通过自动化测试.</p>
+  <div class="meta">
+    <span class="chip">：双册： <b>实验室工作</b></span>
+    <span class="chip">⏱ <b>2个学术小时 （80分钟）</b></span>
+    <span class="chip">🛡 <b>类 = 英雄</b> · 调查</span>
+    <span class="chip">创建一个模板</span>
+  </div>
+  <div class="num">11</div>
+</header>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以从头开始设计和编写一个具有单一参数的通用类 （包含集合）</li><li>您可以创建具有两种参数的通用类和通用记录，并添加通用的方法.</li><li>使用有限类型参数 （T extends Object） 可以使用 T 的方法</li><li>可以预测在给出不同类型参数的通用类中 ，哪些操作会被编译</li><li>您可以解释一下类型删除后的通用类</li><li>在Python中，你可以使用TypeVar，Generic和bound编写通用容器 （steck，queue，cache，tree）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>创建通用类</li></ol></div></div><div class="pyto"><p>在编写通用类之前 ，请问自己： <b>这个类别是什么类型的？</b> 袋子里面的东西不管是剑还是书，都是T. 但如果要计算价格的话，它必须是T这个物品： <code>T extends 这个物品</code>.</p></div></section>
+<div class="hook"><b class="q">一个袋子，一把剑，一本书和一块钱？</b><p>角色扮演游戏中，一个英雄有几个袋子：武器，魔法书籍，硬币. 每个袋子都需要写一个单独的类型 - 三次相同的代码. <code>目标：</code> 袋子里有个书的危险，而不是一把剑. <b>模板使用</b>: <code>包装方式&lt;在&gt;</code>如今，就像Java图书馆的创作者一样，你设计自己的通用类并将编译器作为它们的守护者.</p></div>
+
+<section class="sec" data-toc="关键术语" data-sub="术语表">
+  <h2>关键术语</h2>
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  [
+   {"t":"Tur parametri (T)","d":"在类名称后用括号声明： <code>类 袋子&lt;在&gt;</code>. 在课堂中，它被用作一个简单的类型：字段，参数，返回类型."},
+   {"t":"Parametrlangan tur","d":"具有类型参数的通用： <code>包装方式&lt;字符串&gt;</code>, <code>一对&lt;字符串，整数&gt;</code>."},
+   {"t":"Generik record","d":"Java 16+: <code>record Juftlik&lt;K, V&gt;(K kalit, V qiymat) { }</code> — maydonlar, konstruktor, equals, toString avtomatik."},
+   {"t":"Generik metod","d":"O‘z tur parametriga ega metod: <code>static &lt;A, B&gt; Juftlik&lt;B, A&gt; teskari(Juftlik&lt;A, B&gt; j)</code>. Generik sinf ichida ham, oddiy sinfda ham bo‘ladi."},
+   {"t":"上限 （上界）","d":"<code>&lt;T extends Buyum&gt;</code> — T faqat Buyum yoki uning vorisi. Shu tufayli sinf ichida <code>t.narx()</code> chaqirish mumkin."},
+   {"t":"错误为： not within bounds","d":"给出不符合边界的类型参数时： <code>这里是库&lt;字符串&gt;</code> → type argument String is not within bounds of type-variable T. 这是一个类型参数，它可以被用在任何类型变量中."},
+   {"t":"Erasure natijasi","d":"编译后，T将会被它的边界 （如果没有边界则是 Object） 取代，并自动对调用点进行cast."},
+   {"t":"TypeVar(bound=...)","d":"Python: <code>T = TypeVar(\"T\", bound=Buyum)</code> — Java’dagi <code>T extends Buyum</code> muqobili (mypy tekshiradi)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="工作流程" data-sub="实验室">
+  <h2>实验课步骤</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">设计和实现具有单种和多种类型参数的通用类，通用记录和通用方法，有限类型参数;理解通用类在编译器和JVM层面的形式 （erasure）;并将相同的原则应用于Python.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">电脑， <b>JDK 17+ 版本</b> （一般记录至少16个），IntelliJ IDEA / VS Code. 任意： <code>回复 -c 袋子</code> 查看字节码中的删除. 在页面上的Python小程序浏览器</p></div>
+  </div>
+  <h3>执行步骤</h3>
+  <ol class="num-list">
+    <li>重复第9讲的第9.1课题.</li>
+    <li>在 IDE 中写出三个示例任务，并对其结果进行比较;为每一个新方法添加一条.</li>
+    <li>在"轮换实验室"中 ，至少做10个预测 （请准确8个）.</li>
+    <li>进行测试工作.</li>
+    <li>在Python中完成7个独立任务和斯级别.</li>
+    <li>请将报告发送到 Discord 上的课程帖子。</li>
+  </ol>
+  <h3>报告格式</h3>
+  <ul class="checklist">
+    <li data-pts="1">标题，工作目的，JDK版本</li>
+    <li data-pts="2">三个样本任务代码和结果; 您添加的方法</li>
+    <li data-pts="1"><code>这里是库&lt;字符串&gt;</code> 和第 <code>包装方式&lt;这里&gt;</code> 写入时的 javac 消息 （屏幕截图） 和注释</li>
+    <li data-pts="1">可选： <code>响应 -c</code> 导致 <code>检查cast</code> 查找并显示命令</li>
+    <li data-pts="2">独立任务 （Python代码和测试结果）</li>
+    <li data-pts="1">总结：什么时候写通用类，什么时候不写 （57句）</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="理论提示" data-sub="复习">
+  <h2>理论提示</h2>
+<pre class="code"><span class="code-cap">Generik sintaksis — bitta joyda</span><span class="tk">class</span> <span class="tb">Sumka</span>&lt;<span class="tb">T</span>&gt; { ... }                          <span class="tc">// bitta tur parametri</span>
+<span class="tk">class</span> <span class="tb">Juftlik</span>&lt;<span class="tb">K</span>, <span class="tb">V</span>&gt; { ... }                     <span class="tc">// ikki parametr</span>
+<span class="tk">record</span> <span class="tb">Nuqta</span>&lt;<span class="tb">T</span> <span class="tk">extends</span> <span class="tb">Number</span>&gt;(<span class="tb">T</span> x, <span class="tb">T</span> y) { }    <span class="tc">// generik record + chegara</span>
+<span class="tk">interface</span> <span class="tb">Ombor</span>&lt;<span class="tb">T</span>, <span class="tb">ID</span>&gt; { <span class="tb">T</span> top(<span class="tb">ID</span> id); }        <span class="tc">// generik interfeys</span>
+
+<span class="tk">class</span> <span class="tb">Yordamchi</span> {
+    <span class="tk">static</span> &lt;<span class="tb">T</span>&gt; <span class="tk">void</span> chiqar(<span class="tb">List</span>&lt;<span class="tb">T</span>&gt; r) { ... }                    <span class="tc">// generik metod</span>
+    <span class="tk">static</span> &lt;<span class="tb">T</span> <span class="tk">extends</span> <span class="tb">Comparable</span>&lt;<span class="tb">T</span>&gt;&gt; <span class="tb">T</span> max(<span class="tb">T</span> a, <span class="tb">T</span> b) { ... }      <span class="tc">// chegarali metod</span>
+}
+<span class="tb">Sumka</span>&lt;<span class="tb">String</span>&gt; s = <span class="tk">new</span> <span class="tb">Sumka</span>&lt;&gt;();                <span class="tc">// olmos &lt;&gt; — tur chap tomondan</span></pre>
+  <div class="table-wrap"><div class="cap">表11.1 . 种类参数命名习惯</div>
+  <table><thead><tr><th>名称</th><th>含义</th><th>示例</th></tr></thead><tbody>
+    <tr><td><code>在</code>, <code>它是</code></td><td>类型 任意类型</td><td><code>包装方式&lt;在&gt;</code></td></tr>
+    <tr><td><code>没有</code></td><td>元素 （集合元件）</td><td><code>一个列表&lt;没有&gt;</code></td></tr>
+    <tr><td><code>没有</code>, <code>在</code></td><td>关键，值</td><td><code>在地图&lt;没有.&gt;</code></td></tr>
+    <tr><td><code>时间：</code></td><td>编号：</td><td><code>&lt;扩展了N&gt;</code></td></tr>
+    <tr><td><code>时间：</code></td><td>结果类型</td><td><code>函数&lt;在T，R&gt;</code></td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="热身：4 个想法"><script type="application/json">
+  [{"s":"<code>class Sumka&lt;T&gt;</code> ichida <code>T[] massiv = new T[10];</code> yozish mumkin.","a":false,"e":"generic array creation错误：由于删除. 使用内部存储 <code>在 ArrayList&lt;在&gt;</code> 使用它."},
+   {"s":"<code>包装方式&lt;这里&gt;</code> 不能写下来 <code>包装方式&lt;整数&gt;</code> 我可以.","a":true,"e":"Tur argumenti faqat havola turi; autoboxing int ↔ Integer ni o‘zi bajaradi."},
+   {"s":"Generik metodning tur parametri qaytarish turidan keyin yoziladi: <code>static T &lt;T&gt; f()</code>.","a":false,"e":"Oldin: <code>static &lt;T&gt; T f()</code>."},
+   {"s":"<code>&lt;T extends 这个物品&gt;</code> da 即使该对象是接口 <code>扩展</code> 这样就好了.","a":true,"e":"Tur parametrlari chegarasida sinf ham, interfeys ham <code>extends</code> bilan yoziladi; bir nechtasi <code>&amp;</code> bilan: <code>&lt;T extends Buyum &amp; Comparable&lt;T&gt;&gt;</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="创建通用类" data-sub="实验课 11">
+  <h2>创建通用类</h2>
+  <p class="lead-p">三个示例任务，每一个都有新的想法：一个简单的通用容器，两个参数和通用的方法，有限的类型.Java代码及其确切结果，然后是Python副本.</p>
+
+  <h3>标题： 一 ， 容量袋：&lt;在&gt;</h3>
+  <p><b>条件：</b> 袋子的容量可以在构造器上得到. <code>没有</code> 添加任何有空间的东西 <code>没有错</code>否则可以 <code>错误的</code> qaytarsin; <code>时间：</code> 是第一个， <code>hajm()</code> 测试袋子的行数，物品和整数.</p>
+  <ol class="steps">
+    <li><div class="st-title">哪些地方与T相关？</div><p>需要保存的东西 （<code>一个列表&lt;在&gt;</code>), <code>(T)</code> 这是一个参数， <code>这里</code> 而容量和体积是 <code>这里</code> 不同种类.</p></li>
+    <li><div class="st-title">内部存储</div><p><code>时间[]</code> 不能创建 <code>在 ArrayList&lt;在&gt;</code>. 字段 <code>最后一个</code>： 链接不变，但它的内在会改变.</p></li>
+    <li><div class="st-title">toString</div><p>在内部列表中 <code>toString()</code> 我们使用的是  ，它是每个元素的 <code>toString()</code> 现在，你知道的.</p></li>
+  </ol>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
+<span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">class</span> <span class="tb">Sumka</span>&lt;<span class="tb">T</span>&gt; {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">List</span>&lt;<span class="tb">T</span>&gt; ichi = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;();
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tk">int</span> sigim;
+
+    <span class="tb">Sumka</span>(<span class="tk">int</span> sigim) { <span class="tk">this</span>.sigim = sigim; }
+
+    <span class="tk">boolean</span> qosh(<span class="tb">T</span> narsa) {
+        <span class="tk">if</span> (ichi.size() &gt;= sigim) <span class="tk">return</span> <span class="tk">false</span>;
+        ichi.add(narsa);
+        <span class="tk">return</span> <span class="tk">true</span>;
+    }
+    <span class="tb">T</span> ol(<span class="tk">int</span> i)  { <span class="tk">return</span> ichi.get(i); }
+    <span class="tk">int</span> hajm()   { <span class="tk">return</span> ichi.size(); }
+
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tb">String</span> toString() { <span class="tk">return</span> <span class="ts">"Sumka"</span> + ichi + <span class="ts">" ("</span> + hajm() + <span class="ts">"/"</span> + sigim + <span class="ts">")"</span>; }
+}
+
+<span class="tk">class</span> <span class="tb">Buyum</span> {
+    <span class="tk">final</span> <span class="tb">String</span> nom;
+    <span class="tk">final</span> <span class="tk">int</span> narx;
+    <span class="tb">Buyum</span>(<span class="tb">String</span> nom, <span class="tk">int</span> narx) { <span class="tk">this</span>.nom = nom; <span class="tk">this</span>.narx = narx; }
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tb">String</span> toString() { <span class="tk">return</span> nom + <span class="ts">":"</span> + narx; }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Sumka</span>&lt;<span class="tb">String</span>&gt; kitoblar = <span class="tk">new</span> <span class="tb">Sumka</span>&lt;&gt;(<span class="tn">2</span>);
+        <span class="tb">System</span>.out.println(kitoblar.qosh(<span class="ts">"Sehrlar kitobi"</span>));
+        <span class="tb">System</span>.out.println(kitoblar.qosh(<span class="ts">"Xarita"</span>));
+        <span class="tb">System</span>.out.println(kitoblar.qosh(<span class="ts">"Kundalik"</span>));       <span class="tc">// joy yo‘q</span>
+        <span class="tb">System</span>.out.println(kitoblar);
+
+        <span class="tb">Sumka</span>&lt;<span class="tb">Buyum</span>&gt; jang = <span class="tk">new</span> <span class="tb">Sumka</span>&lt;&gt;(<span class="tn">3</span>);
+        jang.qosh(<span class="tk">new</span> <span class="tb">Buyum</span>(<span class="ts">"Qilich"</span>, <span class="tn">300</span>));
+        jang.qosh(<span class="tk">new</span> <span class="tb">Buyum</span>(<span class="ts">"Qalqon"</span>, <span class="tn">150</span>));
+        <span class="tb">Buyum</span> b = jang.ol(<span class="tn">0</span>);                                 <span class="tc">// cast shart emas</span>
+        <span class="tb">System</span>.out.println(b.nom + <span class="ts">" narxi "</span> + b.narx + <span class="ts">" oltin"</span>);
+        <span class="tb">System</span>.out.println(jang);
+
+        <span class="tb">Sumka</span>&lt;<span class="tb">Integer</span>&gt; tangalar = <span class="tk">new</span> <span class="tb">Sumka</span>&lt;&gt;(<span class="tn">5</span>);
+        tangalar.qosh(<span class="tn">10</span>);                                    <span class="tc">// autoboxing</span>
+        tangalar.qosh(<span class="tn">25</span>);
+        <span class="tk">int</span> jami = tangalar.ol(<span class="tn">0</span>) + tangalar.ol(<span class="tn">1</span>);           <span class="tc">// unboxing</span>
+        <span class="tb">System</span>.out.println(<span class="ts">"Tangalar: "</span> + jami);
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>true true false 钱包[魔术书，地图] （2/2） 剑的价格是300金币 钱包[剑：300，盾牌：150] （2/3） 硬币： 35</pre></div>
+  <div class="grid c2">
+<pre class="code"><span class="code-cap">Siz yozgan kod</span><span class="tk">class</span> <span class="tb">Sumka</span>&lt;<span class="tb">T</span>&gt; {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">List</span>&lt;<span class="tb">T</span>&gt; ichi = ...;
+    <span class="tk">boolean</span> qosh(<span class="tb">T</span> narsa) { ... }
+    <span class="tb">T</span> ol(<span class="tk">int</span> i) { <span class="tk">return</span> ichi.get(i); }
+}
+<span class="tc">// main:</span>
+<span class="tb">Buyum</span> b = jang.ol(<span class="tn">0</span>);</pre>
+<pre class="code"><span class="code-cap">Erasure’dan keyin (taxminan bayt-kodda)</span><span class="tk">class</span> <span class="tb">Sumka</span> {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">List</span> ichi = ...;
+    <span class="tk">boolean</span> qosh(<span class="tb">Object</span> narsa) { ... }
+    <span class="tb">Object</span> ol(<span class="tk">int</span> i) { <span class="tk">return</span> ichi.get(i); }
+}
+<span class="tc">// main:</span>
+<span class="tb">Buyum</span> b = (<span class="tb">Buyum</span>) jang.ol(<span class="tn">0</span>);   <span class="tc">// cast’ni kompilyator qo‘ydi</span></pre>
+  </div>
+
+  <h3>模范任务 2 ， 一对&lt;没有.&gt;： 通用记录和通用方法</h3>
+  <p><b>条件：</b> 让值对是不变的， <code>没有等于</code> 和第 <code>toString</code> 自动运行. 添加两个通用方法：将值与其他 <b>其他类型</b> 用值替换，然后用密钥替换值.</p>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">record</span> <span class="tb">Juftlik</span>&lt;<span class="tb">K</span>, <span class="tb">V</span>&gt;(<span class="tb">K</span> kalit, <span class="tb">V</span> qiymat) {
+
+    &lt;<span class="tb">R</span>&gt; <span class="tb">Juftlik</span>&lt;<span class="tb">K</span>, <span class="tb">R</span>&gt; qiymatniAlmashtir(<span class="tb">R</span> yangi) {        <span class="tc">// obyekt generik metodi</span>
+        <span class="tk">return</span> <span class="tk">new</span> <span class="tb">Juftlik</span>&lt;&gt;(kalit, yangi);
+    }
+    <span class="tk">static</span> &lt;<span class="tb">A</span>, <span class="tb">B</span>&gt; <span class="tb">Juftlik</span>&lt;<span class="tb">B</span>, <span class="tb">A</span>&gt; teskari(<span class="tb">Juftlik</span>&lt;<span class="tb">A</span>, <span class="tb">B</span>&gt; j) { <span class="tc">// static generik metod</span>
+        <span class="tk">return</span> <span class="tk">new</span> <span class="tb">Juftlik</span>&lt;&gt;(j.qiymat(), j.kalit());
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Juftlik</span>&lt;<span class="tb">String</span>, <span class="tb">Integer</span>&gt; j = <span class="tk">new</span> <span class="tb">Juftlik</span>&lt;&gt;(<span class="ts">"Alpomish"</span>, <span class="tn">7</span>);
+        <span class="tb">System</span>.out.println(j);
+
+        <span class="tb">Juftlik</span>&lt;<span class="tb">Integer</span>, <span class="tb">String</span>&gt; t = <span class="tb">Juftlik</span>.teskari(j);
+        <span class="tb">System</span>.out.println(t + <span class="ts">" | kalit turi: "</span> + t.kalit().getClass().getSimpleName());
+
+        <span class="tb">Juftlik</span>&lt;<span class="tb">String</span>, <span class="tb">Double</span>&gt; d = j.qiymatniAlmashtir(<span class="tn">7.5</span>);
+        <span class="tb">System</span>.out.println(d.qiymat() * <span class="tn">2</span>);
+
+        <span class="tb">System</span>.out.println(j.equals(<span class="tk">new</span> <span class="tb">Juftlik</span>&lt;&gt;(<span class="ts">"Alpomish"</span>, <span class="tn">7</span>)));
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>偶数[关键=7，值=7] 偶数[关鍵=7，值=] 的密钥类型：整数 15.0 true</pre></div>
+  <p>注意： <code>qiymatniAlmashtir</code> 的类型参数 <code>时间：</code> 有  该类的 <code>没有</code>, <code>在</code> 它们是独立的. <code>7.5</code> 编译器在 <code>R = 双倍</code> 这就是类型推理 . <code>逆向的</code> 而 static  是该类的静态方法 <code>没有</code>, <code>在</code> 没有人会看到它. <code>一个</code>, <code>B 时间</code> 现在我们可以看到</p>
+
+  <h3>标题任务 3 ， 财政部&lt;T extends 这个物品&gt;： 有限类型</h3>
+  <p><b>条件：</b> 宝库只能存储这些物品，并找到它们的价格和最贵重的. <code>engQimmat()</code> 返回正是T类型： <code>这里是库&lt;剑的&gt;</code> 刀剑 （其发明） <code>的力量</code> （请参见此字段）</p>
+<pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
+<span class="tk">import</span> java.util.<span class="tb">List</span>;
+
+<span class="tk">abstract</span> <span class="tk">class</span> <span class="tb">Buyum</span> {
+    <span class="tk">final</span> <span class="tb">String</span> nom;
+    <span class="tb">Buyum</span>(<span class="tb">String</span> nom) { <span class="tk">this</span>.nom = nom; }
+    <span class="tk">abstract</span> <span class="tk">int</span> narx();
+    <span class="tb">@Override</span>
+    <span class="tk">public</span> <span class="tb">String</span> toString() { <span class="tk">return</span> nom; }
+}
+<span class="tk">class</span> <span class="tb">Qilich</span> <span class="tk">extends</span> <span class="tb">Buyum</span> {
+    <span class="tk">final</span> <span class="tk">int</span> kuch;
+    <span class="tb">Qilich</span>(<span class="tb">String</span> nom, <span class="tk">int</span> kuch) { <span class="tk">super</span>(nom); <span class="tk">this</span>.kuch = kuch; }
+    <span class="tk">int</span> narx() { <span class="tk">return</span> kuch * <span class="tn">10</span>; }
+}
+<span class="tk">class</span> <span class="tb">Eliksir</span> <span class="tk">extends</span> <span class="tb">Buyum</span> {
+    <span class="tb">Eliksir</span>(<span class="tb">String</span> nom) { <span class="tk">super</span>(nom); }
+    <span class="tk">int</span> narx() { <span class="tk">return</span> <span class="tn">25</span>; }
+}
+
+<span class="tk">class</span> <span class="tb">Xazina</span>&lt;<span class="tb">T</span> <span class="tk">extends</span> <span class="tb">Buyum</span>&gt; {
+    <span class="tk">private</span> <span class="tk">final</span> <span class="tb">List</span>&lt;<span class="tb">T</span>&gt; buyumlar = <span class="tk">new</span> <span class="tb">ArrayList</span>&lt;&gt;();
+
+    <span class="tk">void</span> qosh(<span class="tb">T</span> b) { buyumlar.add(b); }
+
+    <span class="tk">int</span> jamiNarx() {
+        <span class="tk">int</span> s = <span class="tn">0</span>;
+        <span class="tk">for</span> (<span class="tb">T</span> b : buyumlar) s += b.narx();        <span class="tc">// T — albatta Buyum: narx() bor</span>
+        <span class="tk">return</span> s;
+    }
+    <span class="tb">T</span> engQimmat() {
+        <span class="tb">T</span> eng = buyumlar.get(<span class="tn">0</span>);
+        <span class="tk">for</span> (<span class="tb">T</span> b : buyumlar) {
+            <span class="tk">if</span> (b.narx() &gt; eng.narx()) eng = b;
+        }
+        <span class="tk">return</span> eng;
+    }
+}
+
+<span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
+    <span class="tk">static</span> <span class="tk">int</span> hammasi(<span class="tb">List</span>&lt;? <span class="tk">extends</span> <span class="tb">Buyum</span>&gt; r) {   <span class="tc">// wildcard: istalgan buyumlar ro‘yxati</span>
+        <span class="tk">int</span> s = <span class="tn">0</span>;
+        <span class="tk">for</span> (<span class="tb">Buyum</span> b : r) s += b.narx();
+        <span class="tk">return</span> s;
+    }
+
+    <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
+        <span class="tb">Xazina</span>&lt;<span class="tb">Qilich</span>&gt; qurolxona = <span class="tk">new</span> <span class="tb">Xazina</span>&lt;&gt;();
+        qurolxona.qosh(<span class="tk">new</span> <span class="tb">Qilich</span>(<span class="ts">"Zulfiqor"</span>, <span class="tn">50</span>));
+        qurolxona.qosh(<span class="tk">new</span> <span class="tb">Qilich</span>(<span class="ts">"Yog‘och qilich"</span>, <span class="tn">5</span>));
+        <span class="tb">Qilich</span> q = qurolxona.engQimmat();              <span class="tc">// aynan Qilich qaytadi</span>
+        <span class="tb">System</span>.out.println(q + <span class="ts">", kuchi "</span> + q.kuch + <span class="ts">", jami: "</span> + qurolxona.jamiNarx());
+
+        <span class="tb">Xazina</span>&lt;<span class="tb">Buyum</span>&gt; sandiq = <span class="tk">new</span> <span class="tb">Xazina</span>&lt;&gt;();
+        sandiq.qosh(<span class="tk">new</span> <span class="tb">Eliksir</span>(<span class="ts">"Shifo"</span>));
+        sandiq.qosh(<span class="tk">new</span> <span class="tb">Qilich</span>(<span class="ts">"Kamon-qilich"</span>, <span class="tn">12</span>));
+        <span class="tb">System</span>.out.println(<span class="ts">"Sandiq: "</span> + sandiq.jamiNarx() + <span class="ts">", eng qimmati: "</span> + sandiq.engQimmat());
+
+        <span class="tb">System</span>.out.println(hammasi(<span class="tb">List</span>.of(<span class="tk">new</span> <span class="tb">Eliksir</span>(<span class="ts">"Mana"</span>), <span class="tk">new</span> <span class="tb">Eliksir</span>(<span class="ts">"Kuch"</span>))));
+        <span class="tc">// Xazina&lt;String&gt; x;   ← error: type argument String is not within bounds of type-variable T</span>
+    }
+}</pre>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>祖尔菲格，力量50 ，总数：550 桑迪克：145 ，最高价值：弓剑50</pre></div>
+  <p>计算：子50×10=500，木刀5×10=50，共550. 在箱子里：神器25 +弓剑120 =145. 边界 （<code>extends 这个物体</code>） 没有 <code>b.narx()</code> 没有串行编译：对于简单的 T ，编译器只 <code>目标：</code> 他知道自己的方法.</p>
+
+  <h3>实验室：类型交换</h3>
+  <p>选择通用类和替换T的类型.左边是编译器看到的代码 （T已被替换），如果选中Erasure，则会留在字节码中.右边为每一个操作 <b>预测</b>： 是否是编译 （✓） 或错误 （）？ 层次： <code>剑延伸物品</code>, <code>效果扩展</code>.</p>
+  <div class="card" id="a11-sub">
+    <style>
+      #a11-sub .sb-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+      #a11-sub select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px;font:13px var(--f-mono)}
+      #a11-sub .sb-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px}
+      @media (max-width:760px){#a11-sub .sb-g{grid-template-columns:1fr}}
+      #a11-sub pre{margin:0;padding:12px 14px;border-radius:12px;background:var(--code-bg);border:1px solid var(--code-line);color:#E6EAFF;font:13px/1.6 var(--f-mono);white-space:pre;overflow:auto}
+      #a11-sub pre mark{background:rgba(251,191,36,.28);color:#FDE68A;border-radius:4px;padding:0 2px}
+      #a11-sub .sb-op{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:10px;border:1px solid var(--line);margin-bottom:6px;background:var(--surface)}
+      #a11-sub .sb-op code{font-size:12.5px;white-space:pre-wrap}
+      #a11-sub .sb-op .b{display:flex;gap:4px;flex-shrink:0}
+      #a11-sub .sb-op.ok{border-color:var(--ok);background:rgba(52,211,153,.1)}
+      #a11-sub .sb-op.no{border-color:var(--bad);background:rgba(251,113,133,.1)}
+      #a11-sub .sb-msg{font:12px/1.5 var(--f-mono);color:var(--text-2);margin-top:2px}
+      #a11-sub .sb-st{margin-top:8px;font-family:var(--f-mono);color:var(--text-2)}
+      #a11-sub .sb-err{padding:10px 12px;border-radius:10px;background:#05080F;color:#FCA5A5;font:12.5px/1.6 var(--f-mono);white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">工具：编译器用什么来代替T？</h4>
+    <div class="sb-top">
+      <select class="sb-cls"><option value="S">类 袋子&lt;在&gt;</option><option value="X">类 存储库&lt;T extends 这个物品&gt;</option></select>
+      <span>T = 时间</span>
+      <select class="sb-t"><option>String</option><option>Integer</option><option>Buyum</option><option>Qilich</option><option>Eliksir</option></select>
+      <label><input type="checkbox" class="sb-er"> 删除外观</label>
+    </div>
+    <div class="sb-g">
+      <pre class="sb-code"></pre>
+      <div class="sb-ops"></div>
+    </div>
+    <div class="sb-st"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a11-sub'); if(!w) return;
+    function q(s){ return w.querySelector(s); }
+    var OPS=[
+      {c:'s.qosh("Qilich");',k:'in',a:'String'},
+      {c:'s.qosh(42);',k:'in',a:'int'},
+      {c:'s.qosh(new Qilich("Zulfiqor", 50));',k:'in',a:'Qilich'},
+      {c:'s.qosh(new Eliksir("Shifo"));',k:'in',a:'Eliksir'},
+      {c:'Buyum b = s.ol(0);',k:'out',a:'Buyum'},
+      {c:'Qilich q = s.ol(0);',k:'out',a:'Qilich'},
+      {c:'String x = s.ol(0);',k:'out',a:'String'},
+      {c:'int n = s.ol(0);',k:'out',a:'int'}
+    ];
+    var SUB={Qilich:'Buyum',Eliksir:'Buyum'};
+    function asg(from,to){ if(from===to) return true; if(SUB[from]===to) return true; if(from==='int'&&to==='Integer') return true; if(from==='Integer'&&to==='int') return true; return false; }
+    var right=0, tot=0;
+    function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function draw(){
+      var cls=q('.sb-cls').value, T=q('.sb-t').value, er=q('.sb-er').checked;
+      var nom=cls==='S'?'Sumka':'Xazina', bound=cls==='X';
+      var ok=!bound || T==='Buyum' || SUB[T]==='Buyum';
+      var R=er?(bound?'Buyum':'Object'):T, m=function(x){ return '<mark>'+x+'</mark>'; };
+      var L=[];
+      L.push('class '+nom+(er?'':'&lt;'+m(T)+'&gt;')+' {   '+(er?'// T o‘chirildi → '+R:'// T = '+T));
+      L.push('    最后私人列表'+(er?'':'&lt;'+m(R)+'&gt;')+' ichi = new ArrayList'+(er?'':'&lt;&gt;')+'();');
+      L.push('    void qosh('+m(R)+' narsa) { ichi.add(narsa); }');
+      L.push('    '+m(R)+' ol(int i) { return ichi.get(i); }');
+      if(bound) L.push('    int jami() { ... narsa.narx() ... }   // '+(er?'Buyum metodi':'T extends Buyum'));
+      L.push('}');
+      L.push('');
+      L.push(nom+'&lt;'+esc(T)+'&gt; s = new '+nom+'&lt;&gt;();');
+      q('.sb-code').innerHTML=L.join('\n');
+      var box=q('.sb-ops'); box.innerHTML='';
+      if(!ok){ var e=document.createElement('div'); e.className='sb-err'; e.textContent='Main.java:8: error: type argument '+T+' is not within bounds of type-variable T\n        Xazina<'+T+'> s = new Xazina<>();\n               ^\n\n'+T+' Buyum emas — shuning uchun e’lonning o‘zi kompilyatsiya bo‘lmaydi. T = Buyum, Qilich yoki Eliksir tanlang.'; box.appendChild(e); return; }
+      OPS.forEach(function(o){
+        var good=o.k==='in'?asg(o.a,T):asg(T,o.a);
+        var msg=good?(o.k==='out'&&er?'bayt-kodda: ('+(o.a==='int'?'Integer':o.a)+') cast qo‘yiladi':'kompilyatsiya bo‘ladi'):('错误： 不兼容类型： '+(o.k==='in'?o.a:T)+' 不能转换为 '+(o.k==='in'?T:o.a));
+        var d=document.createElement('div'); d.className='sb-op';
+        d.innerHTML='<div><code>'+esc(o.c)+'</code><div class="sb-msg"></div></div><div class="b"><button class="btn sm" type="button">✓</button><button class="btn sm" type="button">✗</button></div>';
+        var bs=d.querySelectorAll('button');
+        function ans(p){ if(d.dataset.done) return; d.dataset.done=1; tot++; var hit=(p===good); if(hit) right++;
+          d.className='sb-op '+(good?'ok':'no'); d.querySelector('.sb-msg').textContent=(hit?'Bashorat to‘g‘ri · ':'Bashorat xato · ')+msg; st(); }
+        bs[0].addEventListener('click',function(){ ans(true); }); bs[1].addEventListener('click',function(){ ans(false); });
+        box.appendChild(d);
+      });
+    }
+    function st(){ q('.sb-st').textContent='Bashoratlar: '+right+' / '+tot+' to‘g‘ri'+(tot>=10?(right>=8?'  ·  Ajoyib!':'  · 再练习'):'  ·至少做10个预测'); if(window.KG && tot>=10) window.KG.setScore('a11-sub',Math.min(right,10),10,'转种实验室'); }
+    ['.sb-cls','.sb-t','.sb-er'].forEach(function(s){ q(s).addEventListener('change',draw); });
+    draw(); st();
+  })();
+  </script>
+
+  <h3>测试：先预测，再验证</h3>
+  <div class="w-trials" data-title="先说出结果"><script type="application/json">
+  [{"t":"静态字段和通用字段","task":"<pre class=\"code\">class Hisob&lt;T&gt; { static int soni = 0; Hisob() { soni++; } }\n// main:\nnew Hisob&lt;String&gt;(); new Hisob&lt;Integer&gt;(); new Hisob&lt;Double&gt;();\nSystem.out.println(Hisob.soni);</pre>","predict":{"q":"Natija?","o":["1","3","单独为每种类型： 1 1 1","Kompilyatsiya xatosi"],"a":1},"result":"<code>3</code>","why":"删除所有帐户&lt;…&gt; 一个计算类，一个静态空间."},
+   {"t":"通用方法和推理","task":"<pre class=\"code\">static &lt;T&gt; T birinchi(T a, T b) { return a; }\n// main:\nvar x = birinchi(\"olma\", 5);\nSystem.out.println(x);</pre>","predict":{"q":"它们会被编译成什么呢？","o":["错误：字符串与整数不相同","Ha: olma","Ha: 5","Ha: null"],"a":1},"result":"<code>olma</code>","why":"编译器会为T生成一个与两个参数相符的通用类型 （对Object近似的切词）. 通用的方法非常灵活，有时过度."},
+   {"t":"类型警告","task":"<pre class=\"code\">Sumka s = new Sumka(3);     // &lt;&gt; yo'q!\ns.qosh(\"Qilich\");\ns.qosh(42);\nSystem.out.println(s.hajm());</pre>","predict":{"q":"Nima bo‘ladi?","o":["Kompilyatsiya xatosi","2 但是 javac 的警告是 unchecked","在运行中使用ClassCastException","0"],"a":1},"result":"<code>2</code> va «Note: Main.java uses unchecked or unsafe operations.»","why":"删除原始类型的通用：编译器放弃了类型控制，只会发出警告. 不要在新代码中使用原始类型."},
+   {"t":"边界和方法","task":"<pre class=\"code\">class Quti&lt;T&gt; {\n    T ichi;\n    int uzunlik() { return ichi.length(); }\n}</pre>","predict":{"q":"这是一个类编译吗？","o":["Ha","Yo‘q: T uchun length() metodi noma’lum","仅限盒子&lt;字符串&gt; 如果是","是的，但有警告"],"a":1},"result":"<b>error: cannot find symbol</b> (method length())","why":"对于无限T，编译器只知道Object的方法. <code>类框&lt;T 扩展了 CharSequence&gt;</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="自主任务" data-sub="实践">
+  <h2>自主任务</h2>
+  <p class="lead-p">7 个通用类： 每一个 <code>T=TypeVar"T"） 没有</code> 和第 <code>class ...（Generic[T]） 没有</code>. Python 不会在运行时检查注释，所以测试是为了检查行为; 写类型的注释还是这对应于Java中的类型参数.</p>
+
+  <div class="w-py" id="py-1" data-title="1. 电缆盒[T]" data-desc="在Java中的包&lt;在&gt; 在第1行是容量，接下来是命令 （到stop）： 角X → 添加了：没有X或位; 字母i → i-element或这样的位置; 体积 → n/容量." data-stdin="2\nqosh Qilich\nqosh Qalqon\nqosh Kamon\nol 1\nol 5\nhajm\nstop">
+  <script type="text/plain" class="kod">
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+class Quti(Generic[T]):
+    def __init__(self, sigim: int):
+        self._ichi: list[T] = []
+        self.sigim = sigim
+    # qosh, ol, __len__
+
+
+q: Quti[str] = Quti(int(input()))
+while (s := input()) != "stop":
+    pass
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\nqosh Qilich\nqosh Qalqon\nqosh Kamon\nol 1\nol 5\nhajm\nstop","out":"qo‘shildi: Qilich\nqo‘shildi: Qalqon\njoy yo‘q\nQalqon\nbunday joy yo‘q\n2/2","nom":"namuna"},{"in":"0\nqosh A\nhajm\nstop","out":"joy yo‘q\n0/0","nom":"sig‘im 0"},{"in":"3\nol 0\nqosh Sehrli qilich\nol 0\nstop","out":"bunday joy yo‘q\nqo‘shildi: Sehrli qilich\nSehrli qilich","nom":"bo‘sh joyli nom"}]</script>
+  <script type="text/plain" class="yechim">
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+class Quti(Generic[T]):
+    def __init__(self, sigim: int):
+        self._ichi: list[T] = []
+        self.sigim = sigim
+
+    def qosh(self, x: T) -> bool:
+        if len(self._ichi) >= self.sigim:
+            return False
+        self._ichi.append(x)
+        return True
+
+    def ol(self, i: int) -> T:
+        return self._ichi[i]
+
+    def __len__(self) -> int:
+        return len(self._ichi)
+
+
+q: Quti[str] = Quti(int(input()))
+while (s := input()) != "stop":
+    b = s.split(maxsplit=1)
+    if b[0] == "qosh":
+        print(f"qo‘shildi: {b[1]}" if q.qosh(b[1]) else "joy yo‘q")
+    elif b[0] == "ol":
+        i = int(b[1])
+        print(q.ol(i) if 0 <= i < len(q) else "bunday joy yo‘q")
+    elif b[0] == "hajm":
+        print(f"{len(q)}/{q.sigim}")
+  </script></div>
+
+  <div class="w-py" id="py-2" data-title="2. 偶数[K，V]和相反的" data-desc="输入：n，然后是n行基值 （价值为整数）. 每个对的数量为：{k，v） -> （v，k）. 最后是等于第一个：m 与第一个对相同的人数 （本身）." data-stdin="4\nAlpomish 7\nBarchinoy 9\nAlpomish 7\nAlpomish 8">
+  <script type="text/plain" class="kod">
+from typing import Generic, TypeVar
+
+K = TypeVar("K")
+V = TypeVar("V")
+
+class Juftlik(Generic[K, V]):
+    pass   # yozing
+
+
+n = int(input())
+juftliklar = []
+for _ in range(n):
+    k, v = input().split()
+    # ...
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nAlpomish 7\nBarchinoy 9\nAlpomish 7\nAlpomish 8","out":"(Alpomish, 7) -> (7, Alpomish)\n(Barchinoy, 9) -> (9, Barchinoy)\n(Alpomish, 7) -> (7, Alpomish)\n(Alpomish, 8) -> (8, Alpomish)\nBirinchisiga teng: 2","nom":"namuna"},{"in":"1\nSmaug 100","out":"(Smaug, 100) -> (100, Smaug)\nBirinchisiga teng: 1","nom":"bitta"}]</script>
+  <script type="text/plain" class="yechim">
+from typing import Generic, TypeVar
+
+K = TypeVar("K")
+V = TypeVar("V")
+
+class Juftlik(Generic[K, V]):
+    def __init__(self, kalit: K, qiymat: V):
+        self.kalit = kalit
+        self.qiymat = qiymat
+
+    def teskari(self) -> "Juftlik[V, K]":
+        return Juftlik(self.qiymat, self.kalit)
+
+    def __eq__(self, b):
+        return isinstance(b, Juftlik) and (self.kalit, self.qiymat) == (b.kalit, b.qiymat)
+
+    def __repr__(self):
+        return f"({self.kalit}, {self.qiymat})"
+
+
+n = int(input())
+juftliklar = []
+for _ in range(n):
+    k, v = input().split()
+    j: Juftlik[str, int] = Juftlik(k, int(v))
+    juftliklar.append(j)
+    print(j, "->", j.teskari())
+print("Birinchisiga teng:", sum(1 for j in juftliklar if j == juftliklar[0]))
+  </script></div>
+
+  <div class="w-py" id="py-3" data-title="3. 轮[T]和特殊例外" data-desc="FIFO 排队：排队（Generic[T]） 旁边 （x），排队 （（（） →删除第一个元素，返回第一个 （） 只能看到，__len__. 在空排队中排队/第一首排队 （Exception）. 命令：排队 X，出行，第一排，大小 （到停车）. 如果有例外的话，排队空. 设想地铁收银台的排队." data-stdin="qosh Aziz\nqosh Malika\nbirinchi\nchiqar\nchiqar\nchiqar\nhajm\nstop">
+  <script type="text/plain" class="kod">
+from collections import deque
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+class BoshNavbat(Exception):
+    pass
+
+class Navbat(Generic[T]):
+    pass   # deque asosida yozing
+
+
+n: Navbat[str] = Navbat()
+while (s := input()) != "stop":
+    pass
+  </script>
+  <script type="application/json" class="testlar">[{"in":"qosh Aziz\nqosh Malika\nbirinchi\nchiqar\nchiqar\nchiqar\nhajm\nstop","out":"Aziz\nAziz\nMalika\nnavbat bo‘sh\n0","nom":"namuna"},{"in":"birinchi\nqosh Bobur\nhajm\nstop","out":"navbat bo‘sh\n1","nom":"bo‘sh navbatga qarash"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import deque
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+class BoshNavbat(Exception):
+    pass
+
+class Navbat(Generic[T]):
+    def __init__(self):
+        self._d: deque = deque()
+
+    def qosh(self, x: T) -> None:
+        self._d.append(x)
+
+    def chiqar(self) -> T:
+        if not self._d:
+            raise BoshNavbat()
+        return self._d.popleft()
+
+    def birinchi(self) -> T:
+        if not self._d:
+            raise BoshNavbat()
+        return self._d[0]
+
+    def __len__(self) -> int:
+        return len(self._d)
+
+
+n: Navbat[str] = Navbat()
+while (s := input()) != "stop":
+    b = s.split(maxsplit=1)
+    try:
+        if b[0] == "qosh":
+            n.qosh(b[1])
+        elif b[0] == "chiqar":
+            print(n.chiqar())
+        elif b[0] == "birinchi":
+            print(n.birinchi())
+        elif b[0] == "hajm":
+            print(len(n))
+    except BoshNavbat:
+        print("navbat bo‘sh")
+  </script></div>
+
+  <div class="w-py" id="py-4" data-title="4. 宝藏[T]  bound=体积" data-desc="Java’dagi Xazina&lt;T extends Buyum&gt; nusxasi. Buyum(ABC): nom va abstrakt narx(); Qilich(nom, kuch) — narx = kuch * 10; Eliksir(nom) — narx = 25. T = TypeVar(«T», bound=Buyum). Xazina(Generic[T]): qosh, jami_narx(), eng_qimmat() (tenglikda — birinchisi). Kiritish: «qilich Nom kuch» / «eliksir Nom» qatorlari («stop» gacha). Chiqish: «Jami: X» va «Eng qimmat: Nom (narx)»; xazina bo‘sh bo‘lsa — «Xazina bo‘sh»." data-stdin="qilich Zulfiqor 50\neliksir Shifo\nqilich Yog‘och 5\nstop">
+  <script type="text/plain" class="kod">
+from abc import ABC, abstractmethod
+from typing import Generic, TypeVar
+
+class Buyum(ABC):
+    pass   # yozing
+
+T = TypeVar("T", bound=Buyum)
+
+class Xazina(Generic[T]):
+    pass   # yozing
+
+
+x: Xazina[Buyum] = Xazina()
+while (s := input()) != "stop":
+    pass
+  </script>
+  <script type="application/json" class="testlar">[{"in":"qilich Zulfiqor 50\neliksir Shifo\nqilich Yog‘och 5\nstop","out":"Jami: 575\nEng qimmat: Zulfiqor (500)","nom":"namuna"},{"in":"eliksir Mana\neliksir Kuch\nstop","out":"Jami: 50\nEng qimmat: Mana (25)","nom":"tenglikda birinchisi"},{"in":"stop","out":"Xazina bo‘sh","nom":"bo‘sh xazina"}]</script>
+  <script type="text/plain" class="yechim">
+from abc import ABC, abstractmethod
+from typing import Generic, TypeVar
+
+class Buyum(ABC):
+    def __init__(self, nom: str):
+        self.nom = nom
+
+    @abstractmethod
+    def narx(self) -> int: ...
+
+class Qilich(Buyum):
+    def __init__(self, nom: str, kuch: int):
+        super().__init__(nom)
+        self.kuch = kuch
+    def narx(self) -> int:
+        return self.kuch * 10
+
+class Eliksir(Buyum):
+    def narx(self) -> int:
+        return 25
+
+T = TypeVar("T", bound=Buyum)
+
+class Xazina(Generic[T]):
+    def __init__(self):
+        self._b: list[T] = []
+
+    def qosh(self, b: T) -> None:
+        self._b.append(b)
+
+    def jami_narx(self) -> int:
+        return sum(b.narx() for b in self._b)
+
+    def eng_qimmat(self) -> T:
+        eng = self._b[0]
+        for b in self._b:
+            if b.narx() > eng.narx():
+                eng = b
+        return eng
+
+    def __len__(self):
+        return len(self._b)
+
+
+x: Xazina[Buyum] = Xazina()
+while (s := input()) != "stop":
+    q = s.split()
+    x.qosh(Qilich(q[1], int(q[2])) if q[0] == "qilich" else Eliksir(q[1]))
+if len(x) == 0:
+    print("Xazina bo‘sh")
+else:
+    print("Jami:", x.jami_narx())
+    e = x.eng_qimmat()
+    print(f"Eng qimmat: {e.nom} ({e.narx()})")
+  </script></div>
+
+  <div class="w-py" id="py-5" data-title="5 ， 代号函数： 群 （（）" data-desc="按单词排列 （元素：list[T]，键：Callable[[T]，K]） -> dict[K，list[T]] 根据每个元素的关键分类 （保持组中的顺序）.输入：一行字.将它们按长度排列，按键增长顺序排列：3：父，三; 然后使用相同的函数，按第一个字母分组，以得到 字母：n." data-stdin="ota uch olma nok anor ayiq">
+  <script type="text/plain" class="kod">
+from typing import Callable, TypeVar
+
+T = TypeVar("T")
+K = TypeVar("K")
+
+def guruhla(elementlar: list[T], kalit: Callable[[T], K]) -> dict[K, list[T]]:
+    pass   # yozing
+
+
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"ota uch olma nok anor ayiq","out":"3: ota, uch, nok\n4: olma, anor, ayiq\nHarflar: 4","nom":"namuna"},{"in":"a bb a","out":"1: a, a\n2: bb\nHarflar: 2","nom":"takror so‘z"}]</script>
+  <script type="text/plain" class="yechim">
+from typing import Callable, TypeVar
+
+T = TypeVar("T")
+K = TypeVar("K")
+
+def guruhla(elementlar: list[T], kalit: Callable[[T], K]) -> dict[K, list[T]]:
+    natija: dict = {}
+    for e in elementlar:
+        natija.setdefault(kalit(e), []).append(e)
+    return natija
+
+
+sozlar = input().split()
+uz = guruhla(sozlar, len)
+for k in sorted(uz):
+    print(f"{k}: {', '.join(uz[k])}")
+print("Harflar:", len(guruhla(sozlar, lambda s: s[0])))
+  </script></div>
+
+  <div class="w-py" id="py-6" data-title="6. LRU Kesh[K， V] 没有" data-desc="Sig‘imi cheklangan kesh: eng uzoq vaqt ishlatilmagan yozuv chiqarib yuboriladi (LRU — least recently used). Kesh(Generic[K, V]) — put(k, v), get(k). get ham, put ham kalitni «eng yangi» qiladi. Sig‘im oshsa — «chiqarildi: k». Kiritish: sig‘im, keyin «put k v» / «get k» («stop» gacha). get natijasi — qiymat yoki «yo‘q». Maslahat: collections.OrderedDict va move_to_end / popitem(last=False)." data-stdin="2\nput toshkent 25\nput andijon 22\nget toshkent\nput samarqand 20\nget andijon\nget toshkent\nstop">
+  <script type="text/plain" class="kod">
+from collections import OrderedDict
+from typing import Generic, TypeVar
+
+K = TypeVar("K")
+V = TypeVar("V")
+
+class Kesh(Generic[K, V]):
+    pass   # yozing
+
+
+k: Kesh[str, str] = Kesh(int(input()))
+while (s := input()) != "stop":
+    pass
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\nput toshkent 25\nput andijon 22\nget toshkent\nput samarqand 20\nget andijon\nget toshkent\nstop","out":"25\nchiqarildi: andijon\nyo‘q\n25","nom":"namuna (ob-havo keshi)"},{"in":"1\nput a 1\nput a 2\nget a\nput b 3\nget a\nstop","out":"2\nchiqarildi: a\nyo‘q","nom":"kalitni yangilash"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import OrderedDict
+from typing import Generic, TypeVar
+
+K = TypeVar("K")
+V = TypeVar("V")
+
+class Kesh(Generic[K, V]):
+    def __init__(self, sigim: int):
+        self.sigim = sigim
+        self._d: OrderedDict = OrderedDict()
+
+    def get(self, k: K):
+        if k not in self._d:
+            return None
+        self._d.move_to_end(k)
+        return self._d[k]
+
+    def put(self, k: K, v: V) -> None:
+        if k in self._d:
+            self._d.move_to_end(k)
+        self._d[k] = v
+        if len(self._d) > self.sigim:
+            eski, _ = self._d.popitem(last=False)
+            print("chiqarildi:", eski)
+
+
+k: Kesh[str, str] = Kesh(int(input()))
+while (s := input()) != "stop":
+    q = s.split()
+    if q[0] == "put":
+        k.put(q[1], q[2])
+    else:
+        v = k.get(q[1])
+        print(v if v is not None else "yo‘q")
+  </script></div>
+
+  <div class="w-py" id="py-7" data-title="7. 强度Royxat[T]： 在Java编译器中" data-desc="由于Python不检查通用注释，所以我们在运行时会自动执行Java的控制. SolidRoyxat（Generic[T]） 在构造器中获取类型 （int，float或str）;如果类型不匹配，则投TypeError.第 1 行是类型名称，第 2 行是值. value （（（） 助手将每个单词转换为int，float或 str. 每次被拒绝时，Rad：x （int 预期，str 获准） . 最后是接受者列表." data-stdin="int\n5 olma 7 2.5 10">
+  <script type="text/plain" class="kod">
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+def qiymat(s):
+    for tur in (int, float):
+        try:
+            return tur(s)
+        except ValueError:
+            pass
+    return s
+
+TURLAR = {"int": int, "float": float, "str": str}
+
+class QatiyRoyxat(Generic[T]):
+    pass   # yozing
+
+
+r = QatiyRoyxat(TURLAR[input()])
+for soz in input().split():
+    pass
+  </script>
+  <script type="application/json" class="testlar">[{"in":"int\n5 olma 7 2.5 10","out":"Rad: olma (int kutilgan, str berildi)\nRad: 2.5 (int kutilgan, float berildi)\n[5, 7, 10]","nom":"namuna"},{"in":"str\nQilich 42 Qalqon","out":"Rad: 42 (str kutilgan, int berildi)\n['Qilich', 'Qalqon']","nom":"satrlar ro‘yxati"},{"in":"float\n1.5 2","out":"Rad: 2 (float kutilgan, int berildi)\n[1.5]","nom":"int float emas"}]</script>
+  <script type="text/plain" class="yechim">
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+def qiymat(s):
+    for tur in (int, float):
+        try:
+            return tur(s)
+        except ValueError:
+            pass
+    return s
+
+TURLAR = {"int": int, "float": float, "str": str}
+
+class QatiyRoyxat(Generic[T]):
+    def __init__(self, tur: type):
+        self.tur = tur
+        self._el: list[T] = []
+
+    def qosh(self, x: T) -> None:
+        if type(x) is not self.tur:
+            raise TypeError(f"{self.tur.__name__} kutilgan, {type(x).__name__} berildi")
+        self._el.append(x)
+
+    def __repr__(self):
+        return repr(self._el)
+
+
+r = QatiyRoyxat(TURLAR[input()])
+for soz in input().split():
+    x = qiymat(soz)
+    try:
+        r.qosh(x)
+    except TypeError as e:
+        print(f"Rad: {soz} ({e})")
+print(r)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="常见错误" data-sub="注意">
+  <h2>常见错误</h2>
+  <div class="table-wrap"><table><thead><tr><th>错误</th><th>javac消息 / 结果</th><th>正确答案</th></tr></thead><tbody>
+    <tr><td><code>新的 T （（）</code> 或根据 <code>新的 T[n]</code></td><td>意想不到的类型 / 一般数组创建</td><td><code>在 ArrayList&lt;在&gt;</code>如果需要对象; <code>提供者&lt;在&gt;</code> 延长时间</td></tr>
+    <tr><td>在无限的T <code>t.narx()</code></td><td>不能找到符号</td><td><code>&lt;T extends 这个物品&gt;</code></td></tr>
+    <tr><td><code>这里是库&lt;字符串&gt;</code></td><td>type参数 String is not within bounds of type-variable T 在类型变量的界限内没有</td><td>与边界相匹配的类型</td></tr>
+    <tr><td>在 static 方法中使用类 T</td><td>非静态类型变量 T cannot be referenced from a static context</td><td>设置方法的类型参数： <code>静态的 &lt;它是&gt; ...</code></td></tr>
+    <tr><td><code>Sumka s = new Sumka(3);</code></td><td>粗类型： unchecked警告，没有类型检查</td><td><code>Sumka&lt;String&gt; s = new Sumka&lt;&gt;(3);</code></td></tr>
+    <tr><td>每种类型的单独类 （<code>字符串Sum</code>, <code>时间总和</code>…)</td><td>复制代码</td><td>一个 <code>包装方式&lt;在&gt;</code></td></tr>
+    <tr><td>Python： 没有 <code>一般的</code> 您可以 <code>没有TypeVar</code> 在课堂上使用</td><td><code>盒子[str]</code> 在写入时出现TypeError</td><td><code>类 框 （（Generic[T]）</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" id="py-8" data-bug data-title="风味：一般的牛排" data-desc="创建两个单独的steck时，stec[T]类将其元素混合在一起，pop（） 将返回错误的元素.找到2个错误. 正确结果是：武器stec中的Camons，魔法stec的大小为1." data-stdin="Qilich Kamon\nOlov">
+  <script type="text/plain" class="kod">
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+class Stek(Generic[T]):
+    elementlar: list = []
+
+    def push(self, x: T) -> None:
+        self.elementlar.append(x)
+
+    def pop(self) -> T:
+        return self.elementlar.pop(0)
+
+    def __len__(self):
+        return len(self.elementlar)
+
+qurollar: Stek[str] = Stek()
+sehrlar: Stek[str] = Stek()
+for q in input().split():
+    qurollar.push(q)
+for s in input().split():
+    sehrlar.push(s)
+print(qurollar.pop())
+print(len(sehrlar))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Qilich Kamon\nOlov","out":"Kamon\n1","nom":"namuna"},{"in":"A B C\nX Y","out":"C\n2","nom":"uchta qurol, ikkita sehr"}]</script>
+  <script type="text/plain" class="yechim">
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+class Stek(Generic[T]):
+    def __init__(self):
+        self.elementlar: list[T] = []
+
+    def push(self, x: T) -> None:
+        self.elementlar.append(x)
+
+    def pop(self) -> T:
+        return self.elementlar.pop()
+
+    def __len__(self):
+        return len(self.elementlar)
+
+qurollar: Stek[str] = Stek()
+sehrlar: Stek[str] = Stek()
+for q in input().split():
+    qurollar.push(q)
+for s in input().split():
+    sehrlar.push(s)
+print(qurollar.pop())
+print(len(sehrlar))
+  </script></div>
+  <div class="callout note"><span class="ct">与 Java 的关系</span><p>在类级别 <code>元素： list = []</code> 在Java中 <code>静态的</code> 这就像一个字段：对所有对象都一样. 无论它是通用的，状态必须属于对象在Python中 <code>__init__</code> 在Java中，它是一个不静态的字段.</p></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="项目">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>总裁级别： 通用二进制搜索树</h3>
+    <p><code>树木 （（Generic[T]）</code> 二进制搜索树：每个节点的左侧部分树上的值都小于它，右边的值更大. <b>任何可造品种</b> 它们是数字和行. <code>没有 （x）</code> （无重复）， <code>有没有 （（x））</code>, <code>tartibda()</code> （顺序上升的列表）， <code>balandlik()</code> （空 0，一个节点 1）， <code>eng_kichik()</code>, <code>eng_katta()</code>输入：第1行是类型 （int或str），第二行是加值，第三行是检查值. 输出与样本相同. <span class="xp">+ 60 XP 的时间</span></p>
+    <div class="w-py" id="py-9" data-title="代码树" data-stdin="int\n50 30 70 20 40 60 80 30\n40 45" data-rows="18">
+    <script type="text/plain" class="kod">
+from typing import Generic, Optional, TypeVar
+
+T = TypeVar("T")
+
+class Tugun(Generic[T]):
+    def __init__(self, qiymat: T):
+        self.qiymat = qiymat
+        self.chap: Optional["Tugun[T]"] = None
+        self.ong: Optional["Tugun[T]"] = None
+
+class Daraxt(Generic[T]):
+    def __init__(self):
+        self.ildiz: Optional[Tugun[T]] = None
+    # metodlarni yozing
+
+
+tur = int if input() == "int" else str
+d: Daraxt = Daraxt()
+for x in input().split():
+    d.qosh(tur(x))
+print("Tartibda:", " ".join(map(str, d.tartibda())))
+print("Balandlik:", d.balandlik())
+print("Eng kichik:", d.eng_kichik(), "| eng katta:", d.eng_katta())
+for x in input().split():
+    print(x, "bor" if d.bormi(tur(x)) else "yo‘q")
+    </script>
+    <script type="application/json" class="testlar">[{"in":"int\n50 30 70 20 40 60 80 30\n40 45","out":"Tartibda: 20 30 40 50 60 70 80\nBalandlik: 3\nEng kichik: 20 | eng katta: 80\n40 bor\n45 yo‘q","nom":"sonlar"},{"in":"str\nolma anor nok behi uzum\nnok gilos","out":"Tartibda: anor behi nok olma uzum\nBalandlik: 4\nEng kichik: anor | eng katta: uzum\nnok bor\ngilos yo‘q","nom":"satrlar"},{"in":"int\n1 2 3 4\n4","out":"Tartibda: 1 2 3 4\nBalandlik: 4\nEng kichik: 1 | eng katta: 4\n4 bor","nom":"«zanjir» daraxt"},{"in":"int\n10 2 100\n9","out":"Tartibda: 2 10 100\nBalandlik: 2\nEng kichik: 2 | eng katta: 100\n9 yo‘q","nom":"son sifatida taqqoslash"}]</script>
+    <script type="text/plain" class="yechim">
+from typing import Generic, Optional, TypeVar
+
+T = TypeVar("T")
+
+class Tugun(Generic[T]):
+    def __init__(self, qiymat: T):
+        self.qiymat = qiymat
+        self.chap: Optional["Tugun[T]"] = None
+        self.ong: Optional["Tugun[T]"] = None
+
+class Daraxt(Generic[T]):
+    def __init__(self):
+        self.ildiz: Optional[Tugun[T]] = None
+
+    def qosh(self, x: T) -> None:
+        if self.ildiz is None:
+            self.ildiz = Tugun(x)
+            return
+        t = self.ildiz
+        while True:
+            if x == t.qiymat:
+                return
+            if x < t.qiymat:
+                if t.chap is None:
+                    t.chap = Tugun(x)
+                    return
+                t = t.chap
+            else:
+                if t.ong is None:
+                    t.ong = Tugun(x)
+                    return
+                t = t.ong
+
+    def bormi(self, x: T) -> bool:
+        t = self.ildiz
+        while t is not None:
+            if x == t.qiymat:
+                return True
+            t = t.chap if x < t.qiymat else t.ong
+        return False
+
+    def tartibda(self) -> list:
+        natija = []
+        def yur(t):
+            if t is None:
+                return
+            yur(t.chap)
+            natija.append(t.qiymat)
+            yur(t.ong)
+        yur(self.ildiz)
+        return natija
+
+    def balandlik(self) -> int:
+        def h(t):
+            return 0 if t is None else 1 + max(h(t.chap), h(t.ong))
+        return h(self.ildiz)
+
+    def eng_kichik(self) -> T:
+        t = self.ildiz
+        while t.chap is not None:
+            t = t.chap
+        return t.qiymat
+
+    def eng_katta(self) -> T:
+        t = self.ildiz
+        while t.ong is not None:
+            t = t.ong
+        return t.qiymat
+
+
+tur = int if input() == "int" else str
+d: Daraxt = Daraxt()
+for x in input().split():
+    d.qosh(tur(x))
+print("Tartibda:", " ".join(map(str, d.tartibda())))
+print("Balandlik:", d.balandlik())
+print("Eng kichik:", d.eng_kichik(), "| eng katta:", d.eng_katta())
+for x in input().split():
+    print(x, "bor" if d.bormi(tur(x)) else "yo‘q")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="巩固" data-sub="练习">
+  <h2>巩固</h2>
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
+  [{"q":"在通用类中存储元素的最佳选择？","o":["<code>private final List&lt;T&gt; ichi = new ArrayList&lt;&gt;();</code>","<code>private T[] ichi = new T[10];</code>","<code>private Object[] ichi;</code> va har joyda cast","<code>private List ichi;</code> (raw)"],"a":0,"e":"Generik massiv yaratib bo‘lmaydi; raw tur va Object[] tur xavfsizligini yo‘qotadi."},
+   {"q":"<code>类 存储库&lt;T extends 这个物品&gt;</code> 哪个地方可以打电话？","o":["<code>t.narx()</code> (Buyum metodi)","<code>t.kuch</code> (faqat Qilich maydoni)","<code>new T()</code>","<code>T.class</code>"],"a":0,"e":"编译器只知道 T 的边界."},
+   {"q":"<code>record Juftlik&lt;K, V&gt;(K kalit, V qiymat)</code> uchun <code>new Juftlik&lt;&gt;(\"A\", 1).toString()</code>?","o":["Juftlik[kalit=A, qiymat=1]","(A, 1)","Juftlik@1b6d3586","A=1"],"a":0,"e":"Record’ning avtomatik toString formati: Nom[komponent=qiymat, ...]."},
+   {"q":"static 是一个通用的方法，它可以使用类的 T 值吗？","o":["没有  它会声明其类型参数","是，始终如此","只有当T被限制时","Faqat record’larda"],"a":0,"e":"Sinfning T si obyektga bog‘liq; static kontekstda u yo‘q."},
+   {"q":"在Python中 <code>T extends 这个物品</code> 如何理解这个问题？","o":["<code>T = TypeVar(\"T\", bound=Buyum)</code>","<code>T = TypeVar(\"T\", Buyum)</code>","<code>class T(Buyum): ...</code>","<code>T: Buyum = TypeVar()</code>"],"a":0,"e":"bound= — yuqori chegara. TypeVar(\"T\", A, B) esa «faqat A yoki B» degan cheklov."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="复习题" data-sub="问答">
+  <h2>复习题</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>在通用类设计中，哪些区域会被转换为T？</summary><p>类存储和返回的数据，但与类型无关：字段，方法参数，返回类型. 不属于类型的部分 （流量，体积） 将保留在普通类型中.</p></details>
+    <details class="qa"><summary>为什么我们不能在通用类中创建T[]集群？</summary><p>ArrayList在运行时知道并检查了其元素类型，而T则是由于Erasure而未知.因此ArrayList&lt;在&gt; 它们是：</p></details>
+    <details class="qa"><summary>一个通用的记录是什么？</summary><p>自动列式声明一个数据类的参数：字段，规范构造器，辅助函数，等值，hashCode和toString.</p></details>
+    <details class="qa"><summary>客体通用方法和静态通用方法的区别？</summary><p>对象方法可以使用类的类参数和它自己的类参数;静态方法看不到类参数，只能使用其类参数.</p></details>
+    <details class="qa"><summary>什么时候需要一个有限类型的参数？</summary><p>当需要调用类内T对象的特定方法 （prix（）， compareTo（）） 时;边界在编译中拒绝错误类型参数.</p></details>
+    <details class="qa"><summary>删除后的包&lt;在&gt; 和财政部&lt;T extends 这个物品&gt; 它们是什么样子的？</summary><p>编译器将需要的字符串添加到调用区.</p></details>
+    <details class="qa"><summary>如何在Python中写出通用类，它与Java有什么不同？</summary><p>T = TypeVar("T"), class Quti(Generic[T]). Izohlar ishlash vaqtida tekshirilmaydi (mypy statik tekshiradi); Java’da esa kompilyator tekshiradi va xato bo‘lsa dasturni kompilyatsiya qilmaydi.</p></details>
+    <details class="qa"><summary>什么时候写通用类是无用的？</summary><p>如果一个类只适用于某种特定的类型，并且不期望在其他类型中使用它，那么将增加通用复杂性，而不是效益.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="自主学习" data-sub="任务">
+  <h2>自主学习</h2>
+  <p>科目课程中的独立教育主题： <b>普通编程练习</b> （4小时）. 在Java中从零开始写出你想要的通用类：至少有一个类型参数是有限的，每个类至少有4个方法和一个通用方法; <code>主要</code> 让我们用两个不同类型的参数来使用它，并说明在错误类型的参数下Java会如何产生错误. 在Python中也可以使用同样的类 <code>没有TypeVar</code>/<code>一般的</code> 写一个字母.</p>
+  <div class="w-variant" data-title="个人任务"><script type="application/json">
+  ["<code>库存时间&lt;T extends 这个物品&gt;</code>最重量，最重的物品，按类型进行过.",
+   "<code>评级&lt;T 延伸 相对应&lt;在&gt;&gt;</code>总和，顶数N，位置号码，底数.",
+   "<code>Statistika&lt;N extends Number&gt;</code>: o‘rtacha, mediana, min, max; Integer va Double bilan.",
+   "<code>UchlikRekord&lt;A, B, C&gt;</code> (record): birinchi, ikkinchi, uchinchi; generik <code>almashtir</code> metodlari.",
+   "<code>排队时间&lt;在&gt;</code> （带式缓冲区，容量）：加法，减法，整数，空值.",
+   "<code>缓存时间&lt;没有.&gt;</code>： 容量 LRU，成功/失败的统计.",
+   "<code>图表&lt;在&gt;</code>接下来我们将会看到一个比较简单的方法：加结，加边，邻居，BFS序列.",
+   "<code>树木：&lt;T 延伸 相对应&lt;在&gt;&gt;</code>搜索，顺序和高度.",
+   "<code>计算器&lt;在&gt;</code>元素的频率，最常见的一种，总数.",
+   "<code>矩阵&lt;扩展了N&gt;</code>： 列/行和转位 （List&lt;一个列表&lt;时间：&gt;&gt;).",
+   "<code>日期：&lt;在&gt;</code>： undo/redo （两个steck），当前状态",
+   "<code>在目录中&lt;T extends 产品&gt;</code>按价格范围搜索，最便宜的价格，按类别分组."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
+  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>通用类是正确设计的：有限种类参数，4+方法，通用方法</td><td>2</td></tr>
+    <tr><td>使用两种类型的参数，得到屏幕图</td><td>1</td></tr>
+    <tr><td>错误的类型参数显示和解释了java错误</td><td>1</td></tr>
+    <tr><td>Python 的一个变体 （TypeVar， Generic， bound）</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="小结" data-sub="总结">
+  <h2>小结</h2>
+  <div class="takeaways">
+    <div><b>进行设计</b>独立于类型的组件  T; 内存  ArrayList&lt;在&gt;没有T[].</div>
+    <div><b>多个设置</b>一对&lt;没有.&gt;;通用记录 不变且短.</div>
+    <div><b>通用方法</b>自己的类型参数： &lt;时间：&gt; 一对&lt;时间：&gt; ...; static 方法只能看到它自己的方法.</div>
+    <div><b>边界</b>T可以扩展物品的价格，t.&lt;字符串&gt; 在界限之内.</div>
+    <div><b>删除</b>在T →边界或Object的调用位置上cast.</div>
+    <div><b>原始类型</b>在没有警告和类型监控的情况下，请勿在新代码中使用.</div>
+    <div><b>Python 编程</b>TypeVar， Generic[T]， bound=; 检查是mypy或手动的 isinstance.</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>你的本课成绩</h2>
+  <p style="color:var(--text-2);margin:0">成绩保存在此浏览器中。请阅读所有章节，完成练习和任务。</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>我的笔记</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
+</section>
+<nav class="pager"><a class="prev" href="10_Fayllar_bilan_ishlash.html"><small>← 上一个课</small><b>实验室工作10：处理文件</b></a><a class="next" href="12_Collection_Framework_amaliyoti.html"><small>下一个课 →</small><b>实验室12：收集框架的实践</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 基于对象导向编程语言 （OYDT2506） 的科学程序 · 安迪жан州立大学 <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">： 首页 · eduhakimov.github.io</a></footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>
+<script>
+/* ===== Dasturlash asoslari — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'oy26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'oy26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('oy26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('oy26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'章节'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' 个章节'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('标签页 '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'测试','检验你的知识');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">问题 '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>正确！</b> ':'<b>错误。</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← 上一页'); var nextBtn=el('button','btn sm primary','下一页 →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'结果':'下一页 →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'测试'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'优秀！你已经很好地掌握了本主题。':p>=71?'成绩不错。回顾一下你答错的题目。':p>=56?'及格。请再读一遍本主题。':'请重新阅读本主题，然后再做一次测试。';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' 个正确答案（共 '+data.length+' 题）</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ 重做</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='上次成绩：'+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'正确 / 错误','这个说法正确吗？');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">正确</button><button class="btn sm" type="button" data-v="0">错误</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'正确':'错误')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'正确/错误'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ 再来'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'匹配','配对');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','先点击左列中的一项，再点击右列中与之对应的一项。'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列中选择'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'匹配'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">哪个键？</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>正确：<b>'+right+'</b> / '+total+'</span><span>连对：<b>'+streak+'</b></span><span>最佳：<b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'快捷键'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'界面导览','点击各个圆点进行了解');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>选择一个圆点</b><p>点击图片上带编号的圆点——每个元素的作用会显示在这里。</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' 已学习'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'个人任务','查找你的题目');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">你在点名册中的序号：</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="例如 7"><button class="btn primary sm" type="button">显示</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('请输入数字');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">你的题目 — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' 号：按列表循环，对应第 '+(k+1)+' 题。</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','已完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'已完成'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' 分'):(n+' / '+items.length+' 已完成'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ /* li matnini bitta flex bandga o‘raymiz: ichidagi <code>/<b> alohida flex bo‘lib qolmasin (telefonda toshib ketadi) */
+    var ct=document.createElement('span'); ct.className='ct'; while(li.firstChild) ct.appendChild(li.firstChild); li.appendChild(ct);
+    li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' 分</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- JADVALLAR: .table-wrap siz jadvalni o‘rash (telefonda gorizontal aylantiriladi, sahifa toshmaydi) ---- */
+$$('table').forEach(function(t){ if(t.closest('.table-wrap,.widget,.pyw,pre')) return; var w=el('div','table-wrap',''); t.parentNode.insertBefore(w,t); w.appendChild(t); });
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">开始</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='继续';return;} bs[0].textContent='暂停'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='开始';toast('⏰ 时间到！');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='开始'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length+$$('.w-py').filter(function(w){return w.querySelector('script.testlar');}).length+$$('.w-sql').filter(function(w){return w.querySelector('script.yechim');}).length+$$('.w-web').filter(function(w){return w.querySelector('script.talablar');}).length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>已读章节</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>已完成的练习</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>练习总成绩</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>已完成的实践步骤</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd,.w-py,.w-sql,.w-web').forEach(function(w){ if(!w.id) return; var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('要删除本课的所有成绩和标记吗？')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='已完成：<b>'+d+' / '+data.length+'</b>'+(p?' · 预测正确：<b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'实验预测'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'全部收起':'全部展开'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>实验 '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ 任务——动手完成</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先做预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">:ik-qalam: 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 查看结果与解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'已完成')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先做预测，学习效果更好。仍要打开解释吗？')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'已完成'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+
+</script>
+<script src="../py.js?v=080afe63"></script>
+</body>
+</html>
