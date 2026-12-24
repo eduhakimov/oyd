@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实验室工作10：处理文件  对象导向编程语言</title>
-<meta name="description" content="你关掉游戏，你的角色仍然在第7层，Telegram会记住聊天历史记录，不会丢失所有评分. 因为信息存储在文件中而不是操作内存里. 今天，Java的最新 java.nio.file API （Path， Files） 和经典BufferedReader/BufferedWriter">
+<title>实验课 10. 文件操作 — 面向对象编程语言</title>
+<meta name="description" content="即使关掉游戏再打开，你的英雄仍是7级，Telegram记得聊天记录，HEMIS不会丢失成绩。原因是数据不是存在内存中，而是保存在文件里。">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html">
 <meta name="theme-color" content="#140A26">
@@ -631,11 +631,11 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "oyd", "title": "文件操作", "lead": "O‘yinni o‘chirib yoqsangiz ham qahramoningiz 7-darajada qoladi, Telegram chatlar tarixini eslab qoladi, HEMIS baholarni yo‘qotmaydi. Sababi — ma’lumot operativ xotirada emas, <b>fayl</b>da saqlanadi. Bugun Java’ning zamonaviy <code>java.nio.file</code> API’si (<code>Path</code>, <code>Files</code>) va klassik <code>BufferedReader</code>/<code>BufferedWriter</code> bilan fayl yozish va o‘qishni, fayl xatolarini ushlashni o‘rganasiz, «Fayl ko‘rsatkichi» animatorida <code>readLine()</code> ichini ko‘rasiz va 7 ta topshiriqni Python’ning <code>open()</code>, <code>with</code>, <code>csv</code> va <code>io.StringIO</code> vositalari bilan brauzerda bajarasiz.", "duration": "2 个学时（80 分钟）", "goals": ["使用Path和Files类，您可以创建，重写，添加到末尾并完全读取文件", "BufferedReader.readLine() siklini (null — fayl oxiri) va BufferedWriter.newLine() ni try-with-resources ichida qo‘llay olasiz", "您可以使用NoSuchFileException，IOException等文件异常来提供用户可理解的信息", "可以解释UTF-8问题和Java 18的变化", "您可以将CSV数据写入文件，读取和分析", "Python’da open() rejimlari (r, w, a, x), with, csv, json va io.StringIO bilan fayl topshiriqlarini bajara olasiz"], "plan": ["文件操作"], "file": "10_Fayllar_bilan_ishlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "oyd", "title": "文件操作", "lead": "即使关掉游戏再打开，你的英雄仍是7级，Telegram记得聊天记录，HEMIS不会丢失成绩。原因是数据不是存在内存中，而是保存在<b>文件</b>里。今天你将学习用Java现代的<code>java.nio.file</code> API（<code>Path</code>、<code>Files</code>）和经典的<code>BufferedReader</code>/<code>BufferedWriter</code>读写文件、捕获文件错误，在“文件指针”动画中查看<code>readLine()</code>的内部过程，并在浏览器中用Python的<code>open()</code>、<code>with</code>、<code>csv</code>和<code>io.StringIO</code>完成7个任务。", "duration": "2 个学时（80 分钟）", "goals": ["使用Path和Files类，您可以创建，重写，添加到末尾并完全读取文件", "能够在try-with-resources中使用BufferedReader.readLine()循环（null表示文件结束）和BufferedWriter.newLine()", "您可以使用NoSuchFileException，IOException等文件异常来提供用户可理解的信息", "可以解释UTF-8问题和Java 18的变化", "您可以将CSV数据写入文件，读取和分析", "能够用Python的open()模式（r、w、a、x）、with、csv、json和io.StringIO完成文件任务"], "plan": ["文件操作"], "file": "10_Fayllar_bilan_ishlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象的编程语言</span></a>
-  <span class="crumb">/ 实验室工作 / 10</span>
+  <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
+  <span class="crumb">/ 实验课 / 实验课 10</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,23 +651,23 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">实验室工作 · OOP · Java 和 C#</span>
+  <span class="kicker">实验课 · OOP · Java 和 C#</span>
   <h1>文件操作</h1>
-  <p class="lead">O‘yinni o‘chirib yoqsangiz ham qahramoningiz 7-darajada qoladi, Telegram chatlar tarixini eslab qoladi, HEMIS baholarni yo‘qotmaydi. Sababi — ma’lumot operativ xotirada emas, <b>fayl</b>da saqlanadi. Bugun Java’ning zamonaviy <code>java.nio.file</code> API’si (<code>Path</code>, <code>Files</code>) va klassik <code>BufferedReader</code>/<code>BufferedWriter</code> bilan fayl yozish va o‘qishni, fayl xatolarini ushlashni o‘rganasiz, «Fayl ko‘rsatkichi» animatorida <code>readLine()</code> ichini ko‘rasiz va 7 ta topshiriqni Python’ning <code>open()</code>, <code>with</code>, <code>csv</code> va <code>io.StringIO</code> vositalari bilan brauzerda bajarasiz.</p>
+  <p class="lead">即使关掉游戏再打开，你的英雄仍是7级，Telegram记得聊天记录，HEMIS不会丢失成绩。原因是数据不是存在内存中，而是保存在<b>文件</b>里。今天你将学习用Java现代的<code>java.nio.file</code> API（<code>Path</code>、<code>Files</code>）和经典的<code>BufferedReader</code>/<code>BufferedWriter</code>读写文件、捕获文件错误，在“文件指针”动画中查看<code>readLine()</code>的内部过程，并在浏览器中用Python的<code>open()</code>、<code>with</code>、<code>csv</code>和<code>io.StringIO</code>完成7个任务。</p>
   <div class="meta">
-    <span class="chip">：双册： <b>实验室工作10</b></span>
-    <span class="chip">⏱ <b>2个学术小时 （80分钟）</b></span>
-    <span class="chip">🛡 <b>类 = 英雄</b> · 调查</span>
-    <span class="chip">耗尽内存 文件保留</span>
+    <span class="chip">:ik-kitob: <b>实验课 10</b></span>
+    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">🛡 <b>类 = 英雄</b> · 闯关任务</span>
+    <span class="chip">⚡ 内存清空，文件长存</span>
   </div>
   <div class="num">10</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>使用Path和Files类，您可以创建，重写，添加到末尾并完全读取文件</li><li>BufferedReader.readLine() siklini (null — fayl oxiri) va BufferedWriter.newLine() ni try-with-resources ichida qo‘llay olasiz</li><li>您可以使用NoSuchFileException，IOException等文件异常来提供用户可理解的信息</li><li>可以解释UTF-8问题和Java 18的变化</li><li>您可以将CSV数据写入文件，读取和分析</li><li>Python’da open() rejimlari (r, w, a, x), with, csv, json va io.StringIO bilan fayl topshiriqlarini bajara olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>文件操作</li></ol></div></div><div class="pyto"><p>处理文件的三个规则： <b>1)</b> 总是 <code>尝试 （_）</code> / <code>在</code> 必须关闭文件; <b>2)</b> 请指定编码  UTF-8; <b>3)</b> 不相信有文件 <code>没有SuchFileException</code> 让我们等待.</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>使用Path和Files类，您可以创建，重写，添加到末尾并完全读取文件</li><li>能够在try-with-resources中使用BufferedReader.readLine()循环（null表示文件结束）和BufferedWriter.newLine()</li><li>您可以使用NoSuchFileException，IOException等文件异常来提供用户可理解的信息</li><li>可以解释UTF-8问题和Java 18的变化</li><li>您可以将CSV数据写入文件，读取和分析</li><li>能够用Python的open()模式（r、w、a、x）、with、csv、json和io.StringIO完成文件任务</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>文件操作</li></ol></div></div><div class="pyto"><p>处理文件的三个规则： <b>1)</b> 总是 <code>try (...)</code> / <code>with</code> 必须关闭文件; <b>2)</b> 请指定编码  UTF-8; <b>3)</b> 不相信有文件 <code>NoSuchFileException</code> 让我们等待.</p></div></section>
 <div class="hook"><b class="q">当你按下"保存"键时会发生什么？</b><p>在一个角色扮演游戏中，你点击"保存".在一秒钟内，你的英雄名字，等级，金牌和库存都被写入磁盘上的小文件.明天，游戏会读取这个文件并恢复所有内容.如果该文件消失了呢？或者在编辑过程中闪光灯消失了吗？或者文件里面留下了乌兹别克语的符号？ 文件处理不仅是写入和读取，而且还要做好应对这些突发事件的准备.</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  <div class="w-flip" data-title="8个术语"><script type="application/json">
   [
    {"t":"Path","d":"<code>java.nio.file.Path</code> — fayl yoki papka manzili: <code>Path.of(\"saves\", \"slot1.txt\")</code>. O‘zi faylni ochmaydi, faqat yo‘lni ifodalaydi."},
    {"t":"Files","d":"<code>java.nio.file.Files</code> — fayllar ustida static metodlar: <code>readString</code>, <code>readAllLines</code>, <code>writeString</code>, <code>write</code>, <code>exists</code>, <code>size</code>, <code>delete</code>, <code>newBufferedReader</code>…"},
@@ -681,10 +681,10 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="工作流程" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验室">
   <h2>实验课步骤</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">在Java中创建，写入，添加到末尾并读取文本文件 （<code>文件：</code>, <code>缓冲阅读器</code>, <code>在 BufferedWriter</code>），使用文件路径和处理文件异常的技能;在Python中做同样的事情.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">在Java中创建，写入，添加到末尾并读取文本文件 （<code>Files</code>, <code>BufferedReader</code>, <code>BufferedWriter</code>），使用文件路径和处理文件异常的技能;在Python中做同样的事情.</p></div>
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">电脑， <b>JDK 17+ 版本</b>在浏览器中，Python Widget 能够将文件编码到 Notepad++ 或 VS Code  中. <b>在虚拟内存中</b> 写入文件系统：它们会被保存到页面更新.</p></div>
   </div>
   <h3>执行步骤</h3>
@@ -698,7 +698,7 @@ code{color:var(--accent)}
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
-    <li data-pts="1">Titul, ish maqsadi, loyihaning joriy papkasi (<code>Path.of("").toAbsolutePath()</code> natijasi)</li>
+    <li data-pts="1">封面、实验目的、项目当前目录（<code>Path.of("").toAbsolutePath()</code>的结果）</li>
     <li data-pts="2">模拟任务代码，控制台输出和编辑器中生成文件的样子</li>
     <li data-pts="1">读取不存在的文件： 在已存储和未存储状态下的结果</li>
     <li data-pts="1">用UTF-8或其他编码器打开乌兹别克文文本文件 （屏幕截图）</li>
@@ -710,18 +710,18 @@ code{color:var(--accent)}
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
   <div class="table-wrap"><div class="cap">表 10.1 . 在Java中使用文件的基本方法</div>
-  <table><thead><tr><th>任务</th><th>简短的方法 （<code>文件：</code>)</th><th>流式方式 （大文件）</th></tr></thead><tbody>
-    <tr><td>阅读整个文件</td><td><code>文件.读数String （p）</code> （Java 11） 没有</td><td>—</td></tr>
-    <tr><td>行列表</td><td><code>文件.读取所有线 （p）</code></td><td><code>BufferedReader.readLine()</code> 周期性或 <code>文件.线条 （p）</code></td></tr>
-    <tr><td>写入 （重写）</td><td><code>文件.写字String （p， s）</code>, <code>文件.write （p，行）</code></td><td><code>文件. 新的缓冲程序</code></td></tr>
-    <tr><td>添加到末尾</td><td><code>Files.writeString(p, s, StandardOpenOption.APPEND)</code></td><td><code>新BufferedWriter （p， CREATE， APPEND） 的一个字符</code></td></tr>
-    <tr><td>存在 / 大小 / 删除</td><td><code>文件存在 （p）</code>, <code>文件. 大小 （p）</code>, <code>文件.deleteIfExists （如果存在）</code></td><td></td></tr>
-    <tr><td>文件夹</td><td><code>文件.创建目录</code>, <code>文件列表 （p）</code></td><td></td></tr>
+  <table><thead><tr><th>任务</th><th>简短的方法 （<code>Files</code>)</th><th>流式方式 （大文件）</th></tr></thead><tbody>
+    <tr><td>阅读整个文件</td><td><code>Files.readString(p)</code> （Java 11） 没有</td><td>—</td></tr>
+    <tr><td>行列表</td><td><code>Files.readAllLines(p)</code></td><td><code>BufferedReader.readLine()</code> 周期性或 <code>Files.lines(p)</code></td></tr>
+    <tr><td>写入 （重写）</td><td><code>Files.writeString(p, s)</code>, <code>Files.write(p, qatorlar)</code></td><td><code>Files.newBufferedWriter(p)</code></td></tr>
+    <tr><td>添加到末尾</td><td><code>Files.writeString(p, s, StandardOpenOption.APPEND)</code></td><td><code>newBufferedWriter(p, CREATE, APPEND)</code></td></tr>
+    <tr><td>存在 / 大小 / 删除</td><td><code>Files.exists(p)</code>, <code>Files.size(p)</code>, <code>Files.deleteIfExists(p)</code></td><td></td></tr>
+    <tr><td>文件夹</td><td><code>Files.createDirectories(p)</code>, <code>Files.list(p)</code></td><td></td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">编码： 请指定 UTF-8</span><p><code>文件：</code> 静态的类方法 <b>始终是 UTF-8</b> 现在使用的是旧的 <code>文件阅读器</code>/<code>文件编辑器</code> 而Java 17 （包括17个） 则采用了操作系统的标准编码. 在Windows中，这通常不是UTF-8，因此'o符号可能会被破坏. 从Java 18 （JEP 400） 到UTF-8的标准编码无处不在. 一种可靠的方式是： <code>新的文件阅读器 （f， 标准字符串. UTF_ 8）</code> 或根据 <code>文件：</code> 他们的方法.</p></div>
-  <div class="w-tf" data-title="热身：4 个想法"><script type="application/json">
+  <div class="callout warn"><span class="ct">编码： 请指定 UTF-8</span><p><code>Files</code> 静态的类方法 <b>始终是 UTF-8</b> 现在使用的是旧的 <code>FileReader</code>/<code>FileWriter</code> 而Java 17 （包括17个） 则采用了操作系统的标准编码. 在Windows中，这通常不是UTF-8，因此'o符号可能会被破坏. 从Java 18 （JEP 400） 到UTF-8的标准编码无处不在. 一种可靠的方式是： <code>new FileReader(f, StandardCharsets.UTF_8)</code> 或根据 <code>Files</code> 他们的方法.</p></div>
+  <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"<code>Path.of(\"save.txt\")</code> yozilishi bilan disk’da fayl yaratiladi.","a":false,"e":"Path — faqat manzil. Faylni <code>Files.writeString</code>, <code>Files.createFile</code> kabi metodlar yaratadi."},
-   {"s":"<code>readLine()</code> fayl oxirida bo‘sh satr <code>\"\"</code> qaytaradi.","a":false,"e":"在文件末尾 <code>没有 null</code>空行表示文件中确实有空行."},
+   {"s":"<code>readLine()</code> fayl oxirida bo‘sh satr <code>\"\"</code> qaytaradi.","a":false,"e":"在文件末尾 <code>null</code>空行表示文件中确实有空行."},
    {"s":"<code>Files.writeString(p, s)</code> fayl mavjud bo‘lsa, uni tozalab qayta yozadi.","a":true,"e":"按键CREATE + TRUNCATE_EXISTING + WRITE. 在底部添加APPEND时，请输入"},
    {"s":"Mavjud bo‘lmagan faylni <code>Files.readAllLines</code> bilan o‘qisa, <code>NoSuchFileException</code> otiladi.","a":true,"e":"它是IOException的继承者 （checked），所以需要catch或throws."}]
   </script></div>
@@ -734,10 +734,10 @@ code{color:var(--accent)}
   <h3>样本任务 1 ，保存和加载游戏</h3>
   <p><b>条件：</b> 两个英雄 <code>ism;daraja;oltin</code> 这样 <code>save.txt</code> 首先创建一个文件，然后再将这个字符添加到最后. 然后它会读取该文件，让每个行都很漂亮，并显示文件的大小.</p>
   <ol class="steps">
-    <li><div class="st-title">写入</div><p><code>文件.写字符串 （文件，文本）</code> 如果没有文件，则创建 <b>清理一个</b> 他写道：</p></li>
-    <li><div class="st-title">添加</div><p>第三个参数 <code>标准开放选项</code> 保存现有文本并将其写入后面.</p></li>
-    <li><div class="st-title">读取和分辨</div><p><code>文件. 阅读所有线</code> → <code>一个列表&lt;字符串&gt;</code>每一行; <code>split(";")</code> 它们被分为两个列.</p></li>
-    <li><div class="st-title">抛出一个IOException</div><p>所有的 <code>文件：</code> 已检查的方法 <code>没有IOException</code> 在本示例中 ， <code>主要</code> 美国的第一位女士在"纽约时报"上说：</p></li>
+    <li><div class="st-title">写入</div><p><code>Files.writeString(fayl, matn)</code> 如果没有文件，则创建 <b>清理一个</b> 他写道：</p></li>
+    <li><div class="st-title">添加</div><p>第三个参数 <code>StandardOpenOption.APPEND</code> 保存现有文本并将其写入后面.</p></li>
+    <li><div class="st-title">读取和分辨</div><p><code>Files.readAllLines</code> → <code>List&lt;String&gt;</code>每一行; <code>split(";")</code> 它们被分为两个列.</p></li>
+    <li><div class="st-title">抛出一个IOException</div><p>所有的 <code>Files</code> 已检查的方法 <code>IOException</code> 在本示例中 ， <code>main</code> 美国的第一位女士在"纽约时报"上说：</p></li>
   </ol>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.io.<span class="tb">IOException</span>;
 <span class="tk">import</span> java.nio.file.*;
@@ -758,7 +758,10 @@ code{color:var(--accent)}
         <span class="tb">System</span>.out.println(<span class="ts">"Hajmi: "</span> + <span class="tb">Files</span>.size(fayl) + <span class="ts">" bayt"</span>);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>行数： 2 阿尔波米斯 7级， 1200 黄金 巴奇诺伊 9级， 3400 黄金 大小：33 字节</pre></div>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>Qatorlar soni: 2
+Alpomish — 7-daraja, 1200 oltin
+Barchinoy — 9-daraja, 3400 oltin
+Hajmi: 33 bayt</pre></div>
   <p>大小：Alpomish;7;1200  15个字符+新行=16个字节，Barchinoy;9;3400  16 + 1 = 17个字节.总共33个. 在UTF-8中，拉丁文字和数字占据1个字节;而像'或'这样的符号则占据3个字节.</p>
   <div class="w-py" id="py-1" data-title="Python 副本： 保存和上传" data-desc="文件将被写入浏览器的虚拟文件系统. "w" ni "a" ga almashtirib, bir necha marta ishga tushiring — qatorlar soni qanday o‘zgaradi?">
   <script type="text/plain" class="kod">
@@ -779,7 +782,7 @@ print("Hajmi:", os.path.getsize("save.txt"), "bayt")
   </script></div>
 
   <h3>范例任务 2 . 使用 BufferedReader 阅读</h3>
-  <p><b>条件：</b> 数字化查询列表文件. 如果没有该文件，则可避免程序故障 提供清晰的信息. 若要删除大型文件 （例如2GB日志） <code>readAllLines</code> 无法完全存储该文件 <code>缓冲阅读器</code> 而每次只能捕捉一个行.</p>
+  <p><b>条件：</b> 数字化查询列表文件. 如果没有该文件，则可避免程序故障 提供清晰的信息. 若要删除大型文件 （例如2GB日志） <code>readAllLines</code> 无法完全存储该文件 <code>BufferedReader</code> 而每次只能捕捉一个行.</p>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.io.<span class="tb">BufferedReader</span>;
 <span class="tk">import</span> java.io.<span class="tb">IOException</span>;
 <span class="tk">import</span> java.nio.file.*;
@@ -808,11 +811,15 @@ print("Hajmi:", os.path.getsize("save.txt"), "bayt")
         oqi(<span class="ts">"yoq.txt"</span>);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>1： 找到龙 2： 打开箱子 3： 回到村庄总数： 3 行 文件无法查找： no.txt</pre></div>
-  <div class="callout info"><span class="ct"><code>while （（行 = r.readLine（）） ！= 没有</code> 现在怎么读？</span><p>在括号前： <code>readLine()</code> 结果 <code>字符串列</code> 指定表达式的值是，它可以写成 <code>没有 null</code> 这是Java中最流行的 Idiom之一，请记住它.</p></div>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>1: Ajdarni top
+2: Sandiqni och
+3: Qishloqqa qayt
+Jami: 3 qator
+Fayl topilmadi: yoq.txt</pre></div>
+  <div class="callout info"><span class="ct"><code>while ((qator = r.readLine()) != null)</code> 现在怎么读？</span><p>在括号前： <code>readLine()</code> 结果 <code>qator</code> 指定表达式的值是，它可以写成 <code>null</code> 这是Java中最流行的 Idiom之一，请记住它.</p></div>
 
   <h3>实验室： 文件索引</h3>
-  <p>Fayl ichida «ko‘rsatkich» (cursor) bor: har bir o‘qish uni oldinga suradi. Faylni tanlang va <code>read()</code> (bitta belgi) yoki <code>readLine()</code> (bitta qator) tugmalarini bosing — o‘ngda metodlar <b>aynan nima qaytarishi</b> chiqadi. <code>↵</code> — yangi qator belgisi <code>\n</code>.</p>
+  <p>文件中有一个“指针”（cursor）：每次读取都会让它向前移动。选择一个文件，点击<code>read()</code>（一个字符）或<code>readLine()</code>（一行）按钮——右侧会显示<b>方法到底返回什么</b>。<code>↵</code>表示换行符<code>\n</code>。</p>
   <div class="card" id="a10-fp">
     <style>
       #a10-fp .fp-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
@@ -831,7 +838,7 @@ print("Hajmi:", os.path.getsize("save.txt"), "bayt")
       #a10-fp .fp-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
       #a10-fp .fp-info{margin-top:8px;font-size:.9rem;color:var(--text-2)}
     </style>
-    <h4 style="margin-top:0">： 文件： 在 BufferedReader 中</h4>
+    <h4 style="margin-top:0">:ik-hujjat: BufferedReader内部</h4>
     <div class="fp-top"><span>文件：</span><select class="fp-sel"><option value="0">quest. txt （3 行）</option><option value="1">bosh_qatorli.txt</option><option value="2">没有.txt</option><option value="3">字节目录 （0 byte）</option></select></div>
     <div class="fp-g">
       <div class="fp-file"></div>
@@ -841,7 +848,7 @@ print("Hajmi:", os.path.getsize("save.txt"), "bayt")
     <div class="fp-bar">
       <button class="btn sm primary fp-line" type="button">readLine()</button>
       <button class="btn sm fp-ch" type="button">read()</button>
-      <button class="btn sm fp-all" type="button">▶ 在 （readLine（） ！= null 循环中</button>
+      <button class="btn sm fp-all" type="button">▶ 在 （readLine() ！= null 循环中</button>
       <button class="btn sm fp-re" type="button">重新打开</button>
     </div>
   </div>
@@ -882,7 +889,7 @@ print("Hajmi:", os.path.getsize("save.txt"), "bayt")
   </script>
 
   <h3>样本任务 3. 对 BufferedWriter，文件和 CSV 进行分析</h3>
-  <p><b>条件：</b> <code>报告</code> 在文件中 <code>ballar.csv</code> 创建一个档案 （标题+3名学生），然后阅读该档案，并计算86分以上的成绩.</p>
+  <p><b>条件：</b> <code>hisobot</code> 在文件中 <code>ballar.csv</code> 创建一个档案 （标题+3名学生），然后阅读该档案，并计算86分以上的成绩.</p>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.io.<span class="tb">BufferedWriter</span>;
 <span class="tk">import</span> java.io.<span class="tb">IOException</span>;
 <span class="tk">import</span> java.nio.file.*;
@@ -914,8 +921,9 @@ print("Hajmi:", os.path.getsize("save.txt"), "bayt")
         <span class="tb">System</span>.out.println(<span class="ts">"86 va undan yuqori: "</span> + yuqori + <span class="ts">" ta"</span>);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>文件：分数.csv ，文件：报告86及以上：2个</pre></div>
-  <p><code>文件线</code> 流读取列为"Stream"，但文件仍然打开，所以它也在 try-with-resources 中. <code>在地图</code>, <code>过器</code> 在内 <code>这里是&gt; ...</code> lambda 表达式;在第13实验室的研究中，这些表达式得到了详细的研究.</p>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>Fayl: ballar.csv, papka: hisobot
+86 va undan yuqori: 2 ta</pre></div>
+  <p><code>Files.lines</code> 流读取列为"Stream"，但文件仍然打开，所以它也在 try-with-resources 中. <code>map</code>, <code>filter</code> 在内 <code>s -&gt; ...</code> lambda 表达式;在第13实验室的研究中，这些表达式得到了详细的研究.</p>
   <div class="w-py" id="py-2" data-title="Python 的副本： csv 模块" data-desc="csv 模块可以处理微妙的情况，比如参数和副词中的参数.尝试在数据库中添加一个新学生.">
   <script type="text/plain" class="kod">
 import csv, os
@@ -936,13 +944,13 @@ print("86 va undan yuqori:", yuqori, "ta")
 print(open(yol, encoding="utf-8").read())
   </script></div>
 
-  <div class="table-wrap"><div class="cap">表10.2. Python open （） 模式和Java替代方案</div>
-  <table><thead><tr><th>Python</th><th>含义</th><th>如果没有文件</th><th>在Java （<code>文件：</code>)</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">表10.2. Python open() 模式和Java替代方案</div>
+  <table><thead><tr><th>Python</th><th>含义</th><th>如果没有文件</th><th>在Java （<code>Files</code>)</th></tr></thead><tbody>
     <tr><td><code>"r"</code></td><td>阅读 （静止）</td><td>没有发现错误</td><td><code>readAllLines</code>, <code>newBufferedReader</code> → 没有SuchFileException</td></tr>
-    <tr><td><code>"w"</code></td><td>清除写入</td><td>创建一个</td><td><code>写String （p， s）</code></td></tr>
-    <tr><td><code>"a"</code></td><td>添加到末尾</td><td>创建一个</td><td><code>writeString （p， s， CREATE， APPEND） 没有一个值</code></td></tr>
+    <tr><td><code>"w"</code></td><td>清除写入</td><td>创建一个</td><td><code>writeString(p, s)</code></td></tr>
+    <tr><td><code>"a"</code></td><td>添加到末尾</td><td>创建一个</td><td><code>writeString(p, s, CREATE, APPEND)</code></td></tr>
     <tr><td><code>"x"</code></td><td>只有新文件</td><td>创建 （如果存在 FileExistsError）</td><td><code>CREATE_NEW</code> （如果有FileAlreadyExistsException）</td></tr>
-    <tr><td><code>"rb"</code>, <code>"wb"</code></td><td>双 （字节） 模式</td><td></td><td><code>readAllBytes</code>, <code>write （（p， 字节[]）</code></td></tr>
+    <tr><td><code>"rb"</code>, <code>"wb"</code></td><td>双 （字节） 模式</td><td></td><td><code>readAllBytes</code>, <code>write(p, byte[])</code></td></tr>
   </tbody></table></div>
 
   <h3>测试：先预测，再验证</h3>
@@ -956,7 +964,7 @@ print(open(yol, encoding="utf-8").read())
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">每个任务中，一个程序将文件写入，然后读取. 结果会显示在屏幕上，并被测试器检查. 这些文件都是在浏览器的虚拟内存中创建的. <code>with open （（...， encoding="utf-8"） 没有一个字符</code> 使用它.</p>
+  <p class="lead-p">每个任务中，一个程序将文件写入，然后读取. 结果会显示在屏幕上，并被测试器检查. 这些文件都是在浏览器的虚拟内存中创建的. <code>with open(..., encoding="utf-8")</code> 使用它.</p>
 
   <div class="w-py" id="py-3" data-title="1. 测试杂志" data-desc="在第1行，写出n个任务名称，然后再写成n个任务名. 输入它们到quests.txt文件中 （每一个都在新一行的w模式下）. 然后打开该文件并以1.name形式编号，最后是总数：n个任务." data-stdin="3\nAjdarni top\nSandiqni och\nQishloqqa qayt">
   <script type="text/plain" class="kod">
@@ -979,7 +987,7 @@ for i, k in enumerate(oqilgan, 1):
 print(f"Jami: {len(oqilgan)} ta kvest")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="2. 战斗记录： a模式" data-desc="Avval log.txt ga «w» bilan «=== Jang boshlandi ===» yozing. Keyin har bir kiritilgan voqeani («stop» gacha) alohida with open(..., «a») bilan oxiriga qo‘shing. Oxirida faylning oxirgi 3 qatorini chiqaring (3 tadan kam bo‘lsa — hammasini) va «Qatorlar: N»." data-stdin="Alpomish hujum qildi\nAjdar olov purkadi\nBarchinoy davoladi\nAjdar yiqildi\nstop">
+  <div class="w-py" id="py-4" data-title="2. 战斗记录： a模式" data-desc="先用“w”向log.txt写入“=== Jang boshlandi ===”。然后把每个输入的事件（直到“stop”）分别用with open(..., “a”)追加到末尾。最后输出文件的最后3行（不足3行则全部输出）以及“Qatorlar: N”。" data-stdin="Alpomish hujum qildi\nAjdar olov purkadi\nBarchinoy davoladi\nAjdar yiqildi\nstop">
   <script type="text/plain" class="kod">
 with open("log.txt", "w", encoding="utf-8") as f:
     f.write("=== Jang boshlandi ===\n")
@@ -1062,7 +1070,7 @@ while (nom := input()) != "stop":
   </script></div>
   <div class="callout note"><span class="ct">大写小写</span><p>浏览器中的虚拟文件系统 （如Linux） <code>Quest.txt</code> 和第 <code>quest.txt</code> 在Windows中，它们是单个文件.在Java中也是如此这取决于操作系统.</p></div>
 
-  <div class="w-py" id="py-7" data-title="5 ， 设置文件： io.StringIO" data-desc="io.StringIO 内存中的文件：将其处理为 open（） 的开放文件 （Java 中的 new BufferedReader （（new StringReader （（s）） 对应）. 将所有输入到 stop的行加在一起，读取一个 StringIO ，然后从中排序： 删除以空格和#开头的行，并将值=价值对 （清除空格） 编译成词典.结果：按字母顺序排列值，最后排列修改：n." data-stdin="# o'yin sozlamalari\nqiyinlik = qattiq\n\novoz=70\ntil = uz\nstop">
+  <div class="w-py" id="py-7" data-title="5 ， 设置文件： io.StringIO" data-desc="io.StringIO 内存中的文件：将其处理为 open() 的开放文件 （Java 中的 new BufferedReader （（new StringReader （（s）） 对应）. 将所有输入到 stop的行加在一起，读取一个 StringIO ，然后从中排序： 删除以空格和#开头的行，并将值=价值对 （清除空格） 编译成词典.结果：按字母顺序排列值，最后排列修改：n." data-stdin="# o'yin sozlamalari\nqiyinlik = qattiq\n\novoz=70\ntil = uz\nstop">
   <script type="text/plain" class="kod">
 import io
 
@@ -1149,12 +1157,12 @@ print("Topildi:", n)
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
     <tr><td>不关闭文件 （<code>close()</code> 没有）</td><td>数据将被保留在缓冲区中，文件会保持忙碌</td><td>尝试与资源 / 与</td></tr>
-    <tr><td><code>writeString</code> 在没有APPEND的情况下使用日志</td><td>每次删除旧记录</td><td><code>标准开放选项</code> / <code>"a"</code></td></tr>
-    <tr><td>不显示编码 （<code>新的文件阅读器</code>， Java 17） 没有</td><td>o的意思是像"oâ€TMs"这样的cracker</td><td><code>标准字符串. UTF_ 8</code> 或根据 <code>文件：</code></td></tr>
-    <tr><td><code>readLine()</code> 时间： <code>""</code> 标签： 城市</td><td>在空行或文件末尾停止循环</td><td><code>！= 没有</code></td></tr>
-    <tr><td>Windows yo‘li: <code>"C:\new\test.txt"</code></td><td><code>\n</code> va <code>\t</code> — maxsus belgilar!</td><td><code>"C:\\new\\test.txt"</code> yoki <code>Path.of("C:", "new", "test.txt")</code></td></tr>
-    <tr><td>大文件 <code>readAllLines</code> 阅读时间：</td><td><code>在OutOfMemory</code></td><td><code>缓冲阅读器</code> / <code>文件线</code></td></tr>
-    <tr><td>Python: <code>f.readline()</code> natijasidagi <code>\n</code> ni unutish</td><td>总是进行比较 False</td><td><code>.rstrip("\n")</code> yoki <code>splitlines()</code></td></tr>
+    <tr><td><code>writeString</code> 在没有APPEND的情况下使用日志</td><td>每次删除旧记录</td><td><code>StandardOpenOption.APPEND</code> / <code>"a"</code></td></tr>
+    <tr><td>不显示编码 （<code>new FileReader(f)</code>， Java 17） 没有</td><td>o的意思是像"oâ€TMs"这样的cracker</td><td><code>StandardCharsets.UTF_8</code> 或根据 <code>Files</code></td></tr>
+    <tr><td><code>readLine()</code> 时间： <code>""</code> 标签： 城市</td><td>在空行或文件末尾停止循环</td><td><code>!= null</code></td></tr>
+    <tr><td>Windows路径：<code>"C:\new\test.txt"</code></td><td><code>\n</code>和<code>\t</code>是特殊字符！</td><td><code>"C:\\new\\test.txt"</code>或<code>Path.of("C:", "new", "test.txt")</code></td></tr>
+    <tr><td>大文件 <code>readAllLines</code> 阅读时间：</td><td><code>OutOfMemoryError</code></td><td><code>BufferedReader</code> / <code>Files.lines</code></td></tr>
+    <tr><td>Python：忘记<code>f.readline()</code>结果中的<code>\n</code></td><td>总是进行比较 False</td><td><code>.rstrip("\n")</code>或<code>splitlines()</code></td></tr>
   </tbody></table></div>
   <div class="w-py" id="py-10" data-bug data-title="错误搜索：丢失的记录" data-desc="每个记录 （直到stop） 被添加到records.txt，然后从文件中阅读并找到最高分数. 程序只看到最后一个记录并且给出了错误的最大值. 找出3个错误. 正确结果是： 记录： n和 最高： B." data-stdin="90\n700\n85\nstop">
   <script type="text/plain" class="kod">
@@ -1184,8 +1192,8 @@ print("Eng yuqori:", max(ballar))
   <h2>Boss level</h2>
   <div class="boss">
     <h3>主层： 存储槽管理器</h3>
-    <p>记录游戏的存储系统. 每个 <code>机器人/机器_N.json</code> 文件 （包含json模块）. 指令 （到stop）： <code>保存N级金色的名称</code> → 存储了Slot N; <code>上载 N</code> → Slot N：名字，等级，金色或空白的; <code>一个列表</code> → 现有插槽数以增长顺序排列： Slots： 1， 3 （否则是 Slots 没有） <code>打开N</code> → Slot N被删除或Slot N空.N  1 到 5;如果是否，或者没有数字，那么错误的slot.如果不是等级/金数，则错误的数据. <span class="xp">+ 60 XP 的时间</span></p>
-    <p><b>建议：</b> 抓住FileNotFoundError和ValueError; 这里是插槽列表 <code>这是一个列表</code>. 代码头部的清理行将每次运行都进行干，请不要更改它们.</p>
+    <p>记录游戏的存储系统. 每个 <code>slotlar/slot_N.json</code> 文件 （包含json模块）. 指令 （到stop）： <code>保存N级金色的名称</code> → 存储了Slot N; <code>yukla N</code> → Slot N：名字，等级，金色或空白的; <code>royxat</code> → 现有插槽数以增长顺序排列： Slots： 1， 3 （否则是 Slots 没有） <code>ochir N</code> → Slot N被删除或Slot N空.N  1 到 5;如果是否，或者没有数字，那么错误的slot.如果不是等级/金数，则错误的数据. <span class="xp">+ 60 XP 的时间</span></p>
+    <p><b>建议：</b> 抓住FileNotFoundError和ValueError; 这里是插槽列表 <code>os.listdir</code>. 代码头部的清理行将每次运行都进行干，请不要更改它们.</p>
     <div class="w-py" id="py-11" data-title="存储插槽" data-stdin="royxat\nsaqla 3 Alpomish 7 1200\nsaqla 1 Barchinoy 9 3400\nyukla 3\nyukla 2\nroyxat\nochir 3\nochir 3\nsaqla 9 Ayoz 1 0\nsaqla 2 Ayoz bir 0\nroyxat\nstop" data-rows="18">
     <script type="text/plain" class="kod">
 import os, json, shutil
@@ -1256,7 +1264,7 @@ while (s := input()) != "stop":
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5个问题"><script type="application/json">
   [{"q":"在Java中，在文件末尾添加文本的正确调用是什么？","o":["<code>Files.writeString(p, s, StandardOpenOption.APPEND)</code>","<code>Files.writeString(p, s)</code>","<code>Files.readString(p, APPEND)</code>","<code>Path.of(p).append(s)</code>"],"a":0,"e":"在没有APPEND的情况下，writeString会对文件进行清除写入. （如果没有文件，请添加CREATE）"},
    {"q":"<code>BufferedReader.readLine()</code> fayl tugaganda nima qaytaradi?","o":["null","\"\" (bo‘sh satr)","-1","EOFException otadi"],"a":0,"e":"-1 ni read() qaytaradi; readLine() — null."},
    {"q":"Nega <code>Files.lines(p)</code> ni try-with-resources ichida ishlatish kerak?","o":["它会返回保持文件开放的缓慢流","否则是编译错误","它会删除文件","它只读取一个行"],"a":0,"e":"当流关闭时，文件也会被关闭."},
@@ -1270,12 +1278,12 @@ while (s := input()) != "stop":
   <div class="qa-list">
     <details class="qa"><summary>什么是Path和Files类的作用？</summary><p>路径表示文件系统中的位置 （不打开文件）; Files则代表该位置的静态方法，如读取，写入，复制，删除或检查.</p></details>
     <details class="qa"><summary>文件.readAllLines 和 BufferedReader 的区别？</summary><p>readAllLines将整个文件立即作为列表加载到内存. 适用于小文件. BufferedReader读取行对行，同时只保留一行，适用于大文件.</p></details>
-    <details class="qa"><summary>写下和解释readLine （）.</summary><p><code>while （（行 = r.readLine（）） ！= 无效） { ... }</code> 在每次重复中，将读取行，写入变量并与null （文件末尾） 相匹配.</p></details>
+    <details class="qa"><summary>写下和解释readLine().</summary><p><code>while ((qator = r.readLine()) != null) { ... }</code> 在每次重复中，将读取行，写入变量并与null （文件末尾） 相匹配.</p></details>
     <details class="qa"><summary>写入文件的模式有哪些？</summary><p>编写 （CREATE， TRUNCATE_EXISTING， WRITE），添加到最后 （APPEND），只需要一个新文件 （CREATE_NEW）. 在 Python 中： "w"， "a"， "x".</p></details>
     <details class="qa"><summary>在 BufferedWriter 中记录的数据将在何时被存储？</summary><p>这就是为什么尝试与资源是非常重要的.</p></details>
     <details class="qa"><summary>什么是编码问题，你如何避免它？</summary><p>如果文本在一个编码器中写入，而在另一个编码器中读取，则会破坏特殊符号. 必须明确指定 UTF-8 （StandardCharsets.UTF_8， encoding="utf-8"） 或使用使用 UTF-8 的 Files 方法. 从 Java 18 开始，标准编码是 UTF-8.</p></details>
     <details class="qa"><summary>在处理文件时，可能会出现哪些异常？</summary><p>没有SuchFileException / FileNotFoundException，AccessDeniedException，FileAlreadyExistsException，MalformedInputException，一般的IOException;在Files. streamlines中使用的是未检查的IOException</p></details>
-    <details class="qa"><summary>什么是相对和绝对路径的区别？</summary><p>绝对路径是从根到完整的地址;相对于当前工作文件 （user.dir），相对于相对路径. toAbsolutePath（） 将相对变为绝对路径.</p></details>
+    <details class="qa"><summary>什么是相对和绝对路径的区别？</summary><p>绝对路径是从根到完整的地址;相对于当前工作文件 （user.dir），相对于相对路径. toAbsolutePath() 将相对变为绝对路径.</p></details>
   </div>
 </section>
 
@@ -1310,8 +1318,8 @@ while (s := input()) != "stop":
   <div class="takeaways">
     <div><b>路径 + 文件</b>地址和操作： 读String， 阅读AllLines， 写String， 写， 存在， size.</div>
     <div><b>模式：</b>静默地写出; APPEND 添加; CREATE_NEW 仅为新. Python： w， a， x</div>
-    <div><b>缓冲阅读器</b>while （（q = r.readLine（）） ！= null） 对于较大的文件;null 文件结束</div>
-    <div><b>在 BufferedWriter</b>write + newLine; 在 close（） / flush（） 时将数据传输到磁盘上.</div>
+    <div><b>缓冲阅读器</b>while （（q = r.readLine()） ！= null） 对于较大的文件;null 文件结束</div>
+    <div><b>在 BufferedWriter</b>write + newLine; 在 close() / flush() 时将数据传输到磁盘上.</div>
     <div><b>尝试与资源</b>必须关闭任何已开放的文件或流.</div>
     <div><b>异常情况</b>NoSuchFileException，IOException  checked; 抓住并提供一个清晰的报道</div>
     <div><b>UTF-8 字体</b>指定编码;文件方法和Java 18+  UTF-8.</div>
@@ -1327,8 +1335,8 @@ while (s := input()) != "stop":
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
-<nav class="pager"><a class="prev" href="09_Exception_Handling.html"><small>← 上一个课</small><b>实验室9的工作. 例外处理</b></a><a class="next" href="11_Generic_klasslar_yaratish.html"><small>下一个课 →</small><b>实验室11：创建通用类</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 基于对象导向编程语言 （OYDT2506） 的科学程序 · 安迪жан州立大学 <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">： 首页 · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="09_Exception_Handling.html"><small>← 上一课</small><b>实验课 9. 异常处理（Exception Handling）</b></a><a class="next" href="11_Generic_klasslar_yaratish.html"><small>下一课 →</small><b>实验课 11. 创建泛型类</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《面向对象编程语言》课程大纲（OYDT2506） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>第5讲 多态化  对象导向的编程语言</title>
-<meta name="description" content="Telefoningizdagi «Ulashish» tugmasi bitta, lekin Telegram, Instagram yoki Bluetooth uni har xil bajaradi. Dasturda ham shunday: bitta chaqiruv — q.hujum() — Jangchida qilich, Sehrgarda olov bo‘lib chiqadi. Bu darsda polimorfizmning ikki turi — kompilyatsiya vaqtidagi (overloading) va ish vaqtidagi (">
+<title>讲座 5. 多态 — 面向对象编程语言</title>
+<meta name="description" content="你手机上的“分享”按钮只有一个，但Telegram、Instagram或蓝牙各有各的执行方式。程序里也一样：同一个调用——q.hujum()——在战士身上是剑，在法师身上是火。">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/05_Polimorfizm.html">
 <meta name="theme-color" content="#140A26">
@@ -631,11 +631,11 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/05_Polimorfizm.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "oyd", "title": "Polimorfizm", "lead": "Telefoningizdagi «Ulashish» tugmasi bitta, lekin Telegram, Instagram yoki Bluetooth uni har xil bajaradi. Dasturda ham shunday: bitta chaqiruv — <code>q.hujum()</code> — Jangchida qilich, Sehrgarda olov bo‘lib chiqadi. Bu darsda <b>polimorfizm</b>ning ikki turi — kompilyatsiya vaqtidagi (overloading) va ish vaqtidagi (overriding) — hamda JVM qaysi metodni qanday tanlashi (<b>dynamic binding</b>) bilan tanishasiz.", "duration": "2 个学时（80 分钟）", "goals": ["polimorfizm tushunchasini va uning compile-time va run-time turlarini misollar bilan tushuntira olasiz", "Java’da metodlarni overload qila olasiz va kompilyator qaysi variantni tanlashini oldindan ayta olasiz", "havola turi (reference type) va obyekt turi (object type) farqini ajrata olasiz", "virtual metod, statik va dinamik bog‘lanish (binding) qanday ishlashini, nima dinamik bog‘lanmasligini tushuntira olasiz", "Java, C# va Python’da polimorfizm qanday ifodalanishini (virtual/override, duck typing) taqqoslay olasiz", "polimorfik kod yozib, if-zanjirlarni metod chaqiruvi bilan almashtira olasiz"], "plan": ["Compile-time va run-time polimorfizm tushunchalari o‘rganiladi", "Virtual metodlar va dynamic binding ishlash prinsipi tushuntiriladi"], "file": "05_Polimorfizm.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "oyd", "title": "Polimorfizm", "lead": "你手机上的“分享”按钮只有一个，但Telegram、Instagram或蓝牙各有各的执行方式。程序里也一样：同一个调用——<code>q.hujum()</code>——在战士身上是剑，在法师身上是火。本课中你将认识两种<b>多态</b>——编译时（overloading）和运行时（overriding）——以及JVM如何选择方法（<b>dynamic binding</b>）。", "duration": "2 个学时（80 分钟）", "goals": ["能够举例解释多态的概念及其编译时和运行时两种类型", "能够在Java中重载方法，并预判编译器会选择哪个版本", "能够区分引用类型（reference type）和对象类型（object type）", "能够解释虚方法、静态绑定与动态绑定（binding）的工作方式，以及哪些不进行动态绑定", "能够比较多态在Java、C#和Python中的表达方式（virtual/override、鸭子类型）", "能够编写多态代码，用一次方法调用替换if链"], "plan": ["学习编译时多态和运行时多态的概念", "讲解虚方法和动态绑定的工作原理"], "file": "05_Polimorfizm.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象的编程语言</span></a>
-  <span class="crumb">/ 讲座课程 / 第5讲</span>
+  <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
+  <span class="crumb">/ 讲座 / 讲座 5</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,24 +651,24 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">演讲课程 · OOP · Java 和 C#</span>
-  <h1>多态化</h1>
-  <p class="lead">Telefoningizdagi «Ulashish» tugmasi bitta, lekin Telegram, Instagram yoki Bluetooth uni har xil bajaradi. Dasturda ham shunday: bitta chaqiruv — <code>q.hujum()</code> — Jangchida qilich, Sehrgarda olov bo‘lib chiqadi. Bu darsda <b>polimorfizm</b>ning ikki turi — kompilyatsiya vaqtidagi (overloading) va ish vaqtidagi (overriding) — hamda JVM qaysi metodni qanday tanlashi (<b>dynamic binding</b>) bilan tanishasiz.</p>
+  <span class="kicker">讲座 · OOP · Java 和 C#</span>
+  <h1>多态</h1>
+  <p class="lead">你手机上的“分享”按钮只有一个，但Telegram、Instagram或蓝牙各有各的执行方式。程序里也一样：同一个调用——<code>q.hujum()</code>——在战士身上是剑，在法师身上是火。本课中你将认识两种<b>多态</b>——编译时（overloading）和运行时（overriding）——以及JVM如何选择方法（<b>dynamic binding</b>）。</p>
   <div class="meta">
-    <span class="chip">：双册： <b>第五报告</b></span>
-    <span class="chip">⏱ <b>2个学术小时 （80分钟）</b></span>
-    <span class="chip">🛡 <b>类 = 英雄</b> · 调查</span>
-    <span class="chip">一个命令  多种形式</span>
+    <span class="chip">:ik-kitob: <b>讲座 5</b></span>
+    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">🛡 <b>类 = 英雄</b> · 闯关任务</span>
+    <span class="chip">⚡ 一条指令，多种形态</span>
   </div>
   <div class="num">05</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>polimorfizm tushunchasini va uning compile-time va run-time turlarini misollar bilan tushuntira olasiz</li><li>Java’da metodlarni overload qila olasiz va kompilyator qaysi variantni tanlashini oldindan ayta olasiz</li><li>havola turi (reference type) va obyekt turi (object type) farqini ajrata olasiz</li><li>virtual metod, statik va dinamik bog‘lanish (binding) qanday ishlashini, nima dinamik bog‘lanmasligini tushuntira olasiz</li><li>Java, C# va Python’da polimorfizm qanday ifodalanishini (virtual/override, duck typing) taqqoslay olasiz</li><li>polimorfik kod yozib, if-zanjirlarni metod chaqiruvi bilan almashtira olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>Compile-time va run-time polimorfizm tushunchalari o‘rganiladi</li><li>Virtual metodlar va dynamic binding ishlash prinsipi tushuntiriladi</li></ol></div></div><div class="pyto"><p>今天的主要问题是： <b>是什么方法有效？</b> 答案有两个步骤：编译器 <b>引用类型</b> 在运行时，JVM会检查"有没有这样的方法？" <b>实际物体类型</b> 动画师会在视频中选择一个版本.</p></div></section>
-<div class="hook"><b class="q">为什么Click 不会为每一个新的支付方式重写？</b><p>您可以点击数百个服务：手机，公用事业，互联网，罚款. <code>if （类 == "移动"） ... else if （类 == "气体"） ...</code> 每次添加新服务时，你就需要更改这个代码. 相反，每个服务类都有自己的 <code>tolash()</code> 按只能写一个方法. <code>xizmat.tolash()</code> 调用的是什么版本 <b>对象本身</b> 这是一个多态.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够举例解释多态的概念及其编译时和运行时两种类型</li><li>能够在Java中重载方法，并预判编译器会选择哪个版本</li><li>能够区分引用类型（reference type）和对象类型（object type）</li><li>能够解释虚方法、静态绑定与动态绑定（binding）的工作方式，以及哪些不进行动态绑定</li><li>能够比较多态在Java、C#和Python中的表达方式（virtual/override、鸭子类型）</li><li>能够编写多态代码，用一次方法调用替换if链</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>学习编译时多态和运行时多态的概念</li><li>讲解虚方法和动态绑定的工作原理</li></ol></div></div><div class="pyto"><p>今天的主要问题是： <b>是什么方法有效？</b> 答案有两个步骤：编译器 <b>引用类型</b> 在运行时，JVM会检查"有没有这样的方法？" <b>实际物体类型</b> 动画师会在视频中选择一个版本.</p></div></section>
+<div class="hook"><b class="q">为什么Click 不会为每一个新的支付方式重写？</b><p>您可以点击数百个服务：手机，公用事业，互联网，罚款. <code>if (tur == "mobil") … else if (tur == "gaz") …</code> 每次添加新服务时，你就需要更改这个代码. 相反，每个服务类都有自己的 <code>tolash()</code> 按只能写一个方法. <code>xizmat.tolash()</code> 调用的是什么版本 <b>对象本身</b> 这是一个多态.</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">首先你自己定义这个词，然后点击卡片.</p>
-  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
   [
    {"t":"Polimorfizm (polymorphism)","d":"Yunoncha «ko‘p shakllilik»: bitta nom yoki interfeys orqali turli xatti-harakatlarni chaqirish imkoniyati."},
    {"t":"Compile-time polimorfizm","d":"Statik polimorfizm: qaysi metod chaqirilishi kompilyatsiya vaqtida aniqlanadi. Asosiy ko‘rinishi — overloading."},
@@ -684,8 +684,8 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Compile-time va run-time" data-sub="5.1-mavzu">
-  <h2>Compile-time va run-time polimorfizm tushunchalari o‘rganiladi</h2>
+<section class="sec" data-toc="编译时与运行时" data-sub="主题5.1">
+  <h2>学习编译时多态和运行时多态的概念</h2>
   <p class="lead-p">希腊语中的"多态性" <i>聚合物</i> （多） 和 <i>没有 morphe</i> （形状） 得到的. 在 OOP 中，它是 <b>在一个名字后面的多个动作</b>. 最重要的问题是：选择哪种行为 <b>谁以及什么时候</b> 这会解决问题吗？</p>
   <div class="callout def"><span class="ct">定义</span><p><strong>多态化</strong> 相同名称的操作 （方法，运算符） 在不同类型的数据中以不同的方式执行. 如果选择 <b>在编译过程中</b> 如果是 <b>编译时间 （静态）</b> 如果一个多态 <b>应用程序正在运行</b> 如果是 <b>运行时间 （动态）</b> 这是一个多态化.</p></div>
   <div class="table-wrap"><div class="cap">表5.1. 两种类型的多态</div>
@@ -699,8 +699,8 @@ code{color:var(--accent)}
   </tbody></table></div>
 
   <h3>编译时多态： 重载方法</h3>
-  <p>在一个类中 <b>名称相同</b>，但没有 <b>不同的参数</b> 编译器会根据调用中的参数选择一个方法. 这就是你每天使用的： <code>系统. 输出</code> 根据第 <code>这里</code>, <code>这是一个 double</code>, <code>字符串</code>, <code>查尔</code>这里有一个特殊的选择.</p>
-<pre class="code"><span class="code-cap">Main.java — bitta nom, uchta shakl</span><span class="tk">public</span> <span class="tk">class</span> Main {
+  <p>在一个类中 <b>名称相同</b>，但没有 <b>不同的参数</b> 编译器会根据调用中的参数选择一个方法. 这就是你每天使用的： <code>System.out.println</code> 根据第 <code>int</code>, <code>double</code>, <code>String</code>, <code>char</code>这里有一个特殊的选择.</p>
+<pre class="code"><span class="code-cap">Main.java — 一个名称，三种形式</span><span class="tk">public</span> <span class="tk">class</span> Main {
     <span class="tk">static</span> <span class="tk">int</span> yuza(<span class="tk">int</span> a) {                 <span class="tc">// kvadrat</span>
         <span class="tk">return</span> a * a;
     }
@@ -722,11 +722,11 @@ code{color:var(--accent)}
 15
 3.141592653589793
 12.57</pre></div>
-  <div class="callout warn"><span class="ct">不考虑返回类型</span><p>Overloading faqat <b>parametrlar ro‘yxati</b> bilan farqlanadi. <code>int f()</code> va <code>double f()</code> ni bir sinfda yozsangiz — kompilyatsiya xatosi: <code>method f() is already defined in class Main</code>. Sabab: <code>f();</code> chaqiruvidan qaysi biri kerakligini aniqlab bo‘lmaydi.</p></div>
+  <div class="callout warn"><span class="ct">不考虑返回类型</span><p>重载只靠<b>参数列表</b>区分。如果在一个类里同时写<code>int f()</code>和<code>double f()</code>，会出现编译错误：<code>method f() is already defined in class Main</code>。原因是从调用<code>f();</code>无法判断需要哪一个。</p></div>
 
   <h3>编译器会选择哪一个选项？</h3>
-  <p>如果没有明确匹配的选项，Java会在三个步骤中进行搜索. <b>在第一个发现阶段</b> 停止： （1） 显然符合或 <b>扩展</b> （int → long → float → double）， （2） 没有 <b>在boxing/unboxing</b> （int 整数） （3） <b>这里是 varargs</b> (<code>在线...</code>).</p>
-<pre class="code"><span class="code-cap">Main.java — tanlash bosqichlari</span><span class="tk">public</span> <span class="tk">class</span> Main {
+  <p>如果没有明确匹配的选项，Java会在三个步骤中进行搜索. <b>在第一个发现阶段</b> 停止： （1） 显然符合或 <b>扩展</b> （int → long → float → double）， （2） 没有 <b>在boxing/unboxing</b> （int 整数） （3） <b>这里是 varargs</b> (<code>int...</code>).</p>
+<pre class="code"><span class="code-cap">Main.java — 筛选阶段</span><span class="tk">public</span> <span class="tk">class</span> Main {
     <span class="tk">static</span> <span class="tk">void</span> chop(<span class="tk">long</span> x)    { <span class="tb">System</span>.out.println(<span class="ts">"long: "</span> + x); }
     <span class="tk">static</span> <span class="tk">void</span> chop(<span class="tb">Integer</span> x) { <span class="tb">System</span>.out.println(<span class="ts">"Integer: "</span> + x); }
     <span class="tk">static</span> <span class="tk">void</span> chop(<span class="tk">int</span>... x)  { <span class="tb">System</span>.out.println(<span class="ts">"varargs: "</span> + x.length + <span class="ts">" ta"</span>); }
@@ -739,9 +739,12 @@ code{color:var(--accent)}
         chop();                   <span class="tc">// varargs, 0 ta argument</span>
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>结果</span></div><pre>long： 5 整数： 7 个元组： 3 个元组： 0</pre></div>
-  <p>需要注意的是： <code>出版 （a）</code> 对于 <code>整数</code> 也可以使用 （通过盒装），但由于扩展在第1阶段被发现 <code>长时间</code> 编译器不能在两个选项具有相同的匹配度时进行选择：</p>
-<pre class="code"><span class="code-cap">Main.java — noaniq chaqiruv</span><span class="tk">public</span> <span class="tk">class</span> Main {
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>结果</span></div><pre>long: 5
+Integer: 7
+varargs: 3 ta
+varargs: 0 ta</pre></div>
+  <p>需要注意的是： <code>chop(a)</code> 对于 <code>Integer</code> 也可以使用 （通过盒装），但由于扩展在第1阶段被发现 <code>long</code> 编译器不能在两个选项具有相同的匹配度时进行选择：</p>
+<pre class="code"><span class="code-cap">Main.java — 有歧义的调用</span><span class="tk">public</span> <span class="tk">class</span> Main {
     <span class="tk">static</span> <span class="tk">void</span> g(<span class="tk">int</span> a, <span class="tk">double</span> b) { }
     <span class="tk">static</span> <span class="tk">void</span> g(<span class="tk">double</span> a, <span class="tk">int</span> b) { }
 
@@ -768,7 +771,7 @@ code{color:var(--accent)}
       #m05-ovl .m05-m.yoq{opacity:.45}
       #m05-ovl .m05-out{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-family:var(--f-mono);font-size:.92rem;white-space:pre-wrap}
     </style>
-    <h4 style="margin-top:0">：ik-搜索：哪个字符会被调用？</h4>
+    <h4 style="margin-top:0">:ik-qidiruv: 调用的是哪个chop(...)？</h4>
     <div class="m05-row"><span>调用时间： <code>chop(</code></span>
       <button type="button" class="btn sm m05-t" data-t="int">第 5 节</button>
       <button type="button" class="btn sm m05-t" data-t="short">short s = 3 没有</button>
@@ -808,8 +811,8 @@ code{color:var(--accent)}
   </script>
 
   <h3>在Python中没有过载，而有什么？</h3>
-  <p>在Java中 <code>面积 （int）</code> 和第 <code>面积 （int， int）</code> 两个不同的方法. 在Python中，有一个同名的第二个 <code>时间：</code> 第一个只是 <b>写在上面</b>. 在Python中 ， 多形式是这样的： <b>默认值的参数</b>, <code>* 没有</code> 检查类型或使用标准图书馆 <code>functools.singledispatch 没有一个</code>.</p>
-  <div class="w-py" id="py-1" data-title="Java’dagi overloading — Python’da" data-desc="Avval kodni ishga tushiring: birinchi yuza() nima bo‘ldi? Keyin pastki qismdagi «Python usuli»ni o‘rganing.">
+  <p>在Java中 <code>yuza(int)</code> 和第 <code>yuza(int, int)</code> 两个不同的方法. 在Python中，有一个同名的第二个 <code>def</code> 第一个只是 <b>写在上面</b>. 在Python中 ， 多形式是这样的： <b>默认值的参数</b>, <code>*args</code> 检查类型或使用标准图书馆 <code>functools.singledispatch</code>.</p>
+  <div class="w-py" id="py-1" data-title="Java的重载——在Python中" data-desc="先运行代码：第一个yuza()怎么样了？然后学习下半部分的“Python做法”。">
   <script type="text/plain" class="kod">
 import math
 
@@ -859,19 +862,20 @@ print(tavsif([1, 2]))
   </script></div>
 
   <h3>重载运营商 另一个静态形式</h3>
-  <p>在Java中 ，不能重载操作符 （唯一的例外是对于行 <code>+</code>） 在C#和C++中可以 （<code>public static 矢量运算符 +（矢量 a，矢量 b）</code>）， 在Python中 ， 通过特殊的方法： <code>a + b 在</code> 实际上 <code>(a.__add__)</code> 实验室6将会对此进行详细的练习.</p>
-<pre class="code"><span class="code-cap">Python： + 运算符适用于您的类</span><span class="tk">没有 class</span> 硬币：
-    <span class="tk">时间：</span> __init__（self，总和）： self.som = 总和
-    <span class="tk">时间：</span> __add__（self，其他）：          <span class="tc"># a + b 在</span>
-        <span class="tk">return</span> 钱币 （（self.som + 其它 . som）
-    <span class="tk">时间：</span> 如何使用self：
-        <span class="tk">return</span> <span class="ts">这就是"{self.som} 索姆".</span>
+  <p>在Java中 ，不能重载操作符 （唯一的例外是对于行 <code>+</code>） 在C#和C++中可以 （<code>public static Vektor operator +(Vektor a, Vektor b)</code>）， 在Python中 ， 通过特殊的方法： <code>a + b</code> 实际上 <code>a.__add__(b)</code> 实验室6将会对此进行详细的练习.</p>
+<pre class="code"><span class="code-cap">Python：为你的类定义 + 运算符</span><span class="tk">class</span> Tanga:
+    <span class="tk">def</span> __init__(self, som):
+        self.som = som
+    <span class="tk">def</span> __add__(self, boshqa):          <span class="tc"># a + b</span>
+        <span class="tk">return</span> Tanga(self.som + boshqa.som)
+    <span class="tk">def</span> __str__(self):
+        <span class="tk">return</span> <span class="ts">f"{self.som} so'm"</span>
 
-<span class="tb">打印</span>（上下一个）<span class="tn">5000</span>） + 硬币 （<span class="tn">2000</span>))        <span class="tc"># 7000 苏姆</span></pre>
+<span class="tb">print</span>(Tanga(<span class="tn">5000</span>) + Tanga(<span class="tn">2000</span>))        <span class="tc"># 7000 so'm</span></pre>
 
   <h3>运行时多态： 一个链接  多个对象</h3>
-  <p>接下来是关键. <b>对于父类引用</b> （本条第二款）<b>发行时间</b>）：魔术师是英雄，所以 <code>英雄 q = new 魔法师 （（...）</code> 如此一来，你就能让一个群体中所有的人物都存在. <b>一个命令</b> 可以提供：</p>
-<pre class="code"><span class="code-cap">Main.java — polimorfik jamoa</span><span class="tk">class</span> Qahramon {
+  <p>接下来是关键. <b>对于父类引用</b> （本条第二款）<b>发行时间</b>）：魔术师是英雄，所以 <code>Qahramon q = new Sehrgar(...)</code> 如此一来，你就能让一个群体中所有的人物都存在. <b>一个命令</b> 可以提供：</p>
+<pre class="code"><span class="code-cap">Main.java — 多态队伍</span><span class="tk">class</span> Qahramon {
     <span class="tb">String</span> ism;
     Qahramon(<span class="tb">String</span> ism) { <span class="tk">this</span>.ism = ism; }
     <span class="tb">String</span> hujum() { <span class="tk">return</span> ism + <span class="ts">": oddiy zarba"</span>; }
@@ -903,11 +907,13 @@ print(tavsif([1, 2]))
         }
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>结果</span></div><pre>阿尔波米什： 剑击 巴奇诺伊： 火箭狮子： 简单的打击</pre></div>
-  <p>在循环中 <code>q.hujum()</code> 一行 <b>在添加新角色类型时不变</b>. 明天 <code>龙扩展了英雄</code> 这就是多态主义的实用意义： <b>方法调用而不是if链</b>.</p>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>结果</span></div><pre>Alpomish: qilich zarbasi
+Barchinoy: olov shari
+Arslon: oddiy zarba</pre></div>
+  <p>在循环中 <code>q.hujum()</code> 一行 <b>在添加新角色类型时不变</b>. 明天 <code>Ajdarho extends Qahramon</code> 这就是多态主义的实用意义： <b>方法调用而不是if链</b>.</p>
 
-  <p>在Python中 ，一般父类是不必要的 <b>打字的时间</b> （如果它像子一样行走和跳动 ，那么它就是）. 在Java中 <code>这位英雄[]</code> 无法将非英雄对象放入 （编译错误），而Python <code>hujum()</code> 已有方法 <b>任何</b> 该对象在：</p>
-  <div class="w-py" id="py-2" data-title="Polimorfik jamoa + duck typing" data-desc="Ajdarho sinfi Qahramon’dan meros olmagan, lekin baribir sikl ichida ishlaydi. Unga hujum() metodini olib tashlab ko‘ring — qanday xato chiqadi?">
+  <p>在Python中 ，一般父类是不必要的 <b>打字的时间</b> （如果它像子一样行走和跳动 ，那么它就是）. 在Java中 <code>Qahramon[]</code> 无法将非英雄对象放入 （编译错误），而Python <code>hujum()</code> 已有方法 <b>任何</b> 该对象在：</p>
+  <div class="w-py" id="py-2" data-title="Polimorfik jamoa + duck typing" data-desc="Ajdarho类没有继承Qahramon，但在循环里照样能用。试着删掉它的hujum()方法——会出现什么错误？">
   <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism):
@@ -937,7 +943,7 @@ for q in jamoa:
 print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
   </script></div>
 
-  <div class="w-tf" data-title="Tez tekshiruv: 5.1-mavzu"><script type="application/json">
+  <div class="w-tf" data-title="快速检查：主题5.1"><script type="application/json">
   [{"s":"Overloading — bu run-time polimorfizm.","a":false,"e":"Overload variantini kompilyator tanlaydi — compile-time (statik) polimorfizm."},
    {"s":"Faqat qaytish turi bilan farqlanadigan ikki metod overload hisoblanadi.","a":false,"e":"Qaytish turi signaturaga kirmaydi — bu kompilyatsiya xatosi."},
    {"s":"<code>Qahramon q = new Sehrgar(\"B\");</code> — to‘g‘ri yozuv (upcasting).","a":true,"e":"Sehrgar — bu Qahramon, shuning uchun voris obyektni ota tur havolasiga berish mumkin."},
@@ -946,17 +952,17 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
   </script></div>
 </section>
 
-<section class="sec" data-toc="Virtual metodlar va binding" data-sub="5.2-mavzu">
-  <h2>Virtual metodlar va dynamic binding ishlash prinsipi tushuntiriladi</h2>
-  <p class="lead-p">编译器 <code>q.hujum()</code> 他看到了一个人， <code>q 在</code> 它不知道里面的对象是什么，只有在应用程序运行时才会知道 （比如根据用户选择哪个角色）.因此Java <b>两阶段的</b> 通过决定.</p>
+<section class="sec" data-toc="虚方法与绑定" data-sub="主题5.2">
+  <h2>讲解虚方法和动态绑定的工作原理</h2>
+  <p class="lead-p">编译器 <code>q.hujum()</code> 他看到了一个人， <code>q</code> 它不知道里面的对象是什么，只有在应用程序运行时才会知道 （比如根据用户选择哪个角色）.因此Java <b>两阶段的</b> 通过决定.</p>
   <div class="grid c2">
-    <div class="feature"><div class="ic">1</div><h4>编译时间 链接类型</h4><p><code>这就是英雄</code> 仅使用编译器 <code>这就是英雄</code> （以及他的祖先） <code>hujum()</code> 检查是否存在. 如果没有，则错误： <i>不能找到符号</i>.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>工作时间  对象类型</h4><p>JVM <code>q 在</code> 获取内置物体的真实类别 ，并使用 <b>从同等级上升</b> 它会搜索它. 找到的第一个版本就行了.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>编译时间 链接类型</h4><p><code>Qahramon q</code> 仅使用编译器 <code>Qahramon</code> （以及他的祖先） <code>hujum()</code> 检查是否存在. 如果没有，则错误： <i>不能找到符号</i>.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>工作时间  对象类型</h4><p>JVM <code>q</code> 获取内置物体的真实类别 ，并使用 <b>从同等级上升</b> 它会搜索它. 找到的第一个版本就行了.</p></div>
   </div>
-  <div class="callout def"><span class="ct">定义</span><p><strong>虚拟方法</strong> 是一种在运行过程中依据对象的实际类型而联系起来的方法. <strong>动态绑定</strong> （动态，延迟连接） 在程序运行时将方法调用与特定的实现联系起来. <strong>静态绑定</strong> 链接在编译时会根据链接类型进行. 在Java中 <code>静态的</code>, <code>没有私人</code>, <code>最后一个</code> 所有非实例方法都是默认的虚拟.</p></div>
+  <div class="callout def"><span class="ct">定义</span><p><strong>虚拟方法</strong> 是一种在运行过程中依据对象的实际类型而联系起来的方法. <strong>动态绑定</strong> （动态，延迟连接） 在程序运行时将方法调用与特定的实现联系起来. <strong>静态绑定</strong> 链接在编译时会根据链接类型进行. 在Java中 <code>static</code>, <code>private</code>, <code>final</code> 所有非实例方法都是默认的虚拟.</p></div>
 
   <h3>交互式：动态调度动画</h3>
-  <p>Havola turini, yaratiladigan obyektni va chaqiriladigan metodni tanlang, so‘ng <b>▶ Ishga tushirish</b> ni bosing. Animator avval kompilyator tekshiruvini, keyin JVM ning ierarxiya bo‘ylab pastdan yuqoriga qidiruvini ko‘rsatadi. Sinab ko‘ring: <code>Qahramon q = new Sehrgar(); q.olovSochish();</code> nima bo‘ladi?</p>
+  <p>选择引用类型、要创建的对象和要调用的方法，然后点击<b>▶ 运行</b>。动画先展示编译器检查，再展示JVM沿层次结构自下而上的查找过程。试一试：<code>Qahramon q = new Sehrgar(); q.olovSochish();</code>会怎样？</p>
   <div class="card" id="m05-dd">
     <style>
       #m05-dd .m05-sel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--f-mono);font-size:.95rem}
@@ -973,19 +979,19 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
       #m05-dd .m05-log{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-family:var(--f-mono);font-size:.88rem;white-space:pre-wrap;min-height:5.5em}
       #m05-dd .m05-leg{font-size:.82rem;color:var(--text-2)}
     </style>
-    <h4 style="margin-top:0">问：有哪些方法有效？</h4>
+    <h4 style="margin-top:0">:ik-ijro: 运行的是哪个方法？</h4>
     <div class="m05-sel">
-      <select class="m05-ref" aria-label="havola turi"><option>Object</option><option selected>Qahramon</option><option>Jangchi</option><option>Sehrgar</option><option>Kamonchi</option><option>Paladin</option></select>
+      <select class="m05-ref" aria-label="引用类型"><option value="Object">对象图</option><option selected>Qahramon</option><option>Jangchi</option><option>Sehrgar</option><option>Kamonchi</option><option>Paladin</option></select>
       <span>q = 新的</span>
-      <select class="m05-obj" aria-label="obyekt turi"><option>Qahramon</option><option>Jangchi</option><option selected>Sehrgar</option><option>Kamonchi</option><option>Paladin</option></select>
+      <select class="m05-obj" aria-label="对象类型"><option>Qahramon</option><option>Jangchi</option><option selected>Sehrgar</option><option>Kamonchi</option><option>Paladin</option></select>
       <span>(); q.</span>
       <select class="m05-met" aria-label="metod"><option value="hujum">hujum()</option><option value="yurish">yurish()</option><option value="olovSochish">olovSochish()</option><option value="toString">toString()</option><option value="salom">你好 （） [静态]</option></select>
       <span>;</span>
       <button type="button" class="btn sm primary m05-go">▶ 运行</button>
     </div>
-    <svg class="m05-d" viewBox="0 0 680 230" aria-label="Sinflar va ularda e’lon qilingan metodlar">
+    <svg class="m05-d" viewBox="0 0 680 230" aria-label="各类及其中声明的方法">
       <line x1="340" y1="46" x2="340" y2="70"/><line x1="340" y1="114" x2="110" y2="138"/><line x1="340" y1="114" x2="340" y2="138"/><line x1="340" y1="114" x2="570" y2="138"/><line x1="110" y1="182" x2="110" y2="186"/>
-      <g class="m05-k" data-k="Object"><rect x="250" y="6" width="180" height="40" rx="9"/><text x="340" y="23">Object</text><text class="m05-mt" x="340" y="39">toString()</text></g>
+      <g class="m05-k" data-k="Object"><rect x="250" y="6" width="180" height="40" rx="9"/><text x="340" y="23">对象图</text><text class="m05-mt" x="340" y="39">toString()</text></g>
       <g class="m05-k" data-k="Qahramon"><rect x="195" y="70" width="290" height="44" rx="9"/><text x="340" y="88">Qahramon</text><text class="m05-mt" x="340" y="105">进攻（） 走向 （（）） 向前String （（）） 问候 （（））</text></g>
       <g class="m05-k" data-k="Jangchi"><rect x="30" y="138" width="160" height="44" rx="9"/><text x="110" y="156">Jangchi</text><text class="m05-mt" x="110" y="173">hujum()</text></g>
       <g class="m05-k" data-k="Sehrgar"><rect x="250" y="138" width="180" height="44" rx="9"/><text x="340" y="156">Sehrgar</text><text class="m05-mt" x="340" y="173">攻击 （火） 隐藏</text></g>
@@ -993,7 +999,7 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
       <g class="m05-k" data-k="Paladin"><rect x="30" y="186" width="160" height="40" rx="9"/><text x="110" y="203">Paladin</text><text class="m05-mt" x="110" y="219">攻击 （） 问候 （）</text></g>
     </svg>
     <div class="m05-leg">标记：深蓝边界链接类型;绿边界对象类型;黄色正在搜索中;绿色背景已找到方法. s  static方法</div>
-    <div class="m05-log">Tanlang va ▶ ni bosing.</div>
+    <div class="m05-log">选择后点击▶。</div>
   </div>
   <script>
   (function(){
@@ -1054,14 +1060,14 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
       });
     }
     w.querySelector('.m05-go').addEventListener('click',yugur);
-    [sR,sO,sM].forEach(function(s){ s.addEventListener('change',function(){ belgi(); log.textContent='Tanlang va ▶ ni bosing.'; }); });
+    [sR,sO,sM].forEach(function(s){ s.addEventListener('change',function(){ belgi(); log.textContent='选择后点击▶。'; }); });
     belgi();
   })();
   </script>
 
   <h3>限制链接类型： downcasting 和 instanceof</h3>
-  <p>在动画程序中看到： <code>英雄 q = 新的 魔术师 （（）</code> 如果是 <code>q.olovSochish()</code> 没有编译，即使对象是魔术师，编译器也只会查看引用类型. <b>下载时间</b> （下降） 并且必须始终检查：</p>
-<pre class="code"><span class="code-cap">Main.java (Java 16+ pattern matching)</span><span class="tk">public</span> <span class="tk">class</span> Main {
+  <p>在动画程序中看到： <code>Qahramon q = new Sehrgar()</code> 如果是 <code>q.olovSochish()</code> 没有编译，即使对象是魔术师，编译器也只会查看引用类型. <b>下载时间</b> （下降） 并且必须始终检查：</p>
+<pre class="code"><span class="code-cap">Main.java（Java 16+ 模式匹配）</span><span class="tk">public</span> <span class="tk">class</span> Main {
     <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
         Qahramon[] jamoa = { <span class="tk">new</span> Jangchi(<span class="ts">"Alpomish"</span>), <span class="tk">new</span> Sehrgar(<span class="ts">"Barchinoy"</span>) };
         <span class="tk">for</span> (Qahramon q : jamoa) {
@@ -1075,12 +1081,15 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
         Sehrgar x = (Sehrgar) q;               <span class="tc">// Jangchi -&gt; Sehrgar: xato!</span>
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac 主要.java &amp;&amp; java Main （火爆） 发出一个字叫火了！</span></div><pre>没有魔术的子 巴奇诺伊发射了火！ Exception in thread "main" java.lang.ClassCastException： class 战士不能被投到类 魔法师 （战士和魔法师是在加载程序的未命名模块中） 在 Main.main （（Main.java：12）</pre></div>
-  <div class="callout warn"><span class="ct">下载  最后手段</span><p>在代码中 <code>在instance</code> 如果Cast变得越来越多，那就意味着它被错误地运用了. 解决方案通常是将该方法输入父类 （或接口），然后在后代中重写.</p></div>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac 主要.java &amp;&amp; java Main （火爆） 发出一个字叫火了！</span></div><pre>Alpomish sehr bilmaydi
+Barchinoy olov sochdi!
+Exception in thread "main" java.lang.ClassCastException: class Jangchi cannot be cast to class Sehrgar (Jangchi and Sehrgar are in unnamed module of loader 'app')
+	at Main.main(Main.java:12)</pre></div>
+  <div class="callout warn"><span class="ct">下载  最后手段</span><p>在代码中 <code>instanceof</code> 如果Cast变得越来越多，那就意味着它被错误地运用了. 解决方案通常是将该方法输入父类 （或接口），然后在后代中重写.</p></div>
 
   <h3>什么是动态不连接的？</h3>
   <p>在Java中 <b>只有实例方法</b> 虚拟.域和静态方法 <b>链接类型</b> 这就是许多考试题的核心问题：</p>
-<pre class="code"><span class="code-cap">Main.java — maydon, static va instance metod</span><span class="tk">class</span> Ota {
+<pre class="code"><span class="code-cap">Main.java — 字段、static 方法与实例方法</span><span class="tk">class</span> Ota {
     <span class="tb">String</span> nom = <span class="ts">"Ota maydoni"</span>;
     <span class="tk">static</span> <span class="tb">String</span> salom() { <span class="tk">return</span> <span class="ts">"Ota.salom (static)"</span>; }
     <span class="tb">String</span> kim() { <span class="tk">return</span> <span class="ts">"Ota.kim"</span>; }
@@ -1101,21 +1110,24 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
         <span class="tb">System</span>.out.println(((Bola) o).nom);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>结果</span></div><pre>孩子.谁 父亲空间 父亲空间 （静态） 儿童空间</pre></div>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>结果</span></div><pre>Bola.kim
+Ota maydoni
+Ota.salom (static)
+Bola maydoni</pre></div>
   <div class="table-wrap"><div class="cap">表 5.2 . 在 Java 中的链接类型</div>
   <table><thead><tr><th>成员</th><th>联系方式</th><th>根据情况</th></tr></thead><tbody>
-    <tr><td>简单的实例方法</td><td>动态 （虚拟）</td><td>obyekt turi</td></tr>
-    <tr><td><code>静态的</code> 方法：</td><td>静态 （隐藏）</td><td>havola turi</td></tr>
-    <tr><td><code>没有私人</code> 方法：</td><td>statik</td><td>已公布的类别 （不可向继承人查看）</td></tr>
-    <tr><td><code>最后一个</code> 方法：</td><td>不能重写 结果总是相同</td><td>—</td></tr>
-    <tr><td>字段（field）</td><td>statik</td><td>havola turi</td></tr>
-    <tr><td>选择重载选项</td><td>statik</td><td>声明的参数类型</td></tr>
+    <tr><td>简单的实例方法</td><td>动态 （虚拟）</td><td>对象类型</td></tr>
+    <tr><td><code>static</code> 方法：</td><td>静态 （隐藏）</td><td>引用类型</td></tr>
+    <tr><td><code>private</code> 方法：</td><td>静态</td><td>已公布的类别 （不可向继承人查看）</td></tr>
+    <tr><td><code>final</code> 方法：</td><td>不能重写 结果总是相同</td><td>—</td></tr>
+    <tr><td>字段（field）</td><td>静态</td><td>引用类型</td></tr>
+    <tr><td>选择重载选项</td><td>静态</td><td>声明的参数类型</td></tr>
   </tbody></table></div>
 
   <h3>在里面： 虚拟方法表 （vtable）</h3>
   <p>JVM 不会在每个方法调用时重新查找层次结构，这很慢. 传统的JVM实现 （例如HotSpot） 将每一个类进行 <b>虚拟方法表</b> 创建一个 （vtable） 表：表中的每个都包含了该方法的具体实现.继承类将复制其父表，并对被覆盖的单元格进行重置 <b>将其替换为本版本</b>在调用时，JVM从对象类中获取表格并跳到合适的单元格.</p>
   <figure class="fig">
-    <svg viewBox="0 0 680 200" role="img" aria-label="Qahramon va Sehrgar sinflarining vtable jadvallari">
+    <svg viewBox="0 0 680 200" role="img" aria-label="Qahramon和Sehrgar类的vtable表">
       <g font-family="Fira Code, monospace" font-size="13">
         <text x="40" y="24" fill="#FBBF24">英雄的 vtable</text>
         <rect x="40" y="34" width="250" height="34" fill="#1D1035" stroke="#8E8270"/><text x="52" y="56" fill="#CBBFA4">[0] toString → Qahramon.toString</text>
@@ -1126,14 +1138,14 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
         <rect x="390" y="68" width="260" height="34" fill="rgba(52,211,153,.18)" stroke="#34D399" stroke-width="2"/><text x="402" y="90" fill="#34D399">[1] hujum → Sehrgar.hujum</text>
         <rect x="390" y="102" width="260" height="34" fill="#1D1035" stroke="#8E8270"/><text x="402" y="124" fill="#CBBFA4">[2] yurish → Qahramon.yurish</text>
         <rect x="390" y="136" width="260" height="34" fill="rgba(96,165,250,.15)" stroke="#60A5FA"/><text x="402" y="158" fill="#60A5FA">[3] olovSochish → Sehrgar...</text>
-        <text x="40" y="190" fill="#8E8270" font-size="12">q.hujum（） → q 在物体类表中的[1]-字节  不管是哪个类，索引都是相同的</text>
+        <text x="40" y="190" fill="#8E8270" font-size="12">q.hujum() → q 在物体类表中的[1]-字节  不管是哪个类，索引都是相同的</text>
       </g>
     </svg>
     <figcaption><b>图 5.1 这里</b> 覆盖 vtable 中的单元格;新方法将被添加到表底. （简化图表包含了所有 Object 的实表中的方法）</figcaption>
   </figure>
 
   <h3>在C#和C++中： 虚拟  可选</h3>
-  <p>在Java中，方法是默认的虚拟.在C#和C++中则相反： <code>虚拟的</code> 在C#中，它可以使用继承者方法 <code>在此处</code> 不是因为 <code>新的</code> 这是一个新的，隐藏的方法，它解决了链接类型：</p>
+  <p>在Java中，方法是默认的虚拟.在C#和C++中则相反： <code>virtual</code> 在C#中，它可以使用继承者方法 <code>override</code> 不是因为 <code>new</code> 这是一个新的，隐藏的方法，它解决了链接类型：</p>
 <pre class="code"><span class="code-cap">Program.cs (C# 9+, top-level statements)</span>Ota o = <span class="tk">new</span> Bola();
 <span class="tb">System</span>.<span class="tb">Console</span>.WriteLine(o.A());   <span class="tc">// virtual + override: dinamik</span>
 <span class="tb">System</span>.<span class="tb">Console</span>.WriteLine(o.B());   <span class="tc">// virtual emas, new: statik</span>
@@ -1149,17 +1161,18 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
     <span class="tk">public</span> <span class="tk">override</span> <span class="tk">string</span> A() =&gt; <span class="ts">"Bola.A"</span>;
     <span class="tk">public</span> <span class="tk">new</span> <span class="tk">string</span> B() =&gt; <span class="ts">"Bola.B"</span>;
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>dotnet运行 结果</span></div><pre>孩子A 父B</pre></div>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>dotnet运行 结果</span></div><pre>Bola.A
+Ota.B</pre></div>
   <div class="table-wrap"><div class="cap">表5.3 动态链接 语言</div>
   <table><thead><tr><th></th><th>Java</th><th>在C#中</th><th>在C++中</th><th>Python</th></tr></thead><tbody>
     <tr><td>默认的方法</td><td>virtual</td><td>不是虚拟的</td><td>不是虚拟的</td><td>总是动态</td></tr>
-    <tr><td>动态化</td><td>（删除： <code>最后一个</code>)</td><td><code>虚拟的</code> + <code>在此处</code></td><td><code>虚拟的</code> (+ <code>在此处</code>， C++11） 没有</td><td>—</td></tr>
+    <tr><td>动态化</td><td>（删除： <code>final</code>)</td><td><code>virtual</code> + <code>override</code></td><td><code>virtual</code> (+ <code>override</code>， C++11） 没有</td><td>—</td></tr>
     <tr><td>检查时间</td><td>在编译中 （引用类型）</td><td>kompilyatsiyada</td><td>kompilyatsiyada</td><td>只有在工作时间</td></tr>
-    <tr><td>如果没有方法</td><td>编译错误</td><td>编译错误</td><td>编译错误</td><td><code>属性错误</code> 在工作时</td></tr>
+    <tr><td>如果没有方法</td><td>编译错误</td><td>编译错误</td><td>编译错误</td><td><code>AttributeError</code> 在工作时</td></tr>
   </tbody></table></div>
 
-  <p>Python’da har bir metod chaqiruvi — haqiqiy <b>ish vaqtidagi qidiruv</b>: <code>obj.hujum</code> yozilganda Python <code>type(obj).__mro__</code> bo‘ylab metodni qidiradi. Buni o‘zingiz «qo‘lda» takrorlab ko‘ring:</p>
-  <div class="w-py" id="py-3" data-title="Python’da dynamic dispatch qo‘lda" data-desc="qidir() funksiyasi Python’ning o‘zi bajaradigan ishni ko‘rsatadi: obyekt sinfidan boshlab MRO bo‘ylab metod qidiradi.">
+  <p>在Python中，每次方法调用都是一次真正的<b>运行时查找</b>：当写下<code>obj.hujum</code>时，Python沿着<code>type(obj).__mro__</code>查找该方法。试着自己“手动”复现这一过程：</p>
+  <div class="w-py" id="py-3" data-title="在Python中手动实现动态分派" data-desc="qidir()函数展示了Python本身所做的事：从对象的类开始，沿MRO查找方法。">
   <script type="text/plain" class="kod">
 class Qahramon:
     def hujum(self): return "oddiy zarba"
@@ -1189,7 +1202,7 @@ print(" ->", qidir(p, "yurish"))
 print("Haqiqiy Python bilan bir xilmi?", qidir(p, "hujum") == p.hujum())
   </script></div>
 
-  <div class="w-trials" data-title="Java: kompilyator yoki JVM?"><script type="application/json">
+  <div class="w-trials" data-title="Java：编译器还是JVM？"><script type="application/json">
   [{"t":"Havola turi chegarasi","task":"<pre class=\"code\">Qahramon q = new Sehrgar(\"Barchinoy\");\nq.olovSochish();</pre>","predict":{"q":"Nima bo‘ladi?","o":["Kompilyatsiya xatosi: cannot find symbol","Barchinoy olov sochdi","Ish vaqtida ClassCastException","Hech narsa chiqmaydi"],"a":0},"result":"<b>error: cannot find symbol</b> — symbol: method olovSochish()","why":"Kompilyator faqat havola turi (Qahramon) a’zolarini biladi. Obyekt Sehrgar bo‘lishi uni qiziqtirmaydi.","more":"Yechim: <code>if (q instanceof Sehrgar s) s.olovSochish();</code>"},
    {"t":"Konstruktordan chaqirilgan override","task":"<pre class=\"code\">class A {\n  A() { System.out.println(kim()); }\n  String kim() { return \"A\"; }\n}\nclass B extends A {\n  String nom = \"B\";\n  @Override String kim() { return nom; }\n}\n// main:\nnew B();</pre>","predict":{"q":"Nima chiqadi?","o":["null","A","B","Kompilyatsiya xatosi"],"a":0},"result":"<code>null</code>","why":"A konstruktori ishlaganda obyekt allaqachon B — dinamik bog‘lanish B.kim() ni chaqiradi. Lekin B ning maydonlari hali initsializatsiya qilinmagan (A konstruktori birinchi ishlaydi), nom = null.","more":"Shuning uchun konstruktor ichida override qilinadigan metodlarni chaqirmaslik tavsiya etiladi."},
    {"t":"Overload + override aralash","task":"<pre class=\"code\">class A { String f(Object o) { return \"A.Object\"; } }\nclass B extends A {\n  String f(String s) { return \"B.String\"; }\n}\n// main:\nA x = new B();\nSystem.out.println(x.f(\"salom\"));</pre>","predict":{"q":"Nima chiqadi?","o":["A.Object","B.String","Kompilyatsiya xatosi","null"],"a":0},"result":"<code>A.Object</code>","why":"Kompilyator havola turi A da qidiradi: faqat f(Object) bor — u tanlanadi. B.f(String) — override emas (parametr turi boshqa), shuning uchun vtable’da f(Object) katagi o‘zgarmagan.","more":"Overload — kompilyatsiya vaqtida havola turi bo‘yicha, override — ish vaqtida obyekt turi bo‘yicha."},
@@ -1198,7 +1211,7 @@ print("Haqiqiy Python bilan bir xilmi?", qidir(p, "hujum") == p.hujum())
 
   <div class="boss">
     <h3>小任务： 葡萄交付时间</h3>
-    <p>父班级 <code>快递服务</code> 准备好了 <code>时间 （公里）</code> 计算出每公里4分钟的时间.请输入两个继承者： <code>汽车运输</code> （1 公里  3 分钟） 和 <code>汽车快递</code> （始终是+10分钟加载和1公里2分钟）. 司机代码为每个订单选择一个合适的对象 ，然后 <b>一个多态调用</b> 只有在创建一个物体时才使用 if，而不是计算时间！ <span class="xp">+ 40 XP 的时间</span></p>
+    <p>父班级 <code>Kuryer</code> 准备好了 <code>vaqt(km)</code> 计算出每公里4分钟的时间.请输入两个继承者： <code>Velokuryer</code> （1 公里  3 分钟） 和 <code>Avtokuryer</code> （始终是+10分钟加载和1公里2分钟）. 司机代码为每个订单选择一个合适的对象 ，然后 <b>一个多态调用</b> 只有在创建一个物体时才使用 if，而不是计算时间！ <span class="xp">+ 40 XP 的时间</span></p>
     <div class="w-py" id="py-4" data-title="Polimorfik kuryerlar" data-stdin="3\npiyoda 5\nvelo 5\navto 5" data-rows="20">
     <script type="text/plain" class="kod">
 class Kuryer:
@@ -1248,14 +1261,14 @@ for _ in range(n):
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
     <tr><td>仅用返回类型来区分超载</td><td><i>方法已经定义了</i></td><td>不同的参数数量或类型</td></tr>
-    <tr><td>随机重载而不是重写 （<code>equals （（英雄的字符）</code> 取代了 <code>equals（Object 的值）</code> 需要的）</td><td>集合不会调用你的equals</td><td><code>@ Override public boolean equals（Object o） 没有一个值</code></td></tr>
-    <tr><td>通过父链接调用继承方法</td><td><i>不能找到符号</i></td><td>通过方法或 <code>在instance</code> 通过查看</td></tr>
-    <tr><td>没有检查的下载</td><td>在工作时 <code>在ClassCastException中</code></td><td><code>if （q instanceof 魔法师 s）</code></td></tr>
+    <tr><td>随机重载而不是重写 （<code>equals(Qahramon q)</code> 取代了 <code>equals(Object o)</code> 需要的）</td><td>集合不会调用你的equals</td><td><code>@Override public boolean equals(Object o)</code></td></tr>
+    <tr><td>通过父链接调用继承方法</td><td><i>不能找到符号</i></td><td>通过方法或 <code>instanceof</code> 通过查看</td></tr>
+    <tr><td>没有检查的下载</td><td>在工作时 <code>ClassCastException</code></td><td><code>if (q instanceof Sehrgar s)</code></td></tr>
     <tr><td>预期静态方法或字段是多态运行的</td><td>支持父版本</td><td>只有在instance-methods中使用</td></tr>
-    <tr><td>每种类型 <code>如果 （q instanceof ...）</code> 一个链条</td><td>每次添加新类型时都需要更改代码</td><td>覆盖该方法，然后简单地 <code>q.metod()</code> 调用</td></tr>
-    <tr><td>在C#中 <code>虚拟的</code> 被遗忘的</td><td>继承版本无法通过父链接工作</td><td>在父 <code>虚拟的</code>， 继承人 <code>在此处</code></td></tr>
+    <tr><td>每种类型 <code>if (q instanceof …)</code> 一个链条</td><td>每次添加新类型时都需要更改代码</td><td>覆盖该方法，然后简单地 <code>q.metod()</code> 调用</td></tr>
+    <tr><td>在C#中 <code>virtual</code> 被遗忘的</td><td>继承版本无法通过父链接工作</td><td>在父 <code>virtual</code>， 继承人 <code>override</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-5" data-bug data-title="Bug hunt: if-zanjirdan polimorfizmga" data-desc="Bu kod ishlaydi, lekin yomon: maydon() funksiyasi har bir shakl turini if bilan tekshiradi va Uchburchak uchun noto‘g‘ri ishlaydi. Har bir sinfga o‘z maydon() metodini yozing va funksiyadagi if-zanjirni bitta polimorfik chaqiruvga almashtiring. Test natijalarni tekshiradi." data-stdin="4\n3\n6">
+  <div class="w-py" id="py-5" data-bug data-title="Bug hunt: if-zanjirdan polimorfizmga" data-desc="这段代码能运行，但写得很差：maydon()函数用if逐一检查每种图形类型，对Uchburchak的计算还是错的。请给每个类编写自己的maydon()方法，并把函数中的if链替换为一次多态调用。测试会检查结果。" data-stdin="4\n3\n6">
   <script type="text/plain" class="kod">
 class Shakl:
     pass
@@ -1314,18 +1327,18 @@ for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
     <li>过载：名称相同，参数不同;不考虑返回类型.选择：精确/扩展 → boxing → varargs</li>
     <li>编译器 <b>引用类型</b> 检查是否有; JVM <b>根据对象类型</b> qarab versiyani tanlaydi.</li>
     <li>在Java中，实例方法是虚拟的;静态的，私有方法和字段是静态的.</li>
-    <li>在C#/ C++中： <code>虚拟的</code> + <code>在此处</code> 需要Python：所有的动态，打字.</li>
+    <li>在C#/ C++中： <code>virtual</code> + <code>override</code> 需要Python：所有的动态，打字.</li>
     <li>在 if/instanceof 字符串中调用被覆盖的方法.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">电话：</span><b>分享</b>在Android上，每个应用程序都会执行相同的share请求.</div>
-    <div><span class="e">： 小额：</span><b>点击 / 付款</b><code>xizmat.tolash()</code>移动，公用事业和罚款都是不同的.</div>
-    <div><span class="e">音乐：</span><b>媒体播放器</b><code>fayl.ijro()</code>：MP3，FLAC，MP4 编解码器不同，按键相同.</div>
+    <div><span class="e">:ik-telefon:</span><b>“分享”按钮</b>在Android中，每个应用都以自己的方式处理同一个“share”请求——这就是运行时多态。</div>
+    <div><span class="e">:ik-pul:</span><b>Click / Payme</b><code>xizmat.tolash()</code>：话费、水电费、罚款——各有自己的类。</div>
+    <div><span class="e">:ik-musiqa:</span><b>媒体播放器</b><code>fayl.ijro()</code>：MP3、FLAC、MP4——编解码器各异，按钮只有一个。</div>
   </div>
-  <div class="w-match" data-title="Tushuncha va misol"><script type="application/json">
+  <div class="w-match" data-title="概念与示例"><script type="application/json">
   [["Overloading","yuza(int) va yuza(int, int)"],["Overriding","Sehrgar.hujum() Qahramon.hujum() ni qayta yozadi"],["Upcasting","Qahramon q = new Sehrgar();"],["Downcasting","Sehrgar s = (Sehrgar) q;"],["Duck typing","hujum() bor har qanday obyekt mos keladi (Python)"],["Static binding","static metod havola turi bo‘yicha tanlanadi"]]
   </script></div>
-  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  <div class="w-tf" data-title="对还是错？"><script type="application/json">
   [{"s":"Java’da maydonlar ham metodlar kabi polimorfik ishlaydi.","a":false,"e":"Maydonlar havola turi bo‘yicha tanlanadi (field hiding)."},
    {"s":"<code>Qahramon q = new Sehrgar();</code> uchun <code>q.hujum()</code> Sehrgar versiyasini chaqiradi.","a":true,"e":"Dinamik bog‘lanish: obyekt turi Sehrgar."},
    {"s":"C#’da <code>new</code> bilan yozilgan metod ota havola orqali chaqirilganda voris versiyasi ishlaydi.","a":false,"e":"new — yashirish (hiding): ota havola orqali ota versiyasi ishlaydi."},
@@ -1334,9 +1347,9 @@ for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
   </script></div>
 </section>
 
-<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
-  <h2>Yakuniy test</h2>
-  <div class="w-quiz" data-title="5-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+<section class="sec" data-toc="总测验" data-sub="考核">
+  <h2>总测验</h2>
+  <div class="w-quiz" data-title="第5讲总测验"><script type="application/json">
   [{"q":"Compile-time polimorfizmning asosiy ko‘rinishi qaysi?","o":["Metodlarni overload qilish","Metodlarni override qilish","Downcasting","Abstrakt sinf"],"a":0,"e":"Overload variantini kompilyator tanlaydi."},
    {"q":"Qaysi juftlik to‘g‘ri overloading?","o":["int f(int a) va int f(double a)","int f(int a) va double f(int a)","int f(int a) va int f(int b)","void f() va int f()"],"a":0,"e":"Parametr turi farq qiladi. Qolganlarida signatura bir xil."},
    {"q":"<code>static void p(long x)</code> va <code>static void p(Integer x)</code> bor. <code>p(5)</code> qaysini chaqiradi?","o":["p(long)","p(Integer)","Kompilyatsiya xatosi","Ish vaqtida tanlanadi"],"a":0,"e":"Kengaytirish (1-bosqich) boxing’dan (2-bosqich) ustun."},
@@ -1371,7 +1384,7 @@ for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
   <p>科目课程中的独立教育主题： <b>方法过载和重置</b> （4小时）. 编写一个你喜欢的Java程序，并将其与Python版本进行比较.</p>
   <ol class="num-list">
     <li>写出至少有3种可选的超载方法 （以参数数量和类型区分），并解释每一种选择时.</li>
-    <li>输入一个父类和至少3个继承者; <code>@ 覆盖</code> 让我们来看.</li>
+    <li>输入一个父类和至少3个继承者; <code>@Override</code> 让我们来看.</li>
     <li>在父类型的数组中保存不同的对象，然后在循环内执行一个多态调用. 附上控制台结果.</li>
     <li>显示至少一个陷：静态方法或字段可以根据链接类型进行选择.</li>
     <li>用Python写同样的程序 （默认值或singledispatch ，而不是超载）.</li>
@@ -1397,7 +1410,7 @@ for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
     <div><b>两个阶段</b>编译器检查链接类型，从JVM对象类型中选择版本.</div>
     <div><b>虚拟方法</b>在Java中，实例方法是虚拟的;静态，私有和字段都是静态的.</div>
     <div><b>这里是vtable</b>覆盖替换继承者表中的单元格 调用快</div>
-    <div><b>在C# / C++中</b><code>虚拟的</code> + <code>在此处</code> kerak; <code>新的</code> 隐藏它们.</div>
+    <div><b>C# / C++</b><code>virtual</code> + <code>override</code>是必需的；<code>new</code>表示隐藏。</div>
     <div><b>Python 编程</b>所有动态，子类型;默认值而不是超载和singledispatch.</div>
   </div>
 </section>
@@ -1410,8 +1423,8 @@ for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
-<nav class="pager"><a class="prev" href="04_Vorislik_Inheritance.html"><small>← 上一个课</small><b>第4讲 继承 （Inheritance）</b></a><a class="next" href="06_Abstrakt_sinflar_va_interfeyslar.html"><small>下一个课 →</small><b>第6期 抽象类和接口</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 基于对象导向编程语言 （OYDT2506） 的科学程序 · 安迪жан州立大学 <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">： 首页 · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="04_Vorislik_Inheritance.html"><small>← 上一课</small><b>讲座 4. 继承（Inheritance）</b></a><a class="next" href="06_Abstrakt_sinflar_va_interfeyslar.html"><small>下一课 →</small><b>讲座 6. 抽象类与接口</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《面向对象编程语言》课程大纲（OYDT2506） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>
