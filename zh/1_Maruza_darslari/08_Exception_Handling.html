@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/08_Exception_Handling.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/08_Exception_Handling.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/08_Exception_Handling.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/08_Exception_Handling.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/08_Exception_Handling.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "oyd", "title": "异常处理（Exception Handling）", "lead": "你想通过Payme给朋友转50 000苏姆，但卡里只有30 000。应用不会闪退——它提示“余额不足”并继续运行。让程序在意外情况下不崩溃、把它“消化”掉的机制就是<b>异常处理（exception handling）</b>。本课中你将学习Java中错误如何被“抛出”、如何沿调用栈传给调用者、如何被捕获，以及为什么<code>finally</code>总会执行。", "duration": "2 个学时（80 分钟）", "goals": ["解释异常的概念 ，以及其优于返回错误代码", "尝试，抓住，最终，抛出和扔掉的关键词", "通过观察异常在调用堆中的分布，你可以预测哪个方法会抓住它.", "您可以解释可发行程序的层次结构，检查和未检查的异常之间的区别以及编译器的 catch or declare规则.", "您可以创建自己的异常类，并将其添加到该类中的其他数据.", "您可以在浏览器中测试Java的机制，并与Python的try/except/else/finally和 raise结构进行比较."], "plan": ["研究错误捕获和处理机制", "解释了异常类和 finally 块的作用"], "file": "08_Exception_Handling.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "oyd", "title": "异常处理（Exception Handling）", "lead": "你想通过Payme给朋友转50 000苏姆，但卡里只有30 000。应用不会闪退——它提示“余额不足”并继续运行。让程序在意外情况下不崩溃、把它“消化”掉的机制就是<b>异常处理（exception handling）</b>。本课中你将学习Java中错误如何被“抛出”、如何沿调用栈传给调用者、如何被捕获，以及为什么<code>finally</code>总会执行。", "duration": "2 个学时（80 分钟）", "goals": ["解释异常（exception）的概念及其相对于返回错误码的优势", "正确使用 try、catch、finally、throw 和 throws 关键字", "跟踪异常沿调用栈的传播过程，并预判哪个方法会捕获它", "解释 Throwable 继承体系、受检异常与非受检异常的区别，以及编译器的“catch or declare”规则", "创建自定义异常类，并在其中携带附加信息", "将 Java 的相关机制与 Python 的 try/except/else/finally 和 raise 结构进行对比，并在浏览器中动手尝试"], "plan": ["学习错误的捕获与处理机制", "讲解 Exception 类以及 finally 块的作用"], "file": "08_Exception_Handling.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -657,18 +657,18 @@ code{color:var(--accent)}
   <div class="meta">
     <span class="chip">:ik-kitob: <b>讲座 8</b></span>
     <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
-    <span class="chip">🛡 <b>类 = 英雄</b> · 闯关任务</span>
-    <span class="chip">⚡ 别崩溃，要捕获</span>
+    <span class="chip">🛡 <b>类 = 角色</b> · 闯关任务</span>
+    <span class="chip">⚡ 别崩溃——接住它</span>
   </div>
   <div class="num">08</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>解释异常的概念 ，以及其优于返回错误代码</li><li>尝试，抓住，最终，抛出和扔掉的关键词</li><li>通过观察异常在调用堆中的分布，你可以预测哪个方法会抓住它.</li><li>您可以解释可发行程序的层次结构，检查和未检查的异常之间的区别以及编译器的 catch or declare规则.</li><li>您可以创建自己的异常类，并将其添加到该类中的其他数据.</li><li>您可以在浏览器中测试Java的机制，并与Python的try/except/else/finally和 raise结构进行比较.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>研究错误捕获和处理机制</li><li>解释了异常类和 finally 块的作用</li></ol></div></div><div class="pyto"><p>异常情况 <b>在一个可以理解的地方</b> 抓住. 如果该方法无法修复错误 ，则它 （throws），但永远不要放空 <code>catch {}</code> 别把它掉：一个沉默的错误，也是最昂贵的错误.</p></div></section>
-<div class="hook"><b class="q">为什么银行应用程序无法下载？</b><p>你在点击一下即付电费. 在那一秒钟内，几十件事情可能会发生错误：互联网断路，卡片过期，50k的账户注册，银行服务器没有回复. 如果应用程序在每一个情况下都关闭了，就不会有人使用它了. <b>特殊的物体</b> 通过： 回发生错误的异常 （<code>throw</code>），可以解决的则是ushlayi （<code>catch</code>角色扮演游戏中，一个陷入困境的英雄不死，而他的队友拯救了他.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释异常（exception）的概念及其相对于返回错误码的优势</li><li>正确使用 try、catch、finally、throw 和 throws 关键字</li><li>跟踪异常沿调用栈的传播过程，并预判哪个方法会捕获它</li><li>解释 Throwable 继承体系、受检异常与非受检异常的区别，以及编译器的“catch or declare”规则</li><li>创建自定义异常类，并在其中携带附加信息</li><li>将 Java 的相关机制与 Python 的 try/except/else/finally 和 raise 结构进行对比，并在浏览器中动手尝试</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>学习错误的捕获与处理机制</li><li>讲解 Exception 类以及 finally 块的作用</li></ol></div></div><div class="pyto"><p>要在 <b>能理解它的地方</b>捕获异常。如果方法无法处理错误，就把它向上抛出（throws），但绝不要用空的 <code>catch {}</code> 把它“吞掉”：悄无声息的错误代价最高。</p></div></section>
+<div class="hook"><b class="q">为什么银行应用不会“崩溃”？</b><p>你正在 Click 里缴纳水电费。就在这一秒钟里，可能出现几十种问题：网络断了、银行卡过期、金额栏里填了“50k”、银行服务器没有响应。如果程序每遇到这种情况就闪退，就没人会用它了。Java 用 <b>异常对象</b>来处理这些情况：出错的地方“抛出”异常（<code>throw</code>），能够处理它的地方则“捕获”它（<code>catch</code>）。用 RPG 游戏的话说：掉进陷阱的角色不会死——队友会把他救出来。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <p class="lead-p">首先，请记住这个词的意思，然后点击查看.</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Istisno (exception)","d":"在程序运行中表示异常的对象.在Java中，它是 <code>Throwable</code> 继承类，并携带有关错误的信息 （类型，消息，stech）."},
    {"t":"throw","d":"Istisno obyektini «otish» operatori: <code>throw new IllegalArgumentException(\"...\")</code>. Shu zahoti joriy kod bajarilishi to‘xtaydi."},
@@ -685,11 +685,11 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="捕获机制" data-sub="主题 8.1">
-  <h2>研究错误捕获和处理机制</h2>
-  <p class="lead-p">应用程序有三种类型的错误： <b>语法类型</b> （编译器会立即说出） <b>没有逻辑</b> （应用程序运行，但返回错误的结果） 和 <b>在执行时</b> （运行时） 除以零，不存在的文件，错误格式的输入. 例外处理适用于第三种类型的错误.</p>
+  <h2>学习错误的捕获与处理机制</h2>
+  <p class="lead-p">程序错误分为三类：<b>语法错误</b>（编译器会立刻指出）、<b>逻辑错误</b>（程序能运行，但结果不对）和 <b>运行时错误</b>（runtime）——除以零、文件不存在、输入格式错误。异常处理针对的正是第三类错误。</p>
 
-  <h3>没有抓住的异常： 应用程序如何毁</h3>
-  <p>计算学生平均分数的方法. 在第二次调用时，将清单空除为零：</p>
+  <h3>未捕获的异常：程序是怎样“崩溃”的</h3>
+  <p>一个计算学生平均分的方法。第二次调用时列表为空，于是发生除以零：</p>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
     <span class="tk">static</span> <span class="tk">int</span> ortacha(<span class="tk">int</span>[] ballar) {
         <span class="tk">int</span> s = <span class="tn">0</span>;
@@ -702,26 +702,26 @@ code{color:var(--accent)}
         <span class="tb">System</span>.out.println(<span class="ts">"Tugadi"</span>);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台 （javac为Main.java，然后是Java Main）</span></div><pre>80
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台（先 javac Main.java，再 java Main）</span></div><pre>80
 Exception in thread "main" java.lang.ArithmeticException: / by zero
 	at Main.ortacha(Main.java:5)
 	at Main.main(Main.java:9)</pre></div>
-  <p>从底部向上读取堆的轨迹： <code>main</code> 在第九行 <code>ortacha</code> 他叫他们来. <code>ortacha</code> （本文标题为 <code>/ by zero</code> 由于没有人抓住异常，JVM停止了运行.</p>
-  <div class="callout info"><span class="ct">你知道吗？</span><p>将整数除以零 <code>ArithmeticException</code> 提供，但 <b>分数</b> 将一个数除以0不会产生错误： <code>10.0 / 0</code> 结果 <code>Infinity</code>, <code>0.0 / 0</code> 其他 <code>NaN</code> （根据IEEE 754标准）</p></div>
+  <p>从下往上阅读堆栈跟踪：<code>main</code> 在第 9 行调用了 <code>ortacha</code>，而在 <code>ortacha</code> 的第 5 行发生了 <code>/ by zero</code>。由于没有任何代码捕获该异常，JVM 终止了程序——“Tugadi”没有输出。</p>
+  <div class="callout info"><span class="ct">你知道吗？</span><p>整数除以零会产生 <code>ArithmeticException</code>，但 <b>浮点数</b>除以零并不会出错：<code>10.0 / 0</code> 的结果是 <code>Infinity</code>，<code>0.0 / 0</code> 则是 <code>NaN</code>（依据 IEEE 754 标准）。</p></div>
 
-  <h3>为什么是异常，而不是错误代码？</h3>
-  <p>在C等较旧的语言中 ，函数会使用一个特殊值来表示错误： <code>-1</code>, <code>null</code>, <code>0</code>. 这种方法存在的问题如下表：</p>
-  <div class="table-wrap"><div class="cap">表8.1 . 错误代码和异常</div>
-  <table><thead><tr><th>标准</th><th>错误代码 （<code>return -1</code>)</th><th>另类 （<code>throw</code>)</th></tr></thead><tbody>
-    <tr><td>可以忽略吗 ？</td><td>是 容易忘记检查</td><td>没有  如果不按住，则会停止</td></tr>
-    <tr><td>源代码和错误代码</td><td>混合 （每一个行之后） <code>if</code>)</td><td>分类：试用  主要路径，抓住 错误</td></tr>
-    <tr><td>数据</td><td>只能是数字</td><td>原因，内容，类型</td></tr>
-    <tr><td>通过多层移动</td><td>每个层手动返回</td><td>自动，在盘子上散布</td></tr>
-    <tr><td>与真实值的冲突</td><td>-1 也可以是正确的结果</td><td>否</td></tr>
+  <h3>为什么用异常而不是错误码？</h3>
+  <p>在 C 这样的老语言中，函数用特殊值来表示错误：<code>-1</code>、<code>null</code>、<code>0</code>。这种做法的问题见下表：</p>
+  <div class="table-wrap"><div class="cap">表8.1 错误码与异常</div>
+  <table><thead><tr><th>评分标准</th><th>错误码（<code>return -1</code>）</th><th>异常（<code>throw</code>）</th></tr></thead><tbody>
+    <tr><td>能否被忽略</td><td>能——很容易忘记检查</td><td>不能——不捕获程序就会终止</td></tr>
+    <tr><td>主逻辑与错误处理代码</td><td>混在一起（每行后面都跟一个 <code>if</code>）</td><td>相互分离：try 是主流程，catch 处理错误</td></tr>
+    <tr><td>数据</td><td>只有一个数字</td><td>类型、消息、原因、调用栈</td></tr>
+    <tr><td>穿过多层传递</td><td>每一层都要手动返回</td><td>自动沿调用栈传播</td></tr>
+    <tr><td>与“真实”值冲突</td><td>−1 也可能是正确的结果</td><td>否</td></tr>
   </tbody></table></div>
 
-  <h3>trycatch： 抓住异常</h3>
-  <p>付款的信息来自用户. <code>Integer.parseInt</code> 如果文本没有数字 <code>NumberFormatException</code> 放出;我们自己来计算负数 <code>throw</code> 根据下列情况：</p>
+  <h3>try–catch：捕获异常</h3>
+  <p>用户输入的付款金额是文本形式。如果文本不是数字，<code>Integer.parseInt</code> 会抛出 <code>NumberFormatException</code>；而负数金额则由我们自己用 <code>throw</code> 拒绝：</p>
 <pre class="code"><span class="code-cap">Main.java — 检查支付金额</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
     <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
         <span class="tb">String</span>[] kiritmalar = {<span class="ts">"50000"</span>, <span class="ts">"50k"</span>, <span class="ts">"-200"</span>};
@@ -744,15 +744,15 @@ Exception in thread "main" java.lang.ArithmeticException: / by zero
 Raqam emas! For input string: "50k"
 Noto‘g‘ri summa: summa musbat bo‘lishi kerak: -200</pre></div>
   <ol class="steps">
-    <li><div class="st-title">已删除</div><p>如果 try 中的行异常掉了， <b>其他行不执行</b> 的控制立即转移到 catch.</p></li>
-    <li><div class="st-title">查找相应的 catch</div><p>抓住块 <b>从上到下</b> 第一个匹配的 （该物种或其继承者） 被执行，剩下的被忽略.</p></li>
-    <li><div class="st-title">顺序很重要</div><p><code>NumberFormatException</code> — <code>IllegalArgumentException</code> 如果一般的 catch 首先被写出来，那么具体的 catch 就永远不会有排名了，Java 会返回一个错误：exception NumberFormatException has already been caught.</p></li>
-    <li><div class="st-title">程序继续运行</div><p>catch 完成后，整个控制过程会移动到 trycatch 的下一行.</p></li>
+    <li><div class="st-title">抛出异常</div><p>如果 try 中的某一行抛出异常，<b>try 中剩余的行不再执行</b>——控制权立即转到 catch 块。</p></li>
+    <li><div class="st-title">查找匹配的 catch</div><p>catch 块按 <b>从上到下</b>的顺序检查。执行第一个匹配的块（异常类型是该类型或其子类），其余全部跳过。</p></li>
+    <li><div class="st-title">顺序很重要</div><p><code>NumberFormatException</code> 是 <code>IllegalArgumentException</code> 的子类。如果把更宽泛的 catch 写在前面，具体的 catch 永远轮不到，javac 会报错 “exception NumberFormatException has already been caught”。</p></li>
+    <li><div class="st-title">程序继续运行</div><p>catch 执行完后，控制权转到整个 try–catch 之后的那一行——循环继续处理下一个输入。</p></li>
   </ol>
-  <div class="callout tip"><span class="ct">多捕获 （Java 7+）</span><p>如果需要对多种类型进行相同的处理： <code>catch (NumberFormatException | ArithmeticException e) { ... }</code>. 这种物种不应该互相继承.</p></div>
+  <div class="callout tip"><span class="ct">多重捕获 multi-catch（Java 7+）</span><p>如果需要对多种类型作同样处理：<code>catch (NumberFormatException | ArithmeticException e) { ... }</code>。这些类型之间不能有继承关系。</p></div>
 
-  <h3>异常是否分布在调用堆中</h3>
-  <p>如果被排除的方法没有相应的 catch，则该方法 <b>紧急结束</b> 异常与它调用的方法相匹配. <b>卸载一个插件</b> （stack unwinding） 并且在找到相应的 catch 或 <code>main</code> 路上遇到的每一个人， <code>finally</code> 这样做是很好的.</p>
+  <h3>异常沿调用栈的传播</h3>
+  <p>如果抛出异常的方法中没有匹配的 catch，该方法会 <b>异常终止</b>，异常“下落”到调用它的方法。这个过程称为 <b>栈展开</b>（stack unwinding），一直持续到找到匹配的 catch，或异常连 <code>main</code> 也穿出去为止。途中遇到的每个 <code>finally</code> 都会执行。</p>
 <pre class="code"><span class="code-cap">Main.java — 异常传播与 finally</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
     <span class="tk">static</span> <span class="tk">void</span> kartaniTekshir(<span class="tb">String</span> karta) {
         <span class="tk">if</span> (karta == <span class="tk">null</span>) {
@@ -785,10 +785,10 @@ tolovQil: finally
 tolovQil: finally
 main ushladi: karta raqami yo‘q
 Dastur davom etmoqda</pre></div>
-  <p>在第二次调用时 <code>tolovQil</code> 没有发现例外情况，但 <code>finally</code> 之后的异常 <code>main</code> 它落在地上，被抓住了.</p>
+  <p>第二次调用时，<code>tolovQil</code> 没有捕获异常，但它的 <code>finally</code> 块照样执行了——随后异常落到 <code>main</code>，并在那里被捕获。</p>
 
-  <h3>实验室：例外情况在子上是如何发生的？</h3>
-  <p>四个方法互相调用： <code>主 → 订单 给出 → 不知Qil → 查看卡片</code>. 上面的方法是异常.对于每个方法 <b>抓住 （catch）</b> 类型和 <b>最后</b> 选择是否存在，然后 <b>预测</b>：谁能抓住例外？ 然后用启动按下来检查. 随机情景 快速练习.</p>
+  <h3>实验：异常是怎样沿调用栈“下落”的？</h3>
+  <p>四个方法依次调用：<code>main → buyurtmaBer → tolovQil → kartaniTekshir</code>。最上层的方法抛出异常。请为每个方法选择 <b>catch</b> 类型以及是否有 <b>finally</b>，然后 <b>做出预测</b>：谁会捕获异常？再点击“运行”按钮验证。“随机场景”可用于快速练习。</p>
   <div class="card" id="m08-st">
     <style>
       #m08-st .st-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
@@ -810,13 +810,13 @@ Dastur davom etmoqda</pre></div>
     </style>
     <h4 style="margin-top:0">:ik-qalqon: 异常之旅</h4>
     <div class="st-top">
-      <span>删除的异常：</span>
+      <span>抛出的异常：</span>
       <select class="st-ex">
         <option>MablagYetarliEmasException</option>
         <option>IllegalStateException</option>
         <option>NullPointerException</option>
       </select>
-      <span>预言是谁能理解的？</span>
+      <span>预测——谁来捕获？</span>
       <select class="st-guess"><option>kartaniTekshir</option><option>tolovQil</option><option>buyurtmaBer</option><option>main</option><option value="hech kim (dastur yiqiladi)">无人捕获（程序崩溃）</option></select>
     </div>
     <div class="st-g">
@@ -887,26 +887,26 @@ Dastur davom etmoqda</pre></div>
   })();
   </script>
 
-  <h3>throw 和 throws：不要混它们的区别</h3>
+  <h3>throw 与 throws：不要混淆</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">抛出 动作</h4><p style="margin:0">写在方法<b>体内</b>，抛出一个异常<b>对象</b>：<code>throw new IllegalStateException("mana tugadi");</code>它后面的那行不会执行。</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">throws  公告</h4><p style="margin:0">方法： <b>标题：</b>，例外情况 <b>其他类型</b> 时间： <code>void yukla() throws IOException, SQLException</code>. 我不理解. 让呼叫者来决定吧.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">throw——动作</h4><p style="margin:0">写在方法<b>体内</b>，抛出一个异常<b>对象</b>：<code>throw new IllegalStateException("mana tugadi");</code>它后面的那行不会执行。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">throws——声明</h4><p style="margin:0">写在方法 <b>声明头</b>中，列出异常 <b>类型</b>：<code>void yukla() throws IOException, SQLException</code>。意思是：“我不捕获它——由调用者处理。”</p></div>
   </div>
   <p>有时需要捕获异常后，把它<b>包装</b>成更适合本层的异常再抛出：<code>catch (SQLException e) { throw new TolovXatosi("Bazaga yozib bo‘lmadi", e); }</code>。第二个参数是<b>原因</b>（cause）；用<code>e.getCause()</code>可以找回原始错误，stack trace中也会出现“Caused by:”一行。</p>
 
-  <h3>Java → Python 桥梁：尝试 / 除非 / 其它 / 最后</h3>
-  <div class="table-wrap"><div class="cap">表 8.2 . 关键词在双语中</div>
-  <table><thead><tr><th>Java</th><th>Python</th><th>备注</th></tr></thead><tbody>
+  <h3>从 Java 到 Python：try / except / else / finally</h3>
+  <div class="table-wrap"><div class="cap">表8.2 两种语言的关键字</div>
+  <table><thead><tr><th>Java</th><th>Python</th><th>说明</th></tr></thead><tbody>
     <tr><td><code>try { }</code></td><td><code>try:</code></td><td>相同</td></tr>
-    <tr><td><code>catch (ValueError e)</code> 类似的</td><td><code>except ValueError as e:</code></td><td>在Python中 <code>as e</code> 自选的</td></tr>
-    <tr><td><code>catch (A | B e)</code></td><td><code>except (A, B) as e:</code></td><td>带着一个小队</td></tr>
-    <tr><td>—</td><td><code>else:</code></td><td>只有例外 <b>没有</b> 运行  在 Java 中不存在</td></tr>
-    <tr><td><code>finally { }</code></td><td><code>finally:</code></td><td>总是</td></tr>
-    <tr><td><code>throw new X("...")</code></td><td><code>raise X("...")</code></td><td><code>new</code> 不可以写</td></tr>
-    <tr><td><code>throws IOException</code></td><td>—</td><td>在 Python 中没有 checked 异常</td></tr>
+    <tr><td><code>catch (ValueError e)</code> 类似的</td><td><code>except ValueError as e:</code></td><td>在 Python 中 <code>as e</code> 是可选的</td></tr>
+    <tr><td><code>catch (A | B e)</code></td><td><code>except (A, B) as e:</code></td><td>用元组表示</td></tr>
+    <tr><td>—</td><td><code>else:</code></td><td>仅在 <b>没有</b>异常时执行——Java 中没有对应语法</td></tr>
+    <tr><td><code>finally { }</code></td><td><code>finally:</code></td><td>总是执行</td></tr>
+    <tr><td><code>throw new X("...")</code></td><td><code>raise X("...")</code></td><td>不写 <code>new</code></td></tr>
+    <tr><td><code>throws IOException</code></td><td>—</td><td>Python 没有受检异常</td></tr>
     <tr><td><code>e.getMessage()</code></td><td><code>str(e)</code></td><td></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-1" data-title="在Python中检查费用" data-desc="这就是Java的例子. 试着在列表中添加一个，比如\"0\" yoki \"12.5\".">
+  <div class="w-py" id="py-1" data-title="用 Python 检查付款金额" data-desc="与 Java 中的例子完全相同。试着往列表里再添加一个输入，例如 \"0\" yoki \"12.5\".">
   <script type="text/plain" class="kod">
 kiritmalar = ["50000", "50k", "-200"]
 for s in kiritmalar:
@@ -922,7 +922,7 @@ for s in kiritmalar:
         print("  (tekshiruv tugadi)")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="任务： 安全计算器" data-desc="输入两个行：a和b. 如果两行都是整数，则结果： a // b除.如果没有个整数，那么错误：输入一个整数;如果b=0，则错误：不能归零.无论如何，在最后通过 finally 输出&quot;结算&quot;." data-stdin="17\n5">
+  <div class="w-py" id="py-2" data-title="任务：安全的除法计算器" data-desc="输入两行：a 和 b。如果两者都是整数，输出“Natija: a // b”。如果不是数字，输出“Xato: butun son kiriting”；如果 b = 0，输出“Xato: nolga bo‘lib bo‘lmaydi”。无论哪种情况，最后都要通过 finally 输出“Hisob tugadi”。" data-stdin="17\n5">
   <script type="text/plain" class="kod">
 a = input()
 b = input()
@@ -943,7 +943,7 @@ finally:
     print("Hisob tugadi")
   </script></div>
 
-  <div class="w-trials" data-title="预测： 在Java中控制流"><script type="application/json">
+  <div class="w-trials" data-title="做个预测：Java 中的控制流"><script type="application/json">
   [{"t":"哪些数列可以被运行？","task":"<pre class=\"code\">try {\n    System.out.println(\"A\");\n    int x = 5 / 0;\n    System.out.println(\"B\");\n} catch (ArithmeticException e) {\n    System.out.println(\"C\");\n}\nSystem.out.println(\"D\");</pre>","predict":{"q":"控制台会输出什么？","o":["A B C D","A C D","A C","C D"],"a":1},"result":"<code>A</code>, <code>C</code>, <code>D</code> （每一个新行）","why":"当一个异常被删除后，其余的try （B） 则会被丢弃， catch 会运行，然后 trycatch之后程序继续."},
    {"t":"在 catch 中的新异常","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"1\");\n} catch (RuntimeException e) {\n    System.out.println(\"catch-1\");\n    throw new IllegalStateException(\"2\");\n} catch (Exception e) {\n    System.out.println(\"catch-2\");\n} finally {\n    System.out.println(\"finally\");\n}</pre>","predict":{"q":"Nima bo‘ladi?","o":["抓-1，抓-2，最后","catch-1，最后，然后走到 IllegalStateException 的顶部","catch-1, catch-2","Kompilyatsiya xatosi"],"a":1},"result":"<code>catch-1</code>, <code>finally</code>然后传递给异常调用者","why":"一个 try 的 catch 只有 <b>尝试区块</b>在 catch 中的例外，  finally 的异常将会被抓住. 如果在 catch 内的异常没有被抓到， 它就会被移动到相邻的 catch 上面."},
    {"t":"Massiv chegarasi","task":"<pre class=\"code\">int[] hp = new int[3];\ntry {\n    hp[3] = 100;\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.println(e.getMessage());\n}</pre>","predict":{"q":"getMessage() nima qaytaradi (Java 17)?","o":["长度为3的界限之外的Index 3","3","null","数组索引在范围之外"],"a":0},"result":"<code>Index 3 out of bounds for length 3</code>","why":"3元数组的索引为0，1，2. 自从Java 11开始，该消息可以直接显示索引和长度."},
@@ -951,9 +951,9 @@ finally:
   </script></div>
 </section>
 
-<section class="sec" data-toc="异常类和 finally" data-sub="主题 8.2">
-  <h2>解释了异常类和 finally 块的作用</h2>
-  <p class="lead-p">在Java中，异常是个普通的对象，它有一个类和一个阶层.所有的异常都有一个祖先： <code>java.lang.Throwable</code>了解这个层次结构可以回答两个问题：哪个 catch会抓住哪些例外，以及编译器将强制执行哪些例外.</p>
+<section class="sec" data-toc="异常类与 finally" data-sub="主题 8.2">
+  <h2>讲解 Exception 类以及 finally 块的作用</h2>
+  <p class="lead-p">在 Java 中，异常是普通对象，因此它有所属的类和类层次结构。所有异常的祖先是 <code>java.lang.Throwable</code>。了解这一层次结构能回答两个问题：哪个 catch 捕获哪种异常，以及编译器强制要求处理哪些异常。</p>
 
   <figure class="fig">
     <svg viewBox="0 0 760 330" role="img" aria-label="Java 异常层次结构">
@@ -965,50 +965,50 @@ finally:
           <path d="M380 182 V198"/>
           <path d="M650 182 V198"/>
         </g>
-        <rect x="300" y="14" width="160" height="32" rx="8" fill="rgba(167,139,250,.18)" stroke="#A78BFA"/><text x="380" y="35" fill="#E9D5FF">可以扔掉</text>
+        <rect x="300" y="14" width="160" height="32" rx="8" fill="rgba(167,139,250,.18)" stroke="#A78BFA"/><text x="380" y="35" fill="#E9D5FF">Throwable</text>
         <rect x="80" y="80" width="140" height="32" rx="8" fill="rgba(251,113,133,.15)" stroke="#FB7185"/><text x="150" y="101" fill="#FECDD3">Error</text>
-        <rect x="440" y="80" width="160" height="32" rx="8" fill="rgba(251,191,36,.15)" stroke="#FBBF24"/><text x="520" y="101" fill="#FDE68A">异常 （Exception）</text>
-        <rect x="10" y="150" width="140" height="32" rx="8" fill="rgba(251,113,133,.08)" stroke="#FB7185"/><text x="80" y="171" fill="#FECDD3" font-size="11">在OutOfMemory</text>
-        <rect x="160" y="150" width="140" height="32" rx="8" fill="rgba(251,113,133,.08)" stroke="#FB7185"/><text x="230" y="171" fill="#FECDD3" font-size="11">已删除的文件</text>
-        <rect x="300" y="150" width="160" height="32" rx="8" fill="rgba(96,165,250,.15)" stroke="#60A5FA"/><text x="380" y="171" fill="#BFDBFE">运行时间异常</text>
-        <rect x="560" y="150" width="180" height="32" rx="8" fill="rgba(52,211,153,.15)" stroke="#34D399"/><text x="650" y="171" fill="#A7F3D0">没有一个IOException...</text>
+        <rect x="440" y="80" width="160" height="32" rx="8" fill="rgba(251,191,36,.15)" stroke="#FBBF24"/><text x="520" y="101" fill="#FDE68A">Exception</text>
+        <rect x="10" y="150" width="140" height="32" rx="8" fill="rgba(251,113,133,.08)" stroke="#FB7185"/><text x="80" y="171" fill="#FECDD3" font-size="11">OutOfMemoryError</text>
+        <rect x="160" y="150" width="140" height="32" rx="8" fill="rgba(251,113,133,.08)" stroke="#FB7185"/><text x="230" y="171" fill="#FECDD3" font-size="11">StackOverflowError</text>
+        <rect x="300" y="150" width="160" height="32" rx="8" fill="rgba(96,165,250,.15)" stroke="#60A5FA"/><text x="380" y="171" fill="#BFDBFE">RuntimeException</text>
+        <rect x="560" y="150" width="180" height="32" rx="8" fill="rgba(52,211,153,.15)" stroke="#34D399"/><text x="650" y="171" fill="#A7F3D0">IOException、SQLException…</text>
         <g font-size="10.5" text-anchor="start" fill="#BFDBFE">
           <rect x="250" y="198" width="270" height="118" rx="10" fill="rgba(96,165,250,.06)" stroke="#60A5FA" stroke-dasharray="5 4"/>
-          <text x="262" y="218">数学异常</text>
+          <text x="262" y="218">ArithmeticException</text>
           <text x="262" y="236">NullPointerException</text>
-          <text x="262" y="254">不合法的参数Exception</text>
-          <text x="282" y="270">数字格式异常</text>
-          <text x="262" y="288">没有一个值</text>
-          <text x="282" y="304">数组指数的边界异常</text>
+          <text x="262" y="254">IllegalArgumentException</text>
+          <text x="282" y="270">└ NumberFormatException</text>
+          <text x="262" y="288">IndexOutOfBoundsException</text>
+          <text x="282" y="304">└ ArrayIndexOutOfBoundsException</text>
           <text x="420" y="218">IllegalStateException</text>
-          <text x="420" y="236">在ClassCastException中</text>
+          <text x="420" y="236">ClassCastException</text>
         </g>
         <g font-size="10.5" text-anchor="start" fill="#A7F3D0">
           <rect x="545" y="198" width="205" height="118" rx="10" fill="rgba(52,211,153,.06)" stroke="#34D399" stroke-dasharray="5 4"/>
-          <text x="556" y="218">没有发现Exception</text>
-          <text x="556" y="236">没有SuchFileException</text>
-          <text x="556" y="254">发生的Exception</text>
-          <text x="556" y="272">您的例外情况</text>
-          <text x="556" y="290">（扩展异常）</text>
+          <text x="556" y="218">FileNotFoundException</text>
+          <text x="556" y="236">NoSuchFileException</text>
+          <text x="556" y="254">InterruptedException</text>
+          <text x="556" y="272">自定义异常</text>
+          <text x="556" y="290">(extends Exception)</text>
         </g>
-        <text x="150" y="215" fill="#FB7185" font-size="11">错误 JVM 的问题</text>
-        <text x="150" y="231" fill="#FB7185" font-size="11">通常不会被抓住</text>
+        <text x="150" y="215" fill="#FB7185" font-size="11">Error——JVM 层面的问题，</text>
+        <text x="150" y="231" fill="#FB7185" font-size="11">通常不捕获</text>
         <text x="385" y="146" fill="#60A5FA" font-size="10" text-anchor="end">unchecked</text>
         <text x="742" y="146" fill="#34D399" font-size="10" text-anchor="end">checked</text>
       </g>
     </svg>
-    <figcaption><b>图 8.1 这里</b> Java 异常层次结构：蓝色是未检查的 （RuntimeException继承者），绿色是已检查的，红色是错误</figcaption>
+    <figcaption><b>图8.1</b> Java 异常层次结构：蓝色为 unchecked（RuntimeException 的子类），绿色为 checked，红色为 Error</figcaption>
   </figure>
 
-  <div class="table-wrap"><div class="cap">表8.3 三个家庭</div>
+  <div class="table-wrap"><div class="cap">表8.3 三大家族</div>
   <table><thead><tr><th>家族</th><th>示例</th><th>原因</th><th>编译器要求</th></tr></thead><tbody>
-    <tr><td><b>没有错误</b></td><td>错误的存储空间</td><td>严重的 JVM 或环境问题</td><td>没有 （不建议使用）</td></tr>
-    <tr><td><b>没有选择</b> （运行时异常）</td><td>设置一个非正确的参数Exception</td><td>常见的程序员错误是可以通过检查避免的</td><td>否</td></tr>
-    <tr><td><b>已检查</b></td><td>错误的数据库中的一个</td><td>外界环境： 没有文件，网络断开 不受程序员控制</td><td><b>是的</b>： 捕捉或抛出</td></tr>
+    <tr><td><b>Error</b></td><td>OutOfMemoryError、StackOverflowError</td><td>JVM 或运行环境层面的严重问题</td><td>无（不建议捕获）</td></tr>
+    <tr><td><b>Unchecked</b>（RuntimeException）</td><td>NullPointerException、ArithmeticException、ArrayIndexOutOfBoundsException、IllegalArgumentException</td><td>通常是程序员的错误——事先检查即可避免</td><td>否</td></tr>
+    <tr><td><b>Checked</b></td><td>IOException、FileNotFoundException、SQLException、InterruptedException</td><td>外部环境：文件不存在、网络中断——超出程序员的控制范围</td><td><b>有</b>：catch 或 throws</td></tr>
   </tbody></table></div>
 
-  <h3>Catch或声明规则</h3>
-  <p>调用 Checked 异常的方法时，编译器需要做两件事： <b>抓住</b> (<code>try–catch</code>） 或标题 <code>throws</code> 写下来 <b>发送给调用人</b>. 否则程序将不会被编译：</p>
+  <h3>“捕获或声明”（catch or declare）规则</h3>
+  <p>如果调用了可能抛出受检异常的方法，编译器要求二选一：<b>捕获</b>它（<code>try–catch</code>），或者在方法声明头写 <code>throws</code>，<b>交给调用者</b>处理。否则程序无法编译：</p>
 <pre class="code"><span class="code-cap">Main.java — 无法编译</span><span class="tk">import</span> java.nio.file.<span class="tb">Files</span>;
 <span class="tk">import</span> java.nio.file.<span class="tb">Path</span>;
 
@@ -1018,7 +1018,7 @@ finally:
         <span class="tb">System</span>.out.println(s);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac 主要.java</span></div><pre style="color:#FCA5A5">Main.java:6: error: unreported exception IOException; must be caught or declared to be thrown
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java</span></div><pre style="color:#FCA5A5">Main.java:6: error: unreported exception IOException; must be caught or declared to be thrown
         String s = Files.readString(Path.of("save.txt"));
                                    ^
 1 error</pre></div>
@@ -1037,8 +1037,8 @@ finally:
 <span class="tc">// fayl bo‘lmasa — stack trace bilan yiqiladi</span></pre>
   </div>
 
-  <h3>在编译器角色中： checked 异常规则</h3>
-  <p>在每一个例子中 <b>点击 javac 给出错误的行</b>.</p>
+  <h3>扮演编译器：受检异常规则</h3>
+  <p>在每个示例中，<b>点击 javac 会报错的那一行</b>。</p>
   <div class="card" id="m08-ce">
     <style>
       #m08-ce .ce-code{font:14px/1.75 var(--f-mono);background:var(--code-bg);border:1px solid var(--code-line);border-radius:12px;padding:10px 0;overflow:auto;color:#E6EAFF}
@@ -1114,17 +1114,17 @@ finally:
   </script>
 
   <h3>异常对象的方法</h3>
-  <div class="table-wrap"><div class="cap">表8.4 . Throwable 的有用方法</div>
-  <table><thead><tr><th>方法</th><th>返回什么</th><th>实例结果</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">表8.4 Throwable 的实用方法</div>
+  <table><thead><tr><th>方法</th><th>返回值</th><th>结果示例</th></tr></thead><tbody>
     <tr><td><code>getMessage()</code></td><td>消息文本</td><td><code>/ by zero</code></td></tr>
-    <tr><td><code>toString()</code></td><td>完整的类名 + 消息</td><td><code>java.lang.ArithmeticException: / by zero</code></td></tr>
-    <tr><td><code>printStackTrace()</code></td><td>将堆跟踪到错误流 （System.err） 中</td><td>at Main.main （（Main.java：9）） 的行</td></tr>
-    <tr><td><code>getCause()</code></td><td>原始异常或null</td><td>Caused by： 部分</td></tr>
-    <tr><td><code>getSuppressed()</code></td><td>在 try-with-resources 中在 close()） 时删除的异常</td><td>massiv</td></tr>
+    <tr><td><code>toString()</code></td><td>完整类名 + 消息</td><td><code>java.lang.ArithmeticException: / by zero</code></td></tr>
+    <tr><td><code>printStackTrace()</code></td><td>把堆栈跟踪输出到错误流（System.err）</td><td>形如“at Main.main(Main.java:9)”的行</td></tr>
+    <tr><td><code>getCause()</code></td><td>被包装的原始异常，或 null</td><td>“Caused by:”部分</td></tr>
+    <tr><td><code>getSuppressed()</code></td><td>try-with-resources 中 close() 时被“抑制”的异常</td><td>massiv</td></tr>
   </tbody></table></div>
 
-  <h3>创建您自己的异常类</h3>
-  <p>标准例外是一般的： <code>IllegalArgumentException</code> 只是说"有什么不对".给你的类一个有意义的名称，并为业务逻辑错误提供一些补充信息.规则：调用者可以恢复状态 <code>extends Exception</code> （checked）， 程序员错误 <code>extends RuntimeException</code>.</p>
+  <h3>创建自定义异常类</h3>
+  <p>标准异常太笼统：<code>IllegalArgumentException</code> 只说明“有些东西不对”。对于业务逻辑错误，应编写名称含义明确、带附加信息的自定义类。规则是：调用者能够恢复的情况用 <code>extends Exception</code>（checked），程序员的错误用 <code>extends RuntimeException</code>。</p>
 <pre class="code"><span class="code-cap">Main.java — 钱包与自定义异常</span><span class="tk">class</span> <span class="tb">MablagYetarliEmasException</span> <span class="tk">extends</span> <span class="tb">Exception</span> {
     <span class="tk">private</span> <span class="tk">final</span> <span class="tk">long</span> yetishmaydi;
 
@@ -1164,10 +1164,10 @@ finally:
 <div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>30000 so‘m to‘landi, qoldiq: 50000
 Rad etildi: Mablag‘ yetarli emas, yana 20000 so‘m kerak
 50000 so‘m to‘landi, qoldiq: 0</pre></div>
-  <p>注意： 构造器 <code>super(xabar)</code> 他将这个信息传递给他的班级 （第7讲的构造链！）， <code>getMessage()</code> 这样一来，我们就能得到正确的信息. <code>80_000</code> 自从Java 7开始，数字可以用底线分开来读取.</p>
+  <p>请注意：构造方法通过 <code>super(xabar)</code> 把消息传给父类（第7讲的构造方法调用链！），<code>getMessage()</code> 返回的正是这段文本。<code>80_000</code>——从 Java 7 起，数字可以用下划线分隔，方便阅读。</p>
 
-  <h3>finally 块的函数</h3>
-  <p><code>finally</code> 无论什么事情都能完成，不管是单纯的试验结束时，还是有 catch 的时候，或者在没有 exceptions 的情况下，甚至是在 try 中. <code>return</code> 很少有这样的情况： <code>System.exit()</code> 调用或 JVM 本身停机.</p>
+  <h3>finally 块的作用</h3>
+  <p><code>finally</code> 是“无论如何都要执行”的保证。try 正常结束时、catch 执行时、未捕获的异常正向上抛出时，它都会执行，甚至 try 里有 <code>return</code> 也照样执行。不执行的情况极少：调用了 <code>System.exit()</code>，或 JVM 本身停止运行。</p>
 <pre class="code"><span class="code-cap">Main.java — 魔法书总会被合上</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
     <span class="tk">static</span> <span class="tk">void</span> sehrQil(<span class="tk">int</span> mana) {
         <span class="tb">System</span>.out.println(<span class="ts">"Sehr boshlandi (mana="</span> + mana + <span class="ts">")"</span>);
@@ -1191,15 +1191,15 @@ Sehr kitobi yopildi
 Sehr boshlandi (mana=3)
 Xato: mana yetarli emas
 Sehr kitobi yopildi</pre></div>
-  <div class="callout warn"><span class="ct">不要在finally里写return</span><p><code>try { return 1; } finally { return 2; }</code>——方法返回<b>2</b>：finally中的return会“盖掉”try中的return。更糟的是，finally中的return还会悄无声息地吞掉未捕获的异常。finally只用于清理工作。</p></div>
-  <div class="callout tip"><span class="ct">finally 和 尝试与资源</span><p>在第7讲中，我们看到在现代Java中 <code>finally</code> 取代了 <b>尝试与资源</b> 最后，我们可以使用非资源清理：停止时间测量，记录数据，恢复状态.</p></div>
+  <div class="callout warn"><span class="ct">不要在finally里写return</span><p><code>try { return 1; } finally { return 2; }</code>——该方法返回 <b>2</b>：finally 中的 return 会“覆盖”try 中的 return。更糟的是，finally 中的 return 还会悄悄丢掉未捕获的异常。finally 只应用于清理工作。</p></div>
+  <div class="callout tip"><span class="ct">finally 与 try-with-resources</span><p>正如第7讲所见，在现代 Java 中关闭资源应优先使用 <b>try-with-resources</b> 而不是 <code>finally</code>。finally 则留给与资源无关的清理工作：停止计时、写日志、恢复状态。</p></div>
 
-  <h3>Java → Python 桥梁： 例外层次和特殊的例外</h3>
-  <p>在Python中 ， 异常是类的层次结构： <code>BaseException → Exception → ArithmeticError → ZeroDivisionError</code>, <code>Exception → LookupError → IndexError / KeyError</code>, <code>Exception → OSError → FileNotFoundError</code>. 差异在 Python 中 <b>没有 checked 例外</b>： 没有 <code>throws</code> 不需要. 特殊的异常是Java中的 <code>Exception</code> 他将继承.</p>
-  <div class="w-match" data-title="Java 异常与 Python 的对应"><script type="application/json">
+  <h3>从 Java 到 Python：异常层次结构与自定义异常</h3>
+  <p>Python 中的异常同样构成类层次结构：<code>BaseException → Exception → ArithmeticError → ZeroDivisionError</code>、<code>Exception → LookupError → IndexError / KeyError</code>、<code>Exception → OSError → FileNotFoundError</code>。区别在于 Python <b>没有受检异常</b>：从不要求写 <code>throws</code>。自定义异常也和 Java 中一样，继承自 <code>Exception</code>。</p>
+  <div class="w-match" data-title="Java 异常及其在 Python 中的对应"><script type="application/json">
   [["数学异常 （/ by zero）","ZeroDivisionError"],["NumberFormatException","ValueError"],["ArrayIndexOutOfBoundsException","IndexError"],["NullPointerException","AttributeError （没有属性）"],["FileNotFoundException / NoSuchFileException","FileNotFoundError"],["ClassCastException","TypeError"]]
   </script></div>
-  <div class="w-py" id="py-3" data-title="任务：钱包和特殊例外" data-desc="在第一行是初始余额，在第二行是付款数量n，在下一行是付款金额. 资金不够Emas（Exception） 类：构造者会获取缺少的金额并将消息设置为&quot;资金不够，需要另外X元&quot;. 如果钱包.com没有足够，请查找这个例外;否则支付了S元，剩下的就是： 删除. 源代码中住了一个例外：删除消息." data-stdin="80000\n3\n30000\n70000\n50000">
+  <div class="w-py" id="py-3" data-title="任务：钱包与自定义异常" data-desc="第一行是初始余额，第二行是付款次数 n，接下来的 n 行是各次付款金额。编写类 MablagYetarliEmas(Exception)：其构造方法接收还差的金额，并把消息设为“Mablag‘ yetarli emas, yana X so‘m kerak”。余额不足时，Hamyon.tola() 应抛出该异常；否则输出“S so‘m to‘landi, qoldiq: Q”。主代码应捕获异常并输出“Rad etildi: xabar”。" data-stdin="80000\n3\n30000\n70000\n50000">
   <script type="text/plain" class="kod">
 class MablagYetarliEmas(Exception):
     pass   # konstruktorni yozing
@@ -1248,7 +1248,7 @@ for _ in range(n):
         print("Rad etildi:", e)
   </script></div>
 
-  <div class="w-quiz" data-title="快速检查： 层次结构"><script type="application/json">
+  <div class="w-quiz" data-title="快速检测：层次结构"><script type="application/json">
   [{"q":"什么是例外 <b>已检查</b>?","o":["IOException","NullPointerException","ArithmeticException","IllegalStateException"],"a":0,"e":"编译器需要用 catch 或 throws 来解决 IOException，而不是 RuntimeException."},
    {"q":"<code>catch (RuntimeException e)</code> 哪一个例外？","o":["FileNotFoundException","NumberFormatException","ArrayIndexOutOfBoundsException","NullPointerException"],"a":0,"e":"FileNotFoundException 来自IOException （checked） 家族，而不是RuntimeException的继承者."},
    {"q":"什么时候特殊的异常 <code>extends RuntimeException</code> 现在是什么？","o":["如果它表示程序员错误 ，并且不需要强制调用者","总是检查过的异常","只有处理文件时","Hech qachon"],"a":0,"e":"Tiklanishi mumkin bo‘lgan tashqi holatlar — checked; noto‘g‘ri argument, noto‘g‘ri holat — unchecked."}]
@@ -1258,15 +1258,15 @@ for _ in range(n):
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>catch (Exception e) { }</code> 空的 catch</td><td>你会沉默地接受错误，然后花上几个小时去寻找"为什么不行？"</td><td>至少记录或重新发射</td></tr>
-    <tr><td>在总 catch 值之前</td><td>exception ...已经被抓住了</td><td>从特定类型到一般： FileNotFound → IO → Exception</td></tr>
-    <tr><td>查看所有 <code>catch (Exception e)</code> 抓住一个</td><td>不预期的错误 （NPE） 也是一种隐藏原因的.</td><td>只有能够解决的类型才能获取</td></tr>
-    <tr><td>使用异常来控制流</td><td>缓慢和混乱的代码</td><td>简单检查： <code>if (ro‘yxat.isEmpty())</code></td></tr>
-    <tr><td><code>throw new Exception()</code> 没有消息</td><td>在堆跟踪中找不到原因</td><td>具体信息：什么，用什么值</td></tr>
-    <tr><td><code>finally { return ...; }</code></td><td>结果和异常将被换掉</td><td>在 finally 中只清除</td></tr>
-    <tr><td>Python： 没有 <code>except:</code> （没有）</td><td>甚至 Ctrl+C （KeyboardInterrupt） 也可以抓住</td><td><code>except ValueError:</code> 这样的具体类型</td></tr>
+    <tr><td><code>catch (Exception e) { }</code>——空的 catch</td><td>错误被悄悄吞掉，之后你要花好几个小时查“为什么不起作用”</td><td>至少记录日志或重新抛出</td></tr>
+    <tr><td>宽泛的 catch 写在具体的前面</td><td>编译错误“exception … has already been caught”</td><td>从具体到宽泛：FileNotFound → IO → Exception</td></tr>
+    <tr><td>用 <code>catch (Exception e)</code> 捕获一切</td><td>意料之外的错误（NPE）也被“消化”掉，原因被掩盖</td><td>只捕获你能处理的类型</td></tr>
+    <tr><td>用异常来控制程序流程</td><td>代码又慢又乱</td><td>普通判断即可：<code>if (ro‘yxat.isEmpty())</code></td></tr>
+    <tr><td>不带消息的 <code>throw new Exception()</code></td><td>堆栈跟踪中看不出原因</td><td>写明确的消息：出了什么问题、值是多少</td></tr>
+    <tr><td><code>finally { return ...; }</code></td><td>返回结果和异常被“覆盖”</td><td>finally 中只做清理</td></tr>
+    <tr><td>Python：<code>except:</code>（不写类型）</td><td>连 Ctrl+C（KeyboardInterrupt）也会被捕获</td><td>写具体类型，例如 <code>except ValueError:</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-4" data-bug data-title="错误的消息" data-desc="该程序检查年龄输入：如果数字是 ，那么 年龄应该是一个数，如果它是负数，那么 年龄不会是负数，如果正确的话，那么 年龄被接受了： N. 但对于负数的年龄也会出现  不过，在错误的情况下，还会出现额外的  被接受了. 找到3个错误." data-stdin="-5">
+  <div class="w-py" id="py-4" data-bug data-title="找 Bug：错误的提示信息" data-desc="程序检查输入的年龄：如果不是数字，输出“Yosh son bo‘lishi kerak”；如果是负数，输出“Yosh manfiy bo‘lmaydi”；如果正确，输出“Qabul qilindi: N”。但是负数年龄也给出了“不是数字”的提示，而且出错时还多输出一行“Qabul qilindi”。请找出 3 个错误。" data-stdin="-5">
   <script type="text/plain" class="kod">
 class ManfiyYosh(Exception):
     pass
@@ -1300,19 +1300,19 @@ except ManfiyYosh as e:
 else:
     print("Qabul qilindi:", yosh)
   </script></div>
-  <div class="callout note"><span class="ct">与 Java 的区别</span><p>Python 编程 <code>except Exception</code> 时间： <code>except ManfiyYosh</code> 错误只会出现在结果中.而Java则可以编写 <b>没有编译</b> 已经被抓住了.这是静态语言的优点之一.</p></div>
+  <div class="callout note"><span class="ct">与 Java 的区别</span><p>Python 允许把 <code>except Exception</code> 写在 <code>except ManfiyYosh</code> 之前——错误只能从运行结果中看出来。而 Java <b>根本不会编译</b>这样的代码（“has already been caught”）。这是静态类型语言的优势之一。</p></div>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>异常物体; <code>throw</code> 他会发射火箭. <code>try–catch</code> 如果不抓住，它就会向下蔓延.</li>
-    <li>从上到下，从特定的开始，然后是一般性的.</li>
+    <li>异常是对象；<code>throw</code> 抛出它，<code>try–catch</code> 捕获它，不捕获则沿调用栈向下传播。</li>
+    <li>catch 块从上到下检查：具体类型在前，宽泛类型在后。</li>
     <li><code>Throwable → Error | Exception → RuntimeException</code>.</li>
-    <li>Checked （Exception，但不是RuntimeException）  catch or declare; unchecked  不选项</li>
-    <li><code>throw</code> 身体，物体; <code>throws</code> 标题，种类.</li>
+    <li>Checked（是 Exception 但不是 RuntimeException）——“捕获或声明”；unchecked 则不强制。</li>
+    <li><code>throw</code> 写在方法体中，后接对象；<code>throws</code> 写在方法声明头，后接类型。</li>
     <li>finally总会执行（System.exit除外）；不要在其中写return。</li>
-    <li>Python：尝试/除了<b>其他</b>/finally， raise; checked 没有例外.</li>
+    <li>Python：try/except/<b>else</b>/finally、raise；没有受检异常。</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-pul:</span><b>Payme / Click</b>“余额不足”“银行卡已过期”——这些都是展示给用户的自定义异常的结果。</div>
@@ -1341,34 +1341,34 @@ else:
    {"q":"如果没有例外，会发生什么？","o":["完成了堆的跟踪并停止程序 （流）","JVM 忽略它","Kompilyator ogohlantiradi","finally 块无法执行"],"a":0,"e":"«Exception in thread \"main\" …» va metodlar ro‘yxati chiqadi."},
    {"q":"如何声明一个特殊的 checked 例外类？","o":["<code>class XatoMeniki extends Exception</code>","<code>class XatoMeniki extends RuntimeException</code>","<code>class XatoMeniki implements Throwable</code>","<code>interface XatoMeniki extends Exception</code>"],"a":0,"e":"从异常继承的类 （而不是从RuntimeException） 已被检查. Throwable  是一个类，而非接口."},
    {"q":"Python’da Java’dagi <code>throw new X(\"m\")</code> qanday yoziladi?","o":["<code>raise X(\"m\")</code>","<code>throw X(\"m\")</code>","<code>raise new X(\"m\")</code>","<code>except X(\"m\")</code>"],"a":0,"e":"在Python中使用 raise和new的构造函数."},
-   {"q":"在 Python 中 <code>else</code> 区块 （try ... except ... else） 是什么时候执行的？","o":["如果 try 块没有异常","Istisno ushlanganda","总是","Istisno ushlanmaganda"],"a":0,"e":"else — «muvaffaqiyatli yo‘l» davomi; Java’da bevosita muqobili yo‘q."}]
+   {"q":"在 Python 中 <code>else</code> 区块 （try ... except ... else） 是什么时候执行的？","o":["如果 try 块没有异常","Istisno ushlanganda","总是执行","Istisno ushlanmaganda"],"a":0,"e":"else — «muvaffaqiyatli yo‘l» davomi; Java’da bevosita muqobili yo‘q."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是异常，它有何优势？</summary><p>执行时的异常状态对象. 它是不可忽视的，它分开了主代码和错误处理代码，提供了丰富的类型/信息/存储数据，并自动分布在层中.</p></details>
-    <details class="qa"><summary>解释 try，catch 和 finally 的区块的作用.</summary><p>try 是一个可能发生错误的代码; catch 是当特定类型的异常被捕获时执行的代码; finally 是一个不管如何退出try的清理代码.</p></details>
-    <details class="qa"><summary>如果有多个 catch，那么哪一个会被执行？为什么顺序很重要？</summary><p>首先是从上到下. 如果父类的 catch 在前面，继承类的 catch 永远不会运行 Java认为这是一个编译错误.</p></details>
-    <details class="qa"><summary>如何将异常传递到电话架上？</summary><p>如果没有合适的 catch，该方法会在紧急情况下结束并转换为异常调用; 在路径中执行每一个 finally.如果找到合适的 catch，程序将继续使用该方法; 如果也找不到 main，则堆痕迹会出现并停止流程.</p></details>
-    <details class="qa"><summary>投和抛出有什么区别？</summary><p>throw 在方法体中发射异常对象的操作符; throws 是该方法标题中的关键字，声明它可以传递给调用者的例外类型.</p></details>
-    <details class="qa"><summary>绘制Java的异常层次结构，并解释其核心网络.</summary><p>可抛出的 → 错误 （JVM问题：OutOfMemoryError，StackOverflowError） 和例外; 例外 → 运行时异常 （未检查：NPE，ArithmeticException...） 以及其余的检查异常 （IOException，SQLException...）.</p></details>
-    <details class="qa"><summary>检查和未检查的异常之间的区别以及catch or declare规则.</summary><p>编译器控制 Checked 例外：可发射的代码要么在 trycatch 中，要么通过 throws 来声明. Unchecked （RuntimeException， Error） 不需要这样的要求.</p></details>
-    <details class="qa"><summary>如何创建一个特殊的异常类别，为什么我们需要它？</summary><p>继承Exception （checked） 或RuntimeException （unchecked），在构造函数中调用 super（message）;可以添加额外的字段. 这样更容易对域错误进行精确命名和处理.</p></details>
+    <details class="qa"><summary>什么是异常（exception）？它比返回错误码好在哪里？</summary><p>它是表示运行时异常情况的对象。它无法被忽略，能把主逻辑与错误处理代码分开，通过类型、消息和调用栈提供丰富的信息，并自动跨层传播。</p></details>
+    <details class="qa"><summary>请说明 try、catch 和 finally 块的作用。</summary><p>try——可能出错的代码；catch——捕获到某一类型异常时执行的代码；finally——无论以何种方式离开 try 都会执行的清理代码。</p></details>
+    <details class="qa"><summary>如果有多个 catch，会执行哪一个？顺序为什么重要？</summary><p>从上到下第一个匹配的那个。如果父类的 catch 排在前面，子类的 catch 永远不会执行——Java 视之为编译错误。</p></details>
+    <details class="qa"><summary>异常是如何沿调用栈传播的？</summary><p>如果方法中没有匹配的 catch，该方法异常终止，异常转到调用它的方法；途中每个 finally 都会执行。找到匹配的 catch 后，程序从那个方法继续执行；如果连 main 中也找不到，就输出堆栈跟踪，线程终止。</p></details>
+    <details class="qa"><summary>throw 和 throws 有什么区别？</summary><p>throw 是方法体中抛出异常对象的语句；throws 是方法声明头中的关键字，声明该方法可能传给调用者的异常类型。</p></details>
+    <details class="qa"><summary>画出 Java 异常层次结构，并说明主要分支。</summary><p>Throwable → Error（JVM 问题：OutOfMemoryError、StackOverflowError）和 Exception；Exception → RuntimeException（unchecked：NPE、ArithmeticException…）以及其余受检异常（IOException、SQLException…）。</p></details>
+    <details class="qa"><summary>受检异常与非受检异常的区别，以及“捕获或声明”规则。</summary><p>受检异常由编译器监督：可能抛出它们的代码要么放在 try–catch 中，要么由方法用 throws 声明。非受检异常（RuntimeException、Error）没有这一要求。</p></details>
+    <details class="qa"><summary>如何创建自定义异常类？为什么需要它？</summary><p>继承 Exception（checked）或 RuntimeException（unchecked），并在构造方法中调用 super(xabar)；还可以添加额外字段。这样便于给业务领域的错误起准确的名称并加以捕获。</p></details>
     <details class="qa"><summary>finally在什么情况下可能不执行？为什么在里面写return不好？</summary><p>在调用System.exit()或JVM停止运行时。finally中的return会盖掉try/catch的结果和未捕获的异常——错误就被掩盖了。</p></details>
-    <details class="qa"><summary>在Python和Java中，例外处理有什么不同？</summary><p>语法 （except/raise），Python有一个else块，没有 checked异常和 throws，如果一个普通的 except 在明确的前面写成 Python 不会产生错误只是逻辑失效.</p></details>
+    <details class="qa"><summary>Python 和 Java 的异常处理有何不同？</summary><p>语法不同（except/raise），Python 有 else 块，没有受检异常和 throws；如果把宽泛的 except 写在具体的前面，Python 不会报错——只是逻辑出错。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>异常处理练习</b> （4 小时）</p>
+  <p>课程大纲中的自主学习主题：<b>“Exception Handling 练习”</b>（4 学时）。</p>
   <ol class="num-list">
-    <li>编写您想要的Java程序：至少一个 <b>特别检查</b> 一个 <b>专用未检查</b> 异常类，多字符的尝试，最后块.</li>
-    <li>另有至少 <b>3 层的</b> 在通话链中分发 （例如，main → service → verifier），并说明哪个层会被抓住.</li>
-    <li>截图未被抓住的异常堆跟踪，并解释每一行.</li>
-    <li>在Python中写出相同的逻辑 （raise，try/except/else/finally），然后在5×7的句子里写出不同的区别.</li>
+    <li>按你的题号编写一个 Java 程序：至少一个 <b>自定义受检</b>异常类和一个 <b>自定义非受检</b>异常类、带多个 catch 的 try，以及 finally 块。</li>
+    <li>让异常沿至少 <b>3 层</b>调用链传播（例如 main → 服务层 → 校验层），并说明它在哪一层被捕获。</li>
+    <li>截取一个未捕获异常的堆栈跟踪，并解释其中的每一行。</li>
+    <li>用 Python 编写同样的逻辑（raise、try/except/else/finally），并用 5–7 句话说明两者的区别。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["银行转账： 足够的钱EmasException （checked）， 不正确的卡号Exception （unchecked，没有16位）.",
@@ -1385,25 +1385,25 @@ else:
    "体育比赛： 登记封闭Exception （checked）， 年龄限制Exception （unchecked）."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>特殊的 checked 和 unchecked 例外正确声明，消息有意义</td><td>2</td></tr>
-    <tr><td>catch 顺序是正确的， finally 是合适的，有 3 层分布</td><td>1</td></tr>
-    <tr><td>正确的堆跟踪分析</td><td>1</td></tr>
-    <tr><td>Python 版本和对比</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>自定义的受检与非受检异常声明正确，消息含义清晰</td><td>2</td></tr>
+    <tr><td>catch 顺序正确，finally 使用得当，展示了 3 层传播</td><td>1</td></tr>
+    <tr><td>堆栈跟踪分析正确</td><td>1</td></tr>
+    <tr><td>Python 版本及对比</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>一个例外</b>一个关于异常情况的物体：类型，消息，表格.</div>
-    <div><b>抛出 → 抓住</b>这种异常将沿着stec向下扩展到第一个匹配的 catch.</div>
-    <div><b>抓获的顺序</b>从直接到一般;反之亦然，这是一个编译错误.</div>
-    <div><b>层次结构</b>可抛出 → 错误 异常 → RuntimeException</div>
-    <div><b>已检查 / 未检查</b>检查了 catch 或 throws 是强制性的;未检查的是程序员错误.</div>
+    <div><b>异常</b>描述异常情况的对象：类型、消息、调用栈。</div>
+    <div><b>throw → catch</b>抛出的异常沿调用栈向下传播，直到第一个匹配的 catch。</div>
+    <div><b>catch 顺序</b>从具体到宽泛；反过来就是编译错误。</div>
+    <div><b>层次结构</b>Throwable → Error | Exception → RuntimeException。</div>
+    <div><b>Checked / unchecked</b>Checked 必须 catch 或 throws；unchecked 是程序员的错误。</div>
     <div><b>自定义异常</b>extends Exception（可恢复）或RuntimeException（程序员错误），super(xabar)。</div>
-    <div><b>最后</b>总是这样做;只是为了清理;对于资源， try-with-resources.</div>
-    <div><b>Python 编程</b>try/except/else/finally， raise; checked 没有例外情况</div>
+    <div><b>finally</b>总是执行；只用于清理；资源请用 try-with-resources。</div>
+    <div><b>Python</b>try/except/else/finally、raise；没有受检异常。</div>
   </div>
 </section>
 <section class="final" id="natija">

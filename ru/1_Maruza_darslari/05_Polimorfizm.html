@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/05_Polimorfizm.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "oyd", "title": "Polimorfizm", "lead": "Кнопка «Поделиться» в вашем телефоне одна, но Telegram, Instagram или Bluetooth выполняют её по-разному. Так и в программе: один вызов — <code>q.hujum()</code> — у воина оборачивается мечом, а у волшебника огнём. На этом занятии вы познакомитесь с двумя видами <b>полиморфизма</b> — времени компиляции (overloading) и времени выполнения (overriding) — и с тем, как JVM выбирает метод (<b>dynamic binding</b>).", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете объяснить на примерах понятие полиморфизма и его виды compile-time и run-time", "вы сможете перегружать методы в Java и заранее говорить, какой вариант выберет компилятор", "вы сможете различать тип ссылки (reference type) и тип объекта (object type)", "вы сможете объяснить, как работают виртуальный метод, статическое и динамическое связывание (binding) и что не связывается динамически", "вы сможете сравнить, как выражается полиморфизм в Java, C# и Python (virtual/override, duck typing)", "вы сможете писать полиморфный код и заменять цепочки if вызовом метода"], "plan": ["Изучаются понятия полиморфизма времени компиляции и времени выполнения", "Объясняется принцип работы виртуальных методов и dynamic binding"], "file": "05_Polimorfizm.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "oyd", "title": "Polimorfizm", "lead": "Кнопка «Поделиться» в вашем телефоне одна, но Telegram, Instagram или Bluetooth выполняют её по-разному. Так и в программе: один вызов — <code>q.hujum()</code> — у воина оборачивается мечом, а у волшебника огнём. На этом занятии вы познакомитесь с двумя видами <b>полиморфизма</b> — времени компиляции (overloading) и времени выполнения (overriding) — и с тем, как JVM выбирает метод (<b>dynamic binding</b>).", "duration": "2 академических часа (80 минут)", "goals": ["объяснить на примерах понятие полиморфизма и его виды compile-time и run-time", "перегружать методы в Java и заранее говорить, какой вариант выберет компилятор", "различать тип ссылки (reference type) и тип объекта (object type)", "объяснить, как работают виртуальный метод, статическое и динамическое связывание (binding) и что не связывается динамически", "сравнить, как выражается полиморфизм в Java, C# и Python (virtual/override, duck typing)", "писать полиморфный код и заменять цепочки if вызовом метода"], "plan": ["Изучаются понятия полиморфизма времени компиляции и времени выполнения", "Объясняется принцип работы виртуальных методов и dynamic binding"], "file": "05_Polimorfizm.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>Объектно-ориентированные языки программирования</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">05</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы сможете объяснить на примерах понятие полиморфизма и его виды compile-time и run-time</li><li>вы сможете перегружать методы в Java и заранее говорить, какой вариант выберет компилятор</li><li>вы сможете различать тип ссылки (reference type) и тип объекта (object type)</li><li>вы сможете объяснить, как работают виртуальный метод, статическое и динамическое связывание (binding) и что не связывается динамически</li><li>вы сможете сравнить, как выражается полиморфизм в Java, C# и Python (virtual/override, duck typing)</li><li>вы сможете писать полиморфный код и заменять цепочки if вызовом метода</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Изучаются понятия полиморфизма времени компиляции и времени выполнения</li><li>Объясняется принцип работы виртуальных методов и dynamic binding</li></ol></div></div><div class="pyto"><p>Главный вопрос сегодня: <b>Как это работает?</b> Ответ двухэтапный: компилятор <b>к типу ссылки</b> и проверяет, "Есть ли такой метод?" <b>фактический вид объекта</b> Вы можете увидеть это в аниматоре.</p></div></section>
-<div class="hook"><b class="q">Почему приложение Click не переписывается для каждого нового способа оплаты?</b><p>На каждом щелчке есть сотни услуг: мобильная связь, коммунальные услуги, интернет, штрафы. <code>if (tur == "mobil") … else if (tur == "gaz") …</code> Вместо этого, каждый класс услуг имеет свой собственный код. <code>tolash()</code> А кнопка просто записывает свой метод. <code>xizmat.tolash()</code> вызовет , какая версия будет работать <b>сам объект</b> Это полиморфизм .</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>объяснить на примерах понятие полиморфизма и его виды compile-time и run-time</li><li>перегружать методы в Java и заранее говорить, какой вариант выберет компилятор</li><li>различать тип ссылки (reference type) и тип объекта (object type)</li><li>объяснить, как работают виртуальный метод, статическое и динамическое связывание (binding) и что не связывается динамически</li><li>сравнить, как выражается полиморфизм в Java, C# и Python (virtual/override, duck typing)</li><li>писать полиморфный код и заменять цепочки if вызовом метода</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Изучаются понятия полиморфизма времени компиляции и времени выполнения</li><li>Объясняется принцип работы виртуальных методов и dynamic binding</li></ol></div></div><div class="pyto"><p>Главный вопрос сегодняшнего занятия: <b>«Какой метод сработает?»</b> Ответ двухэтапный: компилятор по <b>типу ссылки</b> проверяет, «есть ли такой метод», а JVM во время выполнения по <b>фактическому типу объекта</b> выбирает нужную версию. В аниматоре вы увидите это своими глазами.</p></div></section>
+<div class="hook"><b class="q">Почему приложение Click не переписывают под каждый новый тип платежа?</b><p>В Click сотни услуг: мобильная связь, коммунальные платежи, интернет, штрафы. Если бы внутри кнопки «Оплатить» было написано <code>if (tur == "mobil") … else if (tur == "gaz") …</code>, этот код пришлось бы менять при добавлении каждой новой услуги. Вместо этого каждый класс услуги пишет свой метод <code>tolash()</code>, а кнопка просто вызывает <code>xizmat.tolash()</code> — какая версия сработает, решает <b>сам объект</b>. Это и есть полиморфизм.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
-  <p class="lead-p">Сначала опишите название, а затем нажмите на карту.</p>
+  <p class="lead-p">Сначала попробуйте сами дать определение термину, затем нажмите на карточку.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"Polimorfizm (polymorphism)","d":"Yunoncha «ko‘p shakllilik»: bitta nom yoki interfeys orqali turli xatti-harakatlarni chaqirish imkoniyati."},
@@ -686,20 +686,20 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Compile-time и run-time" data-sub="Тема 5.1">
   <h2>Изучаются понятия полиморфизма времени компиляции и времени выполнения</h2>
-  <p class="lead-p">Греческое слово Полиморфизм <i>полиэтиленовый</i> (множественное число) и <i>morphe</i> (образ) В ОПУ это <b>несколько действий за одним именем</b>. Самый важный вопрос: какое поведение выбрать <b>кто и когда</b> Как это работает?</p>
-  <div class="callout def"><span class="ct">Определение</span><p><strong>Полиморфизм</strong> Одно и то же действие (метод, оператор) выполняется по-разному для разных типов данных. <b>при компиляции</b> если <b>compile-time (статический)</b> полиморфизм <b>при запуске программы</b> если <b>время выполнения (динамическое)</b> полиморфизм.</p></div>
-  <div class="table-wrap"><div class="cap">Таблица 5.1 Два вида полиморфизма</div>
-  <table><thead><tr><th>Критерий</th><th>Время компиляции (статическое)</th><th>Время выполнения (динамическое)</th></tr></thead><tbody>
-    <tr><td>Основной механизм</td><td>overloading (метод), перезагрузка операторов (C#, C++)</td><td>перезагрузка + ссылка отцовского типа</td></tr>
-    <tr><td>Кто выбирает</td><td>компилятор (javac)</td><td>JVM (в рабочем состоянии)</td></tr>
-    <tr><td>В зависимости от</td><td>аргументов <b>объявленный</b> виды</td><td>объекта , <b>действительный</b> вид</td></tr>
-    <tr><td>Сколько классов нужно</td><td>достаточно одного класса</td><td>требуется преемственность (или интерфейс)</td></tr>
-    <tr><td>Другие названия</td><td>early binding, static dispatch (ранняя связь, статическая диспетчерская)</td><td>late binding, dynamic dispatch (позднее привязывание, динамический диспетчер)</td></tr>
-    <tr><td>Пример из жизни</td><td>Кнопка Добавить: добавляет числа, соединяет текст</td><td>Совместное использование: каждое приложение работает самостоятельно</td></tr>
+  <p class="lead-p">Слово «полиморфизм» происходит от греческих <i>poly</i> (много) и <i>morphe</i> (форма). В ООП это <b>несколько вариантов поведения под одним именем</b>. Самый важный вопрос: <b>кто и когда</b> решает, какое поведение будет выбрано?</p>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>Полиморфизм</strong> — выполнение одноимённой операции (метода, оператора) по-разному для разных типов данных. Если выбор делается <b>во время компиляции</b> — это <b>compile-time (статический)</b> полиморфизм, если <b>во время работы программы</b> — <b>run-time (динамический)</b> полиморфизм.</p></div>
+  <div class="table-wrap"><div class="cap">Таблица 5.1. Два вида полиморфизма</div>
+  <table><thead><tr><th>Критерий</th><th>Compile-time (статический)</th><th>Run-time (динамический)</th></tr></thead><tbody>
+    <tr><td>Основной механизм</td><td>overloading (методы), перегрузка операторов (C#, C++)</td><td>overriding + ссылка родительского типа</td></tr>
+    <tr><td>Кто выбирает</td><td>компилятор (javac)</td><td>JVM (во время выполнения)</td></tr>
+    <tr><td>На основании чего</td><td><b>объявленные</b> типы аргументов</td><td><b>фактический</b> тип объекта</td></tr>
+    <tr><td>Сколько классов нужно</td><td>достаточно и одного класса</td><td>нужно наследование (или интерфейс)</td></tr>
+    <tr><td>Другие названия</td><td>early binding, static dispatch</td><td>late binding, dynamic dispatch</td></tr>
+    <tr><td>Пример из жизни</td><td>Кнопка «Добавить»: числа складывает, строки соединяет</td><td>«Поделиться»: каждое приложение выполняет это по-своему</td></tr>
   </tbody></table></div>
 
-  <h3>Полиморфизм компиляторного времени: перегрузка методов</h3>
-  <p>В одном классе <b>одно и то же</b>, но <b>различные параметры</b> Вы можете записать несколько методов, в зависимости от того, какие аргументы будут вызваны компилятором. <code>System.out.println</code> ning <code>int</code>, <code>double</code>, <code>String</code>, <code>char</code>... имеют отдельные варианты.</p>
+  <h3>Compile-time полиморфизм: перегрузка методов</h3>
+  <p>В одном классе можно написать несколько методов с <b>одинаковым именем</b>, но <b>разными параметрами</b>. Компилятор выбирает нужный вариант по аргументам вызова. Вы пользуетесь этим каждый день: у <code>System.out.println</code> есть отдельные варианты для <code>int</code>, <code>double</code>, <code>String</code>, <code>char</code>…</p>
 <pre class="code"><span class="code-cap">Main.java — одно имя, три формы</span><span class="tk">public</span> <span class="tk">class</span> Main {
     <span class="tk">static</span> <span class="tk">int</span> yuza(<span class="tk">int</span> a) {                 <span class="tc">// kvadrat</span>
         <span class="tk">return</span> a * a;
@@ -722,10 +722,10 @@ code{color:var(--accent)}
 15
 3.141592653589793
 12.57</pre></div>
-  <div class="callout warn"><span class="ct">Вид возврата не учитывается</span><p>Перегрузка различается только <b>списком параметров</b>. Если написать в одном классе <code>int f()</code> и <code>double f()</code> — будет ошибка компиляции: <code>method f() is already defined in class Main</code>. Причина: по вызову <code>f();</code> невозможно определить, какой из них нужен.</p></div>
+  <div class="callout warn"><span class="ct">Тип возвращаемого значения не учитывается</span><p>Перегрузка различается только <b>списком параметров</b>. Если написать в одном классе <code>int f()</code> и <code>double f()</code> — будет ошибка компиляции: <code>method f() is already defined in class Main</code>. Причина: по вызову <code>f();</code> невозможно определить, какой из них нужен.</p></div>
 
-  <h3>Какую опцию выберет компилятор?</h3>
-  <p>Если нет четкого совпадения, Java будет искать в трех шагах и <b>на первом обнаруженном этапе</b> останавливается: (1) точно соответствует или <b>расширение</b> (int → long → float → double), (2) <b>boxing/unboxing</b> (int Integer), (3) <b>varargs</b> (<code>int...</code>).</p>
+  <h3>Какой вариант выберет компилятор?</h3>
+  <p>Если точно подходящего варианта нет, Java ищет в три этапа и останавливается на <b>первом этапе, где найдено совпадение</b>: (1) точное совпадение или <b>расширение</b> (int → long → float → double), (2) <b>boxing/unboxing</b> (int ↔ Integer), (3) <b>varargs</b> (<code>int...</code>).</p>
 <pre class="code"><span class="code-cap">Main.java — этапы отбора</span><span class="tk">public</span> <span class="tk">class</span> Main {
     <span class="tk">static</span> <span class="tk">void</span> chop(<span class="tk">long</span> x)    { <span class="tb">System</span>.out.println(<span class="ts">"long: "</span> + x); }
     <span class="tk">static</span> <span class="tk">void</span> chop(<span class="tb">Integer</span> x) { <span class="tb">System</span>.out.println(<span class="ts">"Integer: "</span> + x); }
@@ -743,7 +743,7 @@ code{color:var(--accent)}
 Integer: 7
 varargs: 3 ta
 varargs: 0 ta</pre></div>
-  <p>Примечание: <code>chop(a)</code> за счет: <code>Integer</code> вариант также мог бы работать (через боксинг), но расширение было найдено на этапе 1 <code>long</code> Компилятор не может выбрать, если два варианта имеют одинаковую степень соответствия:</p>
+  <p>Внимание: для <code>chop(a)</code> подошёл бы и вариант с <code>Integer</code> (через boxing), но расширение находится на 1-м этапе, поэтому побеждает <code>long</code>. Если два варианта подходят в равной степени, компилятор не может выбрать:</p>
 <pre class="code"><span class="code-cap">Main.java — неоднозначный вызов</span><span class="tk">public</span> <span class="tk">class</span> Main {
     <span class="tk">static</span> <span class="tk">void</span> g(<span class="tk">int</span> a, <span class="tk">double</span> b) { }
     <span class="tk">static</span> <span class="tk">void</span> g(<span class="tk">double</span> a, <span class="tk">int</span> b) { }
@@ -752,14 +752,14 @@ varargs: 0 ta</pre></div>
         g(<span class="tn">1</span>, <span class="tn">2</span>);     <span class="tc">// ikkalasi ham mos!</span>
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac (японский)</span></div><pre>Main.java:6: error: reference to g is ambiguous
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac</span></div><pre>Main.java:6: error: reference to g is ambiguous
         g(1, 2);     // ikkalasi ham mos!
         ^
   both method g(int,double) in Main and method g(double,int) in Main match
 1 error</pre></div>
 
-  <h3>Интерактивный выборчик перегрузки</h3>
-  <p>Выберите тип аргумента логика компилятора указывает, какой метод и на каком этапе он найдет его.</p>
+  <h3>Интерактив: выбор перегрузки</h3>
+  <p>Выберите тип аргумента — логика компилятора покажет, какой вариант метода и на каком этапе он найдёт.</p>
   <div class="card" id="m05-ovl">
     <style>
       #m05-ovl .m05-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
@@ -773,17 +773,17 @@ varargs: 0 ta</pre></div>
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: Какой chop(...) вызовется?</h4>
     <div class="m05-row"><span>Вызов: <code>chop(</code></span>
-      <button type="button" class="btn sm m05-t" data-t="int">Пункт 5</button>
+      <button type="button" class="btn sm m05-t" data-t="int">int 5</button>
       <button type="button" class="btn sm m05-t" data-t="short">short s = 3</button>
       <button type="button" class="btn sm m05-t" data-t="long">5L</button>
       <button type="button" class="btn sm m05-t" data-t="double">5.0</button>
-      <button type="button" class="btn sm m05-t" data-t="Integer">Integer.valueOf ((5)) - значение числа</button>
+      <button type="button" class="btn sm m05-t" data-t="Integer">Integer.valueOf(5)</button>
       <button type="button" class="btn sm m05-t" data-t="ikki">1, 2</button>
       <button type="button" class="btn sm m05-t" data-t="bosh">(пусто)</button>
       <span><code>)</code></span></div>
-    <div class="m05-m" data-m="long">static void print (длинный х)</div>
-    <div class="m05-m" data-m="Integer">static void print ((Integer х) - это число , которое</div>
-    <div class="m05-m" data-m="var">static void print ((инт... х)</div>
+    <div class="m05-m" data-m="long">static void chop(long x)</div>
+    <div class="m05-m" data-m="Integer">static void chop(Integer x)</div>
+    <div class="m05-m" data-m="var">static void chop(int... x)</div>
     <div class="m05-out">Выберите тип аргумента.</div>
   </div>
   <script>
@@ -810,8 +810,8 @@ varargs: 0 ta</pre></div>
   })();
   </script>
 
-  <h3>В Python нет перегрузки Что вместо этого?</h3>
-  <p>В Java <code>yuza(int)</code> и <code>yuza(int, int)</code> два отдельных метода. В Python есть второй метод с тем же названием <code>def</code> первое - просто <b>перезаписывает</b>. В Python многообразие задается иначе: <b>параметры с значениями по умолчанию</b>, <code>*args</code> и проверка вида или в стандартной библиотеке <code>functools.singledispatch</code>.</p>
+  <h3>В Python нет overloading — что есть вместо него?</h3>
+  <p>В Java <code>yuza(int)</code> и <code>yuza(int, int)</code> — два отдельных метода. А в Python второй <code>def</code> с тем же именем просто <b>перезаписывает</b> первый. «Многоформенность» в Python достигается иначе: <b>параметрами со значениями по умолчанию</b>, <code>*args</code> и проверкой типа или <code>functools.singledispatch</code> из стандартной библиотеки.</p>
   <div class="w-py" id="py-1" data-title="Перегрузка из Java — в Python" data-desc="Сначала запустите код: что стало с первым yuza()? Затем изучите «способ Python» в нижней части.">
   <script type="text/plain" class="kod">
 import math
@@ -861,8 +861,8 @@ print(tavsif("Andijon"))
 print(tavsif([1, 2]))
   </script></div>
 
-  <h3>Перезагрузка операторов еще одна статическая форма</h3>
-  <p>Невозможно перезагрузить операторы в Java (единственное исключение для строк <code>+</code>В C# и C++ это возможно (<code>public static Vektor operator +(Vektor a, Vektor b)</code>), в Python через специальные методы: <code>a + b</code> фактически <code>a.__add__(b)</code> Это то, что вы будете изучать в Лаборатории 6.</p>
+  <h3>Перегрузка операторов — ещё одна статическая форма</h3>
+  <p>В Java перегружать операторы нельзя (единственное исключение — <code>+</code> для строк). В C# и C++ можно (<code>public static Vektor operator +(Vektor a, Vektor b)</code>), а в Python — через специальные методы: <code>a + b</code> на самом деле вызов <code>a.__add__(b)</code>. Подробно вы отработаете это в лабораторной работе 6.</p>
 <pre class="code"><span class="code-cap">Python: оператор + для вашего класса</span><span class="tk">class</span> Tanga:
     <span class="tk">def</span> __init__(self, som):
         self.som = som
@@ -873,8 +873,8 @@ print(tavsif([1, 2]))
 
 <span class="tb">print</span>(Tanga(<span class="tn">5000</span>) + Tanga(<span class="tn">2000</span>))        <span class="tc"># 7000 so'm</span></pre>
 
-  <h3>Полиморфизм времени выполнения: одна ссылка несколько объектов</h3>
-  <p>А теперь самое важное. <b>к отцовскому виду</b> berish mumkin (<b>upcasting (после</b>): Чудесный это Герой, то есть <code>Qahramon q = new Sehrgar(...)</code> Так вот, мы можем сохранить множество персонажей в одном массиве и создать их для всех. <b>одна команда</b> может быть выдана:</p>
+  <h3>Run-time полиморфизм: одна ссылка — много объектов</h3>
+  <p>Теперь главное. Объект наследника можно присвоить <b>ссылке родительского типа</b> (<b>upcasting</b>): «волшебник — это герой», значит, <code>Qahramon q = new Sehrgar(...)</code> записано верно. Тогда можно хранить разных героев в одном массиве и отдавать всем <b>одну команду</b>:</p>
 <pre class="code"><span class="code-cap">Main.java — полиморфная команда</span><span class="tk">class</span> Qahramon {
     <span class="tb">String</span> ism;
     Qahramon(<span class="tb">String</span> ism) { <span class="tk">this</span>.ism = ism; }
@@ -910,9 +910,9 @@ print(tavsif([1, 2]))
 <div class="term"><div class="tbar"><i></i><i></i><i></i><span>результат</span></div><pre>Alpomish: qilich zarbasi
 Barchinoy: olov shari
 Arslon: oddiy zarba</pre></div>
-  <p>Внутрицикл <code>q.hujum()</code> строка <b>не меняется при добавлении нового типа персонажа</b>. Завтра <code>Ajdarho extends Qahramon</code> Вот практическая польза полиморфизма: <b>вызов метода вместо if-цепочек</b>.</p>
+  <p>Строка <code>q.hujum()</code> внутри цикла <b>не меняется даже при добавлении нового типа героя</b>. Если завтра вы добавите <code>Ajdarho extends Qahramon</code>, цикл тоже правильно его «поймёт». Именно в этом практическая польза полиморфизма: <b>вызов метода вместо цепочек if</b>.</p>
 
-  <p>А в Python общий родительский класс необязателен это <b>duck typing (написать)</b> (Ходит как утка и плачет , как утка означает утка) В Java <code>Qahramon[]</code> не удается вставить объект , который не является героем (ошибка компиляции), а в Python <code>hujum()</code> метод бар <b>любой</b> объект будет работать:</p>
+  <p>В Python не нужен даже общий родительский класс — это <b>duck typing</b> («если ходит как утка и крякает как утка, значит, это утка»). В Java в массив <code>Qahramon[]</code> нельзя поместить объект, не являющийся Qahramon (ошибка компиляции), а в Python подойдёт <b>любой</b> объект, у которого есть метод <code>hujum()</code>:</p>
   <div class="w-py" id="py-2" data-title="Polimorfik jamoa + duck typing" data-desc="Класс Ajdarho не наследуется от Qahramon, но всё равно работает в цикле. Попробуйте убрать у него метод hujum() — какая появится ошибка?">
   <script type="text/plain" class="kod">
 class Qahramon:
@@ -954,14 +954,14 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
 
 <section class="sec" data-toc="Виртуальные методы и связывание" data-sub="Тема 5.2">
   <h2>Объясняется принцип работы виртуальных методов и dynamic binding</h2>
-  <p class="lead-p">Компилятор <code>q.hujum()</code> и увидев, <code>q</code> не знает, какой именно объект будет внутри он будет известен только при запуске программы (например, в зависимости от того, какой персонаж выберет пользователь). <b>двухэтапный</b> принимает решение.</p>
+  <p class="lead-p">Когда компилятор видит <code>q.hujum()</code>, он не знает, какой именно объект окажется в <code>q</code>, — это становится известно только при работе программы (например, в зависимости от того, какого героя выбрал пользователь). Поэтому Java принимает решение в <b>два этапа</b>.</p>
   <div class="grid c2">
-    <div class="feature"><div class="ic">1</div><h4>Время компиляции тип ссылки</h4><p><code>Qahramon q</code> только компилятор <code>Qahramon</code> (и его предки) <code>hujum()</code> проверяет наличие. если нет ошибка: <i>не может найти символ</i>.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>Время работы Тип объекта</h4><p>JVM <code>q</code> получает действительный класс объекта и определяет метод <b>от этого же класса вверх</b> Первая найденная версия работает.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>Время компиляции — тип ссылки</h4><p><code>Qahramon q</code> — компилятор проверяет только, есть ли <code>hujum()</code> в <code>Qahramon</code> (и его предках). Если нет — ошибка: <i>cannot find symbol</i>.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Время выполнения — тип объекта</h4><p>JVM берёт фактический класс объекта, лежащего в <code>q</code>, и ищет метод, <b>начиная с этого класса и поднимаясь вверх</b>. Выполняется первая найденная версия.</p></div>
   </div>
-  <div class="callout def"><span class="ct">Определение</span><p><strong>Виртуальный метод</strong> - метод, призыв к которому зависит от фактического типа объекта в рабочее время. <strong>Динамическая связь</strong> (динамическая, задержанная связь) привязка вызова метода к конкретной реализации во время выполнения программы. <strong>Статическая связь</strong> соединение происходит во время компиляции, в зависимости от типа ссылки. <code>static</code>, <code>private</code>, <code>final</code> Все методы-инстанции, которые не являются виртуальными по умолчанию.</p></div>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>Виртуальный метод</strong> — метод, вызов которого связывается во время выполнения по фактическому типу объекта. <strong>Dynamic binding</strong> (динамическое, позднее связывание) — привязка вызова метода к конкретной реализации во время выполнения программы. <strong>Static binding</strong> — связывание происходит во время компиляции по типу ссылки. В Java все instance-методы, не являющиеся <code>static</code>, <code>private</code>, <code>final</code>, по умолчанию виртуальные.</p></div>
 
-  <h3>Интерактивный: аниматор динамической рассылки</h3>
+  <h3>Интерактив: аниматор dynamic dispatch</h3>
   <p>Выберите тип ссылки, создаваемый объект и вызываемый метод, затем нажмите <b>▶ Запустить</b>. Аниматор сначала покажет проверку компилятора, а потом поиск JVM по иерархии снизу вверх. Попробуйте: что будет с <code>Qahramon q = new Sehrgar(); q.olovSochish();</code>?</p>
   <div class="card" id="m05-dd">
     <style>
@@ -982,23 +982,23 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
     <h4 style="margin-top:0">:ik-ijro: Какой метод сработает?</h4>
     <div class="m05-sel">
       <select class="m05-ref" aria-label="тип ссылки"><option>Object</option><option selected>Qahramon</option><option>Jangchi</option><option>Sehrgar</option><option>Kamonchi</option><option>Paladin</option></select>
-      <span>q = новый</span>
+      <span>q = new</span>
       <select class="m05-obj" aria-label="тип объекта"><option>Qahramon</option><option>Jangchi</option><option selected>Sehrgar</option><option>Kamonchi</option><option>Paladin</option></select>
       <span>(); q.</span>
-      <select class="m05-met" aria-label="metod"><option value="hujum">hujum()</option><option value="yurish">yurish()</option><option value="olovSochish">olovSochish()</option><option value="toString">toString()</option><option value="salom">привет ((() [static]</option></select>
+      <select class="m05-met" aria-label="metod"><option value="hujum">hujum()</option><option value="yurish">yurish()</option><option value="olovSochish">olovSochish()</option><option value="toString">toString()</option><option value="salom">salom() [static]</option></select>
       <span>;</span>
       <button type="button" class="btn sm primary m05-go">▶ Запустить</button>
     </div>
     <svg class="m05-d" viewBox="0 0 680 230" aria-label="Классы и объявленные в них методы">
       <line x1="340" y1="46" x2="340" y2="70"/><line x1="340" y1="114" x2="110" y2="138"/><line x1="340" y1="114" x2="340" y2="138"/><line x1="340" y1="114" x2="570" y2="138"/><line x1="110" y1="182" x2="110" y2="186"/>
       <g class="m05-k" data-k="Object"><rect x="250" y="6" width="180" height="40" rx="9"/><text x="340" y="23">Object</text><text class="m05-mt" x="340" y="39">toString()</text></g>
-      <g class="m05-k" data-k="Qahramon"><rect x="195" y="70" width="290" height="44" rx="9"/><text x="340" y="88">Qahramon</text><text class="m05-mt" x="340" y="105">атака ((() ходьба ((() toString ((() приветствие (((s))</text></g>
+      <g class="m05-k" data-k="Qahramon"><rect x="195" y="70" width="290" height="44" rx="9"/><text x="340" y="88">Qahramon</text><text class="m05-mt" x="340" y="105">hujum() yurish() toString() salom()s</text></g>
       <g class="m05-k" data-k="Jangchi"><rect x="30" y="138" width="160" height="44" rx="9"/><text x="110" y="156">Jangchi</text><text class="m05-mt" x="110" y="173">hujum()</text></g>
-      <g class="m05-k" data-k="Sehrgar"><rect x="250" y="138" width="180" height="44" rx="9"/><text x="340" y="156">Sehrgar</text><text class="m05-mt" x="340" y="173">атака ((() огоньСкрытие ((()</text></g>
-      <g class="m05-k" data-k="Kamonchi"><rect x="490" y="138" width="160" height="44" rx="9"/><text x="570" y="156">Kamonchi</text><text class="m05-mt" x="570" y="173">(ничего)</text></g>
-      <g class="m05-k" data-k="Paladin"><rect x="30" y="186" width="160" height="40" rx="9"/><text x="110" y="203">Paladin</text><text class="m05-mt" x="110" y="219">нападение ((() привет (((</text></g>
+      <g class="m05-k" data-k="Sehrgar"><rect x="250" y="138" width="180" height="44" rx="9"/><text x="340" y="156">Sehrgar</text><text class="m05-mt" x="340" y="173">hujum() olovSochish()</text></g>
+      <g class="m05-k" data-k="Kamonchi"><rect x="490" y="138" width="160" height="44" rx="9"/><text x="570" y="156">Kamonchi</text><text class="m05-mt" x="570" y="173">— (ничего)</text></g>
+      <g class="m05-k" data-k="Paladin"><rect x="30" y="186" width="160" height="40" rx="9"/><text x="110" y="203">Paladin</text><text class="m05-mt" x="110" y="219">hujum() salom()s</text></g>
     </svg>
-    <div class="m05-leg">Знаки: узкая синяя граница тип ссылки; зеленая граница тип объекта; жёлтая в поиске; зелёный фон найден метод. s static метод.</div>
+    <div class="m05-leg">Обозначения: синяя пунктирная рамка — тип ссылки; зелёная рамка — тип объекта; жёлтый — идёт поиск; зелёный фон — метод найден. «s» — static-метод.</div>
     <div class="m05-log">Выберите и нажмите ▶.</div>
   </div>
   <script>
@@ -1065,8 +1065,8 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
   })();
   </script>
 
-  <h3>Ограничивает тип ссылки: downcasting и instanceof</h3>
-  <p>В аниматоре: <code>Qahramon q = new Sehrgar()</code> если да, <code>q.olovSochish()</code> нет компиляции даже если объект волшебный, компилятор будет обращать внимание только на тип ссылки. <b>загрузка</b> (снижение) и его необходимо постоянно проверять:</p>
+  <h3>Тип ссылки ограничивает: downcasting и instanceof</h3>
+  <p>Вы видели это в аниматоре: если <code>Qahramon q = new Sehrgar()</code>, то <code>q.olovSochish()</code> не скомпилируется — хотя объект и есть Sehrgar, компилятор смотрит только на тип ссылки. Чтобы обратиться к методу наследника, нужен <b>downcasting</b> (приведение вниз), и выполнять его следует всегда с проверкой:</p>
 <pre class="code"><span class="code-cap">Main.java (pattern matching, Java 16+)</span><span class="tk">public</span> <span class="tk">class</span> Main {
     <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
         Qahramon[] jamoa = { <span class="tk">new</span> Jangchi(<span class="ts">"Alpomish"</span>), <span class="tk">new</span> Sehrgar(<span class="ts">"Barchinoy"</span>) };
@@ -1081,14 +1081,14 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
         Sehrgar x = (Sehrgar) q;               <span class="tc">// Jangchi -&gt; Sehrgar: xato!</span>
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main (отзыв fireSochish ((() им выпускает "Огонь разразился!"))</span></div><pre>Alpomish sehr bilmaydi
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main (olovSochish() выводит «ism olov sochdi!»)</span></div><pre>Alpomish sehr bilmaydi
 Barchinoy olov sochdi!
 Exception in thread "main" java.lang.ClassCastException: class Jangchi cannot be cast to class Sehrgar (Jangchi and Sehrgar are in unnamed module of loader 'app')
 	at Main.main(Main.java:12)</pre></div>
-  <div class="callout warn"><span class="ct">Downcasting последнее средство</span><p>В коде <code>instanceof</code> Обычно решение заключается в том, чтобы перенести нужный метод на родительский класс (или интерфейс) и перезаписать его на следующие классы.</p></div>
+  <div class="callout warn"><span class="ct">Downcasting — крайняя мера</span><p>Если в коде становится много <code>instanceof</code> и cast, это признак того, что полиморфизм используется плохо. Обычное решение — вынести нужный метод в родительский класс (или интерфейс) и переопределить его в наследниках.</p></div>
 
-  <h3>Что не подключается динамически?</h3>
-  <p>В Java <b>только методы-инстанции</b> виртуальные. поля и статические методы <b>тип ссылки</b> Это и есть суть многих экзаменационных вопросов:</p>
+  <h3>Что не связывается динамически?</h3>
+  <p>В Java виртуальны <b>только instance-методы</b>. Поля и static-методы выбираются по <b>типу ссылки</b> во время компиляции. Это «ловушка» многих экзаменационных вопросов:</p>
 <pre class="code"><span class="code-cap">Main.java — поле, static-метод и метод экземпляра</span><span class="tk">class</span> Ota {
     <span class="tb">String</span> nom = <span class="ts">"Ota maydoni"</span>;
     <span class="tk">static</span> <span class="tb">String</span> salom() { <span class="tk">return</span> <span class="ts">"Ota.salom (static)"</span>; }
@@ -1114,38 +1114,38 @@ Exception in thread "main" java.lang.ClassCastException: class Jangchi cannot be
 Ota maydoni
 Ota.salom (static)
 Bola maydoni</pre></div>
-  <div class="table-wrap"><div class="cap">Таблица 5.2 . Типы ссылок в Java</div>
-  <table><thead><tr><th>Член</th><th>Ссылка</th><th>В зависимости от</th></tr></thead><tbody>
-    <tr><td>Простой метод-инстанция</td><td>динамический (виртуальный)</td><td>тип объекта</td></tr>
-    <tr><td><code>static</code> методом</td><td>статический (скрытие)</td><td>тип ссылки</td></tr>
-    <tr><td><code>private</code> методом</td><td>статическое</td><td>объявленный класс (не видимый наследнику)</td></tr>
-    <tr><td><code>final</code> методом</td><td>не может быть отменено результат всегда один</td><td>—</td></tr>
+  <div class="table-wrap"><div class="cap">Таблица 5.2. Виды связывания в Java</div>
+  <table><thead><tr><th>Член класса</th><th>Связывание</th><th>На основании чего</th></tr></thead><tbody>
+    <tr><td>Обычный instance-метод</td><td>динамическое (virtual)</td><td>тип объекта</td></tr>
+    <tr><td>метод <code>static</code></td><td>статическое (hiding)</td><td>тип ссылки</td></tr>
+    <tr><td><code>private</code> методом</td><td>статическое</td><td>объявленный класс (наследнику не виден)</td></tr>
+    <tr><td>метод <code>final</code></td><td>переопределить нельзя — результат всегда один</td><td>—</td></tr>
     <tr><td>Поле (field)</td><td>статическое</td><td>тип ссылки</td></tr>
-    <tr><td>Выбрать опцию перегрузки</td><td>статическое</td><td>объявленный тип аргументов</td></tr>
+    <tr><td>Выбор варианта перегрузки</td><td>статическое</td><td>объявленный тип аргументов</td></tr>
   </tbody></table></div>
 
-  <h3>Внутри: виртуальная таблица методов</h3>
-  <p>JVM не будет искать иерархию сначала при каждом вызове метода, что было бы медленно. <b>таблица виртуальных методов</b> Создает (vtable): каждая ячейка таблицы содержит указатель на конкретную реализацию метода. Наследник копирует родительскую таблицу класса и перечисляет замененные ячейки <b>преобразует в собственную версию</b>При вызове JVM получает таблицу из класса объекта и перескакивает в нужную ячейку.</p>
+  <h3>Внутри: таблица виртуальных методов (vtable)</h3>
+  <p>JVM не ищет по иерархии с самого начала при каждом вызове метода — это было бы медленно. Типичные реализации JVM (например, HotSpot) строят для каждого класса <b>таблицу виртуальных методов</b> (vtable): в каждой ячейке таблицы лежит указатель на конкретную реализацию метода. Класс-наследник копирует таблицу родителя и <b>заменяет переопределённые ячейки своими версиями</b>. Во время вызова JVM берёт таблицу из класса объекта и переходит к нужной ячейке.</p>
   <figure class="fig">
     <svg viewBox="0 0 680 200" role="img" aria-label="Таблицы vtable классов Qahramon и Sehrgar">
       <g font-family="Fira Code, monospace" font-size="13">
-        <text x="40" y="24" fill="#FBBF24">Герой vtable</text>
+        <text x="40" y="24" fill="#FBBF24">Qahramon vtable</text>
         <rect x="40" y="34" width="250" height="34" fill="#1D1035" stroke="#8E8270"/><text x="52" y="56" fill="#CBBFA4">[0] toString → Qahramon.toString</text>
         <rect x="40" y="68" width="250" height="34" fill="#1D1035" stroke="#8E8270"/><text x="52" y="90" fill="#CBBFA4">[1] hujum → Qahramon.hujum</text>
         <rect x="40" y="102" width="250" height="34" fill="#1D1035" stroke="#8E8270"/><text x="52" y="124" fill="#CBBFA4">[2] yurish → Qahramon.yurish</text>
-        <text x="390" y="24" fill="#60A5FA">Волшебник vtable</text>
+        <text x="390" y="24" fill="#60A5FA">Sehrgar vtable</text>
         <rect x="390" y="34" width="260" height="34" fill="#1D1035" stroke="#8E8270"/><text x="402" y="56" fill="#CBBFA4">[0] toString → Qahramon.toString</text>
         <rect x="390" y="68" width="260" height="34" fill="rgba(52,211,153,.18)" stroke="#34D399" stroke-width="2"/><text x="402" y="90" fill="#34D399">[1] hujum → Sehrgar.hujum</text>
         <rect x="390" y="102" width="260" height="34" fill="#1D1035" stroke="#8E8270"/><text x="402" y="124" fill="#CBBFA4">[2] yurish → Qahramon.yurish</text>
         <rect x="390" y="136" width="260" height="34" fill="rgba(96,165,250,.15)" stroke="#60A5FA"/><text x="402" y="158" fill="#60A5FA">[3] olovSochish → Sehrgar...</text>
-        <text x="40" y="190" fill="#8E8270" font-size="12">q.hujum() → q в таблице классов объекта [1]-категория независимо от класса индекс одинаковый</text>
+        <text x="40" y="190" fill="#8E8270" font-size="12">q.hujum() → «ячейка [1] в таблице класса объекта q» — какой бы ни был класс, индекс один и тот же</text>
       </g>
     </svg>
-    <figcaption><b>Рисунок 5.1 .</b> Оверрайд заменяет ячейку vtable; новый метод добавляется в конец таблицы. (Упрощенная схема содержит все методы объекта в настоящей таблице.)</figcaption>
+    <figcaption><b>Рис. 5.1.</b> Переопределение заменяет ячейку в vtable; новый метод добавляется в конец таблицы. (Упрощённая схема: в настоящей таблице есть также все методы Object.)</figcaption>
   </figure>
 
-  <h3>В C# и C++: virtual необязательно</h3>
-  <p>В Java методы являются виртуальными по умолчанию. В C# и C++ это наоборот: метод является только <code>virtual</code> В C# вы можете использовать метод преемника <code>override</code> не с <code>new</code> это новый метод, который называется "скрывающий" и решает тип ссылки:</p>
+  <h3>В C# и C++: virtual — по желанию</h3>
+  <p>В Java методы по умолчанию виртуальные. В C# и C++ наоборот: метод связывается динамически, только если помечен как <code>virtual</code>. Если в C# наследник пишет метод не с <code>override</code>, а с <code>new</code>, это новый, «скрывающий» метод, и всё решает тип ссылки:</p>
 <pre class="code"><span class="code-cap">Program.cs (C# 9+, top-level statements)</span>Ota o = <span class="tk">new</span> Bola();
 <span class="tb">System</span>.<span class="tb">Console</span>.WriteLine(o.A());   <span class="tc">// virtual + override: dinamik</span>
 <span class="tb">System</span>.<span class="tb">Console</span>.WriteLine(o.B());   <span class="tc">// virtual emas, new: statik</span>
@@ -1161,14 +1161,14 @@ Bola maydoni</pre></div>
     <span class="tk">public</span> <span class="tk">override</span> <span class="tk">string</span> A() =&gt; <span class="ts">"Bola.A"</span>;
     <span class="tk">public</span> <span class="tk">new</span> <span class="tk">string</span> B() =&gt; <span class="ts">"Bola.B"</span>;
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>dotnet run результат</span></div><pre>Bola.A
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>dotnet run — результат</span></div><pre>Bola.A
 Ota.B</pre></div>
-  <div class="table-wrap"><div class="cap">Таблица 5.3 Динамическая связь по языкам</div>
+  <div class="table-wrap"><div class="cap">Таблица 5.3. Динамическое связывание — по языкам</div>
   <table><thead><tr><th></th><th>Java</th><th>С#</th><th>С++</th><th>Python</th></tr></thead><tbody>
-    <tr><td>Методы по умолчанию</td><td>virtual</td><td>не виртуальный</td><td>не виртуальный</td><td>всегда динамично</td></tr>
-    <tr><td>Динамично</td><td>(удаление: <code>final</code>)</td><td><code>virtual</code> + <code>override</code></td><td><code>virtual</code> (+ <code>override</code>, C++11)</td><td>—</td></tr>
-    <tr><td>Время проверки</td><td>в компиляции (тип ссылки)</td><td>kompilyatsiyada</td><td>kompilyatsiyada</td><td>только в рабочее время</td></tr>
-    <tr><td>Если метод отсутствует</td><td>ошибка компиляции</td><td>ошибка компиляции</td><td>ошибка компиляции</td><td><code>AttributeError</code> во время работы</td></tr>
+    <tr><td>Методы по умолчанию</td><td>virtual</td><td>не виртуальные</td><td>не виртуальные</td><td>всегда динамические</td></tr>
+    <tr><td>Как сделать динамическим</td><td>— (отключить: <code>final</code>)</td><td><code>virtual</code> + <code>override</code></td><td><code>virtual</code> (+ <code>override</code>, C++11)</td><td>—</td></tr>
+    <tr><td>Когда проверяется</td><td>при компиляции (тип ссылки)</td><td>kompilyatsiyada</td><td>kompilyatsiyada</td><td>только во время выполнения</td></tr>
+    <tr><td>Если метода нет</td><td>ошибка компиляции</td><td>ошибка компиляции</td><td>ошибка компиляции</td><td><code>AttributeError</code> во время выполнения</td></tr>
   </tbody></table></div>
 
   <p>В Python каждый вызов метода — это настоящий <b>поиск во время выполнения</b>: когда написано <code>obj.hujum</code>, Python ищет метод по <code>type(obj).__mro__</code>. Попробуйте повторить это «вручную»:</p>
@@ -1210,8 +1210,8 @@ print("Haqiqiy Python bilan bir xilmi?", qidir(p, "hujum") == p.hujum())
   </script></div>
 
   <div class="boss">
-    <h3>Мини-задание: Время доставки винограда</h3>
-    <p>Старший класс <code>Kuryer</code> готовые: <code>vaqt(km)</code> Метод рассчитывает 4 минуты на 1 км. <code>Velokuryer</code> (1 км 3 минуты) и <code>Avtokuryer</code> (всегда +10 минут загрузки и 1 км 2 минуты). Водитель выбирает соответствующий объект для каждой заявки , а затем <b>один полиморфный вызов</b> Используйте if-цепь только для создания объекта, а не для измерения времени! <span class="xp">+ 40 ОК</span></p>
+    <h3>Мини-задание: время доставки Uzum</h3>
+    <p>Родительский класс <code>Kuryer</code> готов: метод <code>vaqt(km)</code> считает 4 минуты на 1 км. Напишите двух наследников: <code>Velokuryer</code> (1 км — 3 минуты) и <code>Avtokuryer</code> (всегда +10 минут на погрузку и 1 км — 2 минуты). Управляющий код для каждого заказа выбирает нужный объект и выводит время <b>одним полиморфным вызовом</b>. Цепочку if используйте только при создании объекта, но не при расчёте времени! <span class="xp">+40 XP</span></p>
     <div class="w-py" id="py-4" data-title="Polimorfik kuryerlar" data-stdin="3\npiyoda 5\nvelo 5\navto 5" data-rows="20">
     <script type="text/plain" class="kod">
 class Kuryer:
@@ -1260,13 +1260,13 @@ for _ in range(n):
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td>Отличить перегрузку только по типу возврата</td><td><i>Метод ... уже определен</i></td><td>различить количество или тип параметров</td></tr>
-    <tr><td>Случайная перегрузка вместо замены (<code>equals(Qahramon q)</code> замены <code>equals(Object o)</code> необходимый)</td><td>коллекции не вызывают ваши equals</td><td><code>@Override public boolean equals(Object o)</code></td></tr>
-    <tr><td>Вызов метода преемника через родительскую ссылку</td><td><i>не может найти символ</i></td><td>вывести метод на правую сторону или <code>instanceof</code> проверяйте с cast</td></tr>
-    <tr><td>Проверка downcasting</td><td>во время работы <code>ClassCastException</code></td><td><code>if (q instanceof Sehrgar s)</code></td></tr>
-    <tr><td>Ожидать , что статический метод или поле будет работать полиморфно</td><td>версия родителя работает</td><td>полиморфизм только в instance-методах</td></tr>
-    <tr><td>За каждый вид <code>if (q instanceof …)</code> цепь</td><td>коды должны изменяться повсюду при добавлении нового типа</td><td>перезаписать метод и просто <code>q.metod()</code> вызвать</td></tr>
-    <tr><td>В C# <code>virtual</code> забыты</td><td>преемник не работает через родительскую ссылку</td><td>в отцовском <code>virtual</code>, наследнику <code>override</code></td></tr>
+    <tr><td>Различать перегрузки только по типу возвращаемого значения</td><td><i>method … is already defined</i></td><td>различайте число или типы параметров</td></tr>
+    <tr><td>Случайная перегрузка вместо переопределения (вместо <code>equals(Qahramon q)</code> нужен был <code>equals(Object o)</code>)</td><td>коллекции не вызывают ваш equals()</td><td><code>@Override public boolean equals(Object o)</code></td></tr>
+    <tr><td>Вызов метода наследника через ссылку родителя</td><td><i>cannot find symbol</i></td><td>вынесите метод в родителя или проверьте через <code>instanceof</code> и приведите тип</td></tr>
+    <tr><td>Downcasting без проверки</td><td><code>ClassCastException</code> во время выполнения</td><td><code>if (q instanceof Sehrgar s)</code></td></tr>
+    <tr><td>Ожидать, что static-метод или поле «работают полиморфно»</td><td>срабатывает версия родителя</td><td>полиморфизм — только у instance-методов</td></tr>
+    <tr><td>Цепочка <code>if (q instanceof …)</code> для каждого типа</td><td>при добавлении нового типа нужно менять код повсюду</td><td>переопределите метод и просто вызывайте <code>q.metod()</code></td></tr>
+    <tr><td>В C# забыли <code>virtual</code></td><td>версия наследника не срабатывает через ссылку родителя</td><td><code>virtual</code> в родителе, <code>override</code> в наследнике</td></tr>
   </tbody></table></div>
   <div class="w-py" id="py-5" data-bug data-title="Bug hunt: if-zanjirdan polimorfizmga" data-desc="Этот код работает, но он плохой: функция maydon() проверяет каждый вид фигуры через if и неправильно работает для Uchburchak. Напишите в каждом классе свой метод maydon() и замените цепочку if в функции одним полиморфным вызовом. Тест проверяет результаты." data-stdin="4\n3\n6">
   <script type="text/plain" class="kod">
@@ -1323,12 +1323,12 @@ for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4><ol>
-    <li>Полиморфизм одно имя, много действий. Compile-time: overloading. Run-time: overriding + родительская ссылка.</li>
-    <li>Перегрузка: одно название, разные параметры; вид возвращения не учитывается.</li>
-    <li>Компилятор <b>к типу ссылки</b> проверяет, есть ли он; JVM <b>на тип объекта</b> и выбирает версию.</li>
-    <li>В Java методы инстанций виртуальны; статические, частные методы и поля связаны статически.</li>
-    <li>В C#/C++: <code>virtual</code> + <code>override</code> Python: всё динамично, Duck typing.</li>
-    <li>Вместо строки if/instanceof вызовите метод, который был перезаписан.</li>
+    <li>Полиморфизм — одно имя, много вариантов поведения. Compile-time: overloading. Run-time: overriding + ссылка родителя.</li>
+    <li>Overload: имя одно, параметры разные; тип возвращаемого значения не учитывается. Выбор: точное/расширение → boxing → varargs.</li>
+    <li>Компилятор по <b>типу ссылки</b> проверяет, есть ли метод; JVM по <b>типу объекта</b> выбирает версию.</li>
+    <li>В Java instance-методы виртуальные; static-, private-методы и поля связываются статически.</li>
+    <li>C#/C++: нужны <code>virtual</code> + <code>override</code>. Python: всё динамическое, duck typing.</li>
+    <li>Вместо цепочки if/instanceof вызывайте переопределённый метод.</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-telefon:</span><b>Кнопка «Поделиться»</b>В Android каждое приложение по-своему выполняет один и тот же запрос «share» — полиморфизм времени выполнения.</div>
@@ -1366,52 +1366,52 @@ for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Что такое полиморфизм?</summary><p>Возможность вызвать различные действия с помощью одного имени. компиляционное время (перезагрузка, перезагрузка операторов) и время выполнения (оверрайдинг + отцовский тип ссылки).</p></details>
-    <details class="qa"><summary>Определите разницу между перегрузкой и перезагрузкой.</summary><p>Overloading одно название в одном классе, разные параметры; выбирается при компиляции.</p></details>
-    <details class="qa"><summary>В каком порядке Java ищет опцию перегрузки?</summary><p>1) точное совпадение или примитивное расширение; 2) boxing/unboxing; 3) varargs. ambiguous ошибка при наличии нескольких равнозначных вариантов на одном этапе.</p></details>
-    <details class="qa"><summary>Что такое тип ссылки и тип объекта?</summary><p>Тип ссылки Объявленный тип переменной (для проверки на компиляторе). Истинный класс , созданный с типом объекта new (для выбора метода JVM).</p></details>
-    <details class="qa"><summary>Как работает динамическое связывание?</summary><p>Компилятор проверяет наличие метода в виде ссылки; во время выполнения вызовов он получает конкретную реализацию метода из vtable класса объекта JVM.</p></details>
-    <details class="qa"><summary>Что в Java не подключается динамически?</summary><p>static методы (hiding), private методы, поля и выбор опции overload. final методы не могут быть перезаписаны.</p></details>
-    <details class="qa"><summary>Что такое "upcasting" и "downcasting"?</summary><p>Upcasting передача наследующего объекта родительской ссылке (автоматическая, безопасная). Downcasting перевод родительской ссылки в тип преемника (определенный cast, неверный - ClassCastException); проверка instanceof.</p></details>
-    <details class="qa"><summary>Какова роль ключевых слов virtual, override и new в C#?</summary><p>позволяет перезаписать метод virtual ; override - это динамическая переписка; new - новый метод , скрывающий родительский метод (родительская версия работает через родительскую ссылку).</p></details>
-    <details class="qa"><summary>Чем полиморфизм в Python отличается от Java?</summary><p>В Python наличие метода проверяется только в рабочее время, общий родительский класс необязателен (duck typing); вместо перегрузки используются неактивные значения, *args или singledispatch.</p></details>
-    <details class="qa"><summary>Как полиморфизм делает код расширяемым?</summary><p>Клиентский код работает с родительским типом (или интерфейсом); для добавления нового типа необходимо только написать новый класс-наследник, без изменения существующих if-цепей.</p></details>
+    <details class="qa"><summary>Что такое полиморфизм? Какие бывают его виды?</summary><p>Возможность вызывать разное поведение под одним именем. Compile-time (overloading, перегрузка операторов) и run-time (overriding + ссылка родительского типа). Есть ещё параметрический полиморфизм (generics) — в 9-й лекции.</p></details>
+    <details class="qa"><summary>Назовите разницу между overloading и overriding.</summary><p>Overloading — одно имя и разные параметры в одном классе; выбирается при компиляции. Overriding — переписывание с той же сигнатурой в наследнике; выбирается во время выполнения по типу объекта.</p></details>
+    <details class="qa"><summary>В каком порядке Java ищет вариант перегрузки?</summary><p>1) точное совпадение или расширение примитива; 2) boxing/unboxing; 3) varargs. Если на одном этапе несколько равно подходящих вариантов — ошибка «ambiguous».</p></details>
+    <details class="qa"><summary>Что такое тип ссылки и тип объекта?</summary><p>Тип ссылки — тип, с которым объявлена переменная (для проверки компилятором). Тип объекта — фактический класс, созданный через new (для выбора метода JVM).</p></details>
+    <details class="qa"><summary>Как работает dynamic binding?</summary><p>Компилятор проверяет, есть ли метод в типе ссылки; во время выполнения JVM берёт из vtable класса объекта конкретную реализацию метода и вызывает её.</p></details>
+    <details class="qa"><summary>Что в Java не связывается динамически?</summary><p>static-методы (hiding), private-методы, поля и выбор варианта перегрузки. А final-методы переопределить нельзя.</p></details>
+    <details class="qa"><summary>Что такое upcasting и downcasting? Что из них опасно?</summary><p>Upcasting — присваивание объекта наследника ссылке родителя (автоматически, безопасно). Downcasting — приведение ссылки родителя к типу наследника (явный cast, при ошибке ClassCastException); нужно проверять через instanceof.</p></details>
+    <details class="qa"><summary>Каково назначение ключевых слов virtual, override и new в C#?</summary><p>virtual — разрешает переопределять метод; override — динамическое переопределение; new — новый метод, скрывающий метод родителя (через ссылку родителя работает версия родителя).</p></details>
+    <details class="qa"><summary>Чем полиморфизм в Python отличается от Java?</summary><p>В Python наличие метода проверяется только во время выполнения, общий родительский класс не обязателен (duck typing); вместо overloading используют значения по умолчанию, *args или singledispatch.</p></details>
+    <details class="qa"><summary>Как полиморфизм делает код расширяемым?</summary><p>Клиентский код работает с родительским типом (или интерфейсом); чтобы добавить новый тип, пишут только новый класс-наследник — менять существующие цепочки if не нужно.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Method overloading и overriding</b> (4 часа). Напишите программу на Java по вашему варианту и сравните ее с версией Python.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Method overloading и overriding»</b> (4 часа). Напишите программу на Java по своему варианту и сравните результат с версией на Python.</p>
   <ol class="num-list">
-    <li>Напишите как минимум 3 варианта метода с перегрузкой (различить по количеству и типу параметров) и объясните, когда выберите каждый из них.</li>
-    <li>Запишите родительский класс и не менее 3 наследников; один метод для всех <code>@Override</code> Сделайте это.</li>
-    <li>Выполните один полиморфический вызов в цикле, сохраняя различные объекты в массиве типа отца.</li>
-    <li>Отобразите хотя бы одну из ловушек: статический метод или выбор поля по типу ссылки.</li>
-    <li>Напишите ту же программу в Python (используйте значение тишины или singledispatch вместо перегрузки).</li>
+    <li>Напишите метод не менее чем с 3 вариантами перегрузки (различающимися числом и типами параметров) и поясните, когда выбирается каждый вариант.</li>
+    <li>Напишите родительский класс и не менее 3 наследников; во всех переопределите один метод с <code>@Override</code>.</li>
+    <li>Сохраните разные объекты в массиве родительского типа и сделайте в цикле один полиморфный вызов. Приложите вывод консоли.</li>
+    <li>Продемонстрируйте хотя бы одну «ловушку»: выбор static-метода или поля по типу ссылки.</li>
+    <li>Напишите эту же программу на Python (вместо overloading — значения по умолчанию или singledispatch).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Kalkulyator: qosh(int,int), qosh(double,double), qosh(int...); Amal → Qoshish, Ayirish, Kopaytirish, override: bajar().","Taksi: narx(km), narx(km, tun), narx(km, tun, promokod); Tarif → Ekonom, Komfort, Biznes, override: narx().","Kutubxona: qidir(String nom), qidir(int yil), qidir(String muallif, int yil); Nashr → Kitob, Jurnal, Gazeta, override: tavsif().","Bank: otkaz(summa), otkaz(summa, valyuta), otkaz(summa, valyuta, izoh); Karta → Uzcard, Humo, Visa, override: komissiya().","Geometriya: perimetr(a), perimetr(a,b), perimetr(a,b,c); Shakl → Kvadrat, Togrtortburchak, Uchburchak, override: yuza().","O‘yin: hujum(), hujum(int kuch), hujum(String qurol); Qahramon → Ritsar, Jodugar, Ovchi, override: maxsusQobiliyat().","Bildirishnoma: yubor(String), yubor(String, int ustuvorlik), yubor(String...); Kanal → SMS, Email, Telegram, override: yubor().","Mahsulot: chegirma(), chegirma(int foiz), chegirma(int foiz, boolean talaba); Mahsulot → Kitob, Kiyim, Texnika, override: narx().","Harorat: konvert(double c), konvert(double c, char shkala), konvert(int... qiymatlar); Datchik → Ichki, Tashqi, Suv, override: olchash().","Transport: yolHaqi(), yolHaqi(int zona), yolHaqi(int zona, boolean imtiyoz); Transport → Metro, Avtobus, Taksi, override: yolHaqi().","Media: ijro(String fayl), ijro(String fayl, int boshlash), ijro(String... royxat); Fayl → MP3, MP4, WAV, override: ijro().","Xodim: oylik(), oylik(int bonus), oylik(int bonus, int soat); Xodim → Dasturchi, Menejer, Stajyor, override: oylik()."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Варианты перегрузки верны, выбор каждого из них объяснен</td><td>1</td></tr>
-    <tr><td>Оверрайд (@Override) и полиморфный цикл, результат приложен с консоли</td><td>2</td></tr>
-    <tr><td>Демонстрация и объяснение ловушки (статическая/площадка)</td><td>1</td></tr>
-    <tr><td>Версия Python и сравнение двух языков</td><td>1</td></tr>
+    <tr><td>Варианты перегрузки верны, выбор каждого объяснён</td><td>1</td></tr>
+    <tr><td>Переопределение (с @Override) и полиморфный цикл работают, результат из консоли приложен</td><td>2</td></tr>
+    <tr><td>Демонстрация «ловушки» (static/поле) и её объяснение</td><td>1</td></tr>
+    <tr><td>Версия на Python и сравнение двух языков</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Полиморфизм</b>Одно имя много действий; вызывание метода вместо цепочки слов.</div>
-    <div><b>Время сбора</b>Перезагрузка: компилятор выбирает по типам аргументов (определенный → расширенный → boxing → varargs).</div>
-    <div><b>Время выполнения</b>Оверрайдинг + апкастинг: JVM выбирает объект в зависимости от типа.</div>
-    <div><b>Два этапа</b>Компилятор проверяет тип ссылки, выбирает версию из типа объекта JVM.</div>
-    <div><b>Виртуальный метод</b>В Java методы инстанции виртуальны; static, private и поля статичны.</div>
-    <div><b>vtable</b>Оверрайд заменяет ячейку в таблице преемника быстро вызов.</div>
+    <div><b>Полиморфизм</b>Одно имя — много вариантов поведения; вызов метода вместо цепочек if.</div>
+    <div><b>Compile-time</b>Overloading: компилятор выбирает по типам аргументов (точное → расширение → boxing → varargs).</div>
+    <div><b>Run-time</b>Overriding + upcasting: JVM выбирает по типу объекта.</div>
+    <div><b>Два этапа</b>Компилятор проверяет тип ссылки, JVM выбирает версию по типу объекта.</div>
+    <div><b>Виртуальный метод</b>В Java instance-методы виртуальные; static, private и поля — статические.</div>
+    <div><b>vtable</b>Переопределение заменяет ячейку в таблице наследника — вызов быстрый.</div>
     <div><b>C# / C++</b><code>virtual</code> + <code>override</code> обязательны; <code>new</code> — сокрытие.</div>
-    <div><b>Python</b>Все динамическое, Duck typing; безымянные значения вместо перегрузки и singledispatch.</div>
+    <div><b>Python</b>Всё динамическое, duck typing; вместо overloading — значения по умолчанию и singledispatch.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "oyd", "title": "Working with files", "lead": "Even if you close the game and start it again, your hero stays at level 7, Telegram remembers your chat history, and HEMIS does not lose grades. The reason is that the data is stored not in RAM but in a <b>file</b>. Today you will learn to write and read files with Java’s modern <code>java.nio.file</code> API (<code>Path</code>, <code>Files</code>) and the classic <code>BufferedReader</code>/<code>BufferedWriter</code>, to catch file errors, see inside <code>readLine()</code> in the “File pointer” animator, and complete 7 tasks in the browser with Python’s <code>open()</code>, <code>with</code>, <code>csv</code> and <code>io.StringIO</code>.", "duration": "2 academic hours (80 minutes)", "goals": ["With the Path and Files classes, you can create, overwrite, end-add, and read files", "you can use the BufferedReader.readLine() loop (null means end of file) and BufferedWriter.newLine() inside try-with-resources", "You can capture file exceptions such as NoSuchFileException, IOException and give a clear message to the user", "can you explain the UTF-8 problem and the change in Java 18", "You can read and analyze CSV data by writing to a file", "you can complete file tasks in Python with the open() modes (r, w, a, x), with, csv, json and io.StringIO"], "plan": ["Working with files"], "file": "10_Fayllar_bilan_ishlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "oyd", "title": "File operations", "lead": "Even if you close the game and start it again, your hero stays at level 7, Telegram remembers your chat history, and HEMIS does not lose grades. The reason is that the data is stored not in RAM but in a <b>file</b>. Today you will learn to write and read files with Java’s modern <code>java.nio.file</code> API (<code>Path</code>, <code>Files</code>) and the classic <code>BufferedReader</code>/<code>BufferedWriter</code>, to catch file errors, see inside <code>readLine()</code> in the “File pointer” animator, and complete 7 tasks in the browser with Python’s <code>open()</code>, <code>with</code>, <code>csv</code> and <code>io.StringIO</code>.", "duration": "2 academic hours (80 minutes)", "goals": ["create, overwrite, append to and fully read files with the Path and Files classes", "use the BufferedReader.readLine() loop (null means end of file) and BufferedWriter.newLine() inside try-with-resources", "catch file exceptions such as NoSuchFileException and IOException and give the user a clear message", "explain the problem of text encoding (UTF-8) and the change introduced in Java 18", "write data in CSV form to a file, read it back and analyse it", "complete file tasks in Python with the open() modes (r, w, a, x), with, csv, json and io.StringIO"], "plan": ["File operations"], "file": "10_Fayllar_bilan_ishlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>Object-Oriented Programming Languages</span></a>
@@ -652,7 +652,7 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Lab work · OOP · Java and C#</span>
-  <h1>Working with files</h1>
+  <h1>File operations</h1>
   <p class="lead">Even if you close the game and start it again, your hero stays at level 7, Telegram remembers your chat history, and HEMIS does not lose grades. The reason is that the data is stored not in RAM but in a <b>file</b>. Today you will learn to write and read files with Java’s modern <code>java.nio.file</code> API (<code>Path</code>, <code>Files</code>) and the classic <code>BufferedReader</code>/<code>BufferedWriter</code>, to catch file errors, see inside <code>readLine()</code> in the “File pointer” animator, and complete 7 tasks in the browser with Python’s <code>open()</code>, <code>with</code>, <code>csv</code> and <code>io.StringIO</code>.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lab work 10</b></span>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">10</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>With the Path and Files classes, you can create, overwrite, end-add, and read files</li><li>you can use the BufferedReader.readLine() loop (null means end of file) and BufferedWriter.newLine() inside try-with-resources</li><li>You can capture file exceptions such as NoSuchFileException, IOException and give a clear message to the user</li><li>can you explain the UTF-8 problem and the change in Java 18</li><li>You can read and analyze CSV data by writing to a file</li><li>you can complete file tasks in Python with the open() modes (r, w, a, x), with, csv, json and io.StringIO</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Working with files</li></ol></div></div><div class="pyto"><p>Three rules for working with a file: <b>1)</b> always <code>try (...)</code> / <code>with</code> file must be closed; <b>2)</b> specify the encoding UTF-8; <b>3)</b> Do not trust that the file exists <code>NoSuchFileException</code> I'm going to wait.</p></div></section>
-<div class="hook"><b class="q">What happens when the Save button is pressed?</b><p>In an RPG game, you click "Save". Within a second, the character's name, rank, gold and inventory are written to a small file on disk. Tomorrow, the game will read this file and restore everything. What if the file is deleted? Or what if the sweat disappears while writing it? Or what if there is a - sign in Uzbek ? in the file? Working with files is not just about writing and reading, it's also about being prepared for these surprises.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>create, overwrite, append to and fully read files with the Path and Files classes</li><li>use the BufferedReader.readLine() loop (null means end of file) and BufferedWriter.newLine() inside try-with-resources</li><li>catch file exceptions such as NoSuchFileException and IOException and give the user a clear message</li><li>explain the problem of text encoding (UTF-8) and the change introduced in Java 18</li><li>write data in CSV form to a file, read it back and analyse it</li><li>complete file tasks in Python with the open() modes (r, w, a, x), with, csv, json and io.StringIO</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>File operations</li></ol></div></div><div class="pyto"><p>Three rules for working with files: <b>1)</b> always use <code>try (...)</code> / <code>with</code> — the file must get closed; <b>2)</b> state the encoding explicitly — UTF-8; <b>3)</b> do not trust that “the file exists” — expect <code>NoSuchFileException</code>.</p></div></section>
+<div class="hook"><b class="q">What happens when you press the “Save” button?</b><p>You pressed “Save” in an RPG game. Within a second the hero’s name, level, gold and inventory were written to a small file on disk. Tomorrow the game reads this file and restores everything. But what if the file is deleted? Or the power goes out while writing? Or the Uzbek character «‘» turns into «?» in the file? Working with files is not only writing and reading, but also being ready for such surprises.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -684,41 +684,41 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>Lab work procedure</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p style="margin:0">Create, write, end and read text files (<code>Files</code>, <code>BufferedReader</code>, <code>BufferedWriter</code>), file paths and exception handling skills; doing the same in Python.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">The computer, <b>JDK 17 and over</b>The Python widgets in the browser can be used to edit a file by using either Notepad++ or VS Code . <b>in virtual memory</b> writes to the file system: they are stored until the page is updated.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p style="margin:0">Developing the skills of creating, writing, appending to and reading text files in Java (<code>Files</code>, <code>BufferedReader</code>, <code>BufferedWriter</code>), working with file paths and handling file exceptions; performing the same operations in Python.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">A computer, <b>JDK 17+</b>, IntelliJ IDEA / VS Code, a text editor (Notepad++ or VS Code — to view the file encoding). The Python widgets in the browser write files to a file system in <b>virtual memory</b>: they are kept until the page is reloaded.</p></div>
   </div>
   <h3>Procedure</h3>
   <ol class="num-list">
-    <li>Read the theory note, remember try-with-resources in paper 7.</li>
-    <li>Perform three sample tasks in the IDE; find the created files in your project folder and open them in an editor.</li>
-    <li>Select all three files in the File Viewer animator <code>readLine()</code> and <code>read()</code> Read the article "What Does It Mean?"</li>
-    <li>Do the testing predictively.</li>
-    <li>Perform 7 independent tasks and the Boss level in Python.</li>
+    <li>Read the theory note and recall try-with-resources from Lecture 7.</li>
+    <li>Do the three worked examples in your IDE; find the created files in the project folder and open them in an editor.</li>
+    <li>In the “File pointer” animator, read through all three files with <code>readLine()</code> and <code>read()</code>.</li>
+    <li>Do the trial exercises by predicting first.</li>
+    <li>Complete the 7 independent tasks and the “Boss level” in Python.</li>
     <li>Submit the report to the lesson post on Discord.</li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
     <li data-pts="1">Title page, work objective, the project’s current folder (the result of <code>Path.of("").toAbsolutePath()</code>)</li>
-    <li data-pts="2">Sample assignment code, console output and the appearance of generated files in the editor</li>
-    <li data-pts="1">Reading a file that is not present: results for caught and uncaught states</li>
-    <li data-pts="1">Experience opening a file with Uzbek text in UTF-8 and other encodings (screenshot)</li>
+    <li data-pts="2">Code of the worked examples, console output and the created files as seen in an editor</li>
+    <li data-pts="1">An experiment with reading a non-existent file: the output when the error is caught and when it is not</li>
+    <li data-pts="1">An experiment with opening a file with Uzbek text in UTF-8 and in another encoding (screenshot)</li>
     <li data-pts="2">Independent tasks (Python code and test results)</li>
-    <li data-pts="1">Summary: When to select Files.readAllLines and BufferedReader (sentence 57)</li>
+    <li data-pts="1">Conclusion: when to choose Files.readAllLines and when BufferedReader (5–7 sentences)</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 10.1 - Basic ways to work with a file in Java</div>
-  <table><thead><tr><th>Task</th><th>Short method (<code>Files</code>)</th><th>Flow mode (for large files)</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">Table 10.1. The main ways of working with files in Java</div>
+  <table><thead><tr><th>Task</th><th>Short way (<code>Files</code>)</th><th>Stream way (for large files)</th></tr></thead><tbody>
     <tr><td>Read the whole file</td><td><code>Files.readString(p)</code> (Java 11)</td><td>—</td></tr>
-    <tr><td>List of rows</td><td><code>Files.readAllLines(p)</code></td><td><code>BufferedReader.readLine()</code> cyclic or <code>Files.lines(p)</code></td></tr>
-    <tr><td>Write (rewrite)</td><td><code>Files.writeString(p, s)</code>, <code>Files.write(p, qatorlar)</code></td><td><code>Files.newBufferedWriter(p)</code></td></tr>
+    <tr><td>List of lines</td><td><code>Files.readAllLines(p)</code></td><td>a <code>BufferedReader.readLine()</code> loop or <code>Files.lines(p)</code></td></tr>
+    <tr><td>Write (overwrite)</td><td><code>Files.writeString(p, s)</code>, <code>Files.write(p, qatorlar)</code></td><td><code>Files.newBufferedWriter(p)</code></td></tr>
     <tr><td>Append to the end</td><td><code>Files.writeString(p, s, StandardOpenOption.APPEND)</code></td><td><code>newBufferedWriter(p, CREATE, APPEND)</code></td></tr>
-    <tr><td>Whether / Size / Delete</td><td><code>Files.exists(p)</code>, <code>Files.size(p)</code>, <code>Files.deleteIfExists(p)</code></td><td></td></tr>
+    <tr><td>Exists / size / delete</td><td><code>Files.exists(p)</code>, <code>Files.size(p)</code>, <code>Files.deleteIfExists(p)</code></td><td></td></tr>
     <tr><td>Folder</td><td><code>Files.createDirectories(p)</code>, <code>Files.list(p)</code></td><td></td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Encoding: specify UTF-8</span><p><code>Files</code> methods of the class are silent <b>always UTF-8</b> It's the oldest <code>FileReader</code>/<code>FileWriter</code> and Java up to (and including) 17 gets the standard encoding of the operating system In Windows, this is often not UTF-8, and 'o characters can be corrupted. <code>new FileReader(f, StandardCharsets.UTF_8)</code> or <code>Files</code> and methods.</p></div>
+  <div class="callout warn"><span class="ct">Encoding: state UTF-8 explicitly</span><p>The methods of the <code>Files</code> class <b>always use UTF-8</b> by default. The old <code>FileReader</code>/<code>FileWriter</code>, however, up to Java 17 (including 17) take the operating system’s default encoding — on Windows this is often not UTF-8, and the «o‘» characters may get corrupted. Since Java 18 (JEP 400) the default encoding is UTF-8 everywhere. The reliable way: <code>new FileReader(f, StandardCharsets.UTF_8)</code> or the <code>Files</code> methods.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"<code>Path.of(\"save.txt\")</code> yozilishi bilan disk’da fayl yaratiladi.","a":false,"e":"Path — faqat manzil. Faylni <code>Files.writeString</code>, <code>Files.createFile</code> kabi metodlar yaratadi."},
    {"s":"<code>readLine()</code> fayl oxirida bo‘sh satr <code>\"\"</code> qaytaradi.","a":false,"e":"At the end of file <code>null</code>. Blank row indicates that the file actually has an empty row."},
@@ -727,17 +727,17 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Working with files" data-sub="Lab 10">
-  <h2>Working with files</h2>
-  <p class="lead-p">Three sample tasks. The Java application creates a file in the project's current folder and the results will be exactly as shown. Each is followed by a working copy of Python.</p>
+<section class="sec" data-toc="File operations" data-sub="Lab 10">
+  <h2>File operations</h2>
+  <p class="lead-p">Three worked examples. The Java programs create files in the project’s current folder — the results will be exactly as shown. Each is followed by a working Python version.</p>
 
-  <h3>Sample assignment 1 . Save and load the game</h3>
-  <p><b>Condition:</b> two heroes <code>ism;daraja;oltin</code> as follows <code>save.txt</code> The first one creates a file, the second one adds an to the end.</p>
+  <h3>Worked example 1. Saving and loading a game</h3>
+  <p><b>Task:</b> write two heroes to <code>save.txt</code> in the <code>ism;daraja;oltin</code> form: the first by creating the file, the second by appending to the end. Then read the file, print each line nicely and show the file size.</p>
   <ol class="steps">
-    <li><div class="st-title">Writing</div><p><code>Files.writeString(fayl, matn)</code> creates a file if it doesn't exist <b>cleaned</b> I'm going to write it.</p></li>
-    <li><div class="st-title">Adding</div><p>The third argument <code>StandardOpenOption.APPEND</code> Saves and overwrites existing text.</p></li>
-    <li><div class="st-title">Read and sort</div><p><code>Files.readAllLines</code> → <code>List&lt;String&gt;</code>each row; <code>split(";")</code> It's divided into columns.</p></li>
-    <li><div class="st-title">throws IOException</div><p>All of them <code>Files</code> methods checked <code>IOException</code> can fire; in this example , it <code>main</code> We had a headline that said, "We're not going to do this.</p></li>
+    <li><div class="st-title">Writing</div><p><code>Files.writeString(fayl, matn)</code> creates the file if it does not exist, and if it does, <b>clears it</b> and writes.</p></li>
+    <li><div class="st-title">Adding</div><p>The third argument <code>StandardOpenOption.APPEND</code> keeps the existing text and writes at the end.</p></li>
+    <li><div class="st-title">Reading and splitting</div><p><code>Files.readAllLines</code> → <code>List&lt;String&gt;</code>; each line is split into columns with <code>split(";")</code>.</p></li>
+    <li><div class="st-title">throws IOException</div><p>All <code>Files</code> methods may throw the checked <code>IOException</code>; in this example we declared it in the <code>main</code> header.</p></li>
   </ol>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.io.<span class="tb">IOException</span>;
 <span class="tk">import</span> java.nio.file.*;
@@ -758,12 +758,12 @@ code{color:var(--accent)}
         <span class="tb">System</span>.out.println(<span class="ts">"Hajmi: "</span> + <span class="tb">Files</span>.size(fayl) + <span class="ts">" bayt"</span>);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>The console</span></div><pre>Qatorlar soni: 2
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Console</span></div><pre>Qatorlar soni: 2
 Alpomish — 7-daraja, 1200 oltin
 Barchinoy — 9-daraja, 3400 oltin
 Hajmi: 33 bayt</pre></div>
-  <p>Size: Alpomish;7;1200 15 characters + new row = 16 bytes, Barchinoy;9;3400 16 + 1 = 17 bytes.</p>
-  <div class="w-py" id="py-1" data-title="Python copy: save and upload" data-desc="The file is written to the browser's virtual filesystem. "w" ni "a" ga almashtirib, bir necha marta ishga tushiring — qatorlar soni qanday o‘zgaradi?">
+  <p>Size: «Alpomish;7;1200» is 15 characters + a newline = 16 bytes, «Barchinoy;9;3400» is 16 + 1 = 17 bytes. Total 33. Latin letters and digits take 1 byte each in UTF-8, while characters such as «‘» or «’» take 3 bytes.</p>
+  <div class="w-py" id="py-1" data-title="Python version: saving and loading" data-desc="The file is written to the browser’s virtual file system. "w" ni "a" ga almashtirib, bir necha marta ishga tushiring — qatorlar soni qanday o‘zgaradi?">
   <script type="text/plain" class="kod">
 import os
 
@@ -781,8 +781,8 @@ for q in qatorlar:
 print("Hajmi:", os.path.getsize("save.txt"), "bayt")
   </script></div>
 
-  <h3>Example task 2 - Read in sequence with BufferedReader</h3>
-  <p><b>Condition:</b> digitize the query list file. If it is missing, the program will not crash give a clear message. When you want to delete large files (such as 2 GB log) <code>readAllLines</code> cannot be loaded into memory completely <code>BufferedReader</code> And it only takes one line at a time.</p>
+  <h3>Worked example 2. Reading line by line with BufferedReader</h3>
+  <p><b>Task:</b> print the quest list file with line numbers. If the file does not exist, the program must not crash — it should give a clear message. Large files (for example, a 2 GB log) cannot be loaded entirely into memory with <code>readAllLines</code>, whereas <code>BufferedReader</code> holds only one line at a time.</p>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.io.<span class="tb">BufferedReader</span>;
 <span class="tk">import</span> java.io.<span class="tb">IOException</span>;
 <span class="tk">import</span> java.nio.file.*;
@@ -811,14 +811,14 @@ print("Hajmi:", os.path.getsize("save.txt"), "bayt")
         oqi(<span class="ts">"yoq.txt"</span>);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>The console</span></div><pre>1: Ajdarni top
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Console</span></div><pre>1: Ajdarni top
 2: Sandiqni och
 3: Qishloqqa qayt
 Jami: 3 qator
 Fayl topilmadi: yoq.txt</pre></div>
-  <div class="callout info"><span class="ct"><code>while ((qator = r.readLine()) != null)</code> how does it read?</span><p>Inside brackets first: <code>readLine()</code> the result <code>qator</code> The value of the assignment expression is written to itself. <code>null</code> It's one of the most popular idioms in Java -- remember it.</p></div>
+  <div class="callout info"><span class="ct"><code>while ((qator = r.readLine()) != null)</code> how does it read?</span><p>First the inner parentheses: the result of <code>readLine()</code> is stored in <code>qator</code>. The value of an assignment expression is the assigned value itself, and it is compared with <code>null</code>. This is one of the most famous Java “idioms” — memorize it.</p></div>
 
-  <h3>Laboratory: index of the file</h3>
+  <h3>Laboratory: the file pointer</h3>
   <p>Inside a file there is a “pointer” (cursor): every read moves it forward. Choose a file and press the <code>read()</code> (one character) or <code>readLine()</code> (one line) buttons — on the right you will see <b>exactly what the methods return</b>. <code>↵</code> is the newline character <code>\n</code>.</p>
   <div class="card" id="a10-fp">
     <style>
@@ -839,7 +839,7 @@ Fayl topilmadi: yoq.txt</pre></div>
       #a10-fp .fp-info{margin-top:8px;font-size:.9rem;color:var(--text-2)}
     </style>
     <h4 style="margin-top:0">:ik-hujjat: Inside BufferedReader</h4>
-    <div class="fp-top"><span>The file is:</span><select class="fp-sel"><option value="0">quest.txt (three rows)</option><option value="1">bosh_qatorli.txt</option><option value="2">end with no.txt</option><option value="3">empty.txt (0 bytes)</option></select></div>
+    <div class="fp-top"><span>File:</span><select class="fp-sel"><option value="0">quest.txt (3 lines)</option><option value="1">bosh_qatorli.txt</option><option value="2">oxirida ↵ yo‘q.txt</option><option value="3">bo‘sh.txt (0 bytes)</option></select></div>
     <div class="fp-g">
       <div class="fp-file"></div>
       <div class="fp-log"></div>
@@ -848,8 +848,8 @@ Fayl topilmadi: yoq.txt</pre></div>
     <div class="fp-bar">
       <button class="btn sm primary fp-line" type="button">readLine()</button>
       <button class="btn sm fp-ch" type="button">read()</button>
-      <button class="btn sm fp-all" type="button">▶ while (readLine() != null) cycle</button>
-      <button class="btn sm fp-re" type="button">Reopened</button>
+      <button class="btn sm fp-all" type="button">▶ while (readLine() != null) loop</button>
+      <button class="btn sm fp-re" type="button">↺ Reopen</button>
     </div>
   </div>
   <script>
@@ -888,8 +888,8 @@ Fayl topilmadi: yoq.txt</pre></div>
   })();
   </script>
 
-  <h3>Sample assignment 3 BufferedWriter, folder and CSV analysis</h3>
-  <p><b>Condition:</b> <code>hisobot</code> in the folder <code>ballar.csv</code> Create a file (header + 3 students), then read the file and count all those who scored 86 or higher.</p>
+  <h3>Worked example 3. BufferedWriter, a folder and CSV analysis</h3>
+  <p><b>Task:</b> create the file <code>ballar.csv</code> in the <code>hisobot</code> folder (a header + 3 students), then read the file and count those who scored 86 or higher.</p>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.io.<span class="tb">BufferedWriter</span>;
 <span class="tk">import</span> java.io.<span class="tb">IOException</span>;
 <span class="tk">import</span> java.nio.file.*;
@@ -921,10 +921,10 @@ Fayl topilmadi: yoq.txt</pre></div>
         <span class="tb">System</span>.out.println(<span class="ts">"86 va undan yuqori: "</span> + yuqori + <span class="ts">" ta"</span>);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>The console</span></div><pre>Fayl: ballar.csv, papka: hisobot
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Console</span></div><pre>Fayl: ballar.csv, papka: hisobot
 86 va undan yuqori: 2 ta</pre></div>
-  <p><code>Files.lines</code> lazy reads the rows as stream and leaves the file open, so it's also in try-with-resources. <code>map</code>, <code>filter</code> of the <code>s -&gt; ...</code> lambda expressions; these are studied in detail in lab 13.</p>
-  <div class="w-py" id="py-2" data-title="Python copy of the csv module" data-desc="The csv module handles the most delicate cases, such as a comma and a comma inside of a conjunction. Try adding new students to your database.">
+  <p><code>Files.lines</code> reads the lines lazily as a “stream” (Stream) — the file stays open, so it too goes inside try-with-resources. The <code>s -&gt; ...</code> inside <code>map</code> and <code>filter</code> are lambda expressions; they are studied in detail in Lab work 13.</p>
+  <div class="w-py" id="py-2" data-title="Python version: the csv module" data-desc="The csv module itself handles subtle cases such as commas and commas inside quotation marks. Try adding a new student to the data.">
   <script type="text/plain" class="kod">
 import csv, os
 
@@ -944,12 +944,12 @@ print("86 va undan yuqori:", yuqori, "ta")
 print(open(yol, encoding="utf-8").read())
   </script></div>
 
-  <div class="table-wrap"><div class="cap">Table 10.2 Python open () modes and Java alternatives</div>
-  <table><thead><tr><th>Python</th><th>Meaning</th><th>If the file does not exist</th><th>Java (including<code>Files</code>)</th></tr></thead><tbody>
-    <tr><td><code>"r"</code></td><td>Read (silent)</td><td>File not found error</td><td><code>readAllLines</code>, <code>newBufferedReader</code> file type</td></tr>
-    <tr><td><code>"w"</code></td><td>Clean write</td><td>Creates the</td><td><code>writeString(p, s)</code></td></tr>
-    <tr><td><code>"a"</code></td><td>Append to the end</td><td>Creates the</td><td><code>writeString(p, s, CREATE, APPEND)</code></td></tr>
-    <tr><td><code>"x"</code></td><td>New file only</td><td>Creates (if there is a FileExistsError)</td><td><code>CREATE_NEW</code> (if FileAlreadyExistsException is present)</td></tr>
+  <div class="table-wrap"><div class="cap">Table 10.2. Python open() modes and Java equivalents</div>
+  <table><thead><tr><th>Python</th><th>Meaning</th><th>If the file does not exist</th><th>Java (<code>Files</code>)</th></tr></thead><tbody>
+    <tr><td><code>"r"</code></td><td>Read (default)</td><td>FileNotFoundError</td><td><code>readAllLines</code>, <code>newBufferedReader</code> → NoSuchFileException</td></tr>
+    <tr><td><code>"w"</code></td><td>Overwrite</td><td>Creates it</td><td><code>writeString(p, s)</code></td></tr>
+    <tr><td><code>"a"</code></td><td>Append to the end</td><td>Creates it</td><td><code>writeString(p, s, CREATE, APPEND)</code></td></tr>
+    <tr><td><code>"x"</code></td><td>New file only</td><td>Creates it (FileExistsError if it exists)</td><td><code>CREATE_NEW</code> (FileAlreadyExistsException if it exists)</td></tr>
     <tr><td><code>"rb"</code>, <code>"wb"</code></td><td>Binary (byte) mode</td><td></td><td><code>readAllBytes</code>, <code>write(p, byte[])</code></td></tr>
   </tbody></table></div>
 
@@ -964,9 +964,9 @@ print(open(yol, encoding="utf-8").read())
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">In each of the seven tasks, a program writes to a file and then reads it -- the result is displayed on the screen for testing. <code>with open(..., encoding="utf-8")</code> Please use it.</p>
+  <p class="lead-p">7 tasks: in each, the program first writes to a file and then reads it — the result is printed and the tests check it. The files are created in the browser’s virtual memory. Always use <code>with open(..., encoding="utf-8")</code>.</p>
 
-  <div class="w-py" id="py-3" data-title="1 . The journal of quests" data-desc="In row 1, write n, then n quest names. Write them in the quests.txt file (each on a new line, w mode). Then read the file OVER and number it as 1. name, ending with Total: n quests." data-stdin="3\nAjdarni top\nSandiqni och\nQishloqqa qayt">
+  <div class="w-py" id="py-3" data-title="1. Quest log" data-desc="Line 1 is n, then n quest names. Write them to the file kvestlar.txt (each on a new line, in «w» mode). Then REOPEN the file, read it and print it numbered as «1. nom», with «Jami: n ta kvest» at the end." data-stdin="3\nAjdarni top\nSandiqni och\nQishloqqa qayt">
   <script type="text/plain" class="kod">
 n = int(input())
 kvestlar = [input() for _ in range(n)]
@@ -987,7 +987,7 @@ for i, k in enumerate(oqilgan, 1):
 print(f"Jami: {len(oqilgan)} ta kvest")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="2 . Battle log: a mode" data-desc="First write «=== Jang boshlandi ===» to log.txt with «w». Then append each entered event (until «stop») with a separate with open(..., «a»). At the end print the last 3 lines of the file (all of them if there are fewer than 3) and «Qatorlar: N»." data-stdin="Alpomish hujum qildi\nAjdar olov purkadi\nBarchinoy davoladi\nAjdar yiqildi\nstop">
+  <div class="w-py" id="py-4" data-title="2. Battle log: «a» mode" data-desc="First write «=== Jang boshlandi ===» to log.txt with «w». Then append each entered event (until «stop») with a separate with open(..., «a»). At the end print the last 3 lines of the file (all of them if there are fewer than 3) and «Qatorlar: N»." data-stdin="Alpomish hujum qildi\nAjdar olov purkadi\nBarchinoy davoladi\nAjdar yiqildi\nstop">
   <script type="text/plain" class="kod">
 with open("log.txt", "w", encoding="utf-8") as f:
     f.write("=== Jang boshlandi ===\n")
@@ -1009,7 +1009,7 @@ for q in qatorlar[-3:]:
 print("Qatorlar:", len(qatorlar))
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="3 . CSV statistics of points" data-desc="Write them in a file named (name,ball) balls.csv with csv.writer and then read them out with csv. DictReader: Students: n, Mean: X (1 room accuracy), Highest: name (ball) (first occurrence of on the line)." data-stdin="Aziz,86\nMalika,95\nBobur,71\nstop">
+  <div class="w-py" id="py-5" data-title="3. Score statistics in CSV" data-desc="Lines of «ism,ball» are entered («stop» ends). Write them with csv.writer to the file ballar.csv with a header (ism,ball), then read it with csv.DictReader and print: «Talabalar: n», «O‘rtacha: X» (1 decimal place), «Eng yuqori: ism (ball)» (on a tie — the first encountered)." data-stdin="Aziz,86\nMalika,95\nBobur,71\nstop">
   <script type="text/plain" class="kod">
 import csv
 
@@ -1037,7 +1037,7 @@ eng = max(talabalar, key=lambda t: t[1])
 print(f"Eng yuqori: {eng[0]} ({eng[1]})")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="4. Does the file exist? (FileNotFoundError)" data-desc="The program will clean and re-create the folder a10_papka and write 2 files to it (ready in code). Then you enter a file name on each line (up to stop). For each file, type name: row N; if no file exists name: not found. don't use os.path.exists try/except (just like capturing NoSuchFileException in Java)." data-stdin="quest.txt\nyoq.txt\nbosh.txt\nstop">
+  <div class="w-py" id="py-6" data-title="4. Does the file exist? (FileNotFoundError)" data-desc="The program clears and recreates the «a10_papka» folder and writes 2 files into it (ready in the code). Then a file name is entered on each line (until «stop»). For every file print «nom: N qator»; if the file does not exist — «nom: topilmadi». Do not use os.path.exists — write it with try/except (like catching NoSuchFileException in Java)." data-stdin="quest.txt\nyoq.txt\nbosh.txt\nstop">
   <script type="text/plain" class="kod">
 import os, shutil
 
@@ -1068,9 +1068,9 @@ while (nom := input()) != "stop":
     except FileNotFoundError:
         print(f"{nom}: topilmadi")
   </script></div>
-  <div class="callout note"><span class="ct">Upper and Lowercase</span><p>Virtual file system in the browser (such as Linux) <code>Quest.txt</code> and <code>quest.txt</code> In Windows, they're the same file; in Java it's the same -- it depends on what operating system you have.</p></div>
+  <div class="callout note"><span class="ct">Letter case</span><p>The virtual file system in the browser (like Linux) distinguishes <code>Quest.txt</code> from <code>quest.txt</code>. On Windows they are one file. It is the same in Java — it depends on the operating system.</p></div>
 
-  <div class="w-py" id="py-7" data-title="5 . File of settings: io. StringIO" data-desc="io. StringIO memory file: treated as if it were a file opened with open( (Java' s new BufferedReader ((new StringReader ((s)) equivalent). Gather all the entries up to stop into one StringIO and read them out line by line: discard the rows that start with blank and #, and collate key = value pairs (clearing spaces) into a dictionary. Result: keys in alphabetical order key:value, ending with Changes: n." data-stdin="# o'yin sozlamalari\nqiyinlik = qattiq\n\novoz=70\ntil = uz\nstop">
+  <div class="w-py" id="py-7" data-title="5. Settings file: io.StringIO" data-desc="io.StringIO is a “file” in memory: it is handled like a file opened with open() (the counterpart of Java’s new BufferedReader(new StringReader(s))). Collect the lines entered before «stop» into one StringIO and read it line by line: skip empty lines and lines starting with #, and gather the «kalit = qiymat» pairs (stripping spaces) into a dictionary. Output: «kalit: qiymat» with keys in alphabetical order, and «Sozlamalar: n» at the end." data-stdin="# o'yin sozlamalari\nqiyinlik = qattiq\n\novoz=70\ntil = uz\nstop">
   <script type="text/plain" class="kod">
 import io
 
@@ -1100,7 +1100,7 @@ for k in sorted(sozlama):
 print("Sozlamalar:", len(sozlama))
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="6. wc: line, word, character" data-desc="This is a small copy of the wc command in Linux. Type text up to stop into text.txt, then read from the file: Lines: Q, Words: S, Signs: B (new line characters are not counted, spaces are considered) and extract Longest line: N-line (first on parity)." data-stdin="Alpomish Boysundan chiqdi\nYo'l uzoq edi\nBarchinoy kutardi\nstop">
+  <div class="w-py" id="py-8" data-title="6. wc: lines, words, characters" data-desc="A small copy of the Linux wc command. Write the text entered before «stop» to matn.txt, then read the file and print: «Qatorlar: Q», «So‘zlar: S», «Belgilar: B» (newline characters are not counted, spaces are) and «Eng uzun qator: N-qator» (on a tie — the first)." data-stdin="Alpomish Boysundan chiqdi\nYo'l uzoq edi\nBarchinoy kutardi\nstop">
   <script type="text/plain" class="kod">
 qatorlar = []
 while (s := input()) != "stop":
@@ -1123,7 +1123,7 @@ eng = max(range(len(q)), key=lambda i: len(q[i]))
 print(f"Eng uzun qator: {eng + 1}-qator")
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="7 . Copy by filtering (grep)" data-desc="In line 1, the search word, followed by the log lines up to stop. Write the rows in server.log. Then read server.log and write down all of the rows where you encountered the word errors.log so that both files are opened with a single with. Finally, extract the contents of errors.log and Found: n." data-stdin="error\n10:01 INFO server ishga tushdi\n10:02 ERROR baza ulanmadi\n10:03 INFO qayta urinish\n10:04 Error vaqt tugadi\nstop">
+  <div class="w-py" id="py-9" data-title="7. Filtered copying (grep)" data-desc="Line 1 is the word to search for, then log lines until «stop». Write the lines to server.log. Then read server.log and write the lines containing the word (case-insensitive) to xatolar.log — open both files with a single with. At the end print the contents of xatolar.log and «Topildi: n»." data-stdin="error\n10:01 INFO server ishga tushdi\n10:02 ERROR baza ulanmadi\n10:03 INFO qayta urinish\n10:04 Error vaqt tugadi\nstop">
   <script type="text/plain" class="kod">
 soz = input().lower()
 qatorlar = []
@@ -1156,15 +1156,15 @@ print("Topildi:", n)
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Do not close file (<code>close()</code> not available)</td><td>The data is stored in a buffer, the file remains busy</td><td>try-with-resources / with</td></tr>
-    <tr><td><code>writeString</code> use APPEND for logging without</td><td>Delete old records every time</td><td><code>StandardOpenOption.APPEND</code> / <code>"a"</code></td></tr>
-    <tr><td>Do not show the encoding (<code>new FileReader(f)</code>and Java 17)</td><td>Crackers like o instead of oâ€ ̃</td><td><code>StandardCharsets.UTF_8</code> or <code>Files</code></td></tr>
-    <tr><td><code>readLine()</code> and <code>""</code> Comparison with</td><td>Loop stops at the end of a blank line or NPE file</td><td><code>!= null</code></td></tr>
-    <tr><td>Windows path: <code>"C:\new\test.txt"</code></td><td><code>\n</code> and <code>\t</code> are special characters!</td><td><code>"C:\\new\\test.txt"</code> or <code>Path.of("C:", "new", "test.txt")</code></td></tr>
-    <tr><td>Large file <code>readAllLines</code> read with</td><td><code>OutOfMemoryError</code></td><td><code>BufferedReader</code> / <code>Files.lines</code></td></tr>
-    <tr><td>Python: forgetting the <code>\n</code> in the result of <code>f.readline()</code></td><td>Always compare False</td><td><code>.rstrip("\n")</code> or <code>splitlines()</code></td></tr>
+    <tr><td>Not closing the file (no <code>close()</code>)</td><td>The data stays in the buffer, the file remains locked</td><td>try-with-resources / with</td></tr>
+    <tr><td>Using <code>writeString</code> for a log without APPEND</td><td>Old entries are erased every time</td><td><code>StandardOpenOption.APPEND</code> / <code>"a"</code></td></tr>
+    <tr><td>Not specifying the encoding (<code>new FileReader(f)</code>, Java 17)</td><td>Gibberish such as «oâ€˜» instead of «o‘»</td><td><code>StandardCharsets.UTF_8</code> or <code>Files</code></td></tr>
+    <tr><td>Comparing <code>readLine()</code> with <code>""</code></td><td>The loop stops at an empty line, or an NPE occurs at the end of the file</td><td><code>!= null</code></td></tr>
+    <tr><td>A Windows path: <code>"C:\new\test.txt"</code></td><td><code>\n</code> and <code>\t</code> are special characters!</td><td><code>"C:\\new\\test.txt"</code> or <code>Path.of("C:", "new", "test.txt")</code></td></tr>
+    <tr><td>Reading a large file with <code>readAllLines</code></td><td><code>OutOfMemoryError</code></td><td><code>BufferedReader</code> / <code>Files.lines</code></td></tr>
+    <tr><td>Python: forgetting the <code>\n</code> in the result of <code>f.readline()</code></td><td>The comparison is always False</td><td><code>.rstrip("\n")</code> or <code>splitlines()</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-10" data-bug data-title="Bug hunt: missing records" data-desc="Each entered record (up to stop) is added to records.txt, then read from the file and finds the highest score. The program only sees the last record and gives an incorrect maximum. Find 3 errors. Correct result: Records: n and Highest: B." data-stdin="90\n700\n85\nstop">
+  <div class="w-py" id="py-10" data-bug data-title="Bug hunt: the lost records" data-desc="Every entered record (until «stop») is appended to rekordlar.txt, then the highest score is found by reading the file. The program sees only the last record and gives a wrong maximum. Find 3 errors. Correct result: «Rekordlar: n» and «Eng yuqori: B»." data-stdin="90\n700\n85\nstop">
   <script type="text/plain" class="kod">
 open("rekordlar.txt", "w").close()
 while (s := input()) != "stop":
@@ -1191,10 +1191,10 @@ print("Eng yuqori:", max(ballar))
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: manager of storage slots</h3>
-    <p>Write down the game's storage system. Each slot <code>slotlar/slot_N.json</code> file (with json module). Commands (up to stop): <code>save N name grade gold</code> → Slot N is saved; <code>yukla N</code> → Slot N: name, rank, gold gold or Slot N empty; <code>royxat</code> → available slot numbers in ascending order Slots: 1, 3 (otherwise Slots are absent); <code>ochir N</code> → Slot N deleted or Slot N blank. N 1 to 5; otherwise, or if the number is not available Incorrect slot. If the rank/golden number is not available ?? Incorrect information <span class="xp">+ 60 XP</span></p>
-    <p><b>Suggestion:</b> Hold FileNotFoundError and ValueError; for the list of slots <code>os.listdir</code>. The cleanup lines at the beginning of the code will clean up every run so don't change them.</p>
-    <div class="w-py" id="py-11" data-title="Storage slots" data-stdin="royxat\nsaqla 3 Alpomish 7 1200\nsaqla 1 Barchinoy 9 3400\nyukla 3\nyukla 2\nroyxat\nochir 3\nochir 3\nsaqla 9 Ayoz 1 0\nsaqla 2 Ayoz bir 0\nroyxat\nstop" data-rows="18">
+    <h3>Boss level: save slot manager</h3>
+    <p>Write the game’s save system. Each slot is a file <code>slotlar/slot_N.json</code> (using the json module). Commands (until «stop»): <code>saqla N ism daraja oltin</code> → «Slot N saqlandi»; <code>yukla N</code> → «Slot N: ism, daraja-daraja, oltin oltin» or «Slot N bo‘sh»; <code>royxat</code> → existing slot numbers in ascending order «Slotlar: 1, 3» (if none, «Slotlar: yo‘q»); <code>ochir N</code> → «Slot N o‘chirildi» or «Slot N bo‘sh». N is from 1 to 5; if otherwise or not a number — «Noto‘g‘ri slot». If daraja/oltin is not a number — «Noto‘g‘ri ma’lumot». <span class="xp">+60 XP</span></p>
+    <p><b>Hint:</b> catch FileNotFoundError and ValueError; use <code>os.listdir</code> for the list of slots. The cleanup lines at the start of the code make every run a “fresh game” — do not change them.</p>
+    <div class="w-py" id="py-11" data-title="Save slots" data-stdin="royxat\nsaqla 3 Alpomish 7 1200\nsaqla 1 Barchinoy 9 3400\nyukla 3\nyukla 2\nroyxat\nochir 3\nochir 3\nsaqla 9 Ayoz 1 0\nsaqla 2 Ayoz bir 0\nroyxat\nstop" data-rows="18">
     <script type="text/plain" class="kod">
 import os, json, shutil
 
@@ -1276,20 +1276,20 @@ while (s := input()) != "stop":
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What is the function of the Path and Files classes?</summary><p>Path represents an address in the file system (does not open a file); Files is a set of static methods for reading, writing, copying, deleting, checking, etc. to that address.</p></details>
-    <details class="qa"><summary>Difference between Files.readAllLines and BufferedReader?</summary><p>readAllLines loads the entire file into memory as a list at once handy for small files. BufferedReader reads row-by-row and only holds one line at a time for large files.</p></details>
-    <details class="qa"><summary>Write and comment on the readLine cycle.</summary><p><code>while ((qator = r.readLine()) != null) { ... }</code> Each iteration reads the string, writes it to a variable and matches null.</p></details>
-    <details class="qa"><summary>What are the modes of writing to a file?</summary><p>Clean write (simple: CREATE, TRUNCATE_EXISTING, WRITE), append to end, only create a new file (CREATE_NEW). In Python you can use "w", "a", "x".</p></details>
-    <details class="qa"><summary>When does the data written in BufferedWriter go to disk?</summary><p>This is why try-with-resources is imperative.</p></details>
-    <details class="qa"><summary>What is a coding problem, and how do you avoid it?</summary><p>Special characters are broken when text is written in one encoding and read in another. Specify UTF-8 explicitly (StandardCharsets. UTF_8, encoding="utf-8") or use Files methods that use UTF-8.</p></details>
-    <details class="qa"><summary>What exceptions might occur when working with a file?</summary><p>This is a list of all the different ways NoSuchFileException / FileNotFoundException is credited in the database. UncheckedIOException</p></details>
-    <details class="qa"><summary>What's the difference between relative and absolute path?</summary><p>AbsolutePath is a complete address from the root; relative path is computed relative to the current working folder (user.dir). toAbsolutePath() converts relative to absolute.</p></details>
+    <details class="qa"><summary>What are the Path and Files classes for?</summary><p>Path represents an address in the file system (it does not open the file); Files is a set of static methods for reading, writing, copying, deleting and checking at that address.</p></details>
+    <details class="qa"><summary>What is the difference between Files.readAllLines and BufferedReader?</summary><p>readAllLines loads the whole file into memory at once as a list — convenient for small files. BufferedReader reads line by line and holds only one line at a time — for large files.</p></details>
+    <details class="qa"><summary>Write the readLine() loop and explain it.</summary><p><code>while ((qator = r.readLine()) != null) { ... }</code> — on each iteration a line is read, stored in the variable and compared with null (end of file).</p></details>
+    <details class="qa"><summary>What modes are there for writing to a file?</summary><p>Overwrite (default: CREATE, TRUNCATE_EXISTING, WRITE), append to the end (APPEND), new file only (CREATE_NEW). In Python: "w", "a", "x".</p></details>
+    <details class="qa"><summary>When does data written to a BufferedWriter reach the disk?</summary><p>When the buffer is full, or when flush() or close() is called. That is why try-with-resources is essential.</p></details>
+    <details class="qa"><summary>What is the encoding problem and how do you prevent it?</summary><p>If text is written in one encoding and read in another, special characters get corrupted. Specify UTF-8 explicitly (StandardCharsets.UTF_8, encoding="utf-8") or use the Files methods that use UTF-8. Since Java 18 the default encoding is UTF-8.</p></details>
+    <details class="qa"><summary>What exceptions can occur when working with files?</summary><p>NoSuchFileException / FileNotFoundException (no file), AccessDeniedException (no permission), FileAlreadyExistsException, MalformedInputException (encoding mismatch), the general IOException; inside a Files.lines stream — UncheckedIOException.</p></details>
+    <details class="qa"><summary>What is the difference between a relative and an absolute path?</summary><p>An absolute path is the full address from the root; a relative path is resolved against the current working folder (user.dir). toAbsolutePath() turns a relative path into an absolute one.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>File I/O operation</b> (4 hours). Write your choice of Java program: <b>Write to CSV file</b> (BufferedWriter), <b>reads</b> (BufferedReader or Files), report file <b>APPEND</b> In Python, you can do the same with try-with-resources + catch.</p>
+  <p>Independent study topic from the course syllabus: <b>“File I/O practice”</b> (4 hours). Following your variant, write a Java program that <b>writes data to a CSV file</b> (BufferedWriter), <b>reads it back</b> (BufferedReader or Files), extends a report file in <b>APPEND</b> mode and handles all file errors with try-with-resources + catch. Do the same in Python.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Guruh jurnali: talabalar va baholar CSV; o‘rtacha ball va «a’lochilar.txt» hisoboti.",
    "Do‘kon ombori: mahsulot,narx,soni; tugayotgan (soni &lt; 5) mahsulotlar ro‘yxati faylga.",
@@ -1306,24 +1306,24 @@ while (s := input()) != "stop":
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>CSV read and write correct, UTF-8, try-with-resources</td><td>2</td></tr>
-    <tr><td>APPEND mode reports / logs work</td><td>1</td></tr>
-    <tr><td>File errors (missing file, wrong row) have been repaired</td><td>1</td></tr>
-    <tr><td>Screenshots of Python variants and files</td><td>1</td></tr>
+    <tr><td>CSV writing and reading are correct, UTF-8, try-with-resources</td><td>2</td></tr>
+    <tr><td>The report/log in APPEND mode works</td><td>1</td></tr>
+    <tr><td>File errors (missing file, invalid line) are handled</td><td>1</td></tr>
+    <tr><td>Python version and screenshots of the files</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Path + Files</b>Location and actions: readString, readAllLines, writeString, write, exists, size.</div>
-    <div><b>Modes of operation</b>Quiet write clean; APPEND add; CREATE_NEW only new. Python: w, a, x</div>
-    <div><b>BufferedReader</b>while ((q = r.readLine()) != null) for large files; null end of file</div>
-    <div><b>BufferedWriter</b>write + newLine; the data is written to disk at close ((() / flush (().</div>
-    <div><b>try-with - resources</b>Be sure to close any open files or streams.</div>
-    <div><b>Exceptions are</b>NoSuchFileException, IOException checked; capture and report that is clear.</div>
-    <div><b>UTF-8 is</b>Specify the encoding; Files methods and Java 18+ UTF-8.</div>
-    <div><b>Python is ...</b>This is a list of file extensions that are available for Windows XP.</div>
+    <div><b>Path + Files</b>Address and operations: readString, readAllLines, writeString, write, exists, size.</div>
+    <div><b>Modes</b>Default — overwrite; APPEND — append; CREATE_NEW — new only. Python: w, a, x.</div>
+    <div><b>BufferedReader</b>while ((q = r.readLine()) != null) — for large files; null means end of file.</div>
+    <div><b>BufferedWriter</b>write + newLine; the data reaches the disk on close()/flush().</div>
+    <div><b>try-with-resources</b>Every opened file or stream must get closed.</div>
+    <div><b>Exceptions</b>NoSuchFileException, IOException are checked; catch them and give a clear message.</div>
+    <div><b>UTF-8</b>State the encoding explicitly; the Files methods and Java 18+ use UTF-8.</div>
+    <div><b>Python</b>with open(..., encoding="utf-8"), csv, json, io.StringIO, FileNotFoundError.</div>
   </div>
 </section>
 <section class="final" id="natija">

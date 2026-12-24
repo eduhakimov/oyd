@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "oyd", "title": "Constructors and destructors", "lead": "In a game you press the “New hero” button, and in an instant a ready hero appears with a name, level 1, 100 HP and an empty inventory. The code that “gives birth” to them is the <b>constructor</b>. And when you quit the game, the save file must be closed and the server connection dropped — that is <b>resource management</b>. In this lesson you will study the birth and farewell of an object using Java, compare it with the C++ destructor and try the concepts out in Python on this page.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain what a constructor is, how it differs from the usual method and how it works with the new operator.", "you can write default, no-argument, parameterised and copy constructors and chain them with this(...)", "You can specify the execution order of a field initializer, an initialization block, a static block and a constructor", "you can explain that Java has no destructor, how the Garbage Collector works and why finalize() is deprecated", "try-with-resources and AutoCloseable allow you to securely close resources such as files, connections", "You can compare the C++ constructor and RAII, as well as Python's __init__, __del__, and with constructs to Java"], "plan": ["Types of constructors, methods for restoring objects to their original state", "The principles of resource management are reviewed"], "file": "07_Konstruktorlar_va_destruktorlar.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "oyd", "title": "Constructors and destructors", "lead": "In a game you press the “New hero” button, and in an instant a ready hero appears with a name, level 1, 100 HP and an empty inventory. The code that “gives birth” to them is the <b>constructor</b>. And when you quit the game, the save file must be closed and the server connection dropped — that is <b>resource management</b>. In this lesson you will study the birth and farewell of an object using Java, compare it with the C++ destructor and try the concepts out in Python on this page.", "duration": "2 academic hours (80 minutes)", "goals": ["explain what a constructor is, how it differs from an ordinary method and how it works with the new operator", "write default, no-argument, parameterised and copy constructors and chain them with this(...)", "determine the execution order of field initialisers, initialisation blocks, static blocks and constructors", "explain that Java has no destructor, how the Garbage Collector works and why finalize() is deprecated", "close resources such as files and connections reliably with try-with-resources and AutoCloseable", "compare C++ destructors and RAII, and Python’s __init__, __del__ and with construct, with Java"], "plan": ["The types of constructors and ways of initialising objects are studied", "The principles of resource management are examined"], "file": "07_Konstruktorlar_va_destruktorlar.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>Object-Oriented Programming Languages</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">07</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain what a constructor is, how it differs from the usual method and how it works with the new operator.</li><li>you can write default, no-argument, parameterised and copy constructors and chain them with this(...)</li><li>You can specify the execution order of a field initializer, an initialization block, a static block and a constructor</li><li>you can explain that Java has no destructor, how the Garbage Collector works and why finalize() is deprecated</li><li>try-with-resources and AutoCloseable allow you to securely close resources such as files, connections</li><li>You can compare the C++ constructor and RAII, as well as Python's __init__, __del__, and with constructs to Java</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Types of constructors, methods for restoring objects to their original state</li><li>The principles of resource management are reviewed</li></ol></div></div><div class="pyto"><p>The two golden rules: <b>1)</b> the constructor should deliver an object fully ready the half-ready hero should not go into battle. <b>2)</b> Whoever opened the resource is also responsible for closing it: in Java <code>try (...)</code>, in Python <code>with</code>, the destructor in C++.</p></div></section>
-<div class="hook"><b class="q">How is a hero born and how does he die?</b><p>You've created a new hero in an RPG game: name Alpomish, class Warrior. On the screen he already has 100 HP, 1st rank and sword. Nobody wrote "hp do 100" by hand. <b>the constructor</b> Now the reverse question is, who gets access to that memory when the hero is deleted? <b>the destroyer</b> In Java, there is no destructor at all. <b>Garbage collector</b> and <b>try-with - resources</b> Today, we're going to look at the two ends of an object's life cycle -- the beginning and the end.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain what a constructor is, how it differs from an ordinary method and how it works with the new operator</li><li>write default, no-argument, parameterised and copy constructors and chain them with this(...)</li><li>determine the execution order of field initialisers, initialisation blocks, static blocks and constructors</li><li>explain that Java has no destructor, how the Garbage Collector works and why finalize() is deprecated</li><li>close resources such as files and connections reliably with try-with-resources and AutoCloseable</li><li>compare C++ destructors and RAII, and Python’s __init__, __del__ and with construct, with Java</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>The types of constructors and ways of initialising objects are studied</li><li>The principles of resource management are examined</li></ol></div></div><div class="pyto"><p>Two golden rules: <b>1)</b> the constructor must give birth to a “fully ready” object, so that a half-finished hero does not go into battle. <b>2)</b> Whoever opened a resource is also responsible for closing it: in Java <code>try (...)</code>, in Python <code>with</code>, in C++ the destructor.</p></div></section>
+<div class="hook"><b class="q">How is a hero born and how does it “die”?</b><p>In an RPG you created a new hero: name “Alpomish”, class warrior. On the screen he already stands with 100 HP, level 1 and a sword. Nobody wrote “set hp to 100” by hand: the <b>constructor</b> did it. Now the reverse question: when a hero is deleted, to whom does the memory it occupied go back? Who closes the save file? In C++ this job is done by the <b>destructor</b>, while Java has no destructor at all: instead the <b>Garbage Collector</b> and <b>try-with-resources</b> do the work. Today we study the two ends of an object's life, its beginning and its end.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
-  <p class="lead-p">First, try to memorize the meaning of a term and then click on it to check.</p>
+  <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"Konstruktor (constructor)","d":"When creating an object (<code>new</code>A special block called automatically. The name is the same as the class name, there is no return type."},
@@ -684,11 +684,11 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Types of constructors" data-sub="Topic 7.1">
-  <h2>Types of constructors, methods for restoring objects to their original state</h2>
+<section class="sec" data-toc="Kinds of constructors" data-sub="Topic 7.1">
+  <h2>The types of constructors and ways of initialising objects are studied</h2>
   <p class="lead-p">In Lecture 2 we saw that an object is created with <code>new</code>. Now we open up what happens inside <code>new</code>: the JVM allocates memory, fills the fields with default values and calls the <b>constructor</b>. The constructor is the object's “maternity ward”.</p>
 
-  <div class="callout def"><span class="ct">Definition</span><p><strong>The constructor</strong> A special member that is called automatically when a class object is created, and assigns initial values to the fields of an object. <b>exactly the same</b>, <b>no return type</b> (including <code>void</code> and not only) <code>new</code> It is called</p></div>
+  <div class="callout def"><span class="ct">Definition</span><p><strong>A constructor</strong> is a special member that is called automatically when an object of a class is being created and gives initial values to the object's fields. In Java its name is <b>exactly the same</b> as the class name, it has <b>no return type</b> (not even <code>void</code>), and it is called only through <code>new</code>.</p></div>
 
 <pre class="code"><span class="code-cap">Main.java — the first constructor</span><span class="tk">class</span> <span class="tb">Qahramon</span> {
     <span class="tb">String</span> ism;
@@ -709,21 +709,21 @@ code{color:var(--accent)}
         <span class="tb">System</span>.out.println(q.ism + <span class="ts">": "</span> + q.daraja + <span class="ts">"-daraja, "</span> + q.hp + <span class="ts">" HP"</span>);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>The console (javac Main.java &amp;&amp; Java (including Main)</span></div><pre>Alpomish maydonga tushdi!
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Console (javac Main.java &amp;&amp; java Main)</span></div><pre>Alpomish maydonga tushdi!
 Alpomish: 1-daraja, 100 HP</pre></div>
-  <p><code>this.ism = ism</code> Note that if the parameter name is the same as the field's name, the parameter will create a field. <code>this</code> means the object that is currently being created, so <code>this.ism</code> square, common <code>ism</code> is a parameter.</p>
+  <p>Note the line <code>this.ism = ism</code>: if a parameter has the same name as a field, the parameter “hides” the field. <code>this</code> means “the object being created right now”, so <code>this.ism</code> is the field and plain <code>ism</code> is the parameter.</p>
 
-  <div class="table-wrap"><div class="cap">Table 7.1 Difference between constructor and simple method</div>
-  <table><thead><tr><th>Symptom</th><th>The constructor</th><th>Simple method</th></tr></thead><tbody>
-    <tr><td>Name</td><td>Identical to the class name</td><td>Optional (usually verb: <code>hujum()</code>)</td></tr>
-    <tr><td>Type of return</td><td>No (not even <code>void</code> is not written)</td><td>Required: <code>void</code>, <code>int</code>, …</td></tr>
-    <tr><td>When it is called</td><td>Only <code>new</code> during, once</td><td>Anytime, anywhere</td></tr>
-    <tr><td>Is it inherited ?</td><td>No (but <code>super(...)</code> (referred to as</td><td>Yes (can be overridden)</td></tr>
-    <tr><td>Modifiers</td><td><code>public/protected/private</code>; <code>static</code>, <code>final</code>, <code>abstract</code> not allowed</td><td>All is possible</td></tr>
+  <div class="table-wrap"><div class="cap">Table 7.1. Differences between a constructor and an ordinary method</div>
+  <table><thead><tr><th>Symptom</th><th>Constructor</th><th>Ordinary method</th></tr></thead><tbody>
+    <tr><td>Name</td><td>Exactly the same as the class name</td><td>Any (usually a verb: <code>hujum()</code>)</td></tr>
+    <tr><td>Return type</td><td>None (not even <code>void</code> is written)</td><td>Required: <code>void</code>, <code>int</code>, …</td></tr>
+    <tr><td>When it is called</td><td>Only at <code>new</code>, once</td><td>At any time, any number of times</td></tr>
+    <tr><td>Is it inherited</td><td>No (but it is called with <code>super(...)</code>)</td><td>Yes (can be overridden)</td></tr>
+    <tr><td>Modifiers</td><td><code>public/protected/private</code>; <code>static</code>, <code>final</code>, <code>abstract</code> are not allowed</td><td>All are allowed</td></tr>
   </tbody></table></div>
 
-  <h3>Type 1 . Standard (default) constructor is</h3>
-  <p>If the class has <b>not one</b> If you don't write a constructor, the compiler will automatically insert it without any parameters. <b>standard values are</b>takes: numbers <code>0</code>, <code>boolean</code> — <code>false</code>, <code>char</code> — <code>'\u0000'</code>, reference (object) types <code>null</code>.</p>
+  <h3>Type 1. The default constructor</h3>
+  <p>If you write <b>no</b> constructor at all in a class, the compiler itself adds an empty constructor without parameters. The fields then receive <b>default values</b>: numbers <code>0</code>, <code>boolean</code> <code>false</code>, <code>char</code> <code>'\u0000'</code>, reference (object) types <code>null</code>.</p>
 <pre class="code"><span class="code-cap">Default constructor and default values</span><span class="tk">class</span> <span class="tb">Buyum</span> {
     <span class="tb">String</span> nom;        <span class="tc">// null</span>
     <span class="tk">int</span> narx;          <span class="tc">// 0</span>
@@ -738,11 +738,11 @@ Alpomish: 1-daraja, 100 HP</pre></div>
         <span class="tb">System</span>.out.println(b.nom + <span class="ts">" | "</span> + b.narx + <span class="ts">" | "</span> + b.ogirlik + <span class="ts">" | "</span> + b.sehrli);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>The console</span></div><pre>null is 0 is 0.0</pre></div>
-  <div class="callout warn"><span class="ct">Warning: missing constructor</span><p>You have entered a single-parameter constructor into the class The compiler is now using the standard constructor <b>does not add</b>. Thereafter <code>new Qahramon()</code> If you want an option without parameters, write it yourself.</p></div>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Console</span></div><pre>null | 0 | 0.0 | false</pre></div>
+  <div class="callout warn"><span class="ct">Caution: the “lost” constructor</span><p>You wrote one constructor with parameters in a class, and now the compiler <b>no longer adds</b> the default constructor. After that, if you write <code>new Qahramon()</code>, the program will not compile. If you also need a version without parameters, write it yourself.</p></div>
 
-  <h3>Type 23 with and without parameters, reload</h3>
-  <p>A class can have multiple constructors they differ by the number or type of parameters (<b>overloading</b>, compile-time polymorphism in the 5th paper). To avoid writing duplicate code , they can be combined with each other . <code>this(...)</code> He's the most complete constructor, and everyone else has to give him a job.</p>
+  <h3>Types 2–3. Constructors without and with parameters, overloading</h3>
+  <p>One class can have several constructors, differing in the number or types of parameters (<b>overloading</b>, the compile-time polymorphism from Lecture 5). To avoid writing repeated code, they call one another through <code>this(...)</code>: the most complete constructor is the “main” one, and the others hand the work over to it.</p>
 <pre class="code"><span class="code-cap">Constructor chaining: this(...)</span><span class="tk">class</span> <span class="tb">Qahramon</span> {
     <span class="tk">private</span> <span class="tb">String</span> ism;
     <span class="tk">private</span> <span class="tb">String</span> sinf;
@@ -772,16 +772,16 @@ Alpomish: 1-daraja, 100 HP</pre></div>
         <span class="tk">new</span> <span class="tb">Qahramon</span>(<span class="ts">"Barchinoy"</span>, <span class="ts">"Sehrgar"</span>, <span class="tn">80</span>);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>The console</span></div><pre>1) new Qahramon()
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Console</span></div><pre>1) new Qahramon()
   [asosiy] Nomsiz (Jangchi, 100 HP)
   [2 parametrli] tugadi
   [parametrsiz] tugadi
 2) new Qahramon("Barchinoy", "Sehrgar", 80)
   [asosiy] Barchinoy (Sehrgar, 80 HP)</pre></div>
-  <p>See the resulting order: call <b>from top to bottom</b> (without parameters → with 2 parameters → main), but the rows <b>reversed</b> because each constructor is first <code>this(...)</code> It's like a chain of phone calls: your grandmother gives you an assignment, your mother gives you the task and then it goes back to your mother.</p>
+  <p>Look at the order in the output: the calls go <b>from top to bottom</b> (no parameters → 2 parameters → main), but the lines appear in <b>reverse</b> order, because each constructor first executes <code>this(...)</code> and only then continues its own work. It is like a chain of errands: your grandmother gives a task to your mother, your mother to you, and when you finish, the turn goes back to your mother.</p>
 
-  <h3>Type 4 - Copy constructor</h3>
-  <p>Sometimes an existing object <b>independent copy</b> In Java, you need to write a constructor that accepts the object of this class. If there is a variable in it, such as an inventory, then you can also copy it <b>deep copy</b> We're going to have two heroes sharing the same inventory.</p>
+  <h3>Type 4. The copy constructor</h3>
+  <p>Sometimes you need an <b>independent copy</b> of an existing object: for example, a “save point” in a game, which copies the hero's current state. In Java you write a constructor that accepts an object of the same class. If it contains a mutable object such as a list (inventory), that must be <b>deep-copied</b> too, otherwise the two heroes will share one inventory.</p>
 <pre class="code"><span class="code-cap">Shallow and deep copy</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
 <span class="tk">import</span> java.util.<span class="tb">List</span>;
 
@@ -808,23 +808,23 @@ Alpomish: 1-daraja, 100 HP</pre></div>
         <span class="tb">System</span>.out.println(<span class="ts">"Saqlangan: "</span> + saqlangan.inventar);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>The console</span></div><pre>Asl:       [Qilich, Qalqon]
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Console</span></div><pre>Asl:       [Qilich, Qalqon]
 Saqlangan: [Qilich]</pre></div>
-  <p>If we use the yuza option in the comment, both rows <code>[Qilich, Qalqon]</code> two objects one <code>ArrayList</code> I'm not sure what you mean by that.</p>
+  <p>If the “shallow” variant in the comment were used, both lines would print <code>[Qilich, Qalqon]</code>: the two objects would be pointing to one <code>ArrayList</code>.</p>
 
-  <h3>Type 5 private constructor and record</h3>
+  <h3>Type 5. private constructor and record</h3>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">private constructor</h4><p style="margin:0">Forbids calling <code>new</code> from outside. It is needed in two cases: a utility class consisting only of <code>static</code> methods (for example, you cannot create a <code>java.lang.Math</code> object) and <b>Singleton</b> — one object in the whole program (Lecture 12).</p></div>
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">record (Java 16+)</h4><p style="margin:0"><code>record Nuqta(int x, int y) { }</code> — the compiler itself creates the fields, constructor, <code>equals</code> and <code>toString</code>. For validation a <b>compact constructor</b> is written: <code>Nuqta { if (x &lt; 0) throw new IllegalArgumentException(); }</code>.</p></div>
   </div>
 
-  <h3>Methods of restoration of the object to its original state and their order</h3>
-  <p>The constructor isn't the only place you can assign a value to a field. <b>strictly</b> shall be performed:</p>
+  <h3>Ways of bringing an object into its initial state and their order</h3>
+  <p>The constructor is not the only place where a field gets a value. Java has four places, and they are executed in <b>a strict order</b>:</p>
   <div class="grid c2">
-    <div class="feature"><div class="ic">1</div><h4>static block and static fields</h4><p>The class <b>first time use</b>And that's only once in the entire program.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>Default values</h4><p>Each of the <code>new</code> where: all fields are 0 / false / null.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>Field initializers and { } blocks</h4><p>In the order it's written, from top to bottom.</p></div>
-    <div class="feature"><div class="ic">4</div><h4>Konstruktor tanasi</h4><p>It's at the very end.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>static blocks and static fields</h4><p>When the class is <b>used for the first time</b>, only once during the whole program.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Default values</h4><p>At every <code>new</code>: all fields are 0 / false / null.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Field initializers and { } blocks</h4><p>In the order written in the text, from top to bottom.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Konstruktor tanasi</h4><p>Last of all. (With inheritance, the parent class constructor comes even earlier.)</p></div>
   </div>
 <pre class="code"><span class="code-cap">Initialization order</span><span class="tk">class</span> <span class="tb">Ajdar</span> {
     <span class="tk">static</span> <span class="tk">int</span> soni;
@@ -852,7 +852,7 @@ Saqlangan: [Qilich]</pre></div>
         <span class="tb">System</span>.out.println(<span class="ts">"Ajdarlar soni: "</span> + <span class="tb">Ajdar</span>.soni);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>The console</span></div><pre>main boshlandi
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Console</span></div><pre>main boshlandi
 1) static blok: Ajdar sinfi yuklandi
 2) maydon initsializatori
 3) initsializatsiya bloki
@@ -861,8 +861,8 @@ Saqlangan: [Qilich]</pre></div>
 3) initsializatsiya bloki
 4) konstruktor: Drogon
 Ajdarlar soni: 2</pre></div>
-  <p>Static block <code>main boshlandi</code> from <b>then</b> output: JVM class is first, not previous <code>new Ajdar(...)</code> For the second dragon, the static block is not processed.</p>
-  <p>In succession (Lecture 4), another link is added to the chain: The first task of any constructor is to call a parent class constructor (<code>super(...)</code>; if not written, compiler <code>super()</code> So it is very important that we have a clear vision of the future . <code>new Sehrgar()</code> previously <code>Personaj</code> the second subparagraph, <code>Sehrgar</code> The house is built from the foundation.</p>
+  <p>The static block appeared <b>after</b> <code>main boshlandi</code>: the JVM loads and prepares a class not in advance but at the first <code>new Ajdar(...)</code>. For the second dragon the static block did not run again.</p>
+  <p>With inheritance (Lecture 4) one more link is added to the chain: the first job of any constructor is to call the parent class constructor (<code>super(...)</code>; if it is not written, the compiler puts in <code>super()</code> itself). So in <code>new Sehrgar()</code> the <code>Personaj</code> part is built first and then the <code>Sehrgar</code> part: a house is built starting from the foundation.</p>
 <pre class="code"><span class="code-cap">Constructor order in inheritance</span><span class="tk">class</span> <span class="tb">Personaj</span> {
     <span class="tb">Personaj</span>() { <span class="tb">System</span>.out.println(<span class="ts">"Personaj konstruktori"</span>); }
 }
@@ -877,15 +877,15 @@ Ajdarlar soni: 2</pre></div>
         <span class="tk">new</span> <span class="tb">Sehrgar</span>();
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>The console</span></div><pre>Personaj konstruktori
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Console</span></div><pre>Personaj konstruktori
 Sehrgar konstruktori</pre></div>
 
-  <div class="w-order" data-title="How is the object created?" data-desc="new Ajdar is"Smaug\") birinchi marta bajarilganda nimalar sodir bo‘ladi? Bosqichlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  <div class="w-order" data-title="How is an object born? Put the steps in order" data-desc="new Ajdar(\"Smaug\") birinchi marta bajarilganda nimalar sodir bo‘ladi? Bosqichlarni to‘g‘ri tartibga keltiring."><script type="application/json">
   ["Sinf yuklanadi va <code>static { }</code> bloki bir marta bajariladi","JVM allocates space for an object from the heap","All the fields take a default value (0, false, null)","Ota sinf konstruktori (<code>super()</code>) bajariladi","Maydon initsializatorlari va <code>{ }</code> bloklari yozilish tartibida bajariladi","The constructor body is executed","<code>new</code> returns a link to the finished object"]
   </script></div>
 
-  <h3>In the compiler role: find constructor errors</h3>
-  <p>You can't run Java in the browser, but you can practice reading it with your eyes like a compiler. <b>click the line that javac gives an error</b>. Be careful: in one example, the error is unexpected!</p>
+  <h3>In the role of the compiler: find the constructor errors</h3>
+  <p>Java cannot be run in the browser, but you can practice reading code with a compiler's “eye”. In each example <b>click the line on which javac would report an error</b>. Be careful: in one example the error is in an unexpected place!</p>
   <div class="card" id="m07-ce">
     <style>
       #m07-ce .ce-code{font:14px/1.75 var(--f-mono);background:var(--code-bg);border:1px solid var(--code-line);border-radius:12px;padding:10px 0;overflow:auto;color:#E6EAFF}
@@ -960,19 +960,19 @@ Sehrgar konstruktori</pre></div>
   })();
   </script>
 
-  <h3>The Java → Python bridge is __init__</h3>
-  <p>The constructor function in Python <code>__init__</code> method (i.e., the object <code>__new__</code> He creates <code>__init__</code> In Python, you can't reload a constructor there is only one method with the same name. <b>standard arguments</b> and <code>@classmethod</code> written with <b>alternative constructors</b> It has 3 constructors. <code>Qahramon</code>we can write it in Python:</p>
+  <h3>Bridge from Java to Python: __init__</h3>
+  <p>In Python the role of the constructor is played by the <code>__init__</code> method (more precisely, <code>__new__</code> creates the object and <code>__init__</code> brings it into its initial state). In Python a constructor cannot be overloaded: there can be only one method with a given name. Instead, <b>default arguments</b> and <b>alternative constructors</b> written with <code>@classmethod</code> are used. Let us write in Python the <code>Qahramon</code> that had 3 constructors in Java:</p>
   <div class="grid c2">
 <pre class="code"><span class="code-cap">Java: three constructors</span><span class="tb">Qahramon</span>()                          <span class="tc">// "Nomsiz", "Jangchi", 100</span>
 <span class="tb">Qahramon</span>(<span class="tb">String</span> ism, <span class="tb">String</span> sinf)   <span class="tc">// hp = 100</span>
 <span class="tb">Qahramon</span>(<span class="tb">String</span> ism, <span class="tb">String</span> sinf, <span class="tk">int</span> hp)
 <span class="tb">Qahramon</span>(<span class="tb">Qahramon</span> boshqa)           <span class="tc">// nusxa</span></pre>
-<pre class="code"><span class="code-cap">Python: one __init__ + classmethod</span><span class="tk">and def</span> __init__(<span class="tb">self</span>, name=<span class="ts">"Nomsiz"</span>, class=<span class="ts">"Jangchi"</span>, hp=<span class="tn">100</span>): ...
+<pre class="code"><span class="code-cap">Python: one __init__ + classmethod</span><span class="tk">def</span> __init__(<span class="tb">self</span>, ism=<span class="ts">"Nomsiz"</span>, sinf=<span class="ts">"Jangchi"</span>, hp=<span class="tn">100</span>): ...
 
-<span class="tb">@ classmethod</span>
-<span class="tk">and def</span> nusxa(<span class="tb">and cls</span>, other): ...         <span class="tc"># alternative constructor</span></pre>
+<span class="tb">@classmethod</span>
+<span class="tk">def</span> nusxa(<span class="tb">cls</span>, boshqa): ...         <span class="tc"># alternative constructor</span></pre>
   </div>
-  <div class="w-py" id="py-1" data-title="Constructors in Python" data-desc="Then give hp=150 as you generate q3 and see how the result changes.">
+  <div class="w-py" id="py-1" data-title="Constructors in Python" data-desc="Run it. Then give hp=150 when creating q3 and watch how the result changes.">
   <script type="text/plain" class="kod">
 import copy
 
@@ -1011,7 +1011,7 @@ for q in (q1, q2, q3, q4):
 print("Jami yaratildi:", Qahramon.soni)
   </script></div>
 
-  <div class="w-trials" data-title="Predict: constructors"><script type="application/json">
+  <div class="w-trials" data-title="Make a prediction: constructors"><script type="application/json">
   [{"t":"Zanjir tartibi","task":"<pre class=\"code\">class A {\n  A() { this(5); System.out.print(\"A \"); }\n  A(int x) { System.out.print(\"B\" + x + \" \"); }\n}\n// main: new A();</pre>","predict":{"q":"What is printed to the console?","o":["A B5","B5 A","A","B5"],"a":1},"result":"<code>B5 A</code>","why":"<code>A()</code> avval <code>this(5)</code> ni bajaradi — u «B5 » ni chiqaradi; keyin boshqaruv <code>A()</code> ga qaytib, «A » chiqadi.","more":"this(...) har doim birinchi buyruq, shuning uchun «ichki» konstruktor matni doim oldin chiqadi."},
    {"t":"Default values","task":"<pre class=\"code\">class Sandiq { int oltin; String egasi; boolean ochiq; }\n// main:\nSandiq s = new Sandiq();\nSystem.out.println(s.oltin + \" \" + s.egasi + \" \" + s.ochiq);</pre>","predict":{"q":"Natija?","o":["0 null false","Compilation error: fields are not initialized","0  false","null null null"],"a":0},"result":"<code>0 null false</code>","why":"The object <b>areas</b> It always takes a standard value. <b>local name</b> and variables can't Using them without a value is a compilation error.)"},
    {"t":"Succession and static","task":"<pre class=\"code\">class P { static { System.out.print(\"Ps \"); }\n          P() { System.out.print(\"P \"); } }\nclass S extends P { static { System.out.print(\"Ss \"); }\n          S() { System.out.print(\"S \"); } }\n// main: new S(); new S();</pre>","predict":{"q":"Natija?","o":["Ps Ss P S P S","Ps P Ss S Ps P Ss S","Ss Ps S P S P","P S P S"],"a":0},"result":"<code>Ps Ss P S P S</code>","why":"Bola sinfni yuklashdan oldin ota sinf yuklanadi: avval ikkala static blok (bir martadan), keyin har bir <code>new S()</code> da P va S konstruktorlari."},
@@ -1019,9 +1019,9 @@ print("Jami yaratildi:", Qahramon.soni)
   </script></div>
 
   <div class="boss">
-    <h3>Mini-task: Create a character from the line</h3>
-    <p>Inserting a line: <code>Ism;Sinf;HP</code> (for example, <code>Alpomish;Jangchi;120</code>The HP part may be empty (<code>Barchinoy;Sehrgar;</code>) then get 100; if the class is also empty <code>Jangchi</code>. <code>Qahramon</code> class with standard argument <code>__init__</code> and <code>satrdan</code> Write with classmethod and write object <code>Ism | Sinf | HP</code> And then you can take it out. <span class="xp">+ 30 of XP</span></p>
-    <div class="w-py" id="py-2" data-title="From the Hero. Line" data-stdin="Alpomish;Jangchi;120">
+    <h3>Mini task: creating a hero from a string</h3>
+    <p>One line is entered: <code>Ism;Sinf;HP</code> (for example, <code>Alpomish;Jangchi;120</code>). The HP part may be empty (<code>Barchinoy;Sehrgar;</code>): then take 100; if the class is also empty, take <code>Jangchi</code>. Write the <code>Qahramon</code> class with an <code>__init__</code> that has default arguments and a <code>satrdan</code> classmethod, and print the object in the form <code>Ism | Sinf | HP</code>. <span class="xp">+30 XP</span></p>
+    <div class="w-py" id="py-2" data-title="Qahramon.satrdan" data-stdin="Alpomish;Jangchi;120">
     <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism, sinf="Jangchi", hp=100):
@@ -1059,21 +1059,21 @@ print(f"{q.ism} | {q.sinf} | {q.hp}")
 </section>
 
 <section class="sec" data-toc="Resource management" data-sub="Topic 7.2">
-  <h2>The principles of resource management are reviewed</h2>
-  <p class="lead-p">The object was born, it worked. Now it has to die and give back what it took. <b>and resources</b>If you don't return a book borrowed from the library, no other student will get it.</p>
+  <h2>The principles of resource management are examined</h2>
+  <p class="lead-p">The object was born and did its work. Now it must “die” and return what it occupied. These things are <b>resources</b>: memory, open files, network connections, a connection to a database, locks. If you do not return a library book, another student cannot borrow it: it is exactly the same with a resource.</p>
 
-  <div class="table-wrap"><div class="cap">Table 7.2 Resource types and what happens if they are not returned</div>
-  <table><thead><tr><th>Resource</th><th>Example</th><th>If not returned...</th><th>Who is returning (Java)</th></tr></thead><tbody>
-    <tr><td>Heap memory</td><td><code>new Qahramon()</code></td><td>Full of memories, <code>OutOfMemoryError</code></td><td>Garbage Collector automatically</td></tr>
-    <tr><td>File</td><td>storage file, log</td><td>Data is not written to disk, OS reaches file limit</td><td>Developer: <code>close()</code></td></tr>
-    <tr><td>Network connection</td><td>Payment by click API</td><td>Server connections are terminated</td><td>Developer: <code>close()</code></td></tr>
-    <tr><td>MB connection</td><td>JDBC <code>Connection</code></td><td>The pool of connections is empty, the site loses</td><td>Developer: <code>close()</code></td></tr>
-    <tr><td>Lock</td><td><code>ReentrantLock</code></td><td>Other streams deadlocked</td><td>Developer: <code>unlock()</code></td></tr>
+  <div class="table-wrap"><div class="cap">Table 7.2. Kinds of resources and what happens if they are not “returned”</div>
+  <table><thead><tr><th>Resource</th><th>Example</th><th>If not returned…</th><th>Who returns it (Java)</th></tr></thead><tbody>
+    <tr><td>Memory (heap)</td><td><code>new Qahramon()</code></td><td>Memory fills up: <code>OutOfMemoryError</code></td><td>Garbage Collector, automatically</td></tr>
+    <tr><td>File</td><td>save file, log</td><td>Data is not written to disk; the OS file limit is reached</td><td>The programmer: <code>close()</code></td></tr>
+    <tr><td>Network connection</td><td>Payme/Click payment API</td><td>Server connections run out</td><td>The programmer: <code>close()</code></td></tr>
+    <tr><td>DB connection</td><td>JDBC <code>Connection</code></td><td>The connection pool empties and the site “freezes”</td><td>The programmer: <code>close()</code></td></tr>
+    <tr><td>Lock</td><td><code>ReentrantLock</code></td><td>Other threads wait forever (deadlock)</td><td>The programmer: <code>unlock()</code></td></tr>
   </tbody></table></div>
-  <p>The basic principle is: <b>the memory</b> control automation in modern languages, <b>the remaining resources</b> Three languages do this in three different ways.</p>
+  <p>The basic principle: in modern languages <b>memory</b> is managed automatically, while <b>the other resources</b> are managed by the programmer. Three languages solve this in three different ways.</p>
 
-  <h3>C++: Destroyer and RAII</h3>
-  <p>Destroying an object in C++ <b>the destroyer</b> — <code>~SinfNomi()</code> is called. <b>at a specific time</b> occurs when a local object moves away from its block (<code>{ }</code>) or <code>new</code> the object created by <code>delete</code> The order in which the objects within a block are created <b>reversed</b> is destroyed in an orderly manner.</p>
+  <h3>C++: destructor and RAII</h3>
+  <p>In C++, when an object is being destroyed, the <b>destructor</b> <code>~SinfNomi()</code> is called. Importantly, this happens at <b>a definite moment</b>: when a local object leaves its block (<code>{ }</code>) or when an object created with <code>new</code> is <code>delete</code>d. Objects in one block are destroyed in the <b>reverse</b> order of their creation.</p>
 <pre class="code"><span class="code-cap">main.cpp — constructor and destructor (C++)</span><span class="tk">#include &lt;iostream&gt;</span>
 <span class="tk">#include &lt;string&gt;</span>
 <span class="tk">using</span> <span class="tk">namespace</span> std;
@@ -1096,7 +1096,7 @@ print(f"{q.ism} | {q.sinf} | {q.hp}")
     cout &lt;&lt; <span class="ts">"main tugayapti\n"</span>;
     <span class="tk">return</span> <span class="tn">0</span>;
 }                                       <span class="tc">// ← a shu yerda yo‘q qilinadi</span></pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>The console (g++ main.cpp &amp;&amp; . / a.out)</span></div><pre>Alpomish tug‘ildi
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Console (g++ main.cpp &amp;&amp; ./a.out)</span></div><pre>Alpomish tug‘ildi
 Barchinoy tug‘ildi
 ichki blok tugayapti
 Barchinoy xayrlashdi
@@ -1104,18 +1104,18 @@ Qorajon tug‘ildi
 Qorajon xayrlashdi
 main tugayapti
 Alpomish xayrlashdi</pre></div>
-  <div class="callout def"><span class="ct">RAII</span><p><strong>RAII (Resource Acquisition is Initialization)</strong> The resource is taken in the constructor, returned in the destructor. When an object leaves a block, the resource <b>of course</b> returns even if an exception occurs. <code>std::fstream</code>, <code>std::unique_ptr</code>, <code>std::lock_guard</code> This is how it works.</p></div>
+  <div class="callout def"><span class="ct">RAII</span><p><strong>RAII (Resource Acquisition Is Initialization)</strong> means “acquiring a resource = creating an object”. The resource is acquired in the constructor and released in the destructor. When the object leaves the block, the resource is <b>guaranteed</b> to be returned, even if an error (exception) occurs. <code>std::fstream</code>, <code>std::unique_ptr</code> and <code>std::lock_guard</code> in the C++ standard library work this way.</p></div>
 
-  <h3>Java: does not have a destroyer Garbage Collector</h3>
-  <p>In Java <code>delete</code> There's no local variables that can affect an object. <code>static</code> areas, other living objects cannot be reached. <b>Candidate for GC</b> And that's the starting point. <b>GC roots</b> The Garbage Collector identifies objects that can be reached from the roots.<b>and mark</b>), deletes the rest (<b>sweep</b>), when it will be operational <b>JVM will resolve itself</b>; <code>System.gc()</code> This is a request, not an order.</p>
+  <h3>Java: no destructor, but there is a Garbage Collector</h3>
+  <p>Java has neither <code>delete</code> nor destructors. If an object can no longer be reached from anywhere (local variables, <code>static</code> fields, other “live” objects), it becomes <b>a candidate for GC</b>. These starting points are called <b>GC roots</b>. Starting from the roots, the Garbage Collector marks the reachable objects (<b>mark</b>) and deletes the rest (<b>sweep</b>). <b>The JVM itself decides</b> when to run it; <code>System.gc()</code> is only a request, not a command.</p>
   <div class="grid c3">
-    <div class="feature"><div class="ic">:ik-ok:</div><h4>Advantage</h4><p>Most memory leak and missing pointer errors are eliminated.</p></div>
-    <div class="feature"><div class="ic">:ik-ogoh:</div><h4>Drawback</h4><p>The object <b>when</b> unknown when it will be deleted. file or connection cannot be trusted to GC</p></div>
-    <div class="feature"><div class="ic">:ik-aralash:</div><h4>Loops</h4><p>If two objects are pointing at each other, but separated from the roots, GC adds them.</p></div>
+    <div class="feature"><div class="ic">:ik-ok:</div><h4>Advantage</h4><p>Most memory leak and dangling pointer errors disappear.</p></div>
+    <div class="feature"><div class="ic">:ik-ogoh:</div><h4>Drawback</h4><p>It is unknown <b>when</b> an object will be deleted. You cannot rely on the GC to deal with a file or a connection.</p></div>
+    <div class="feature"><div class="ic">:ik-aralash:</div><h4>Cycles</h4><p>Even if two objects point to each other, when they are cut off from the roots, the GC collects them.</p></div>
   </div>
 
-  <h3>Laboratory: The animator of the Garbage Collector</h3>
-  <p>Left <code>main</code> the steck variables (roots of GC), and on the right are objects in heap. <b>The next step</b> Run Java code line by line at any given time to find objects that you think are "wrong". <b>select by pressing</b>, then <b>Launching GC</b> Click The GC will first mark live objects with green, then delete the remaining ones and compare them to your prediction.</p>
+  <h3>Lab: Garbage Collector animator</h3>
+  <p>On the left are the stack variables of the <code>main</code> method (GC roots), on the right the objects on the heap. Execute the Java code line by line with <b>“Next step”</b>. At any moment <b>click to mark</b> the objects you think are “garbage”, then press the <b>“Run GC”</b> button: the GC first marks the live objects in green, then deletes the rest and compares the result with your prediction.</p>
   <div class="card" id="m07-gc">
     <style>
       #m07-gc .gc-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px}
@@ -1134,9 +1134,9 @@ Alpomish xayrlashdi</pre></div>
     <div class="gc-g">
       <ol class="gc-code"></ol>
       <div><svg class="gc-svg" viewBox="0 0 560 330" role="img" aria-label="Stack and heap"></svg>
-      <div class="gc-leg">The yellow box is the object that you marked as a "disturbance". Green is the living object found by GC. Red is off.</div></div>
+      <div class="gc-leg">Yellow frame: an object you marked as “garbage”. Green: a live object found by the GC. Red: deleted.</div></div>
     </div>
-    <div class="gc-log">Click the Next Step button to get started.</div>
+    <div class="gc-log">Press the “Next step” button to begin.</div>
     <div class="gc-bar">
       <button class="btn sm primary gc-next" type="button">Next step ▶</button>
       <button class="btn sm gc-run" type="button">:ik-axlat: Run GC</button>
@@ -1166,7 +1166,7 @@ Alpomish xayrlashdi</pre></div>
     var S,k,guess,busy;
     function reset(){ S={o:{},v:{a:null,b:null,c:null,x:null,y:null},live:{},dead:{}}; k=0; guess={}; busy=false;
       ol.innerHTML=''; STEPS.forEach(function(st){ var li=document.createElement('li'); li.textContent=st.c; ol.appendChild(li); });
-      log.textContent='Click the Next Step button to get started.'; draw(); }
+      log.textContent='Press the “Next step” button to begin.'; draw(); }
     function E(t,a,txt){ var e=document.createElementNS(NS,t); for(var q in a) e.setAttribute(q,a[q]); if(txt!=null) e.textContent=txt; svg.appendChild(e); return e; }
     function arrow(x1,y1,x2,y2,col,dash){
       var dx=x2-x1, dy=y2-y1, L=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/L, uy=dy/L;
@@ -1229,20 +1229,20 @@ Alpomish xayrlashdi</pre></div>
     reset();
   })();
   </script>
-  <div class="callout info"><span class="ct">Did you know?</span><p>HotSpot divides the JVM heap into generations: new objects <b>young</b> In fact, many survivors of GC <b>previous</b> The reason is observation: most objects die fast (e.g., temporary rows within a method). Since Java 9, the standard compiler <b>G1</b>. <code>java -Xlog:gc Main</code> command to the console when GC is running.</p></div>
+  <div class="callout info"><span class="ct">Did you know?</span><p>The HotSpot JVM divides the heap into “generations”: new objects are born in the <b>young</b> part, and those that survive many GCs move to the <b>old</b> part. The reason is an observation: most objects “die young” (for example, temporary strings inside a method). Since Java 9 the default collector has been <b>G1</b>. The command <code>java -Xlog:gc Main</code> prints to the console when the GC ran.</p></div>
 
-  <h3>finalize() why was it abandoned?</h3>
-  <p>Similar to destructor in earlier versions of Java <code>protected void finalize()</code> method: GC calls an object before deleting it <b>can be</b> And it turned out badly.</p>
+  <h3>finalize(): why was it abandoned?</h3>
+  <p>Early versions of Java had a “destructor-like” method <code>protected void finalize()</code>: the GC <b>could</b> call it before deleting an object. In practice it turned out badly:</p>
   <ul class="checklist">
-    <li><b>When</b> may be called after unknown seconds or hours; it may not be called at all until the program is finished.</li>
-    <li>Slows down GC: the finalized object survives at least two GC cycles.</li>
-    <li>Revitalization of the object inside (for one square <code>this</code> It's dangerous and confusing.</li>
-    <li>The exception is silently swallowed.</li>
+    <li>It is unknown <b>when</b> it will be called: after seconds or after hours; it may never be called before the program ends.</li>
+    <li>It slows down the GC: an object with finalize survives at least two GC cycles.</li>
+    <li>Inside it the object could be “resurrected” (by writing <code>this</code> into some field), which was dangerous and confusing.</li>
+    <li>An error (exception) inside it is silently swallowed.</li>
   </ul>
-  <p>That ' s why <code>finalize()</code> <b>Java 9 is</b> and obsolete (<code>@Deprecated</code>) is amended as follows: <b>Java 18 is</b> In the future, JEP 421 will be removed. <code>java.lang.ref.Cleaner</code> There is, but the main way to do it is by using a resource. <b>explicitly close</b>.</p>
+  <p>That is why <code>finalize()</code> was marked as deprecated (<code>@Deprecated</code>) in <b>Java 9</b>, and in <b>Java 18</b> (JEP 421) its future removal was announced. As a fallback there is <code>java.lang.ref.Cleaner</code> from Java 9, but the main way is to <b>close</b> a resource explicitly.</p>
 
   <h3>try-with-resources and AutoCloseable</h3>
-  <p>This construct, which originated in Java 7, is the closest thing that Java has to an RAI.Each resource declared inside a cage <code>AutoCloseable</code> the interface (single method <code>close()</code>No matter how the block ends, is simple. <code>return</code> with error <code>close()</code> is called when there are multiple resources <b>in reverse order</b>.</p>
+  <p>This construct, which appeared in Java 7, is Java's closest answer to RAII. Every resource declared in the parentheses must implement the <code>AutoCloseable</code> interface (its only method is <code>close()</code>). However the block ends (normally, with <code>return</code> or with an error), <code>close()</code> is called, and if there are several resources, <b>in reverse order</b>.</p>
 <pre class="code"><span class="code-cap">Main.java — a torch in the cave</span><span class="tk">class</span> <span class="tb">Mashal</span> <span class="tk">implements</span> <span class="tb">AutoCloseable</span> {
     <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> nom;
     <span class="tb">Mashal</span>(<span class="tb">String</span> nom) {
@@ -1264,14 +1264,14 @@ Alpomish xayrlashdi</pre></div>
         <span class="tb">System</span>.out.println(<span class="ts">"G‘ordan chiqdik"</span>);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>The console</span></div><pre>1-mash’al yoqildi
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Console</span></div><pre>1-mash’al yoqildi
 2-mash’al yoqildi
 1-mash’al g‘orni yoritmoqda
 2-mash’al g‘orni yoritmoqda
 2-mash’al o‘chirildi
 1-mash’al o‘chirildi
 G‘ordan chiqdik</pre></div>
-  <p>Now let's see what happens if there is an error inside the block. <code>close()</code> <b>catch</b> It works before the block.</p>
+  <p>Now let us see what happens if an error occurs inside the block. Note: <code>close()</code> runs even before the <b>catch</b> block.</p>
 <pre class="code"><span class="code-cap">The resource is closed even on error</span><span class="tk">try</span> (<span class="tb">Mashal</span> m = <span class="tk">new</span> <span class="tb">Mashal</span>(<span class="ts">"Mash’al"</span>)) {
     <span class="tb">System</span>.out.println(<span class="ts">"Ajdar hujum qildi!"</span>);
     <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalStateException</span>(<span class="ts">"qahramon yiqildi"</span>);
@@ -1280,7 +1280,7 @@ G‘ordan chiqdik</pre></div>
 } <span class="tk">finally</span> {
     <span class="tb">System</span>.out.println(<span class="ts">"finally"</span>);
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>The console</span></div><pre>Mash’al yoqildi
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Console</span></div><pre>Mash’al yoqildi
 Ajdar hujum qildi!
 Mash’al o‘chirildi
 catch: qahramon yiqildi
@@ -1299,13 +1299,13 @@ finally</pre></div>
                             <span class="tb">Path</span>.of(<span class="ts">"save.txt"</span>))) {
     <span class="tb">System</span>.out.println(r.readLine());
 }
-<span class="tc">// r.close() avtomatik, hatto xato bo‘lsa ham</span>
-<span class="tc">// (10-laboratoriya ishida batafsil)</span></pre>
+<span class="tc">// r.close() is automatic, even if there is an error</span>
+<span class="tc">// (details in Lab work 10)</span></pre>
   </div>
 
-  <h3>Java → Python bridge: __del__ and with</h3>
-  <p>In Python (or more precisely, in the standard CPython), each object has a <b>link counters</b> (reference count) exists: the object is deleted when the counter reaches 0 and <code>__del__</code> method is called. <code>__del__</code> Looks like a C++ destructor but it's also not trusted to close resources: the link ring is cleaned later with a separate compiler, while other Python implementations (PyPy) have completely different times. <code>with</code> operator and <code>__enter__</code>/<code>__exit__</code> and methods.</p>
-  <div class="w-py" id="py-3" data-title="__del__: when the counter reaches zero" data-desc="Run: liked Notice which row comes after the next one, and then delete line del b.">
+  <h3>Bridge from Java to Python: __del__ and with</h3>
+  <p>In Python (more precisely, in the standard CPython) every object has <b>a reference counter</b> (reference count): as soon as the counter drops to 0, the object is deleted and the <code>__del__</code> method is called. That is why <code>__del__</code> looks like a C++ destructor, but it cannot be trusted to close resources either: circular references are cleaned later by a separate collector, and in other Python implementations (PyPy) the timing is completely different. Python's try-with-resources is the <code>with</code> statement and the <code>__enter__</code>/<code>__exit__</code> methods.</p>
+  <div class="w-py" id="py-3" data-title="__del__: when the counter drops to zero" data-desc="Run it and notice after which line «xayrlashdi» appears. Then try deleting the del b line.">
   <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism):
@@ -1322,7 +1322,7 @@ print("a o'chirildi, lekin b hali bor")
 del b                                        # oxirgi havola -> __del__
 print("Dastur oxiri")
   </script></div>
-  <div class="w-py" id="py-4" data-title="with: try-with-resources in Python" data-desc="The torch class works the same way as AutoCloseable in Java. Note that deleted appears on the second block where it is an error, too.">
+  <div class="w-py" id="py-4" data-title="with: try-with-resources in Python" data-desc="The Mashal class works the same way as AutoCloseable in Java. Watch how «o‘chirildi» is printed even in the second block, where an error occurs.">
   <script type="text/plain" class="kod">
 class Mashal:
     def __init__(self, nom):
@@ -1354,15 +1354,15 @@ finally:
     print("finally")
   </script></div>
 
-  <div class="table-wrap"><div class="cap">Table 7.3 Birth and farewell of the object in three languages</div>
+  <div class="table-wrap"><div class="cap">Table 7.3. The birth and farewell of an object in three languages</div>
   <table><thead><tr><th></th><th>C and C++</th><th>Java</th><th>Python</th></tr></thead><tbody>
-    <tr><td>The constructor</td><td><code>Sinf(...)</code>, have overloading</td><td><code>Sinf(...)</code>, have overloading</td><td><code>__init__</code> (bit), the standard arguments, <code>@classmethod</code></td></tr>
-    <tr><td>Who will free the memory</td><td>The Programmer (<code>delete</code>) or RII</td><td>Garbage collector</td><td>Link counter + loop collector</td></tr>
-    <tr><td>The Destructor</td><td><code>~Sinf()</code> at the current time</td><td>No (not included)<code>finalize()</code> obsolete)</td><td><code>__del__</code> not guaranteed</td></tr>
-    <tr><td>Close the resource securely</td><td>Destructor (RAII) is</td><td><code>try (...) { }</code> + <code>AutoCloseable</code></td><td><code>with</code> + <code>__enter__/__exit__</code></td></tr>
+    <tr><td>Constructor</td><td><code>Sinf(...)</code>, overloading is available</td><td><code>Sinf(...)</code>, overloading is available</td><td><code>__init__</code> (one), default arguments, <code>@classmethod</code></td></tr>
+    <tr><td>Who frees the memory</td><td>The programmer (<code>delete</code>) or RAII</td><td>Garbage Collector</td><td>Reference counter + cycle collector</td></tr>
+    <tr><td>“Destructor”</td><td><code>~Sinf()</code>, at a definite moment</td><td>None (<code>finalize()</code> is deprecated)</td><td><code>__del__</code>, with no guarantee</td></tr>
+    <tr><td>Reliably closing a resource</td><td>Destructor (RAII)</td><td><code>try (...) { }</code> + <code>AutoCloseable</code></td><td><code>with</code> + <code>__enter__/__exit__</code></td></tr>
   </tbody></table></div>
 
-  <div class="w-py" id="py-5" data-title="Assignment: Payment session" data-desc="Payment session, similar to a payment. Enter the username in the first row and the divisible number in the second. Type the session class: when with starts Sessio abierto: ISM, when terminated (even if it's an error!) Sessio cerrado: ISM exit. The result of 100000 // numbers inside the block is Each divided by: N External except Error: Divide by zero." data-stdin="Aziz\n4">
+  <div class="w-py" id="py-5" data-title="Task: a payment session" data-desc="A payment session similar to Payme. The first line holds the user's name, the second a divisor. Write a session class: when with starts, «Sessiya ochildi: ISM» must be printed, and when it ends (even if there is an error!) «Sessiya yopildi: ISM». Inside the block the result of 100000 // son is printed as «Har biriga: N». On division by zero the outer except must print «Xato: nolga bo‘lish»." data-stdin="Aziz\n4">
   <script type="text/plain" class="kod">
 class Sessiya:
     def __init__(self, ism):
@@ -1403,7 +1403,7 @@ except ZeroDivisionError:
     print("Xato: nolga bo'lish")
   </script></div>
 
-  <div class="w-quiz" data-title="Quick check: the resources are"><script type="application/json">
+  <div class="w-quiz" data-title="Quick check: resources"><script type="application/json">
   [{"q":"When is an object a candidate for GC in Java?","o":["When there is no path to it from the GC roots (stacks, static fields)","Its method last called","<code>finalize()</code> chaqirilganda","When the program is running for 1 minute"],"a":0,"e":"Unreachability is the only criterion, and objects that form a ring are also unreachable."},
    {"q":"<code>System.gc()</code> chaqirilsa nima bo‘ladi?","o":["JVM is recommended to run GC, but not guaranteed","Delete all objects immediately","Dastur to‘xtaydi","Kompilyatsiya xatosi"],"a":0,"e":"It's just a request. The JVM may ignore it."},
    {"q":"try-with-resources’da ikkita resurs e’lon qilingan: <code>try (A a = ...; B b = ...)</code>. Qaysi tartibda yopiladi?","o":["Avval b, keyin a","Avval a, keyin b","Bir vaqtda","Faqat a yopiladi"],"a":0,"e":"In reverse order, is the same as a C++ destructor: last opened closes first."}]
@@ -1413,15 +1413,15 @@ except ZeroDivisionError:
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>public void Qahramon(String ism)</code></td><td>It's not a constructor, it's a simple method; <code>new Qahramon("Ali")</code> there will be no compilation</td><td>Remove the return type: <code>public Qahramon(String ism)</code></td></tr>
-    <tr><td><code>ism = ism;</code> (within the constructor)</td><td>Parameter writes to itself, field <code>null</code> will remain</td><td><code>this.ism = ism;</code></td></tr>
-    <tr><td>Write a constructor with parameters, <code>new Qahramon()</code> to call</td><td>constructor ... cannot be applied to given types</td><td>Add a constructor without parameters</td></tr>
-    <tr><td><code>this(...)</code> between the constructor</td><td>call to this must be first statement in constructor</td><td>Move it to the first row</td></tr>
-    <tr><td>In the replica constructor <code>this.list = boshqa.list</code></td><td>Two objects share the same list</td><td><code>new ArrayList&lt;&gt;(boshqa.list)</code></td></tr>
-    <tr><td>The file <code>finalize()</code> or trust the GC to leave it open</td><td>Failure to close file, loss of data</td><td><code>try (...) { }</code></td></tr>
-    <tr><td>Python: <code>def __init__(self, inventar=[])</code></td><td>All objects <b>one</b> share the list</td><td><code>inventar=None</code>, inside <code>self.inventar = inventar or []</code> or <code>list(...)</code></td></tr>
+    <tr><td><code>public void Qahramon(String ism)</code></td><td>This is not a constructor but an ordinary method; <code>new Qahramon("Ali")</code> will not compile</td><td>Remove the return type: <code>public Qahramon(String ism)</code></td></tr>
+    <tr><td><code>ism = ism;</code> (inside a constructor)</td><td>The parameter is assigned to itself, so the field stays <code>null</code></td><td><code>this.ism = ism;</code></td></tr>
+    <tr><td>Writing a constructor with parameters and then calling <code>new Qahramon()</code></td><td>“constructor … cannot be applied to given types”</td><td>Add a no-argument constructor as well</td></tr>
+    <tr><td><code>this(...)</code> in the middle of a constructor</td><td>“call to this must be first statement in constructor”</td><td>Move it to the first line</td></tr>
+    <tr><td><code>this.list = boshqa.list</code> in a copy constructor</td><td>Two objects share one list</td><td><code>new ArrayList&lt;&gt;(boshqa.list)</code></td></tr>
+    <tr><td>Leaving a file open and relying on <code>finalize()</code> or the GC</td><td>The file is never closed and data is lost</td><td><code>try (...) { }</code></td></tr>
+    <tr><td>Python: <code>def __init__(self, inventar=[])</code></td><td>All objects share <b>one</b> list</td><td><code>inventar=None</code>, inside <code>self.inventar = inventar or []</code> or <code>list(...)</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-6" data-bug data-title="Bug hunt: shared inventory" data-desc="Two heroes are created, each of whom is given an item. But the second character also has a piece from the first one! There are two errors in the program (one is that 's name does not appear)." data-stdin="Qilich\nKamon">
+  <div class="w-py" id="py-6" data-bug data-title="Bug hunt: shared inventory" data-desc="Two heroes are created and one item is added to each. But the second hero also ends up with the first one's item! The program has 2 bugs (one of them is that the name is not printed). Make each hero show only its own item." data-stdin="Qilich\nKamon">
   <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism, inventar=[]):
@@ -1461,13 +1461,13 @@ print(b.ism, b.inventar)
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>Constructor: name = class name, no return type, only <code>new</code> da chaqiriladi.</li>
-    <li>If the constructor is not written, is a standard constructor; if one is written, will be lost.</li>
-    <li><code>this(...)</code> / <code>super(...)</code> is the first command. The inner constructor in the chain precedes the text.</li>
-    <li>Order: static block (once) → standard values → super() → field initializers and { } → constructor body.</li>
-    <li>There is no destructor in Java: memory is collected by GC, unknown when; <code>finalize()</code> It's out of date.</li>
-    <li>File, connection and lock <code>try (...) { }</code> With; closing in reverse order, before the catch.</li>
-    <li>In C++: <code>~Sinf()</code> + RAII; Python: <code>__init__</code>, <code>with</code> (<code>__del__</code> Do not believe it .</li>
+    <li>Constructor: its name equals the class name, it has no return type, and it is called only with <code>new</code>.</li>
+    <li>If you write no constructor, you get a default constructor; once you write one, it disappears.</li>
+    <li><code>this(...)</code> / <code>super(...)</code> must be the first statement. In a chain, the text of the “inner” constructor is printed first.</li>
+    <li>Order: static block (once) → default values → super() → field initializers and { } → constructor body.</li>
+    <li>Java has no destructors: the GC reclaims memory at an unknown moment; <code>finalize()</code> is deprecated.</li>
+    <li>Files, connections and locks go into <code>try (...) { }</code>; they are closed in reverse order, before catch.</li>
+    <li>C++: <code>~Sinf()</code> + RAII; Python: <code>__init__</code>, <code>with</code> (do not rely on <code>__del__</code>).</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-oyin:</span><b>Games</b>“New game” is a constructor; a save point is a copy constructor; closing the save file on exit is resource management.</div>
@@ -1506,27 +1506,27 @@ print(b.ism, b.inventar)
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What is a constructor, and how does it differ from a simple method?</summary><p>When creating an object (<code>new</code>) is an automatically invoked member that assigns a starting value to the fields. The name is the same as the class name, there is no return type, it cannot be inherited, and can only be invoked once.</p></details>
-    <details class="qa"><summary>When will the standard constructor be available, and what value do fields take?</summary><p>The compiler adds a constructor when there are no constructors in the class. Fields: numbers 0, boolean false, char '\u0000', links null.</p></details>
-    <details class="qa"><summary>Why do we need to reload constructors and this(...) chain?</summary><p>Multiple constructors are written to create an object with different data sets; the rest of it is compiled into a single basic constructor <code>this(...)</code> This has to be the first command.</p></details>
-    <details class="qa"><summary>What is a copy constructor, and what's the difference between an area and a depth?</summary><p>A constructor that accepts an object of the same class and creates a copy. On the surface, references to internal objects are copied (shared), while in depth internal objects are also created anew.</p></details>
-    <details class="qa"><summary>When an object is created, what order does the initialization take place?</summary><p>When the class is first used, static fields and static blocks (once); at each new: standard values → super(...) → field initiators and { } blocks (in text order) → constructor body.</p></details>
-    <details class="qa"><summary>What is a destructor? Why doesn't Java have a destructor?</summary><p>A method called when an object is destroyed (in C++ ~Sinf()). In Java, memory is automatically managed by the GC, so it's unknown when an object will be deleted and therefore there's no concept of a destructor running in real time.</p></details>
-    <details class="qa"><summary>How does the garbage collector find an object as a "thing"?</summary><p>The GC marks the objects that can be reached by following links from their roots (local variables in a check, static fields, etc.), and those not marked are swept.</p></details>
-    <details class="qa"><summary>What are the disadvantages of finalize (), and what can be used instead?</summary><p>Runtime unknown (may not be called at all), slows down GC, can resurrect the object, defects swallowed. obsolete in Java 9; replaced by try-with-resources + AutoCloseable, Cleaner as backup.</p></details>
+    <details class="qa"><summary>What is a constructor and how does it differ from an ordinary method?</summary><p>A member that is called automatically when an object is created (<code>new</code>) and gives the fields their initial values. It has the same name as the class, has no return type, is not inherited, and is called only once.</p></details>
+    <details class="qa"><summary>When does a default constructor exist, and what values do the fields get?</summary><p>The compiler adds it when the class declares no constructor at all. Fields: numbers 0, boolean false, char '\u0000', references null.</p></details>
+    <details class="qa"><summary>Why are constructor overloading and the this(...) chain needed?</summary><p>Several constructors are written so that an object can be created from different sets of data; to gather the repeated code in one “main” constructor, the others call it with <code>this(...)</code>. this(...) must be the first statement.</p></details>
+    <details class="qa"><summary>What is a copy constructor? How do shallow and deep copies differ?</summary><p>A constructor that takes an object of the same class and creates its copy. A shallow copy copies the references to inner objects (they are shared); a deep copy also creates the inner objects anew.</p></details>
+    <details class="qa"><summary>In what order does initialization happen when an object is created?</summary><p>When the class is first used: static fields and static blocks (once); on every new: default values → super(...) → field initializers and { } blocks (in textual order) → constructor body.</p></details>
+    <details class="qa"><summary>What is a destructor? Why does Java have none?</summary><p>A method called when an object is being destroyed (~Sinf() in C++). In Java, memory is managed automatically by the GC and it is unknown when an object will be destroyed, so there is no notion of a destructor that runs at a precise moment.</p></details>
+    <details class="qa"><summary>How does the Garbage Collector decide that an object is “garbage”?</summary><p>Starting from the GC roots (local variables on the stack, static fields and so on), it follows references and marks the reachable objects (mark). Unmarked ones are garbage and are removed (sweep).</p></details>
+    <details class="qa"><summary>What are the drawbacks of finalize() and what is used instead?</summary><p>The time of the call is unknown (it may never be called), it slows down the GC, an object can be resurrected, and errors are swallowed. It was deprecated in Java 9; use try-with-resources + AutoCloseable instead, with Cleaner as a fallback.</p></details>
     <details class="qa"><summary>How does try-with-resources work?</summary><p>AutoCloseable resources declared in the parentheses are closed automatically however the block ends (normally, return, exception) — in reverse order, before the catch and finally blocks.</p></details>
-    <details class="qa"><summary>Explain the principle of RAII and give an alternative in Java/Python.</summary><p>The resource is received in the constructor and returned to the destructor, with the object's lifetime equal to that of the resource.</p></details>
+    <details class="qa"><summary>Explain the RAII principle and name its counterparts in Java and Python.</summary><p>A resource is acquired in the constructor and released in the destructor, so the lifetime of the object equals the lifetime of the resource. The counterpart in Java is try-with-resources, and in Python it is the with statement.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Principles of OOP in C++</b> (4 hours) The destructor and the RAII are one of C++'s OOP principles, so in this lesson we will compare them to Java.</p>
+  <p>Independent study topic from the course syllabus: <b>“OOP principles in C++”</b> (4 hours). Destructors and RAII are among the OOP principles of C++, so this lesson studies them in comparison with Java.</p>
   <ol class="num-list">
-    <li>The class in your option <b>The Java</b>Write: at least 3 constructors (without parameters, complete, copy), <code>this(...)</code> A chain, one static counter.</li>
-    <li>The part of the resource <code>AutoCloseable</code> and write it <code>main</code> use it with try-with-resources; enclose the console output with a screenshot.</li>
-    <li>The same class <b>C and C++</b>Write a constructor and a destructor; explain the order in which they are called.</li>
-    <li>A short (1 page) comparison: C++ destructor, Java GC + try-with-resources, Python <code>with</code>.</li>
+    <li>Write the class of your variant in <b>Java</b>: at least 3 constructors (no-argument, full, copy), a <code>this(...)</code> chain and one static counter.</li>
+    <li>Write the resource part as an <code>AutoCloseable</code> and use it with try-with-resources in <code>main</code>; attach a screenshot of the console output.</li>
+    <li>Write the same class in <b>C++</b> with a constructor and a destructor; explain the order in which destructors are called.</li>
+    <li>A short (1 page) comparison: the C++ destructor, Java GC + try-with-resources, and Python <code>with</code>.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Book (ARM library): name, author, number of copies. Resource LeaseVariety : when opened book was given when closed book returned",
@@ -1544,24 +1544,24 @@ print(b.ism, b.inventar)
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Java class: 3 constructors, this(...) chain, copy constructor does deep copying</td><td>2</td></tr>
-    <tr><td>AutoCloseable resource and try-with-resources used correctly, with the result screenshot</td><td>1</td></tr>
-    <tr><td>C++ variant: constructor/destructor, with call order explained</td><td>1</td></tr>
-    <tr><td>Three-language comparisons are clear and written independently</td><td>1</td></tr>
+    <tr><td>Java class: 3 constructors, a this(...) chain, and a copy constructor that makes a deep copy</td><td>2</td></tr>
+    <tr><td>An AutoCloseable resource and try-with-resources used correctly, with a screenshot of the output</td><td>1</td></tr>
+    <tr><td>C++ version: constructor/destructor, with the call order explained</td><td>1</td></tr>
+    <tr><td>The comparison of the three languages is clear and written independently</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>The constructor</b>Returns an object as completely ready: name = class name, no return type.</div>
-    <div><b>Types of</b>Standard, unparametered, parameterized, copy; private (Singleton) and compact constructor of the record.</div>
-    <div><b>This is ... / super ...</b>Only the first command ends before the inner constructor in the chain.</div>
-    <div><b>The procedure</b>static (once) → standard values → supers → initializers → the constructor body.</div>
-    <div><b>The Resources</b>Memory is automation; file, connection, lock are the responsibility of the programmer.</div>
-    <div><b>Java GC</b>Collects objects that cannot be reached from the roots; time unknown; finalize () is out of date.</div>
-    <div><b>try-with - resources</b>AutoCloseable resources are automatically closed before the catch, in reverse order.</div>
-    <div><b>C++ and Python</b>Python: __init__, with/__exit__; don't rely on __del__.</div>
+    <div><b>Constructor</b>Brings an object into being “fully ready”: its name equals the class name, no return type.</div>
+    <div><b>Kinds</b>Default, no-argument, parameterized, copy; private (Singleton) and the compact constructor of a record.</div>
+    <div><b>this(...) / super(...)</b>Only as the first statement; in a chain the inner constructor finishes first.</div>
+    <div><b>Order</b>static (once) → default values → super → initializers → constructor body.</div>
+    <div><b>Resources</b>Memory is automatic; files, connections and locks are the programmer's responsibility.</div>
+    <div><b>Java GC</b>Collects objects unreachable from the roots; the time is unknown; finalize() is deprecated.</div>
+    <div><b>try-with-resources</b>AutoCloseable resources are always closed, in reverse order and before catch.</div>
+    <div><b>C++ and Python</b>C++: ~Sinf() + RAII. Python: __init__, with/__exit__; do not rely on __del__.</div>
   </div>
 </section>
 <section class="final" id="natija">

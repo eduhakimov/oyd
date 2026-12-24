@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/03_Inkapsulyatsiya_va_malumotlarni_yashirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/03_Inkapsulyatsiya_va_malumotlarni_yashirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/03_Inkapsulyatsiya_va_malumotlarni_yashirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/03_Inkapsulyatsiya_va_malumotlarni_yashirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/03_Inkapsulyatsiya_va_malumotlarni_yashirish.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "oyd", "title": "Инкапсуляция и сокрытие данных", "lead": "В приложении Payme вы не можете сами записать себе баланс «1 000 000» — есть только кнопки «пополнить» и «оплатить». Так должно быть и в программе: внутреннее состояние объекта скрыто, а внешний мир входит только через разрешённые «двери». На этом уроке вы изучите четыре модификатора доступа Java, принципы инкапсуляции, getter/setter и property в C#/Python.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете объяснить концепцию и цель инкапсуляции и сокрытия данных", "Вы можете настроить область видимости модификаторов private , default (package-private), protected и public в Java", "Вы можете прочитать сообщения об ошибках, которые вы получите в ответ на повреждение модификатора access", "Вы можете приватизировать поля и записать проверяемые getter и setter", "Вы можете сравнить синтаксис C# property и Python @property с Java getter/setter", "Вы можете спроектировать класс , который сохраняет инвариант объекта (условие , которое должно быть всегда верным)"], "plan": ["Изучение модификаторов Access и принципов инкапсуляции", "Объясняется использование getter, setter и properties"], "file": "03_Inkapsulyatsiya_va_malumotlarni_yashirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "oyd", "title": "Инкапсуляция и сокрытие данных", "lead": "В приложении Payme вы не можете сами записать себе баланс «1 000 000» — есть только кнопки «пополнить» и «оплатить». Так должно быть и в программе: внутреннее состояние объекта скрыто, а внешний мир входит только через разрешённые «двери». На этом уроке вы изучите четыре модификатора доступа Java, принципы инкапсуляции, getter/setter и property в C#/Python.", "duration": "2 академических часа (80 минут)", "goals": ["объяснять понятия инкапсуляции и сокрытия данных и их назначение", "определять по таблице область видимости модификаторов private, default (package-private), protected и public в Java", "читать сообщения об ошибках, которые выдаёт javac при нарушении модификатора доступа, и называть причину", "делать поля private и писать getter и setter с проверкой", "сравнивать синтаксис property в C# и @property в Python с getter/setter в Java", "проектировать класс, сохраняющий инвариант объекта (условие, которое всегда должно быть истинным)"], "plan": ["Изучаются модификаторы доступа и принципы инкапсуляции", "Объясняется использование getter, setter и property"], "file": "03_Inkapsulyatsiya_va_malumotlarni_yashirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>Объектно-ориентированные языки программирования</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете объяснить концепцию и цель инкапсуляции и сокрытия данных</li><li>Вы можете настроить область видимости модификаторов private , default (package-private), protected и public в Java</li><li>Вы можете прочитать сообщения об ошибках, которые вы получите в ответ на повреждение модификатора access</li><li>Вы можете приватизировать поля и записать проверяемые getter и setter</li><li>Вы можете сравнить синтаксис C# property и Python @property с Java getter/setter</li><li>Вы можете спроектировать класс , который сохраняет инвариант объекта (условие , которое должно быть всегда верным)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Изучение модификаторов Access и принципов инкапсуляции</li><li>Объясняется использование getter, setter и properties</li></ol></div></div><div class="pyto"><p>Правило простое: <b>площадка private, действие public</b>Внешний код может спросить: "Сколько HP у героя?" но не может дать команду, чтобы сделать HP -50". Сегодня мы рассмотрим как компилятор защищает это правило в Java и как соглашение и свойство защищают его в Python.</p></div></section>
-<div class="hook"><b class="q">Что, если каждый сможет изменить HP вашего героя?</b><p>Представьте: модуль игры Магазин из-за ошибки <code>q.hp = -50</code> Герой не жив и не мертв - "зомби": игра рушится, а вы пытаетесь найти ошибку в сотне тысяч строчек кода. <code>hp</code> Это ошибка, которая может быть исправлена только методами героя. <b>не будет записываться</b> Это инкапсуляция.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>объяснять понятия инкапсуляции и сокрытия данных и их назначение</li><li>определять по таблице область видимости модификаторов private, default (package-private), protected и public в Java</li><li>читать сообщения об ошибках, которые выдаёт javac при нарушении модификатора доступа, и называть причину</li><li>делать поля private и писать getter и setter с проверкой</li><li>сравнивать синтаксис property в C# и @property в Python с getter/setter в Java</li><li>проектировать класс, сохраняющий инвариант объекта (условие, которое всегда должно быть истинным)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Изучаются модификаторы доступа и принципы инкапсуляции</li><li>Объясняется использование getter, setter и property</li></ol></div></div><div class="pyto"><p>Правило простое: <b>поле — private, поведение — public</b>. Внешний код может спросить «сколько HP у героя?», но не может приказать «сделай HP равным −50». Сегодня мы увидим, как это правило защищает в Java компилятор, а в Python — соглашение и property.</p></div></section>
+<div class="hook"><b class="q">Что будет, если любой сможет изменить HP вашего героя?</b><p>Представьте: модуль «Магазин» в игре из-за ошибки записал <code>q.hp = -50</code>. Герой ни жив ни мёртв, в состоянии «зомби»: игра падает, а ошибку вы ищете в сотне тысяч строк кода. Если <code>hp</code> могут менять только собственные методы героя, такую ошибку <b>вообще нельзя написать</b> — компилятор сразу её остановит. Это и есть инкапсуляция.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -683,24 +683,24 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Модификаторы Access" data-sub="Тема 3.1">
-  <h2>Изучение модификаторов Access и принципов инкапсуляции</h2>
-  <p class="lead-p">Представьте себе замок: внутри кладбище (площадки), за стеной. Вход снаружи только через ворота после проверки охранником (метод). Модификаторы доступа определяют, какие двери замка открыты для кого-то другого.</p>
+<section class="sec" data-toc="Модификаторы доступа" data-sub="Тема 3.1">
+  <h2>Изучаются модификаторы доступа и принципы инкапсуляции</h2>
+  <p class="lead-p">Представьте крепость: сокровища (поля) внутри, за стеной. Войти снаружи можно только через ворота — после проверки стражника (метода). Модификаторы доступа определяют, какая дверь крепости кому открыта.</p>
 
-  <div class="callout def"><span class="ct">Определение</span><p><strong>Инкапсуляция</strong> Принцип ограничения прямого обращения к состоянию извне, объединяя в единое целое состояние (площади) и поведение (методы) объекта. <b>открытый интерфейс</b> Публичные методы, а внутреннее воплощение остается скрытым и может быть изменено без нарушения другого кода.</p></div>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>Инкапсуляция</strong> — принцип объединения состояния (полей) и поведения (методов) объекта в единое целое с ограничением прямого доступа к состоянию извне. Внешний код работает с объектом только через его <b>открытый интерфейс</b> (public-методы); внутренняя реализация остаётся скрытой, и её можно менять, не ломая другой код.</p></div>
 
-  <h3>Четыре уровня Java</h3>
-  <div class="table-wrap"><div class="cap">Таблица 3.1 . Область появления модификаторов Java access</div>
-  <table><thead><tr><th>Модификатор</th><th>Этот же класс</th><th>Этот пакет</th><th>Преемник из другого пакета</th><th>Всюду</th><th>Типичное применение</th></tr></thead><tbody>
-    <tr><td><code>private</code></td><td>✓</td><td>✗</td><td>✗</td><td>✗</td><td>площади, вспомогательные методы</td></tr>
-    <tr><td><i>(без модификатора)</i> по умолчанию</td><td>✓</td><td>✓</td><td>✗</td><td>✗</td><td>внутрипакетные внутренние классы</td></tr>
-    <tr><td><code>protected</code></td><td>✓</td><td>✓</td><td>✓</td><td>✗</td><td>методы , предназначенные для классов-преемников</td></tr>
+  <h3>Четыре уровня в Java</h3>
+  <div class="table-wrap"><div class="cap">Таблица 3.1. Область видимости модификаторов доступа Java</div>
+  <table><thead><tr><th>Модификатор</th><th>Тот же класс</th><th>Тот же пакет</th><th>Наследник в другом пакете</th><th>Везде</th><th>Типичное применение</th></tr></thead><tbody>
+    <tr><td><code>private</code></td><td>✓</td><td>✗</td><td>✗</td><td>✗</td><td>поля, вспомогательные методы</td></tr>
+    <tr><td><i>(без модификатора)</i> default</td><td>✓</td><td>✓</td><td>✗</td><td>✗</td><td>«внутренние» классы пакета</td></tr>
+    <tr><td><code>protected</code></td><td>✓</td><td>✓</td><td>✓</td><td>✗</td><td>методы, предназначенные для классов-наследников</td></tr>
     <tr><td><code>public</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>открытый интерфейс класса</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">Что такое пакет?</span><p>Пакет папка связанных классов: <code>package olam;</code> строка записывается в начале файла , и <code>olam/</code> в каталоге. для использования класса из другого пакета <code>import olam.Qahramon;</code> Высокоуровневый класс может быть только <code>public</code> или default: <code>private class Qahramon</code> → <code>error: modifier private not allowed here</code>.</p></div>
+  <div class="callout info"><span class="ct">Что такое пакет (package)?</span><p>Пакет — это папка связанных классов: строка <code>package olam;</code> пишется в начале файла, а сам файл лежит в каталоге <code>olam/</code>. Чтобы использовать класс из другого пакета, пишут <code>import olam.Qahramon;</code>. Класс верхнего уровня (top-level) может быть только <code>public</code> или default: <code>private class Qahramon</code> → <code>error: modifier private not allowed here</code>.</p></div>
 
-  <h3>Ворота крепости: предскажите, а затем проверьте</h3>
-  <p><code>olam</code> в пакете <code>public class Qahramon { ??? int hp = 100; }</code> Прокрутите каждую ячейку в таблице. <b>компилируется ли</b> (✓) или <b>ошибка</b> Выберите и нажмите "Проверить", чтобы увидеть код в нижней части ячейки, а также ответ javac.</p>
+  <h3>Ворота крепости: сначала предположите, потом проверьте</h3>
+  <p>В пакете <code>olam</code> есть <code>public class Qahramon { ??? int hp = 100; }</code>. Нажимайте на каждую ячейку таблицы и отмечайте своё предположение: <b>скомпилируется ли</b> код (✓) или будет <b>ошибка</b> (✗). Затем нажмите кнопку «Проверить». При нажатии на ячейку внизу отображается код для этого места и (после проверки) ответ javac.</p>
   <div class="card" id="m03-access">
     <style>
       #m03-access table{width:100%;border-collapse:collapse;font-size:.9rem}
@@ -718,7 +718,7 @@ code{color:var(--accent)}
       #m03-access .m03-res{margin-top:10px;font-weight:600}
     </style>
     <h4 style="margin-top:0">:ik-qalqon: Ворота крепости (матрица доступа)</h4>
-    <div class="table-wrap" style="margin:0"><table><thead><tr><th>Площадь hp</th><th>Внутри героя</th><th>Борьба в мире пакетов</th><th>Волшебник (наследник) в волшебном пакете</th><th>рыночный пакет Рынок</th></tr></thead><tbody class="m03-tb"></tbody></table></div>
+    <div class="table-wrap" style="margin:0"><table><thead><tr><th>поле hp</th><th>внутри Qahramon</th><th>Jang в пакете olam</th><th>Sehrgar в пакете sehr (наследник)</th><th>Bozor в пакете bozor</th></tr></thead><tbody class="m03-tb"></tbody></table></div>
     <div class="m03-det"><pre class="code m03-kod">// katakni bosing</pre><pre class="code m03-javac" style="color:#CFFFE3">// javac javobi tekshiruvdan keyin ko‘rinadi</pre></div>
     <div class="m03-res"></div>
     <div class="row" style="margin-top:8px"><button class="btn sm primary m03-chk" type="button">:ik-tekshir: Проверить</button><button class="btn sm m03-rs" type="button">:ik-takror: Заново</button></div>
@@ -772,9 +772,9 @@ code{color:var(--accent)}
     qur();
   })();
   </script>
-  <div class="callout note"><span class="ct">Уязвимость: protected</span><p>Преемник класса в другом пакете <code>protected</code> по площади <b>самостоятельно</b> (<code>hp</code>, <code>this.hp</code>) может использовать, но незнакомец <code>Qahramon</code> объекта (<code>boshqaQahramon.hp</code>) нет. Поэтому <code>protected</code> И используйте его осторожно: это также дверь, открывающаяся для следующих классов.</p></div>
+  <div class="callout note"><span class="ct">Тонкое место: protected</span><p>Класс-наследник из другого пакета может пользоваться полем <code>protected</code> <b>через самого себя</b> (<code>hp</code>, <code>this.hp</code>), но не через посторонний объект <code>Qahramon</code> (<code>boshqaQahramon.hp</code>). Поэтому и <code>protected</code> используйте осторожно: это тоже «дверь», открытая для наследников.</p></div>
 
-  <h3>Инкапсулированный класс: кошелек</h3>
+  <h3>Инкапсулированный класс: кошелёк Payme</h3>
   <pre class="code jv"><span class="code-cap">Hisob.java</span>public class Hisob {
     private final String egasi;     // o'zgarmas: final
     private long balans;            // tashqaridan ko'rinmaydi
@@ -813,25 +813,25 @@ code{color:var(--accent)}
         // h.balans = 1000000;   // error: balans has private access in Hisob
     }
 }</pre>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>консоль javac Account.java Main.java &amp;&amp; java Main (продолжение)</span></div><pre>false
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>консоль — javac Hisob.java Main.java &amp;&amp; java Main</span></div><pre>false
 true
 30000</pre></div>
 
   <h3>Принципы инкапсуляции</h3>
   <div class="num-list-wrap"><ol class="num-list">
-    <li><b>Поле private.</b> Ситуация меняется только методами класса.</li>
-    <li><b>Наименьшие привилегии</b> Дайте каждому члену наименьший модификатор, который он может использовать; public только тогда, когда это действительно нужно внешне.</li>
-    <li><b>Защитите инвариант.</b> Каждый из переменных методов должен оставить объект в исправном состоянии: <code>balans ≥ 0</code>.</li>
-    <li><b>Спроси не Пожалуйста (Tell, don't ask).</b> <code>h.setBalans(h.getBalans() - 5000)</code> замены <code>h.tola(5000)</code> правило остается внутри класса.</li>
-    <li><b>Свобода изменять внутреннюю структуру.</b> Баланс на завтра <code>long</code> замены <code>BigDecimal</code> внешний код (<code>tola</code>, <code>getBalans</code>) не меняется .</li>
+    <li><b>Поля — private.</b> Состояние меняется только через собственные методы класса.</li>
+    <li><b>Минимум прав (least privilege).</b> Давайте каждому члену самый узкий модификатор, достаточный для его работы; public — только если он действительно нужен снаружи.</li>
+    <li><b>Защищайте инвариант.</b> Каждый изменяющий метод обязан оставлять объект в корректном состоянии: <code>balans ≥ 0</code>.</li>
+    <li><b>«Не спрашивай — приказывай» (Tell, don’t ask).</b> Вместо <code>h.setBalans(h.getBalans() - 5000)</code> пишите <code>h.tola(5000)</code> — правило остаётся внутри класса.</li>
+    <li><b>Свобода менять внутреннее устройство.</b> Даже если завтра вы станете хранить баланс в <code>BigDecimal</code> вместо <code>long</code>, внешний код (<code>tola</code>, <code>getBalans</code>) не изменится.</li>
   </ol></div>
 
   <h3>В C# и Python</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">C#: шесть уровней</h4><p style="margin:0"><code>public</code>, <code>private</code>, <code>protected</code>, <code>internal</code> (в рамках проекта assembly ), <code>protected internal</code>, <code>private protected</code>. Если модификатор не записан для членов класса <b>частный</b> (В Java это default package-private!).</p></div>
-    <div class="card"><h4 style="margin-top:0">Python: согласование</h4><p style="margin:0">В Python компилятор не запрещает. Согласие: <code>_hp</code> Внутри, не трогай; <code>__hp</code> name mangling: Python использует <code>_Qahramon__hp</code> Мы все взрослые люди, и мы не можем позволить себе ошибаться.</p></div>
+    <div class="card"><h4 style="margin-top:0">C#: шесть уровней</h4><p style="margin:0"><code>public</code>, <code>private</code>, <code>protected</code>, <code>internal</code> (в этой сборке (assembly), то есть внутри проекта), <code>protected internal</code>, <code>private protected</code>. Если у члена класса модификатор не указан, он <b>private</b> (а в Java по умолчанию — package-private!).</p></div>
+    <div class="card"><h4 style="margin-top:0">Python: соглашение</h4><p style="margin:0">В Python компилятор ничего не запрещает. Соглашение: <code>_hp</code> — «внутреннее, не трогать»; <code>__hp</code> — имя искажается (name mangling): Python превращает его в <code>_Qahramon__hp</code>, и случайное обращение не сработает. Философия «мы все здесь взрослые люди».</p></div>
   </div>
-  <div class="w-py" id="py-1" data-title="Спрятать в Python: _ и __" data-desc="Запустите: какие обращения сработали, а какие дали AttributeError? Обратите внимание на последний ряд.">
+  <div class="w-py" id="py-1" data-title="Сокрытие в Python: _ и __" data-desc="Запустите: какое обращение сработало, а какое вызвало AttributeError? Обратите внимание на последнюю строку — до «скрытого» поля всё же можно добраться.">
   <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism):
@@ -850,7 +850,7 @@ except AttributeError as e:
 print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
   </script></div>
 
-  <div class="w-quiz" data-title="Ошибка компиляции"><script type="application/json">
+  <div class="w-quiz" data-title="Найдите ошибку компиляции"><script type="application/json">
   [{"q":"<pre class=\"code\">class Qahramon {\n    private int hp = 100;\n}\npublic class Main {\n    public static void main(String[] args) {\n        Qahramon q = new Qahramon();\n        q.hp = 50;\n    }\n}</pre>Natija qanday?","o":["error: hp имеет частный доступ в Hero","Xatosiz, hp = 50","NullPointerException","error: не удалось найти символ"],"a":0,"e":"private поле доступно только внутри героя. main другой класс"},
    {"q":"<pre class=\"code\">private class Qahramon {\n    int hp;\n}</pre>Bu fayl (Qahramon.java) kompilyatsiya qilinadimi?","o":["Нет: modifier private не разрешен здесь","Ha","Да, но с предупреждением.","Только в Java 21"],"a":0,"e":"Класс высшего уровня может быть только публичным или по умолчанию."},
    {"q":"<pre class=\"code\">private String ism;\npublic int getIsm() {\n    return ism;\n}</pre>Qaysi xato chiqadi?","o":["error: incompatible types: String cannot be converted to int (Строка не может быть преобразована в int)","error: name имеет частный доступ","Xatosiz","error: missing return statement"],"a":0,"e":"Getterning qaytaruvchi turi maydon turi bilan mos bo‘lishi kerak: <code>public String getIsm()</code>."},
@@ -858,11 +858,11 @@ print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
   </script></div>
 </section>
 
-<section class="sec" data-toc="Геттер, сеттер, собственность" data-sub="Тема 3.2">
-  <h2>Объясняется использование getter, setter и properties</h2>
-  <p class="lead-p">Теперь вам нужна "контролируемая дверь" во внешний мир: для чтения. <b>перейти</b>, для изменения <b>setter (счетчик)</b>Сеттер - это не просто проверка: он проверяет значение, как охранник.</p>
+<section class="sec" data-toc="Геттер, сеттер, property" data-sub="Тема 3.2">
+  <h2>Объясняется использование getter, setter и property</h2>
+  <p class="lead-p">Поле закрыто. Теперь внешнему миру нужна «дверь под контролем»: для чтения — <b>геттер</b>, для изменения — <b>сеттер</b>. Сеттер — не простое «присваивание»: он, как стражник, проверяет значение.</p>
 
-  <h3>Геттер и setter в Java</h3>
+  <h3>Геттеры и сеттеры в Java</h3>
   <pre class="code jv"><span class="code-cap">Qahramon.java</span>public class Qahramon {
     private String ism;
     private int hp;
@@ -893,19 +893,19 @@ print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
         q.setHp(-5);      // soqchi to'xtatadi
     }
 }</pre>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>консоль java Main</span></div><pre>Exception in thread "main" java.lang.IllegalArgumentException: HP 0..100 oralig'ida bo'lishi kerak: -5
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>консоль — java Main</span></div><pre>Exception in thread "main" java.lang.IllegalArgumentException: HP 0..100 oralig'ida bo'lishi kerak: -5
 	at Qahramon.setHp(Qahramon.java:12)
 	at Main.main(Main.java:5)</pre></div>
-  <div class="table-wrap"><div class="cap">Таблица 3.2 - Соглашения по наименованию JavaBeans</div>
+  <div class="table-wrap"><div class="cap">Таблица 3.2. Соглашения об именовании (JavaBeans)</div>
   <table><thead><tr><th>Поле</th><th>Геттер</th><th>Сеттер</th></tr></thead><tbody>
     <tr><td><code>private int hp</code></td><td><code>public int getHp()</code></td><td><code>public void setHp(int hp)</code></td></tr>
     <tr><td><code>private String ism</code></td><td><code>public String getIsm()</code></td><td><code>public void setIsm(String ism)</code></td></tr>
     <tr><td><code>private boolean tirik</code></td><td><code>public boolean isTirik()</code></td><td><code>public void setTirik(boolean t)</code></td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Геттер/сеттер не инкапсуляция</span><p>Автоматически для каждого закрытого поля <code>getX()</code>/<code>setX()</code> создать поле публикуется. спросите себя: <b>Должен ли внешний код это изменить?</b> Чаще всего <code>setHp</code> лучше использовать методы , имеющие смысл: <code>zararOl(int)</code>, <code>davolan(int)</code>. <code>ism</code> а если после создания не должно быть изменений, то setter вообще не записывается (<code>final</code> площадь).</p></div>
+  <div class="callout warn"><span class="ct">«Слепые» геттеры и сеттеры — это не инкапсуляция</span><p>Если для каждого private-поля автоматически создавать <code>getX()</code>/<code>setX()</code>, поле фактически становится public. Спросите себя: <b>должен ли внешний код его изменять?</b> Часто вместо <code>setHp</code> лучше подходят осмысленные методы: <code>zararOl(int)</code>, <code>davolan(int)</code>. А если <code>ism</code> не должно меняться после создания, сеттер не пишут вовсе (поле <code>final</code>).</p></div>
 
-  <h3>Симулятор: защищенный ящик</h3>
-  <p>Состояние героя: HP и золото. <code>0 ≤ hp ≤ maxHp</code> и <code>oltin ≥ 0</code>. Прежде всего <b>публичные площади</b> в режиме "взлома", затем <b>private + методы</b> и повторить все то же самое.</p>
+  <h3>Симулятор: защищённый сундук</h3>
+  <p>Состояние героя: HP и золото. Инварианты: <code>0 ≤ hp ≤ maxHp</code> и <code>oltin ≥ 0</code>. Сначала выполните «хакерские» действия в режиме <b>public-полей</b>, затем переключитесь в режим <b>private + методы</b> и повторите те же действия.</p>
   <div class="card" id="m03-sandiq">
     <style>
       #m03-sandiq .m03-mode{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;overflow:hidden;margin-bottom:12px}
@@ -923,16 +923,16 @@ print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
       #m03-sandiq .m03-log .e{color:#FB7185}#m03-sandiq .m03-log .k{color:#FDE68A}
     </style>
     <h4 style="margin-top:0">:ik-qulf: Защищённый сундук</h4>
-    <div class="m03-mode"><button type="button" class="on" data-m="pub">публичные площади</button><button type="button" data-m="pri">private + методы</button></div>
+    <div class="m03-mode"><button type="button" class="on" data-m="pub">public-поля</button><button type="button" data-m="pri">private + методы</button></div>
     <div class="m03-g">
       <div><div class="m03-st"></div><div class="m03-inv"></div></div>
       <div>
         <div class="m03-btns">
-          <button class="btn sm" type="button" data-a="0">Сделать HP -50</button>
-          <button class="btn sm" type="button" data-a="1">Сделать HP 9999</button>
-          <button class="btn sm" type="button" data-a="2">расходовать 100 золотых</button>
-          <button class="btn sm" type="button" data-a="3">40 получение убытков</button>
-          <button class="btn sm" type="button" data-a="4">лечение на 50</button>
+          <button class="btn sm" type="button" data-a="0">Сделать HP равным −50</button>
+          <button class="btn sm" type="button" data-a="1">Сделать HP равным 9999</button>
+          <button class="btn sm" type="button" data-a="2">Потратить 100 золота</button>
+          <button class="btn sm" type="button" data-a="3">Получить 40 урона</button>
+          <button class="btn sm" type="button" data-a="4">Вылечить на 50</button>
           <button class="btn sm" type="button" data-a="9">:ik-takror: Восстановить</button>
         </div>
         <div class="m03-log"></div>
@@ -985,8 +985,8 @@ print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
   })();
   </script>
 
-  <h3>C# property: getter и setter в одном месте</h3>
-  <p>Вместо методов getter/setter в C# <b>property (принадлежность)</b> записывается: внешне он используется как квадрат (<code>q.Hp = 80</code>), а внутри <code>get</code>/<code>set</code> И если я сделаю это, то блоки будут работать. <code>value</code> значение, присвоенное сеттеру.</p>
+  <h3>Свойство C#: геттер и сеттер в одном месте</h3>
+  <p>В C# вместо методов-геттеров и сеттеров пишут <b>свойство (property)</b>: снаружи им пользуются как полем (<code>q.Hp = 80</code>), а внутри работают блоки <code>get</code>/<code>set</code>. <code>value</code> — значение, переданное в сеттер.</p>
   <div class="grid c2">
     <div class="card"><pre class="code jv"><span class="code-cap">C# — полное свойство</span>public class Qahramon
 {
@@ -1007,7 +1007,7 @@ print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
 // Console.WriteLine(q.Hp);   // 0</pre></div>
     <div class="card"><pre class="code jv"><span class="code-cap">C# — автосвойство</span>public class Qahramon
 {
-    // kompilyator maydonni o'zi yaratadi
+    // поле компилятор создаёт сам
     public string Ism { get; private set; }
     public int Daraja { get; private set; } = 1;
 
@@ -1017,13 +1017,13 @@ print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
     }
     public void DarajaOsh() => Daraja++;
 }
-// q.Daraja = 99;  -> kompilyatsiya xatosi:
-// setter private (tashqaridan faqat o'qiladi)</pre></div>
+// q.Daraja = 99;  -> ошибка компиляции:
+// сеттер private (снаружи только чтение)</pre></div>
   </div>
 
   <h3>Python: <code>@property</code></h3>
-  <p><b>В Java это так, а в Python вот так.</b> Python также имеет свойство: externally <code>q.hp = -20</code> Это просто атрибут, но на самом деле это метод сеттера. <code>_hp</code> в атрибуте.</p>
-  <div class="w-py" id="py-2" data-title="@ property проверяющий следящий" data-desc="Запустите его, а затем попробуйте снять ограничение на сеттере и посмотрите разницу.">
+  <p><b>В Java это так — а в Python вот так.</b> В Python тоже есть property: снаружи пишут <code>q.hp = -20</code> как обычному атрибуту, но на самом деле работает метод-сеттер. Значение хранится во внутреннем атрибуте <code>_hp</code>.</p>
+  <div class="w-py" id="py-2" data-title="@property — проверяющий «стражник»" data-desc="Запустите. Затем попробуйте убрать ограничение в сеттере и посмотрите на разницу.">
   <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism, max_hp=100):
@@ -1054,12 +1054,12 @@ try:
 except AttributeError as e:
     print("AttributeError:", e)
   </script></div>
-  <div class="table-wrap"><div class="cap">Таблица 3.3 Одна идея Три языка</div>
+  <div class="table-wrap"><div class="cap">Таблица 3.3. Одна идея — три языка</div>
   <table><thead><tr><th></th><th>Java</th><th>С#</th><th>Python</th></tr></thead><tbody>
     <tr><td>Скрытое поле</td><td><code>private int hp;</code></td><td><code>private int hp;</code></td><td><code>self._hp</code> (соглашение)</td></tr>
     <tr><td>Чтение</td><td><code>q.getHp()</code></td><td><code>q.Hp</code></td><td><code>q.hp</code></td></tr>
     <tr><td>Запись</td><td><code>q.setHp(80)</code></td><td><code>q.Hp = 80</code></td><td><code>q.hp = 80</code></td></tr>
-    <tr><td>Только для чтения</td><td>только getter / <code>final</code></td><td><code>{ get; }</code> либо <code>private set</code></td><td>без сетеров <code>@property</code></td></tr>
+    <tr><td>Только для чтения</td><td>только геттер / <code>final</code></td><td><code>{ get; }</code> либо <code>private set</code></td><td><code>@property</code> без сеттера</td></tr>
     <tr><td>Кто обеспечивает защиту?</td><td>kompilyator</td><td>kompilyator</td><td>соглашение + property</td></tr>
   </tbody></table></div>
   <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Начиная с Java 16 есть <b>record</b>: <code>record Nuqta(int x, int y) {}</code> — компилятор сам создаёт поля private final, конструктор и методы чтения <code>x()</code>, <code>y()</code>. Сеттеров нет: record — это неизменяемый (immutable) носитель данных. Неизменяемые объекты — самая сильная форма инкапсуляции: то, что нельзя сломать, не сломать.</p></div>
@@ -1075,14 +1075,14 @@ except AttributeError as e:
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td>Поля <code>public</code> оставить</td><td>Каждый нарушает инвариант</td><td><code>private</code> + осмысленные методы</td></tr>
-    <tr><td>В сеттере <code>hp = hp;</code></td><td>Поле не меняется (без сообщения об ошибке!)</td><td><code>this.hp = hp;</code></td></tr>
-    <tr><td>Без проверки настройщика</td><td>Геттер/сеттер есть, защиты нет</td><td>Проверить границы или исключить</td></tr>
-    <tr><td>Getter возвращает внутреннюю ссылку списка / массива</td><td>Внешний код изменяет внутренний</td><td>Возвратить копию или неизменный вид</td></tr>
-    <tr><td>Python: внутри свойства <code>self.hp</code></td><td><code>RecursionError</code></td><td><code>self._hp</code></td></tr>
-    <tr><td>Обход сеттера в конструкторе</td><td>Объект в неправильном состоянии при его создании</td><td>Проверка конструктора</td></tr>
+    <tr><td>Оставить поля <code>public</code></td><td>Кто угодно нарушит инвариант</td><td><code>private</code> + осмысленные методы</td></tr>
+    <tr><td><code>hp = hp;</code> в сеттере</td><td>Поле не меняется (и никакого сообщения об ошибке!)</td><td><code>this.hp = hp;</code></td></tr>
+    <tr><td>Сеттер без проверки</td><td>Геттер и сеттер есть, а защиты нет</td><td>Проверяйте границы или выбрасывайте исключение</td></tr>
+    <tr><td>Геттер возвращает ссылку на внутренний список или массив</td><td>Внешний код изменяет внутреннее состояние</td><td>Возвращайте копию или неизменяемое представление</td></tr>
+    <tr><td>Python: <code>self.hp</code> внутри property</td><td><code>RecursionError</code></td><td><code>self._hp</code></td></tr>
+    <tr><td>Обход сеттера в конструкторе</td><td>Объект в неверном состоянии уже с момента создания</td><td>Конструктор тоже должен проходить проверку</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-3" data-bug data-title="Пароход: ящик с отверстием" data-desc="Есть 3 ошибки в классе вычислений: property вызовет себя, subtraction позволит отрицательному балансу, конструктор обойдёт проверку." data-rows="20">
+  <div class="w-py" id="py-3" data-bug data-title="Охота на баг: дырявый сундук" data-desc="В классе Hisob 3 ошибки: property вызывает само себя, снятие денег допускает отрицательный баланс, а конструктор обходит проверку. Исправьте. Правильная программа выдаёт результат, как в примере." data-rows="20">
   <script type="text/plain" class="kod">
 class Hisob:
     def __init__(self, balans):
@@ -1139,27 +1139,27 @@ print(h.yech(400), h.balans)
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4><ol>
-    <li><b>Инкапсуляция</b> = данные + методы в одном классе + скрыть внутреннее состояние.</li>
-    <li>Java: <code>private</code> (класс) default (пакет) <code>protected</code> (+ преемник) <code>public</code> (всего).</li>
-    <li>Площадь private; исключить только необходимые методы; инвариант всегда сохранять .</li>
-    <li>Getter читать, setter писать с проверкой; для boolean <code>isX()</code>.</li>
-    <li>C# <code>Hp { get; private set; }</code>; Python <code>@property</code> и <code>_hp</code>.</li>
+    <li><b>Инкапсуляция</b> = данные + методы в одном классе + скрытое внутреннее состояние.</li>
+    <li>Java: <code>private</code> (класс) ⊂ default (пакет) ⊂ <code>protected</code> (+ наследники) ⊂ <code>public</code> (все).</li>
+    <li>Поле — private; наружу только нужные методы; инвариант должен сохраняться всегда.</li>
+    <li>Геттер — чтение, сеттер — запись с проверкой; для boolean — <code>isX()</code>.</li>
+    <li>C# — <code>Hp { get; private set; }</code>; Python — <code>@property</code> и <code>_hp</code>.</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-karta:</span><b>Банковская карта</b>Баланс — private; «пополнить», «оплатить» — public-методы; у PIN-кода нет даже геттера.</div>
     <div><span class="e">:ik-telefon:</span><b>Смартфон</b>Процент батареи вы видите (геттер), но написать «100%» не можете — только через зарядку (метод).</div>
     <div><span class="e">:ik-hujjat:</span><b>Заявление на my.gov.uz</b>Статус заявления можно посмотреть, но изменить его на «одобрено» может только уполномоченный сотрудник.</div>
   </div>
-  <div class="w-match" data-title="Modifier область видимости"><script type="application/json">
+  <div class="w-match" data-title="Модификатор — область видимости"><script type="application/json">
   [["private","Только в этом классе"],["(modifiersiz) default","Все классы в этом пакете"],["protected","Этот пакет + следующие классы в другом пакете"],["public","Hamma joydan"],["C# internal","В этой ассамблее"]]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Задания по коду" data-sub="Практика">
-  <h2>Задания по коду</h2>
-  <p class="lead-p">В каждом задании вы пишете класс, а в нижней части главного класса пытаются взломать его различными способами.</p>
+<section class="sec" data-toc="Задания по программированию" data-sub="Практика">
+  <h2>Задания по программированию</h2>
+  <p class="lead-p">В каждом задании вы сами пишете класс, а основная часть ниже разными способами пытается его «взломать». Если ваш класс удержит защиту, тесты будут пройдены.</p>
 
-  <div class="w-py" id="py-4" data-title="1. кошелек Click: баланс только для чтения" data-desc="Класс кошелька: баланс без сеттера @property (только для чтения). толтырь{\displaystyle \summary } и волокно {\displaystyle \summary } возвращает True/False: сумма ≤ 0 или платеж, превышающий баланс False. Ввод: n, затем n строк + сумма или - сумма." data-stdin="3\n+ 50000\n- 70000\n- 20000">
+  <div class="w-py" id="py-4" data-title="1. Кошелёк Click: баланс только для чтения" data-desc="Класс Hamyon: balans — @property без сеттера (только чтение). toldir(summa) и tola(summa) должны возвращать True/False: при summa ≤ 0 или платеже больше баланса — False. Ввод: n, затем n строк «+ summa» или «- summa»." data-stdin="3\n+ 50000\n- 70000\n- 20000">
   <script type="text/plain" class="kod">
 class Hamyon:
     def __init__(self):
@@ -1216,7 +1216,7 @@ except AttributeError:
     print("Balansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="2 балл студента: setter + исключение" data-desc="Пусть класс студента имеет свойство ball: Setter бросает ValueError ((ball должен быть в диапазоне 0..100) на значение, отличное от 0..100. Ввод: n, затем n баллов." data-stdin="3\n87\n105\n-3">
+  <div class="w-py" id="py-5" data-title="2. Балл студента: сеттер + исключение" data-desc="В классе Talaba сделайте ball свойством (property): сеттер должен при значении вне 0..100 выбрасывать ValueError(«ball 0..100 oralig‘ida bo‘lishi kerak»). Ввод: n, затем n баллов." data-stdin="3\n87\n105\n-3">
   <script type="text/plain" class="kod">
 class Talaba:
     def __init__(self, ism):
@@ -1265,7 +1265,7 @@ for _ in range(int(input())):
 print("Yakuniy:", t.ball)
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="3.Температура: рассчитываемое свойство" data-desc="Класс температуры: celsius property (ValueError, если меньше -273.15), fahrenheit является свойством с getter и setter (F = C × 9/5 + 32)." data-stdin="25">
+  <div class="w-py" id="py-6" data-title="3. Температура: вычисляемое свойство" data-desc="Класс Harorat: свойство celsius (ValueError, если ниже −273.15) и fahrenheit — вычисляемое свойство с геттером и сеттером (F = C × 9/5 + 32). Fahrenheit отдельно не хранить! Ввод: celsius." data-stdin="25">
   <script type="text/plain" class="kod">
 class Harorat:
     def __init__(self, celsius):
@@ -1319,9 +1319,9 @@ except ValueError:
   </script></div>
 
   <div class="boss">
-    <h3>Boss level: персонаж , повышающий уровень</h3>
-    <p><code>Qahramon(ism)</code>: в начале 1-й степени, <code>max_hp = 100</code>, <code>hp = 100</code>, <code>xp = 0</code>. <code>hp</code> property , где setter уменьшает значение в пределах 0..max_hp; <code>daraja</code> свойство только для чтения. <code>zarar(n)</code>, <code>davola(n)</code>, <code>tajriba(n)</code> за каждые 100 накопленных XP выплачивается +1, max_hp +20 и HP (излишки XP сохраняются), <code>holat()</code> — <code>Aziz: 2-daraja, HP 0/120, XP 50</code> Ввод: n, затем команда n (<code>zarar 30</code>, <code>davola 50</code>, <code>xp 150</code>, <code>holat</code>). <span class="xp">+ 60 ОК</span></p>
-    <div class="w-py" id="py-7" data-title="Система рангов" data-stdin="5\nzarar 30\nholat\nxp 150\nzarar 200\nholat" data-rows="24">
+    <h3>Уровень босса: герой, повышающий уровень</h3>
+    <p><code>Qahramon(ism)</code>: в начале 1-й уровень, <code>max_hp = 100</code>, <code>hp = 100</code>, <code>xp = 0</code>. <code>hp</code> — свойство, сеттер которого «зажимает» значение в диапазоне 0..max_hp; <code>daraja</code> — свойство только для чтения. Методы: <code>zarar(n)</code>, <code>davola(n)</code>, <code>tajriba(n)</code> — за каждые накопленные 100 XP уровень +1, max_hp +20, а HP восстанавливается полностью (лишний XP сохраняется), <code>holat()</code> — выводит в виде <code>Aziz: 2-daraja, HP 0/120, XP 50</code>. Ввод: n, затем n команд (<code>zarar 30</code>, <code>davola 50</code>, <code>xp 150</code>, <code>holat</code>). <span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-7" data-title="Система уровней" data-stdin="5\nzarar 30\nholat\nxp 150\nzarar 200\nholat" data-rows="24">
     <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism):
@@ -1429,49 +1429,49 @@ print("hp:", q.hp)
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Что такое инкапсуляция и сокрытие данных?</summary><p>Объединить данные и методы в один класс и ограничить прямое обращение извне к внутреннему состоянию; внешний код работает только с помощью открытых методов.</p></details>
-    <details class="qa"><summary>Назовите четыре уровня доступа Java с полями зрения.</summary><p>private класс; default пакет; protected пакет + наследники другого пакета; public повсюду.</p></details>
-    <details class="qa"><summary>Почему рекомендуется приватизировать площади?</summary><p>Чтобы защитить инвариант, иметь контроль за изменениями в одном месте и изменять внутреннюю реализацию без нарушения внешнего кода.</p></details>
-    <details class="qa"><summary>Что такое геттер и сеттер?</summary><p>Читать поле getter , метод изменения setter . Без проверки setter фактически публикует поле; проверка отклоняет неверное значение (отрицательная HP).</p></details>
-    <details class="qa"><summary>Приведите пример принципа "скажи, не спроси".</summary><p><code>h.setBalans(h.getBalans() - s)</code> замены <code>h.tola(s)</code> правило (достаточно?) остается внутри класса, внешний код только дает команды.</p></details>
-    <details class="qa"><summary>Чем C# property отличается от Java getter/setter?</summary><p>Используется снаружи как площадка (<code>q.Hp = 5</code>), но внутри работает блок get/set; сокращается с авто-property.</p></details>
-    <details class="qa"><summary>Как скрывать в Python?</summary><p>Соглашение: <code>_x</code> внутренние; <code>__x</code> name манглинг (<code>_Sinf__x</code>); защита и проверка <code>@property</code> через.</p></details>
-    <details class="qa"><summary>Какие тонкости есть в защищенной зоне?</summary><p>Наследник из другого пакета может использовать его только через себя (this), а не через ссылку на другой объект; protected также открыт для этого пакета.</p></details>
-    <details class="qa"><summary>Как создать поле только для чтения (Java, C#, Python)?</summary><p>Java private final field + getter (или record) только; C# <code>{ get; }</code> либо <code>private set</code>; Python без сеттеров <code>@property</code>.</p></details>
+    <details class="qa"><summary>Что такое инкапсуляция и сокрытие данных?</summary><p>Объединение данных и методов в один класс и ограничение прямого доступа к внутреннему состоянию извне; внешний код работает только через открытые методы.</p></details>
+    <details class="qa"><summary>Назовите четыре уровня доступа Java и их области видимости.</summary><p>private — класс; default — пакет; protected — пакет + наследники в других пакетах; public — везде.</p></details>
+    <details class="qa"><summary>Почему рекомендуется делать поля private?</summary><p>Чтобы защитить инвариант, контролировать изменения в одном месте и иметь возможность менять внутреннюю реализацию, не ломая внешний код.</p></details>
+    <details class="qa"><summary>Что такое геттер и сеттер? Почему сеттер должен выполнять проверку?</summary><p>Геттер — метод чтения поля, сеттер — метод изменения. Сеттер без проверки фактически делает поле public; проверка отклоняет неверное значение (отрицательный HP).</p></details>
+    <details class="qa"><summary>Объясните на примере принцип «Tell, don’t ask».</summary><p><code>h.tola(s)</code> вместо <code>h.setBalans(h.getBalans() - s)</code> — правило (хватает ли денег?) остаётся внутри класса, а внешний код только отдаёт команду.</p></details>
+    <details class="qa"><summary>Чем свойство C# отличается от геттеров и сеттеров Java?</summary><p>Снаружи им пользуются как полем (<code>q.Hp = 5</code>), но внутри работают блоки get/set; с автосвойством запись получается краткой.</p></details>
+    <details class="qa"><summary>Как реализуется сокрытие в Python?</summary><p>Соглашение: <code>_x</code> — внутреннее; <code>__x</code> — name mangling (<code>_Sinf__x</code>); защита и проверка — через <code>@property</code>.</p></details>
+    <details class="qa"><summary>Какая тонкость связана с полем protected?</summary><p>Наследник из другого пакета может пользоваться им только через себя (this), но не через ссылку на другой объект; кроме того, protected открыт и для своего пакета.</p></details>
+    <details class="qa"><summary>Как создать поле только для чтения (Java, C#, Python)?</summary><p>Java — поле private final и только геттер (или record); C# — <code>{ get; }</code> или <code>private set</code>; Python — <code>@property</code> без сеттера.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Обучение модификаторам доступа</b> (4 часа).</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Изучение модификаторов доступа»</b> (4 часа).</p>
   <ol class="num-list">
-    <li>Напишите свой вариант класса с правилами инкапсуляции в Java: все поля private, как минимум 2 проверяемых сеттера или метода изменения значения, как минимум 1 поле только для чтения.</li>
-    <li>Создайте два пакета (например, <code>model</code> и <code>app</code>Попробуйте обратиться к другим членам пакета (private, default, protected, public). Напишите в таблице сообщение javac для каждого из них.</li>
-    <li>Использовать тот же класс в Python <code>@property</code> Напишите краткое резюме (1 страница), в котором сравниваете механизмы доступа Java/C#/Python.</li>
+    <li>Напишите класс из вашего варианта на Java по правилам инкапсуляции: все поля private, не менее 2 сеттеров с проверкой или осмысленных изменяющих методов, не менее 1 поля только для чтения.</li>
+    <li>Создайте два пакета (например, <code>model</code> и <code>app</code>) и попробуйте обратиться из другого пакета к членам private, default, protected, public. Для каждого случая запишите в таблицу сообщение javac.</li>
+    <li>Напишите тот же класс на Python с <code>@property</code> и подготовьте краткий вывод (1 страница), сравнивающий механизмы доступа Java, C# и Python.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Банковская карта: баланс ≥ 0, PIN с 4 номерами, 3 раза неправильный PIN будет заблокирован.","Ученик: баллы 0..100, название группы не пустое, средний балл читается только.","Термостат: температура в диапазоне 10..30, режим (нагрев/охлаждение) изменяется только методом.","Ombor mahsuloti: soni ≥ 0, narx > 0, sotish(n) mavjud miqdordan oshmaydi.","Автобус: пассажиры 0..пропускная способность, методы посадки/высадки, пропускная способность только с чтением.","Аккумулятор телефона: 0..100 процентов, способы зарядки и расхода, \"экономный режим\" включается ниже 20%.","Футбольный счёт: голы не будут отрицательными, счет не изменится после окончания игры.","Библиотечная книга: состояние (на полке/отдано), автор остается неизменным, если выдача только на полке.","Parol: kamida 8 belgi va 1 raqam, parolni o‘qib bo‘lmaydi, faqat tekshirish(urinish) metodi.","Абонемент на спортзал: остальные посещения ≥ 0, по истечении срока посещение будет отклонено.","Elektron hisoblagich: ko‘rsatkich faqat oshadi, tarif > 0, to‘lov summasi hisoblanadi.","Герой игры: HP 0..maxHp, золото ≥ 0, уровень повышается только с опытом."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Класс Java полностью инкапсулирован, инварианты не нарушаются</td><td>2</td></tr>
-    <tr><td>Таблица двухпакетных экспериментов и сообщений javac</td><td>1</td></tr>
-    <tr><td>Вариант Python @ property работает правильно</td><td>1</td></tr>
-    <tr><td>Вывод сравнения Java / C# / Python</td><td>1</td></tr>
+    <tr><td>Класс на Java полностью инкапсулирован, инварианты не нарушаются</td><td>2</td></tr>
+    <tr><td>Эксперимент с двумя пакетами и таблица сообщений javac</td><td>1</td></tr>
+    <tr><td>Вариант на Python с @property работает правильно</td><td>1</td></tr>
+    <tr><td>Вывод по сравнению Java / C# / Python</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Инкапсуляция</b>Данные + методы вместе; внутреннее состояние скрыто, внешне только интерфейс.</div>
-    <div><b>Четыре уровня</b>private default protected public (приватный по умолчанию)</div>
-    <div><b>защита javac</b>has private access, is not public ... outside package, has protected access. У пакета есть закрытый доступ, но он не является общедоступным</div>
-    <div><b>Тамоилы</b>Поле private, минимальное разрешение, сохранение инварианта, Tell, donʼt ask.</div>
-    <div><b>Геттер / сеттер</b>getX / setX / isX; проверяет setter; запомните this.x = x</div>
-    <div><b>C# свойства</b><code>Hp { get; private set; }</code> выглядит как квадрат, а работает как метод.</div>
+    <div><b>Инкапсуляция</b>Данные и методы вместе; внутреннее состояние скрыто, наружу — только интерфейс.</div>
+    <div><b>Четыре уровня</b>private ⊂ default ⊂ protected ⊂ public.</div>
+    <div><b>Защита javac</b>«has private access», «is not public … outside package», «has protected access».</div>
+    <div><b>Принципы</b>Поля private, минимум прав, сохранение инварианта, «Tell, don’t ask».</div>
+    <div><b>Геттер/сеттер</b>getX / setX / isX; сеттер проверяет; не забывайте this.x = x.</div>
+    <div><b>Свойство C#</b><code>Hp { get; private set; }</code> — выглядит как поле, работает как метод.</div>
     <div><b>Python</b><code>_x</code>, <code>__x</code> (name mangling) и <code>@property</code>.</div>
-    <div><b>Осторожность</b>Не возвращайте внутреннюю ссылку списка; неизменные объекты наиболее надежны.</div>
+    <div><b>Осторожно</b>Не возвращайте ссылку на внутренний список; неизменяемые объекты — самые надёжные.</div>
   </div>
 </section>
 

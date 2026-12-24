@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/03_Inkapsulyatsiya_va_malumotlarni_yashirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/03_Inkapsulyatsiya_va_malumotlarni_yashirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/03_Inkapsulyatsiya_va_malumotlarni_yashirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/03_Inkapsulyatsiya_va_malumotlarni_yashirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/03_Inkapsulyatsiya_va_malumotlarni_yashirish.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "oyd", "title": "封装与数据隐藏", "lead": "在Payme应用里，你不能自己把余额写成“1 000 000”——只有“充值”和“支付”按钮。程序也应如此：对象的内部状态被隐藏起来，外部世界只能通过被允许的“门”进入。本课中你将学习Java的四种访问修饰符、封装原则、getter/setter以及C#/Python中的property。", "duration": "2 个学时（80 分钟）", "goals": ["能够解释封装和隐藏的概念及其目的", "您可以在表格中定义Java的private，default （package-private），protected和public修饰器的视域", "阅读访问修改器故障时的错误消息，并说明原因", "您可以将字段私有化，然后输入可检查的getter和 setter", "您可以将 C# property 和 Python @property 的语法与 Java getter/setter 相比较", "您可以设计一个保存对象不变的类 （这个条件必须始终是正确的）"], "plan": ["学习Access修饰符和封装原理", "解释了 getter， setter 和 property 的使用"], "file": "03_Inkapsulyatsiya_va_malumotlarni_yashirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "oyd", "title": "封装与数据隐藏", "lead": "在Payme应用里，你不能自己把余额写成“1 000 000”——只有“充值”和“支付”按钮。程序也应如此：对象的内部状态被隐藏起来，外部世界只能通过被允许的“门”进入。本课中你将学习Java的四种访问修饰符、封装原则、getter/setter以及C#/Python中的property。", "duration": "2 个学时（80 分钟）", "goals": ["解释封装和数据隐藏的概念及其目的", "根据表格判断 Java 中 private、default（包私有）、protected 和 public 修饰符的可见范围", "读懂违反访问修饰符时 javac 给出的错误信息，并说出原因", "将字段设为 private，并编写带校验的 getter 和 setter", "将 C# 的 property 和 Python 的 @property 语法与 Java 的 getter/setter 进行比较", "设计能保持对象不变式（必须始终成立的条件）的类"], "plan": ["学习访问修饰符和封装原则", "讲解 getter、setter 和 property 的使用"], "file": "03_Inkapsulyatsiya_va_malumotlarni_yashirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够解释封装和隐藏的概念及其目的</li><li>您可以在表格中定义Java的private，default （package-private），protected和public修饰器的视域</li><li>阅读访问修改器故障时的错误消息，并说明原因</li><li>您可以将字段私有化，然后输入可检查的getter和 setter</li><li>您可以将 C# property 和 Python @property 的语法与 Java getter/setter 相比较</li><li>您可以设计一个保存对象不变的类 （这个条件必须始终是正确的）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>学习Access修饰符和封装原理</li><li>解释了 getter， setter 和 property 的使用</li></ol></div></div><div class="pyto"><p>这个规则很简单： <b>区块是私有的，动作是公共的</b>外部代码可以问"角色的HP值是多少？"但是它不能命令"HP值为-50". 今天我们将看到这个规则如何在Java中被编译器和Python中的协议和属性所保护.</p></div></section>
-<div class="hook"><b class="q">如果每个人都能改变你的英雄的HP，会怎样？</b><p>想象一下：由于游戏的"商店"模块出现了错误 <code>q.hp = -50</code> 游戏崩了，你需要通过一百千行代码来找出错误. <code>hp</code> 只有英雄自己的方法才能改变它. <b>完全没有写入</b> 编译器会立即停止它. 这就是封装.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释封装和数据隐藏的概念及其目的</li><li>根据表格判断 Java 中 private、default（包私有）、protected 和 public 修饰符的可见范围</li><li>读懂违反访问修饰符时 javac 给出的错误信息，并说出原因</li><li>将字段设为 private，并编写带校验的 getter 和 setter</li><li>将 C# 的 property 和 Python 的 @property 语法与 Java 的 getter/setter 进行比较</li><li>设计能保持对象不变式（必须始终成立的条件）的类</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>学习访问修饰符和封装原则</li><li>讲解 getter、setter 和 property 的使用</li></ol></div></div><div class="pyto"><p>规则很简单：<b>字段设为 private，行为设为 public</b>。外部代码可以问“这个英雄的 HP 是多少？”，却不能下命令“把 HP 设成 −50”。今天我们来看看，在 Java 中编译器如何守护这条规则，而在 Python 中约定和 property 又如何守护它。</p></div></section>
+<div class="hook"><b class="q">如果谁都能修改你英雄的 HP，会发生什么？</b><p>想象一下：游戏的“商店”模块由于 bug 写入了 <code>q.hp = -50</code>。英雄既没活着也没死，处于“僵尸”状态：游戏崩溃，你得在十万行代码里找这个错误。如果只有英雄自己的方法能修改 <code>hp</code>，这样的错误<b>根本就写不出来</b>，编译器会立刻拦住它。这就是封装。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Inkapsulyatsiya (encapsulation)","d":"将数据和处理方法集成到一个单一的类中，并将内部结构从外部隐藏."},
    {"t":"隐藏数据 （data hiding）","d":"禁止直接访问站点，强迫他们只使用已被允许的方法."},
@@ -683,24 +683,24 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="访问修改器" data-sub="主题 3.1">
-  <h2>学习Access修饰符和封装原理</h2>
-  <p class="lead-p">想象一下城堡：里面有宝藏，在墙后.从外面进入只有通过门检查卫兵 （方法）.访问修饰器决定了哪个城堡的门向谁开放.</p>
+<section class="sec" data-toc="访问修饰符" data-sub="主题 3.1">
+  <h2>学习访问修饰符和封装原则</h2>
+  <p class="lead-p">想象一座城堡：宝藏（字段）在里面，城墙之后。从外面只能走大门进入，而且要经过卫兵（方法）检查。访问修饰符决定城堡的哪扇门对谁开放。</p>
 
-  <div class="callout def"><span class="ct">定义</span><p><strong>封装方式</strong> 将一个对象的状态 （区） 和行为 （方法） 结合为一个单元，从而限制从外部直接访问该状态. <b>开放的界面</b> 内部实现是隐藏的，可以在不破坏其他代码的情况下进行更改.</p></div>
+  <div class="callout def"><span class="ct">定义</span><p><strong>封装</strong>是这样一条原则：把对象的状态（字段）和行为（方法）结合为一个整体，并限制外部直接访问状态。外部代码只能通过对象的<b>公开接口</b>（public 方法）与它交互；内部实现保持隐藏，可以在不破坏其他代码的前提下修改。</p></div>
 
-  <h3>四个级别的Java</h3>
-  <div class="table-wrap"><div class="cap">表 3.1 . Java 访问修饰器的视觉区域</div>
-  <table><thead><tr><th>编辑器</th><th>同一个类</th><th>这个包</th><th>另一个包中的继承者</th><th>所有位置</th><th>常见用途</th></tr></thead><tbody>
-    <tr><td><code>private</code></td><td>✓</td><td>✗</td><td>✗</td><td>✗</td><td>面积，辅助方法</td></tr>
-    <tr><td><i>（没有修改）</i> 默认的</td><td>✓</td><td>✓</td><td>✗</td><td>✗</td><td>包中的内类</td></tr>
-    <tr><td><code>protected</code></td><td>✓</td><td>✓</td><td>✓</td><td>✗</td><td>为继承类设计的方法</td></tr>
-    <tr><td><code>public</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>类的开放接口</td></tr>
+  <h3>Java 的四个访问级别</h3>
+  <div class="table-wrap"><div class="cap">表 3.1. Java 访问修饰符的可见范围</div>
+  <table><thead><tr><th>修饰符</th><th>本类</th><th>同一个包</th><th>其他包中的子类</th><th>任何地方</th><th>常见用途</th></tr></thead><tbody>
+    <tr><td><code>private</code></td><td>✓</td><td>✗</td><td>✗</td><td>✗</td><td>字段、辅助方法</td></tr>
+    <tr><td><i>（无修饰符）</i> default</td><td>✓</td><td>✓</td><td>✗</td><td>✗</td><td>包内部使用的类</td></tr>
+    <tr><td><code>protected</code></td><td>✓</td><td>✓</td><td>✓</td><td>✗</td><td>供子类使用的方法</td></tr>
+    <tr><td><code>public</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>类的公开接口</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">一个包是什么？</span><p>包相关类文件： <code>package olam;</code> 在文件的首页写一行，然后将该文件 <code>olam/</code> 在目录中. 您可以使用另一个包中的类 <code>import olam.Qahramon;</code> 顶级的类只能使用 <code>public</code> 或可能是默认： <code>private class Qahramon</code> → <code>error: modifier private not allowed here</code>.</p></div>
+  <div class="callout info"><span class="ct">什么是包（package）？</span><p>包是相关类的文件夹：在文件开头写上 <code>package olam;</code> 这一行，文件则放在 <code>olam/</code> 目录中。要使用其他包中的类，需写 <code>import olam.Qahramon;</code>。顶层（top-level）类只能是 <code>public</code> 或 default：<code>private class Qahramon</code> → <code>error: modifier private not allowed here</code>。</p></div>
 
-  <h3>城堡的门：预测，然后检查</h3>
-  <p><code>olam</code> 在包中 <code>public class Qahramon { ??? int hp = 100; }</code> 在表格中的每一个单元中， <b>是否可以编译</b> （✓） 或 <b>错误的</b> 选择 （） 您的预测.然后点击"验证". 点击后会显示下面的代码和 （经过验证之后） javac 的答案.</p>
+  <h3>城堡大门：先预测，再检查</h3>
+  <p><code>olam</code> 包中有 <code>public class Qahramon { ??? int hp = 100; }</code>。点击表格中的每个单元格，标出你的预测：<b>能否通过编译</b>（✓），还是会<b>报错</b>（✗）。然后点击“检查”按钮。点击单元格时，下方会显示对应位置的代码，以及（检查之后）javac 的反馈。</p>
   <div class="card" id="m03-access">
     <style>
       #m03-access table{width:100%;border-collapse:collapse;font-size:.9rem}
@@ -718,7 +718,7 @@ code{color:var(--accent)}
       #m03-access .m03-res{margin-top:10px;font-weight:600}
     </style>
     <h4 style="margin-top:0">:ik-qalqon: 城堡大门（访问权限矩阵）</h4>
-    <div class="table-wrap" style="margin:0"><table><thead><tr><th>hp 字段</th><th>在角色中</th><th>包装世界中的战斗</th><th>魔术包中的魔法师 （继承者）</th><th>在市场包中的市场</th></tr></thead><tbody class="m03-tb"></tbody></table></div>
+    <div class="table-wrap" style="margin:0"><table><thead><tr><th>hp 字段</th><th>在 Qahramon 内部</th><th>olam 包中的 Jang</th><th>sehr 包中的 Sehrgar（子类）</th><th>bozor 包中的 Bozor</th></tr></thead><tbody class="m03-tb"></tbody></table></div>
     <div class="m03-det"><pre class="code m03-kod">// katakni bosing</pre><pre class="code m03-javac" style="color:#CFFFE3">// javac javobi tekshiruvdan keyin ko‘rinadi</pre></div>
     <div class="m03-res"></div>
     <div class="row" style="margin-top:8px"><button class="btn sm primary m03-chk" type="button">:ik-tekshir: 检查</button><button class="btn sm m03-rs" type="button">:ik-takror: 重来</button></div>
@@ -772,9 +772,9 @@ code{color:var(--accent)}
     qur();
   })();
   </script>
-  <div class="callout note"><span class="ct">敏感位置： protected</span><p>另一个包中的继承类 <code>protected</code> 没有区块 <b>通过自己</b> (<code>hp</code>, <code>this.hp</code>） 可以使用，但陌生人 <code>Qahramon</code> 项目 （<code>boshqaQahramon.hp</code>） 没有.因此 <code>protected</code> 它也是一个向后阶级开放的门.</p></div>
+  <div class="callout note"><span class="ct">细节：protected</span><p>其他包中的子类可以<b>通过自身</b>（<code>hp</code>、<code>this.hp</code>）使用 <code>protected</code> 字段，但不能通过别的 <code>Qahramon</code> 对象（<code>boshqaQahramon.hp</code>）访问。因此 <code>protected</code> 也要谨慎使用：它同样是一扇为子类打开的“门”。</p></div>
 
-  <h3>封装类： 钱包</h3>
+  <h3>封装良好的类：Payme 钱包</h3>
   <pre class="code jv"><span class="code-cap">Hisob.java</span>public class Hisob {
     private final String egasi;     // o'zgarmas: final
     private long balans;            // tashqaridan ko'rinmaydi
@@ -813,25 +813,25 @@ code{color:var(--accent)}
         // h.balans = 1000000;   // error: balans has private access in Hisob
     }
 }</pre>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台  javac 数据.java 主要的 Java &amp;&amp; 在Java中</span></div><pre>false
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台 — javac Hisob.java Main.java &amp;&amp; java Main</span></div><pre>false
 true
 30000</pre></div>
 
   <h3>封装的原则</h3>
   <div class="num-list-wrap"><ol class="num-list">
-    <li><b>字段是私人的.</b> 情况只能通过类本身的方法改变.</li>
-    <li><b>最低权限 .</b> 给每个成员一个最小的修改器，只要他们需要它才能运行; public 只有当他们真正需要它的时候.</li>
-    <li><b>保护一个变量.</b> 每个可变的方法都必须保持对象在正确状态： <code>balans ≥ 0</code>.</li>
-    <li><b>不要问请问 （Tell， don't ask）.</b> <code>h.setBalans(h.getBalans() - 5000)</code> 取代了 <code>h.tola(5000)</code> 则可以留在类内.</li>
-    <li><b>改变内部结构的自由.</b> 明天的平衡 <code>long</code> 取代了 <code>BigDecimal</code> 虽然你已经保存了外部代码 （<code>tola</code>, <code>getBalans</code>） 没有变化.</li>
+    <li><b>字段设为 private。</b>状态只能通过类自己的方法改变。</li>
+    <li><b>最小权限（least privilege）。</b>给每个成员分配足以让它工作的最窄修饰符；只有外部确实需要时才用 public。</li>
+    <li><b>保护不变式。</b>每个修改数据的方法都必须让对象保持正确状态：<code>balans ≥ 0</code>。</li>
+    <li><b>“要命令，不要询问”（Tell, don’t ask）。</b>用 <code>h.tola(5000)</code> 代替 <code>h.setBalans(h.getBalans() - 5000)</code>，规则就留在类的内部。</li>
+    <li><b>可以自由修改内部结构。</b>即使明天你改用 <code>BigDecimal</code> 而不是 <code>long</code> 来保存余额，外部代码（<code>tola</code>、<code>getBalans</code>）也无需改动。</li>
   </ol></div>
 
-  <h3>在 C# 和 Python 中</h3>
+  <h3>C# 和 Python 中的做法</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">C#： 六个级别</h4><p style="margin:0"><code>public</code>, <code>private</code>, <code>protected</code>, <code>internal</code> （在这个assembly 项目内） <code>protected internal</code>, <code>private protected</code>. 没有为类成员编写修饰符 <b>没有私人</b> （Java 则是默认的 package-private！）</p></div>
-    <div class="card"><h4 style="margin-top:0">Python： 协议</h4><p style="margin:0">在Python中，编译器不会禁止. 协议： <code>_hp</code> ，不要碰它; <code>__hp</code> 名字错误： Python 的 <code>_Qahramon__hp</code> 随机的接触是不起作用的.</p></div>
+    <div class="card"><h4 style="margin-top:0">C#：六个访问级别</h4><p style="margin:0"><code>public</code>、<code>private</code>、<code>protected</code>、<code>internal</code>（本程序集内，即项目内部）、<code>protected internal</code>、<code>private protected</code>。如果类成员不写修饰符，默认是 <b>private</b>（而 Java 的默认级别是包私有！）。</p></div>
+    <div class="card"><h4 style="margin-top:0">Python：靠约定</h4><p style="margin:0">Python 中没有编译器来禁止访问，靠的是约定：<code>_hp</code> 表示“内部使用，别碰”；<code>__hp</code> 会发生名称改写（name mangling）：Python 把它变成 <code>_Qahramon__hp</code>，无意的访问就会失败。其理念是“我们都是成年人”。</p></div>
   </div>
-  <div class="w-py" id="py-1" data-title="在 Python 中隐藏： _ 和 __" data-desc="运行：哪个应用程序成功了，哪一个返回 AttributeError？ 注意最后一行，我们仍然可以访问隐藏字段.">
+  <div class="w-py" id="py-1" data-title="Python 中的隐藏：_ 和 __" data-desc="运行一下：哪种访问成功了，哪种抛出了 AttributeError？注意最后一行：“隐藏”字段其实还是能访问到的。">
   <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism):
@@ -850,7 +850,7 @@ except AttributeError as e:
 print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
   </script></div>
 
-  <div class="w-quiz" data-title="查找编译错误"><script type="application/json">
+  <div class="w-quiz" data-title="找出编译错误"><script type="application/json">
   [{"q":"<pre class=\"code\">class Qahramon {\n    private int hp = 100;\n}\npublic class Main {\n    public static void main(String[] args) {\n        Qahramon q = new Qahramon();\n        q.hp = 50;\n    }\n}</pre>Natija qanday?","o":["错误： hp 在英雄中拥有私人访问权限","Xatosiz, hp = 50","NullPointerException","错误： 不能找到符号"],"a":0,"e":"只有在角色内部才能看到私有字段.Main 另一个类."},
    {"q":"<pre class=\"code\">private class Qahramon {\n    int hp;\n}</pre>Bu fayl (Qahramon.java) kompilyatsiya qilinadimi?","o":["没有： modifier private 不允许在这里","Ha","是的，但有警告","仅在 Java 21 中"],"a":0,"e":"高级类只能是public或default."},
    {"q":"<pre class=\"code\">private String ism;\npublic int getIsm() {\n    return ism;\n}</pre>Qaysi xato chiqadi?","o":["错误： 不兼容类型： 字符串不能转换为int","错误： 名字有私人访问","Xatosiz","error: missing return statement"],"a":0,"e":"Getterning qaytaruvchi turi maydon turi bilan mos bo‘lishi kerak: <code>public String getIsm()</code>."},
@@ -858,11 +858,11 @@ print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
   </script></div>
 </section>
 
-<section class="sec" data-toc="获取，设置" data-sub="主题 3.2">
-  <h2>解释了 getter， setter 和 property 的使用</h2>
-  <p class="lead-p">现在，我们需要一个通往外界的门：阅读. <b>这样</b>，  为了更改 <b>设置器</b>设置器不仅仅是检查：它像一个守卫一样检查值.</p>
+<section class="sec" data-toc="getter、setter、property" data-sub="主题 3.2">
+  <h2>讲解 getter、setter 和 property 的使用</h2>
+  <p class="lead-p">字段已经关上了。现在外部世界需要一扇“受控的门”：读取用 <b>getter</b>，修改用 <b>setter</b>。setter 不是简单的“赋值”，它像卫兵一样检查传入的值。</p>
 
-  <h3>在Java中 ， getter 和 setter</h3>
+  <h3>Java 中的 getter 和 setter</h3>
   <pre class="code jv"><span class="code-cap">Qahramon.java</span>public class Qahramon {
     private String ism;
     private int hp;
@@ -893,19 +893,19 @@ print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
         q.setHp(-5);      // soqchi to'xtatadi
     }
 }</pre>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>主机  java Main</span></div><pre>Exception in thread "main" java.lang.IllegalArgumentException: HP 0..100 oralig'ida bo'lishi kerak: -5
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台 — java Main</span></div><pre>Exception in thread "main" java.lang.IllegalArgumentException: HP 0..100 oralig'ida bo'lishi kerak: -5
 	at Qahramon.setHp(Qahramon.java:12)
 	at Main.main(Main.java:5)</pre></div>
-  <div class="table-wrap"><div class="cap">表 3.2. 命名协议 （JavaBeans）</div>
-  <table><thead><tr><th>字段</th><th>获得</th><th>设置器</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">表 3.2. 命名约定（JavaBeans）</div>
+  <table><thead><tr><th>字段</th><th>getter</th><th>setter</th></tr></thead><tbody>
     <tr><td><code>private int hp</code></td><td><code>public int getHp()</code></td><td><code>public void setHp(int hp)</code></td></tr>
     <tr><td><code>private String ism</code></td><td><code>public String getIsm()</code></td><td><code>public void setIsm(String ism)</code></td></tr>
     <tr><td><code>private boolean tirik</code></td><td><code>public boolean isTirik()</code></td><td><code>public void setTirik(boolean t)</code></td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">盲目 getter/setter 不是封装</span><p>自动对每个私有字段 <code>getX()</code>/<code>setX()</code> 创建字段已经发布了. 请问自己： <b>外部代码是否应该改变这一点？</b> 通常情况下 <code>setHp</code> 而是使用有意义的方法： <code>zararOl(int)</code>, <code>davolan(int)</code>. <code>ism</code> 如果创建后不需要改变，则根本不会写setter （<code>final</code> maydon).</p></div>
+  <div class="callout warn"><span class="ct">“无脑”生成的 getter/setter 并不是封装</span><p>为每个 private 字段自动生成 <code>getX()</code>/<code>setX()</code>，实际上等于把字段设成了 public。问问自己：<b>外部代码真的需要修改它吗？</b>很多时候，有意义的方法比 <code>setHp</code> 更好，例如 <code>zararOl(int)</code>、<code>davolan(int)</code>。如果 <code>ism</code> 在创建之后不应改变，就根本不写 setter（用 <code>final</code> 字段）。</p></div>
 
-  <h3>模拟器：受保护的箱子</h3>
-  <p>英雄状态：HP和金. 变量： <code>0 ≤ hp ≤ maxHp</code> 和第 <code>oltin ≥ 0</code>. 首先 <b>公共空间</b> 在"黑客模式"中执行，然后 <b>private + 方法</b> 然后重复相同的步骤.</p>
+  <h3>模拟器：受保护的宝箱</h3>
+  <p>英雄状态：HP 和金币。不变式：<code>0 ≤ hp ≤ maxHp</code> 且 <code>oltin ≥ 0</code>。先在 <b>public 字段</b>模式下执行“黑客”操作，再切换到 <b>private + 方法</b>模式，重复同样的操作。</p>
   <div class="card" id="m03-sandiq">
     <style>
       #m03-sandiq .m03-mode{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;overflow:hidden;margin-bottom:12px}
@@ -923,16 +923,16 @@ print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
       #m03-sandiq .m03-log .e{color:#FB7185}#m03-sandiq .m03-log .k{color:#FDE68A}
     </style>
     <h4 style="margin-top:0">:ik-qulf: 受保护的宝箱</h4>
-    <div class="m03-mode"><button type="button" class="on" data-m="pub">公共空间</button><button type="button" data-m="pri">private + 方法</button></div>
+    <div class="m03-mode"><button type="button" class="on" data-m="pub">public 字段</button><button type="button" data-m="pri">private + 方法</button></div>
     <div class="m03-g">
       <div><div class="m03-st"></div><div class="m03-inv"></div></div>
       <div>
         <div class="m03-btns">
-          <button class="btn sm" type="button" data-a="0">让HP变为-50</button>
-          <button class="btn sm" type="button" data-a="1">将 HP 变为 9999</button>
-          <button class="btn sm" type="button" data-a="2">使用 100 枚黄金</button>
-          <button class="btn sm" type="button" data-a="3">40 获得损失</button>
-          <button class="btn sm" type="button" data-a="4">50个治疗</button>
+          <button class="btn sm" type="button" data-a="0">把 HP 改成 −50</button>
+          <button class="btn sm" type="button" data-a="1">把 HP 改成 9999</button>
+          <button class="btn sm" type="button" data-a="2">花费 100 金币</button>
+          <button class="btn sm" type="button" data-a="3">受到 40 点伤害</button>
+          <button class="btn sm" type="button" data-a="4">治疗 50 点</button>
           <button class="btn sm" type="button" data-a="9">:ik-takror: 还原</button>
         </div>
         <div class="m03-log"></div>
@@ -985,8 +985,8 @@ print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
   })();
   </script>
 
-  <h3>C# 属性： getter 和 setter 在同一位置</h3>
-  <p>在C#中使用getter/setter方法 <b>的属性</b> 写： 它可以作为一个方形 （<code>q.Hp = 80</code>），内部则可以 <code>get</code>/<code>set</code> 这样一来， <code>value</code> 是一个给设置的值.</p>
+  <h3>C# 属性：getter 和 setter 集中在一处</h3>
+  <p>在 C# 中，用<b>属性（property）</b>代替 getter/setter 方法：从外部像字段一样使用它（<code>q.Hp = 80</code>），内部则执行 <code>get</code>/<code>set</code> 代码块。<code>value</code> 是传给 setter 的值。</p>
   <div class="grid c2">
     <div class="card"><pre class="code jv"><span class="code-cap">C# — 完整属性</span>public class Qahramon
 {
@@ -1007,7 +1007,7 @@ print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
 // Console.WriteLine(q.Hp);   // 0</pre></div>
     <div class="card"><pre class="code jv"><span class="code-cap">C# — 自动属性</span>public class Qahramon
 {
-    // kompilyator maydonni o'zi yaratadi
+    // 字段由编译器自动创建
     public string Ism { get; private set; }
     public int Daraja { get; private set; } = 1;
 
@@ -1017,13 +1017,13 @@ print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
     }
     public void DarajaOsh() => Daraja++;
 }
-// q.Daraja = 99;  -> kompilyatsiya xatosi:
-// setter private (tashqaridan faqat o'qiladi)</pre></div>
+// q.Daraja = 99;  -> 编译错误：
+// setter 是 private 的（外部只能读取）</pre></div>
   </div>
 
-  <h3>Python： 没有 <code>@property</code></h3>
-  <p><b>在Java中是这样的，在Python中是这样的.</b> Python 也有一个属性： externally <code>q.hp = -20</code> 这是一个简单的属性，但它实际上是setter. <code>_hp</code> 在属性中保存.</p>
-  <div class="w-py" id="py-2" data-title="@ property 检查者 监护人" data-desc="然后尝试在设置器上移除边框，并观察差异.">
+  <h3>Python：<code>@property</code></h3>
+  <p><b>Java 里是这样，Python 里是那样。</b>Python 也有 property：从外部像普通属性一样写 <code>q.hp = -20</code>，实际上执行的是 setter 方法。值保存在内部属性 <code>_hp</code> 中。</p>
+  <div class="w-py" id="py-2" data-title="@property：负责检查的“卫兵”" data-desc="运行一下。然后试着去掉 setter 中的范围限制，观察有什么不同。">
   <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism, max_hp=100):
@@ -1054,13 +1054,13 @@ try:
 except AttributeError as e:
     print("AttributeError:", e)
   </script></div>
-  <div class="table-wrap"><div class="cap">表3.3 一个想法 三个语言</div>
+  <div class="table-wrap"><div class="cap">表 3.3. 同一思想，三种语言</div>
   <table><thead><tr><th></th><th>Java</th><th>在C#中</th><th>Python</th></tr></thead><tbody>
-    <tr><td>隐藏的字段</td><td><code>private int hp;</code></td><td><code>private int hp;</code></td><td><code>self._hp</code> （协议）</td></tr>
+    <tr><td>隐藏字段</td><td><code>private int hp;</code></td><td><code>private int hp;</code></td><td><code>self._hp</code>（约定）</td></tr>
     <tr><td>读取</td><td><code>q.getHp()</code></td><td><code>q.Hp</code></td><td><code>q.hp</code></td></tr>
     <tr><td>写入</td><td><code>q.setHp(80)</code></td><td><code>q.Hp = 80</code></td><td><code>q.hp = 80</code></td></tr>
-    <tr><td>只有读取</td><td>只有 getter / <code>final</code></td><td><code>{ get; }</code> 或根据 <code>private set</code></td><td>没有 setter <code>@property</code></td></tr>
-    <tr><td>谁提供保护？</td><td>kompilyator</td><td>kompilyator</td><td>协议 + 属性</td></tr>
+    <tr><td>只读</td><td>只有 getter / <code>final</code></td><td><code>{ get; }</code> 或根据 <code>private set</code></td><td>不带 setter 的 <code>@property</code></td></tr>
+    <tr><td>谁来保证保护？</td><td>kompilyator</td><td>kompilyator</td><td>约定 + property</td></tr>
   </tbody></table></div>
   <div class="callout info"><span class="ct">你知道吗？</span><p>从Java 16起有了<b>record</b>：<code>record Nuqta(int x, int y) {}</code>——编译器会自动生成private final字段、构造方法以及读取方法<code>x()</code>、<code>y()</code>。没有setter：record是不可变（immutable）的数据载体。不可变对象是最强的封装形式：无法改动的东西，也就无法被破坏。</p></div>
 
@@ -1075,14 +1075,14 @@ except AttributeError as e:
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>查看字段 <code>public</code> 留下一个</td><td>每个人都会破坏这个不变量.</td><td><code>private</code> + 有意义的方法</td></tr>
-    <tr><td>在设置器中 <code>hp = hp;</code></td><td>字段不会改变 （没有错误信息！）</td><td><code>this.hp = hp;</code></td></tr>
-    <tr><td>没有设置检查</td><td>有getter/setter，没有保护</td><td>检查边界或删除异常</td></tr>
-    <tr><td>返回 Getter 的内部列表/大数据库链接</td><td>外部代码改变内部状态</td><td>恢复复制或固定的样式</td></tr>
-    <tr><td>在 Python： 属性中 <code>self.hp</code></td><td><code>RecursionError</code></td><td><code>self._hp</code></td></tr>
-    <tr><td>在构造器中绕过 setter</td><td>在创建时对象的状态不正确</td><td>检查构造器</td></tr>
+    <tr><td>把字段保留为 <code>public</code></td><td>任何人都能破坏不变式</td><td><code>private</code> + 有意义的方法</td></tr>
+    <tr><td>在 setter 中写 <code>hp = hp;</code></td><td>字段不会改变（而且没有任何错误提示！）</td><td><code>this.hp = hp;</code></td></tr>
+    <tr><td>不做检查的 setter</td><td>有 getter/setter，却没有保护</td><td>检查取值范围或抛出异常</td></tr>
+    <tr><td>getter 返回内部列表/数组的引用</td><td>外部代码改动了内部状态</td><td>返回副本或只读视图</td></tr>
+    <tr><td>Python：在 property 内部使用 <code>self.hp</code></td><td><code>RecursionError</code></td><td><code>self._hp</code></td></tr>
+    <tr><td>在构造方法中绕过 setter</td><td>对象一创建就处于错误状态</td><td>构造方法也应经过检查</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-3" data-bug data-title="蒸气线：孔箱" data-desc="计算类有3个错误：属性调用了它自己，减去导致负余额，构造器绕过检查. 修复. 正确的程序返回样本结果." data-rows="20">
+  <div class="w-py" id="py-3" data-bug data-title="找 Bug：有漏洞的宝箱" data-desc="Hisob 类中有 3 处错误：property 调用了自身，取款允许余额变为负数，构造方法绕过了检查。请修正。正确的程序会给出示例中的结果。" data-rows="20">
   <script type="text/plain" class="kod">
 class Hisob:
     def __init__(self, balans):
@@ -1139,27 +1139,27 @@ print(h.yech(400), h.balans)
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li><b>封装方式</b> = 在同一个类中的数据 + 方法 + 隐藏内部状态.</li>
-    <li>在Java： <code>private</code> （类） 默认 （包） <code>protected</code> （+继承人） <code>public</code> （全部）</li>
-    <li>字段是私有的;只能输出所需的方法;始终保留不变量.</li>
-    <li>读取 getter，写入 setter;对于 boolean <code>isX()</code>.</li>
-    <li>C# <code>Hp { get; private set; }</code>; Python <code>@property</code> 和第 <code>_hp</code>.</li>
+    <li><b>封装</b> = 数据和方法放在同一个类中 + 隐藏内部状态。</li>
+    <li>Java：<code>private</code>（本类）⊂ default（包）⊂ <code>protected</code>（+ 子类）⊂ <code>public</code>（所有人）。</li>
+    <li>字段设为 private；对外只提供必要的方法；始终保持不变式。</li>
+    <li>getter 负责读取，setter 负责带检查的写入；boolean 类型用 <code>isX()</code>。</li>
+    <li>C#：<code>Hp { get; private set; }</code>；Python：<code>@property</code> 和 <code>_hp</code>。</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-karta:</span><b>银行卡</b>余额是private；“充值”“支付”是public方法；PIN码连getter都没有。</div>
     <div><span class="e">:ik-telefon:</span><b>智能手机</b>你能看到电量百分比（getter），但不能直接写上“100%”——只能通过充电（方法）。</div>
     <div><span class="e">:ik-hujjat:</span><b>my.gov.uz上的申请</b>申请状态可以查看，但只有授权工作人员才能把它改成“已批准”。</div>
   </div>
-  <div class="w-match" data-title="修改器的视觉范围"><script type="application/json">
+  <div class="w-match" data-title="修饰符与可见范围"><script type="application/json">
   [["private","仅在此类内"],["(modifiersiz) default","包中的所有类"],["protected","同一个包中的继承类 + 另一个"],["public","Hamma joydan"],["C# internal","在本组件中"]]
   </script></div>
 </section>
 
-<section class="sec" data-toc="代码任务" data-sub="实践">
-  <h2>代码任务</h2>
-  <p class="lead-p">在每一个任务中，你写出你的类型，而下面的核心部分会尝试用各种方法来破解它.</p>
+<section class="sec" data-toc="编程题" data-sub="实践">
+  <h2>编程题</h2>
+  <p class="lead-p">每道题都由你自己编写类，下面的主程序会用各种方法试图“攻破”它。只要你的类守住了保护，测试就能通过。</p>
 
-  <div class="w-py" id="py-4" data-title="1. 点击钱包：只读余额" data-desc="钱包类：余额没有setter的@property （仅供阅读）.加值{sum}和纤维{sum}返回True/False：sum ≤ 0或超额付款 False.输入：n，然后 n行 +sum或者 -sum." data-stdin="3\n+ 50000\n- 70000\n- 20000">
+  <div class="w-py" id="py-4" data-title="1. Click 钱包：只读余额" data-desc="Hamyon 类：balans 是不带 setter 的 @property（只读）。toldir(summa) 和 tola(summa) 返回 True/False：当 summa ≤ 0 或支付金额大于余额时返回 False。输入：n，然后是 n 行 «+ summa» 或 «- summa»。" data-stdin="3\n+ 50000\n- 70000\n- 20000">
   <script type="text/plain" class="kod">
 class Hamyon:
     def __init__(self):
@@ -1216,7 +1216,7 @@ except AttributeError:
     print("Balansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="2 ， 学生得分： setter + 异常" data-desc="让学生在类中设置 ball property： setter 在 0..100 以外的值下抛出 ValueError （（ball应该在 0..100 之间）.输入： n，然后是n个分数." data-stdin="3\n87\n105\n-3">
+  <div class="w-py" id="py-5" data-title="2. 学生分数：setter + 异常" data-desc="在 Talaba 类中把 ball 做成 property：当值超出 0..100 时，setter 抛出 ValueError(«ball 0..100 oralig‘ida bo‘lishi kerak»)。输入：n，然后是 n 个分数。" data-stdin="3\n87\n105\n-3">
   <script type="text/plain" class="kod">
 class Talaba:
     def __init__(self, ism):
@@ -1265,7 +1265,7 @@ for _ in range(int(input())):
 print("Yakuniy:", t.ball)
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="3. 温度：可以计算的属性" data-desc="温度类：摄氏度属性 （ValueError低于−273.15），而 fahrenheit 则是一个拥有 getter 和 setter 的属性 （F = C × 9/5 + 32）.不要单独存储 Fahrenheit！输入：摄氏度." data-stdin="25">
+  <div class="w-py" id="py-6" data-title="3. 温度：计算属性" data-desc="Harorat 类：celsius 属性（低于 −273.15 时抛出 ValueError）；fahrenheit 是带 getter 和 setter 的计算属性（F = C × 9/5 + 32）。不要单独保存 fahrenheit！输入：celsius。" data-stdin="25">
   <script type="text/plain" class="kod">
 class Harorat:
     def __init__(self, celsius):
@@ -1319,9 +1319,9 @@ except ValueError:
   </script></div>
 
   <div class="boss">
-    <h3>主人级别：可以升级的英雄</h3>
-    <p><code>Qahramon(ism)</code>： 头部为1级， <code>max_hp = 100</code>, <code>hp = 100</code>, <code>xp = 0</code>. <code>hp</code> 属性将设置值减少到 0..max_hp 的范围; <code>daraja</code> 是一个只读属性.方法： <code>zarar(n)</code>, <code>davola(n)</code>, <code>tajriba(n)</code> 每获得100个XP ，将支付等级+1 ，max_hp +20和HP （会保留多余的XP）， <code>holat()</code> — <code>Aziz: 2-daraja, HP 0/120, XP 50</code> 输入：n，然后是n命令 （<code>zarar 30</code>, <code>davola 50</code>, <code>xp 150</code>, <code>holat</code>). <span class="xp">+ 60 XP 的时间</span></p>
-    <div class="w-py" id="py-7" data-title="级别系统" data-stdin="5\nzarar 30\nholat\nxp 150\nzarar 200\nholat" data-rows="24">
+    <h3>Boss 关卡：会升级的英雄</h3>
+    <p><code>Qahramon(ism)</code>：初始为 1 级，<code>max_hp = 100</code>、<code>hp = 100</code>、<code>xp = 0</code>。<code>hp</code> 是一个属性，其 setter 把值“限制”在 0..max_hp 范围内；<code>daraja</code> 是只读属性。方法：<code>zarar(n)</code>、<code>davola(n)</code>、<code>tajriba(n)</code>（每累计 100 XP，等级 +1、max_hp +20，HP 回满，多余的 XP 保留）、<code>holat()</code>（按 <code>Aziz: 2-daraja, HP 0/120, XP 50</code> 的格式输出）。输入：n，然后是 n 条命令（<code>zarar 30</code>、<code>davola 50</code>、<code>xp 150</code>、<code>holat</code>）。<span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-7" data-title="等级系统" data-stdin="5\nzarar 30\nholat\nxp 150\nzarar 200\nholat" data-rows="24">
     <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism):
@@ -1429,49 +1429,49 @@ print("hp:", q.hp)
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是封装和隐藏？</summary><p>将数据和方法集成到一个类中，并限制外部直接访问内部状态; 外部代码只能通过开放的方法运行.</p></details>
-    <details class="qa"><summary>给出一个视角的四个Java访问级别.</summary><p>隐私类;默认包;受保护包 + 其他包的继承者;公开包</p></details>
-    <details class="qa"><summary>为什么推私有化空间？</summary><p>这样可以保护变量，在一个地方控制变化，并且能够在不破坏外部代码的情况下更改内部执行.</p></details>
-    <details class="qa"><summary>什么是 getter 和 setter？ 为什么要做测试呢？</summary><p>读取 getter 字段，替换 setter 方法.没有检查的 setter 将实际上发布该字段;检查将拒绝错误值 （负HP）.</p></details>
-    <details class="qa"><summary>举例说明"告诉别人不要问".</summary><p><code>h.setBalans(h.getBalans() - s)</code> 取代了 <code>h.tola(s)</code> 规则 （足够吗？） 在类内，外部代码只提供命令.</p></details>
-    <details class="qa"><summary>C#属性与Java getter/setter有什么不同？</summary><p>从外面作为一个场地 （<code>q.Hp = 5</code>），但在内面使用get/set块;用auto-property进行简写.</p></details>
-    <details class="qa"><summary>如何在Python中进行隐藏？</summary><p>协议： <code>_x</code> 内部; <code>__x</code> 名字 （<code>_Sinf__x</code>）;保护和检查 <code>@property</code> 通过</p></details>
-    <details class="qa"><summary>保护区有哪些细节？</summary><p>另一个包中的继承者只能通过它 （this） 来使用它，而不是通过其他对象的引用; protected 也可以访问该包.</p></details>
-    <details class="qa"><summary>如何创建一个只读区 （Java，C#，Python）？</summary><p>Java 私有最终字段 + 只有getter （或record）; C# <code>{ get; }</code> 或根据 <code>private set</code>; 没有 Python  setter <code>@property</code>.</p></details>
+    <details class="qa"><summary>什么是封装和数据隐藏？</summary><p>把数据和方法结合在一个类中，并限制外部直接访问内部状态；外部代码只能通过公有方法操作。</p></details>
+    <details class="qa"><summary>说出 Java 的四个访问级别及其可见范围。</summary><p>private：本类；default：本包；protected：本包 + 其他包中的子类；public：任何地方。</p></details>
+    <details class="qa"><summary>为什么建议把字段设为 private？</summary><p>为了保护不变式、在一处控制修改，并能在不破坏外部代码的前提下修改内部实现。</p></details>
+    <details class="qa"><summary>什么是 getter 和 setter？为什么 setter 需要做检查？</summary><p>getter 是读取字段的方法，setter 是修改字段的方法。不做检查的 setter 实际上等于把字段设为 public；检查可以拒绝错误的值（负的 HP）。</p></details>
+    <details class="qa"><summary>举例说明“Tell, don’t ask”原则。</summary><p>用 <code>h.tola(s)</code> 代替 <code>h.setBalans(h.getBalans() - s)</code>：规则（余额够不够？）留在类内部，外部代码只下命令。</p></details>
+    <details class="qa"><summary>C# 属性与 Java 的 getter/setter 有什么区别？</summary><p>从外部像字段一样使用（<code>q.Hp = 5</code>），内部却执行 get/set 代码块；用自动属性可以写得很简洁。</p></details>
+    <details class="qa"><summary>Python 中如何实现隐藏？</summary><p>靠约定：<code>_x</code> 表示内部使用；<code>__x</code> 触发名称改写（<code>_Sinf__x</code>）；保护和检查通过 <code>@property</code> 实现。</p></details>
+    <details class="qa"><summary>protected 字段有什么需要注意的细节？</summary><p>其他包中的子类只能通过自身（this）使用它，不能通过另一个对象的引用访问；此外，protected 对同一个包也是开放的。</p></details>
+    <details class="qa"><summary>如何创建只读字段（Java、C#、Python）？</summary><p>Java：private final 字段 + 只提供 getter（或使用 record）；C#：<code>{ get; }</code> 或 <code>private set</code>；Python：不带 setter 的 <code>@property</code>。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>学习访问修改器</b> （4 小时）</p>
+  <p>课程大纲中的自主学习题目：<b>“学习访问修饰符”</b>（4 学时）。</p>
   <ol class="num-list">
-    <li>在Java中使用封装规则来编写您的类：所有字段都是私有，至少有2个可检查的设置或值变换方法，至少有一个只读字段.</li>
-    <li>创建两个包 （例如 <code>model</code> 和第 <code>app</code>） 和private，default，protected，public成员在另一个包中访问. 给每个情况写一个java消息.</li>
-    <li>在Python中使用同一个类 <code>@property</code> 编写一个简短的概述 （1页），比较Java/C#/Python访问机制.</li>
+    <li>按照封装规则用 Java 编写你所分到的类：所有字段为 private，至少 2 个带检查的 setter 或有意义的修改方法，至少 1 个只读字段。</li>
+    <li>创建两个包（例如 <code>model</code> 和 <code>app</code>），尝试从另一个包访问 private、default、protected、public 成员。把每种情况下 javac 的信息记录到表格中。</li>
+    <li>用 Python 借助 <code>@property</code> 编写同样的类，并写一份简短总结（1 页），比较 Java/C#/Python 的访问控制机制。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["银行卡：余额≥0，PIN为4位，错误的PIN3次会被封锁.","学生：分数为0..100，小组名字不是空白的，平均值只能被读取.","恒温器：温度在10..30°C，模式 （热/冷） 只能通过方法改变.","Ombor mahsuloti: soni ≥ 0, narx > 0, sotish(n) mavjud miqdordan oshmaydi.","公共汽车：乘客0..容量，上下班方式，只有读取容量.","手机电池：百分比0..100，充电和消耗方法，节能模式低于20%.","足球比分：进球不会负数，比赛结束后的比分也不会改变.","图书馆的书籍：状态 （在收藏/已交付），只要发放在收藏，作者不变.","Parol: kamida 8 belgi va 1 raqam, parolni o‘qib bo‘lmaydi, faqat tekshirish(urinish) metodi.","体育馆订阅：剩余访问次数 ≥ 0，过期后会被拒绝.","Elektron hisoblagich: ko‘rsatkich faqat oshadi, tarif > 0, to‘lov summasi hisoblanadi.","游戏中的英雄：hp 0..maxHp，金色≥0，只有通过实验才能提升."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>Java 类是完全封装的，不破坏异常</td><td>2</td></tr>
-    <tr><td>双包实验和Java消息表</td><td>1</td></tr>
-    <tr><td>Python @ property 选项可以正常运行</td><td>1</td></tr>
-    <tr><td>Java / C# / Python 的比较结论</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>Java 类实现了完整封装，不变式不会被破坏</td><td>2</td></tr>
+    <tr><td>两个包的实验以及 javac 信息表</td><td>1</td></tr>
+    <tr><td>Python 的 @property 版本运行正确</td><td>1</td></tr>
+    <tr><td>Java / C# / Python 对比总结</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>封装方式</b>数据+方法组合在一起;隐藏内在状态，外表只是接口.</div>
-    <div><b>四个级别</b>隐私 默认 保护 公开</div>
-    <div><b>javac 的保护</b>有私人访问， 不是公开的...外包， 有受保护的访问.</div>
-    <div><b>塔莫伊尔</b>这个域是私有，最小权限，保存不变量， Tell， donʼt ask.</div>
-    <div><b>获取/设置</b>getX / setX / isX; 检查setter，请记住this.x = x</div>
-    <div><b>C# 的属性</b><code>Hp { get; private set; }</code> 看起来像一个方块，但它是个方法.</div>
-    <div><b>Python 编程</b><code>_x</code>, <code>__x</code> （name mangling） 和 <code>@property</code>.</div>
-    <div><b>警告：</b>不要返回内列链接; 常量对象是最可靠的.</div>
+    <div><b>封装</b>数据和方法结合在一起；内部状态隐藏，对外只提供接口。</div>
+    <div><b>四个级别</b>private ⊂ default ⊂ protected ⊂ public。</div>
+    <div><b>javac 的保护</b>«has private access»、«is not public … outside package»、«has protected access»。</div>
+    <div><b>原则</b>字段私有、最小权限、保持不变式、“Tell, don’t ask”。</div>
+    <div><b>getter/setter</b>getX / setX / isX；setter 负责检查；别忘了 this.x = x。</div>
+    <div><b>C# 属性</b><code>Hp { get; private set; }</code>：看起来像字段，运行起来像方法。</div>
+    <div><b>Python</b><code>_x</code>、<code>__x</code>（名称改写）和 <code>@property</code>。</div>
+    <div><b>注意</b>不要返回内部列表的引用；不可变对象最可靠。</div>
   </div>
 </section>
 

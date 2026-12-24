@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "oyd", "title": "Создание Generic-классов", "lead": "На лекции 9 вы пользовались готовыми обобщёнными классами (<code>List&lt;T&gt;</code>, <code>Map&lt;K,V&gt;</code>). Сегодня вы <b>создадите их сами</b>: <code>Sumka&lt;T&gt;</code> с ограниченной вместимостью, <code>Juftlik&lt;K,V&gt;</code> с двумя параметрами типа (с обобщённым record) и <code>Xazina&lt;T extends Buyum&gt;</code>, принимающую только предметы. В «лаборатории подстановки типов» вы увидите, что компилятор ставит вместо T и что остаётся после erasure, а затем напишете 7 обобщённых классов средствами Python <code>TypeVar</code> и <code>Generic</code> и пройдёте автоматические тесты.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете проектировать и писать генерический класс с одним параметром типа (с коллекцией внутри) с нуля", "Вы можете создать общий класс и общую запись с двумя типами параметров, к которым можно добавить общие методы.", "вы можете использовать методы T с помощью параметра ограниченного типа (T extends Item)", "Вы можете предсказать , какие действия будут компилироваться при присвоении разного типа аргументов общему классу", "Вы можете объяснить , как будет выглядеть общий класс после удаления типа", "В Python вы можете писать общие контейнеры (тек, очередь, кэш, дерево) с помощью TypeVar, Generic и bound"], "plan": ["Создание Generic-классов"], "file": "11_Generic_klasslar_yaratish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "oyd", "title": "Создание Generic-классов", "lead": "На лекции 9 вы пользовались готовыми обобщёнными классами (<code>List&lt;T&gt;</code>, <code>Map&lt;K,V&gt;</code>). Сегодня вы <b>создадите их сами</b>: <code>Sumka&lt;T&gt;</code> с ограниченной вместимостью, <code>Juftlik&lt;K,V&gt;</code> с двумя параметрами типа (с обобщённым record) и <code>Xazina&lt;T extends Buyum&gt;</code>, принимающую только предметы. В «лаборатории подстановки типов» вы увидите, что компилятор ставит вместо T и что остаётся после erasure, а затем напишете 7 обобщённых классов средствами Python <code>TypeVar</code> и <code>Generic</code> и пройдёте автоматические тесты.", "duration": "2 академических часа (80 минут)", "goals": ["проектировать и писать с нуля обобщённый класс с одним параметром типа (с коллекцией внутри)", "создавать обобщённый класс с двумя параметрами типа и обобщённый record и добавлять в них обобщённые методы", "использовать методы типа T благодаря ограниченному параметру типа (T extends Buyum)", "заранее определять, какие операции скомпилируются при передаче обобщённому классу разных аргументов типа", "объяснять, какой вид принимает обобщённый класс после стирания типов (type erasure)", "писать на Python обобщённые контейнеры (стек, очередь, кэш, дерево) с помощью TypeVar, Generic и bound"], "plan": ["Создание Generic-классов"], "file": "11_Generic_klasslar_yaratish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>Объектно-ориентированные языки программирования</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">11</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете проектировать и писать генерический класс с одним параметром типа (с коллекцией внутри) с нуля</li><li>Вы можете создать общий класс и общую запись с двумя типами параметров, к которым можно добавить общие методы.</li><li>вы можете использовать методы T с помощью параметра ограниченного типа (T extends Item)</li><li>Вы можете предсказать , какие действия будут компилироваться при присвоении разного типа аргументов общему классу</li><li>Вы можете объяснить , как будет выглядеть общий класс после удаления типа</li><li>В Python вы можете писать общие контейнеры (тек, очередь, кэш, дерево) с помощью TypeVar, Generic и bound</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Создание Generic-классов</li></ol></div></div><div class="pyto"><p>Перед тем , как написать общий класс , спросите себя: <b>Этот класс не зависит от типа?</b> То, что в сумке меч или книга, не имеет значения означает T. Но если нужно рассчитать стоимость, то это должно быть T этот предмет: <code>T extends Buyum</code>.</p></div></section>
-<div class="hook"><b class="q">Один кошелек и для меча, и для книги, и для монеты?</b><p>В ролевой игре у героя есть несколько мешков: оружие, волшебные книги, монеты. <code>Object</code> Вместо меча из сумки может выпасть книга. <b>Шаблоны</b>: <code>Sumka&lt;T&gt;</code>Сегодня вы, как создатели Java-библиотеки, разрабатываете свои собственные классы и делаете компилятор их хранителем.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>проектировать и писать с нуля обобщённый класс с одним параметром типа (с коллекцией внутри)</li><li>создавать обобщённый класс с двумя параметрами типа и обобщённый record и добавлять в них обобщённые методы</li><li>использовать методы типа T благодаря ограниченному параметру типа (T extends Buyum)</li><li>заранее определять, какие операции скомпилируются при передаче обобщённому классу разных аргументов типа</li><li>объяснять, какой вид принимает обобщённый класс после стирания типов (type erasure)</li><li>писать на Python обобщённые контейнеры (стек, очередь, кэш, дерево) с помощью TypeVar, Generic и bound</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Создание Generic-классов</li></ol></div></div><div class="pyto"><p>Прежде чем писать обобщённый класс, спросите себя: <b>«От какого типа этот класс не зависит?»</b> Что лежит в сумке — меч или книга — не важно, значит, это T. Но если нужно посчитать цену, T обязан быть «предметом»: <code>T extends Buyum</code>.</p></div></section>
+<div class="hook"><b class="q">Одна сумка — и для мечей, и для книг, и для монет?</b><p>В RPG у героя несколько сумок: оружие, книги заклинаний, монеты. Писать для каждой отдельный класс — трижды один и тот же код. Складывать всё в <code>Object</code> — риск достать из сумки вместо меча книгу. Решение — <b>шаблон</b>: <code>Sumka&lt;T&gt;</code>. Сегодня вы, как авторы библиотеки Java, спроектируете собственные обобщённые классы и сделаете компилятор их стражем.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -681,29 +681,29 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
+<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная">
   <h2>Порядок лабораторной работы</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Проектирование и реализация генерических классов с параметрами одного и нескольких типов, генерических рекордов и методов, ограниченных типов; понимание образа (erasure) генерического класса на уровне компилятора и JVM; применение тех же принципов в Python.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p style="margin:0">Компьютер, <b>JDK 17+</b> IntelliJ IDEA / VS Code (не менее 16 для генерической записи). <code>javap -c Sumka</code> просмотреть стирание в байт-коде командой. Браузер для виджетов Python на странице.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Проектирование и реализация обобщённых классов с одним и несколькими параметрами типа, обобщённых record и обобщённых методов, ограниченных параметров типа; понимание того, как обобщённый класс выглядит на уровне компилятора и JVM (erasure); применение тех же принципов в Python.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p style="margin:0">Компьютер, <b>JDK 17+</b> (для обобщённых record — не ниже 16), IntelliJ IDEA / VS Code. По желанию: увидеть erasure в байт-коде командой <code>javap -c Sumka</code>. Браузер для Python-виджетов на странице.</p></div>
   </div>
   <h3>Порядок выполнения</h3>
   <ol class="num-list">
     <li>Повторите теоретическую справку и тему 9.1 лекции 9.</li>
-    <li>Напишите три примерных задания в IDE и сравните их результаты; добавьте к каждому свой новый метод.</li>
-    <li>В Лаборатории замены циклов сделайте по крайней мере 10 прогнозов (один из которых должен быть верным).</li>
-    <li>Делайте тестовые задания.</li>
-    <li>Выполните 7 независимых заданий и Boss level в Python.</li>
+    <li>Напишите в IDE три образцовых задания и сравните результаты; в каждое добавьте по одному своему новому методу.</li>
+    <li>Сделайте в «Лаборатории подстановки типов» не менее 10 прогнозов (8 должны быть верными).</li>
+    <li>Выполните пробные задания.</li>
+    <li>Выполните на Python 7 самостоятельных заданий и «босс-уровень».</li>
     <li>Отправьте отчёт в пост урока в Discord.</li>
   </ol>
   <h3>Форма отчёта</h3>
   <ul class="checklist">
-    <li data-pts="1">Название, цель работы, версия JDK</li>
-    <li data-pts="2">Код и результат трех типовых заданий; метод , который вы добавили к каждому</li>
-    <li data-pts="1"><code>Xazina&lt;String&gt;</code> и <code>Sumka&lt;int&gt;</code> сообщения javac (экранное изображение) и пояснения при написании</li>
-    <li data-pts="1">Необязательно: <code>javap -c</code> в результате <code>checkcast</code> найти и показать команду</li>
-    <li data-pts="2">Самостоятельные задания (код Python и результаты тестов)</li>
-    <li data-pts="1">Вывод: когда писать общий класс, а когда нет (57 предложений)</li>
+    <li data-pts="1">Титульный лист, цель работы, версия JDK</li>
+    <li data-pts="2">Код и результаты трёх образцовых заданий; добавленный вами в каждое метод</li>
+    <li data-pts="1">Сообщения javac при записи <code>Xazina&lt;String&gt;</code> и <code>Sumka&lt;int&gt;</code> (снимок экрана) и пояснение</li>
+    <li data-pts="1">По желанию: найти и показать инструкцию <code>checkcast</code> в выводе <code>javap -c</code></li>
+    <li data-pts="2">Самостоятельные задания (код на Python и результаты тестов)</li>
+    <li data-pts="1">Вывод: когда нужно писать обобщённый класс, а когда нет (5–7 предложений)</li>
   </ul>
 </section>
 
@@ -719,13 +719,13 @@ code{color:var(--accent)}
     <span class="tk">static</span> &lt;<span class="tb">T</span> <span class="tk">extends</span> <span class="tb">Comparable</span>&lt;<span class="tb">T</span>&gt;&gt; <span class="tb">T</span> max(<span class="tb">T</span> a, <span class="tb">T</span> b) { ... }      <span class="tc">// chegarali metod</span>
 }
 <span class="tb">Sumka</span>&lt;<span class="tb">String</span>&gt; s = <span class="tk">new</span> <span class="tb">Sumka</span>&lt;&gt;();                <span class="tc">// olmos &lt;&gt; — tur chap tomondan</span></pre>
-  <div class="table-wrap"><div class="cap">Таблица 11.1 . Привычки наименования параметров вида</div>
+  <div class="table-wrap"><div class="cap">Таблица 11.1. Соглашения об именах параметров типа</div>
   <table><thead><tr><th>Имя</th><th>Значение</th><th>Пример</th></tr></thead><tbody>
-    <tr><td><code>T</code>, <code>U</code></td><td>Type любой тип</td><td><code>Sumka&lt;T&gt;</code></td></tr>
-    <tr><td><code>E</code></td><td>Элемент (элемент коллекции)</td><td><code>List&lt;E&gt;</code></td></tr>
-    <tr><td><code>K</code>, <code>V</code></td><td>Ключ, значение</td><td><code>Map&lt;K, V&gt;</code></td></tr>
-    <tr><td><code>N</code></td><td>Номер</td><td><code>&lt;N extends Number&gt;</code></td></tr>
-    <tr><td><code>R</code></td><td>Результат тип результата</td><td><code>Function&lt;T, R&gt;</code></td></tr>
+    <tr><td><code>T</code>, <code>U</code></td><td>Type — любой тип</td><td><code>Sumka&lt;T&gt;</code></td></tr>
+    <tr><td><code>E</code></td><td>Element (элемент коллекции)</td><td><code>List&lt;E&gt;</code></td></tr>
+    <tr><td><code>K</code>, <code>V</code></td><td>Key, Value</td><td><code>Map&lt;K, V&gt;</code></td></tr>
+    <tr><td><code>N</code></td><td>Number</td><td><code>&lt;N extends Number&gt;</code></td></tr>
+    <tr><td><code>R</code></td><td>Result — тип результата</td><td><code>Function&lt;T, R&gt;</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"<code>class Sumka&lt;T&gt;</code> ichida <code>T[] massiv = new T[10];</code> yozish mumkin.","a":false,"e":"Ошибка создания generic array creation: erasure. для внутреннего хранения <code>ArrayList&lt;T&gt;</code> Используйте его."},
@@ -737,14 +737,14 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Создание Generic-классов" data-sub="Лабораторная 11">
   <h2>Создание Generic-классов</h2>
-  <p class="lead-p">Три типовых задания каждая с новой идеей: простой общий контейнер, два параметра и общие методы, ограниченный вид.</p>
+  <p class="lead-p">Три образцовых задания — в каждом новая идея: простой обобщённый контейнер, два параметра и обобщённые методы, ограниченный тип. Код на Java и его точный результат, затем версия на Python.</p>
 
-  <h3>Типовое задание 1 . Мешка емкость: Сумка&lt;T&gt;</h3>
-  <p><b>Условие:</b> емкость мешка указывается в конструкторе. <code>qosh</code> добавить , если есть место <code>true</code>, в противном случае <code>false</code> qaytarsin; <code>ol(i)</code> и-нарсаны, <code>hajm()</code> Проверьте сумку по строкам, предметам и целым числам.</p>
+  <h3>Образцовое задание 1. Сумка с вместимостью: Sumka&lt;T&gt;</h3>
+  <p><b>Условие:</b> вместимость сумки задаётся в конструкторе. <code>qosh</code> при наличии места добавляет вещь и возвращает <code>true</code>, иначе <code>false</code>; <code>ol(i)</code> — i-я вещь, <code>hajm()</code> — их число. Проверьте сумку на строках, предметах и целых числах.</p>
   <ol class="steps">
-    <li><div class="st-title">Какие места зависят от T?</div><p>Сохраняемое (<code>List&lt;T&gt;</code>), <code>qosh(T)</code> параметр, <code>ol</code> В то время как емкость и объем <code>int</code> независимо от вида.</p></li>
-    <li><div class="st-title">Внутреннее хранение</div><p><code>T[]</code> не может быть создан <code>ArrayList&lt;T&gt;</code>. Поле <code>final</code>: ссылка не меняется, изменяется её содержание.</p></li>
-    <li><div class="st-title">toString</div><p>Внутренний список <code>toString()</code> используем , которая является коэффициентом <code>toString()</code> Это называется "Возвращение".</p></li>
+    <li><div class="st-title">Какие места зависят от T?</div><p>То, что хранится (<code>List&lt;T&gt;</code>), параметр <code>qosh(T)</code> и возвращаемый тип <code>ol</code>. А вместимость и размер — <code>int</code>, от типа не зависят.</p></li>
+    <li><div class="st-title">Внутреннее хранение</div><p>Создать <code>T[]</code> нельзя — <code>ArrayList&lt;T&gt;</code>. Поле <code>final</code>: ссылка не меняется, меняется содержимое.</p></li>
+    <li><div class="st-title">toString</div><p>Используем <code>toString()</code> внутреннего списка — он вызывает <code>toString()</code> каждого элемента.</p></li>
   </ol>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
 <span class="tk">import</span> java.util.<span class="tb">List</span>;
@@ -821,8 +821,8 @@ Tangalar: 35</pre></div>
 <span class="tb">Buyum</span> b = (<span class="tb">Buyum</span>) jang.ol(<span class="tn">0</span>);   <span class="tc">// cast’ni kompilyator qo‘ydi</span></pre>
   </div>
 
-  <h3>Типовое задание 2 . Пара&lt;K, V&gt;: генерические рекорды и методы</h3>
-  <p><b>Условие:</b> Пусть пара качество значение неизменна, <code>equals</code> и <code>toString</code> добавить два общих метода: изменить значение на другой <b>видовые</b> заменить на значение и заменять значение ключом.</p>
+  <h3>Образцовое задание 2. Juftlik&lt;K, V&gt;: обобщённый record и обобщённые методы</h3>
+  <p><b>Условие:</b> пара «ключ — значение» должна быть неизменяемой (immutable), а <code>equals</code> и <code>toString</code> должны работать автоматически. Добавьте два обобщённых метода: замену значения значением другого <b>типа</b> и перестановку ключа и значения местами.</p>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">record</span> <span class="tb">Juftlik</span>&lt;<span class="tb">K</span>, <span class="tb">V</span>&gt;(<span class="tb">K</span> kalit, <span class="tb">V</span> qiymat) {
 
     &lt;<span class="tb">R</span>&gt; <span class="tb">Juftlik</span>&lt;<span class="tb">K</span>, <span class="tb">R</span>&gt; qiymatniAlmashtir(<span class="tb">R</span> yangi) {        <span class="tc">// obyekt generik metodi</span>
@@ -851,10 +851,10 @@ Tangalar: 35</pre></div>
 Juftlik[kalit=7, qiymat=Alpomish] | kalit turi: Integer
 15.0
 true</pre></div>
-  <p>Обратите внимание: <code>qiymatniAlmashtir</code> параметр собственного типа <code>R</code> есть у класса <code>K</code>, <code>V</code> не зависит от других. <code>7.5</code> компилятор при выдаче <code>R = Double</code> (тип инференции). <code>teskari</code> а static - метод , используемый в <code>K</code>, <code>V</code> Он не видит, что происходит внутри него. <code>A</code>, <code>B</code> Республики Узбекистан.</p>
+  <p>Обратите внимание: у <code>qiymatniAlmashtir</code> есть собственный параметр типа <code>R</code> — он не зависит от <code>K</code> и <code>V</code> класса. Когда передано <code>7.5</code>, компилятор сам определил <code>R = Double</code> (type inference). А <code>teskari</code> — static: статический метод не видит <code>K</code> и <code>V</code> класса, поэтому объявляет свои <code>A</code> и <code>B</code>.</p>
 
-  <h3>Типовое задание 3 . Казначейство&lt;T extends Buyum&gt;: ограниченный вид</h3>
-  <p><b>Условие:</b> Хранилище должно хранить только предметы, а также вычислять их стоимость и наиболее ценные. <code>engQimmat()</code> возвращает тип T: <code>Xazina&lt;Qilich&gt;</code> изделие , полученное от Меча (его <code>kuch</code> (указать поле).</p>
+  <h3>Образцовое задание 3. Xazina&lt;T extends Buyum&gt;: ограниченный тип</h3>
+  <p><b>Условие:</b> сокровищница должна хранить только предметы и находить их общую цену и самый дорогой из них. <code>engQimmat()</code> должен возвращать именно тип T: предмет, взятый из <code>Xazina&lt;Qilich&gt;</code>, — это Qilich (видно его поле <code>kuch</code>).</p>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
 <span class="tk">import</span> java.util.<span class="tb">List</span>;
 
@@ -920,10 +920,10 @@ true</pre></div>
 <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Консоль</span></div><pre>Zulfiqor, kuchi 50, jami: 550
 Sandiq: 145, eng qimmati: Kamon-qilich
 50</pre></div>
-  <p>Счет: Зулфигор 50 × 10 = 500, Древесный меч 5 × 10 = 50, всего 550. В Сандеке: Шифа 25 + Лук-меч 120 = 145.<code>extends Buyum</code>) <code>b.narx()</code> компиляция строки не была бы возможна: для простого T <code>Object</code> Он знает, как это делается.</p>
+  <p>Расчёт: Zulfiqor 50 × 10 = 500, Yog‘och qilich 5 × 10 = 50, итого 550. В сундуке: Shifo 25 + Kamon-qilich 120 = 145. Без ограничения (<code>extends Buyum</code>) строка <code>b.narx()</code> не скомпилировалась бы: для обычного T компилятор знает только методы <code>Object</code>.</p>
 
-  <h3>Лаборатория: смены типов</h3>
-  <p>Выберите общий класс и тип, который будет заменен на T. Слева вы увидите код (T замещен), а слева - байт-код, если выбрать Erasure . Для каждого действия справа <b>предсказать</b>: компиляция (✓) или ошибка ()? Иерархия: <code>Qilich extends Buyum</code>, <code>Eliksir extends Buyum</code>.</p>
+  <h3>Лаборатория: подстановка типов</h3>
+  <p>Выберите обобщённый класс и тип, который подставляется вместо T. Слева — код, который «видит» компилятор (T заменён), а если отмечено «Erasure» — то, что остаётся в байт-коде. Для каждой операции справа <b>сделайте прогноз</b>: скомпилируется (✓) или будет ошибка (✗)? Иерархия: <code>Qilich extends Buyum</code>, <code>Eliksir extends Buyum</code>.</p>
   <div class="card" id="a11-sub">
     <style>
       #a11-sub .sb-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
@@ -943,10 +943,10 @@ Sandiq: 145, eng qimmati: Kamon-qilich
     </style>
     <h4 style="margin-top:0">:ik-asbob: Что компилятор подставляет вместо T?</h4>
     <div class="sb-top">
-      <select class="sb-cls"><option value="S">class Сумка&lt;T&gt;</option><option value="X">класса Казна&lt;T extends Buyum&gt;</option></select>
+      <select class="sb-cls"><option value="S">class Sumka&lt;T&gt;</option><option value="X">class Xazina&lt;T extends Buyum&gt;</option></select>
       <span>Т =</span>
       <select class="sb-t"><option>String</option><option>Integer</option><option>Buyum</option><option>Qilich</option><option>Eliksir</option></select>
-      <label><input type="checkbox" class="sb-er"> Вид стереть</label>
+      <label><input type="checkbox" class="sb-er"> Вид после erasure</label>
     </div>
     <div class="sb-g">
       <pre class="sb-code"></pre>
@@ -1018,9 +1018,9 @@ Sandiq: 145, eng qimmati: Kamon-qilich
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">7 генерических классов: в каждом <code>T = TypeVar("T")</code> и <code>class ...(Generic[T])</code>Python не проверяет комментарии во время выполнения, поэтому тесты проверяют поведение; напишите комментарий типа в любом случае это точный эквивалент параметров типа в Java.</p>
+  <p class="lead-p">7 обобщённых классов: в каждом <code>T = TypeVar("T")</code> и <code>class ...(Generic[T])</code>. Python не проверяет аннотации во время выполнения, поэтому тесты проверяют поведение; аннотации типов всё равно пишите — это точный аналог параметров типа в Java.</p>
 
-  <div class="w-py" id="py-1" data-title="1. коробка с проводом[T]" data-desc="Аналог Sumka&lt;T&gt; из Java. В строке 1 — вместимость, затем команды (до «stop»): «qosh X» → «qo‘shildi: X» или «joy yo‘q»; «ol i» → i-й элемент или «bunday joy yo‘q»; «hajm» → «n/sig‘im» (размер/вместимость)." data-stdin="2\nqosh Qilich\nqosh Qalqon\nqosh Kamon\nol 1\nol 5\nhajm\nstop">
+  <div class="w-py" id="py-1" data-title="1. Коробка с вместимостью Quti[T]" data-desc="Аналог Sumka&lt;T&gt; из Java. В строке 1 — вместимость, затем команды (до «stop»): «qosh X» → «qo‘shildi: X» или «joy yo‘q»; «ol i» → i-й элемент или «bunday joy yo‘q»; «hajm» → «n/sig‘im» (размер/вместимость)." data-stdin="2\nqosh Qilich\nqosh Qalqon\nqosh Kamon\nol 1\nol 5\nhajm\nstop">
   <script type="text/plain" class="kod">
 from typing import Generic, TypeVar
 
@@ -1073,7 +1073,7 @@ while (s := input()) != "stop":
         print(f"{len(q)}/{q.sigim}")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2. пары [K, V] и наоборот ((()" data-desc="Запишите класс пары (((Generic[K, V]): ключ, значение; __repr__ → (ключ, значение); __eq__ если обе части равны; наоборот ((() → Пара[V, K]. Ввод: n, затем n строк ключевое значение (значение целое число). Для каждой пары (k, v) -> (v, k) . Наконец Равный первой: m Количество эквивалентов первой пары (и сам)." data-stdin="4\nAlpomish 7\nBarchinoy 9\nAlpomish 7\nAlpomish 8">
+  <div class="w-py" id="py-2" data-title="2. Juftlik[K, V] и teskari()" data-desc="Напишите класс Juftlik(Generic[K, V]): kalit, qiymat; __repr__ → «(kalit, qiymat)»; __eq__ — когда равны обе части; teskari() → Juftlik[V, K]. Ввод: n, затем n строк «kalit qiymat» (qiymat — целое число). Для каждой пары — «(k, v) -> (v, k)». В конце «Birinchisiga teng: m» — число пар, равных первой (включая её саму)." data-stdin="4\nAlpomish 7\nBarchinoy 9\nAlpomish 7\nAlpomish 8">
   <script type="text/plain" class="kod">
 from typing import Generic, TypeVar
 
@@ -1122,7 +1122,7 @@ for _ in range(n):
 print("Birinchisiga teng:", sum(1 for j in juftliklar if j == juftliklar[0]))
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 . Очередное[T] и специальное исключение" data-desc="FIFO очередь: Очередность ((Generic[T]) next ((x), вывод ((() → возвращает первый элемент, удаляя первую (() только видит, __len__. Выход в пустой очереди/первая главная очередь ((Exception). Команды: next X, exit, first, volume (до stop). Исключение сделано next empty. Представьте себе очередь кассы метро." data-stdin="qosh Aziz\nqosh Malika\nbirinchi\nchiqar\nchiqar\nchiqar\nhajm\nstop">
+  <div class="w-py" id="py-3" data-title="3. Navbat[T] и собственное исключение" data-desc="FIFO-очередь: Navbat(Generic[T]) — qosh(x), chiqar() → удаляет и возвращает первый элемент, birinchi() — только смотрит, __len__. В пустой очереди chiqar/birinchi должны бросать BoshNavbat(Exception). Команды: «qosh X», «chiqar», «birinchi», «hajm» (до «stop»). Если исключение перехвачено — «navbat bo‘sh». Представьте очередь в кассу метро." data-stdin="qosh Aziz\nqosh Malika\nbirinchi\nchiqar\nchiqar\nchiqar\nhajm\nstop">
   <script type="text/plain" class="kod">
 from collections import deque
 from typing import Generic, TypeVar
@@ -1187,7 +1187,7 @@ while (s := input()) != "stop":
         print("navbat bo‘sh")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. Сокровищница[T] bound=Объем" data-desc="Аналог Xazina&lt;T extends Buyum&gt; из Java. Buyum(ABC): nom и абстрактный narx(); Qilich(nom, kuch) — narx = kuch * 10; Eliksir(nom) — narx = 25. T = TypeVar(«T», bound=Buyum). Xazina(Generic[T]): qosh, jami_narx(), eng_qimmat() (при равенстве — первый). Ввод: строки «qilich Nom kuch» / «eliksir Nom» (до «stop»). Вывод: «Jami: X» и «Eng qimmat: Nom (narx)»; если сокровищница пуста — «Xazina bo‘sh»." data-stdin="qilich Zulfiqor 50\neliksir Shifo\nqilich Yog‘och 5\nstop">
+  <div class="w-py" id="py-4" data-title="4. Xazina[T] — bound=Buyum" data-desc="Аналог Xazina&lt;T extends Buyum&gt; из Java. Buyum(ABC): nom и абстрактный narx(); Qilich(nom, kuch) — narx = kuch * 10; Eliksir(nom) — narx = 25. T = TypeVar(«T», bound=Buyum). Xazina(Generic[T]): qosh, jami_narx(), eng_qimmat() (при равенстве — первый). Ввод: строки «qilich Nom kuch» / «eliksir Nom» (до «stop»). Вывод: «Jami: X» и «Eng qimmat: Nom (narx)»; если сокровищница пуста — «Xazina bo‘sh»." data-stdin="qilich Zulfiqor 50\neliksir Shifo\nqilich Yog‘och 5\nstop">
   <script type="text/plain" class="kod">
 from abc import ABC, abstractmethod
 from typing import Generic, TypeVar
@@ -1263,7 +1263,7 @@ else:
     print(f"Eng qimmat: {e.nom} ({e.narx()})")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5.Дженерическая функция: группа ((()" data-desc="группа (элементы: list[T], ключ: Callable[[T], K]) -> dict[K, list[T]] группирует каждый элемент по ключу (element) (сохраняет порядок внутри группы). Ввод: слова в строке. Сгруппируйте их по ДЛУЖНОСТИ и выберите 3: отец, тройка в порядке роста ключей; Затем используйте ту же функцию, чтобы сгруппировать по первой букве и получить число групп: Буквы: n." data-stdin="ota uch olma nok anor ayiq">
+  <div class="w-py" id="py-5" data-title="5. Обобщённая функция: guruhla()" data-desc="guruhla(elementlar: list[T], kalit: Callable[[T], K]) -> dict[K, list[T]] — группирует каждый элемент по kalit(element) (порядок внутри группы сохраняется). Ввод: слова в одной строке. Сгруппируйте их по ДЛИНЕ и выведите по возрастанию ключей «3: ota, uch»; затем той же функцией сгруппируйте по ПЕРВОЙ БУКВЕ и выведите число групп как «Harflar: n»." data-stdin="ota uch olma nok anor ayiq">
   <script type="text/plain" class="kod">
 from typing import Callable, TypeVar
 
@@ -1297,7 +1297,7 @@ for k in sorted(uz):
 print("Harflar:", len(guruhla(sozlar, lambda s: s[0])))
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6. LRU Каш[К, В]" data-desc="Кэш ограниченной вместимости: вытесняется запись, которая дольше всего не использовалась (LRU — least recently used). Kesh(Generic[K, V]) — put(k, v), get(k). И get, и put делают ключ «самым новым». При превышении вместимости — «chiqarildi: k». Ввод: вместимость, затем «put k v» / «get k» (до «stop»). Результат get — значение или «yo‘q». Подсказка: collections.OrderedDict и move_to_end / popitem(last=False)." data-stdin="2\nput toshkent 25\nput andijon 22\nget toshkent\nput samarqand 20\nget andijon\nget toshkent\nstop">
+  <div class="w-py" id="py-6" data-title="6. LRU-кэш Kesh[K, V]" data-desc="Кэш ограниченной вместимости: вытесняется запись, которая дольше всего не использовалась (LRU — least recently used). Kesh(Generic[K, V]) — put(k, v), get(k). И get, и put делают ключ «самым новым». При превышении вместимости — «chiqarildi: k». Ввод: вместимость, затем «put k v» / «get k» (до «stop»). Результат get — значение или «yo‘q». Подсказка: collections.OrderedDict и move_to_end / popitem(last=False)." data-stdin="2\nput toshkent 25\nput andijon 22\nget toshkent\nput samarqand 20\nget andijon\nget toshkent\nstop">
   <script type="text/plain" class="kod">
 from collections import OrderedDict
 from typing import Generic, TypeVar
@@ -1351,7 +1351,7 @@ while (s := input()) != "stop":
         print(v if v is not None else "yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="7. QatiyRoyxat[T]: в роли компилятора Java" data-desc="Поскольку Python не проверяет генерические комментарии, в Java мы делаем это сами во время выполнения. SolidRoyxat(Generic[T]) получает тип (int, float или str) в конструкторе; присоединяется к TypeError, если тип не совпадает. В строке 1 - название типа, а в строке 2 - значения. Помощник () превращает каждое слово в int, float или str. При каждом отказе Rad: x (int ожидается, str получено)." data-stdin="int\n5 olma 7 2.5 10">
+  <div class="w-py" id="py-7" data-title="7. QatiyRoyxat[T]: в роли компилятора Java" data-desc="Python не проверяет обобщённые аннотации, поэтому контроль, который есть в Java, делаем сами во время выполнения. QatiyRoyxat(Generic[T]) получает в конструкторе тип (int, float или str); qosh(x) бросает TypeError, если тип не совпадает. В 1-й строке имя типа, во 2-й — значения. Вспомогательная функция qiymat() (готова) превращает каждое слово в int, float или str. При каждом отказе — «Rad: x (int kutilgan, str berildi)». В конце — список принятых значений." data-stdin="int\n5 olma 7 2.5 10">
   <script type="text/plain" class="kod">
 from typing import Generic, TypeVar
 
@@ -1418,16 +1418,16 @@ print(r)
 
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
-  <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>сообщение / исход javac</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>new T()</code> либо <code>new T[n]</code></td><td>unexpected type / generic array creation (неожиданный тип)</td><td><code>ArrayList&lt;T&gt;</code>; если объект необходим <code>Supplier&lt;T&gt;</code> Продолжить</td></tr>
-    <tr><td>Без границ в T <code>t.narx()</code></td><td>не найти символ</td><td><code>&lt;T extends Buyum&gt;</code></td></tr>
-    <tr><td><code>Xazina&lt;String&gt;</code></td><td>type argument String is not within bounds of type-variable T Строка не находится в пределах границ переменной типа</td><td>Тип , соответствующий границе</td></tr>
-    <tr><td>Использование класса T в методе static</td><td>не статический тип переменной T cannot be referenced from a static context</td><td>Метод с параметром типа: <code>static &lt;U&gt; ...</code></td></tr>
-    <tr><td><code>Sumka s = new Sumka(3);</code></td><td>Raw type: предупреждение unchecked , без контроля типа</td><td><code>Sumka&lt;String&gt; s = new Sumka&lt;&gt;(3);</code></td></tr>
-    <tr><td>Отдельный класс для каждого вида (<code>StringSumka</code>, <code>IntSumka</code>…)</td><td>Повторный код</td><td>Один <code>Sumka&lt;T&gt;</code></td></tr>
-    <tr><td>Python: <code>Generic</code> вы <code>TypeVar</code> использовать в классе</td><td><code>Quti[str]</code> TypeError при написании</td><td><code>class Quti(Generic[T])</code></td></tr>
+  <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Сообщение javac / последствие</th><th>Правильный ответ</th></tr></thead><tbody>
+    <tr><td><code>new T()</code> или <code>new T[n]</code></td><td>«unexpected type» / «generic array creation»</td><td><code>ArrayList&lt;T&gt;</code>; если нужен объект, передайте <code>Supplier&lt;T&gt;</code></td></tr>
+    <tr><td><code>t.narx()</code> для T без ограничения</td><td>«cannot find symbol»</td><td><code>&lt;T extends Buyum&gt;</code></td></tr>
+    <tr><td><code>Xazina&lt;String&gt;</code></td><td>«type argument String is not within bounds of type-variable T»</td><td>Тип, подходящий под ограничение</td></tr>
+    <tr><td>Использование T класса в static-методе</td><td>«non-static type variable T cannot be referenced from a static context»</td><td>С собственным параметром типа метода: <code>static &lt;U&gt; ...</code></td></tr>
+    <tr><td><code>Sumka s = new Sumka(3);</code></td><td>Raw type: предупреждение «unchecked», контроля типов нет</td><td><code>Sumka&lt;String&gt; s = new Sumka&lt;&gt;(3);</code></td></tr>
+    <tr><td>Отдельный класс для каждого типа (<code>StringSumka</code>, <code>IntSumka</code>…)</td><td>Повторяющийся код</td><td>Один <code>Sumka&lt;T&gt;</code></td></tr>
+    <tr><td>Python: использовать <code>TypeVar</code> в классе без <code>Generic</code></td><td>TypeError при записи <code>Quti[str]</code></td><td><code>class Quti(Generic[T])</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-8" data-bug data-title="Буг хант: генерический стек" data-desc="Класс стек[T] при создании двух отдельных стеков их элементы смешиваются, и pop() возвращает неправильный элемент. Найдите 2 ошибки. Правильный результат: Каммон из стека оружия, размер стека волшебства 1." data-stdin="Qilich Kamon\nOlov">
+  <div class="w-py" id="py-8" data-bug data-title="Охота на баги: «обобщённый» стек" data-desc="В классе Stek[T] при создании двух отдельных стеков их элементы перемешиваются, и pop() возвращает не тот элемент. Найдите 2 ошибки. Правильный результат: из стека оружия — «Kamon», размер стека заклинаний — «1»." data-stdin="Qilich Kamon\nOlov">
   <script type="text/plain" class="kod">
 from typing import Generic, TypeVar
 
@@ -1482,15 +1482,15 @@ for s in input().split():
 print(qurollar.pop())
 print(len(sehrlar))
   </script></div>
-  <div class="callout note"><span class="ct">Связь с Java</span><p>На уровне класса <code>elementlar: list = []</code> В Java <code>static</code> как поле: одно для всех объектов. независимо от того, является ли оно общим, состояние должно относиться к объекту В Python <code>__init__</code> Внутри, в Java без статического поля.</p></div>
+  <div class="callout note"><span class="ct">Связь с Java</span><p><code>elementlar: list = []</code> на уровне класса похоже на <code>static</code>-поле в Java: одно на все объекты. Обобщённый класс или нет, состояние должно принадлежать объекту — в Python внутри <code>__init__</code>, в Java это поле без static.</p></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: генерическое двоичное дерево поиска</h3>
-    <p><code>Daraxt(Generic[T])</code> двоичное поисковое дерево: значения в левой части древа для каждого узла меньше, а правая часть - больше. <b>любого соленого вида</b> Методы, которые мы используем для определения числа и строки. <code>qosh(x)</code> (без повторений), <code>bormi(x)</code>, <code>tartibda()</code> (перечень в порядке возрастания in-order ), <code>balandlik()</code> (пустой 0, один узел 1), <code>eng_kichik()</code>, <code>eng_katta()</code>. Ввод: в строке 1 вид (int или str), в строке 2 добавляемые значения, в строке 3 проверяемые значения. Выход как в примере <span class="xp">+ 60 ОК</span></p>
-    <div class="w-py" id="py-9" data-title="Денежное дерево" data-stdin="int\n50 30 70 20 40 60 80 30\n40 45" data-rows="18">
+    <h3>Босс-уровень: обобщённое бинарное дерево поиска</h3>
+    <p><code>Daraxt(Generic[T])</code> — двоичное дерево поиска (binary search tree): значения в левом поддереве каждого узла меньше него, в правом — больше. Оно должно работать с <b>любым сравнимым типом</b> — и с числами, и со строками. Методы: <code>qosh(x)</code> (повторы игнорируются), <code>bormi(x)</code>, <code>tartibda()</code> (in-order — список по возрастанию), <code>balandlik()</code> (пустое — 0, один узел — 1), <code>eng_kichik()</code>, <code>eng_katta()</code>. Ввод: в 1-й строке тип («int» или «str»), во 2-й — добавляемые значения, в 3-й — проверяемые. Вывод — как в примере. <span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-9" data-title="Обобщённое дерево" data-stdin="int\n50 30 70 20 40 60 80 30\n40 45" data-rows="18">
     <script type="text/plain" class="kod">
 from typing import Generic, Optional, TypeVar
 
@@ -1617,20 +1617,20 @@ for x in input().split():
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Какие места будут преобразованы в Т при проектировании общего класса?</summary><p>Класс хранит и возвращает данные, но не обрабатывает их типом: поля, параметры метода, типы возвратов.</p></details>
-    <details class="qa"><summary>Почему мы не можем создать массив T[] в общепринятом классе?</summary><p>Массивы знают и проверяют свой тип элемента во время работы, в то время как T неизвестен при работе из-за erasure.&lt;T&gt; используется.</p></details>
-    <details class="qa"><summary>Что дает общая запись?</summary><p>Автоматическое объявление класса данных с неизменными типами параметров в строке: поля, канонические конструкторы, аксессуары, equals, hashCode и toString.</p></details>
-    <details class="qa"><summary>В чем разница между общим методом объекта и статическим методом?</summary><p>Метод объекта может использовать параметры типа класса, а также свой собственный; метод static не видит параметров класса и работает только с параметрами своего вида.</p></details>
-    <details class="qa"><summary>Когда нам нужен параметр ограниченного типа?</summary><p>Когда в классе требуется вызвать определенные методы объектов T (prix(), compareTo()); отклоняет аргументы неправильного типа границы при компиляции.</p></details>
-    <details class="qa"><summary>Сумка после удаления&lt;T&gt; Республики Узбекистан&lt;T extends Buyum&gt; как это выглядит?</summary><p>В кошельке T → Object, в кладовой T → Вещь (граница).</p></details>
-    <details class="qa"><summary>Как пишутся общие классы в Python и чем они отличаются от Java?</summary><p>T = TypeVar("T"), class Quti(Generic[T]). Аннотации не проверяются во время выполнения (mypy проверяет их статически), а в Java проверяет компилятор и при ошибке не компилирует программу.</p></details>
-    <details class="qa"><summary>Когда написать общий класс бесполезно?</summary><p>Если класс работает только с одним конкретным типом и не ожидается его применения в другом, добавляет генерическую сложность, не принося пользу.</p></details>
+    <details class="qa"><summary>Какие места превращаются в T при проектировании обобщённого класса?</summary><p>Данные, которые класс хранит и возвращает, но с типом которых не работает: поля, параметры методов, возвращаемые типы. Части, не зависящие от типа (вместимость, размер), остаются обычных типов.</p></details>
+    <details class="qa"><summary>Почему внутри обобщённого класса нельзя создать массив T[]?</summary><p>Массивы во время выполнения знают и проверяют тип своих элементов, а T из-за erasure во время выполнения неизвестен. Поэтому используют ArrayList&lt;T&gt;.</p></details>
+    <details class="qa"><summary>Что даёт обобщённый record?</summary><p>Объявление неизменяемого класса данных с параметрами типа в одну строку: поля, канонический конструктор, accessor’ы, equals, hashCode и toString создаются автоматически.</p></details>
+    <details class="qa"><summary>Чем отличается обобщённый метод объекта от статического обобщённого метода?</summary><p>Метод объекта может использовать и параметры типа класса, и свои; статический метод не видит параметры класса и работает только со своими параметрами типа.</p></details>
+    <details class="qa"><summary>Когда нужен ограниченный параметр типа?</summary><p>Когда внутри класса нужно вызывать определённые методы объектов T (narx(), compareTo()); ограничение отклоняет неправильные аргументы типа при компиляции.</p></details>
+    <details class="qa"><summary>Как выглядят Sumka&lt;T&gt; и Xazina&lt;T extends Buyum&gt; после erasure?</summary><p>В Sumka T → Object, в Xazina T → Buyum (ограничение). В местах вызова компилятор вставляет нужные приведения (cast).</p></details>
+    <details class="qa"><summary>Как пишется обобщённый класс в Python и чем это отличается от Java?</summary><p>T = TypeVar("T"), class Quti(Generic[T]). Аннотации не проверяются во время выполнения (mypy проверяет их статически), а в Java проверяет компилятор и при ошибке не компилирует программу.</p></details>
+    <details class="qa"><summary>Когда писать обобщённый класс излишне?</summary><p>Если класс работает только с одним конкретным типом и применять его с другим не предполагается, обобщение добавляет сложность и не даёт пользы.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Упражнения по генеральному программированию</b> (4 часа). Напишите свой вариант общего класса с нуля в Java: по крайней мере, один параметр типа ограничен, класс имеет не менее 4 методов и один общий метод; <code>main</code> Используйте его с двумя аргументами типа и покажите, как Java может ошибиться при неправильном аргументе типа. <code>TypeVar</code>/<code>Generic</code> Напишите это в</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Упражнения по Generic Programming»</b> (4 часа). Напишите на Java с нуля обобщённый класс из своего варианта: хотя бы один параметр типа должен быть ограничен, в классе — не менее 4 методов и один обобщённый метод; в <code>main</code> используйте его с двумя разными аргументами типа и покажите, какую ошибку выдаст javac при неверном аргументе типа. Напишите тот же класс на Python с <code>TypeVar</code>/<code>Generic</code>.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["<code>Inventar&lt;T extends Buyum&gt;</code>: максимальный вес, самый тяжелый предмет, фильтр по типу.",
    "<code>Reyting&lt;T extends Comparable&lt;T&gt;&gt;</code>: сложение, верхний N, номер позиции, нижний.",
@@ -1647,23 +1647,23 @@ for x in input().split():
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Общий класс правильно спроектирован: ограниченный тип параметра, метод 4+, общий метод</td><td>2</td></tr>
-    <tr><td>Использование двух типов аргументов, результат - скриншот</td><td>1</td></tr>
-    <tr><td>Ошибка java с неправильным аргументом типа указана и объяснена</td><td>1</td></tr>
-    <tr><td>Вариант Python (TypeVar, Generic, bound)</td><td>1</td></tr>
+    <tr><td>Обобщённый класс спроектирован верно: ограниченный параметр типа, 4+ метода, обобщённый метод</td><td>2</td></tr>
+    <tr><td>Использование с двумя разными аргументами типа, снимок экрана с результатом</td><td>1</td></tr>
+    <tr><td>Показана и объяснена ошибка javac при неверном аргументе типа</td><td>1</td></tr>
+    <tr><td>Вариант на Python (TypeVar, Generic, bound)</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Проектирование</b>Независимые части Т; внутреннее хранение ArrayList&lt;T&gt;, а не T[].</div>
-    <div><b>Несколько параметров</b>Пара&lt;K, V&gt;; generic record неизменен и короткий.</div>
-    <div><b>Генерические методы</b>Параметр собственного типа: &lt;R&gt; Пара&lt;K,R&gt; ...; static метод видит только свой.</div>
-    <div><b>Граница</b>T extends Предмет t.prix() может&lt;String&gt; not within bounds (не в пределах границ)</div>
-    <div><b>Стереть</b>T → boundary или Object, cast в месте вызова.</div>
-    <div><b>Тип Raw</b>Не используйте в новом коде без предупреждения и контроля типа.</div>
-    <div><b>Python</b>TypeVar, Generic[T], bound=; проверка mypy или вручную isinstance.</div>
+    <div><b>Проектирование</b>Не зависящие от типа части — T; внутреннее хранение — ArrayList&lt;T&gt;, а не T[].</div>
+    <div><b>Несколько параметров</b>Juftlik&lt;K, V&gt;; обобщённый record — неизменяемый и краткий.</div>
+    <div><b>Обобщённые методы</b>Собственный параметр типа: &lt;R&gt; Juftlik&lt;K,R&gt; …; статический метод видит только свои.</div>
+    <div><b>Ограничение</b>T extends Buyum — t.narx() можно, Xazina&lt;String&gt; — «not within bounds».</div>
+    <div><b>Erasure</b>T → ограничение или Object, в месте вызова — cast.</div>
+    <div><b>Raw-тип</b>Предупреждения и никакого контроля типов — не используйте в новом коде.</div>
+    <div><b>Python</b>TypeVar, Generic[T], bound=; проверка — mypy или isinstance вручную.</div>
   </div>
 </section>
 <section class="final" id="natija">

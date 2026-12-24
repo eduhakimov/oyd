@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>讲座 7. 构造函数与析构函数 — 面向对象编程语言</title>
+<title>讲座 7。构造方法与析构方法——面向对象编程语言</title>
 <meta name="description" content="在游戏中点击“新建英雄”按钮，瞬间就出现一个现成的英雄：有名字、1级、100 HP和空物品栏。让他“诞生”的代码就是构造方法。而退出游戏时，存档文件要关闭、服务器连接要断开——这就是资源管理。">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html">
@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "oyd", "title": "构造函数与析构函数", "lead": "在游戏中点击“新建英雄”按钮，瞬间就出现一个现成的英雄：有名字、1级、100 HP和空物品栏。让他“诞生”的代码就是<b>构造方法</b>。而退出游戏时，存档文件要关闭、服务器连接要断开——这就是<b>资源管理</b>。本课中你将以Java为例学习对象的诞生与告别，与C++的析构函数作比较，并在本页面用Python验证这些概念。", "duration": "2 个学时（80 分钟）", "goals": ["解释什么是构造函数，它与简单方法的区别以及如何使用new运算符.", "能够编写默认、无参、有参和拷贝构造方法，并用this(...)将它们串联起来", "您可以定义一个字段初始化器，一个初始化块，一个静态块和一个构造器的执行顺序.", "能够解释Java没有析构函数、Garbage Collector如何工作以及finalize()为何被废弃", "使用 try-with-resources 和 AutoCloseable 可安全地关闭文件，连接等资源", "你可以将 C++ 的构造器和 RAII 和 Python 中的 __init__， __del__ 和 with 结构与 Java 相比较"], "plan": ["研究构造者的类型，对象的恢复方法", "查看资源管理原则"], "file": "07_Konstruktorlar_va_destruktorlar.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "oyd", "title": "构造函数与析构函数", "lead": "在游戏中点击“新建英雄”按钮，瞬间就出现一个现成的英雄：有名字、1级、100 HP和空物品栏。让他“诞生”的代码就是<b>构造方法</b>。而退出游戏时，存档文件要关闭、服务器连接要断开——这就是<b>资源管理</b>。本课中你将以Java为例学习对象的诞生与告别，与C++的析构函数作比较，并在本页面用Python验证这些概念。", "duration": "2 个学时（80 分钟）", "goals": ["解释什么是构造函数、它与普通方法的区别以及它如何与 new 运算符配合工作", "编写默认、无参、有参和拷贝构造方法，并用this(...)将它们串联起来", "判断字段初始化器、初始化块、static 块和构造函数的执行顺序", "解释Java没有析构函数、Garbage Collector如何工作以及finalize()为何被废弃", "使用 try-with-resources 和 AutoCloseable 可靠地关闭文件、连接等资源", "将 C++ 的析构函数和 RAII、Python 的 __init__、__del__ 和 with 结构与 Java 进行比较"], "plan": ["学习构造函数的类型和对象初始化的方法", "探讨资源管理原则"], "file": "07_Konstruktorlar_va_destruktorlar.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -662,13 +662,13 @@ code{color:var(--accent)}
   </div>
   <div class="num">07</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>解释什么是构造函数，它与简单方法的区别以及如何使用new运算符.</li><li>能够编写默认、无参、有参和拷贝构造方法，并用this(...)将它们串联起来</li><li>您可以定义一个字段初始化器，一个初始化块，一个静态块和一个构造器的执行顺序.</li><li>能够解释Java没有析构函数、Garbage Collector如何工作以及finalize()为何被废弃</li><li>使用 try-with-resources 和 AutoCloseable 可安全地关闭文件，连接等资源</li><li>你可以将 C++ 的构造器和 RAII 和 Python 中的 __init__， __del__ 和 with 结构与 Java 相比较</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>研究构造者的类型，对象的恢复方法</li><li>查看资源管理原则</li></ol></div></div><div class="pyto"><p>两个黄金规则： <b>1)</b> 构造者可以把一个物体完全准备好，而半准备好的英雄则不能参加战斗. <b>2)</b> 谁打开了资源，谁也会关闭它：在Java中 <code>try (...)</code>在 Python 中 <code>with</code>在C++中，这是一个破坏者.</p></div></section>
-<div class="hook"><b class="q">英雄是如何出生和死亡的？</b><p>在RPG游戏中，你创造了一个新角色：名字是·阿尔波米什 （Alpomish），等级是战士. 画面上他已经拥有100马力，1级和一把剑了. 没有人手写过"hp为100". <b>设计师</b> 现在，反面的问题是：当英雄被删除时，谁会回收它所拥有的存储？ <b>破坏者</b> 在Java中，我们没有. <b>垃圾收集器</b> 和第 <b>尝试与资源</b> 今天，我们将探讨一个物体生命的两个终点 - 开始和结束.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释什么是构造函数、它与普通方法的区别以及它如何与 new 运算符配合工作</li><li>编写默认、无参、有参和拷贝构造方法，并用this(...)将它们串联起来</li><li>判断字段初始化器、初始化块、static 块和构造函数的执行顺序</li><li>解释Java没有析构函数、Garbage Collector如何工作以及finalize()为何被废弃</li><li>使用 try-with-resources 和 AutoCloseable 可靠地关闭文件、连接等资源</li><li>将 C++ 的析构函数和 RAII、Python 的 __init__、__del__ 和 with 结构与 Java 进行比较</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>学习构造函数的类型和对象初始化的方法</li><li>探讨资源管理原则</li></ol></div></div><div class="pyto"><p>两条黄金法则：<b>1)</b> 构造方法要让对象“完全就绪”地诞生，别让半成品英雄上战场。<b>2)</b> 谁打开资源，谁就负责关闭：Java 中用 <code>try (...)</code>，Python 中用 <code>with</code>，C++ 中用析构函数。</p></div></section>
+<div class="hook"><b class="q">英雄如何诞生，又如何“死亡”？</b><p>你在 RPG 游戏中创建了一个新英雄：名字“Alpomish”，职业战士。屏幕上他已经带着 100 HP、1 级和一把剑站在那里。没有人手动写过“把 hp 设为 100”，这是<b>构造方法</b>完成的。现在反过来问：英雄被删除时，它占用的内存还给谁？存档文件由谁关闭？在 C++ 中这项工作由<b>析构函数</b>完成，而 Java 根本没有析构函数，取而代之的是 <b>Garbage Collector</b> 和 <b>try-with-resources</b>。今天我们来学习对象生命的两端：开始与结束。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <p class="lead-p">首先，请记住这个词的意思，然后点击查看.</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Konstruktor (constructor)","d":"在创建对象时 （<code>new</code>） 是一个自动调用的特殊块. 名称与类名相同，没有返回类型. 它的任务是将对象恢复到原始状态."},
    {"t":"标准构造器 （默认构造器）","d":"如果类中没有构造函数，那么编译器将是一个空的构造函数.只要输入一个构造函数，它就会消失."},
@@ -684,11 +684,11 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="构造器类型" data-sub="主题 7.1">
-  <h2>研究构造者的类型，对象的恢复方法</h2>
+<section class="sec" data-toc="构造方法的类型" data-sub="主题 7.1">
+  <h2>学习构造函数的类型和对象初始化的方法</h2>
   <p class="lead-p">在第2讲中我们看到对象是用<code>new</code>创建的。现在揭开<code>new</code>内部发生的事：JVM分配内存、用默认值填充字段并调用<b>构造方法</b>。构造方法就是对象的“产房”。</p>
 
-  <div class="callout def"><span class="ct">定义</span><p><strong>设计人员</strong> 是一个自动调用类对象创建时，给该对象的字段提供初始值的特殊成员. 在Java中：名称与类名 <b>完全相同的</b>, <b>没有返回类型</b> （包括 <code>void</code> 没有），但 <code>new</code> 现在我们可以通过</p></div>
+  <div class="callout def"><span class="ct">定义</span><p><strong>构造方法</strong>是在创建类对象时自动调用、为对象字段赋初始值的特殊成员。在 Java 中，它的名称与类名<b>完全相同</b>，<b>没有返回类型</b>（连 <code>void</code> 也没有），只能通过 <code>new</code> 调用。</p></div>
 
 <pre class="code"><span class="code-cap">Main.java — 第一个构造方法</span><span class="tk">class</span> <span class="tb">Qahramon</span> {
     <span class="tb">String</span> ism;
@@ -709,21 +709,21 @@ code{color:var(--accent)}
         <span class="tb">System</span>.out.println(q.ism + <span class="ts">": "</span> + q.daraja + <span class="ts">"-daraja, "</span> + q.hp + <span class="ts">" HP"</span>);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台 （javac 主.java &amp;&amp; 在Java中：</span></div><pre>Alpomish maydonga tushdi!
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台（javac Main.java &amp;&amp; java Main）</span></div><pre>Alpomish maydonga tushdi!
 Alpomish: 1-daraja, 100 HP</pre></div>
-  <p><code>this.ism = ism</code> 注意：如果参数名称与字段名称相同，则该参数将隐藏字段. <code>this</code> 是当前正在创建的对象，所以 <code>this.ism</code> 平面，普通 <code>ism</code> 这个参数</p>
+  <p>注意 <code>this.ism = ism</code> 这一行：如果参数名与字段名相同，参数会“遮蔽”字段。<code>this</code> 表示“当前正在创建的这个对象”，因此 <code>this.ism</code> 是字段，单独的 <code>ism</code> 是参数。</p>
 
-  <div class="table-wrap"><div class="cap">表7.1. 构造方法与简单方法的区别</div>
-  <table><thead><tr><th>标志</th><th>设计人员</th><th>简单方法</th></tr></thead><tbody>
-    <tr><td>名称</td><td>与类名称完全相同</td><td>任意 （通常是动词： <code>hujum()</code>)</td></tr>
-    <tr><td>返回类型</td><td>没有 （甚至 <code>void</code> 没有）</td><td>强制： <code>void</code>, <code>int</code>, …</td></tr>
-    <tr><td>何时调用</td><td>只有 <code>new</code> 在一次</td><td>随时随地使用</td></tr>
-    <tr><td>是否可以继承</td><td>没有 （但 <code>super(...)</code> （本文标题为</td><td>是 （可以重写）</td></tr>
-    <tr><td>修饰器</td><td><code>public/protected/private</code>; <code>static</code>, <code>final</code>, <code>abstract</code> 不可能</td><td>所有可以</td></tr>
+  <div class="table-wrap"><div class="cap">表 7.1. 构造方法与普通方法的区别</div>
+  <table><thead><tr><th>标志</th><th>构造方法</th><th>普通方法</th></tr></thead><tbody>
+    <tr><td>名称</td><td>与类名完全相同</td><td>自定（通常用动词：<code>hujum()</code>）</td></tr>
+    <tr><td>返回类型</td><td>没有（连 <code>void</code> 也不写）</td><td>必须有：<code>void</code>、<code>int</code> 等</td></tr>
+    <tr><td>何时调用</td><td>仅在 <code>new</code> 时调用一次</td><td>任何时候、任意次数</td></tr>
+    <tr><td>是否被继承</td><td>否（但可用 <code>super(...)</code> 调用）</td><td>是（可以重写）</td></tr>
+    <tr><td>修饰符</td><td><code>public/protected/private</code>；不能用 <code>static</code>、<code>final</code>、<code>abstract</code></td><td>全部可用</td></tr>
   </tbody></table></div>
 
-  <h3>1 类 . 标准 （默认） 构造器</h3>
-  <p>如果类中 <b>没有</b> 如果没有写出构造函数，编译器会自行添加一个无参数的构造函数. <b>标准值</b>得到： 数字 <code>0</code>, <code>boolean</code> — <code>false</code>, <code>char</code> — <code>'\u0000'</code>，链接 （对象） 类型 <code>null</code>.</p>
+  <h3>类型 1：默认（default）构造方法</h3>
+  <p>如果类中<b>一个</b>构造方法都没写，编译器会自动添加一个空的无参构造方法。此时字段取<b>默认值</b>：数值为 <code>0</code>，<code>boolean</code> 为 <code>false</code>，<code>char</code> 为 <code>'\u0000'</code>，引用（对象）类型为 <code>null</code>。</p>
 <pre class="code"><span class="code-cap">默认构造方法与默认值</span><span class="tk">class</span> <span class="tb">Buyum</span> {
     <span class="tb">String</span> nom;        <span class="tc">// null</span>
     <span class="tk">int</span> narx;          <span class="tc">// 0</span>
@@ -738,11 +738,11 @@ Alpomish: 1-daraja, 100 HP</pre></div>
         <span class="tb">System</span>.out.println(b.nom + <span class="ts">" | "</span> + b.narx + <span class="ts">" | "</span> + b.ogirlik + <span class="ts">" | "</span> + b.sehrli);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>null.0 没有错误</pre></div>
-  <div class="callout warn"><span class="ct">注意： 失踪的构造器</span><p>编译器现在可以使用一个标准的构造函数 <b>没有添加</b>. 此后 ， <code>new Qahramon()</code> 如果你需要一个没有参数的选项，那就自己写.</p></div>
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>null | 0 | 0.0 | false</pre></div>
+  <div class="callout warn"><span class="ct">注意：“消失”的构造方法</span><p>你在类中写了一个带参数的构造方法，编译器就<b>不再添加</b>默认构造方法了。此后如果写 <code>new Qahramon()</code>，程序将无法编译。如果还需要无参版本，请自己编写。</p></div>
 
-  <h3>23型. 无参数和参数构造器，重载</h3>
-  <p>一个类可以有多个构造器 ，它们因参数的数量或类型而异 （<b>过载</b>为了避免写重复代码 ，它们可以相互连接 . <code>this(...)</code> 他会通过最完整的构造者来调用"基本"，然后让其余的人把工作交给他.</p>
+  <h3>类型 2–3：无参与有参构造方法、重载</h3>
+  <p>一个类中可以有多个构造方法，以参数个数或类型区分（<b>重载</b>，即第5讲的编译时多态）。为了避免重复代码，它们通过 <code>this(...)</code> 互相调用：参数最全的构造方法是“主”构造方法，其余的把工作交给它。</p>
 <pre class="code"><span class="code-cap">构造方法链：this(...)</span><span class="tk">class</span> <span class="tb">Qahramon</span> {
     <span class="tk">private</span> <span class="tb">String</span> ism;
     <span class="tk">private</span> <span class="tb">String</span> sinf;
@@ -778,10 +778,10 @@ Alpomish: 1-daraja, 100 HP</pre></div>
   [parametrsiz] tugadi
 2) new Qahramon("Barchinoy", "Sehrgar", 80)
   [asosiy] Barchinoy (Sehrgar, 80 HP)</pre></div>
-  <p>查看结果的顺序：调用 <b>从上到下</b> （没有参数 → 有 2 个参数 → 主要） 但行 <b>逆向的</b> 结果是 ， 因为每个构造符都在 <code>this(...)</code> 这就像连串的电话：你给你奶奶一个任务，你给你一个任务. 你完成后，轮到你的母亲了.</p>
+  <p>看看输出的顺序：调用是<b>自上而下</b>进行的（无参 → 2 个参数 → 主构造方法），但输出的行却是<b>反过来</b>的，因为每个构造方法都先执行 <code>this(...)</code>，之后才继续自己的工作。这就像一条任务链：外婆给妈妈派活，妈妈给你派活，你做完后，才轮回到妈妈。</p>
 
-  <h3>4 类 . 副本构造器 （copy constructor）</h3>
-  <p>有时 ，当前对象的 <b>独立副本</b> 在游戏中，你需要一个模拟角色的现状 （例如： 存储点）. 在Java中，你必须编写一个构造器来接收这个类对象. 如果它包含了一个变量，比如库存，那么你也可以将其添加到当前位置. <b>进行深度复制</b> 不然，两个英雄就会分开一个库存.</p>
+  <h3>类型 4：拷贝构造方法（copy constructor）</h3>
+  <p>有时需要现有对象的<b>独立副本</b>：例如游戏里的“存档点”，即复制英雄的当前状态。在 Java 中，为此编写一个接收同类对象的构造方法。如果内部有列表（背包）这样的可变对象，也必须进行<b>深拷贝</b>，否则两个英雄会共用一个背包。</p>
 <pre class="code"><span class="code-cap">浅拷贝与深拷贝</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
 <span class="tk">import</span> java.util.<span class="tb">List</span>;
 
@@ -810,21 +810,21 @@ Alpomish: 1-daraja, 100 HP</pre></div>
 }</pre>
 <div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>Asl:       [Qilich, Qalqon]
 Saqlangan: [Qilich]</pre></div>
-  <p>如果我们使用注释中的，那么这两行都是 <code>[Qilich, Qalqon]</code> 两个对象是一个 <code>ArrayList</code> 现在，我们可以说这是一件非常有趣的事情.</p>
+  <p>如果使用注释中的“浅拷贝”写法，两行都会输出 <code>[Qilich, Qalqon]</code>：两个对象会指向同一个 <code>ArrayList</code>。</p>
 
-  <h3>5类私人设计师和记录</h3>
+  <h3>类型 5：private 构造方法与 record</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">私人设计师</h4><p style="margin:0">禁止从外部执行<code>new</code>。两种情况需要它：只由<code>static</code>方法组成的工具类（例如无法创建<code>java.lang.Math</code>对象），以及<b>Singleton</b>——整个程序中只有一个对象（第12讲）。</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">记录 （Java 16+）</h4><p style="margin:0"><code>record Nuqta(int x, int y) { }</code>——编译器会自动生成字段、构造方法、<code>equals</code>和<code>toString</code>。需要校验时可编写<b>紧凑构造方法</b>：<code>Nuqta { if (x &lt; 0) throw new IllegalArgumentException(); }</code>。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">private 构造方法</h4><p style="margin:0">禁止从外部执行<code>new</code>。两种情况需要它：只由<code>static</code>方法组成的工具类（例如无法创建<code>java.lang.Math</code>对象），以及<b>Singleton</b>——整个程序中只有一个对象（第12讲）。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">record（Java 16+）</h4><p style="margin:0"><code>record Nuqta(int x, int y) { }</code>——编译器会自动生成字段、构造方法、<code>equals</code>和<code>toString</code>。需要校验时可编写<b>紧凑构造方法</b>：<code>Nuqta { if (x &lt; 0) throw new IllegalArgumentException(); }</code>。</p></div>
   </div>
 
-  <h3>恢复原始状态的方法和程序</h3>
-  <p>字段不是唯一可以赋值的地方.在Java中，有四个位置，它们是 <b>在严格的</b> 在：</p>
+  <h3>对象初始化的方式及其顺序</h3>
+  <p>给字段赋值的地方不只有构造方法。Java 中有四处，它们按<b>严格的顺序</b>执行：</p>
   <div class="grid c2">
-    <div class="feature"><div class="ic">1</div><h4>静态块和静态字段</h4><p>类型 <b>首次使用</b>在整个程序中只有一次.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>默认值</h4><p>每一个 <code>new</code> 在：所有字段为 0 / false / null</p></div>
-    <div class="feature"><div class="ic">3</div><h4>域启动器和 { } 块</h4><p>从上到下，按照文字的顺序.</p></div>
-    <div class="feature"><div class="ic">4</div><h4>Konstruktor tanasi</h4><p>最后一个. （在继承过程中，他之前的是类构造者.）</p></div>
+    <div class="feature"><div class="ic">1</div><h4>static 代码块和 static 字段</h4><p>类<b>第一次被使用时</b>执行，整个程序运行期间只执行一次。</p></div>
+    <div class="feature"><div class="ic">2</div><h4>默认值</h4><p>每次 <code>new</code> 时：所有字段为 0 / false / null。</p></div>
+    <div class="feature"><div class="ic">3</div><h4>字段初始化语句和 { } 代码块</h4><p>按代码中书写的顺序，自上而下执行。</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Konstruktor tanasi</h4><p>最后执行。（有继承时，父类构造方法还要更早执行。）</p></div>
   </div>
 <pre class="code"><span class="code-cap">初始化顺序</span><span class="tk">class</span> <span class="tb">Ajdar</span> {
     <span class="tk">static</span> <span class="tk">int</span> soni;
@@ -861,8 +861,8 @@ Saqlangan: [Qilich]</pre></div>
 3) initsializatsiya bloki
 4) konstruktor: Drogon
 Ajdarlar soni: 2</pre></div>
-  <p>静态块 <code>main boshlandi</code> 标题： <b>然后</b> 输出： JVM 类不是预先，而是第一个 <code>new Ajdar(...)</code> 对于第二个龙，静态块没有被处理.</p>
-  <p>在继承中 （第4讲） 链接又增加了一个环：任何构造者的第一项任务是调用父级构造者 （<code>super(...)</code>如果没有，则编译器 <code>super()</code> 这样一来 ，我们就能得到更多的信息了 . <code>new Sehrgar()</code> 在此之前 <code>Personaj</code> 第三十五条，然后 <code>Sehrgar</code> 房子从基础开始.</p>
+  <p>static 代码块是在 <code>main boshlandi</code> <b>之后</b>才输出的：JVM 不会提前加载类，而是在第一次执行 <code>new Ajdar(...)</code> 时才加载并初始化它。创建第二条龙时，static 代码块没有再次执行。</p>
+  <p>有了继承（第4讲），链条上又多了一环：任何构造方法的第一件事都是调用父类构造方法（<code>super(...)</code>；如果没写，编译器会自动加上 <code>super()</code>）。因此执行 <code>new Sehrgar()</code> 时，先构建 <code>Personaj</code> 部分，再构建 <code>Sehrgar</code> 部分，就像盖房子要从地基开始。</p>
 <pre class="code"><span class="code-cap">继承中的构造函数调用顺序</span><span class="tk">class</span> <span class="tb">Personaj</span> {
     <span class="tb">Personaj</span>() { <span class="tb">System</span>.out.println(<span class="ts">"Personaj konstruktori"</span>); }
 }
@@ -880,12 +880,12 @@ Ajdarlar soni: 2</pre></div>
 <div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台</span></div><pre>Personaj konstruktori
 Sehrgar konstruktori</pre></div>
 
-  <div class="w-order" data-title="如何创建对象？ 排序" data-desc="新的 标签"Smaug\") birinchi marta bajarilganda nimalar sodir bo‘ladi? Bosqichlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  <div class="w-order" data-title="对象是如何诞生的？请排序" data-desc="new Ajdar(\"Smaug\") birinchi marta bajarilganda nimalar sodir bo‘ladi? Bosqichlarni to‘g‘ri tartibga keltiring."><script type="application/json">
   ["Sinf yuklanadi va <code>static { }</code> bloki bir marta bajariladi","将 JVM 堆中的对象抽出空间","所有的字段都会得到标准值 （0，false，null）","Ota sinf konstruktori (<code>super()</code>) bajariladi","Maydon initsializatorlari va <code>{ }</code> bloklari yozilish tartibida bajariladi","构造器体已经完成","<code>new</code> 返回链接到已成对象"]
   </script></div>
 
-  <h3>在编译器中：查找构造错误</h3>
-  <p>虽然Java不能在浏览器中运行，但我们可以像编译器那样练习阅读它. <b>点击 javac 给出错误的行</b>注意：在一个例子中，错误出现在意想不到的地方！</p>
+  <h3>扮演编译器：找出构造方法中的错误</h3>
+  <p>Java 无法在浏览器中运行，但可以练习用编译器的“眼光”阅读代码。请在每个示例中<b>点击 javac 会报错的那一行</b>。小心：有一个示例的错误出现在意想不到的地方！</p>
   <div class="card" id="m07-ce">
     <style>
       #m07-ce .ce-code{font:14px/1.75 var(--f-mono);background:var(--code-bg);border:1px solid var(--code-line);border-radius:12px;padding:10px 0;overflow:auto;color:#E6EAFF}
@@ -960,8 +960,8 @@ Sehrgar konstruktori</pre></div>
   })();
   </script>
 
-  <h3>Java → Python 的桥梁： __init__</h3>
-  <p>在 Python 中使用构造函数 <code>__init__</code> 执行一个方法 （也就是对象 <code>__new__</code> 他创造万物， <code>__init__</code> 在Python中，你不能重新加载构造函数 只有一个同名的方法. <b>标准参数</b> 和第 <code>@classmethod</code> 编写为 <b>其他构造商</b> 在Java中使用3个构造函数 <code>Qahramon</code>在Python中写：</p>
+  <h3>Java → Python 桥梁：__init__</h3>
+  <p>在 Python 中，构造方法的职责由 <code>__init__</code> 方法承担（确切地说，对象由 <code>__new__</code> 创建，<code>__init__</code> 负责将其初始化）。Python 不能重载构造方法，同一个名称只能有一个方法。替代办法是使用<b>默认参数</b>，以及用 <code>@classmethod</code> 编写的<b>备用构造方法</b>。下面用 Python 来写 Java 中那个带 3 个构造方法的 <code>Qahramon</code>：</p>
   <div class="grid c2">
 <pre class="code"><span class="code-cap">Java：三个构造方法</span><span class="tb">Qahramon</span>()                          <span class="tc">// "Nomsiz", "Jangchi", 100</span>
 <span class="tb">Qahramon</span>(<span class="tb">String</span> ism, <span class="tb">String</span> sinf)   <span class="tc">// hp = 100</span>
@@ -970,9 +970,9 @@ Sehrgar konstruktori</pre></div>
 <pre class="code"><span class="code-cap">Python：一个 __init__ + classmethod</span><span class="tk">def</span> __init__(<span class="tb">self</span>, ism=<span class="ts">"Nomsiz"</span>, sinf=<span class="ts">"Jangchi"</span>, hp=<span class="tn">100</span>): ...
 
 <span class="tb">@classmethod</span>
-<span class="tk">def</span> nusxa(<span class="tb">cls</span>, boshqa): ...         <span class="tc"># muqobil konstruktor</span></pre>
+<span class="tk">def</span> nusxa(<span class="tb">cls</span>, boshqa): ...         <span class="tc"># 备用构造方法</span></pre>
   </div>
-  <div class="w-py" id="py-1" data-title="在 Python 中的构造函数" data-desc="运行它.然后给 hp=150 的 q3，看看结果是如何变化的.">
+  <div class="w-py" id="py-1" data-title="Python 中的构造方法" data-desc="运行一下。然后在创建 q3 时传入 hp=150，观察结果有什么变化。">
   <script type="text/plain" class="kod">
 import copy
 
@@ -1011,7 +1011,7 @@ for q in (q1, q2, q3, q4):
 print("Jami yaratildi:", Qahramon.soni)
   </script></div>
 
-  <div class="w-trials" data-title="预测：构造者"><script type="application/json">
+  <div class="w-trials" data-title="预测：构造方法"><script type="application/json">
   [{"t":"Zanjir tartibi","task":"<pre class=\"code\">class A {\n  A() { this(5); System.out.print(\"A \"); }\n  A(int x) { System.out.print(\"B\" + x + \" \"); }\n}\n// main: new A();</pre>","predict":{"q":"控制台会输出什么？","o":["A B5","B5 A","A","B5"],"a":1},"result":"<code>B5 A</code>","why":"<code>A()</code> avval <code>this(5)</code> ni bajaradi — u «B5 » ni chiqaradi; keyin boshqaruv <code>A()</code> ga qaytib, «A » chiqadi.","more":"this(...) har doim birinchi buyruq, shuning uchun «ichki» konstruktor matni doim oldin chiqadi."},
    {"t":"默认值","task":"<pre class=\"code\">class Sandiq { int oltin; String egasi; boolean ochiq; }\n// main:\nSandiq s = new Sandiq();\nSystem.out.println(s.oltin + \" \" + s.egasi + \" \" + s.ochiq);</pre>","predict":{"q":"Natija?","o":["0 null false","编译错误：未初始化字段","0  false","null null null"],"a":0},"result":"<code>0 null false</code>","why":"这是一个 <b>面积为</b> 它总是得到一个标准值. <b>在本地</b> 变量是不能使用的，如果不使用它们就会导致编译错误."},
    {"t":"继承和静态","task":"<pre class=\"code\">class P { static { System.out.print(\"Ps \"); }\n          P() { System.out.print(\"P \"); } }\nclass S extends P { static { System.out.print(\"Ss \"); }\n          S() { System.out.print(\"S \"); } }\n// main: new S(); new S();</pre>","predict":{"q":"Natija?","o":["Ps Ss P S P S","Ps P Ss S Ps P Ss S","Ss Ps S P S P","P S P S"],"a":0},"result":"<code>Ps Ss P S P S</code>","why":"Bola sinfni yuklashdan oldin ota sinf yuklanadi: avval ikkala static blok (bir martadan), keyin har bir <code>new S()</code> da P va S konstruktorlari."},
@@ -1019,9 +1019,9 @@ print("Jami yaratildi:", Qahramon.soni)
   </script></div>
 
   <div class="boss">
-    <h3>小任务：从字符中创建一个角色</h3>
-    <p>输入一个行： <code>Ism;Sinf;HP</code> （例如， <code>Alpomish;Jangchi;120</code>） 部分可能是空的 （<code>Barchinoy;Sehrgar;</code>） 取 100; 如果类是空的 <code>Jangchi</code>. <code>Qahramon</code> 具有标准参数的类 <code>__init__</code> 和第 <code>satrdan</code> 使用 classmethod 写出一个对象 <code>Ism | Sinf | HP</code> 让我们看一下它. <span class="xp">+ 30 的 XP</span></p>
-    <div class="w-py" id="py-2" data-title="从英雄.行开始" data-stdin="Alpomish;Jangchi;120">
+    <h3>小任务：从字符串创建英雄</h3>
+    <p>输入一行内容：<code>Ism;Sinf;HP</code>（例如 <code>Alpomish;Jangchi;120</code>）。HP 部分可以为空（<code>Barchinoy;Sehrgar;</code>），此时取 100；如果职业也为空，则取 <code>Jangchi</code>。请编写 <code>Qahramon</code> 类，其中包含带默认参数的 <code>__init__</code> 和名为 <code>satrdan</code> 的 classmethod，并按 <code>Ism | Sinf | HP</code> 的格式输出对象。<span class="xp">+30 XP</span></p>
+    <div class="w-py" id="py-2" data-title="Qahramon.satrdan" data-stdin="Alpomish;Jangchi;120">
     <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism, sinf="Jangchi", hp=100):
@@ -1059,21 +1059,21 @@ print(f"{q.ism} | {q.sinf} | {q.hp}")
 </section>
 
 <section class="sec" data-toc="资源管理" data-sub="主题 7.2">
-  <h2>查看资源管理原则</h2>
-  <p class="lead-p">现在它必须死，并且还给我们它所拥有的. <b>资源 的</b>存储器，开放的文件，网络连接，数据库连接，锁具. 如果你不把你从图书馆借来的本子还给别的学生， 你就不能再拿到它了.</p>
+  <h2>探讨资源管理原则</h2>
+  <p class="lead-p">对象诞生了，也工作过了。现在它该“死亡”并归还占用的东西。这些东西就是<b>资源</b>：内存、打开的文件、网络连接、数据库连接、锁。图书馆的书不归还，别的同学就借不到，资源也是一样。</p>
 
-  <div class="table-wrap"><div class="cap">表 7.2. 资源类型以及如果它们没有返回时会发生什么</div>
-  <table><thead><tr><th>资源</th><th>示例</th><th>如果没有返回...</th><th>返回的是谁 （Java）</th></tr></thead><tbody>
-    <tr><td>存储 （堆）</td><td><code>new Qahramon()</code></td><td>充满了回忆 <code>OutOfMemoryError</code></td><td>垃圾收集器  自动</td></tr>
-    <tr><td>文件</td><td>保存文件，日志</td><td>无法将数据写入磁盘，操作系统已达到文件限制</td><td>程序员： <code>close()</code></td></tr>
-    <tr><td>网络连接</td><td>支付/点击支付的 API</td><td>服务器连接终止</td><td>程序员： <code>close()</code></td></tr>
-    <tr><td>MB连接</td><td>JDBC <code>Connection</code></td><td>连接池空了，网站丢失了</td><td>程序员： <code>close()</code></td></tr>
-    <tr><td>锁（lock）</td><td><code>ReentrantLock</code></td><td>其他流将永远等待 （死锁）</td><td>程序员： <code>unlock()</code></td></tr>
+  <div class="table-wrap"><div class="cap">表 7.2. 资源类型以及不“归还”的后果</div>
+  <table><thead><tr><th>资源</th><th>示例</th><th>不归还会怎样……</th><th>由谁归还（Java）</th></tr></thead><tbody>
+    <tr><td>内存（堆）</td><td><code>new Qahramon()</code></td><td>内存耗尽，出现 <code>OutOfMemoryError</code></td><td>Garbage Collector，自动处理</td></tr>
+    <tr><td>文件</td><td>存档文件、日志</td><td>数据未写入磁盘，达到操作系统的文件数上限</td><td>程序员：<code>close()</code></td></tr>
+    <tr><td>网络连接</td><td>Payme/Click 支付 API</td><td>服务器连接耗尽</td><td>程序员：<code>close()</code></td></tr>
+    <tr><td>数据库连接</td><td>JDBC <code>Connection</code></td><td>连接池被耗尽，网站“卡死”</td><td>程序员：<code>close()</code></td></tr>
+    <tr><td>锁（lock）</td><td><code>ReentrantLock</code></td><td>其他线程永远等待（deadlock）</td><td>程序员：<code>unlock()</code></td></tr>
   </tbody></table></div>
-  <p>基本原则是： <b>在内存中</b> 在现代语言中控制自动化， <b>其他资源</b> 三种语言有三种不同的解决方案.</p>
+  <p>基本原则：在现代语言中，<b>内存</b>由系统自动管理，而<b>其他资源</b>由程序员管理。三种语言有三种不同的解决方式。</p>
 
-  <h3>C++： 破坏器和 RAII</h3>
-  <p>在C++中删除对象 <b>破坏者</b> — <code>~SinfNomi()</code> .重要的是，这是 <b>在特定的时间</b> 发生在一个局部对象的区块 （<code>{ }</code>） 发行时 ，或 <code>new</code> 创建的对象 <code>delete</code> 一个区块中的一个对象是被创建的顺序. <b>逆向的</b> 按规定进行销毁</p>
+  <h3>C++：析构函数与 RAII</h3>
+  <p>在 C++ 中，对象被销毁时会调用<b>析构函数</b> <code>~SinfNomi()</code>。重要的是，这发生在<b>确定的时刻</b>：局部对象离开它所在的代码块（<code>{ }</code>）时，或者用 <code>new</code> 创建的对象被 <code>delete</code> 时。同一代码块中的对象按创建顺序的<b>相反</b>顺序销毁。</p>
 <pre class="code"><span class="code-cap">main.cpp — 构造函数与析构函数（C++）</span><span class="tk">#include &lt;iostream&gt;</span>
 <span class="tk">#include &lt;string&gt;</span>
 <span class="tk">using</span> <span class="tk">namespace</span> std;
@@ -1096,7 +1096,7 @@ print(f"{q.ism} | {q.sinf} | {q.hp}")
     cout &lt;&lt; <span class="ts">"main tugayapti\n"</span>;
     <span class="tk">return</span> <span class="tn">0</span>;
 }                                       <span class="tc">// ← a shu yerda yo‘q qilinadi</span></pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台 （g++ main.cpp） &amp;&amp; 已删除</span></div><pre>Alpomish tug‘ildi
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>控制台（g++ main.cpp &amp;&amp; ./a.out）</span></div><pre>Alpomish tug‘ildi
 Barchinoy tug‘ildi
 ichki blok tugayapti
 Barchinoy xayrlashdi
@@ -1104,18 +1104,18 @@ Qorajon tug‘ildi
 Qorajon xayrlashdi
 main tugayapti
 Alpomish xayrlashdi</pre></div>
-  <div class="callout def"><span class="ct">RAII</span><p><strong>资源获取是初始化 （RAII）</strong> 获取资源=创建对象. 在构造器中获取资源，在破坏器中返回资源. 当一个对象脱离块时，该资源 <b>的确</b> 返回 即使发生了异常. 在C++标准库中 <code>std::fstream</code>, <code>std::unique_ptr</code>, <code>std::lock_guard</code> 这就是它的运作方式.</p></div>
+  <div class="callout def"><span class="ct">RAII</span><p><strong>RAII（Resource Acquisition Is Initialization）</strong>即“获取资源 = 创建对象”。资源在构造函数中获取，在析构函数中归还。对象离开代码块时，资源<b>必定</b>被归还，即使发生了错误（exception）。C++ 标准库中的 <code>std::fstream</code>、<code>std::unique_ptr</code>、<code>std::lock_guard</code> 就是这样工作的。</p></div>
 
-  <h3>Java： 没有清除器  有垃圾收集器</h3>
-  <p>在Java中 <code>delete</code> 没有破坏者，也没有来自任何地方的变量. <code>static</code> 其他生物体无法到达的空间， <b>作为GC的候选</b> 这就是我们的起点. <b>GC 的根</b> 垃圾收集器可以从根到可访问的对象.<b>标记：</b>），删除其余部分 （<b>扫描</b>） 规定了什么时候 <b>JVM 自行解决</b>; <code>System.gc()</code> 这只是我的请求，而不是命令.</p>
+  <h3>Java：没有析构函数，但有 Garbage Collector</h3>
+  <p>Java 中既没有 <code>delete</code>，也没有析构函数。当一个对象无法从任何地方（局部变量、<code>static</code> 字段、其他“存活”对象）到达时，它就成为 <b>GC 的回收候选</b>。这些起始点称为 <b>GC 根</b>（GC roots）。Garbage Collector 从根出发标记可达对象（<b>mark</b>），删除其余对象（<b>sweep</b>）。何时运行<b>由 JVM 自己决定</b>；<code>System.gc()</code> 只是请求，不是命令。</p>
   <div class="grid c3">
-    <div class="feature"><div class="ic">:ik-ok:</div><h4>优势</h4><p>大部分的内存泄漏和掉指针错误都会被删除.</p></div>
-    <div class="feature"><div class="ic">:ik-ogoh:</div><h4>缺点</h4><p>这是一个 <b>什么时候</b> 不知道是否会被删除. 文件或连接不能信任GC</p></div>
-    <div class="feature"><div class="ic">:ik-aralash:</div><h4>圈子：</h4><p>如果两个对象互相指向，但被切断了根，GC会将它们加在一起.</p></div>
+    <div class="feature"><div class="ic">:ik-ok:</div><h4>优势</h4><p>大部分内存泄漏（memory leak）和“悬空指针”（dangling pointer）错误随之消失。</p></div>
+    <div class="feature"><div class="ic">:ik-ogoh:</div><h4>缺点</h4><p>对象<b>何时</b>被删除无法预知。不能指望 GC 去处理文件或连接。</p></div>
+    <div class="feature"><div class="ic">:ik-aralash:</div><h4>循环引用</h4><p>即使两个对象互相引用，只要与根断开，GC 仍会回收它们。</p></div>
   </div>
 
-  <h3>实验室：垃圾收集器动画</h3>
-  <p>在左边 <code>main</code> 方法的steck变量 （GC根），右边是堆中的对象. <b>下一步</b> 运行Java代码. 在任何时候，你可能会发现一个被认为是乱的对象 <b>按下标记</b>，然后 <b>运行GC</b> 按一下，GC将以绿色标记所有活着的物体，然后删除剩下的物体并与您的预测进行比较.</p>
+  <h3>实验室：Garbage Collector 动画演示器</h3>
+  <p>左侧是 <code>main</code> 方法的栈变量（GC 根），右侧是堆中的对象。点击<b>“下一步”</b>逐行执行 Java 代码。任何时候都可以<b>点击标记</b>你认为是“垃圾”的对象，然后点击<b>“运行 GC”</b>按钮：GC 会先把存活对象标成绿色，再删除其余对象，并与你的预测进行比较。</p>
   <div class="card" id="m07-gc">
     <style>
       #m07-gc .gc-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px}
@@ -1133,10 +1133,10 @@ Alpomish xayrlashdi</pre></div>
     <h4 style="margin-top:0">:ik-axlat: 堆与GC根</h4>
     <div class="gc-g">
       <ol class="gc-code"></ol>
-      <div><svg class="gc-svg" viewBox="0 0 560 330" role="img" aria-label="堆和堆"></svg>
-      <div class="gc-leg">黄色框是您标记为"异物"的对象.绿色框是GC发现的活体对象.红色框已关闭.</div></div>
+      <div><svg class="gc-svg" viewBox="0 0 560 330" role="img" aria-label="栈与堆"></svg>
+      <div class="gc-leg">黄色边框：你标记为“垃圾”的对象。绿色：GC 找到的存活对象。红色：已删除。</div></div>
     </div>
-    <div class="gc-log">点击下一步按开始.</div>
+    <div class="gc-log">请点击“下一步”按钮开始。</div>
     <div class="gc-bar">
       <button class="btn sm primary gc-next" type="button">下一步 ▶</button>
       <button class="btn sm gc-run" type="button">:ik-axlat: 运行GC</button>
@@ -1166,7 +1166,7 @@ Alpomish xayrlashdi</pre></div>
     var S,k,guess,busy;
     function reset(){ S={o:{},v:{a:null,b:null,c:null,x:null,y:null},live:{},dead:{}}; k=0; guess={}; busy=false;
       ol.innerHTML=''; STEPS.forEach(function(st){ var li=document.createElement('li'); li.textContent=st.c; ol.appendChild(li); });
-      log.textContent='点击下一步按开始.'; draw(); }
+      log.textContent='请点击“下一步”按钮开始。'; draw(); }
     function E(t,a,txt){ var e=document.createElementNS(NS,t); for(var q in a) e.setAttribute(q,a[q]); if(txt!=null) e.textContent=txt; svg.appendChild(e); return e; }
     function arrow(x1,y1,x2,y2,col,dash){
       var dx=x2-x1, dy=y2-y1, L=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/L, uy=dy/L;
@@ -1229,20 +1229,20 @@ Alpomish xayrlashdi</pre></div>
     reset();
   })();
   </script>
-  <div class="callout info"><span class="ct">你知道吗？</span><p>HotSpot 将 JVM 堆划分为 代： 新对象 <b>年轻人</b> 许多GC的幸存者 <b>在前面</b> 原因是：大多数对象都会死 （比如方法中的临时行）. 自从Java 9以来，标准编译器 <b>G1</b>. <code>java -Xlog:gc Main</code> 命令在控制台上显示GC已经运行.</p></div>
+  <div class="callout info"><span class="ct">你知道吗？</span><p>HotSpot JVM 把堆分成“代”：新对象在 <b>young</b>（年轻代）中诞生，经历多次 GC 仍存活的对象移到 <b>old</b>（老年代）。这基于一个观察结果：大多数对象“朝生夕死”（例如方法内的临时字符串）。从 Java 9 起，默认回收器是 <b>G1</b>。命令 <code>java -Xlog:gc Main</code> 会在控制台输出 GC 何时运行过。</p></div>
 
-  <h3>finalize() 为什么被拒绝了？</h3>
-  <p>在早期 Java 版本中 ，类似于destructor <code>protected void finalize()</code> 有一个方法：在删除之前调用GC对象 <b>可以</b> 实际上，这是一件很糟糕的事情.</p>
+  <h3>finalize()：为什么被弃用？</h3>
+  <p>早期版本的 Java 有一个“类似析构函数”的方法 <code>protected void finalize()</code>：GC 在删除对象之前<b>可能</b>会调用它。实践证明它很糟糕：</p>
   <ul class="checklist">
-    <li><b>什么时候</b> 不知何时或几秒钟后调用，也可能在程序结束之前完全不调用.</li>
-    <li>减缓 GC：最终的物体至少可以经历两次 GC.</li>
-    <li>在内部重新活物体 （ <code>this</code> 这可能是危险的，令人困惑的.</li>
-    <li>它们会默默地吞出其中的异常.</li>
+    <li><b>何时</b>调用无法预知：可能几秒后，也可能几小时后；甚至直到程序结束都不调用。</li>
+    <li>拖慢 GC：带 finalize 的对象至少要熬过两个 GC 周期。</li>
+    <li>在其中还能让对象“复活”（把 <code>this</code> 写入某个字段），既危险又混乱。</li>
+    <li>其中抛出的错误（exception）会被悄悄吞掉。</li>
   </ul>
-  <p>这就是为什么 <code>finalize()</code> <b>在Java 9中</b> 已经过时 （<code>@Deprecated</code>） 确定为 <b>在Java 18中</b> 在Java 9中， JEP 421将会被删除. <code>java.lang.ref.Cleaner</code> 有，但主要的方法是资源. <b>清晰关闭</b>.</p>
+  <p>因此 <code>finalize()</code> 在 <b>Java 9</b> 中被标记为过时（<code>@Deprecated</code>），<b>Java 18</b>（JEP 421）又宣布将在未来移除它。作为后备手段，有 Java 9 的 <code>java.lang.ref.Cleaner</code>，但主要做法还是<b>显式关闭</b>资源。</p>
 
-  <h3>在 try-with-resources 和 AutoCloseable 中</h3>
-  <p>这个构造起源于Java 7，它是Java最接近RAII的答案.每个在子中声明的资源 <code>AutoCloseable</code> 接口 （单一方法） <code>close()</code>不管一个区块的结局是什么， 很简单. <code>return</code> 或错误的 <code>close()</code> 如果有多个资源，就会被调用 <b>在逆序列中</b>.</p>
+  <h3>try-with-resources 与 AutoCloseable</h3>
+  <p>这个从 Java 7 引入的语法结构，是 Java 对 RAII 最接近的回应。括号中声明的每个资源都必须实现 <code>AutoCloseable</code> 接口（唯一的方法是 <code>close()</code>）。无论代码块如何结束（正常结束、<code>return</code> 或出错），都会调用 <code>close()</code>；如果有多个资源，则<b>按相反顺序</b>调用。</p>
 <pre class="code"><span class="code-cap">Main.java — 洞穴中的火把</span><span class="tk">class</span> <span class="tb">Mashal</span> <span class="tk">implements</span> <span class="tb">AutoCloseable</span> {
     <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> nom;
     <span class="tb">Mashal</span>(<span class="tb">String</span> nom) {
@@ -1271,7 +1271,7 @@ Alpomish xayrlashdi</pre></div>
 2-mash’al o‘chirildi
 1-mash’al o‘chirildi
 G‘ordan chiqdik</pre></div>
-  <p>现在让我们看一下，如果一个区块出现错误会发生什么.注意： <code>close()</code> <b>抓住 （catch）</b> 现在，它可以在每一小时内完成.</p>
+  <p>现在来看代码块内发生错误时会怎样。注意：<code>close()</code> 在 <b>catch</b> 代码块之前就执行了。</p>
 <pre class="code"><span class="code-cap">即使出错也会关闭资源</span><span class="tk">try</span> (<span class="tb">Mashal</span> m = <span class="tk">new</span> <span class="tb">Mashal</span>(<span class="ts">"Mash’al"</span>)) {
     <span class="tb">System</span>.out.println(<span class="ts">"Ajdar hujum qildi!"</span>);
     <span class="tk">throw</span> <span class="tk">new</span> <span class="tb">IllegalStateException</span>(<span class="ts">"qahramon yiqildi"</span>);
@@ -1299,13 +1299,13 @@ finally</pre></div>
                             <span class="tb">Path</span>.of(<span class="ts">"save.txt"</span>))) {
     <span class="tb">System</span>.out.println(r.readLine());
 }
-<span class="tc">// r.close() avtomatik, hatto xato bo‘lsa ham</span>
-<span class="tc">// (10-laboratoriya ishida batafsil)</span></pre>
+<span class="tc">// r.close() 自动调用，即使出错也一样</span>
+<span class="tc">//（详见实验课 10）</span></pre>
   </div>
 
-  <h3>Java → Python 桥梁： __del__ 和 with</h3>
-  <p>在Python中 （也就是标准CPython） 每个对象的 <b>链接计算器</b> （reference count） 存在： 当计数器达到0时 ，该对象会被关闭并 <code>__del__</code> 这就是为什么 <code>__del__</code> 这看起来像是C++的破坏者，但它也不能被信任来关闭资源：环链接会用单独的编译器清理，稍后，而其他Python实现 （PyPy） 的时间完全不同. <code>with</code> 运营商和 <code>__enter__</code>/<code>__exit__</code> 他们的方法.</p>
-  <div class="w-py" id="py-3" data-title="__del__： 当计数器变为零时" data-desc="运行：注意哪个列会出现后面的&quot;喜欢&quot;. 然后删除del b.">
+  <h3>Java → Python 桥梁：__del__ 与 with</h3>
+  <p>在 Python（确切地说是标准的 CPython）中，每个对象都有一个<b>引用计数器</b>（reference count）：计数降到 0 时，对象立即被删除并调用 <code>__del__</code> 方法。因此 <code>__del__</code> 看起来像 C++ 的析构函数，但同样不能指望它关闭资源：循环引用要由另一个回收器稍后清理，而在其他 Python 实现（PyPy）中时机完全不同。Python 中对应 try-with-resources 的是 <code>with</code> 语句和 <code>__enter__</code>/<code>__exit__</code> 方法。</p>
+  <div class="w-py" id="py-3" data-title="__del__：计数器归零时" data-desc="运行一下，注意 «xayrlashdi» 是在哪一行之后输出的。然后试着删掉 del b 那一行。">
   <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism):
@@ -1322,7 +1322,7 @@ print("a o'chirildi, lekin b hali bor")
 del b                                        # oxirgi havola -> __del__
 print("Dastur oxiri")
   </script></div>
-  <div class="w-py" id="py-4" data-title="在 Python 中使用 try-with-resources" data-desc="类与Java中的AutoCloseable相同. 注意第二个错误区块也会出现&quot;被删除&quot;.">
+  <div class="w-py" id="py-4" data-title="with：Python 中的 try-with-resources" data-desc="Mashal 类的工作方式与 Java 中的 AutoCloseable 相同。注意观察：即使在出错的第二个代码块中，也会输出 «o‘chirildi»。">
   <script type="text/plain" class="kod">
 class Mashal:
     def __init__(self, nom):
@@ -1354,15 +1354,15 @@ finally:
     print("finally")
   </script></div>
 
-  <div class="table-wrap"><div class="cap">图表7.3 . 三种语言的物体诞生和告别</div>
+  <div class="table-wrap"><div class="cap">表 7.3. 三种语言中对象的诞生与告别</div>
   <table><thead><tr><th></th><th>在C++中</th><th>Java</th><th>Python</th></tr></thead><tbody>
-    <tr><td>设计人员</td><td><code>Sinf(...)</code>有过载</td><td><code>Sinf(...)</code>有过载</td><td><code>__init__</code> （位），标准参数， <code>@classmethod</code></td></tr>
-    <tr><td>谁可以释放内存</td><td>程序员 （<code>delete</code>） 或RII</td><td>垃圾收集器</td><td>链接计数器 + 环集</td></tr>
-    <tr><td>破坏者</td><td><code>~Sinf()</code> 当前</td><td>没有 （<code>finalize()</code> 已过时的）</td><td><code>__del__</code> 没有保证</td></tr>
-    <tr><td>可靠关闭资源</td><td>销毁器 （RAII）</td><td><code>try (...) { }</code> + <code>AutoCloseable</code></td><td><code>with</code> + <code>__enter__/__exit__</code></td></tr>
+    <tr><td>构造方法</td><td><code>Sinf(...)</code>，支持重载</td><td><code>Sinf(...)</code>，支持重载</td><td><code>__init__</code>（只有一个）、默认参数、<code>@classmethod</code></td></tr>
+    <tr><td>由谁释放内存</td><td>程序员（<code>delete</code>）或 RAII</td><td>Garbage Collector</td><td>引用计数器 + 循环引用回收器</td></tr>
+    <tr><td>“析构函数”</td><td><code>~Sinf()</code>，在确定的时刻执行</td><td>没有（<code>finalize()</code> 已过时）</td><td><code>__del__</code>，不保证执行</td></tr>
+    <tr><td>可靠地关闭资源</td><td>析构函数（RAII）</td><td><code>try (...) { }</code> + <code>AutoCloseable</code></td><td><code>with</code> + <code>__enter__/__exit__</code></td></tr>
   </tbody></table></div>
 
-  <div class="w-py" id="py-5" data-title="任务：付款会话" data-desc="类似于支付的支付会话. 在第一个行中输入用户名，在第二个行中输入可分割数. 请输入会话类：开始时Sessio开启： ISM，结束时 （即使错误！） Sessio关闭：ISM. 区块内 100000 // 数值结果是 每个为： N. 将外部except  Error： 让我们把它除以零." data-stdin="Aziz\n4">
+  <div class="w-py" id="py-5" data-title="任务：支付会话" data-desc="类似 Payme 的支付会话。第一行输入用户名，第二行输入除数。请编写会话类：进入 with 时输出 «Sessiya ochildi: ISM»，结束时（即使出错！）输出 «Sessiya yopildi: ISM»。代码块内把 100000 // son 的结果以 «Har biriga: N» 的形式输出。除数为零时，外层 except 输出 «Xato: nolga bo‘lish»。" data-stdin="Aziz\n4">
   <script type="text/plain" class="kod">
 class Sessiya:
     def __init__(self, ism):
@@ -1403,7 +1403,7 @@ except ZeroDivisionError:
     print("Xato: nolga bo'lish")
   </script></div>
 
-  <div class="w-quiz" data-title="快速检查：资源"><script type="application/json">
+  <div class="w-quiz" data-title="快速检测：资源"><script type="application/json">
   [{"q":"在Java中，什么时候一个对象是GC的候选者？","o":["如果它没有从 GC 根 （stech，静态域） 的路径","最后调用它的方法","<code>finalize()</code> chaqirilganda","应用程序运行 1 分钟"],"a":0,"e":"无法到达 （unreachability） 是唯一的标准. 如果一个环形物体被切断，它也会被折叠."},
    {"q":"<code>System.gc()</code> chaqirilsa nima bo‘ladi?","o":["建议JVM运行GC，但没有保证","立即删除所有对象","Dastur to‘xtaydi","Kompilyatsiya xatosi"],"a":0,"e":"这只是一个请求. JVM 也可以忽略它."},
    {"q":"try-with-resources’da ikkita resurs e’lon qilingan: <code>try (A a = ...; B b = ...)</code>. Qaysi tartibda yopiladi?","o":["Avval b, keyin a","Avval a, keyin b","Bir vaqtda","Faqat a yopiladi"],"a":0,"e":"是C++中最常见的解码器：最后打开的会被第一个关闭."}]
@@ -1413,15 +1413,15 @@ except ZeroDivisionError:
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>public void Qahramon(String ism)</code></td><td>这不是一个构造器，而是一个简单的方法. <code>new Qahramon("Ali")</code> 没有编译</td><td>删除返回类型： <code>public Qahramon(String ism)</code></td></tr>
-    <tr><td><code>ism = ism;</code> （在构造器内）</td><td>参数可以自写，字段 <code>null</code> 剩余时间</td><td><code>this.ism = ism;</code></td></tr>
-    <tr><td>写出一个参数构造器， <code>new Qahramon()</code> 调用</td><td>constructor ... 不能应用于给定的类型</td><td>添加一个无参数的构造函数</td></tr>
-    <tr><td><code>this(...)</code> 在构造者中间</td><td>对此的调用必须是构造器中的第一个语句</td><td>将其移动到第一行</td></tr>
-    <tr><td>在复制器中 <code>this.list = boshqa.list</code></td><td>两个对象共享一个列表</td><td><code>new ArrayList&lt;&gt;(boshqa.list)</code></td></tr>
-    <tr><td>文件： <code>finalize()</code> 或相信GC并保持开放</td><td>文件无法关闭，数据丢失</td><td><code>try (...) { }</code></td></tr>
-    <tr><td>Python： 没有 <code>def __init__(self, inventar=[])</code></td><td>所有对象 <b>一个</b> 将列表共享</td><td><code>inventar=None</code>， 在内 <code>self.inventar = inventar or []</code> 或根据 <code>list(...)</code></td></tr>
+    <tr><td><code>public void Qahramon(String ism)</code></td><td>这不是构造方法，而是普通方法；<code>new Qahramon("Ali")</code> 无法通过编译</td><td>去掉返回类型：<code>public Qahramon(String ism)</code></td></tr>
+    <tr><td><code>ism = ism;</code>（在构造方法内部）</td><td>参数赋给了它自己，字段仍然是 <code>null</code></td><td><code>this.ism = ism;</code></td></tr>
+    <tr><td>编写了带参数的构造方法，却调用 <code>new Qahramon()</code></td><td>“constructor … cannot be applied to given types”</td><td>再添加一个无参构造方法</td></tr>
+    <tr><td>在构造方法中间写 <code>this(...)</code></td><td>“call to this must be first statement in constructor”</td><td>把它移到第一行</td></tr>
+    <tr><td>在拷贝构造方法中写 <code>this.list = boshqa.list</code></td><td>两个对象共享同一个列表</td><td><code>new ArrayList&lt;&gt;(boshqa.list)</code></td></tr>
+    <tr><td>指望 <code>finalize()</code> 或 GC，让文件一直开着</td><td>文件没有关闭，数据丢失</td><td><code>try (...) { }</code></td></tr>
+    <tr><td>Python： 没有 <code>def __init__(self, inventar=[])</code></td><td>所有对象共享 <b>同一个</b>列表</td><td><code>inventar=None</code>， 在内 <code>self.inventar = inventar or []</code> 或根据 <code>list(...)</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-6" data-bug data-title="Bug hunt：共享的物品栏" data-desc="两个英雄被创造出来，每个角色都有一件东西.但是第二个英雄也拥有第一位的财富！这个程序有两种错误 （其中一个是没有的名字）.让每个英雄只能获得自己的财富." data-stdin="Qilich\nKamon">
+  <div class="w-py" id="py-6" data-bug data-title="Bug hunt：共享的物品栏" data-desc="程序创建两个角色，并给每个角色各添加一件物品。可是第二个角色身上竟然也出现了第一个角色的物品！程序中有 2 个错误（其中一个是名字没有显示出来）。请让每个角色只显示自己的物品。" data-stdin="Qilich\nKamon">
   <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism, inventar=[]):
@@ -1455,19 +1455,19 @@ b.ol(input())
 print(a.ism, a.inventar)
 print(b.ism, b.inventar)
   </script></div>
-  <div class="callout note"><span class="ct">为什么呢？</span><p>在Python中，默认值<code>[]</code><b>在函数定义时只创建一次</b>，之后所有调用都重复使用它。Java没有这种陷阱：字段初始化语句<code>List&lt;String&gt; inventar = new ArrayList&lt;&gt;();</code>在每次<code>new</code>时都会重新执行。</p></div>
+  <div class="callout note"><span class="ct">为什么会这样？</span><p>在Python中，默认值<code>[]</code><b>在函数定义时只创建一次</b>，之后所有调用都重复使用它。Java没有这种陷阱：字段初始化语句<code>List&lt;String&gt; inventar = new ArrayList&lt;&gt;();</code>在每次<code>new</code>时都会重新执行。</p></div>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>构造函数：名称=类名，没有返回类型，只有 <code>new</code> 现在，我们需要</li>
-    <li>如果没有写出一个构造函数，那么它就是标准的;如果只写了一个构造函数，它就会被删除.</li>
-    <li><code>this(...)</code> / <code>super(...)</code> 是第一个命令. 在链中，这个内在的构造符会先执行文本.</li>
-    <li>排序：静态块 （一次） → 标准值 → 超级（） → 域初始化器和 { } → 构造体.</li>
-    <li>在Java中没有消灭器： GC 收集内存，不知何时; <code>finalize()</code> 它们已经过时了.</li>
-    <li>文件，连接，锁定 <code>try (...) { }</code> 关闭顺序是逆的，在catch之前.</li>
-    <li>在C++中： <code>~Sinf()</code> + RAII; Python： 没有 <code>__init__</code>, <code>with</code> (<code>__del__</code> （请不要相信）.</li>
+    <li>构造方法：名称与类名相同，没有返回类型，只在 <code>new</code> 时调用。</li>
+    <li>不写构造方法时会有默认构造方法；只要写了一个，它就消失了。</li>
+    <li><code>this(...)</code> / <code>super(...)</code> 必须是第一条语句。在调用链中，“内层”构造方法的内容先输出。</li>
+    <li>顺序：静态代码块（仅一次）→ 默认值 → super() → 字段初始化器和 { } → 构造方法体。</li>
+    <li>Java 没有析构函数：内存由 GC 回收，时间不确定；<code>finalize()</code> 已废弃。</li>
+    <li>文件、连接、锁要用 <code>try (...) { }</code> 管理；按相反顺序关闭，且在 catch 之前。</li>
+    <li>C++：<code>~Sinf()</code> + RAII；Python：<code>__init__</code>、<code>with</code>（不要依赖 <code>__del__</code>）。</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-oyin:</span><b>游戏</b>“新游戏”是构造方法；存档点是拷贝构造方法；退出游戏时关闭存档文件是资源管理。</div>
@@ -1482,7 +1482,7 @@ print(b.ism, b.inventar)
    {"s":"try-with-resources’da <code>close()</code> catch blokidan keyin chaqiriladi.","a":false,"e":"资源在 try 区块结束时，从 catch 和 finally <b>在此之前</b> 现在关闭."},
    {"s":"在C++中，当一个局部对象构造器在它宣布的区块结束时就会被调用.","a":true,"e":"这种决定性消灭是RII的基础."}]
   </script></div>
-  <div class="w-match" data-title="概念及其描述"><script type="application/json">
+  <div class="w-match" data-title="概念及其说明"><script type="application/json">
   [["<code>this(...)</code>","调用同类的另一个构造函数"],["<code>super(...)</code>","调用父类构造器"],["<code>~Qahramon()</code>","C++ destruktori"],["<code>AutoCloseable</code>","用于尝试资源的接口"],["<code>finalize()</code>","Java 9 的过时的清除方法"],["<code>__exit__</code>","在 Python with 块结束时调用"],["<code>static { }</code>","在加载类时只执行一次"]]
   </script></div>
 </section>
@@ -1506,27 +1506,27 @@ print(b.ism, b.inventar)
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是构造器，它与简单的方法有何区别？</summary><p>在创建对象时 （<code>new</code>） 是一个自动召唤的成员，它赋予了空间初始值.名称与类名相同，没有回报形式，不被继承，只能一次召集.</p></details>
-    <details class="qa"><summary>什么时候会有标准的构造函数，这些字段会得到哪些值？</summary><p>如果类中没有构造函数，编译器将其添加. 字段： 数值0， boolean false， char '\u0000'，链接为 null.</p></details>
-    <details class="qa"><summary>为什么我们需要重载构造器和this（...） 链？</summary><p>编写多个构造器来创建一个对象，使用不同的数据集;剩下的是将重复代码组合到单一的基础构造器中 <code>this(...)</code> 这必须是第一个命令.</p></details>
-    <details class="qa"><summary>复制构造者是什么？ 面积与深度之间的区别</summary><p>构造者是接收该类对象并创建一个副本.在表面的复制中，内置对象的链接会被复制 （共享），而在深度中的内置对象也会重新生成.</p></details>
-    <details class="qa"><summary>创建一个对象时，该序列的初始化是什么？</summary><p>类在第一个使用时是静态字段和静态块 （一次）; 在每一个new：标准值 → super（...） → 字段启动器和 { } 块 （按文本顺序） → 构造体.</p></details>
-    <details class="qa"><summary>什么是驱逐程序？为什么Java没有驱逐程序？</summary><p>在Java中，GC是自动控制内存的，因为对象在什么时候被删除是未知的因此没有特定时间运行的破坏者概念.</p></details>
-    <details class="qa"><summary>垃圾收集器是如何发现一个物体的？</summary><p>从 GC 根 （本站的局部变量，静态字段等） 到链接中移动并标记可访问的对象. 如果没有标记的话，就会被扫除.</p></details>
-    <details class="qa"><summary>finalize() 的缺点是什么？它可以用什么代替呢？</summary><p>调用时间不确定 （可能不会调用消息），可以减缓GC，可恢复对象，可以消灭错误. 在Java 9中已经过时; try-with-resources + AutoCloseable作为替代，Cleaner作为备份.</p></details>
-    <details class="qa"><summary>如何使用资源尝试？</summary><p>在括号中声明的AutoCloseable资源，无论代码块以何种方式结束（正常、return、exception），都会自动关闭——按相反顺序，且在catch和finally块之前。</p></details>
-    <details class="qa"><summary>解释RAII的原理，并介绍其在Java/Python中的替代方案.</summary><p>资源在构造器中被获取并返回驱逐程序，对象的寿命等于资源的寿命. 在Java中，参数是 try-with-resources， Python中的 with结构.</p></details>
+    <details class="qa"><summary>什么是构造方法？它与普通方法有何区别？</summary><p>它是创建对象（<code>new</code>）时自动调用、为字段赋初始值的成员。名称与类名相同，没有返回类型，不能被继承，只调用一次。</p></details>
+    <details class="qa"><summary>默认构造方法什么时候存在？字段会得到什么值？</summary><p>当类中没有编写任何构造方法时，编译器会自动添加。字段值：数值为 0，boolean 为 false，char 为 '\u0000'，引用为 null。</p></details>
+    <details class="qa"><summary>为什么需要构造方法重载和 this(...) 调用链？</summary><p>编写多个构造方法，是为了能用不同的数据组合创建对象；为了把重复代码集中到一个“主”构造方法中，其他构造方法通过 <code>this(...)</code> 调用它。this(...) 必须是第一条语句。</p></details>
+    <details class="qa"><summary>什么是拷贝构造方法？浅拷贝与深拷贝有何区别？</summary><p>它接收同一个类的对象并创建其副本。浅拷贝只复制内部对象的引用（即共享它们），深拷贝则连内部对象也重新创建。</p></details>
+    <details class="qa"><summary>创建对象时，初始化按什么顺序执行？</summary><p>类第一次被使用时执行静态字段和静态代码块（仅一次）；每次 new 时：默认值 → super(...) → 字段初始化器和 { } 代码块（按书写顺序）→ 构造方法体。</p></details>
+    <details class="qa"><summary>什么是析构函数？Java 为什么没有析构函数？</summary><p>它是对象被销毁时调用的方法（C++ 中为 ~Sinf()）。Java 中内存由 GC 自动管理，对象何时被销毁并不确定，因此不存在在确定时刻执行的析构函数概念。</p></details>
+    <details class="qa"><summary>垃圾回收器（Garbage Collector）如何判定一个对象是“垃圾”？</summary><p>它从 GC 根（栈上的局部变量、静态字段等）出发，沿引用遍历，给可达对象做标记（mark）。未被标记的就是垃圾，会被清除（sweep）。</p></details>
+    <details class="qa"><summary>finalize() 有哪些缺点？应该用什么代替？</summary><p>调用时间不确定（甚至可能根本不调用），会拖慢 GC，对象可能被“复活”，错误会被吞掉。它在 Java 9 中已废弃；应改用 try-with-resources + AutoCloseable，Cleaner 可作为兜底手段。</p></details>
+    <details class="qa"><summary>try-with-resources 是如何工作的？</summary><p>在括号中声明的AutoCloseable资源，无论代码块以何种方式结束（正常、return、exception），都会自动关闭——按相反顺序，且在catch和finally块之前。</p></details>
+    <details class="qa"><summary>请解释 RAII 原则，并说出它在 Java 和 Python 中的对应机制。</summary><p>资源在构造函数中获取、在析构函数中释放，对象的生命周期就等于资源的生命周期。Java 中的对应机制是 try-with-resources，Python 中是 with 语句。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>C++ 的 OOP 原则</b> （4小时） 驱逐程序和RAM是C++的开放式操作原理之一，所以在本课程中我们将与Java进行比较.</p>
+  <p>课程大纲中的自主学习主题：<b>“C++ 中的面向对象原则”</b>（4 学时）。析构函数和 RAII 正是 C++ 面向对象原则的一部分，因此本课将它们与 Java 对比学习。</p>
   <ol class="num-list">
-    <li>选择的类 <b>在Java中</b>写下：至少有3个构造器 （没有参数，完整的，副本）， <code>this(...)</code> 一个静态计算器.</li>
-    <li>查看资源部分 <code>AutoCloseable</code> 写成一个 <code>main</code> 在 try-with-resources 中使用;将控制台输出附加到屏幕截图中.</li>
-    <li>同一个类 <b>在C++中</b>用构造者和驱逐符写出调用驱逐符的顺序.</li>
-    <li>简短的比较 （1页）： C++ 的破坏者， Java GC + try-with-resources， Python <code>with</code>.</li>
+    <li>用 <b>Java</b> 编写你那个题号对应的类：至少 3 个构造方法（无参、全参、拷贝）、<code>this(...)</code> 调用链，以及一个静态计数器。</li>
+    <li>把资源部分写成 <code>AutoCloseable</code>，并在 <code>main</code> 中用 try-with-resources 使用它；附上控制台输出的截图。</li>
+    <li>再用 <b>C++</b> 编写同一个类，包含构造函数和析构函数；说明析构函数的调用顺序。</li>
+    <li>简短对比（1 页）：C++ 析构函数、Java GC + try-with-resources、Python 的 <code>with</code>。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["图书 （ARM图书馆）：名称，作者，数量.资源 租：打开时给了书，关闭时退回书.",
@@ -1543,25 +1543,25 @@ print(b.ism, b.inventar)
    "订单 （送货服务）：号码，地址，菜单.资源 快递员会话：打开时快递员出发，关闭时到达."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>Java 类：有 3 个构造符，this（...） 链，复制构造符进行深度复制</td><td>2</td></tr>
-    <tr><td>正确使用AutoCloseable资源和试用资源，结果显示屏幕截图</td><td>1</td></tr>
-    <tr><td>C++ 版本：构造器/破坏器，调用顺序已被解释</td><td>1</td></tr>
-    <tr><td>三种语言的比较清晰且独立</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>Java 类：3 个构造方法、this(...) 调用链、拷贝构造方法实现深拷贝</td><td>2</td></tr>
+    <tr><td>正确使用 AutoCloseable 资源和 try-with-resources，附运行结果截图</td><td>1</td></tr>
+    <tr><td>C++ 版本：构造函数/析构函数，并说明调用顺序</td><td>1</td></tr>
+    <tr><td>三种语言的对比清晰，且独立完成</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>设计人员</b>返回一个"完全完成的"对象：name = class name，没有返回类型.</div>
-    <div><b>类型</b>标准，无参数，有参数，副本;私人 （Singleton） 和记录的小型构造器.</div>
-    <div><b>这里 （） / 超级 （）</b>只有第一个命令在链中的内置构造符之前结束.</div>
-    <div><b>程序：</b>static （一次） → 标准值 → 超级 → 启动器 → 构造体.</div>
-    <div><b>资源：</b>存储器是自动化;文件，连接和锁定由程序员负责.</div>
-    <div><b>在 Java GC</b>收集无法从根到达的对象;时间不清楚;最终确定 （） 是过时的.</div>
-    <div><b>尝试与资源</b>自动关闭的资源会在 catch 之前自动关闭.</div>
-    <div><b>C++ 和 Python 语言</b>在C++中，我们使用的是：~Sinf() + RAII. Python： __init__， with/__exit__; 不信任 __del__.</div>
+    <div><b>构造方法</b>让对象一诞生就“完全就绪”：名称与类名相同，没有返回类型。</div>
+    <div><b>种类</b>默认、无参、有参、拷贝；private（Singleton）以及 record 的紧凑构造方法。</div>
+    <div><b>this(...) / super(...)</b>只能作为第一条语句；调用链中内层构造方法先执行完。</div>
+    <div><b>顺序</b>static（仅一次）→ 默认值 → super → 初始化器 → 构造方法体。</div>
+    <div><b>资源</b>内存自动管理；文件、连接、锁由程序员负责。</div>
+    <div><b>Java GC</b>回收从根出发无法到达的对象；时间不确定；finalize() 已废弃。</div>
+    <div><b>try-with-resources</b>AutoCloseable 资源一定会被关闭，顺序相反，且在 catch 之前。</div>
+    <div><b>C++ 和 Python</b>C++：~Sinf() + RAII。Python：__init__、with/__exit__；不要依赖 __del__。</div>
   </div>
 </section>
 <section class="final" id="natija">

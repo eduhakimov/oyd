@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/09_Exception_Handling.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/09_Exception_Handling.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/09_Exception_Handling.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/09_Exception_Handling.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/09_Exception_Handling.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "oyd", "title": "Exception Handling", "lead": "На лекции вы увидели, как исключения бросаются, распространяются и перехватываются. Сегодня — день «ковки доспехов»: сделаем ваши программы устойчивыми к таким ударам, как неверный ввод, нехватка золота, неработающий сервер. На Java вы изучите цикл проверки ввода, иерархию собственных исключений, оборачивание исключений (cause) и «подавленные» ошибки в try-with-resources, потренируетесь в сортировщике checked/unchecked и выполните 6 заданий на Python с автоматическими тестами.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете проверять ввод пользователя с помощью цикла trycatch до тех пор , пока не получите правильное значение", "Вы можете спроектировать иерархию исключений, чтобы различать родителей и детей по классу.", "Вы перезагружаете исключение более низкого уровня, обволакивая его причиной.", "В try-with-resources вы можете различать основные и скрытые исключения", "Вы можете правильно выделить любое стандартное исключение в семейство checked, unchecked или Error", "Вы можете написать те же методы в Python (raise ... from, специальная иерархия, повторная попытка) и автоматически тестировать их."], "plan": ["Exception Handling"], "file": "09_Exception_Handling.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "oyd", "title": "Exception Handling", "lead": "На лекции вы увидели, как исключения бросаются, распространяются и перехватываются. Сегодня — день «ковки доспехов»: сделаем ваши программы устойчивыми к таким ударам, как неверный ввод, нехватка золота, неработающий сервер. На Java вы изучите цикл проверки ввода, иерархию собственных исключений, оборачивание исключений (cause) и «подавленные» ошибки в try-with-resources, потренируетесь в сортировщике checked/unchecked и выполните 6 заданий на Python с автоматическими тестами.", "duration": "2 академических часа (80 минут)", "goals": ["проверять ввод пользователя в цикле с try–catch, пока не будет введено корректное значение", "проектировать иерархию пользовательских исключений и различать перехват по родительскому и дочернему классу", "оборачивать низкоуровневое исключение в исключение более высокого уровня с указанием причины (cause) и выбрасывать повторно", "различать основное и подавленные (suppressed) исключения в try-with-resources", "правильно относить любое стандартное исключение к семейству checked, unchecked или Error", "реализовывать те же приёмы на Python (raise … from, собственная иерархия, повторные попытки) и проходить автоматические тесты"], "plan": ["Exception Handling"], "file": "09_Exception_Handling.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>Объектно-ориентированные языки программирования</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете проверять ввод пользователя с помощью цикла trycatch до тех пор , пока не получите правильное значение</li><li>Вы можете спроектировать иерархию исключений, чтобы различать родителей и детей по классу.</li><li>Вы перезагружаете исключение более низкого уровня, обволакивая его причиной.</li><li>В try-with-resources вы можете различать основные и скрытые исключения</li><li>Вы можете правильно выделить любое стандартное исключение в семейство checked, unchecked или Error</li><li>Вы можете написать те же методы в Python (raise ... from, специальная иерархия, повторная попытка) и автоматически тестировать их.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Exception Handling</li></ol></div></div><div class="pyto"><p>Лабораторное правило: в каждом задании сначала <b>Что может пойти не так?</b> Составьте список не число, отрицательное, слишком большое, нет ключа, пустая строка.</p></div></section>
-<div class="hook"><b class="q">Пользователь всегда вводит "неправильное".</b><p>Среди опытных программистов есть шутка: По возрасту пользователя <i>двадцать</i>, <i>-5</i>, <i>9999</i> Приложения для банковского обслуживания должны продолжать работать, сообщать об ошибках на понятном языке и никогда не терять деньги. В настоящей лаборатории мы надеваем подобную бронежилетку в программу - сначала на Java, а затем на Python.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>проверять ввод пользователя в цикле с try–catch, пока не будет введено корректное значение</li><li>проектировать иерархию пользовательских исключений и различать перехват по родительскому и дочернему классу</li><li>оборачивать низкоуровневое исключение в исключение более высокого уровня с указанием причины (cause) и выбрасывать повторно</li><li>различать основное и подавленные (suppressed) исключения в try-with-resources</li><li>правильно относить любое стандартное исключение к семейству checked, unchecked или Error</li><li>реализовывать те же приёмы на Python (raise … from, собственная иерархия, повторные попытки) и проходить автоматические тесты</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Exception Handling</li></ol></div></div><div class="pyto"><p>Правило лабораторной: в каждом задании сначала составьте список <b>«что может пойти не так?»</b> — не число, отрицательное, слишком большое, нет ключа, пустая строка. Каждый пункт — это один тест и, возможно, один catch.</p></div></section>
+<div class="hook"><b class="q">Пользователь всегда вводит что-то «не то». Вы готовы?</b><p>У опытных программистов есть шутка: «В поле возраста пользователь введёт <i>двадцать</i>, <i>-5</i>, <i>9999</i> и пустую строку — и всё это за один день». Банковское приложение после этого должно продолжать работать, объяснить ошибку понятным языком и никогда не «терять» деньги. В сегодняшней лабораторной мы наденем на программу именно такую броню — сначала на Java, затем на Python.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -681,29 +681,29 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
+<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная">
   <h2>Порядок лабораторной работы</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Обучение практическим методам обработки исключений в Java включения проверяемого цикла, специальной иерархии исключений, упаковке исключений, try-with-resources и сжатых исключений; укрепление навыка различения checked и unchecked исключений.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p style="margin:0">Компьютер, <b>JDK 17+</b>, IntelliJ IDEA или VS Code (с расширением Java), терминал. Браузер для виджетов Python на странице и Сортировщик экземпляров.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Освоение практических приёмов обработки исключений в Java — цикл проверки ввода, иерархия собственных исключений, оборачивание исключений, try-with-resources и подавленные исключения; закрепление умения различать checked и unchecked исключения.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p style="margin:0">Компьютер, <b>JDK 17+</b>, IntelliJ IDEA или VS Code (с расширением Java), терминал. Браузер для Python-виджетов на странице и «Сортировщика исключений».</p></div>
   </div>
   <h3>Порядок выполнения</h3>
   <ol class="num-list">
-    <li>Повторите теоретическую справку и рисунок иерархии из лекции 8.</li>
-    <li>Напишите три примерных задания в IDE; попробуйте образец 1 с различными неправильными вводами и сохраните результат терминала.</li>
-    <li>Найдите не менее 14 правильных ответов в выборочной таблице.</li>
-    <li>Прогнозируйте результат в тестовых работах.</li>
-    <li>Выполните 6 независимых заданий и Boss level на Python.</li>
+    <li>Повторите теоретическую справку и схему иерархии из лекции 8.</li>
+    <li>Напишите в IDE три образцовых задания; проверьте образец 1 на разных неправильных вводах и сохраните вывод терминала.</li>
+    <li>Наберите в «Сортировщике исключений» не менее 14 правильных ответов.</li>
+    <li>В пробных заданиях заранее предскажите результат.</li>
+    <li>Выполните на Python 6 самостоятельных заданий и «босс-уровень».</li>
     <li>Отправьте отчёт в пост урока в Discord.</li>
   </ol>
   <h3>Форма отчёта</h3>
   <ul class="checklist">
-    <li data-pts="1">Название, цель работы, версия JDK</li>
-    <li data-pts="2">образец 1: сеанс терминала с не менее 4 различными неправильными вводами (экранный снимок)</li>
-    <li data-pts="2">Код и результат образцов 2 и 3; новый специальный исключение, которое вы добавили (например, <code>DarajaYetarliEmasException</code>)</li>
-    <li data-pts="1">Результат делителя и примечание на что checked/unchecked для 3 исключений</li>
-    <li data-pts="2">Самостоятельные задания (код Python и результаты тестов)</li>
-    <li data-pts="1">Заключение: какие ошибки следует уловить, а какие перенести вверх (57 предложений)</li>
+    <li data-pts="1">Титульный лист, цель работы, версия JDK</li>
+    <li data-pts="2">Образец 1: сеанс в терминале не менее чем с 4 разными неправильными вводами (снимок экрана)</li>
+    <li data-pts="2">Код и результаты образцов 2 и 3; добавленное вами новое собственное исключение (например, <code>DarajaYetarliEmasException</code>)</li>
+    <li data-pts="1">Результат сортировщика и пояснение «почему checked/unchecked» для 3 исключений</li>
+    <li data-pts="2">Самостоятельные задания (код на Python и результаты тестов)</li>
+    <li data-pts="1">Вывод: какие ошибки нужно перехватывать, а какие передавать выше (5–7 предложений)</li>
   </ul>
 </section>
 
@@ -718,12 +718,12 @@ code{color:var(--accent)}
 } <span class="tk">finally</span> {
     <span class="tb">System</span>.out.println(<span class="ts">"Har doim bajariladi"</span>);
 }</pre>
-  <div class="table-wrap"><div class="cap">Таблица 9.1 . Практические положения</div>
+  <div class="table-wrap"><div class="cap">Таблица 9.1. Практические правила</div>
   <table><thead><tr><th>Ситуация</th><th>Что делать</th></tr></thead><tbody>
-    <tr><td>Вы можете исправить ошибку здесь (попробуйте еще раз, стандартное значение)</td><td>Захватывать и решать</td></tr>
-    <tr><td>Вы не знаете , что делать здесь</td><td>Не удерживать или <code>throws</code> Продолжить</td></tr>
-    <tr><td>Ошибка низкого уровня (SQL, IO) выглядит необычно вверх</td><td>Окружить исключение вашего слоя с cause</td></tr>
-    <tr><td>Неверный аргумент (программная ошибка)</td><td><code>IllegalArgumentException</code> немедленно (fail fast)</td></tr>
+    <tr><td>Ошибку можно исправить прямо здесь (переспросить, взять значение по умолчанию)</td><td>Перехватите и решите</td></tr>
+    <tr><td>Здесь вы не знаете, что делать</td><td>Не перехватывайте или передайте выше через <code>throws</code></td></tr>
+    <tr><td>Низкоуровневая ошибка (SQL, IO) наверху выглядит «чужой»</td><td>Оберните в исключение своего слоя с cause</td></tr>
+    <tr><td>Неверный аргумент (ошибка программиста)</td><td><code>IllegalArgumentException</code> — сразу (fail fast)</td></tr>
     <tr><td>Ресурс (файл, соединение)</td><td>try-with-resources</td></tr>
     <tr><td>Никогда</td><td>Пустой <code>catch {}</code>, <code>catch (Throwable t)</code></td></tr>
   </tbody></table></div>
@@ -731,14 +731,14 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Exception Handling" data-sub="Лабораторная 9">
   <h2>Exception Handling</h2>
-  <p class="lead-p">Три типовых задания. Код Java, запущенный в IDE, дает тот же результат, что и показан; каждый из них сопровождается рабочей версией той же идеи на Python.</p>
+  <p class="lead-p">Три образцовых задания. При запуске в IDE Java-код даёт в точности указанный результат; после каждого — рабочая версия той же идеи на Python.</p>
 
-  <h3>Типовое задание 1 . Спрашивать до ввода правильного возраста</h3>
-  <p><b>Условие:</b> Если число не соответствует или находится за пределами диапазона 16100, то и спрашивает о причинах.</p>
+  <h3>Образцовое задание 1. Спрашивать, пока не введут правильный возраст</h3>
+  <p><b>Условие:</b> форма регистрации в студенческий клуб спрашивает возраст. Если это не число или значение вне диапазона 16–100, она называет причину и спрашивает снова.</p>
   <ol class="steps">
-    <li><div class="st-title">Бесконечный цикл + break</div><p><code>while (true)</code> — выход через <code>break</code> только после получения корректного значения.</p></li>
-    <li><div class="st-title">Двойная ошибка два catch</div><p>Ошибка формата <code>NumberFormatException</code> (Java запускается), промежуточная ошибка <code>IllegalArgumentException</code> NFE - это его преемник, поэтому он написан первым.</p></li>
-    <li><div class="st-title">Очистить запись</div><p><code>s.trim()</code> Устраняет пробелы в начале и конце : также принимается 19 .</p></li>
+    <li><div class="st-title">Бесконечный цикл + break</div><p><code>while (true)</code> — выходим через <code>break</code> только тогда, когда получено правильное значение.</p></li>
+    <li><div class="st-title">Две разные ошибки — два catch</div><p>Ошибка формата — <code>NumberFormatException</code> (его бросает сама Java), ошибка диапазона — <code>IllegalArgumentException</code> (бросаем мы). NFE — его подкласс, поэтому он пишется первым.</p></li>
+    <li><div class="st-title">Очистка ввода</div><p><code>s.trim()</code> убирает пробелы в начале и в конце: « 19 » тоже принимается.</p></li>
   </ol>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">Scanner</span>;
 
@@ -764,14 +764,14 @@ code{color:var(--accent)}
         <span class="tb">System</span>.out.println(<span class="ts">"Qabul qilindi: "</span> + yosh);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Сеанс терминала (входные значения: двадцать , 12, 19)</span></div><pre>Yoshingiz: yigirma
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Сеанс в терминале (введённые значения: yigirma, 12, 19)</span></div><pre>Yoshingiz: yigirma
 Bu son emas: "yigirma"
 Yoshingiz: 12
 Noto‘g‘ri yosh: 16 dan 100 gacha bo‘lsin
 Yoshingiz: 19
 Qabul qilindi: 19</pre></div>
-  <div class="callout info"><span class="ct">Почему компилятор не говорит, что солнце не инициализировано?</span><p>Только из цикла <code>break</code> выпускается через <code>break</code> и только <code>yosh = ...</code> Компилятор Java подтверждает это с помощью анализа определённого назначения.</p></div>
-  <div class="w-py" id="py-1" data-title="Копия Python: пока не введен правильный возраст" data-stdin="yigirma\n12\n19" data-desc="Проверьте вставленные значения, перемещая строки: пустой ряд -5, 150, 25 .">
+  <div class="callout info"><span class="ct">Почему компилятор не говорит «yosh не инициализирована»?</span><p>Из цикла можно выйти только через <code>break</code>, а <code>break</code> идёт только после успешного выполнения <code>yosh = ...</code>. Компилятор Java доказывает это анализом «определённого присваивания» (definite assignment).</p></div>
+  <div class="w-py" id="py-1" data-title="Версия на Python: пока не введут правильный возраст" data-stdin="yigirma\n12\n19" data-desc="Попробуйте изменить строки в поле «Вводимые значения»: пустая строка, -5, 150, « 25 ».">
   <script type="text/plain" class="kod">
 while True:
     s = input("Yoshingiz: ")
@@ -787,10 +787,10 @@ while True:
             print(f'Bu son emas: "{s}"')
 print("Qabul qilindi:", yosh)
   </script></div>
-  <p>В Python <code>int()</code> и наше расследование <code>ValueError</code> Поэтому в следующем примере мы создадим свой собственный класс исключений.</p>
+  <p>В Python и <code>int()</code>, и наша проверка дают <code>ValueError</code> — различать их по тексту сообщения неудобно и ненадёжно. Поэтому в следующем образце создадим собственные классы исключений.</p>
 
-  <h3>Типовое задание 2 . Игровой магазин: иерархия специальных исключений и упаковка</h3>
-  <p><b>Условие:</b> В магазине RPG герой покупает товар. Существует три возможных ошибки: недостаточно золота, полный инвентарь, неправильный текст заказа (sword x3 вместо sword xx). <b>свернуть</b>.</p>
+  <h3>Образцовое задание 2. Игровой магазин: иерархия собственных исключений и оборачивание</h3>
+  <p><b>Условие:</b> в RPG-магазине герой покупает предмет. Возможны три ошибки: не хватает золота, инвентарь полон, текст заказа неверен («qilich xx» вместо «qilich x3»). Пусть у исключений магазина будет общий родитель; ошибка числа в неверном формате должна <b>оборачиваться</b> в исключение магазина.</p>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
 <span class="tk">import</span> java.util.<span class="tb">List</span>;
 
@@ -851,11 +851,11 @@ print("Qabul qilindi:", yosh)
 Sotib olindi: kamon x1 | oltin: 30 | [eliksir, eliksir, kamon]
 [do‘kon] Inventar to‘la (3 joy)</pre></div>
   <ol class="steps">
-    <li><div class="st-title">Иерархия управляет поддержанием</div><p>Ошибка золото <code>main</code> отдельно, общие ошибки формата и инвентаря <code>DokonException</code> Потому что они его дети.</p></li>
-    <li><div class="st-title">Упаковка не потеряет данных</div><p><code>super(xabar, sabab)</code> — <code>Throwable</code> Это конструктор с двумя аргументами. <code>getCause()</code> через оригинал <code>NumberFormatException</code> И он увидел его.</p></li>
-    <li><div class="st-title">Порядок проверок</div><p>Сначала формат, затем местоположение, потом золото. стоянки х1 было достаточно золота (10 ≤ 30), но из-за отсутствия места возникла ошибка инвентаря.</p></li>
+    <li><div class="st-title">Иерархия управляет перехватом</div><p>Ошибку золота <code>main</code> перехватил отдельно, а ошибки инвентаря и формата попали в общий блок <code>DokonException</code> — потому что они его наследники.</p></li>
+    <li><div class="st-title">Оборачивание не теряет информацию</div><p><code>super(xabar, sabab)</code> — конструктор <code>Throwable</code> с двумя аргументами. Пользователь видит понятное сообщение, а программист через <code>getCause()</code> — исходный <code>NumberFormatException</code>.</p></li>
+    <li><div class="st-title">Порядок проверок</div><p>Сначала формат, потом место, затем золото. На «tayoq x1» золота хватало (10 ≤ 30), но места не осталось, поэтому возникла ошибка инвентаря.</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-title="Копия Python: иерархия и raise ... from" data-desc="Это как раз то же самое, что в Java. Попробуйте убрать часть from e: __cause__ станет None (но Python все равно вспомнит предыдущую ошибку в __context__).">
+  <div class="w-py" id="py-2" data-title="Версия на Python: иерархия и raise … from" data-desc="Точный аналог Java-программы. Попробуйте убрать «from e»: __cause__ останется None (но Python всё равно помнит предыдущую ошибку в __context__).">
   <script type="text/plain" class="kod">
 class DokonXatosi(Exception):
     pass
@@ -899,8 +899,8 @@ for b, narx in [("eliksir x2", 20), ("qilich x1", 90), ("qalqon xx", 40), ("kamo
         print(f"[do'kon] {e}{sabab}")
   </script></div>
 
-  <h3>Типовое задание 3. try-with-resources и подавленное исключение</h3>
-  <p><b>Условие:</b> При подключении к API банка вы получаете ошибки как при запросе, так и при закрытии. Какая из этих ошибок является основной?</p>
+  <h3>Образцовое задание 3. try-with-resources и подавленное исключение</h3>
+  <p><b>Условие:</b> соединение с банковским API выдаёт ошибку и во время запроса, и при закрытии. Какая ошибка станет «основной» и куда денется вторая?</p>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">class</span> <span class="tb">Ulanish</span> <span class="tk">implements</span> <span class="tb">AutoCloseable</span> {
     <span class="tk">private</span> <span class="tk">final</span> <span class="tb">String</span> nom;
     <span class="tb">Ulanish</span>(<span class="tb">String</span> nom) {
@@ -935,10 +935,10 @@ Bank API: so‘rov -&gt; balans
 Bank API: yopilmoqda
 Asosiy xato: server javob bermadi
 Bostirilgan: yopishda xato</pre></div>
-  <p>Старые <code>try/finally</code> в режиме <code>finally</code> dagi <code>close()</code> ошибка основная <b>полностью уничтожает</b> Если бы это было так, то программист увидел бы ошибку при закрытии и не узнал бы истинную причину - сервер не отвечает. try-with-resources сохраняет основную ошибку, а вторую добавляет к ней.</p>
+  <p>При старом способе <code>try/finally</code> ошибка <code>close()</code> в <code>finally</code> <b>полностью уничтожила бы</b> основную — программист увидел бы «ошибку закрытия» и не узнал бы настоящую причину (сервер не ответил). try-with-resources сохраняет основную ошибку, а вторую «прикладывает» к ней.</p>
 
   <h3>Лаборатория: сортировщик исключений</h3>
-  <p>16 стандартных исключений из Java будут выпущены в очереди. <b>Проверено</b>, <b>Не отметка</b> (преемник RuntimeException) или <b>Ошибка</b>Цель как минимум 14 правильных ответов.</p>
+  <p>По очереди появляются 16 стандартных исключений Java. Разложите каждое в правильный «сундук»: <b>Checked</b>, <b>Unchecked</b> (наследник RuntimeException) или <b>Error</b>. Цель — не менее 14 правильных ответов.</p>
   <div class="card" id="a09-sort">
     <style>
       #a09-sort .so-card{margin:6px auto 14px;max-width:460px;text-align:center;padding:16px;border-radius:14px;border:2px solid var(--accent);background:var(--surface-2);font:700 1.05rem var(--f-mono);color:var(--text);word-break:break-word}
@@ -956,11 +956,11 @@ Bostirilgan: yopishda xato</pre></div>
     <div class="so-st"></div>
     <div class="so-card"></div>
     <div class="so-b">
-      <div class="so-bin" data-k="C"><button class="btn sm primary" type="button">Проверено</button></div>
-      <div class="so-bin" data-k="U"><button class="btn sm primary" type="button">Не отметка</button></div>
+      <div class="so-bin" data-k="C"><button class="btn sm primary" type="button">Checked</button></div>
+      <div class="so-bin" data-k="U"><button class="btn sm primary" type="button">Unchecked</button></div>
       <div class="so-bin" data-k="E"><button class="btn sm primary" type="button">Error</button></div>
     </div>
-    <div class="so-fb">К какой семье относится исключение? Нажмите соответствующую кнопку.</div>
+    <div class="so-fb">К какому семейству относится исключение? Нажмите соответствующую кнопку.</div>
     <div style="margin-top:10px"><button class="btn sm so-re" type="button">↺ Заново</button></div>
   </div>
   <script>
@@ -996,7 +996,7 @@ Bostirilgan: yopishda xato</pre></div>
     function sh(a){ for(var k=a.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var t=a[k]; a[k]=a[j]; a[j]=t; } return a; }
     function start(){ ord=sh(D.slice()).slice(0,16); i=0; sc=0;
       Array.prototype.forEach.call(w.querySelectorAll('.so-bin .it'),function(e){ e.remove(); });
-      q('.so-fb').textContent='К какой семье относится исключение? Нажмите соответствующую кнопку.'; show(); }
+      q('.so-fb').textContent='К какому семейству относится исключение? Нажмите соответствующую кнопку.'; show(); }
     function show(){
       q('.so-st').textContent='Savol: '+Math.min(i+1,ord.length)+' / '+ord.length+'   ·   To‘g‘ri: '+sc;
       if(i>=ord.length){ q('.so-card').innerHTML='Tugadi: '+sc+' / '+ord.length+(sc>=14?'<small>:ik-kubok: Siz kompilyator kabi fikrlaysiz!</small>':'<small>Попробуйте еще раз менее чем за 14.</small>');
@@ -1017,7 +1017,7 @@ Bostirilgan: yopishda xato</pre></div>
     start();
   })();
   </script>
-  <div class="callout tip"><span class="ct">Способ запомнить</span><p>Checked Внешний мир: файл, сеть, МБ, время ожидания, загрузка класса. Unchecked Ручная ошибка программиста: null, индекс, тип, неверный аргумент или состояние. Error JVM diseased: память, стек.</p></div>
+  <div class="callout tip"><span class="ct">Способ запомнить</span><p>Checked — ошибки «мира за пределами программы»: файл, сеть, БД, тайм-аут, загрузка класса. Unchecked — ошибки «руки программиста»: null, индекс, тип, неверный аргумент или состояние. Error — «JVM болеет»: память, стек.</p></div>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
@@ -1030,9 +1030,9 @@ Bostirilgan: yopishda xato</pre></div>
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">6 заданий: легко → сложно. <code>input()</code> Тесты проверяют все возможные варианты ошибок. Сначала составьте список того, что может пойти не так?</p>
+  <p class="lead-p">6 заданий: от лёгкого к сложному. <code>input()</code> пишите без текста-приглашения. Тесты проверяют все пути ошибок — сначала составьте список «что может пойти не так?».</p>
 
-  <div class="w-py" id="py-3" data-title="1 . Запросить номер месяца" data-desc="Прочитайте строки до тех пор, пока не будет введен правильный номер месяца (112). Число должно быть по меньшей мере Не число: X, если оно вне интервала - от 1 до 12: X. Если верно Ой: N и остановитесь. Совет: Напишите свой класс ИнтервалОшибка (Exception) для интервала." data-stdin="mart\n0\n13\n3">
+  <div class="w-py" id="py-3" data-title="1. Запрос номера месяца" data-desc="Читайте строки, пока не введут правильный номер месяца (1–12). Если это не число — «Son emas: X», если вне диапазона — «1 dan 12 gacha: X». Если всё правильно — «Oy: N» и остановитесь. Совет: для диапазона напишите свой класс OraliqXatosi(Exception)." data-stdin="mart\n0\n13\n3">
   <script type="text/plain" class="kod">
 class OraliqXatosi(Exception):
     pass
@@ -1060,7 +1060,7 @@ while True:
         print("1 dan 12 gacha:", s)
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="2 . Безопасный инвентарь" data-desc="В первой строке - инвентарные элементы (с пробелом). Следующие строки - индексы, stop окончание. Удалить элемент для каждого индекса. Не менее числа должно быть числом , за пределами границы нет такого места: i ." data-stdin="qilich qalqon eliksir\n0\n2\n-1\nbir\n5\nstop">
+  <div class="w-py" id="py-4" data-title="2. Безопасный инвентарь" data-desc="В 1-й строке предметы инвентаря (через пробел). В следующих строках индексы, «stop» — конец. Для каждого индекса выведите предмет. Если это не число — «Indeks son bo‘lishi kerak», если вне границ — «Bunday joy yo‘q: i». Отрицательные индексы тоже «Bunday joy yo‘q» (не допускайте «фокус» Python с -1!). В конце выведите «Muvaffaqiyatli: N»." data-stdin="qilich qalqon eliksir\n0\n2\n-1\nbir\n5\nstop">
   <script type="text/plain" class="kod">
 inventar = input().split()
 muvaffaqiyatli = 0
@@ -1092,7 +1092,7 @@ while True:
 print("Muvaffaqiyatli:", muvaffaqiyatli)
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="3 . Иерархия ошибок магазина" data-desc="ДоконХатаси ((Exception) и его дети ЗолотоДостаточноEmas, ТоварищТугаган. в 1-м ряду золото героя; в магазине: меч 90 золота, 2 штуки; эликсир 20, 5 шт.; щит 60, 1 шт. Каждый следующий ряд содержит название товара (stop end). Успех: + имя (останка: N) . Если золота не хватает [золото] нужно еще К для имени, если закончилось [комплект] имя закончилось, в магазине нет предмета [магазин] название не продается (выбросьте его вместе с самим ДоконХатоси и возьмите общий except)." data-stdin="200\neliksir\nqalqon\nqalqon\nqilich\nqilich\nsehr\nstop">
+  <div class="w-py" id="py-5" data-title="3. Иерархия ошибок магазина" data-desc="DokonXatosi(Exception) и его наследники OltinYetarliEmas, BuyumTugagan. В 1-й строке золото героя; в магазине: qilich — 90 золота, 2 шт.; eliksir — 20, 5 шт.; qalqon — 60, 1 шт. В каждой следующей строке название предмета («stop» — конец). Успех: «+ nom (qoldiq: N)». Не хватает золота — «[oltin] nom uchun yana K kerak», закончился — «[ombor] nom tugagan», предмета нет в магазине — «[do‘kon] nom sotilmaydi» (бросайте самим DokonXatosi и ловите в общем except)." data-stdin="200\neliksir\nqalqon\nqalqon\nqilich\nqilich\nsehr\nstop">
   <script type="text/plain" class="kod">
 class DokonXatosi(Exception):
     pass
@@ -1148,7 +1148,7 @@ while (nom := input()) != "stop":
         print("[do‘kon]", e)
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="4 . Упаковка исключения: raise ... from" data-desc="В каждом ряду настройка в виде калит=ценность (stop окончание). parse(строка) функция: если = или значение не является целым числом, выбросьте СнабжениеОшибка из исходного исключения с помощью raise ... from e (= выбросьте ValueError для отсутствия). Основной код: если верно - калит -> стоимость, а если неверно - Ошибка: строка (причина: OriginalName) ." data-stdin="hp=100\nmana:50\ntezlik=tez\ndaraja=7\nstop">
+  <div class="w-py" id="py-6" data-title="4. Оборачивание исключения: raise … from" data-desc="В каждой строке настройка вида «kalit=qiymat» («stop» — конец). Функция parse(satr): если нет «=» или значение не целое число, бросьте SozlamaXatosi из исходного исключения через «raise … from e» (для случая без = сами бросьте ValueError). Основной код: если всё верно — «kalit -> qiymat», при ошибке — «Xato: satr (sababi: AslTurNomi)»." data-stdin="hp=100\nmana:50\ntezlik=tez\ndaraja=7\nstop">
   <script type="text/plain" class="kod">
 class SozlamaXatosi(Exception):
     pass
@@ -1181,7 +1181,7 @@ while (s := input()) != "stop":
         print(f"Xato: {e} (sababi: {type(e.__cause__).__name__})")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="5. журнал транзакций: finally" data-desc="Банковская касса. В 1-й строке баланс, затем команды получить S или ставить S и окончание остановить . Для каждой команды сначала выведите > команда, результат (Баланс: B или Рад: причина) и наконец журнал закрыт. Причины: сумма - не число сумма неверна, сумма ≤ 0 сумма должна быть положительной, недостаток средств недостаточный бюджет, неизвестный заказ неизвестный заказ." data-stdin="1000\nolish 300\nqoyish -5\nolish 2000\ntransfer 1\nqoyish abc\nqoyish 50\nstop">
+  <div class="w-py" id="py-7" data-title="5. Журнал транзакций: finally" data-desc="Банковская касса. В 1-й строке баланс, затем команды «olish S» или «qoyish S», «stop» — конец. Для каждой команды сначала выведите «> buyruq», затем результат («Balans: B» или «Rad: sabab»), а в finally — «  jurnal yopildi». Причины: сумма не число — «summa noto‘g‘ri», сумма ≤ 0 — «summa musbat bo‘lsin», не хватает средств — «mablag‘ yetarli emas», неизвестная команда — «noma’lum buyruq»." data-stdin="1000\nolish 300\nqoyish -5\nolish 2000\ntransfer 1\nqoyish abc\nqoyish 50\nstop">
   <script type="text/plain" class="kod">
 balans = int(input())
 while (s := input()) != "stop":
@@ -1219,7 +1219,7 @@ while (s := input()) != "stop":
         print("  jurnal yopildi")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="6. Повторная попытка (retry)" data-desc="Иногда сервер не работает. Очередной ответ сервера в каждой строке: ok или error (stop окончание). функция запроса() получает очередной ответ, и если это error то выстреливает ServerError. отправка ((() до 3 попыток: при каждой провальной попытке тест N: ошибка, при успешной попытке текст N: ok и Отправлен; 3 ошибки Не удалось отправить: завершена 3-я попытка . Отправляется два сообщения (отправитель вызван 2 раза)." data-stdin="xato\nok\nxato\nxato\nxato\nstop">
+  <div class="w-py" id="py-8" data-title="6. Повторная попытка (retry)" data-desc="Сервер иногда не работает. В каждой строке очередной ответ сервера: «ok» или «xato» («stop» — конец). Функция so‘rov() берёт очередной ответ и при «xato» бросает ServerXatosi. yubor() делает до 3 попыток: при каждой неудаче «urinish N: xato», при успехе «urinish N: ok» и «Yuborildi»; если все 3 неудачны — «Yuborilmadi: 3 urinish tugadi». Отправляются два сообщения (yubor() вызывается дважды)." data-stdin="xato\nok\nxato\nxato\nxato\nstop">
   <script type="text/plain" class="kod">
 class ServerXatosi(Exception):
     pass
@@ -1271,14 +1271,14 @@ yubor()
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>catch (Exception e) { e.printStackTrace(); }</code> везде</td><td>Приложение будет продолжать работать в неправильном состоянии</td><td>Поймать только там , где он может решить</td></tr>
-    <tr><td>Убрать причину при упаковке: <code>throw new XException(e.getMessage())</code></td><td>Оригинальный стек трассируется</td><td><code>throw new XException("...", e)</code></td></tr>
-    <tr><td>бросать исключение или делать return в finally</td><td>Основная ошибка исчезнет</td><td>finally только очистка</td></tr>
-    <tr><td>Валидация без исключения, <code>-1</code> отзыв</td><td>Звонящий забыл проверить</td><td>Неверный аргумент <code>IllegalArgumentException</code></td></tr>
-    <tr><td>Разделить однотипные ошибки по тексту сообщения</td><td>Изменение текста нарушит код</td><td>Отдельные классы исключений</td></tr>
-    <tr><td>Python: <code>raise X</code> замены <code>return X()</code></td><td>Исключение не исключено, возвращается обычный объект</td><td><code>raise X(...)</code></td></tr>
+    <tr><td><code>catch (Exception e) { e.printStackTrace(); }</code> везде</td><td>Программа продолжает работать в некорректном состоянии</td><td>Перехватывайте только там, где можете решить проблему</td></tr>
+    <tr><td>Отбрасывание причины при оборачивании: <code>throw new XException(e.getMessage())</code></td><td>Теряется исходный stack trace</td><td><code>throw new XException("...", e)</code></td></tr>
+    <tr><td>бросать исключение или делать return в finally</td><td>Теряется основная ошибка</td><td>finally — только очистка</td></tr>
+    <tr><td>Валидация без исключений, с возвратом <code>-1</code></td><td>Вызывающий забывает проверить</td><td>Неверный аргумент — <code>IllegalArgumentException</code></td></tr>
+    <tr><td>Различать одинаковые ошибки по тексту сообщения</td><td>Изменится текст — сломается код</td><td>Отдельные классы исключений</td></tr>
+    <tr><td>Python: <code>return X()</code> вместо <code>raise X</code></td><td>Исключение не бросается, возвращается обычный объект</td><td><code>raise X(...)</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-9" data-bug data-title="Поиск по ошибке: отсутствует причина" data-desc="Если ошибка - это Ошибка вычисления: X (причина: Тип) , если верность - Средняя: N. Но причина всегда NoneType, а в пустом списке программа падает. Найдите 2 ошибки" data-stdin="100 abc 300">
+  <div class="w-py" id="py-9" data-bug data-title="Охота на баги: потерянная причина" data-desc="Из списка цен вычисляется среднее. При ошибке должно выводиться «Hisob xatosi: X (sababi: Tur)», при успехе — «O‘rtacha: N». Но вместо причины всегда выводится NoneType, а на пустом списке программа падает. Найдите 2 ошибки." data-stdin="100 abc 300">
   <script type="text/plain" class="kod">
 class HisobXatosi(Exception):
     pass
@@ -1319,8 +1319,8 @@ except HisobXatosi as e:
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: валидатор переводов</h3>
-    <p>Счета: <code>8600</code> — 500 000, <code>9860</code> — 120 000, <code>5614</code> 0 сум. перевод в каждой строке: <code>откуда куда сумма</code> Запишите иерархию исключений: <code>OtkazmaXatosi</code> → <code>HisobTopilmadi</code>, <code>MablagYetarliEmas</code>, <code>NotogriSumma</code>, <code>LimitOshdi</code> (один перевод не должен превышать 200 000). Порядок проверки: формат (3 части; если сумма не является целым числом НеправильнаяСумма, с причиной ValueError from), сумма &gt; 0, наличие обоих счетов (откуда первоначально), запрещенный к перечислению (Неправильная сумма), лимит, средства. Для каждой строки: ОК: А -> Б сумма или ГРЕХ [Символ]: сообщение. Наконец: Успешные: n, ошибки: m и подсчет по видам ошибок <b>в алфавитном порядке</b> Название класса: k. Если в формате не менее 3 частей, то сообщение формат: строка . <span class="xp">+ 60 ОК</span></p>
+    <h3>Босс-уровень: валидатор денежных переводов</h3>
+    <p>Счета: <code>8600</code> — 500 000, <code>9860</code> — 120 000, <code>5614</code> — 0 сум. В каждой строке перевод: <code>qayerdan qayerga summa</code> («stop» — конец). Напишите иерархию исключений: <code>OtkazmaXatosi</code> → <code>HisobTopilmadi</code>, <code>MablagYetarliEmas</code>, <code>NotogriSumma</code>, <code>LimitOshdi</code> (один перевод не больше 200 000). Порядок проверок: формат (3 части; если сумма не целое число — NotogriSumma с причиной ValueError через «from»), сумма &gt; 0, существование обоих счетов (сначала отправителя), перевод самому себе запрещён (NotogriSumma), лимит, средства. Для каждой строки: «OK: A -> B summa» или «XATO [SinfNomi]: xabar». В конце: «Muvaffaqiyatli: n, xatolar: m» и подсчёт по типам ошибок <b>в алфавитном порядке</b> «  SinfNomi: k». Если нет формата из 3 частей — сообщение «format: qator». <span class="xp">+60 XP</span></p>
     <div class="w-py" id="py-10" data-title="Валидатор переводов" data-stdin="8600 9860 150000\n9860 5614 300000\n8600 1111 100\n5614 8600 10\n8600 9860 25k\n8600 9860 -5\n9860 9860 100\n8600 5614 250000\n8600 5614\nstop" data-rows="18">
     <script type="text/plain" class="kod">
 class OtkazmaXatosi(Exception):
@@ -1414,20 +1414,20 @@ for nom in sorted(sanoq):
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Как вы настроите цикл проверки пользовательских вкладов?</summary><p>while (true) - читать, try - изменять и проверять (throw - бросать), break - пробивать; для каждого типа ошибки есть отдельный catch и понятное сообщение.</p></details>
-    <details class="qa"><summary>Что дает иерархия специальных исключений?</summary><p>Вызывающий ловит в нужной для себя точности: конкретный ребенок класса отдельно, остальные через общий родительский класс.</p></details>
-    <details class="qa"><summary>Что такое цепочка исключений и почему она нужна?</summary><p>Выдача исключения нижнего уровня в качестве причины для исключения верхнего уровня (super(сообщение, причина)). Абстракция слоев сохраняется и оригинальная следа ошибки (stack trace) не теряется.</p></details>
-    <details class="qa"><summary>Когда появится исключение, которое было подавлено?</summary><p>В try-with-resources после исключения основного блока метод close ((() ресурса также является исключением второй добавляется к массиву getSuppressed (()) основного исключения.</p></details>
-    <details class="qa"><summary>Каковы ограничения мульти-кача?</summary><p>Виды не должны быть наследниками друг друга; параметру скрытого final нельзя присваивать значение.</p></details>
-    <details class="qa"><summary>Почему опасно делать исключения?</summary><p>Новое исключение в finally полностью заменяет предыдущее, устраняя первоначальную причину.</p></details>
-    <details class="qa"><summary>Как вы различаете проверенные и неконтролируемые исключения?</summary><p>Преемник Checked Exception, но не RuntimeException: IOException, SQLException, InterruptedException. Преемники Unchecked RuntimeException: NullPointerException, NumberFormatException, IllegalStateException. Запрет на использование исключений в выборе экземпляра с указанием кода</p></details>
-    <details class="qa"><summary>Как бы вы описали логику ретрита с исключениями?</summary><p>Цикл с числом попыток; в каждой попытке действие внутри try; при успехе return/break; в catch — счётчик; лимит исчерпан — итоговое исключение или сообщение.</p></details>
+    <details class="qa"><summary>Как организовать цикл проверки ввода пользователя?</summary><p>Внутри while (true): чтение, внутри try — преобразование и проверка (если неверно — throw), при успехе break; для каждого типа ошибки отдельный catch и понятное сообщение.</p></details>
+    <details class="qa"><summary>Что даёт иерархия собственных исключений?</summary><p>Вызывающий перехватывает с нужной ему точностью: конкретный подкласс — отдельно, остальные — через общий родительский. При добавлении нового типа ошибки существующие catch не ломаются.</p></details>
+    <details class="qa"><summary>Что такое оборачивание (chaining) исключений и зачем оно нужно?</summary><p>Передача низкоуровневого исключения как причины высокоуровневого (super(xabar, sabab)). Абстракция слоёв сохраняется, и информация об исходной ошибке (stack trace) не теряется.</p></details>
+    <details class="qa"><summary>Когда появляется подавленное (suppressed) исключение?</summary><p>Если в try-with-resources основной блок бросил исключение, а затем метод close() ресурса тоже бросает исключение, второе добавляется в массив getSuppressed() основного.</p></details>
+    <details class="qa"><summary>Какие ограничения у multi-catch?</summary><p>Типы не должны наследоваться друг от друга; параметр неявно final — присвоить ему значение нельзя.</p></details>
+    <details class="qa"><summary>Почему опасно бросать исключение в finally?</summary><p>Новое исключение в finally полностью заменяет основное, и исходная причина теряется.</p></details>
+    <details class="qa"><summary>Как отличить checked от unchecked исключений? По 3 примера.</summary><p>Checked — наследники Exception, но не RuntimeException: IOException, SQLException, InterruptedException. Unchecked — наследники RuntimeException: NullPointerException, NumberFormatException, IllegalStateException.</p></details>
+    <details class="qa"><summary>Как написать логику повторных попыток (retry) с помощью исключений?</summary><p>Цикл с числом попыток; в каждой попытке действие внутри try; при успехе return/break; в catch — счётчик; лимит исчерпан — итоговое исключение или сообщение.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельной работы из программы дисциплины: <b>«Упражнения по Exception Handling»</b> (4 часа). В отличие от варианта из лекции 8, на этот раз вы напишете <b>полноценную небольшую программу</b>: цикл проверки ввода, иерархию минимум из 3 исключений, оборачивание исключения (cause) и класс ресурса, работающий с try-with-resources.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Упражнения по Exception Handling»</b> (4 часа). В отличие от варианта из лекции 8, на этот раз вы пишете <b>полную небольшую программу</b>: цикл проверки ввода, иерархию не менее чем из 3 исключений, оборачивание исключения (cause) и класс ресурса, работающий с try-with-resources.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Onlayn imtihon: javoblarni qabul qilish (VaqtTugadi, NotogriJavobFormati, SavolTopilmadi); resurs — «ImtihonSessiyasi».",
    "Kinoteatr: chipta bron qilish (JoyBand, SeansTopilmadi, YoshCheklovi); resurs — «KassaUlanishi».",
@@ -1444,23 +1444,23 @@ for nom in sorted(sanoq):
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Иерархия исключений (общий родитель + 3 ребенка), соответствующий выбор checked/unchecked</td><td>2</td></tr>
-    <tr><td>Правильно использован вводный цикл и упаковка</td><td>1</td></tr>
-    <tr><td>Автозакрываемый ресурс и try-with-resources</td><td>1</td></tr>
-    <tr><td>Таблица испытаний и скриншоты терминала с не менее 6 ошибками</td><td>1</td></tr>
+    <tr><td>Иерархия исключений (общий родитель + 3 наследника), обоснованный выбор checked/unchecked</td><td>2</td></tr>
+    <tr><td>Цикл ввода и оборачивание (cause) применены правильно</td><td>1</td></tr>
+    <tr><td>Ресурс AutoCloseable и try-with-resources</td><td>1</td></tr>
+    <tr><td>Таблица тестов не менее чем с 6 ошибочными случаями и снимки экрана терминала</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Цикл валидации</b>while (true) + try + break: спрашивает, пока не будет введено правильное значение.</div>
-    <div><b>Иерархия</b>Общий отец исключение + конкретные дети; catch от конкретного к общему.</div>
-    <div><b>Свернуть</b>super ((сообщение, причина) / raise ... from e исходная ошибка не исчезнет.</div>
-    <div><b>Подавленный</b>try-with-resources сохраняет основную ошибку, добавляет close ().</div>
-    <div><b>Сортировать</b>Checked внешний мир; unchecked ошибка разработчика; Error проблема с JVM.</div>
+    <div><b>Цикл валидации</b>while (true) + try + break: спрашивать, пока не введут правильное значение.</div>
+    <div><b>Иерархия</b>Общее родительское исключение + конкретные наследники; catch — от частного к общему.</div>
+    <div><b>Оборачивание</b>super(xabar, sabab) / raise … from e — исходная ошибка не теряется.</div>
+    <div><b>Suppressed</b>try-with-resources сохраняет основную ошибку, а ошибку close() прикладывает к ней.</div>
+    <div><b>Классификация</b>Checked — внешний мир; unchecked — ошибки программиста; Error — проблемы JVM.</div>
     <div><b>finally</b>Только очистка; никаких исключений и return внутри.</div>
-    <div><b>Повторная попытка</b>Цикл счётчика + catch временная устойчивость к ошибкам.</div>
+    <div><b>Повторная попытка</b>Цикл со счётчиком + catch — устойчивость к временным сбоям.</div>
   </div>
 </section>
 <section class="final" id="natija">

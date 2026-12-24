@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/16_Singleton_va_Factory_Pattern.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/16_Singleton_va_Factory_Pattern.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/16_Singleton_va_Factory_Pattern.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/16_Singleton_va_Factory_Pattern.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/16_Singleton_va_Factory_Pattern.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "oyd", "title": "Singleton and Factory Pattern", "lead": "A game must have a single settings window — if there are two, one sets the volume to 30 and the other to 70, and a quarrel begins. In the barracks a soldier is recruited, but the camp <b>itself</b> decides which class of object is created. In this lab you will write two creational design patterns — <b>Singleton</b> and <b>Factory</b> — in Java, see their pitfalls in a multithreaded environment in a simulator and complete 7 tasks in Python with automatic checking.", "duration": "2 academic hours (80 minutes)", "goals": ["you can write a Singleton in Java with a private constructor and a static getInstance()", "can you explain the difference between eager, lazy (synchronized), double-checked locking, holder and enum", "you can show why a simple lazy singleton could create two copies in a high-throughput environment", "You can implement Simple Factory and Factory Method examples using an interface and abstract class", "you can add a new type with the registry-based factory without modifying existing code (OCP)", "You can write Singleton and Factory in Python to test"], "plan": ["Singleton and Factory Pattern"], "file": "16_Singleton_va_Factory_Pattern.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "oyd", "title": "Singleton and Factory Pattern", "lead": "A game must have a single settings window — if there are two, one sets the volume to 30 and the other to 70, and a quarrel begins. In the barracks a soldier is recruited, but the camp <b>itself</b> decides which class of object is created. In this lab you will write two creational design patterns — <b>Singleton</b> and <b>Factory</b> — in Java, see their pitfalls in a multithreaded environment in a simulator and complete 7 tasks in Python with automatic checking.", "duration": "2 academic hours (80 minutes)", "goals": ["write a Singleton in Java with a private constructor and a static getInstance()", "explain the difference between the eager, lazy (synchronized), double-checked locking, holder and enum variants", "show why a simple lazy Singleton can create two instances in a multithreaded environment", "implement the Simple Factory and Factory Method patterns using interfaces and abstract classes", "add a new type without changing existing code by means of a registry-based factory (OCP)", "write Singleton and Factory in Python and pass the tests"], "plan": ["Singleton and Factory Pattern"], "file": "16_Singleton_va_Factory_Pattern.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>Object-Oriented Programming Languages</span></a>
@@ -662,7 +662,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can write a Singleton in Java with a private constructor and a static getInstance()</li><li>can you explain the difference between eager, lazy (synchronized), double-checked locking, holder and enum</li><li>you can show why a simple lazy singleton could create two copies in a high-throughput environment</li><li>You can implement Simple Factory and Factory Method examples using an interface and abstract class</li><li>you can add a new type with the registry-based factory without modifying existing code (OCP)</li><li>You can write Singleton and Factory in Python to test</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Singleton and Factory Pattern</li></ol></div></div><div class="pyto"><p>Laboratory rule: sample <b>from the problem</b> Does this object have to be the only one in the entire application? Singleton. Shouldn't the client know which class is being created? Factory. If it's not, then a simple new will suffice.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>write a Singleton in Java with a private constructor and a static getInstance()</li><li>explain the difference between the eager, lazy (synchronized), double-checked locking, holder and enum variants</li><li>show why a simple lazy Singleton can create two instances in a multithreaded environment</li><li>implement the Simple Factory and Factory Method patterns using interfaces and abstract classes</li><li>add a new type without changing existing code by means of a registry-based factory (OCP)</li><li>write Singleton and Factory in Python and pass the tests</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Singleton and Factory Pattern</li></ol></div></div><div class="pyto"><p>The lab rule: choose a pattern starting from the <b>problem</b>. “Must there be exactly one such object in the whole program?” — Singleton. “Should the client not know which class gets created?” — Factory. If the answer is “no”, a plain new is enough.</p></div></section>
 <style>
   #a16-heap .g2,#a16-race .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media (max-width:700px){#a16-heap .g2,#a16-race .g2{grid-template-columns:1fr}}
@@ -689,7 +689,7 @@ code{color:var(--accent)}
   .a16-svg .ln{stroke:var(--line-2);stroke-width:1.4;fill:none}
 </style>
 
-<div class="hook"><b class="q">Why does the old window pop up instead of the new one when you open Telegram Desktop for a second time?</b><p>Because the app checks to see, "Am I already working?" <b>single copy</b> On the other hand, the game creates hundreds of enemies every minute and it's not just about "which class?" <code>if</code> instead of writing with one <b>factory</b>Today, we're going to build both of them by hand.</p></div>
+<div class="hook"><b class="q">Why, when you open Telegram Desktop a second time, does the old window come to the front instead of a new one opening?</b><p>Because the app checks “am I already running?” and follows the <b>single instance</b> rule. Inside a program there are such objects too: configuration, the logger, the connection pool. On the other hand, a game creates hundreds of enemies every minute and, instead of writing the question “of which class?” with <code>if</code> everywhere, hands it to one <b>factory</b>. Today we will build both patterns by hand.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -710,56 +710,56 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About the lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p style="margin:0">Implementing the Singleton and Factory builder patterns in Java, analyzing their variants and traps (multi-fluidity, global state) in practice, and testing equivalent solutions in Python.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">Computer; JDK 17+ (Temurin or Oracle), IntelliJ IDEA (free mode) or VS Code + Extension Pack for Java; Python widgets and simulators on this page.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p style="margin:0">Implement the Singleton and Factory creational patterns in Java, analyse their variants and pitfalls (multithreading, global state) in practice, and check equivalent Python solutions with tests.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">A computer; JDK 17+ (Temurin or Oracle), IntelliJ IDEA (free mode) or VS Code + Extension Pack for Java; the Python (Pyodide) widgets and simulators on this page.</p></div>
   </div>
   <h3>Procedure</h3>
   <ol class="num-list">
-    <li>Read the footnote . (5 min .)</li>
-    <li>Sample assignment 1: <code>OyinSozlamalari</code> Write a singleton in Java, run it, compare the result to your sample.</li>
-    <li>Work on the Memory Map and Spot State simulators: make two copies of a simple lazy Singleton, then fix it.</li>
-    <li>Example Task 2: Write Simple Factory and a Factory Method in Java.</li>
+    <li>Read the theory notes (5 minutes).</li>
+    <li>Sample task 1: write the <code>OyinSozlamalari</code> Singleton in Java, run it and compare the output with the sample.</li>
+    <li>Work with the “Memory map” and “Race condition” simulators: create two instances with a plain lazy Singleton, then fix it.</li>
+    <li>Sample task 2: write Simple Factory and Factory Method in Java.</li>
     <li>In test cases, state the result in advance, then check.</li>
-    <li>Perform independent assignments (7 items) and <b>Checking out</b> test with the button; unlock Boss level.</li>
-    <li>Prepare a report in the following format and send it to your class on Discord.</li>
+    <li>Complete the independent tasks (7 of them) and test them with the <b>Check</b> button; solve the Boss level.</li>
+    <li>Prepare the report in the following form and send it to the lesson post on Discord.</li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
     <li data-pts="1">Title: full name, group, lab work title and date</li>
-    <li data-pts="1">Java code for Singleton (at least 2 variants) and the result of running it (screenshot)</li>
-    <li data-pts="1">The sequence of steps and corrections in the race condition simulator where two copies are generated</li>
-    <li data-pts="1">Simple Factory and Factory Method codes, UML class diagram (manually or PlantUML)</li>
-    <li data-pts="1">Results of Python assignments (screenshots of green tests) and 3×4 sentence conclusion: When is a Singleton malicious?</li>
+    <li data-pts="1">Java code of the Singleton (at least 2 variants) and the run output (screenshot)</li>
+    <li data-pts="1">The sequence of steps in the race condition simulator that produced two instances, and its fix</li>
+    <li data-pts="1">Simple Factory and Factory Method code, a UML class diagram (by hand or in PlantUML)</li>
+    <li data-pts="1">Results of the Python tasks (screenshot of green tests) and a 3–4 sentence conclusion: when is Singleton harmful?</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
   <figure class="fig">
-    <svg class="a16-svg" viewBox="0 0 660 200" role="img" aria-label="Singleton and Factory Method Schema">
+    <svg class="a16-svg" viewBox="0 0 660 200" role="img" aria-label="Scheme of Singleton and Factory Method">
       <rect class="bx" x="10" y="20" width="230" height="120" rx="8"/>
-      <text x="125" y="40" text-anchor="middle">Settings of the Game</text>
+      <text x="125" y="40" text-anchor="middle">OyinSozlamalari</text>
       <path class="ln" d="M10 48 H240 M10 88 H240"/>
-      <text x="20" y="66">- instance: game settings</text><text x="20" y="81">- sound: int</text>
-      <text x="20" y="106">- Fixes for the Game (</text><text x="20" y="122">+ getInstance(): Settings for the game</text>
-      <text class="sm" x="125" y="160" text-anchor="middle">static field and method are underlined</text>
-      <rect class="bx" x="330" y="10" width="140" height="50" rx="8"/><text x="400" y="30" text-anchor="middle">The camp (abstract)</text><text class="sm" x="400" y="48" text-anchor="middle">+ recruitment (): The hero</text>
-      <rect class="bx2" x="510" y="10" width="140" height="50" rx="8"/><text x="580" y="30" text-anchor="middle">interface</text><text x="580" y="48" text-anchor="middle">The Hero</text>
-      <rect class="bx" x="300" y="120" width="130" height="40" rx="8"/><text x="365" y="144" text-anchor="middle">North Camp</text>
-      <rect class="bx" x="440" y="120" width="110" height="40" rx="8"/><text x="495" y="144" text-anchor="middle">The Magic Tower</text>
-      <rect class="bx2" x="560" y="120" width="90" height="40" rx="8"/><text x="605" y="144" text-anchor="middle">The warrior...</text>
+      <text x="20" y="66">- instance: OyinSozlamalari</text><text x="20" y="81">- ovoz: int</text>
+      <text x="20" y="106">- OyinSozlamalari()</text><text x="20" y="122">+ getInstance(): OyinSozlamalari</text>
+      <text class="sm" x="125" y="160" text-anchor="middle">“static” fields and methods are underlined</text>
+      <rect class="bx" x="330" y="10" width="140" height="50" rx="8"/><text x="400" y="30" text-anchor="middle">Lager (abstract)</text><text class="sm" x="400" y="48" text-anchor="middle">+ yollash(): Qahramon</text>
+      <rect class="bx2" x="510" y="10" width="140" height="50" rx="8"/><text x="580" y="30" text-anchor="middle">«interface»</text><text x="580" y="48" text-anchor="middle">Qahramon</text>
+      <rect class="bx" x="300" y="120" width="130" height="40" rx="8"/><text x="365" y="144" text-anchor="middle">ShimoliyLager</text>
+      <rect class="bx" x="440" y="120" width="110" height="40" rx="8"/><text x="495" y="144" text-anchor="middle">SehrliMinora</text>
+      <rect class="bx2" x="560" y="120" width="90" height="40" rx="8"/><text x="605" y="144" text-anchor="middle">Jangchi…</text>
       <path class="ln" d="M365 120 V90 H400 V60 M495 120 V90 H400 M605 120 V60"/>
       <path class="ln" d="M470 35 H510" stroke-dasharray="5 4"/>
-      <text class="sm" x="400" y="185" text-anchor="middle">the successor camp decides which Hero to create</text>
+      <text class="sm" x="400" y="185" text-anchor="middle">the subclass camp decides which Qahramon is created</text>
     </svg>
-    <figcaption><b>Figure 16.1 is shown below.</b> Left Singleton (private constructor, static copy), right Factory Method (creator and product hierarchies).</figcaption>
+    <figcaption><b>Figure 16.1.</b> Left — Singleton (private constructor, static instance), right — Factory Method (Creator and Product hierarchies).</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Table 16.1: Two examples at a glance</div>
-  <table><thead><tr><th></th><th>and Singleton</th><th>Factory (Simple / Method)</th></tr></thead><tbody>
-    <tr><td>Problem</td><td>The object must be unique in the entire application</td><td>Which class should be hidden from the client when created</td></tr>
-    <tr><td>Primary method</td><td>private constructor + static copy + getInstance (())</td><td>General interface + generating method (switch or override)</td></tr>
-    <tr><td>Real-life example</td><td><code>Runtime.getRuntime()</code>, log writer, configuration</td><td><code>List.of(...)</code>, <code>Calendar.getInstance()</code>, <code>NumberFormat.getInstance()</code></td></tr>
-    <tr><td>Risk</td><td>Hidden global state, difficult to test, high fluidity</td><td>Too many small classes, the factory becomes a God class</td></tr>
+  <div class="table-wrap"><div class="cap">Table 16.1. The two patterns at a glance</div>
+  <table><thead><tr><th></th><th>Singleton</th><th>Factory (Simple / Method)</th></tr></thead><tbody>
+    <tr><td>Problem</td><td>An object must be the only one in the whole program</td><td>Which class gets created must be hidden from the client</td></tr>
+    <tr><td>Main technique</td><td>private constructor + static instance + getInstance()</td><td>Common interface + creating method (switch or override)</td></tr>
+    <tr><td>Real-life example</td><td><code>Runtime.getRuntime()</code>, logger, configuration</td><td><code>List.of(...)</code>, <code>Calendar.getInstance()</code>, <code>NumberFormat.getInstance()</code></td></tr>
+    <tr><td>Risk</td><td>Hidden global state, hard to test, multithreading</td><td>Too many small classes, the factory turning into a “God” class</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"Constructor in Singleton <code>private</code> bo‘ladi.","a":true,"e":"Otherwise , anywhere <code>new</code> And then you could make a second copy of it."},
@@ -771,14 +771,14 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Singleton and Factory" data-sub="Lab 16">
   <h2>Singleton and Factory Pattern</h2>
-  <p class="lead-p">Let's do two sample tasks step by step: first Singleton, then Factory. In each case you run Java code and its actual output first, then the same idea in Python on browser.</p>
+  <p class="lead-p">We will do two sample tasks step by step: first Singleton, then Factory. In each, first comes the Java code and its real output, then the same idea in Python — you run it in the browser.</p>
 
-  <h3>Example assignment 1: Game settings Singleton</h3>
+  <h3>Sample task 1. Game settings — Singleton</h3>
   <ol class="steps">
-    <li><div class="st-title">Close the constructor</div><p><code>private OyinSozlamalari()</code> now <code>new</code> It's only possible in the classroom.</p></li>
-    <li><div class="st-title">Static field for single copy</div><p><code>private static OyinSozlamalari instance;</code> belongs to a class, not an object.</p></li>
-    <li><div class="st-title">Entry point</div><p><code>public static synchronized getInstance()</code>If it doesn't exist, it creates a copy; if it does exist, it returns one. <code>synchronized</code> It prevents two streams from entering at the same time.</p></li>
-    <li><div class="st-title">Check</div><p>Two times <code>getInstance()</code> He called out, <code>a == b</code> See if the constructor has run once through the log.</p></li>
+    <li><div class="st-title">Close the constructor</div><p><code>private OyinSozlamalari()</code> — now <code>new</code> is possible only inside the class.</p></li>
+    <li><div class="st-title">A static field for the single instance</div><p><code>private static OyinSozlamalari instance;</code> — belongs to the class, not to an object.</p></li>
+    <li><div class="st-title">The access point</div><p><code>public static synchronized getInstance()</code>: creates the instance if there is none, returns the existing one if there is. <code>synchronized</code> prevents two threads from entering at the same time.</p></li>
+    <li><div class="st-title">Check</div><p>Call <code>getInstance()</code> twice and print <code>a == b</code> (reference equality). Use a log to see that the constructor ran only once.</p></li>
   </ol>
   <div class="grid c2">
     <div><pre class="code" data-lang="java"><span class="code-cap">OyinSozlamalari.java</span><span class="tk">public</span> <span class="tk">final</span> <span class="tk">class</span> <span class="tb">OyinSozlamalari</span> {
@@ -815,26 +815,26 @@ code{color:var(--accent)}
         <span class="tb">System</span>.out.println(b.getTil() + <span class="ts">" "</span> + a.getOvoz());
     }
 }</pre>
-    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac * &amp;&amp; Java main</span></div><pre>Sozlamalar yuklandi (1)
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac *.java &amp;&amp; java Main</span></div><pre>Sozlamalar yuklandi (1)
 true
 en 30</pre></div>
-    <p style="font-size:.92rem">downloaded only <b>once</b> chiqdi; <code>a</code> language changed by <code>b</code> It's also called a because it's one object.</p></div>
+    <p style="font-size:.92rem">“yuklandi” appeared only <b>once</b>; the language changed through <code>a</code> is also visible in <code>b</code> — because it is one object.</p></div>
   </div>
 
-  <h3>Five variants of the singleton</h3>
+  <h3>Five variants of Singleton</h3>
   <div class="tabs">
     <div class="tab" data-label="Eager">
       <pre class="code" data-lang="java"><span class="code-cap">created when the class is loaded — simple and thread-safe</span><span class="tk">public</span> <span class="tk">final</span> <span class="tk">class</span> <span class="tb">Logger</span> {
     <span class="tk">private</span> <span class="tk">static</span> <span class="tk">final</span> <span class="tb">Logger</span> <span class="tb">INSTANCE</span> = <span class="tk">new</span> <span class="tb">Logger</span>();
     <span class="tk">private</span> <span class="tb">Logger</span>() { }
     <span class="tk">public</span> <span class="tk">static</span> <span class="tb">Logger</span> getInstance() { <span class="tk">return</span> <span class="tb">INSTANCE</span>; }
-}</pre><p>Disadvantage: it creates a copy even if you don ' t need it (a heavy resource is waste).</p>
+}</pre><p>Drawback: the instance is created even if it is not needed (wasteful for a heavy resource).</p>
     </div>
     <div class="tab" data-label="Lazy + synchronized">
       <pre class="code" data-lang="java"><span class="code-cap">on the first request; lock on every call</span><span class="tk">public</span> <span class="tk">static</span> <span class="tk">synchronized</span> <span class="tb">Logger</span> getInstance() {
     <span class="tk">if</span> (instance == <span class="tk">null</span>) instance = <span class="tk">new</span> <span class="tb">Logger</span>();
     <span class="tk">return</span> instance;
-}</pre><p>True, but every call gets locked can get slowed down if it's called too often.</p>
+}</pre><p>Correct, but every call takes a lock — it may slow down if called very often.</p>
     </div>
     <div class="tab" data-label="Double-checked locking">
       <pre class="code" data-lang="java"><span class="code-cap">volatile is required!</span><span class="tk">private</span> <span class="tk">static</span> <span class="tk">volatile</span> <span class="tb">Logger</span> instance;
@@ -850,7 +850,7 @@ en 30</pre></div>
         }
     }
     <span class="tk">return</span> natija;
-}</pre><p><code>volatile</code>you can see another stream that is not fully constructed (Java memory model). This option has worked correctly since Java 5.</p>
+}</pre><p>Without <code>volatile</code> another thread may see a not fully constructed object (the Java memory model). This variant has worked correctly since Java 5.</p>
     </div>
     <div class="tab" data-label="Holder idiomasi">
       <pre class="code" data-lang="java"><span class="code-cap">lazy + lock-free + safe</span><span class="tk">public</span> <span class="tk">final</span> <span class="tk">class</span> <span class="tb">Logger</span> {
@@ -859,27 +859,27 @@ en 30</pre></div>
         <span class="tk">static</span> <span class="tk">final</span> <span class="tb">Logger</span> <span class="tb">INSTANCE</span> = <span class="tk">new</span> <span class="tb">Logger</span>();
     }
     <span class="tk">public</span> <span class="tk">static</span> <span class="tb">Logger</span> getInstance() { <span class="tk">return</span> <span class="tb">Holder</span>.<span class="tb">INSTANCE</span>; }
-}</pre><p>In-house <code>Holder</code> class only <code>getInstance()</code> loaded on the first call; JVM performs class initialization safely to streams.</p>
+}</pre><p>The inner <code>Holder</code> class is loaded only when <code>getInstance()</code> is first called; the JVM performs class initialization in a thread-safe way.</p>
     </div>
     <div class="tab" data-label="Enum">
       <pre class="code" data-lang="java"><span class="code-cap">J. Bloch’s advice in «Effective Java»</span><span class="tk">public</span> <span class="tk">enum</span> <span class="tb">Logger</span> {
     <span class="tb">INSTANCE</span>;
     <span class="tk">public</span> <span class="tk">void</span> log(<span class="tb">String</span> xabar) { <span class="tb">System</span>.out.println(<span class="ts">"[LOG] "</span> + xabar); }
 }
-<span class="tc">// ishlatish: Logger.INSTANCE.log("Server ishga tushdi");</span></pre><p>It's also resistant to serialization and reflection attacks, but it doesn't inherit from other classes.</p>
+<span class="tc">// ishlatish: Logger.INSTANCE.log("Server ishga tushdi");</span></pre><p>Also resistant to serialization and reflection attacks. Drawback: it cannot inherit from another class.</p>
     </div>
   </div>
 
-  <h3>Simulator: a memory map is</h3>
-  <p>The variables in the stack on the left, and the objects in the heap on the right. <code>new</code> creates a new object; in Singleton , all the variables <b>one</b> It looks at the object.</p>
+  <h3>Simulator: memory map</h3>
+  <p>Left — variables on the stack (references), right — objects on the heap. With an ordinary class every <code>new</code> creates a new object; with a Singleton all variables point to <b>one</b> object.</p>
   <div class="card" id="a16-heap">
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <button class="btn sm a16-n" type="button">Sword q = new Sword (())</button>
-      <button class="btn sm primary a16-s" type="button">The game settings are s = getInstance (())</button>
+      <button class="btn sm a16-n" type="button">Qilich q = new Qilich()</button>
+      <button class="btn sm primary a16-s" type="button">OyinSozlamalari s = getInstance()</button>
       <button class="btn sm a16-r" type="button">Cleaning</button>
     </div>
     <div class="g2">
-      <div class="box"><h5>Stakes (variables)</h5><div class="a16-st"></div></div>
+      <div class="box"><h5>Stack (variables)</h5><div class="a16-st"></div></div>
       <div class="box"><h5>Heap (objects)</h5><div class="a16-hp"></div></div>
     </div>
     <p class="a16-iz" style="margin:8px 0 0;color:var(--text-2)"></p>
@@ -903,17 +903,17 @@ en 30</pre></div>
   </script>
 
   <h3>Simulator: race condition</h3>
-  <p>Two streams (e.g., two players opened settings at the same time) <code>getInstance()</code> You're going to be able to take turns doing the same thing. <b>Assignment:</b> Find the order in which, for a mode of Simple Lazy <b>two copies</b> Then try this again in synchronized and Holder modes.</p>
+  <p>Two threads (for example, two players opened the settings at the same moment) call <code>getInstance()</code> simultaneously. You interleave the threads yourself. <b>Task:</b> in the “Plain lazy” mode, find an order that creates <b>two instances</b>. Then try to repeat it in the “synchronized” and “Holder” modes.</p>
   <div class="card" id="a16-race">
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <label>Mode: <select class="a16-m"><option value="lazy">Normal lazy (not synchronized)</option><option value="sync">synchronized getInstance (())</option><option value="hold">Holder idiomasi</option></select></label>
+      <label>Mode: <select class="a16-m"><option value="lazy">Plain lazy (without synchronized)</option><option value="sync">synchronized getInstance()</option><option value="hold">Holder idiomasi</option></select></label>
       <button class="btn sm primary a16-t1" type="button">T1: step</button>
       <button class="btn sm primary a16-t2" type="button">T2: step</button>
       <button class="btn sm a16-rr" type="button">Again</button>
     </div>
     <div class="g2">
-      <div class="box"><h5>Flow T1</h5><pre class="a16-c1"></pre><div class="st a16-s1"></div></div>
-      <div class="box"><h5>Flow T2</h5><pre class="a16-c2"></pre><div class="st a16-s2"></div></div>
+      <div class="box"><h5>Thread T1</h5><pre class="a16-c1"></pre><div class="st a16-s1"></div></div>
+      <div class="box"><h5>Thread T2</h5><pre class="a16-c2"></pre><div class="st a16-s2"></div></div>
     </div>
     <div class="st a16-sh"></div>
     <div class="res a16-res" style="display:none"></div>
@@ -957,11 +957,11 @@ en 30</pre></div>
     boshla();
   })();
   </script>
-  <div class="callout tip"><span class="ct">Solution key</span><p>Normal lazy mode is set to: <b>Step T1 → step T2 → step T1 → step T</b>. Both flows <code>instance == null</code> and <code>true</code> and both of them <code>new</code> In a real application, this happens very rarely and randomly -- so it's really hard to find these kinds of errors.</p></div>
+  <div class="callout tip"><span class="ct">Answer key</span><p>In the plain lazy mode: <b>T1 step → T2 step → T1 step → T2 step</b>. Both threads see <code>instance == null</code> as <code>true</code> and both do <code>new</code>. In a real program this happens very rarely and at random — which is why such bugs are so hard to find.</p></div>
 
   <h3>Singleton in Python</h3>
-  <p>In Python, you can't make a constructor private, but there is a special method that manages the creation of objects: <code>__new__</code>. The <code>__init__</code> is called before and the object that returned <code>Sinf()</code> is the result of an expression.</p>
-  <div class="w-py" id="py-1" data-title="Singleton: with __ new__" data-trace>
+  <p>In Python a constructor cannot be made “private”, but there is a special method that controls object creation: <code>__new__</code>. It is called before <code>__init__</code>, and the object it returns is the result of the expression <code>Sinf()</code>.</p>
+  <div class="w-py" id="py-1" data-title="Singleton: with __new__" data-trace>
   <script type="text/plain" class="kod">
 class OyinSozlamalari:
     _instance = None
@@ -984,12 +984,12 @@ print(a is b)
 print(b.til, a.ovoz)
   </script></div>
 
-  <h3>Model assignment 2: Factory of heroes Simple Factory and the Factory Method</h3>
+  <h3>Sample task 2. Hero factory — Simple Factory and Factory Method</h3>
   <ol class="steps">
-    <li><div class="st-title">General interface</div><p><code>interface Qahramon { String nom(); int hujum(); }</code> — the client knows only this.</p></li>
-    <li><div class="st-title">Specific classes</div><p><code>Jangchi</code>, <code>Sehrgar</code>, <code>Kamonchi</code> And it's the interface that makes this happen.</p></li>
-    <li><div class="st-title">The Simple Factory</div><p><code>QahramonFactory.yarat(String tur)</code> — <code>switch</code> It selects the class that it wants to use in its expression, and makes an exception for some unknown type.</p></li>
-    <li><div class="st-title">Factory Method</div><p>Abstract of the project <code>Lager</code> in class <code>abstract Qahramon yollash()</code>; each successor camp creates its own soldier, the general algorithm (<code>jangga()</code>) in the parent class.</p></li>
+    <li><div class="st-title">Common interface</div><p><code>interface Qahramon { String nom(); int hujum(); }</code> — the client knows only this.</p></li>
+    <li><div class="st-title">Concrete classes</div><p><code>Jangchi</code>, <code>Sehrgar</code> and <code>Kamonchi</code> implement the interface.</p></li>
+    <li><div class="st-title">Simple Factory</div><p><code>QahramonFactory.yarat(String tur)</code> — picks the right class with a <code>switch</code> expression and throws an exception for an unknown type.</p></li>
+    <li><div class="st-title">Factory Method</div><p>The abstract class <code>Lager</code> has <code>abstract Qahramon yollash()</code>; each subclass camp creates its own soldier, while the common algorithm (<code>jangga()</code>) is in the parent class.</p></li>
   </ol>
   <pre class="code" data-lang="java"><span class="code-cap">FactoryDemo.java</span><span class="tk">interface</span> <span class="tb">Qahramon</span> {
     <span class="tb">String</span> nom();
@@ -1055,14 +1055,14 @@ print(b.til, a.ovoz)
         lagerlar[<span class="tn">1</span>].jangga(<span class="tn">2</span>);
     }
 }</pre>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Java FactoryDemo.java is installed &amp;&amp; Java FactoryDemo is not installed</span></div><pre>Sehrgar yaratildi, hujum = 18
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac FactoryDemo.java &amp;&amp; java FactoryDemo</span></div><pre>Sehrgar yaratildi, hujum = 18
 Jangchi yaratildi, hujum = 12
 Kamonchi yaratildi, hujum = 15
 Xato: Noma'lum tur: ajdar
 Jamoa hujumi: 45
 ShimoliyLager: 4 ta askar, kuch = 48
 SehrliMinora: 2 ta askar, kuch = 36</pre></div>
-  <p>Please note: <code>main()</code> nowhere <code>new Jangchi()</code> does not write it only <code>Qahramon</code> It worked even though it was capitalized "warrior" because the factory <code>toLowerCase()</code> Java itself has a lot of factories: <code>List.of()</code>, <code>Integer.valueOf()</code>, <code>Calendar.getInstance()</code>.</p>
+  <p>Notice that <code>main()</code> never writes <code>new Jangchi()</code> anywhere — it only knows the <code>Qahramon</code> interface. “Jangchi” with a capital letter also worked, because the factory applies <code>toLowerCase()</code>. Java itself has many factories too: <code>List.of()</code>, <code>Integer.valueOf()</code>, <code>Calendar.getInstance()</code>.</p>
   <div class="w-py" id="py-2" data-title="Simple Factory and Factory Method in Python">
   <script type="text/plain" class="kod">
 from abc import ABC, abstractmethod
@@ -1122,9 +1122,9 @@ SehrliMinora().jangga(2)
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">7 tasks in easy → difficult order, each with a pre-written driver code - don't change it, just write the classes/functions. <code>input()</code> without invitation text. <b>Checking out</b> and click the button.</p>
+  <p class="lead-p">7 tasks in order from easy to hard. Each has ready-made “driver” code — don't change it, write only the classes/functions. Use <code>input()</code> without prompt text. In each, press the <b>Check</b> button.</p>
 
-  <div class="w-py" id="py-3" data-title="The logger is _ new__" data-stdin="3\nstart\nload\nquit" data-desc="Logger() always returns the same object. log(message) saves the message, and returns a list in the form of all ((() 1: start. Messages are written sequentially through a and b.">
+  <div class="w-py" id="py-3" data-title="1. Logger Singleton (__new__)" data-stdin="3\nstart\nload\nquit" data-desc="Logger() must always return one and the same object. log(xabar) stores a message, hammasi() returns a list in the form “1: start”. Messages are written alternately through a and b.">
   <script type="text/plain" class="kod">
 class Logger:
     _instance = None
@@ -1173,7 +1173,7 @@ for satr in Logger().hammasi():
     print(satr)
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="2. get_instance in the Java style" data-stdin="4\nset til en\nget til\nnew\nget ovoz" data-desc="Settings.get_instance() returns a single instance (created on first call). If the instance exists and is called directly to Settings ((), then RuntimeError ((Only through get_instance ((!)) should be discarded. Initial values: language=length, volume=70.">
+  <div class="w-py" id="py-4" data-title="2. Java-style get_instance()" data-stdin="4\nset til en\nget til\nnew\nget ovoz" data-desc="Sozlamalar.get_instance() returns the single instance (creating it on the first call). If Sozlamalar() is called directly when the instance already exists, raise RuntimeError(“Faqat get_instance() orqali!”). Initial values: til=uz, ovoz=70.">
   <script type="text/plain" class="kod">
 class Sozlamalar:
     _instance = None
@@ -1233,7 +1233,7 @@ for _ in range(int(input())):
             print("Xato:", e)
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="3 Simple Factory: the heroes" data-stdin="3\njangchi Aziz\nSEHRGAR Malika\najdar Rustam" data-desc="yarat(tur, ism) returns, regardless of the letter case of tur, a Jangchi (attack 12), Sehrgar (18) or Kamonchi (15) object; str(object) → «Aziz [Jangchi] hujum=12». Unknown type: ValueError(«Noma’lum tur: ajdar»).">
+  <div class="w-py" id="py-5" data-title="3. Simple Factory: heroes" data-stdin="3\njangchi Aziz\nSEHRGAR Malika\najdar Rustam" data-desc="yarat(tur, ism) returns, regardless of the letter case of tur, a Jangchi (attack 12), Sehrgar (18) or Kamonchi (15) object; str(object) → «Aziz [Jangchi] hujum=12». Unknown type: ValueError(«Noma’lum tur: ajdar»).">
   <script type="text/plain" class="kod">
 class Qahramon:
     hujum = 0
@@ -1289,7 +1289,7 @@ for _ in range(int(input())):
         print("Xato:", e)
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="4 . Registered factory: transport" data-stdin="4\navtobus 7\nmetro 12\ntaksi 4\nsamolyot 900" data-desc="TransportFabrika.royxat ((name, class) adds a new type, creates ((name)) returns an object (if not ValueError ((No transport: name)). Class rates: Bus 2000 soums (regardless of distance), Metro 2000, Taxi 5000 + 2500 × km. The driver registers the classes by himself.">
+  <div class="w-py" id="py-6" data-title="4. Registry-based factory: transport" data-stdin="4\navtobus 7\nmetro 12\ntaksi 4\nsamolyot 900" data-desc="TransportFabrika.royxat(nom, sinf) adds a new type, yarat(nom) returns an object (if there is none, ValueError(“Transport yo‘q: nom”)). Textbook fares: bus — 2000 soum (regardless of distance), metro — 2000, taxi — 5000 + 2500 × km. The driver code registers the classes itself.">
   <script type="text/plain" class="kod">
 class TransportFabrika:
     def __init__(self):
@@ -1346,7 +1346,7 @@ for _ in range(int(input())):
         print("Xato:", e)
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="5 . Factory Method: the documents" data-stdin="2\nrezyume Aziz\nhisobot Mart" data-desc="The abstract document class has the create_pages () method and factory output () method. Resume pages: Personal information, Experience, Skills; Report: Input, Results. Outputs () → Resume (Precious): 3 pages and each page is in the form of - name.">
+  <div class="w-py" id="py-7" data-title="5. Factory Method: documents" data-stdin="2\nrezyume Aziz\nhisobot Mart" data-desc="The abstract class Hujjat has a factory method yarat_sahifalar() and a ready-made method chiqar(). Pages of Rezyume: “Shaxsiy ma’lumot”, “Tajriba”, “Ko‘nikmalar”; of Hisobot: “Kirish”, “Natijalar”. chiqar() → “Rezyume (Aziz): 3 sahifa” and each page in the form “ - nom”.">
   <script type="text/plain" class="kod">
 from abc import ABC, abstractmethod
 
@@ -1404,7 +1404,7 @@ for _ in range(int(input())):
     turlar[t](nom).chiqar()
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="6. decorated by @ singleton" data-stdin="" data-desc="singleton ((cls) decorator finds the class: when a decorated name is called, it returns a single instance of that class (created with arguments from the first call). A separate instance for each class!">
+  <div class="w-py" id="py-8" data-title="6. The @singleton decorator" data-stdin="" data-desc="The singleton(cls) decorator “wraps” a class: calling the decorated name must return the single instance of that class (created with the arguments of the first call). A separate instance for each class!">
   <script type="text/plain" class="kod">
 def singleton(cls):
     pass
@@ -1461,7 +1461,7 @@ print(b2.url, b1.ulanishlar)
 print(k2.malumot["xp"])
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="7 . Cutting factory" data-stdin="5\ndaraxt yashil\ntosh kulrang\ndaraxt yashil\ndaraxt sariq\ntosh kulrang" data-desc="There are thousands of trees and rocks on the game map. Factory ShapeFabric.ol ((color, color) returns a previously created object for an identical (color, color) pair (the Flyweight idea). Type/Color -> #N (object serial number N ), at the end Created by: K, queries: S.">
+  <div class="w-py" id="py-9" data-title="7. Caching factory" data-stdin="5\ndaraxt yashil\ntosh kulrang\ndaraxt yashil\ndaraxt sariq\ntosh kulrang" data-desc="A game map has thousands of trees and stones. The factory ShaklFabrika.ol(tur, rang) must return the previously created object for the same (tur, rang) pair (the Flyweight idea). For every request print “tur/rang -> #N” (N is the object's serial number), and at the end “Yaratildi: K, so‘rovlar: S”.">
   <script type="text/plain" class="kod">
 class Shakl:
     soni = 0
@@ -1515,22 +1515,22 @@ print(f"Yaratildi: {Shakl.soni}, so‘rovlar: {f.sorovlar}")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>The constructor <code>public</code> remaining</td><td>Anywhere <code>new</code> Singleton is corrupted</td><td><code>private</code> the constructor</td></tr>
-    <tr><td>Simple lazy in a multi-threaded program <code>getInstance()</code></td><td>Rare, unrepeated double copy error</td><td><code>synchronized</code>, idiom of holder or enum</td></tr>
-    <tr><td>Double- checked locking <code>volatile</code> not available</td><td>Semi-constructed object may appear</td><td><code>private static volatile</code></td></tr>
-    <tr><td>Doing it all Singleton</td><td>The hidden global state, where tests interact with each other</td><td>In most cases , a single object is enough to transfer over the ID</td></tr>
-    <tr><td>Primary value in Python <code>__init__</code> in the</td><td>Each one <code>S()</code> state is restored on call</td><td>Change the value <code>__new__</code> give only the first time</td></tr>
-    <tr><td>Factory type unknown <code>null</code>/<code>None</code> returns the</td><td>The error will be NullPointerException later, somewhere else</td><td>Remove the explicit exception immediately</td></tr>
-    <tr><td>In-factory for new type <code>switch</code>edit each time</td><td>The OCP breaks down, and the factory swells.</td><td>Registry Factory or Factory Method</td></tr>
+    <tr><td>The constructor is left <code>public</code></td><td><code>new</code> anywhere — the Singleton is broken</td><td>A <code>private</code> constructor</td></tr>
+    <tr><td>A plain lazy <code>getInstance()</code> in a multithreaded program</td><td>A rare, unreproducible “two instances” bug</td><td><code>synchronized</code>, the holder idiom or enum</td></tr>
+    <tr><td>No <code>volatile</code> in double-checked locking</td><td>A half-built object may become visible</td><td><code>private static volatile</code></td></tr>
+    <tr><td>Making everything a Singleton</td><td>Hidden global state, tests affect each other</td><td>Often it is enough to pass one object through DI</td></tr>
+    <tr><td>The initial value in <code>__init__</code> in Python</td><td>The state is reset on every <code>S()</code> call</td><td>Set the value in <code>__new__</code>, only the first time</td></tr>
+    <tr><td>The factory returns <code>null</code>/<code>None</code> for an unknown type</td><td>The error surfaces later, elsewhere, as a NullPointerException</td><td>Throw a clear exception immediately</td></tr>
+    <tr><td>Editing the <code>switch</code> inside the factory every time there is a new type</td><td>OCP is violated, the factory bloats</td><td>A registry-based factory or Factory Method</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: workshop for heroes</h3>
+    <h3>Boss level: the heroes' workshop</h3>
     <p>Combine both patterns. <code>Sozlama</code> is a Singleton (<code>__new__</code>) with initial <code>koef = 1</code>. <code>Fabrika.royxat(nom)</code> is a class method that <b>returns a decorator</b>: it adds the class to the registry and returns it; <code>Fabrika.yarat(tur, ism)</code> creates an object or raises <code>ValueError(f"Noma’lum tur: {tur}")</code>. Hero attack = <code>base × Sozlama().koef</code> (when koef changes, the attack of existing heroes changes too). Commands: <code>yarat TUR ISM</code>, <code>koef K</code>, <code>jamoa</code>. <span class="xp">+60 XP</span></p>
-    <div class="w-py" id="py-10" data-title="The workshop of heroes" data-stdin="6\nyarat jangchi Aziz\nyarat sehrgar Malika\nyarat ajdar Rustam\njamoa\nkoef 2\njamoa" data-rows="20">
+    <div class="w-py" id="py-10" data-title="Hero workshop" data-stdin="6\nyarat jangchi Aziz\nyarat sehrgar Malika\nyarat ajdar Rustam\njamoa\nkoef 2\njamoa" data-rows="20">
     <script type="text/plain" class="kod">
 class Sozlama:
     _i = None
@@ -1662,43 +1662,43 @@ print("Sozlama yagona:", Sozlama() is Sozlama())
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What problem does Singleton solve? Give three real-life examples.</summary><p>Provides a single copy of the class and global access to it. Examples: configuration, logger, connection pool; in Java <code>Runtime.getRuntime()</code>.</p></details>
-    <details class="qa"><summary>What are the differences and advantages of active vs. passive initialization?</summary><p>Eager is created when the class is loaded (simple, safe, but also unnecessary); lazy on the first request (saves resources, but requires attention to high fluidity).</p></details>
-    <details class="qa"><summary>Why is a simple lazy Singleton dangerous in high-flow environments?</summary><p>Two streams simultaneously <code>instance == null</code> can both create objects (a state of being).</p></details>
-    <details class="qa"><summary>Why do you need a volatile in double-checked locking?</summary><p>Prevents a link from being visible to another stream (reordering) before the object is completely built.</p></details>
-    <details class="qa"><summary>What are the advantages of Enum Singleton?</summary><p>The JVM guarantees uniqueness, is safe for streams, and cannot be duplicated by serialization or reflection.</p></details>
-    <details class="qa"><summary>Explain the difference between Simple Factory and Factory Method.</summary><p>Simple Factory selects the class based on a single method parameter; Factory Method declares the parent abstract-generating method, determining its type by override of successors.</p></details>
-    <details class="qa"><summary>How does Factory simplify client code?</summary><p>The client only knows the interface, the name of specific classes and creation details (normalization, verification) are gathered in one place.</p></details>
-    <details class="qa"><summary>When does a singleton become an anti-sample?</summary><p>If you use it as a global variable, there are implicit correlations; the tests interact with each other because of generality, making them difficult to replace.</p></details>
+    <details class="qa"><summary>What problem does Singleton solve? Give three real-life examples.</summary><p>It ensures a class has a single instance and provides global access to it. Examples: configuration, logger, connection pool; in Java, <code>Runtime.getRuntime()</code>.</p></details>
+    <details class="qa"><summary>How do eager and lazy initialization differ, and what are their advantages?</summary><p>Eager — created when the class is loaded (simple and safe, but even if not needed); lazy — on the first request (saves resources, but multithreading needs care).</p></details>
+    <details class="qa"><summary>Why is a plain lazy Singleton dangerous in a multithreaded environment?</summary><p>Two threads may see <code>instance == null</code> as true at the same time and both create an object (a race condition).</p></details>
+    <details class="qa"><summary>Why is volatile needed in double-checked locking?</summary><p>It prevents the reference from becoming visible to another thread before the object is fully constructed (reordering).</p></details>
+    <details class="qa"><summary>What are the advantages of an enum Singleton?</summary><p>The JVM guarantees uniqueness, it is thread-safe, and a second instance cannot be created through serialization or reflection.</p></details>
+    <details class="qa"><summary>Explain the difference between Simple Factory and Factory Method.</summary><p>Simple Factory — one method chooses the class according to a parameter; Factory Method — the parent class declares an abstract creating method and the subclasses determine the type by overriding it.</p></details>
+    <details class="qa"><summary>How does a Factory simplify client code?</summary><p>The client knows only the interface; concrete class names and creation details (normalization, validation) are gathered in one place.</p></details>
+    <details class="qa"><summary>When does Singleton become an “anti-pattern”?</summary><p>When we use it as a global variable: hidden dependencies appear, tests affect each other through shared state, and replacement becomes difficult.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subjects of independent education in the science program are: <b>Implementing the Singleton Pattern</b> and <b>Implementing the Factory Pattern</b> In Java, depending on your choice: (1) Write the singleton in two different ways (e.g., holder and enum) and do a multi-stream test (<code>ExecutorService</code> 100 tasks with <code>getInstance()</code> 2) Write the corresponding Factory (Simple or Factory Method); 3) Draw a UML class diagram.</p>
+  <p>Independent work topics from the course syllabus: <b>“Implementing the Singleton Pattern”</b> and <b>“Implementing the Factory Pattern”</b> (4 hours each). In Java, according to your variant: (1) write a Singleton in two different ways (for example, holder and enum) and run a multithreaded test (have 100 tasks call <code>getInstance()</code> with <code>ExecutorService</code> and count the instances); (2) write a suitable Factory (Simple or Factory Method); (3) draw a UML class diagram.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Bank tizimi: Singleton — tranzaksiyalar jurnali; Factory — hisob turlari (jamg‘arma, joriy, valyuta).","Taksi xizmati: Singleton — tarif sozlamalari; Factory — avtomobil sinfi (ekonom, komfort, biznes).","Kutubxona: Singleton — katalog; Factory — nashr turlari (kitob, jurnal, elektron kitob).","Onlayn do‘kon: Singleton — savat xizmati; Factory — to‘lov usullari (Payme, Click, karta).","Mobil o‘yin: Singleton — ovoz menejeri; Factory — dushmanlar (goblin, ork, ajdar).","Universitet: Singleton — HEMIS ulanishi; Factory — foydalanuvchi rollari (talaba, o‘qituvchi, dekanat).","Logistika: Singleton — marshrut keshi; Factory — transport (yuk mashinasi, kema, samolyot) — Factory Method bilan.","Restoran: Singleton — buyurtmalar navbati; Factory — taomlar (osh, lag‘mon, somsa).","Bildirishnomalar: Singleton — sozlamalar; Factory — kanal (SMS, e-mail, Telegram).","Fayl eksporti: Singleton — eksport jurnali; Factory — format (CSV, JSON, XML).","Smart-uy: Singleton — markaziy kontroller; Factory — qurilmalar (chiroq, konditsioner, eshik qulfi).","Shaxmat: Singleton — o‘yin taxtasi; Factory — figuralar (piyoda, ot, fil, rux, farzin, shoh)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Singleton is true in two ways, single copy in a multi-stream test</td><td>2</td></tr>
-    <tr><td>Clear exception of unknown type via factory interface</td><td>1</td></tr>
-    <tr><td>UML class diagram matches the code</td><td>1</td></tr>
-    <tr><td>The code is clean, annotated, has a report and summary.</td><td>1</td></tr>
+    <tr><td>The Singleton is correct in both ways, and there is a single instance in the multithreaded test</td><td>2</td></tr>
+    <tr><td>The Factory works through an interface and throws a clear exception for an unknown type</td><td>1</td></tr>
+    <tr><td>The UML class diagram matches the code</td><td>1</td></tr>
+    <tr><td>The code is clean and commented, with a report and a conclusion</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>and Singleton</b>private constructor + static copy + getInstance ((): one object, the global input.</div>
-    <div><b>Other options</b>Eager, lazy+synchronized, DCL+volatile, holder, enum are selected depending on the context.</div>
-    <div><b>Status of race</b>A simple lazy singleton can create two copies in many streams.</div>
-    <div><b>Python is ...</b><code>__new__</code> or a decorator; the initial state is just in the first creation.</div>
-    <div><b>The Simple Factory</b>The class selection by parameter is in one place; the client only knows the interface.</div>
-    <div><b>Factory Method</b>Handing creation over to the successor classes; the shared algorithm is in the parent class.</div>
-    <div><b>Registry name</b>New type new entry, the factory code does not change (OCP).</div>
-    <div><b>Meyor</b>Don't use a singleton as the global variable; in most cases, ID is sufficient.</div>
+    <div><b>Singleton</b>private constructor + static instance + getInstance(): one object, global access.</div>
+    <div><b>Variants</b>Eager, lazy+synchronized, DCL+volatile, holder, enum — chosen according to context.</div>
+    <div><b>Race condition</b>A plain lazy Singleton can create two instances with multiple threads.</div>
+    <div><b>Python</b><code>__new__</code> or a decorator; initial state only on the first creation.</div>
+    <div><b>Simple Factory</b>Choosing a class by parameter is in one place; the client knows only the interface.</div>
+    <div><b>Factory Method</b>Creation is delegated to subclasses; the common algorithm is in the parent class.</div>
+    <div><b>Registry</b>A new type is a new entry, the factory code does not change (OCP).</div>
+    <div><b>Moderation</b>Don't use a Singleton in place of a global variable; DI is often enough.</div>
   </div>
 </section>
 <section class="final" id="natija">

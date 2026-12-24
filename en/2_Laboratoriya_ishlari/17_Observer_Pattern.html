@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/17_Observer_Pattern.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/17_Observer_Pattern.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/17_Observer_Pattern.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/17_Observer_Pattern.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/17_Observer_Pattern.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "oyd", "title": "Observer Pattern", "lead": "The Central Bank announced the dollar rate — in an instant banking apps, Telegram bots and SMS services show the new number. The Central Bank does not “know” each of them separately: they have simply <b>subscribed</b>. In this lab you will write the <b>Observer</b> pattern in Java by hand and with the standard <code>PropertyChangeSupport</code>, compare the push and pull models in an animation, then complete 7 tasks and a live football broadcast boss project in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain the Subject and Observer roles, attach/detach/notify actions", "you can implement the Observer pattern in Java via an interface and with java.beans.PropertyChangeSupport", "You can differentiate between push and pull models, as well as classic Observer and Publish/Subscribe (event bus)", "You can solve unsubscribe, re-subscribe and constant value pitfalls while you're reporting", "You can post a timeline of events to subscribe to by topic", "You can write Observer in Python and have it run automated tests"], "plan": ["Observer Pattern"], "file": "17_Observer_Pattern.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "oyd", "title": "Observer Pattern", "lead": "The Central Bank announced the dollar rate — in an instant banking apps, Telegram bots and SMS services show the new number. The Central Bank does not “know” each of them separately: they have simply <b>subscribed</b>. In this lab you will write the <b>Observer</b> pattern in Java by hand and with the standard <code>PropertyChangeSupport</code>, compare the push and pull models in an animation, then complete 7 tasks and a live football broadcast boss project in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the Subject and Observer roles and the attach/detach/notify operations", "implement the Observer pattern in Java via an interface and with java.beans.PropertyChangeSupport", "show the difference between the push and pull models and between the classic Observer and Publish/Subscribe (event bus)", "handle pitfalls such as unsubscribing during notification, duplicate subscription and an “unchanged value”", "write an event bus with subscription by topic", "write Observer in Python and pass automated tests"], "plan": ["Observer Pattern"], "file": "17_Observer_Pattern.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>Object-Oriented Programming Languages</span></a>
@@ -662,7 +662,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">17</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain the Subject and Observer roles, attach/detach/notify actions</li><li>you can implement the Observer pattern in Java via an interface and with java.beans.PropertyChangeSupport</li><li>You can differentiate between push and pull models, as well as classic Observer and Publish/Subscribe (event bus)</li><li>You can solve unsubscribe, re-subscribe and constant value pitfalls while you're reporting</li><li>You can post a timeline of events to subscribe to by topic</li><li>You can write Observer in Python and have it run automated tests</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Observer Pattern</li></ol></div></div><div class="pyto"><p>There's a bell on the tower of a castle, and the bellman doesn't know who hears it - it just rings. <b>the sender does not know the class of listeners</b>It's just the interface.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the Subject and Observer roles and the attach/detach/notify operations</li><li>implement the Observer pattern in Java via an interface and with java.beans.PropertyChangeSupport</li><li>show the difference between the push and pull models and between the classic Observer and Publish/Subscribe (event bus)</li><li>handle pitfalls such as unsubscribing during notification, duplicate subscription and an “unchanged value”</li><li>write an event bus with subscription by topic</li><li>write Observer in Python and pass automated tests</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Observer Pattern</li></ol></div></div><div class="pyto"><p>There is a bell in the castle tower. The bell ringer does not know who will hear it — he just rings. The baker, the guard and the herald each do what they need to do. That is the whole magic of Observer: <b>the notifier does not know the classes of the listeners</b>, only their interface.</p></div></section>
 <style>
   #a17-ps .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
   #a17-ps .ctl input[type=number]{width:110px;font:inherit;padding:4px 6px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
@@ -681,7 +681,7 @@ code{color:var(--accent)}
   .a17-svg .ln{stroke:var(--line-2);stroke-width:1.4;fill:none}
 </style>
 
-<div class="hook"><b class="q">What happens when you click on a YouTube ringtone?</b><p>You're added to the channel owner's list of "notifiable" people, and when a new video comes out, the channel goes through it from top to bottom, sending everyone a notification. This idea is so common in programming (GUI buttons, Excel formulas, React state, stock quotes) that it has been given its own name: <b>The Observer</b>.</p></div>
+<div class="hook"><b class="q">What happens when you tap the “bell” on YouTube?</b><p>You are added to the channel owner's “list of people to notify”. When a new video is released, the channel goes through the list from start to finish and sends each one a notification. The channel does not know what phone you have or how it shows the notification — that is your app's job. This idea appears so often in programming (GUI buttons, Excel formulas, React state, stock quotes) that it has its own name: <b>Observer</b>.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -702,71 +702,71 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About the lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p style="margin:0">Observer behaviour patterns are implemented in Java (manually and <code>java.beans</code> Compare push/pull models and the Publish/Subscribe approach, identify typical bugs, and create solutions that can be tested in Python.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">Computer; JDK 17+, IntelliJ IDEA (free mode) or VS Code; Python widgets on this page and the Obuna animator.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p style="margin:0">Implement the Observer behavioural pattern in Java (by hand and with the <code>java.beans</code> tools), compare the push/pull models and the Publish/Subscribe approach, identify typical errors and create testable solutions in Python.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">A computer; JDK 17+, IntelliJ IDEA (free mode) or VS Code; the Python (Pyodide) widgets and the “Subscription animator” on this page.</p></div>
   </div>
   <h3>Procedure</h3>
   <ol class="num-list">
-    <li>Read the theory note and draw a UML diagram in your notebook.</li>
-    <li>Example Task 1: Write the Currency Exchange Subject in Java and test it.</li>
-    <li>Try push and pull in the subscription animator; delete a subscriber, see who doesn't get it.</li>
-    <li>Sample assignment 2: <code>PropertyChangeSupport</code> Write a heroic follow-up to HP.</li>
+    <li>Read the theory notes and draw the UML scheme in your notebook.</li>
+    <li>Sample task 1: write the “Exchange rate” Subject in Java and check the output.</li>
+    <li>Try the push and pull modes in the subscription animator; remove a subscriber and watch who no longer gets the message.</li>
+    <li>Sample task 2: write hero HP monitoring with <code>PropertyChangeSupport</code>.</li>
     <li>In test cases, state the result in advance.</li>
-    <li>After completing 7 independent tasks and the Boss level in Python, <b>Checking out</b> and test it with the button.</li>
+    <li>Complete the 7 independent tasks and the Boss level in Python and test them with the <b>Check</b> button.</li>
     <li>Submit the report to the lesson post on Discord.</li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
     <li data-pts="1">Title: full name, group, lab work title and date</li>
-    <li data-pts="1">UML class diagram of the Observer (subject, observer interface with at least 2 concrete observers)</li>
-    <li data-pts="1">Currency rate Java code and console output (screenshot)</li>
-    <li data-pts="1">Example of PropertyChangeSupport and 3 differences between the push/pull models (table)</li>
-    <li data-pts="1">Python tasks and Boss results (screenshot of green tests), brief summary</li>
+    <li data-pts="1">UML class diagram of Observer (Subject, the Observer interface, at least 2 concrete observers)</li>
+    <li data-pts="1">Java code of “Exchange rate” and the console output (screenshot)</li>
+    <li data-pts="1">A PropertyChangeSupport example and 3 differences between the push and pull models (table)</li>
+    <li data-pts="1">Results of the Python tasks and the Boss (screenshot of green tests), a short conclusion</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
   <figure class="fig">
-    <svg class="a17-svg" viewBox="0 0 660 210" role="img" aria-label="The UML of the Observer">
+    <svg class="a17-svg" viewBox="0 0 660 210" role="img" aria-label="Observer UML">
       <rect class="bx" x="10" y="10" width="250" height="110" rx="8"/>
-      <text x="135" y="30" text-anchor="middle">Currency Course (Subject)</text>
+      <text x="135" y="30" text-anchor="middle">ValyutaKursi (Subject)</text>
       <path class="ln" d="M10 38 H260 M10 62 H260"/>
-      <text x="20" y="55">- observers: List&lt;KursKuzatuvchi&gt;</text>
-      <text x="20" y="80">+ subscribedBol (((k)</text><text x="20" y="96">+ subscription is not available</text><text x="20" y="112">+ setUsd ((the course) // notify</text>
+      <text x="20" y="55">- kuzatuvchilar: List&lt;KursKuzatuvchi&gt;</text>
+      <text x="20" y="80">+ obunaBol(k)</text><text x="20" y="96">+ obunaniBekorQil(k)</text><text x="20" y="112">+ setUsd(kurs)  // notify</text>
       <rect class="bx2" x="380" y="10" width="270" height="60" rx="8"/>
-      <text x="515" y="30" text-anchor="middle">interface Course Hosted</text>
-      <text x="390" y="55">+ updated ((currency, rate)</text>
-      <rect class="bx2" x="330" y="140" width="100" height="40" rx="8"/><text x="380" y="164" text-anchor="middle">Banking and Insurance</text>
-      <rect class="bx2" x="445" y="140" width="100" height="40" rx="8"/><text x="495" y="164" text-anchor="middle">This is Telegram</text>
-      <rect class="bx2" x="560" y="140" width="90" height="40" rx="8"/><text x="605" y="164" text-anchor="middle">SmsService is</text>
+      <text x="515" y="30" text-anchor="middle">«interface» KursKuzatuvchi</text>
+      <text x="390" y="55">+ yangilandi(valyuta, kurs)</text>
+      <rect class="bx2" x="330" y="140" width="100" height="40" rx="8"/><text x="380" y="164" text-anchor="middle">BankIlovasi</text>
+      <rect class="bx2" x="445" y="140" width="100" height="40" rx="8"/><text x="495" y="164" text-anchor="middle">TelegramBot</text>
+      <rect class="bx2" x="560" y="140" width="90" height="40" rx="8"/><text x="605" y="164" text-anchor="middle">SmsXizmat</text>
       <path class="ln" d="M260 40 H380"/><text class="sm" x="270" y="34">1 → *</text>
       <path class="ln" stroke-dasharray="5 4" d="M380 140 V110 H515 V70 M495 140 V110 M605 140 V110 H515"/>
-      <text class="sm" x="135" y="150" text-anchor="middle">Subject only knows the interface:</text>
-      <text class="sm" x="135" y="166" text-anchor="middle">for (k: observers) has been updated</text>
+      <text class="sm" x="135" y="150" text-anchor="middle">The Subject knows only the interface:</text>
+      <text class="sm" x="135" y="166" text-anchor="middle">for (k : kuzatuvchilar) k.yangilandi(...)</text>
     </svg>
-    <figcaption><b>Figure 17.1 is shown below.</b> A class diagram of the Observer pattern. Straight lines interface realization</figcaption>
+    <figcaption><b>Figure 17.1.</b> Class diagram of the Observer pattern. Dashed lines — implementing an interface (realization).</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Table 17.1 Classic Observer and Publish/Subscribe</div>
-  <table><thead><tr><th>Criterion</th><th>The Observer</th><th>Publish / Subscribe</th></tr></thead><tbody>
-    <tr><td>Who knows who?</td><td>Subject stores a list of observers (via the interface)</td><td>Both the publisher and subscriber know only the broker</td></tr>
-    <tr><td>Subscribe to what?</td><td>To a specific object</td><td>To topic or event type</td></tr>
-    <tr><td>Execution</td><td>Usually synchronous, in one process.</td><td>Frequently asynchronous, even on different servers (Kafka, RabbitMQ)</td></tr>
-    <tr><td>Java example</td><td>Swing <code>addActionListener</code>, <code>PropertyChangeSupport</code></td><td>The Spring <code>ApplicationEventPublisher</code>, JMS, Kafka</td></tr>
+  <div class="table-wrap"><div class="cap">Table 17.1. Classic Observer and Publish/Subscribe</div>
+  <table><thead><tr><th>Criterion</th><th>Observer</th><th>Publish/Subscribe</th></tr></thead><tbody>
+    <tr><td>Who knows whom?</td><td>The Subject keeps a list of observers (through an interface)</td><td>Both publisher and subscriber know only the intermediary (bus/broker)</td></tr>
+    <tr><td>What do you subscribe to?</td><td>A specific object</td><td>A topic or event type</td></tr>
+    <tr><td>Execution</td><td>Usually synchronous, within one process</td><td>Often asynchronous, even across different servers (Kafka, RabbitMQ)</td></tr>
+    <tr><td>Example in Java</td><td>Swing <code>addActionListener</code>, <code>PropertyChangeSupport</code></td><td>Spring <code>ApplicationEventPublisher</code>, JMS, Kafka</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Out of date API</span><p>In Java <code>java.util.Observable</code> class and <code>java.util.Observer</code> They have an interface, but they don't <b>Deprecated since Java 9</b> (obsolete): Observable class (not an interface), so a subject that inherits from another class cannot use it, the message order and security of streams are undefined. <code>java.beans.PropertyChangeSupport</code> or reactive flows (<code>java.util.concurrent.Flow</code>) is recommended .</p></div>
+  <div class="callout warn"><span class="ct">Outdated API</span><p>Java has the <code>java.util.Observable</code> class and the <code>java.util.Observer</code> interface, but they have been <b>deprecated since Java 9</b>: Observable is a class (not an interface), so a Subject that already inherits another class cannot use it, and notification order and thread safety are not defined. Instead, use your own interface, <code>java.beans.PropertyChangeSupport</code> or reactive streams (<code>java.util.concurrent.Flow</code>).</p></div>
 </section>
 
 <section class="sec" data-toc="Observer Pattern" data-sub="Lab 17">
   <h2>Observer Pattern</h2>
-  <p class="lead-p">Two sample tasks: first, using Observer manually (with our own interface), then with the built-in tool from the Java Standard Library, and in between an animator that shows subscriptions live.</p>
+  <p class="lead-p">Two sample tasks: first Observer by hand (with our own interface), then with a ready-made tool from the Java standard library. In between — an animator that shows subscriptions “live”.</p>
 
-  <h3>Model assignment 1 . Currency rate and its observers</h3>
+  <h3>Sample task 1. The exchange rate and its observers</h3>
   <ol class="steps">
-    <li><div class="st-title">The interface of the Observer</div><p><code>interface KursKuzatuvchi { void yangilandi(String valyuta, int kurs); }</code> — a single method, so it can also be written with a lambda.</p></li>
-    <li><div class="st-title">Subject name</div><p><code>ValyutaKursi</code>: <code>List&lt;KursKuzatuvchi&gt;</code>, <code>obunaBol</code>, <code>obunaniBekorQil</code>. <code>setUsd()</code> It changes the state and informs everyone (push).</p></li>
-    <li><div class="st-title">Fixed value</div><p>We won't send messages if the course is the same as before. Otherwise, subscribers will receive spam.</p></li>
-    <li><div class="st-title">Followers</div><p>A banking app, a Telegram bot (which remembers the previous rate and shows up/down) and an SMS alert in lambda format.</p></li>
+    <li><div class="st-title">The Observer interface</div><p><code>interface KursKuzatuvchi { void yangilandi(String valyuta, int kurs); }</code> — a single method, so it can also be written with a lambda.</p></li>
+    <li><div class="st-title">Subject</div><p><code>ValyutaKursi</code>: <code>List&lt;KursKuzatuvchi&gt;</code>, <code>obunaBol</code>, <code>obunaniBekorQil</code>. <code>setUsd()</code> changes the state and notifies everyone (push).</p></li>
+    <li><div class="st-title">An unchanged value</div><p>If the rate equals the previous one, we send no message. Otherwise subscribers get “spam”.</p></li>
+    <li><div class="st-title">Observers</div><p>A banking app, a Telegram bot (remembers the previous rate and shows the rise/fall) and an SMS alert as a lambda.</p></li>
   </ol>
   <pre class="code" data-lang="java"><span class="code-cap">KursDemo.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
 <span class="tk">import</span> java.util.<span class="tb">List</span>;
@@ -821,32 +821,32 @@ code{color:var(--accent)}
         markaziyBank.setUsd(<span class="tn">12880</span>);
     }
 }</pre>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Java CourseDemo.java is not supported &amp;&amp; Java courseDemo</span></div><pre>[Bank] 1 USD = 12850 so'm
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac KursDemo.java &amp;&amp; java KursDemo</span></div><pre>[Bank] 1 USD = 12850 so'm
 [Bot] USD: 12850
 [Bank] 1 USD = 12930 so'm
 [Bot] USD: 12930 (+)
 [SMS] Diqqat! USD 12900 dan oshdi
 [Bot] USD: 12880 (-)</pre></div>
-  <p>The Second <code>setUsd(12850)</code> nothing was issued (price unchanged); the cancelled bank did not receive the last message. Courses Conditional numbers for a case study.</p>
+  <p>The second <code>setUsd(12850)</code> printed nothing (the value did not change); the bank, which had unsubscribed, did not get the last message. The rates are made-up figures for the teaching example.</p>
 
-  <h3>Simulator: the animator of subscriptions</h3>
-  <p>On the left is Subject (Central Bank), on the right are Observers. Enter a course and click Publish: message will be sent to each subscriber. Click the observer, cancel the subscription. <b>The Pull</b> in the mode, Subject just says "changed" and each observer asks for a value compare arrows.</p>
+  <h3>Simulator: subscription animator</h3>
+  <p>On the left — the Subject (the Central Bank), on the right — the observers. Enter a rate and press “Announce”: the message “flies” to each subscriber. Click an observer to unsubscribe it. In <b>Pull</b> mode the Subject only says “I changed” and each observer asks for the value itself — compare the number of arrows.</p>
   <div class="card" id="a17-ps">
     <div class="ctl">
-      <label>The course: <input type="number" class="a17-k" value="12930" step="10"></label>
-      <button class="btn sm primary a17-pub" type="button">Notify the user</button>
+      <label>Rate: <input type="number" class="a17-k" value="12930" step="10"></label>
+      <button class="btn sm primary a17-pub" type="button">Announce (notify)</button>
       <label><input type="radio" name="a17-m" value="push" checked> push</label>
       <label><input type="radio" name="a17-m" value="pull"> pull</label>
     </div>
     <div class="ctl">
-      <span>Subscribe to:</span>
+      <span>Subscribe:</span>
       <button class="btn sm a17-add" type="button" data-t="Bank ilovasi">Banking app</button>
       <button class="btn sm a17-add" type="button" data-t="Telegram bot">Telegram bot</button>
       <button class="btn sm a17-add" type="button" data-t="SMS xizmati">SMS service</button>
       <button class="btn sm a17-add" type="button" data-t="Grafik">Chart</button>
-      <button class="btn sm a17-add" type="button" data-t="Hamyon">The Wallet</button>
+      <button class="btn sm a17-add" type="button" data-t="Hamyon">Wallet</button>
     </div>
-    <svg viewBox="0 0 600 300" class="a17-sv" role="img" aria-label="Subscription animator is"></svg>
+    <svg viewBox="0 0 600 300" class="a17-sv" role="img" aria-label="Subscription animator"></svg>
     <div class="log a17-log">The log is empty.</div>
   </div>
   <script>
@@ -890,16 +890,16 @@ code{color:var(--accent)}
     obs=[{t:'Banking app',v:null},{t:'Telegram bot',v:null},{t:'SMS service',v:null}]; chiz();
   })();
   </script>
-  <div class="table-wrap"><div class="cap">Table 17.2 Push and pull models</div>
-  <table><thead><tr><th></th><th>Push</th><th>The Pull</th></tr></thead><tbody>
-    <tr><td>Content of the message</td><td>Changed data itself</td><td>Only Modified and link to Subject</td></tr>
-    <tr><td>Advantage</td><td>Quick, the observer doesn't have to know the subject</td><td>The observer gets only what he needs; the interface remains unchanged</td></tr>
-    <tr><td>Drawback</td><td>Overloaded data, interface changes frequently</td><td>Additional referrals; the observer is linked to the Subject</td></tr>
+  <div class="table-wrap"><div class="cap">Table 17.2. Push and pull models</div>
+  <table><thead><tr><th></th><th>Push</th><th>Pull</th></tr></thead><tbody>
+    <tr><td>Message content</td><td>The changed data itself</td><td>Only “I changed” and a reference to the Subject</td></tr>
+    <tr><td>Advantage</td><td>Fast, the observer does not have to know the Subject</td><td>The observer takes only what it needs; the interface does not change</td></tr>
+    <tr><td>Drawback</td><td>Unnecessary data may be sent, the interface changes often</td><td>Extra calls; the observer is tied to the Subject</td></tr>
     <tr><td>Example</td><td><code>yangilandi("USD", 12930)</code></td><td><code>yangilandi(stansiya)</code> → <code>stansiya.getHarorat()</code></td></tr>
   </tbody></table></div>
 
-  <h3>Example assignment 2 PropertyChangeSupport is ready Observer</h3>
-  <p>The Java <code>java.beans</code> The package has a ready, trusted implementation of Observer. It maintains the list of observers and <b>does not send a message if the old and new values are equal</b>.</p>
+  <h3>Sample task 2. PropertyChangeSupport — a ready-made Observer</h3>
+  <p>Java's <code>java.beans</code> package has a ready-made, reliable implementation of Observer. It maintains the list of observers itself and <b>sends no notification if the old and new values are equal</b>.</p>
   <pre class="code" data-lang="java"><span class="code-cap">HpDemo.java</span><span class="tk">import</span> java.beans.<span class="tb">PropertyChangeListener</span>;
 <span class="tk">import</span> java.beans.<span class="tb">PropertyChangeSupport</span>;
 
@@ -929,11 +929,11 @@ code{color:var(--accent)}
         q.zarbaOl(<span class="tn">10</span>);                             <span class="tc">// 0 -&gt; 0: xabar yo'q</span>
     }
 }</pre>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Java is not supported . &amp;&amp; Java is not supported .</span></div><pre>hp: 100 -&gt; 70
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac HpDemo.java &amp;&amp; java HpDemo</span></div><pre>hp: 100 -&gt; 70
 hp: 70 -&gt; 0
 O'yin tugadi!</pre></div>
-  <p>The same idea in Python: <code>@property</code> When the value of a setter changes, it calls out to observers. <code>_kuzatuvchilar</code> monitor the list and order of calls.</p>
-  <div class="w-py" id="py-1" data-title="Python: monitored feature" data-trace>
+  <p>The same idea in Python: the <code>@property</code> setter calls the observers when the value changes. Step through it and watch the <code>_kuzatuvchilar</code> list and the order of calls.</p>
+  <div class="w-py" id="py-1" data-title="Python: an observable property" data-trace>
   <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self):
@@ -980,9 +980,9 @@ q.hp -= 10
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">The 7 tasks are easy → hard. Don't change the driver code, just write the class and method you want to use. <code>input()</code> You're not invited.</p>
+  <p class="lead-p">7 tasks from easy to hard. Don't change the driver code, write only the required classes and methods. <code>input()</code> without a prompt.</p>
 
-  <div class="w-py" id="py-2" data-title="1 . Telegram channel" data-stdin="6\nobuna Aziz\nobuna Malika\nobuna Aziz\npost Dars 9:00 da\nbekor Aziz\npost Lab topshirildi" data-desc="Channel: subscribed(o) ignores repeat subscriptions; void(o) passes unsubscribes without error; post(text) invokes each subscriber's update ((channel_name, text) method in the subscription order.">
+  <div class="w-py" id="py-2" data-title="1. Telegram channel" data-stdin="6\nobuna Aziz\nobuna Malika\nobuna Aziz\npost Dars 9:00 da\nbekor Aziz\npost Lab topshirildi" data-desc="Kanal: obuna(o) ignores a repeated subscription; bekor(o) also silently skips someone who is not subscribed; post(matn) calls each subscriber's yangilash(kanal_nomi, matn) method in subscription order.">
   <script type="text/plain" class="kod">
 class Kanal:
     def __init__(self, nom):
@@ -1045,7 +1045,7 @@ for _ in range(int(input())):
         k.obuna(o) if buyruq == "obuna" else k.bekor(o)
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="2 . Weather station (pull)" data-stdin="4\n18\n24\n21\n9" data-desc="The station.algorithm stores the temperature and invokes the observers' update (station) method (pull: the value is obtained from the station.temperature itself). The statistic returns min=.. max=.. mean=.. after each measurement (with an average accuracy of 1 room).">
+  <div class="w-py" id="py-3" data-title="2. Weather station (pull)" data-stdin="4\n18\n24\n21\n9" data-desc="Stansiya.olchov(t) stores the temperature and calls the observers' yangilash(stansiya) method (pull: the observer takes the value from stansiya.harorat itself). Statistika prints “min=.. max=.. o‘rtacha=..” after each measurement (the average to 1 decimal place).">
   <script type="text/plain" class="kod">
 class Stansiya:
     def __init__(self):
@@ -1105,7 +1105,7 @@ for _ in range(int(input())):
     s.olchov(int(input()))
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="3 . The chain of events (Pub / Sub)" data-stdin="4\npub buyurtma 1001\npub tolov 1001\npub buyurtma 1002\npub chegirma 5" data-desc="Shina.sub ((topic, f) subscribes to the topic; a function that subscribes to the * topic receives ALL messages. pub (theme, information) first calls subscribers of this topic and then * subscribers in the form f (topic, information), returning how many subscribers it has reached.">
+  <div class="w-py" id="py-4" data-title="3. Event bus (Pub/Sub)" data-stdin="4\npub buyurtma 1001\npub tolov 1001\npub buyurtma 1002\npub chegirma 5" data-desc="Shina.sub(mavzu, f) — subscribe to a topic; a function subscribed to the “*” topic receives ALL messages. pub(mavzu, malumot) first calls the subscribers of this topic, then the “*” subscribers, as f(mavzu, malumot), and returns how many subscribers it reached. For a message with no subscribers the driver prints “(hech kim olmadi)”.">
   <script type="text/plain" class="kod">
 class Shina:
     def __init__(self):
@@ -1154,7 +1154,7 @@ for _ in range(int(input())):
         print("(hech kim olmadi)")
   </script></div>
 
-  <div class="w-py" id="py-5" data-bug data-title="4 . One-time subscriber (bug hunt)" data-stdin="3" data-desc="once (f) will cancel itself after the first message, but now the next one won't get the first message. Run it, find out why and fix (2 errors).">
+  <div class="w-py" id="py-5" data-bug data-title="4. One-time subscriber (bug hunt)" data-stdin="3" data-desc="An observer added with once(f) unsubscribes itself after the first message. But right now the observer after it DOES NOT RECEIVE the first message. Run it, find the cause and fix it (2 errors).">
   <script type="text/plain" class="kod">
 class Subject:
     def __init__(self):
@@ -1208,7 +1208,7 @@ for i in range(1, int(input()) + 1):
 s.off(print)
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="5. Calculator: one model, two views (MVC)" data-stdin="6\n+\n+\n+\n-\nreset\n-" data-desc="The model (calculator) value is in the range 0..10. + and - change the value (does not go out of bounds), reset 0. Views are only reported when the value actually changes. SonView: Son: x, BarView: [##.......] (x ta # and 10-x points).">
+  <div class="w-py" id="py-6" data-title="5. Counter: one model, two views (MVC)" data-stdin="6\n+\n+\n+\n-\nreset\n-" data-desc="The value of the model (Hisoblagich) is in the range 0..10. “+” and “-” change the value (it does not go beyond the limits), “reset” sets 0. The views are notified only when the value really changes. SonView: “Son: x”, BarView: “[###.......]” (x # marks and 10-x dots).">
   <script type="text/plain" class="kod">
 class Hisoblagich:
     def __init__(self):
@@ -1272,7 +1272,7 @@ for _ in range(int(input())):
     amal[input()]()
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="6 . Exchange warning (crossing the border)" data-stdin="6\n95\n101\n104\n99\n100\n120" data-desc="The price of the stock changes; Alert ((boundary) only tells you WHEN the price has BECOME OVER THE LIMIT: from below (≤ boundary) to above (> boundary) number: boundary is over X (price) , from above to below nom: boundary is under X (price).">
+  <div class="w-py" id="py-7" data-title="6. Stock alert (crossing a threshold)" data-stdin="6\n95\n101\n104\n99\n100\n120" data-desc="The share price changes; Ogohlantiruvchi(chegara) reports only when the price CROSSES the threshold: from below (≤ chegara) upwards (> chegara) — “nom: chegara X dan oshdi (narx)”, from above downwards — “nom: chegara X dan tushdi (narx)”. The initial price is 100.">
   <script type="text/plain" class="kod">
 class Aksiya:
     def __init__(self, narx):
@@ -1327,7 +1327,7 @@ for _ in range(int(input())):
     a.yangi_narx(int(input()))
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="7 . Resistant to failure Subject" data-stdin="2" data-desc="The second of the three monitors always throws an exception. Subject.notify(x) should call each monitor in try/except: if false [error] NOM: issue a message and not stop the others; return the number of successful calls at the end. Monitor name function name (f.__name__).">
+  <div class="w-py" id="py-8" data-title="7. A fault-tolerant Subject" data-stdin="2" data-desc="Of three observers the second always throws an exception. Subject.notify(x) must call each observer inside try/except: on an error it prints “[xato] NOM: xabar” and does not stop the rest; at the end it returns the number of successful calls. The observer's name is the function name (f.__name__).">
   <script type="text/plain" class="kod">
 class Subject:
     def __init__(self):
@@ -1380,13 +1380,13 @@ for i in range(1, int(input()) + 1):
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Change the list during notification</td><td>Java: ConcurrentModificationException; Python: the observer is silenced</td><td>Rotate over the copy or <code>CopyOnWriteArrayList</code></td></tr>
-    <tr><td>Subscribe again</td><td>Two reactions to the same event (two SMS, two payments)</td><td>Check before joining or set</td></tr>
-    <tr><td>Do not cancel subscription</td><td>Lapsed listener: a closed window will still send messages</td><td>Closed <code>remove...Listener</code>weak references , if needed</td></tr>
-    <tr><td>Send message even if the value is not changed</td><td>Redrawing too much, spam, sometimes endless loop</td><td><code>if (eski != yangi)</code> PropertyChangeSupport does this automatically</td></tr>
-    <tr><td>Change Subject in the Browser</td><td>Cascading of messages, infinite recursion</td><td>Protect against re-entry or queue an event</td></tr>
-    <tr><td>Exception of one observer</td><td>No messages to other observers</td><td>Each call <code>try/catch</code> wrap with</td></tr>
-    <tr><td><code>java.util.Observable</code>use of</td><td>Deprecated API, legacy restriction</td><td>Use your own interface or <code>PropertyChangeSupport</code></td></tr>
+    <tr><td>Changing the list during notification</td><td>Java: ConcurrentModificationException; Python: an observer is silently skipped</td><td>Iterate over a copy or use <code>CopyOnWriteArrayList</code></td></tr>
+    <tr><td>Repeated subscription</td><td>Reacting twice to one event (two SMS messages, two payments)</td><td>Check before adding, or use a set</td></tr>
+    <tr><td>Not unsubscribing</td><td>A memory leak (lapsed listener): a closed window keeps living and receiving messages</td><td><code>remove...Listener</code> on closing; weak references if needed</td></tr>
+    <tr><td>Sending a message even when the value has not changed</td><td>Unnecessary redrawing, “spam”, sometimes an infinite loop</td><td><code>if (eski != yangi)</code> — PropertyChangeSupport does this itself</td></tr>
+    <tr><td>Changing the Subject inside an observer</td><td>A cascade of messages, infinite recursion</td><td>Guard against re-entry or queue the event</td></tr>
+    <tr><td>An exception in one observer</td><td>The remaining observers get no message</td><td>Wrap each call in <code>try/catch</code></td></tr>
+    <tr><td>Using <code>java.util.Observable</code></td><td>A deprecated API, the inheritance restriction</td><td>Your own interface or <code>PropertyChangeSupport</code></td></tr>
   </tbody></table></div>
 </section>
 
@@ -1394,8 +1394,8 @@ for i in range(1, int(input()) + 1):
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: live football broadcast</h3>
-    <p>The Super League game is live. <code>Match</code> Subject to subscribe to: <code>obuna(tur, f)</code>, <code>xabar(tur, malumot)</code> subscribers of the same type, then <code>"*"</code> subscribers <code>f(malumot)</code> It's called the "C" word. <code>Tablo</code> called (<code>__call__</code>) observer: updating the score at each goal, <code>Tablo: UY x:y MEHMON</code> Bot and stats are ready. First row is the teams, then n events: <code>gol JAMOA O‘YINCHI DAQIQA</code>, <code>sariq …</code>, <code>qizil …</code>, <code>tugadi</code>. <span class="xp">+ 60 XP</span></p>
-    <div class="w-py" id="py-9" data-title="Live broadcast of football" data-stdin="Paxtakor Nasaf\n5\ngol Paxtakor Aliyev 23\nsariq Nasaf Rahimov 40\ngol Nasaf Ergashev 55\nqizil Nasaf Rahimov 71\ntugadi" data-rows="22">
+    <p>A Super League match is live. <code>Match</code> is a Subject with topic-based subscription: <code>obuna(tur, f)</code>; <code>xabar(tur, malumot)</code> calls first the subscribers of that type, then the <code>"*"</code> subscribers, with <code>f(malumot)</code>. <code>Tablo</code> is a callable (<code>__call__</code>) observer: at each goal it updates the score and prints <code>Tablo: UY x:y MEHMON</code>. The bot and the statistics are ready. The first line holds the teams, then n events: <code>gol JAMOA O‘YINCHI DAQIQA</code>, <code>sariq …</code>, <code>qizil …</code>, <code>tugadi</code>. <span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-9" data-title="Live football broadcast" data-stdin="Paxtakor Nasaf\n5\ngol Paxtakor Aliyev 23\nsariq Nasaf Rahimov 40\ngol Nasaf Ergashev 55\nqizil Nasaf Rahimov 71\ntugadi" data-rows="22">
     <script type="text/plain" class="kod">
 class Match:
     def __init__(self, uy, mehmon):
@@ -1516,42 +1516,42 @@ for _ in range(int(input())):
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What problem does the Observer pattern solve?</summary><p>Automatically notifying multiple objects associated with an object when its state changes, regardless of their class.</p></details>
-    <details class="qa"><summary>Describe the three basic actions of a subject.</summary><p>attach , detach , notify all subscribers .</p></details>
-    <details class="qa"><summary>Compare push and pull models.</summary><p>Push information is sent with the message (quick, but can be redundant); pull the observer requests the desired information itself (flexible, but additional referral).</p></details>
-    <details class="qa"><summary>Why is java.util. Observable deprecated ?</summary><p>It's a class (not an interface) inheritance constraint; the message order and security of streams are undefined, the event model is very simple.</p></details>
-    <details class="qa"><summary>What's the problem with a "Lapsed listener"?</summary><p>An unsubscribed observer will remain in the Subject list, and even if unneeded, they won't be erased from memory and will continue to receive messages.</p></details>
-    <details class="qa"><summary>How do you solve the problem of unsubscribing during a notification?</summary><p>Rotate over a copy of the watchlist or use CopyOnWriteArrayList.</p></details>
-    <details class="qa"><summary>What is the relationship between Observer and Swing event model?</summary><p>Swing components are Subject, listeners Observer; <code>addActionListener</code> attach, the button is pressed notify.</p></details>
-    <details class="qa"><summary>How is Observer used in MVC?</summary><p>Model Subject, Views Observers: All views are automatically updated when the model changes.</p></details>
+    <details class="qa"><summary>What problem does the Observer pattern solve?</summary><p>Automatically notifying many dependent objects when one object's state changes, without tying it to their classes.</p></details>
+    <details class="qa"><summary>Name the three main operations of the Subject.</summary><p>attach (subscribe), detach (unsubscribe), notify (inform all subscribers).</p></details>
+    <details class="qa"><summary>Compare the push and pull models.</summary><p>Push — the data is sent with the message (fast, but may be excessive); pull — the observer asks for the data it needs (flexible, but an extra call).</p></details>
+    <details class="qa"><summary>Why was java.util.Observable deprecated?</summary><p>It is a class (not an interface), which restricts inheritance; notification order and thread safety are not defined, and the event model is very primitive. It has been marked as deprecated since Java 9.</p></details>
+    <details class="qa"><summary>What is the “lapsed listener” problem?</summary><p>An observer that never unsubscribed stays in the Subject's list, is not removed from memory even though it is no longer needed, and keeps receiving messages.</p></details>
+    <details class="qa"><summary>How do you solve the problem of unsubscribing during notification?</summary><p>Iterate over a copy of the observer list or use CopyOnWriteArrayList.</p></details>
+    <details class="qa"><summary>How is Observer related to the Swing event model?</summary><p>Swing components are the Subject, listeners are the Observers; <code>addActionListener</code> is attach, a button click is notify.</p></details>
+    <details class="qa"><summary>How is Observer used in MVC?</summary><p>The Model is the Subject, the Views are observers: when the model changes, all views update automatically.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Support for the Observer Pattern</b> (4 hours). Create a Subject and at least 3 different observers (one of which should be lambda) in Java, depending on your choice. Requirements: protection from repeat subscriptions, error-free unsubscription during messages, no message if the value does not change, an observer exception that doesn't affect others. Bonus: performing the same task <code>PropertyChangeSupport</code> Rewrite it with .</p>
+  <p>Independent work topic from the course syllabus: <b>“Applying the Observer Pattern”</b> (4 hours). In Java, according to your variant, create a Subject and at least 3 different observers (one of them a lambda). Requirements: protection against repeated subscription, error-free unsubscribing during notification, no notification if the value does not change, an observer's exception must not affect the others. Bonus: rewrite the same task with <code>PropertyChangeSupport</code>.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Currency rates: a banking app, an exchange rate table, SMS when there are sharp fluctuations.","Weather station: current screen, daily statistics, warning of \"expected rain\".","Onlayn auksion: lot narxi; ishtirokchilar, raqobatchi oshirganda bildirishnoma, auksion tarixi jurnali.","Student ratings (HEMIS): notification to the student, parents and dean's office when a grade is given (separately for low grades).","Delivery: the status of an order (received, on its way, delivered) customer, courier, operator.","The football live count: the scoreboard, statistics, push-notification service.","A smart home: a thermometer, an air conditioner, heating, and a mobile app.","Stock: Alert when the stock price crosses a threshold, graph, portfolio value.","The game: the hero HP health panel, sound effects, game over window.","The library: book returned next reader, catalog, statistics.","Bus tracking: the bus is approaching a stop stop table, app, dispatcher.","YouTube channel: new video subscribers, recommendation system and analytics"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Works correctly through the Subject and 3 Observer interfaces</td><td>2</td></tr>
-    <tr><td>Re-subscribe, unsubscribe during message, fixed value issues resolved</td><td>1</td></tr>
-    <tr><td>Supervisor exception will not stop others</td><td>1</td></tr>
-    <tr><td>UML diagram, clean code and report</td><td>1</td></tr>
+    <tr><td>The Subject and 3 observers work correctly through an interface</td><td>2</td></tr>
+    <tr><td>Repeated subscription, unsubscribing during notification and unchanged values are handled</td><td>1</td></tr>
+    <tr><td>An observer's exception does not stop the others</td><td>1</td></tr>
+    <tr><td>A UML diagram, clean code and a report</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>One to many</b>All subscribers are automatically notified when the subject status changes.</div>
-    <div><b>Empty link</b>Subject only knows the interface; new observer new class, old code remains unchanged.</div>
-    <div><b>Push and pull</b>Whether to send data or request it from the observer.</div>
-    <div><b>Java tools</b>The interface itself is PropertyChangeSupport; java.util. Observable deprecated</div>
-    <div><b>Published</b>The mediator is a subscriber to the thread and topic; the parties do not know each other.</div>
-    <div><b>The Traps</b>Changes during iteration, repeat subscriptions, unsubscribed subscriptions, and exceptions.</div>
-    <div><b>Anywhere</b>Swing audiences, MVC, currency exchange rates, live broadcasts the same idea.</div>
+    <div><b>One-to-many</b>When the Subject's state changes, all subscribers are notified automatically.</div>
+    <div><b>Loose coupling</b>The Subject knows only the interface; a new observer is a new class, old code does not change.</div>
+    <div><b>Push and pull</b>Sending the data, or the observer asking for it itself.</div>
+    <div><b>Java tools</b>Your own interface, PropertyChangeSupport; java.util.Observable is deprecated.</div>
+    <div><b>Pub/Sub</b>An intermediary bus and topic-based subscription; the parties do not know each other.</div>
+    <div><b>Pitfalls</b>Modifying during iteration, repeated subscription, forgotten unsubscription, exceptions.</div>
+    <div><b>Everywhere</b>Swing listeners, MVC, exchange rates, live broadcasts — one idea.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/08_Exception_Handling.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/08_Exception_Handling.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/08_Exception_Handling.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/08_Exception_Handling.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/08_Exception_Handling.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "oyd", "title": "Exception Handling", "lead": "Вы хотите отправить другу 50 000 сумов через Payme, а на карте только 30 000. Приложение не закрывается — оно сообщает «Недостаточно средств» и продолжает работать. Механизм, позволяющий «переварить» неожиданную ситуацию без падения программы, — <b>обработка исключений (exception handling)</b>. На этом уроке вы узнаете, как в Java «бросаются» ошибки, как они передаются по стеку вызовов вызывающим, как их ловят и почему <code>finally</code> выполняется всегда.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете объяснить , что такое исключение и как оно превышает возврат ошибочных кодов", "Вы можете правильно использовать ключевые слова try, catch, finally, throw и throws", "Вы сможете предсказать, какой метод поймает исключение, наблюдая за его распространением в стеке вызовов.", "Вы можете объяснить иерархию Throwable, разницу между проверенными и неуправленными исключениями и правило компилятора catch or declare", "Вы можете создать свой собственный класс исключений и поместить в него дополнительную информацию", "Вы можете попробовать в браузере, сравнив механизмы Java с try/except/else/finally и raise конструкциями Python"], "plan": ["Изучаются механизмы обнаружения и обработки ошибок", "Объясняет классы исключений и функции блока finally"], "file": "08_Exception_Handling.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "oyd", "title": "Exception Handling", "lead": "Вы хотите отправить другу 50 000 сумов через Payme, а на карте только 30 000. Приложение не закрывается — оно сообщает «Недостаточно средств» и продолжает работать. Механизм, позволяющий «переварить» неожиданную ситуацию без падения программы, — <b>обработка исключений (exception handling)</b>. На этом уроке вы узнаете, как в Java «бросаются» ошибки, как они передаются по стеку вызовов вызывающим, как их ловят и почему <code>finally</code> выполняется всегда.", "duration": "2 академических часа (80 минут)", "goals": ["объяснять понятие исключения (exception) и его преимущество перед возвратом кодов ошибок", "правильно применять ключевые слова try, catch, finally, throw и throws", "отслеживать распространение исключения по стеку вызовов и заранее определять, какой метод его перехватит", "объяснять иерархию Throwable, различие между проверяемыми и непроверяемыми исключениями и правило компилятора «catch or declare»", "создавать собственный класс исключения и добавлять в него дополнительную информацию", "сравнивать механизмы Java с конструкциями try/except/else/finally и raise в Python и пробовать их в браузере"], "plan": ["Изучаются механизмы перехвата и обработки ошибок", "Объясняются классы Exception и назначение блока finally"], "file": "08_Exception_Handling.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>Объектно-ориентированные языки программирования</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">08</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете объяснить , что такое исключение и как оно превышает возврат ошибочных кодов</li><li>Вы можете правильно использовать ключевые слова try, catch, finally, throw и throws</li><li>Вы сможете предсказать, какой метод поймает исключение, наблюдая за его распространением в стеке вызовов.</li><li>Вы можете объяснить иерархию Throwable, разницу между проверенными и неуправленными исключениями и правило компилятора catch or declare</li><li>Вы можете создать свой собственный класс исключений и поместить в него дополнительную информацию</li><li>Вы можете попробовать в браузере, сравнив механизмы Java с try/except/else/finally и raise конструкциями Python</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Изучаются механизмы обнаружения и обработки ошибок</li><li>Объясняет классы исключений и функции блока finally</li></ol></div></div><div class="pyto"><p>Исключение <b>в понятном месте</b> Если метод не может исправить ошибку , бросает его вверх (throws), но никогда не отпускает <code>catch {}</code> не переписывайте с: безмолвная ошибка самая дорогая.</p></div></section>
-<div class="hook"><b class="q">Почему не загружается банковское приложение?</b><p>Вы оплачиваете коммунальные услуги одним щелчком мыши, и в течение одной секунды может произойти многое плохое: интернет отключается, срок действия карты истекает, на банковской карточке написано 50 тысяч долларов США, сервер банка не отвечает. <b>объекты исключения</b> возвращает исключение , в котором произошла ошибка (<code>throw</code>), а место , где его можно решить , - ушла (<code>catch</code>В ролевой игре герой, попавший в ловушку, не погибает - его спасает товарищ по команде.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>объяснять понятие исключения (exception) и его преимущество перед возвратом кодов ошибок</li><li>правильно применять ключевые слова try, catch, finally, throw и throws</li><li>отслеживать распространение исключения по стеку вызовов и заранее определять, какой метод его перехватит</li><li>объяснять иерархию Throwable, различие между проверяемыми и непроверяемыми исключениями и правило компилятора «catch or declare»</li><li>создавать собственный класс исключения и добавлять в него дополнительную информацию</li><li>сравнивать механизмы Java с конструкциями try/except/else/finally и raise в Python и пробовать их в браузере</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Изучаются механизмы перехвата и обработки ошибок</li><li>Объясняются классы Exception и назначение блока finally</li></ol></div></div><div class="pyto"><p>Перехватывайте исключение <b>там, где вы понимаете, что с ним делать</b>. Если метод не может исправить ошибку — передайте её выше (throws), но никогда не «глотайте» её пустым <code>catch {}</code>: молчаливая ошибка — самая дорогая.</p></div></section>
+<div class="hook"><b class="q">Почему банковское приложение не «падает»?</b><p>Вы оплачиваете коммунальные услуги в Click. За эту одну секунду многое может пойти не так: пропал интернет, истёк срок карты, в поле суммы написано «50k», сервер банка не ответил. Если бы программа закрывалась в каждом таком случае, никто бы ею не пользовался. Java управляет такими ситуациями с помощью <b>объектов исключений</b>: место, где случилась ошибка, «бросает» исключение (<code>throw</code>), а место, способное с ней справиться, «ловит» его (<code>catch</code>). На языке RPG: герой, попавший в ловушку, не погибает — его спасает товарищ по команде.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
-  <p class="lead-p">Сначала выучите значение термина, а затем нажмите на карту и проверьте.</p>
+  <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"Istisno (exception)","d":"Объект , который представляет собой нестандартное состояние при выполнении программы. <code>Throwable</code> наследует от класса и содержит информацию о ошибке (тип, сообщение, стек)."},
@@ -684,12 +684,12 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Механизмы удержания" data-sub="Тема 8.1">
-  <h2>Изучаются механизмы обнаружения и обработки ошибок</h2>
-  <p class="lead-p">Существует три типа ошибок в программе: <b>синтаксический</b> (компилятор сразу скажет), <b>логическое</b> (программа работает, но дает неверный результат) и <b>на момент исполнения</b> (runtime) деление на ноль, файл не существует, ввод неправильного формата. Exception handling именно для ошибок третьего типа.</p>
+<section class="sec" data-toc="Механизмы перехвата" data-sub="Тема 8.1">
+  <h2>Изучаются механизмы перехвата и обработки ошибок</h2>
+  <p class="lead-p">Ошибки в программе бывают трёх видов: <b>синтаксические</b> (компилятор сообщает о них сразу), <b>логические</b> (программа работает, но даёт неверный результат) и <b>ошибки времени выполнения</b> (runtime) — деление на ноль, несуществующий файл, ввод в неверном формате. Обработка исключений предназначена именно для ошибок третьего вида.</p>
 
-  <h3>Невыполненное исключение: как уничтожить программу</h3>
-  <p>Метод расчета среднего балла студентов. Во втором вызове происходит деление списка на нуль:</p>
+  <h3>Неперехваченное исключение: как программа «падает»</h3>
+  <p>Метод, вычисляющий средний балл студентов. При втором вызове список пуст — происходит деление на ноль:</p>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
     <span class="tk">static</span> <span class="tk">int</span> ortacha(<span class="tk">int</span>[] ballar) {
         <span class="tk">int</span> s = <span class="tn">0</span>;
@@ -706,22 +706,22 @@ code{color:var(--accent)}
 Exception in thread "main" java.lang.ArithmeticException: / by zero
 	at Main.ortacha(Main.java:5)
 	at Main.main(Main.java:9)</pre></div>
-  <p>Прочитывать трассировку стека вверх: <code>main</code> в строке 9 <code>ortacha</code> и призвал <code>ortacha</code> в строке 5 <code>/ by zero</code> Исключение не было найдено, поэтому JVM остановила программу Завершилась.</p>
-  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Поделить целое число на 0 <code>ArithmeticException</code> дает, но <b>дробь</b> деление числа на ноль не дает ошибки: <code>10.0 / 0</code> результатом <code>Infinity</code>, <code>0.0 / 0</code> а также <code>NaN</code> (по стандарту IEEE 754).</p></div>
+  <p>Читайте stack trace снизу вверх: <code>main</code> в строке 9 вызвал <code>ortacha</code>, а в строке 5 метода <code>ortacha</code> произошло <code>/ by zero</code>. Поскольку исключение никто не перехватил, JVM остановила программу — «Tugadi» так и не было выведено.</p>
+  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Деление целого числа на ноль даёт <code>ArithmeticException</code>, но деление <b>дробного</b> числа на ноль ошибки не вызывает: <code>10.0 / 0</code> даёт <code>Infinity</code>, а <code>0.0 / 0</code> — <code>NaN</code> (по стандарту IEEE 754).</p></div>
 
   <h3>Почему исключения, а не коды ошибок?</h3>
-  <p>В старых языках , таких как C , функция сообщала об ошибке специальным значением: <code>-1</code>, <code>null</code>, <code>0</code>. Проблемы данного подхода в таблице:</p>
-  <div class="table-wrap"><div class="cap">Таблица 8.1 . Код ошибки и исключение</div>
-  <table><thead><tr><th>Критерий</th><th>Код ошибки<code>return -1</code>)</th><th>Исключение (<code>throw</code>)</th></tr></thead><tbody>
-    <tr><td>Можно ли игнорировать</td><td>Да легко забыть проверку</td><td>Нет Приостанавливает программу , если она не загружена</td></tr>
-    <tr><td>Код исходный и код ошибки</td><td>Смешивается (после каждой строки <code>if</code>)</td><td>Выделено: try основная дорога, catch ошибки</td></tr>
-    <tr><td>Данные</td><td>Только цифры</td><td>Вид, сообщение, причина, стейк</td></tr>
-    <tr><td>Перемещение по нескольким слоям</td><td>Вернуть каждый слой вручную</td><td>Автоматически распространяется по стеку</td></tr>
-    <tr><td>Конфликт с Реальным значением</td><td>-1 также может быть правильным результатом</td><td>Нет</td></tr>
+  <p>В старых языках вроде C функция сообщала об ошибке особым значением: <code>-1</code>, <code>null</code>, <code>0</code>. Проблемы такого подхода — в таблице:</p>
+  <div class="table-wrap"><div class="cap">Таблица 8.1. Код ошибки и исключение</div>
+  <table><thead><tr><th>Критерий</th><th>Код ошибки (<code>return -1</code>)</th><th>Исключение (<code>throw</code>)</th></tr></thead><tbody>
+    <tr><td>Можно ли проигнорировать</td><td>Да — проверку легко забыть</td><td>Нет — без перехвата программа остановится</td></tr>
+    <tr><td>Основной код и код ошибок</td><td>Перемешиваются (<code>if</code> после каждой строки)</td><td>Разделены: try — основной путь, catch — ошибки</td></tr>
+    <tr><td>Данные</td><td>Только число</td><td>Тип, сообщение, причина, стек</td></tr>
+    <tr><td>Передача через несколько уровней</td><td>Каждый уровень возвращает вручную</td><td>Автоматически, распространяется по стеку</td></tr>
+    <tr><td>Конфликт с «настоящим» значением</td><td>−1 тоже может быть правильным результатом</td><td>Нет</td></tr>
   </tbody></table></div>
 
-  <h3>trycatch: поймать исключение</h3>
-  <p>Сумма платежа приходит от пользователя в виде текста. <code>Integer.parseInt</code> выбрасывает <code>NumberFormatException</code>, если текст не является числом; а отрицательную сумму мы сами отклоняем с помощью <code>throw</code>:</p>
+  <h3>try–catch: перехват исключения</h3>
+  <p>Сумма платежа приходит от пользователя в виде текста. <code>Integer.parseInt</code> бросает <code>NumberFormatException</code>, если текст не является числом; а отрицательную сумму мы отклоняем сами с помощью <code>throw</code>:</p>
 <pre class="code"><span class="code-cap">Main.java — проверка суммы платежа</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
     <span class="tk">public</span> <span class="tk">static</span> <span class="tk">void</span> main(<span class="tb">String</span>[] args) {
         <span class="tb">String</span>[] kiritmalar = {<span class="ts">"50000"</span>, <span class="ts">"50k"</span>, <span class="ts">"-200"</span>};
@@ -744,15 +744,15 @@ Exception in thread "main" java.lang.ArithmeticException: / by zero
 Raqam emas! For input string: "50k"
 Noto‘g‘ri summa: summa musbat bo‘lishi kerak: -200</pre></div>
   <ol class="steps">
-    <li><div class="st-title">Исключение отклонено</div><p>Если строка в try выпадает исключением, <b>остальные строки не выполняются</b> управление сразу переходит к catch'ям.</p></li>
-    <li><div class="st-title">Поиск совпадающего catch</div><p>Блоки catch <b>сверху вниз</b> Первое совпадение (исключение этого вида или его преемника) выполняется, остальные пропускаются.</p></li>
-    <li><div class="st-title">Порядок важен</div><p><code>NumberFormatException</code> — <code>IllegalArgumentException</code> Наследник catch. Если общий catch написан первым, то конкретный catch никогда не будет в очереди и Java выдаст ошибку exception NumberFormatException has already been caught .</p></li>
-    <li><div class="st-title">Программа продолжит работу</div><p>После выполнения catch, управление переходит на следующий ряд после всего trycatch цикл перешел к следующему вводу.</p></li>
+    <li><div class="st-title">Исключение брошено</div><p>Если строка внутри try бросает исключение, <b>остальные строки try не выполняются</b> — управление сразу переходит к блокам catch.</p></li>
+    <li><div class="st-title">Ищется подходящий catch</div><p>Блоки catch проверяются <b>сверху вниз</b>. Выполняется первый подходящий (тип исключения — этот тип или его наследник), остальные пропускаются.</p></li>
+    <li><div class="st-title">Порядок важен</div><p><code>NumberFormatException</code> — наследник <code>IllegalArgumentException</code>. Если общий catch написать первым, до точного очередь никогда не дойдёт, и javac выдаст ошибку «exception NumberFormatException has already been caught».</p></li>
+    <li><div class="st-title">Программа продолжит работу</div><p>После выполнения catch управление переходит к строке после всей конструкции try–catch — цикл перешёл к следующему вводу.</p></li>
   </ol>
-  <div class="callout tip"><span class="ct">Multi- catch (Java 7+)</span><p>Если необходимо одинаковое отношение к нескольким видам: <code>catch (NumberFormatException | ArithmeticException e) { ... }</code>. Такие виды не должны наследовать друг друга.</p></div>
+  <div class="callout tip"><span class="ct">Multi-catch (Java 7+)</span><p>Если на несколько типов нужно реагировать одинаково: <code>catch (NumberFormatException | ArithmeticException e) { ... }</code>. Эти типы не должны быть наследниками друг друга.</p></div>
 
-  <h3>Распределение вызовов исключений по стеку</h3>
-  <p>Если исключенный метод не имеет соответствующего catch, то метод <b>заканчивается экстренным</b> Исключение соответствует методу, который его вызывает. <b>разблокировать стек</b> (stack unwinding) и до тех пор , пока не будет найдено соответствующее catch или <code>main</code> Каждый, кто попадает на дорогу к моему дому, не может сказать: <code>finally</code> выполняется.</p>
+  <h3>Распространение исключения по стеку вызовов</h3>
+  <p>Если в методе, где брошено исключение, нет подходящего catch, метод <b>аварийно завершается</b>, а исключение «падает» в метод, который его вызвал. Этот процесс называется <b>раскруткой стека</b> (stack unwinding) и продолжается, пока не найдётся подходящий catch или пока исключение не выйдет даже из <code>main</code>. Каждый встреченный по пути <code>finally</code> выполняется.</p>
 <pre class="code"><span class="code-cap">Main.java — распространение и finally</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
     <span class="tk">static</span> <span class="tk">void</span> kartaniTekshir(<span class="tb">String</span> karta) {
         <span class="tk">if</span> (karta == <span class="tk">null</span>) {
@@ -785,10 +785,10 @@ tolovQil: finally
 tolovQil: finally
 main ushladi: karta raqami yo‘q
 Dastur davom etmoqda</pre></div>
-  <p>Во втором вызове <code>tolovQil</code> исключения, но его <code>finally</code> блок все равно работал после исключения <code>main</code> Он упал на землю и там застрял.</p>
+  <p>При втором вызове <code>tolovQil</code> не перехватил исключение, но его блок <code>finally</code> всё равно выполнился — затем исключение попало в <code>main</code> и было перехвачено там.</p>
 
-  <h3>Лаборатория: как выглядят исключения на стеке?</h3>
-  <p>Четыре метода вызывают друг друга: <code>main → заказBer → tolovQil → картаПроверка</code>. Вышеприведенный метод является исключением. Для каждого метода <b>ловить</b> и (или) <b>наконец</b> выберите, есть ли <b>предсказать</b>: кто поймает исключение? Затем проверьте на кнопке "Запустить". Случайный сценарий для быстрой тренировки.</p>
+  <h3>Лаборатория: как исключение «спускается» по стеку?</h3>
+  <p>Четыре метода вызывают друг друга: <code>main → buyurtmaBer → tolovQil → kartaniTekshir</code>. Самый верхний метод бросает исключение. Для каждого метода выберите тип <b>catch</b> и наличие <b>finally</b>, затем <b>сделайте прогноз</b>: кто перехватит исключение? После этого проверьте кнопкой «Запустить». «Случайный сценарий» — для быстрой тренировки.</p>
   <div class="card" id="m08-st">
     <style>
       #m08-st .st-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
@@ -810,13 +810,13 @@ Dastur davom etmoqda</pre></div>
     </style>
     <h4 style="margin-top:0">:ik-qalqon: Путешествие исключения</h4>
     <div class="st-top">
-      <span>Исключение , которое должно быть исключено:</span>
+      <span>Какое исключение бросается:</span>
       <select class="st-ex">
         <option>MablagYetarliEmasException</option>
         <option>IllegalStateException</option>
         <option>NullPointerException</option>
       </select>
-      <span>Кто может сдержать предсказание?</span>
+      <span>Прогноз — кто перехватит?</span>
       <select class="st-guess"><option>kartaniTekshir</option><option>tolovQil</option><option>buyurtmaBer</option><option>main</option><option value="hech kim (dastur yiqiladi)">никто (программа падает)</option></select>
     </div>
     <div class="st-g">
@@ -887,26 +887,26 @@ Dastur davom etmoqda</pre></div>
   })();
   </script>
 
-  <h3>throw и throws: не путайте разницу</h3>
+  <h3>throw и throws: не путайте</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">throw движение</h4><p style="margin:0">Пишется в <b>теле</b> метода и выбрасывает один <b>объект</b> исключения: <code>throw new IllegalStateException("mana tugadi");</code> Следующая за ним строка не выполняется.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">throws объявление</h4><p style="margin:0">Метод: <b>в заголовке</b>, исключение <b>виды</b> считается: <code>void yukla() throws IOException, SQLException</code>. Я не могу этого сделать Пусть решает звонивший.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">throw — действие</h4><p style="margin:0">Пишется в <b>теле</b> метода и выбрасывает один <b>объект</b> исключения: <code>throw new IllegalStateException("mana tugadi");</code> Следующая за ним строка не выполняется.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">throws — объявление</h4><p style="margin:0">Пишется в <b>заголовке</b> метода и перечисляет <b>типы</b> исключений: <code>void yukla() throws IOException, SQLException</code>. «Я это не перехватываю — пусть решает вызывающий.»</p></div>
   </div>
   <p>Иногда нужно поймать исключение, <b>обернуть</b> его в более подходящее для вашего уровня и выбросить снова: <code>catch (SQLException e) { throw new TolovXatosi("Bazaga yozib bo‘lmadi", e); }</code>. Второй аргумент — <b>причина</b> (cause); с помощью <code>e.getCause()</code> можно вернуться к исходной ошибке, а в stack trace появится строка «Caused by:».</p>
 
-  <h3>Java → Мост Python: try / except / else / finally</h3>
-  <div class="table-wrap"><div class="cap">Таблица 8.2 Ключевые слова на двух языках</div>
+  <h3>Мостик Java → Python: try / except / else / finally</h3>
+  <div class="table-wrap"><div class="cap">Таблица 8.2. Ключевые слова в двух языках</div>
   <table><thead><tr><th>Java</th><th>Python</th><th>Примечание</th></tr></thead><tbody>
     <tr><td><code>try { }</code></td><td><code>try:</code></td><td>Одинаково</td></tr>
-    <tr><td><code>catch (ValueError e)</code> сходство</td><td><code>except ValueError as e:</code></td><td>В Python <code>as e</code> не обязательно</td></tr>
-    <tr><td><code>catch (A | B e)</code></td><td><code>except (A, B) as e:</code></td><td>С кортежем</td></tr>
-    <tr><td>—</td><td><code>else:</code></td><td>Только исключение <b>если нет</b> выполняется Не существует в Java</td></tr>
+    <tr><td><code>catch (ValueError e)</code> сходство</td><td><code>except ValueError as e:</code></td><td>В Python <code>as e</code> необязателен</td></tr>
+    <tr><td><code>catch (A | B e)</code></td><td><code>except (A, B) as e:</code></td><td>С помощью кортежа</td></tr>
+    <tr><td>—</td><td><code>else:</code></td><td>Выполняется, только если исключения <b>не было</b>, — в Java такого нет</td></tr>
     <tr><td><code>finally { }</code></td><td><code>finally:</code></td><td>Всегда</td></tr>
-    <tr><td><code>throw new X("...")</code></td><td><code>raise X("...")</code></td><td><code>new</code> не записывается</td></tr>
-    <tr><td><code>throws IOException</code></td><td>—</td><td>Нет исключений checked в Python</td></tr>
+    <tr><td><code>throw new X("...")</code></td><td><code>raise X("...")</code></td><td><code>new</code> не пишется</td></tr>
+    <tr><td><code>throws IOException</code></td><td>—</td><td>В Python нет проверяемых (checked) исключений</td></tr>
     <tr><td><code>e.getMessage()</code></td><td><code>str(e)</code></td><td></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-1" data-title="Проверка суммы платежа в Python" data-desc="Попробуйте добавить что-то в список, например \"0\" yoki \"12.5\".">
+  <div class="w-py" id="py-1" data-title="Проверка суммы платежа на Python" data-desc="Тот же самый пример, что и на Java. Попробуйте добавить в список ещё один ввод, например \"0\" yoki \"12.5\".">
   <script type="text/plain" class="kod">
 kiritmalar = ["50000", "50k", "-200"]
 for s in kiritmalar:
@@ -922,7 +922,7 @@ for s in kiritmalar:
         print("  (tekshiruv tugadi)")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="Задача: калькулятор безопасности" data-desc="Введите две строки: a и b. Если оба числа целые, выберите Результат: а // b. Если нет числа, введите Ошибка: введите целое число, если b = 0, в любом случае используйте finally для окончания счета." data-stdin="17\n5">
+  <div class="w-py" id="py-2" data-title="Задание: безопасный калькулятор деления" data-desc="Вводятся две строки: a и b. Если обе — целые числа, выведите «Natija: a // b». Если это не числа — «Xato: butun son kiriting», если b = 0 — «Xato: nolga bo‘lib bo‘lmaydi». В любом случае в конце через finally должно выводиться «Hisob tugadi»." data-stdin="17\n5">
   <script type="text/plain" class="kod">
 a = input()
 b = input()
@@ -943,7 +943,7 @@ finally:
     print("Hisob tugadi")
   </script></div>
 
-  <div class="w-trials" data-title="Прогнозировать: Управление потоком в Java"><script type="application/json">
+  <div class="w-trials" data-title="Сделайте прогноз: поток управления в Java"><script type="application/json">
   [{"t":"Какие строки будут выполнены?","task":"<pre class=\"code\">try {\n    System.out.println(\"A\");\n    int x = 5 / 0;\n    System.out.println(\"B\");\n} catch (ArithmeticException e) {\n    System.out.println(\"C\");\n}\nSystem.out.println(\"D\");</pre>","predict":{"q":"Что выведется в консоли?","o":["A B C D","A C D","A C","C D"],"a":1},"result":"<code>A</code>, <code>C</code>, <code>D</code> (каждый в новой строке)","why":"Как только исключение выполняется, оставшаяся часть try (B) отбрасывается, catch запускается, а затем программа продолжает после trycatch."},
    {"t":"Новое исключение в catch","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"1\");\n} catch (RuntimeException e) {\n    System.out.println(\"catch-1\");\n    throw new IllegalStateException(\"2\");\n} catch (Exception e) {\n    System.out.println(\"catch-2\");\n} finally {\n    System.out.println(\"finally\");\n}</pre>","predict":{"q":"Nima bo‘ladi?","o":["catch-1, catch-2, finally (наконец)","catch-1, finally, затем IllegalStateException выходит наверх","catch-1, catch-2","Kompilyatsiya xatosi"],"a":1},"result":"<code>catch-1</code>, <code>finally</code>, затем распространяется на вызывающего исключение","why":"Только catch одного try <b>Блок попытки</b>Исключение в catch не попадает на соседний catch' finally, а выходит наверх."},
    {"t":"Massiv chegarasi","task":"<pre class=\"code\">int[] hp = new int[3];\ntry {\n    hp[3] = 100;\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.println(e.getMessage());\n}</pre>","predict":{"q":"getMessage() nima qaytaradi (Java 17)?","o":["Index 3 out of bounds for length 3 (индекс 3 вне пределов для длины 3)","3","null","Индекс массива вне диапазона"],"a":0},"result":"<code>Index 3 out of bounds for length 3</code>","why":"Индексы 3-элементного массива 0, 1, 2. С Java 11 сообщение указывает индекс и длину точно."},
@@ -952,8 +952,8 @@ finally:
 </section>
 
 <section class="sec" data-toc="Классы исключений и finally" data-sub="Тема 8.2">
-  <h2>Объясняет классы исключений и функции блока finally</h2>
-  <p class="lead-p">Исключение в Java - это просто объект, который имеет класс и иерархию классов. <code>java.lang.Throwable</code>Знание иерархии отвечает на два вопроса: какую catch задерживает какой исключение, а какую компилятор принуждает.</p>
+  <h2>Объясняются классы Exception и назначение блока finally</h2>
+  <p class="lead-p">В Java исключение — обычный объект, а значит, у него есть класс и иерархия классов. Предок всех исключений — <code>java.lang.Throwable</code>. Знание иерархии отвечает на два вопроса: какой catch какое исключение перехватывает и какие из них компилятор заставляет обрабатывать.</p>
 
   <figure class="fig">
     <svg viewBox="0 0 760 330" role="img" aria-label="Иерархия исключений Java">
@@ -965,50 +965,50 @@ finally:
           <path d="M380 182 V198"/>
           <path d="M650 182 V198"/>
         </g>
-        <rect x="300" y="14" width="160" height="32" rx="8" fill="rgba(167,139,250,.18)" stroke="#A78BFA"/><text x="380" y="35" fill="#E9D5FF">Сбросимый</text>
+        <rect x="300" y="14" width="160" height="32" rx="8" fill="rgba(167,139,250,.18)" stroke="#A78BFA"/><text x="380" y="35" fill="#E9D5FF">Throwable</text>
         <rect x="80" y="80" width="140" height="32" rx="8" fill="rgba(251,113,133,.15)" stroke="#FB7185"/><text x="150" y="101" fill="#FECDD3">Error</text>
-        <rect x="440" y="80" width="160" height="32" rx="8" fill="rgba(251,191,36,.15)" stroke="#FBBF24"/><text x="520" y="101" fill="#FDE68A">Исключение</text>
-        <rect x="10" y="150" width="140" height="32" rx="8" fill="rgba(251,113,133,.08)" stroke="#FB7185"/><text x="80" y="171" fill="#FECDD3" font-size="11">Ошибка OutOfMemoryError</text>
-        <rect x="160" y="150" width="140" height="32" rx="8" fill="rgba(251,113,133,.08)" stroke="#FB7185"/><text x="230" y="171" fill="#FECDD3" font-size="11">StackOverflowError @ info: whatsthis</text>
-        <rect x="300" y="150" width="160" height="32" rx="8" fill="rgba(96,165,250,.15)" stroke="#60A5FA"/><text x="380" y="171" fill="#BFDBFE">Время выполненияException</text>
-        <rect x="560" y="150" width="180" height="32" rx="8" fill="rgba(52,211,153,.15)" stroke="#34D399"/><text x="650" y="171" fill="#A7F3D0">IOException, SQLException...</text>
+        <rect x="440" y="80" width="160" height="32" rx="8" fill="rgba(251,191,36,.15)" stroke="#FBBF24"/><text x="520" y="101" fill="#FDE68A">Exception</text>
+        <rect x="10" y="150" width="140" height="32" rx="8" fill="rgba(251,113,133,.08)" stroke="#FB7185"/><text x="80" y="171" fill="#FECDD3" font-size="11">OutOfMemoryError</text>
+        <rect x="160" y="150" width="140" height="32" rx="8" fill="rgba(251,113,133,.08)" stroke="#FB7185"/><text x="230" y="171" fill="#FECDD3" font-size="11">StackOverflowError</text>
+        <rect x="300" y="150" width="160" height="32" rx="8" fill="rgba(96,165,250,.15)" stroke="#60A5FA"/><text x="380" y="171" fill="#BFDBFE">RuntimeException</text>
+        <rect x="560" y="150" width="180" height="32" rx="8" fill="rgba(52,211,153,.15)" stroke="#34D399"/><text x="650" y="171" fill="#A7F3D0">IOException, SQLException…</text>
         <g font-size="10.5" text-anchor="start" fill="#BFDBFE">
           <rect x="250" y="198" width="270" height="118" rx="10" fill="rgba(96,165,250,.06)" stroke="#60A5FA" stroke-dasharray="5 4"/>
-          <text x="262" y="218">ArithmeticException (арифметическая исключение)</text>
+          <text x="262" y="218">ArithmeticException</text>
           <text x="262" y="236">NullPointerException</text>
-          <text x="262" y="254">НелегальныйArgumentException</text>
-          <text x="282" y="270">Формат исключения</text>
+          <text x="262" y="254">IllegalArgumentException</text>
+          <text x="282" y="270">└ NumberFormatException</text>
           <text x="262" y="288">IndexOutOfBoundsException</text>
-          <text x="282" y="304">ArrayIndexOutOfBoundsException</text>
+          <text x="282" y="304">└ ArrayIndexOutOfBoundsException</text>
           <text x="420" y="218">IllegalStateException</text>
-          <text x="420" y="236">За исключением ClassCastException</text>
+          <text x="420" y="236">ClassCastException</text>
         </g>
         <g font-size="10.5" text-anchor="start" fill="#A7F3D0">
           <rect x="545" y="198" width="205" height="118" rx="10" fill="rgba(52,211,153,.06)" stroke="#34D399" stroke-dasharray="5 4"/>
-          <text x="556" y="218">FileNotFoundException (Неопределенная исключение)</text>
-          <text x="556" y="236">Файл NoSuchFileException</text>
-          <text x="556" y="254">InterruptedException (перерыв)</text>
-          <text x="556" y="272">ваши исключения</text>
+          <text x="556" y="218">FileNotFoundException</text>
+          <text x="556" y="236">NoSuchFileException</text>
+          <text x="556" y="254">InterruptedException</text>
+          <text x="556" y="272">ваши собственные исключения</text>
           <text x="556" y="290">(extends Exception)</text>
         </g>
-        <text x="150" y="215" fill="#FB7185" font-size="11">Ошибка Проблема JVM,</text>
-        <text x="150" y="231" fill="#FB7185" font-size="11">обычно не задерживается</text>
+        <text x="150" y="215" fill="#FB7185" font-size="11">Error — проблема JVM,</text>
+        <text x="150" y="231" fill="#FB7185" font-size="11">обычно не перехватывается</text>
         <text x="385" y="146" fill="#60A5FA" font-size="10" text-anchor="end">unchecked</text>
         <text x="742" y="146" fill="#34D399" font-size="10" text-anchor="end">checked</text>
       </g>
     </svg>
-    <figcaption><b>Рисунок 8.1.</b> Иерархия исключений Java: синий unchecked (наследники RuntimeException), зеленый checked, красный Error</figcaption>
+    <figcaption><b>Рис. 8.1.</b> Иерархия исключений Java: синий — unchecked (наследники RuntimeException), зелёный — checked, красный — Error</figcaption>
   </figure>
 
-  <div class="table-wrap"><div class="cap">Таблица 8.3 . Три семьи</div>
-  <table><thead><tr><th>Семейство</th><th>Примеры</th><th>Причина</th><th>Требования компилятора</th></tr></thead><tbody>
-    <tr><td><b>Ошибка</b></td><td>Ошибка OutOfMemoryError, StackOverflowError</td><td>Серьезная проблема на уровне JVM или среды</td><td>Нет (не рекомендуется)</td></tr>
-    <tr><td><b>Не отметка</b> (RuntimeException)</td><td>NullPointerException, ArithmeticException, ArrayIndexOutOfBoundsException, IllegalArgumentException (недопустимый аргумент исключения из ряда)</td><td>Чаще всего ошибка разработчика может быть предотвращена проверкой</td><td>Нет</td></tr>
-    <tr><td><b>Проверено</b></td><td>IOException, FileNotFoundException, SQLException, InterruptedException (недоступная ссылка на файл)</td><td>Внешняя среда: отсутствует файл, сеть отключена вне контроля разработчика</td><td><b>Да , да</b>: catch или throws</td></tr>
+  <div class="table-wrap"><div class="cap">Таблица 8.3. Три семейства</div>
+  <table><thead><tr><th>Семейство</th><th>Примеры</th><th>Причина</th><th>Требование компилятора</th></tr></thead><tbody>
+    <tr><td><b>Error</b></td><td>OutOfMemoryError, StackOverflowError</td><td>Серьёзная проблема на уровне JVM или окружения</td><td>Нет (перехватывать не рекомендуется)</td></tr>
+    <tr><td><b>Unchecked</b> (RuntimeException)</td><td>NullPointerException, ArithmeticException, ArrayIndexOutOfBoundsException, IllegalArgumentException</td><td>Чаще всего ошибка программиста — предотвращается проверкой</td><td>Нет</td></tr>
+    <tr><td><b>Checked</b></td><td>IOException, FileNotFoundException, SQLException, InterruptedException</td><td>Внешняя среда: нет файла, оборвалась сеть — вне контроля программиста</td><td><b>Да</b>: catch или throws</td></tr>
   </tbody></table></div>
 
-  <h3>Правило Catch or declare</h3>
-  <p>Когда вы вызываете метод, который может запустить исключение Checked, компилятор требует одного из двух способов: <b>поймать</b> (<code>try–catch</code>) или в заголовок <code>throws</code> запись <b>передача вызывающему</b>. В противном случае программа не будет компилирована:</p>
+  <h3>Правило «catch or declare»</h3>
+  <p>Если вы вызываете метод, который может бросить проверяемое (checked) исключение, компилятор требует одно из двух: <b>перехватить</b> его (<code>try–catch</code>) или написать в заголовке <code>throws</code> и <b>передать вызывающему</b>. Иначе программа не скомпилируется:</p>
 <pre class="code"><span class="code-cap">Main.java — не компилируется</span><span class="tk">import</span> java.nio.file.<span class="tb">Files</span>;
 <span class="tk">import</span> java.nio.file.<span class="tb">Path</span>;
 
@@ -1037,8 +1037,8 @@ finally:
 <span class="tc">// fayl bo‘lmasa — stack trace bilan yiqiladi</span></pre>
   </div>
 
-  <h3>В роли компилятора: checked exception rules</h3>
-  <p>В каждом примере <b>нажмите строку , в которой javac выдаст ошибку</b>.</p>
+  <h3>В роли компилятора: правила проверяемых исключений</h3>
+  <p>В каждом примере <b>нажмите на строку, где javac выдаст ошибку</b>.</p>
   <div class="card" id="m08-ce">
     <style>
       #m08-ce .ce-code{font:14px/1.75 var(--f-mono);background:var(--code-bg);border:1px solid var(--code-line);border-radius:12px;padding:10px 0;overflow:auto;color:#E6EAFF}
@@ -1114,17 +1114,17 @@ finally:
   </script>
 
   <h3>Методы объекта исключения</h3>
-  <div class="table-wrap"><div class="cap">Таблица 8.4 . Полезные методы Throwable</div>
-  <table><thead><tr><th>Метод</th><th>Что возвращает</th><th>Результат примера</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">Таблица 8.4. Полезные методы Throwable</div>
+  <table><thead><tr><th>Метод</th><th>Что возвращает</th><th>Пример результата</th></tr></thead><tbody>
     <tr><td><code>getMessage()</code></td><td>Текст сообщения</td><td><code>/ by zero</code></td></tr>
     <tr><td><code>toString()</code></td><td>Полное имя класса + сообщение</td><td><code>java.lang.ArithmeticException: / by zero</code></td></tr>
-    <tr><td><code>printStackTrace()</code></td><td>Выводит трассировку стека в поток ошибок System.err</td><td>в строках Main.main ((Main.java:9))</td></tr>
-    <tr><td><code>getCause()</code></td><td>Исключение свернутое или null</td><td>Часть Caused by:</td></tr>
-    <tr><td><code>getSuppressed()</code></td><td>исключения , удаленные во время close (в try-with-resources)</td><td>massiv</td></tr>
+    <tr><td><code>printStackTrace()</code></td><td>Выводит stack trace в поток ошибок (System.err)</td><td>Строки «at Main.main(Main.java:9)»</td></tr>
+    <tr><td><code>getCause()</code></td><td>Обёрнутое исходное исключение или null</td><td>Часть «Caused by:»</td></tr>
+    <tr><td><code>getSuppressed()</code></td><td>Исключения, «подавленные» во время close() в try-with-resources</td><td>massiv</td></tr>
   </tbody></table></div>
 
-  <h3>Создать собственный класс исключений</h3>
-  <p>Стандартные исключения являются общими: <code>IllegalArgumentException</code> "что-то не так". Напишите свой класс со знакомым названием и дополнительной информацией для ошибок в бизнес-логике. Правило: ситуация, которую может восстановить звонящий <code>extends Exception</code> (checked), ошибка разработчика <code>extends RuntimeException</code>.</p>
+  <h3>Создание собственного класса исключения</h3>
+  <p>Стандартные исключения слишком общие: <code>IllegalArgumentException</code> говорит лишь «что-то не так». Для ошибок бизнес-логики напишите свой класс с осмысленным именем и дополнительными данными. Правило: если вызывающий может восстановиться — <code>extends Exception</code> (checked), если это ошибка программиста — <code>extends RuntimeException</code>.</p>
 <pre class="code"><span class="code-cap">Main.java — кошелёк и собственное исключение</span><span class="tk">class</span> <span class="tb">MablagYetarliEmasException</span> <span class="tk">extends</span> <span class="tb">Exception</span> {
     <span class="tk">private</span> <span class="tk">final</span> <span class="tk">long</span> yetishmaydi;
 
@@ -1164,10 +1164,10 @@ finally:
 <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Консоль</span></div><pre>30000 so‘m to‘landi, qoldiq: 50000
 Rad etildi: Mablag‘ yetarli emas, yana 20000 so‘m kerak
 50000 so‘m to‘landi, qoldiq: 0</pre></div>
-  <p>Обратите внимание: конструктор через <code>super(xabar)</code> передаёт сообщение родительскому классу (цепочка конструкторов из лекции 7!), а <code>getMessage()</code> возвращает именно этот текст. <code>80_000</code> — начиная с Java 7 числа можно разделять подчёркиванием для удобства чтения.</p>
+  <p>Обратите внимание: конструктор через <code>super(xabar)</code> передаёт сообщение родительскому классу (цепочка конструкторов из 7-й лекции!), а <code>getMessage()</code> возвращает именно этот текст. <code>80_000</code> — начиная с Java 7 цифры в числах можно разделять знаком подчёркивания для удобства чтения.</p>
 
-  <h3>функция блока finally</h3>
-  <p><code>finally</code> Это гарантия, что "все будет сделано", даже если try просто закончится, catch запустится и выйдет наверх без исключения. <code>return</code> И очень редкие случаи, когда это не так: <code>System.exit()</code> вызвано или приостановлено само JVM.</p>
+  <h3>Назначение блока finally</h3>
+  <p><code>finally</code> — это гарантия «выполнить в любом случае». Он выполняется и при обычном завершении try, и после catch, и когда неперехваченное исключение уходит наверх, и даже если внутри try есть <code>return</code>. Случаев, когда он не выполняется, очень мало: если вызван <code>System.exit()</code> или остановилась сама JVM.</p>
 <pre class="code"><span class="code-cap">Main.java — книга заклинаний всегда закрывается</span><span class="tk">public</span> <span class="tk">class</span> <span class="tb">Main</span> {
     <span class="tk">static</span> <span class="tk">void</span> sehrQil(<span class="tk">int</span> mana) {
         <span class="tb">System</span>.out.println(<span class="ts">"Sehr boshlandi (mana="</span> + mana + <span class="ts">")"</span>);
@@ -1192,14 +1192,14 @@ Sehr boshlandi (mana=3)
 Xato: mana yetarli emas
 Sehr kitobi yopildi</pre></div>
   <div class="callout warn"><span class="ct">Не пишите return внутри finally</span><p><code>try { return 1; } finally { return 2; }</code> — метод вернёт <b>2</b>: return в finally «перебивает» return в try. Хуже того, return в finally молча уничтожает и неперехваченное исключение. finally — только для очистки.</p></div>
-  <div class="callout tip"><span class="ct">finally и try-with-resources</span><p>Как мы видели в лекции 7, для закрытия ресурсов в современной Java вместо <code>finally</code> предпочтителен <b>try-with-resources</b>. А finally остаётся для очистки, не связанной с ресурсами: остановить замер времени, записать лог, восстановить состояние.</p></div>
+  <div class="callout tip"><span class="ct">finally и try-with-resources</span><p>Как мы видели на 7-й лекции, в современной Java для закрытия ресурсов <b>try-with-resources</b> предпочтительнее, чем <code>finally</code>. finally же остаётся для очистки, не связанной с ресурсами: остановить замер времени, записать лог, восстановить состояние.</p></div>
 
-  <h3>Мост Java → Python: иерархия исключений и специальное исключение</h3>
-  <p>Исключения в Python иерархия классов: <code>BaseException → Exception → ArithmeticError → ZeroDivisionError</code>, <code>Exception → LookupError → IndexError / KeyError</code>, <code>Exception → OSError → FileNotFoundError</code>. Разница в Python <b>checked исключения отсутствуют</b>: никаких <code>throws</code> специальные исключения, как в Java <code>Exception</code> наследует.</p>
-  <div class="w-match" data-title="Исключения Java и их совпадения в Python"><script type="application/json">
+  <h3>Мостик Java → Python: иерархия исключений и пользовательское исключение</h3>
+  <p>В Python исключения тоже образуют иерархию классов: <code>BaseException → Exception → ArithmeticError → ZeroDivisionError</code>, <code>Exception → LookupError → IndexError / KeyError</code>, <code>Exception → OSError → FileNotFoundError</code>. Разница в том, что в Python <b>нет проверяемых (checked) исключений</b>: никакого <code>throws</code> не требуется. Пользовательское исключение, как и в Java, наследуется от <code>Exception</code>.</p>
+  <div class="w-match" data-title="Исключение Java и его аналог в Python"><script type="application/json">
   [["ArithmeticException (/ by zero)","ZeroDivisionError"],["NumberFormatException","ValueError"],["ArrayIndexOutOfBoundsException","IndexError"],["NullPointerException","AttributeError (принадлежность отсутствует)"],["FileNotFoundException / NoSuchFileException","FileNotFoundError"],["ClassCastException","TypeError"]]
   </script></div>
-  <div class="w-py" id="py-3" data-title="Задание: кошелек и специальное исключение" data-desc="В первом ряду - начальный баланс, во втором - количество платежей n, в следующем ряду - суммы платежей. ФинансоваяНедостаточноЕсть(Исключение) введите класс: конструктор получает недостающую сумму и устанавливает сообщение как Финансовой недостаток, требуется еще X сумов. Если нет, пусть Wallet.tola (() найдет это исключение; иначе осталось S сумов оплачено: Задержан исключение из исходного кода Расшифровано: задержан исключение из основного кода." data-stdin="80000\n3\n30000\n70000\n50000">
+  <div class="w-py" id="py-3" data-title="Задание: кошелёк и пользовательское исключение" data-desc="В первой строке — начальный баланс, во второй — число платежей n, в следующих n строках — суммы платежей. Напишите класс MablagYetarliEmas(Exception): его конструктор получает недостающую сумму и задаёт сообщение «Mablag‘ yetarli emas, yana X so‘m kerak». Если денег не хватает, Hamyon.tola() должен бросить это исключение; иначе он выводит «S so‘m to‘landi, qoldiq: Q». Основной код должен перехватить исключение и вывести «Rad etildi: xabar»." data-stdin="80000\n3\n30000\n70000\n50000">
   <script type="text/plain" class="kod">
 class MablagYetarliEmas(Exception):
     pass   # konstruktorni yozing
@@ -1258,15 +1258,15 @@ for _ in range(n):
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>catch (Exception e) { }</code> пустой catch</td><td>Ошибка проглочена, а потом вы проводите часы в поисках "Почему это не работает?"</td><td>Зарегистрировать или перезагрузить как минимум</td></tr>
-    <tr><td>Общий catch перед определённым</td><td>exception ... has already been caught ошибка компиляции</td><td>От конкретного типа к общему: FileNotFound → IO → Exception</td></tr>
-    <tr><td>Показать все <code>catch (Exception e)</code> с удержанием</td><td>Неожиданные ошибки (NPE) также являются хазма, скрывая причину</td><td>Поймать только те виды , которые могут быть решены</td></tr>
-    <tr><td>Использовать исключение для управления потоком</td><td>Медленный и запутанный код</td><td>Простая проверка: <code>if (ro‘yxat.isEmpty())</code></td></tr>
-    <tr><td><code>throw new Exception()</code> без сообщений</td><td>Не удалось найти причину в стековой трассе</td><td>Определенное сообщение: что, с каким значением</td></tr>
-    <tr><td><code>finally { return ...; }</code></td><td>Результат и исключения пересчитываются</td><td>только очистка в finally</td></tr>
-    <tr><td>Python: <code>except:</code> (без вида)</td><td>Даже Ctrl+C (KeyboardInterrupt) будет работать</td><td><code>except ValueError:</code> конкретный вид , как</td></tr>
+    <tr><td><code>catch (Exception e) { }</code> — пустой catch</td><td>Ошибка молча проглатывается, а потом вы часами ищете, «почему не работает»</td><td>Хотя бы запишите лог или бросьте повторно</td></tr>
+    <tr><td>Общий catch раньше конкретного</td><td>Ошибка компиляции «exception … has already been caught»</td><td>От конкретного типа к общему: FileNotFound → IO → Exception</td></tr>
+    <tr><td>Перехватывать всё с помощью <code>catch (Exception e)</code></td><td>Неожиданные ошибки (NPE) тоже «перевариваются», и причина скрывается</td><td>Перехватывайте только те типы, с которыми можете справиться</td></tr>
+    <tr><td>Использовать исключения для управления потоком выполнения</td><td>Медленный и запутанный код</td><td>Обычная проверка: <code>if (ro‘yxat.isEmpty())</code></td></tr>
+    <tr><td><code>throw new Exception()</code> без сообщения</td><td>В stack trace не видно причины</td><td>Точное сообщение: что и с каким значением</td></tr>
+    <tr><td><code>finally { return ...; }</code></td><td>Результат и исключения «перебиваются»</td><td>В finally — только очистка</td></tr>
+    <tr><td>Python: <code>except:</code> (без типа)</td><td>Перехватывается даже Ctrl+C (KeyboardInterrupt)</td><td>Конкретный тип, например <code>except ValueError:</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-4" data-bug data-title="Ошибка обнаружения: сообщение не верное" data-desc="Программа проверяет ввод возраста: если число не Возраст должен быть числом, если оно отрицательное Взрост не будет отрицательным, если верно Принято: N. Но и на отрицательный возраст выходит сообщение Несколько, а при ошибке - лишний ряд Принято. Найдите 3 ошибки." data-stdin="-5">
+  <div class="w-py" id="py-4" data-bug data-title="Охота на баги: неверное сообщение" data-desc="Программа проверяет введённый возраст: если это не число — «Yosh son bo‘lishi kerak», если отрицательный — «Yosh manfiy bo‘lmaydi», если всё верно — «Qabul qilindi: N». Но для отрицательного возраста тоже выводится сообщение «не число», а в случаях ошибки ещё и появляется лишняя строка «Qabul qilindi». Найдите 3 ошибки." data-stdin="-5">
   <script type="text/plain" class="kod">
 class ManfiyYosh(Exception):
     pass
@@ -1300,19 +1300,19 @@ except ManfiyYosh as e:
 else:
     print("Qabul qilindi:", yosh)
   </script></div>
-  <div class="callout note"><span class="ct">Разница с Java</span><p>Python <code>except Exception</code> (порядок введения <code>except ManfiyYosh</code> ошибки появляются только в результате. Java не позволяет создавать <b>не компилировать</b> Это одно из преимуществ языка статического типа .</p></div>
+  <div class="callout note"><span class="ct">Отличие от Java</span><p>Python разрешает писать <code>except Exception</code> раньше <code>except ManfiyYosh</code> — ошибка видна только по результату. А Java такой код <b>не скомпилирует</b> («has already been caught»). Это одно из преимуществ языка со статической типизацией.</p></div>
 </section>
 
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4><ol>
-    <li>Исключение объект; <code>throw</code> стреляет, <code>try–catch</code> А если нет, то он распространяется вниз по стеку.</li>
-    <li>Ключи исследуются сверху вниз: сначала конкретный вид, затем общий.</li>
+    <li>Исключение — объект; <code>throw</code> бросает его, <code>try–catch</code> перехватывает, а без перехвата оно распространяется вниз по стеку.</li>
+    <li>Блоки catch проверяются сверху вниз: сначала конкретный тип, потом общий.</li>
     <li><code>Throwable → Error | Exception → RuntimeException</code>.</li>
-    <li>Checked (Exception, но не RuntimeException) catch or declare; unchecked необязательно.</li>
-    <li><code>throw</code> тело, объект; <code>throws</code> в названии, виды.</li>
+    <li>Checked (Exception, но не RuntimeException) — «catch or declare»; для unchecked это не обязательно.</li>
+    <li><code>throw</code> — в теле, объект; <code>throws</code> — в заголовке, типы.</li>
     <li>finally — всегда (кроме System.exit); return в нём не пишите.</li>
-    <li>Python: try/except/ (попробовать / исключить)<b>else</b>/finally, raise; checked исключений нет.</li>
+    <li>Python: try/except/<b>else</b>/finally, raise; проверяемых исключений нет.</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-pul:</span><b>Payme / Click</b>«Недостаточно средств», «Срок действия карты истёк» — это результат пользовательских исключений, показываемых пользователю.</div>
@@ -1348,27 +1348,27 @@ else:
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Что такое исключение и чем оно лучше, чем возвращение ошибочного кода?</summary><p>Объект, который представляет собой нестандартное состояние во время выполнения. Нельзя его игнорировать, он разделен на базовый код и код обработки ошибок, дает богатую информацию по типу/оценке/помещению и автоматически распространяется по слоям.</p></details>
-    <details class="qa"><summary>Объясните функции блоков try, catch и finally.</summary><p>try код, который может вызвать ошибку; catch код, выполняемый при попадании исключения определенного типа; finally код очистки, выполняемый независимо от того, как выйти из try.</p></details>
-    <details class="qa"><summary>Если у вас есть несколько catch, то какой из них вы выполняете?</summary><p>Первый от вершины к низу. Если родительский класса catch находится впереди, наследник catch никогда не будет работать Java считает это ошибкой компиляции.</p></details>
-    <details class="qa"><summary>Как происходит распространение исключения по стеку вызовов?</summary><p>Если в методе нет подходящего catch, метод заканчивается экстренным и переходит к методу вызова исключения; каждый finally выполняется на пути.</p></details>
-    <details class="qa"><summary>В чем разница между throw и throws?</summary><p>throw - оператор, запускающий объект исключения в корпусе метода; throws - ключевое слово, объявляющее типы исключений, которые он может передавать вызвателю в названии метода.</p></details>
-    <details class="qa"><summary>Нарисуйте иерархию исключений в Java и объясните основные сети.</summary><p>Throwable → Error (проблемы JVM: OutOfMemoryError, StackOverflowError) и Exception; Exception → RuntimeException (unchecked: NPE, ArithmeticException...) и остальные проверенные исключения (IOException, SQLException...).</p></details>
-    <details class="qa"><summary>Разница между проверенными и неконтролируемыми исключениями и правило catch or declare.</summary><p>Checked исключения контролируются компилятором: код, который может их запускать, должен быть в trycatch или объявлен методом throws. Unchecked (RuntimeException, Error) не имеет такого требования.</p></details>
-    <details class="qa"><summary>Как создается специальный класс исключений и почему он нужен?</summary><p>Наследуя Exception (checked) или RuntimeException (unchecked), в конструкторе вызывается super(сообщение); дополнительные поля могут быть добавлены. Это облегчает точное наименование и устранение ошибок области.</p></details>
+    <details class="qa"><summary>Что такое исключение (exception) и чем оно лучше возврата кода ошибки?</summary><p>Объект, описывающий необычную ситуацию во время выполнения. Его нельзя проигнорировать, основной код отделяется от кода обработки ошибок, тип, сообщение и стек дают богатую информацию, и он автоматически распространяется по уровням.</p></details>
+    <details class="qa"><summary>Объясните назначение блоков try, catch и finally.</summary><p>try — код, в котором может возникнуть ошибка; catch — код, выполняемый при перехвате исключения определённого типа; finally — код очистки, который выполняется независимо от того, каким образом вышли из try.</p></details>
+    <details class="qa"><summary>Если блоков catch несколько, какой из них выполнится? Почему важен порядок?</summary><p>Первый подходящий сверху вниз. Если catch родительского класса стоит раньше, catch наследника не сработает никогда — Java считает это ошибкой компиляции.</p></details>
+    <details class="qa"><summary>Как происходит распространение исключения по стеку вызовов?</summary><p>Если в методе нет подходящего catch, он аварийно завершается, а исключение переходит в вызывающий метод; по пути выполняется каждый finally. Если подходящий catch найден, программа продолжается с этого метода; если его нет даже в main — выводится stack trace и поток останавливается.</p></details>
+    <details class="qa"><summary>В чём разница между throw и throws?</summary><p>throw — оператор в теле метода, бросающий объект исключения; throws — ключевое слово в заголовке метода, объявляющее типы исключений, которые метод может передать вызывающему.</p></details>
+    <details class="qa"><summary>Начертите иерархию исключений Java и объясните основные ветви.</summary><p>Throwable → Error (проблемы JVM: OutOfMemoryError, StackOverflowError) и Exception; Exception → RuntimeException (unchecked: NPE, ArithmeticException…) и остальные проверяемые исключения (IOException, SQLException…).</p></details>
+    <details class="qa"><summary>Различие проверяемых и непроверяемых исключений и правило «catch or declare».</summary><p>Проверяемые исключения контролирует компилятор: код, который может их бросить, должен либо находиться внутри try–catch, либо метод должен объявить их через throws. Для непроверяемых (RuntimeException, Error) такого требования нет.</p></details>
+    <details class="qa"><summary>Как создаётся собственный класс исключения и зачем он нужен?</summary><p>Наследуют от Exception (checked) или RuntimeException (unchecked) и вызывают в конструкторе super(xabar); можно добавить дополнительные поля. Это позволяет точно называть ошибки предметной области и удобнее их перехватывать.</p></details>
     <details class="qa"><summary>Когда finally может не выполниться? Почему плохо писать в нём return?</summary><p>Когда вызывается System.exit() или JVM останавливается. return в finally перебивает результат try/catch и неперехваченное исключение — ошибка скрывается.</p></details>
-    <details class="qa"><summary>Чем отличается обработка исключений в Python и Java?</summary><p>Синтаксис (except/raise), в Python есть блок else, нет checked исключений и throws, если общее except записывается до определённого, то Python не выдает ошибки только логика нарушается.</p></details>
+    <details class="qa"><summary>Чем отличается обработка исключений в Python и Java?</summary><p>Синтаксис (except/raise), в Python есть блок else, нет проверяемых исключений и throws, а если общий except написан раньше конкретного, Python не выдаёт ошибки — ломается только логика.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Упражнения по обработке исключений</b> (4 часа).</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Упражнения по Exception Handling»</b> (4 часа).</p>
   <ol class="num-list">
-    <li>Напишите программу Java по вашему выбору: не менее одного <b>специально checked</b> и один <b>специально unchecked</b> Класс исключений, многослойный try, finally блок.</li>
-    <li>Исключение не менее <b>3-слойное</b> распределите их по цепочке вызовов (например, main → служба → проверяющий) и объясните на каком уровне они будут удержаны.</li>
-    <li>Снимайте скриншот стека отслеживания неиспользованных исключений и объясните каждый ряд.</li>
-    <li>Напишите ту же логику в Python (raise, try/except/else/finally) и напишите различия в предложении 5 на 7.</li>
+    <li>Напишите программу на Java по своему варианту: не менее одного <b>пользовательского проверяемого</b> и одного <b>пользовательского непроверяемого</b> класса исключения, try с несколькими catch и блок finally.</li>
+    <li>Проведите исключение по цепочке вызовов не менее чем из <b>3 уровней</b> (например, main → сервис → проверяющий) и объясните, на каком уровне оно перехватывается.</li>
+    <li>Сделайте снимок экрана со stack trace неперехваченного исключения и объясните каждую его строку.</li>
+    <li>Напишите ту же логику на Python (raise, try/except/else/finally) и опишите различия в 5–7 предложениях.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Банковский перевод: ДостаточноДеньгиException (checked), НеправильноРазмер картыException (unchecked, не 16-значный).",
@@ -1386,24 +1386,24 @@ else:
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Выделенные исключения, как проверенные и невыверенные, правильно объявлены, сообщения имеют значение</td><td>2</td></tr>
-    <tr><td>порядок catch правильный, finally целесообразный, показано 3-слойное распространение</td><td>1</td></tr>
-    <tr><td>Анализ стековой трассировки</td><td>1</td></tr>
-    <tr><td>Вариант Python и сравнение</td><td>1</td></tr>
+    <tr><td>Пользовательские проверяемые и непроверяемые исключения объявлены правильно, сообщения осмысленны</td><td>2</td></tr>
+    <tr><td>Порядок catch правильный, finally использован по назначению, показано распространение через 3 уровня</td><td>1</td></tr>
+    <tr><td>Анализ stack trace верный</td><td>1</td></tr>
+    <tr><td>Вариант на Python и сравнение</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Исключение</b>Объект необычного состояния: вид, сообщение, стек.</div>
-    <div><b>бросить → поймать</b>Указанное исключение распространяется вниз по стеку до первого соответствующего счета.</div>
-    <div><b>Порядок catch</b>От точного к общему; наоборот компиляционная ошибка.</div>
-    <div><b>Иерархия</b>Throwable → Error. Exception → RuntimeException (Вывод времени выполнения).</div>
-    <div><b>Зарегистрировано / незарегистрировано</b>Checked catch или throws обязательны; unchecked ошибки разработчика.</div>
+    <div><b>Исключение</b>Объект о необычной ситуации: тип, сообщение, стек.</div>
+    <div><b>throw → catch</b>Брошенное исключение распространяется вниз по стеку до первого подходящего catch.</div>
+    <div><b>Порядок catch</b>От конкретного к общему; наоборот — ошибка компиляции.</div>
+    <div><b>Иерархия</b>Throwable → Error | Exception → RuntimeException.</div>
+    <div><b>Checked / unchecked</b>Checked — обязателен catch или throws; unchecked — ошибки программиста.</div>
     <div><b>Пользовательское исключение</b>extends Exception (восстановимое) или RuntimeException (ошибка программиста), super(xabar).</div>
-    <div><b>наконец</b>Всегда выполняется; только для очистки; для ресурсов try-with-resources.</div>
-    <div><b>Python</b>try/except/else/finally, raise; checked исключений нет.</div>
+    <div><b>finally</b>Выполняется всегда; только для очистки; для ресурсов — try-with-resources.</div>
+    <div><b>Python</b>try/except/else/finally, raise; проверяемых исключений нет.</div>
   </div>
 </section>
 <section class="final" id="natija">

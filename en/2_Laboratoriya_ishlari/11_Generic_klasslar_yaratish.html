@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "oyd", "title": "Creating generic classes", "lead": "In Lecture 9 you used ready-made generic classes (<code>List&lt;T&gt;</code>, <code>Map&lt;K,V&gt;</code>). Today you will <b>build them yourself</b>: a capacity-limited <code>Sumka&lt;T&gt;</code>, <code>Juftlik&lt;K,V&gt;</code> with two type parameters (with a generic record), and <code>Xazina&lt;T extends Buyum&gt;</code>, which accepts only items. In the “Type substitution lab” you will see what the compiler puts in place of T and what remains after erasure, then write 7 generic classes using Python’s <code>TypeVar</code> and <code>Generic</code> and pass automatic tests.", "duration": "2 academic hours (80 minutes)", "goals": ["you can design and write a generic class with one type of parameter (with the collection inside) from scratch", "You can create a generic class and generic record with two parameters, adding generic methods to them.", "you can use the methods of T with a bounded type parameter (T extends Item)", "You can predict which actions will compile when a generic class is given different types of arguments", "You can describe what a generic class will look like after type erasure", "In Python, you can write generic containers (stack, queue, cache, tree) using TypeVar, Generic and bound"], "plan": ["Creating generic classes"], "file": "11_Generic_klasslar_yaratish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "oyd", "title": "Creating generic classes", "lead": "In Lecture 9 you used ready-made generic classes (<code>List&lt;T&gt;</code>, <code>Map&lt;K,V&gt;</code>). Today you will <b>build them yourself</b>: a capacity-limited <code>Sumka&lt;T&gt;</code>, <code>Juftlik&lt;K,V&gt;</code> with two type parameters (with a generic record), and <code>Xazina&lt;T extends Buyum&gt;</code>, which accepts only items. In the “Type substitution lab” you will see what the compiler puts in place of T and what remains after erasure, then write 7 generic classes using Python’s <code>TypeVar</code> and <code>Generic</code> and pass automatic tests.", "duration": "2 academic hours (80 minutes)", "goals": ["design and write a generic class with one type parameter (holding a collection) from scratch", "create a generic class with two type parameters and a generic record, and add generic methods to them", "use the methods of T through a bounded type parameter (T extends Buyum)", "predict which operations will compile when different type arguments are given to a generic class", "explain what a generic class looks like after type erasure", "write generic containers (stack, queue, cache, tree) in Python using TypeVar, Generic and bound"], "plan": ["Creating generic classes"], "file": "11_Generic_klasslar_yaratish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>Object-Oriented Programming Languages</span></a>
@@ -658,12 +658,12 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 11</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">🛡 <b>Class = hero</b> · quests</span>
-    <span class="chip">⚡ Making a template</span>
+    <span class="chip">⚡ Let’s build a template</span>
   </div>
   <div class="num">11</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can design and write a generic class with one type of parameter (with the collection inside) from scratch</li><li>You can create a generic class and generic record with two parameters, adding generic methods to them.</li><li>you can use the methods of T with a bounded type parameter (T extends Item)</li><li>You can predict which actions will compile when a generic class is given different types of arguments</li><li>You can describe what a generic class will look like after type erasure</li><li>In Python, you can write generic containers (stack, queue, cache, tree) using TypeVar, Generic and bound</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Creating generic classes</li></ol></div></div><div class="pyto"><p>Before writing a generic class , ask yourself: <b>What type does this class not depend on?</b> The thing in the bag is either a sword or a book, so it's T. But if you want to calculate its value, then it has to be this: <code>T extends Buyum</code>.</p></div></section>
-<div class="hook"><b class="q">One bag for both a sword, a book or a coin?</b><p>In an RPG, the hero has several bags: weapons, magic books, coins. <code>Object</code> The risk that a book will come out of the bag instead of a sword. <b>the template</b>: <code>Sumka&lt;T&gt;</code>Today, you design your own generic classes and turn the compiler into their custodian.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>design and write a generic class with one type parameter (holding a collection) from scratch</li><li>create a generic class with two type parameters and a generic record, and add generic methods to them</li><li>use the methods of T through a bounded type parameter (T extends Buyum)</li><li>predict which operations will compile when different type arguments are given to a generic class</li><li>explain what a generic class looks like after type erasure</li><li>write generic containers (stack, queue, cache, tree) in Python using TypeVar, Generic and bound</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Creating generic classes</li></ol></div></div><div class="pyto"><p>Before writing a generic class, ask yourself: <b>“Which type does this class not depend on?”</b> Whether the item in the bag is a sword or a book does not matter — so it is T. But if you need to calculate its price, T must be an “item”: <code>T extends Buyum</code>.</p></div></section>
+<div class="hook"><b class="q">One bag for swords, books and coins alike?</b><p>In an RPG a hero has several bags: weapons, spell books, coins. Writing a separate class for each means the same code three times. Putting everything into <code>Object</code> risks pulling a book out of the bag instead of a sword. The solution is a <b>template</b>: <code>Sumka&lt;T&gt;</code>. Today, just like the authors of the Java library, you will design your own generic classes and turn the compiler into their guard.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -684,26 +684,26 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>Lab work procedure</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p style="margin:0">Designing and implementing generic classes with single- and multi-type parameters, generic records and methods, finite type parameters; understanding the look (erasure) of a generic class at the compiler and JVM levels; applying the same principles in Python.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">The computer, <b>JDK 17 and over</b> (at least 16 for the generic record), IntelliJ IDEA / VS Code. Optional: <code>javap -c Sumka</code> Browse the Python widgets on a page.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p style="margin:0">Designing and implementing generic classes with one and several type parameters, generic records and generic methods, and bounded type parameters; understanding how a generic class looks at the compiler and JVM level (erasure); applying the same principles in Python.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">A computer, <b>JDK 17+</b> (at least 16 for generic records), IntelliJ IDEA / VS Code. Optional: view erasure in the bytecode with the <code>javap -c Sumka</code> command. A browser for the Python widgets on the page.</p></div>
   </div>
   <h3>Procedure</h3>
   <ol class="num-list">
-    <li>Repeat topic 9.1 of the theory note and paper 9.</li>
-    <li>Write three sample tasks in the IDE and compare the results; add one new method of your own to each.</li>
-    <li>Make at least 10 predictions (eight of which should be correct) in the turn-switching lab .</li>
-    <li>Do the test work.</li>
-    <li>Perform 7 independent tasks and the Boss level in Python.</li>
+    <li>Review the theory note and topic 9.1 of Lecture 9.</li>
+    <li>Write the three worked examples in your IDE and compare the results; add one new method of your own to each.</li>
+    <li>Make at least 10 predictions in the “Type substitution lab” (8 of them should be correct).</li>
+    <li>Do the trial exercises.</li>
+    <li>Complete the 7 independent tasks and the “Boss level” in Python.</li>
     <li>Submit the report to the lesson post on Discord.</li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="1">Title, purpose, JDK version</li>
-    <li data-pts="2">Three sample assignment codes and their outcomes; the method you added to each</li>
-    <li data-pts="1"><code>Xazina&lt;String&gt;</code> and <code>Sumka&lt;int&gt;</code> javac messages (screenshot) and annotation when written</li>
-    <li data-pts="1">Optionally: <code>javap -c</code> as a result of <code>checkcast</code> find and display command</li>
+    <li data-pts="1">Title page, aim of the work, JDK version</li>
+    <li data-pts="2">Code and output of the three worked examples; the method you added to each</li>
+    <li data-pts="1">javac messages when <code>Xazina&lt;String&gt;</code> and <code>Sumka&lt;int&gt;</code> are written (screenshot) and their explanation</li>
+    <li data-pts="1">Optional: find and show the <code>checkcast</code> instruction in the output of <code>javap -c</code></li>
     <li data-pts="2">Independent tasks (Python code and test results)</li>
-    <li data-pts="1">Conclusion: When to write a generic class, when not (5×7 sentences)</li>
+    <li data-pts="1">Conclusion: when you should write a generic class and when you should not (5–7 sentences)</li>
   </ul>
 </section>
 
@@ -719,13 +719,13 @@ code{color:var(--accent)}
     <span class="tk">static</span> &lt;<span class="tb">T</span> <span class="tk">extends</span> <span class="tb">Comparable</span>&lt;<span class="tb">T</span>&gt;&gt; <span class="tb">T</span> max(<span class="tb">T</span> a, <span class="tb">T</span> b) { ... }      <span class="tc">// chegarali metod</span>
 }
 <span class="tb">Sumka</span>&lt;<span class="tb">String</span>&gt; s = <span class="tk">new</span> <span class="tb">Sumka</span>&lt;&gt;();                <span class="tc">// olmos &lt;&gt; — tur chap tomondan</span></pre>
-  <div class="table-wrap"><div class="cap">Table 11.1 - Naming habits of the species parameters</div>
+  <div class="table-wrap"><div class="cap">Table 11.1. Type parameter naming conventions</div>
   <table><thead><tr><th>Name</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
-    <tr><td><code>T</code>, <code>U</code></td><td>Type any type</td><td><code>Sumka&lt;T&gt;</code></td></tr>
-    <tr><td><code>E</code></td><td>The element (element of the collection)</td><td><code>List&lt;E&gt;</code></td></tr>
-    <tr><td><code>K</code>, <code>V</code></td><td>Key and Value</td><td><code>Map&lt;K, V&gt;</code></td></tr>
-    <tr><td><code>N</code></td><td>Number of pages</td><td><code>&lt;N extends Number&gt;</code></td></tr>
-    <tr><td><code>R</code></td><td>Type of result</td><td><code>Function&lt;T, R&gt;</code></td></tr>
+    <tr><td><code>T</code>, <code>U</code></td><td>Type — any type</td><td><code>Sumka&lt;T&gt;</code></td></tr>
+    <tr><td><code>E</code></td><td>Element (a collection element)</td><td><code>List&lt;E&gt;</code></td></tr>
+    <tr><td><code>K</code>, <code>V</code></td><td>Key, Value</td><td><code>Map&lt;K, V&gt;</code></td></tr>
+    <tr><td><code>N</code></td><td>Number</td><td><code>&lt;N extends Number&gt;</code></td></tr>
+    <tr><td><code>R</code></td><td>Result — the result type</td><td><code>Function&lt;T, R&gt;</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"<code>class Sumka&lt;T&gt;</code> ichida <code>T[] massiv = new T[10];</code> yozish mumkin.","a":false,"e":"generic array creation error: caused by erasure. for internal storage <code>ArrayList&lt;T&gt;</code> Please use it."},
@@ -737,14 +737,14 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Creating generic classes" data-sub="Lab 11">
   <h2>Creating generic classes</h2>
-  <p class="lead-p">Three sample tasks each with a new idea: a simple generic container, two parameters and generic methods, limited type.</p>
+  <p class="lead-p">Three worked examples, each with a new idea: a simple generic container, two parameters and generic methods, a bounded type. The Java code and its exact output, then a Python version.</p>
 
-  <h3>Sample assignment 1 . Bag with capacity: Bag&lt;T&gt;</h3>
-  <p><b>Condition:</b> The capacity of the bag is given in the constructor. <code>qosh</code> adding something if there is space <code>true</code>, otherwise <code>false</code> qaytarsin; <code>ol(i)</code> the i-th row, <code>hajm()</code> Test the bag with rows, items and whole numbers.</p>
+  <h3>Worked example 1. A bag with capacity: Sumka&lt;T&gt;</h3>
+  <p><b>Task:</b> the bag’s capacity is given in the constructor. <code>qosh</code> should add the item and return <code>true</code> if there is room, otherwise return <code>false</code>; <code>ol(i)</code> returns the i-th item, <code>hajm()</code> the number of items. Test the bag with strings, items and integers.</p>
   <ol class="steps">
-    <li><div class="st-title">What are the locations associated with T?</div><p>What is to be kept (<code>List&lt;T&gt;</code>), <code>qosh(T)</code> the parameter, <code>ol</code> And the capacity and volume are the same. <code>int</code> independent of species.</p></li>
-    <li><div class="st-title">Internal storage</div><p><code>T[]</code> cannot be created <code>ArrayList&lt;T&gt;</code>. Field <code>final</code>: the link doesn't change, its contents do.</p></li>
-    <li><div class="st-title">toString</div><p>Internal list <code>toString()</code> We use , which is the number of elements in each element <code>toString()</code> It's called the "S" word.</p></li>
+    <li><div class="st-title">Which places depend on T?</div><p>The stored item (<code>List&lt;T&gt;</code>), the parameter of <code>qosh(T)</code> and the return type of <code>ol</code>. Capacity and size are <code>int</code> — independent of the type.</p></li>
+    <li><div class="st-title">Internal storage</div><p>You cannot create <code>T[]</code> — use <code>ArrayList&lt;T&gt;</code>. The field is <code>final</code>: the reference does not change, the contents do.</p></li>
+    <li><div class="st-title">toString</div><p>We use the <code>toString()</code> of the internal list — it calls the <code>toString()</code> of every element.</p></li>
   </ol>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
 <span class="tk">import</span> java.util.<span class="tb">List</span>;
@@ -797,7 +797,7 @@ code{color:var(--accent)}
         <span class="tb">System</span>.out.println(<span class="ts">"Tangalar: "</span> + jami);
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>The console</span></div><pre>true
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Console</span></div><pre>true
 true
 false
 Sumka[Sehrlar kitobi, Xarita] (2/2)
@@ -821,8 +821,8 @@ Tangalar: 35</pre></div>
 <span class="tb">Buyum</span> b = (<span class="tb">Buyum</span>) jang.ol(<span class="tn">0</span>);   <span class="tc">// cast’ni kompilyator qo‘ydi</span></pre>
   </div>
 
-  <h3>Example assignment 2 .&lt;K, V&gt;Generic record and generic methods</h3>
-  <p><b>Condition:</b> Let the pair value be immutable, <code>equals</code> and <code>toString</code> add two generic methods: set the value to a different <b>of the type</b> replace with value and replace the value with key.</p>
+  <h3>Worked example 2. Juftlik&lt;K, V&gt;: a generic record and generic methods</h3>
+  <p><b>Task:</b> the “key — value” pair should be immutable, with <code>equals</code> and <code>toString</code> working automatically. Add two generic methods: replacing the value with a value of a different <b>type</b> and swapping the key and the value.</p>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">record</span> <span class="tb">Juftlik</span>&lt;<span class="tb">K</span>, <span class="tb">V</span>&gt;(<span class="tb">K</span> kalit, <span class="tb">V</span> qiymat) {
 
     &lt;<span class="tb">R</span>&gt; <span class="tb">Juftlik</span>&lt;<span class="tb">K</span>, <span class="tb">R</span>&gt; qiymatniAlmashtir(<span class="tb">R</span> yangi) {        <span class="tc">// obyekt generik metodi</span>
@@ -847,14 +847,14 @@ Tangalar: 35</pre></div>
         <span class="tb">System</span>.out.println(j.equals(<span class="tk">new</span> <span class="tb">Juftlik</span>&lt;&gt;(<span class="ts">"Alpomish"</span>, <span class="tn">7</span>)));
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>The console</span></div><pre>Juftlik[kalit=Alpomish, qiymat=7]
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Console</span></div><pre>Juftlik[kalit=Alpomish, qiymat=7]
 Juftlik[kalit=7, qiymat=Alpomish] | kalit turi: Integer
 15.0
 true</pre></div>
-  <p>Please note: <code>qiymatniAlmashtir</code> the type parameter of <code>R</code> have the class of <code>K</code>, <code>V</code> It's independent of the other. <code>7.5</code> compiler when given <code>R = Double</code> type inference . <code>teskari</code> whereas static is the static method of a class <code>K</code>, <code>V</code> It's not that he doesn't see the value, but it's his own <code>A</code>, <code>B</code> sini e’lon qiladi.</p>
+  <p>Note: <code>qiymatniAlmashtir</code> has its own type parameter <code>R</code> — independent of the class’s <code>K</code> and <code>V</code>. When <code>7.5</code> is passed, the compiler works out <code>R = Double</code> on its own (type inference). <code>teskari</code> is static — a static method cannot see the class’s <code>K</code> and <code>V</code>, so it declares its own <code>A</code> and <code>B</code>.</p>
 
-  <h3>Model assignment 3 . Treasury&lt;T extends Buyum&gt;: restricted type</h3>
-  <p><b>Condition:</b> Let the treasury keep only the items and find their total price plus the most valuable. <code>engQimmat()</code> return type T exactly: <code>Xazina&lt;Qilich&gt;</code> the item from which it was obtained Sword (its <code>kuch</code> This field is displayed .</p>
+  <h3>Worked example 3. Xazina&lt;T extends Buyum&gt;: a bounded type</h3>
+  <p><b>Task:</b> the treasury should store only items and find their total price and the most expensive one. <code>engQimmat()</code> should return exactly the type T: an item taken from <code>Xazina&lt;Qilich&gt;</code> is a Qilich (its <code>kuch</code> field is accessible).</p>
 <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
 <span class="tk">import</span> java.util.<span class="tb">List</span>;
 
@@ -917,13 +917,13 @@ true</pre></div>
         <span class="tc">// Xazina&lt;String&gt; x;   ← error: type argument String is not within bounds of type-variable T</span>
     }
 }</pre>
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>The console</span></div><pre>Zulfiqor, kuchi 50, jami: 550
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Console</span></div><pre>Zulfiqor, kuchi 50, jami: 550
 Sandiq: 145, eng qimmati: Kamon-qilich
 50</pre></div>
-  <p>The number is: Zulfikar 50 × 10 = 500, Wooden sword 5 × 10 = 50, all together 550. In the box: Healing 25 + Bow-sword 120 = 145.<code>extends Buyum</code>) and <code>b.narx()</code> there would be no linear compilation: for simple T , the compiler only <code>Object</code> He knows his methods.</p>
+  <p>Calculation: Zulfiqor 50 × 10 = 500, Yog‘och qilich 5 × 10 = 50, total 550. In the chest: Shifo 25 + Kamon-qilich 120 = 145. Without the bound (<code>extends Buyum</code>) the line <code>b.narx()</code> would not compile: for a plain T the compiler knows only the <code>Object</code> methods.</p>
 
-  <h3>Laboratory: replacement of types</h3>
-  <p>Select the generic class and type to replace with T. The code that the compiler will see (T overridden) on the left, is what it would look like if you selected Erasure for bytecode. For each action on the right <b>predict</b>: is it a compilation (✓) or an error ()? <code>Qilich extends Buyum</code>, <code>Eliksir extends Buyum</code>.</p>
+  <h3>Laboratory: type substitution</h3>
+  <p>Choose a generic class and the type to put in place of T. On the left is the code the compiler “sees” (with T replaced); if “Erasure” is checked, the form that remains in the bytecode. For each operation on the right, <b>make a prediction</b>: will it compile (✓) or is it an error (✗)? Hierarchy: <code>Qilich extends Buyum</code>, <code>Eliksir extends Buyum</code>.</p>
   <div class="card" id="a11-sub">
     <style>
       #a11-sub .sb-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
@@ -943,10 +943,10 @@ Sandiq: 145, eng qimmati: Kamon-qilich
     </style>
     <h4 style="margin-top:0">:ik-asbob: What does the compiler put in place of T?</h4>
     <div class="sb-top">
-      <select class="sb-cls"><option value="S">class Bag&lt;T&gt;</option><option value="X">class Treasury&lt;T extends Buyum&gt;</option></select>
+      <select class="sb-cls"><option value="S">class Sumka&lt;T&gt;</option><option value="X">class Xazina&lt;T extends Buyum&gt;</option></select>
       <span>T =</span>
       <select class="sb-t"><option>String</option><option>Integer</option><option>Buyum</option><option>Qilich</option><option>Eliksir</option></select>
-      <label><input type="checkbox" class="sb-er"> Appearance of Erasure</label>
+      <label><input type="checkbox" class="sb-er"> Erasure view</label>
     </div>
     <div class="sb-g">
       <pre class="sb-code"></pre>
@@ -1018,9 +1018,9 @@ Sandiq: 145, eng qimmati: Kamon-qilich
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">7 generic classes: one in each <code>T = TypeVar("T")</code> and <code>class ...(Generic[T])</code>Python doesn't check comments at runtime, so the tests test behavior; write type comments anyway is the exact equivalent of type parameters in Java.</p>
+  <p class="lead-p">7 generic classes: each with <code>T = TypeVar("T")</code> and <code>class ...(Generic[T])</code>. Python does not check annotations at run time, so the tests check behavior; write type annotations anyway — they are the exact counterpart of Java’s type parameters.</p>
 
-  <div class="w-py" id="py-1" data-title="1. wired box[T]" data-desc="A copy of Java’s Sumka&lt;T&gt;. Line 1 gives the capacity, then commands (until «stop»): «qosh X» → «qo‘shildi: X» or «joy yo‘q»; «ol i» → the i-th element or «bunday joy yo‘q»; «hajm» → «n/sig‘im» (size/capacity)." data-stdin="2\nqosh Qilich\nqosh Qalqon\nqosh Kamon\nol 1\nol 5\nhajm\nstop">
+  <div class="w-py" id="py-1" data-title="1. A box with capacity: Quti[T]" data-desc="A copy of Java’s Sumka&lt;T&gt;. Line 1 gives the capacity, then commands (until «stop»): «qosh X» → «qo‘shildi: X» or «joy yo‘q»; «ol i» → the i-th element or «bunday joy yo‘q»; «hajm» → «n/sig‘im» (size/capacity)." data-stdin="2\nqosh Qilich\nqosh Qalqon\nqosh Kamon\nol 1\nol 5\nhajm\nstop">
   <script type="text/plain" class="kod">
 from typing import Generic, TypeVar
 
@@ -1073,7 +1073,7 @@ while (s := input()) != "stop":
         print(f"{len(q)}/{q.sigim}")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2. pair[K, V] and vice versa" data-desc="Write the class of pair ((Generic[K, V]) as follows: key, value; __repr__ → (key, value) ; __eq__ when both parts are equal; reverse (()) → Pair[V, K]. Input: n, then n rows keyvalue (value integer). For each pair (k, v) -> (v, k) . Finally Equal to the first: m is the number that equals the first pair (itself)." data-stdin="4\nAlpomish 7\nBarchinoy 9\nAlpomish 7\nAlpomish 8">
+  <div class="w-py" id="py-2" data-title="2. Juftlik[K, V] and teskari()" data-desc="Write the Juftlik(Generic[K, V]) class: kalit, qiymat; __repr__ → «(kalit, qiymat)»; __eq__ — true if both parts are equal; teskari() → Juftlik[V, K]. Input: n, then n lines of «kalit qiymat» (qiymat is an integer). For each pair print «(k, v) -> (v, k)». At the end «Birinchisiga teng: m» — the number of pairs equal to the first one (including itself)." data-stdin="4\nAlpomish 7\nBarchinoy 9\nAlpomish 7\nAlpomish 8">
   <script type="text/plain" class="kod">
 from typing import Generic, TypeVar
 
@@ -1122,7 +1122,7 @@ for _ in range(n):
 print("Birinchisiga teng:", sum(1 for j in juftliklar if j == juftliklar[0]))
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 . Routine[T] and special exception" data-desc="FIFO queue: Queue ((Generic[T]) next to (x), exit () → returns the first item, removing the first element that only sees it, __len__. Exit in an empty queue/first MainQueue (Exception). Commands: front X, out, first, width (up to stop). If an exception is made queue empty. Imagine a Metro ticket office queue." data-stdin="qosh Aziz\nqosh Malika\nbirinchi\nchiqar\nchiqar\nchiqar\nhajm\nstop">
+  <div class="w-py" id="py-3" data-title="3. Navbat[T] and a custom exception" data-desc="A FIFO queue: Navbat(Generic[T]) — qosh(x), chiqar() → removes and returns the first element, birinchi() only looks, __len__. On an empty queue chiqar/birinchi should raise BoshNavbat(Exception). Commands: «qosh X», «chiqar», «birinchi», «hajm» (until «stop»). If the exception is caught — «navbat bo‘sh». Picture the queue at a metro ticket office." data-stdin="qosh Aziz\nqosh Malika\nbirinchi\nchiqar\nchiqar\nchiqar\nhajm\nstop">
   <script type="text/plain" class="kod">
 from collections import deque
 from typing import Generic, TypeVar
@@ -1187,7 +1187,7 @@ while (s := input()) != "stop":
         print("navbat bo‘sh")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4.Treasure[T] bound=Volume" data-desc="An instance of Java’s Xazina&lt;T extends Buyum&gt;. Buyum(ABC): nom and the abstract narx(); Qilich(nom, kuch): narx = kuch * 10; Eliksir(nom): narx = 25. T = TypeVar(«T», bound=Buyum). Xazina(Generic[T]): qosh, jami_narx(), eng_qimmat() (on a tie, the first one). Input: lines «qilich Nom kuch» / «eliksir Nom» (until «stop»). Output: «Jami: X» and «Eng qimmat: Nom (narx)»; if the treasury is empty, «Xazina bo‘sh»." data-stdin="qilich Zulfiqor 50\neliksir Shifo\nqilich Yog‘och 5\nstop">
+  <div class="w-py" id="py-4" data-title="4. Xazina[T] — bound=Buyum" data-desc="An instance of Java’s Xazina&lt;T extends Buyum&gt;. Buyum(ABC): nom and the abstract narx(); Qilich(nom, kuch): narx = kuch * 10; Eliksir(nom): narx = 25. T = TypeVar(«T», bound=Buyum). Xazina(Generic[T]): qosh, jami_narx(), eng_qimmat() (on a tie, the first one). Input: lines «qilich Nom kuch» / «eliksir Nom» (until «stop»). Output: «Jami: X» and «Eng qimmat: Nom (narx)»; if the treasury is empty, «Xazina bo‘sh»." data-stdin="qilich Zulfiqor 50\neliksir Shifo\nqilich Yog‘och 5\nstop">
   <script type="text/plain" class="kod">
 from abc import ABC, abstractmethod
 from typing import Generic, TypeVar
@@ -1263,7 +1263,7 @@ else:
     print(f"Eng qimmat: {e.nom} ({e.narx()})")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5 . Generic function: group (())" data-desc="grouping ((elements: list[T], key: Callable[[T], K]) -> dict[K, list[T]] groups each element by key (element) (keeping the order within the group). Input: words in a row. Group them by LENGTH and output keys in ascending order 3: father, three; then use the same function to group by FIRST LETTER, getting the number of groups as Letters: n." data-stdin="ota uch olma nok anor ayiq">
+  <div class="w-py" id="py-5" data-title="5. Generic function: guruhla()" data-desc="guruhla(elementlar: list[T], kalit: Callable[[T], K]) -> dict[K, list[T]] groups each element by kalit(element) (order within a group is preserved). Input: words on one line. Group them by LENGTH and print, with keys ascending, «3: ota, uch»; then group them by FIRST LETTER with the same function and print the number of groups as «Harflar: n»." data-stdin="ota uch olma nok anor ayiq">
   <script type="text/plain" class="kod">
 from typing import Callable, TypeVar
 
@@ -1297,7 +1297,7 @@ for k in sorted(uz):
 print("Harflar:", len(guruhla(sozlar, lambda s: s[0])))
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6. LRU Kesh[K, V]" data-desc="A cache with limited capacity: the entry unused for the longest time is evicted (LRU — least recently used). Kesh(Generic[K, V]) — put(k, v), get(k). Both get and put make the key the “newest”. If the capacity is exceeded, print «chiqarildi: k». Input: capacity, then «put k v» / «get k» (until «stop»). The result of get is the value or «yo‘q». Hint: collections.OrderedDict and move_to_end / popitem(last=False)." data-stdin="2\nput toshkent 25\nput andijon 22\nget toshkent\nput samarqand 20\nget andijon\nget toshkent\nstop">
+  <div class="w-py" id="py-6" data-title="6. LRU cache Kesh[K, V]" data-desc="A cache with limited capacity: the entry unused for the longest time is evicted (LRU — least recently used). Kesh(Generic[K, V]) — put(k, v), get(k). Both get and put make the key the “newest”. If the capacity is exceeded, print «chiqarildi: k». Input: capacity, then «put k v» / «get k» (until «stop»). The result of get is the value or «yo‘q». Hint: collections.OrderedDict and move_to_end / popitem(last=False)." data-stdin="2\nput toshkent 25\nput andijon 22\nget toshkent\nput samarqand 20\nget andijon\nget toshkent\nstop">
   <script type="text/plain" class="kod">
 from collections import OrderedDict
 from typing import Generic, TypeVar
@@ -1351,7 +1351,7 @@ while (s := input()) != "stop":
         print(v if v is not None else "yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="7. QatiyRoyxat[T]: as the Java compiler" data-desc="Since Python doesn't check for generic comments, we do the checking in Java ourselves during runtime. SolidWorks{\displaystyle \mathrm {Generic[T]) } takes a type (int, float or str) in the constructor; string{\displaystyle {\mathrm {x}}} throws TypeError if the type does not match. For each rejection Rad: x (int expected, str granted)." data-stdin="int\n5 olma 7 2.5 10">
+  <div class="w-py" id="py-7" data-title="7. QatiyRoyxat[T]: in the role of the Java compiler" data-desc="Since Python does not check generic annotations, we do Java’s checking ourselves at run time. QatiyRoyxat(Generic[T]) receives a type in the constructor (int, float or str); qosh(x) raises TypeError if the type does not match. Line 1 is the type name, line 2 the values. The helper qiymat() (ready) converts each word into an int, float or str. For every rejection print «Rad: x (int kutilgan, str berildi)». At the end print the list of accepted values." data-stdin="int\n5 olma 7 2.5 10">
   <script type="text/plain" class="kod">
 from typing import Generic, TypeVar
 
@@ -1418,16 +1418,16 @@ print(r)
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
-  <div class="table-wrap"><table><thead><tr><th>Error</th><th>the javac message / result</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>new T()</code> or <code>new T[n]</code></td><td>unexpected type / generic array creation</td><td><code>ArrayList&lt;T&gt;</code>if the object is needed; <code>Supplier&lt;T&gt;</code> extend</td></tr>
-    <tr><td>Boundless in T <code>t.narx()</code></td><td>can not find symbol</td><td><code>&lt;T extends Buyum&gt;</code></td></tr>
-    <tr><td><code>Xazina&lt;String&gt;</code></td><td>type argument String is not within bounds of type-variable T</td><td>Type matching the border</td></tr>
-    <tr><td>use class T in static method</td><td>non-static type variable T cannot be referenced from a static context</td><td>Method with its type parameter: <code>static &lt;U&gt; ...</code></td></tr>
-    <tr><td><code>Sumka s = new Sumka(3);</code></td><td>Raw type: unchecked warning, no type control</td><td><code>Sumka&lt;String&gt; s = new Sumka&lt;&gt;(3);</code></td></tr>
-    <tr><td>A separate class for each type (<code>StringSumka</code>, <code>IntSumka</code>…)</td><td>Duplicate code</td><td>One <code>Sumka&lt;T&gt;</code></td></tr>
-    <tr><td>Python: <code>Generic</code> you <code>TypeVar</code> use in class</td><td><code>Quti[str]</code> TypeError when written</td><td><code>class Quti(Generic[T])</code></td></tr>
+  <div class="table-wrap"><table><thead><tr><th>Error</th><th>javac message / consequence</th><th>Correct answer</th></tr></thead><tbody>
+    <tr><td><code>new T()</code> or <code>new T[n]</code></td><td>«unexpected type» / «generic array creation»</td><td><code>ArrayList&lt;T&gt;</code>; if you need an object, pass in a <code>Supplier&lt;T&gt;</code></td></tr>
+    <tr><td><code>t.narx()</code> on an unbounded T</td><td>«cannot find symbol»</td><td><code>&lt;T extends Buyum&gt;</code></td></tr>
+    <tr><td><code>Xazina&lt;String&gt;</code></td><td>«type argument String is not within bounds of type-variable T»</td><td>A type that satisfies the bound</td></tr>
+    <tr><td>Using the class’s T in a static method</td><td>«non-static type variable T cannot be referenced from a static context»</td><td>With the method’s own type parameter: <code>static &lt;U&gt; ...</code></td></tr>
+    <tr><td><code>Sumka s = new Sumka(3);</code></td><td>Raw type: an «unchecked» warning, no type checking</td><td><code>Sumka&lt;String&gt; s = new Sumka&lt;&gt;(3);</code></td></tr>
+    <tr><td>A separate class for every type (<code>StringSumka</code>, <code>IntSumka</code>…)</td><td>Duplicated code</td><td>A single <code>Sumka&lt;T&gt;</code></td></tr>
+    <tr><td>Python: using <code>TypeVar</code> in a class without <code>Generic</code></td><td>TypeError when writing <code>Quti[str]</code></td><td><code>class Quti(Generic[T])</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-8" data-bug data-title="Bug hunt: generic steak" data-desc="The stack[T] class is confusing the elements of two separate stacks, and pop() returns the wrong element. Find 2 errors. Correct result: Cannon from weapons stack, size of magic stack 1." data-stdin="Qilich Kamon\nOlov">
+  <div class="w-py" id="py-8" data-bug data-title="Bug hunt: the “generic” stack" data-desc="When two separate stacks of the Stek[T] class are created, their elements get mixed up and pop() returns the wrong element. Find 2 errors. Correct result: «Kamon» from the weapon stack, and the size of the spell stack is «1»." data-stdin="Qilich Kamon\nOlov">
   <script type="text/plain" class="kod">
 from typing import Generic, TypeVar
 
@@ -1482,14 +1482,14 @@ for s in input().split():
 print(qurollar.pop())
 print(len(sehrlar))
   </script></div>
-  <div class="callout note"><span class="ct">Connection with Java</span><p>Class level <code>elementlar: list = []</code> In Java <code>static</code> like a field: one for all objects. Regardless of whether it's generic, the state must be associated with an object In Python <code>__init__</code> inside, a non-static field in Java.</p></div>
+  <div class="callout note"><span class="ct">Connection with Java</span><p>A class-level <code>elementlar: list = []</code> resembles a <code>static</code> field in Java: there is one for all objects. Whether or not the class is generic, state must belong to the object — inside <code>__init__</code> in Python, a non-static field in Java.</p></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: generic binary search tree</h3>
-    <p><code>Daraxt(Generic[T])</code> A binary search tree: the values on the left subtree of each node are smaller than it, and those on the right are larger. <b>any type of soldering</b> The methods are as follows: <code>qosh(x)</code> (repeats are ignored), <code>bormi(x)</code>, <code>tartibda()</code> (in-order list in ascending order), <code>balandlik()</code> (empty 0, one node 1), <code>eng_kichik()</code>, <code>eng_katta()</code>. Input: type (int or str) in line 1, add values in line 2, check values in line 3. output as shown. <span class="xp">+ 60 XP</span></p>
+    <h3>Boss level: a generic binary search tree</h3>
+    <p><code>Daraxt(Generic[T])</code> is a binary search tree: the values in every node’s left subtree are smaller than it, those in the right one are larger. It must work with <b>any comparable type</b> — both numbers and strings. Methods: <code>qosh(x)</code> (duplicates ignored), <code>bormi(x)</code>, <code>tartibda()</code> (in-order — a list in ascending order), <code>balandlik()</code> (empty — 0, one node — 1), <code>eng_kichik()</code>, <code>eng_katta()</code>. Input: the type on line 1 («int» or «str»), the values to add on line 2, the values to check on line 3. Output as in the sample. <span class="xp">+60 XP</span></p>
     <div class="w-py" id="py-9" data-title="Generic tree" data-stdin="int\n50 30 70 20 40 60 80 30\n40 45" data-rows="18">
     <script type="text/plain" class="kod">
 from typing import Generic, Optional, TypeVar
@@ -1617,20 +1617,20 @@ for x in input().split():
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>In a generic classroom design, which spaces are converted to T's?</summary><p>The data that a class stores and returns, but doesn't work with the type: fields, method parameters, return types.</p></details>
-    <details class="qa"><summary>Why can't we create a T[] array in a generic class?</summary><p>Arrays know and verify their element type at run time, while T is unknown at run time due to erasure.&lt;T&gt; is used.</p></details>
-    <details class="qa"><summary>What does a generic record do?</summary><p>Declaring a data class with constant, type parameters in one row: fields, canonical constructor, accessories, equals, hashCode and toString automatically.</p></details>
-    <details class="qa"><summary>What's the difference between an object generic method and a static generic method?</summary><p>An object method can use both the class's type parameters and its own; a static method doesn't see the class's parameters and only works with its own type parameters.</p></details>
-    <details class="qa"><summary>When do we need a bounded type parameter?</summary><p>When it is necessary to call specific methods (price(), compareTo (()) of objects T within a class; the boundary rejects false-type arguments in compilation.</p></details>
-    <details class="qa"><summary>Bag after Erasure&lt;T&gt; and Treasury&lt;T extends Buyum&gt; What does it look like?</summary><p>T → Object in the Bag, T → Item (border) in the Treasury.</p></details>
-    <details class="qa"><summary>How does Python write a generic class, and how is it different from Java?</summary><p>T = TypeVar("T"), class Quti(Generic[T]). Annotations are not checked at run time (mypy checks them statically), while in Java the compiler checks and refuses to compile the program if there is an error.</p></details>
-    <details class="qa"><summary>When is writing a generic class redundant?</summary><p>If a class only works with one specific type and is not expected to be used on another, adds generic complexity rather than utility.</p></details>
+    <details class="qa"><summary>When designing a generic class, which places are turned into T?</summary><p>The data the class stores and returns but whose type it does not work with: fields, method parameters, return types. Type-independent parts (capacity, size) keep ordinary types.</p></details>
+    <details class="qa"><summary>Why can you not create a T[] array inside a generic class?</summary><p>Arrays know and check their element type at run time, while T is unknown at run time because of erasure. That is why ArrayList&lt;T&gt; is used.</p></details>
+    <details class="qa"><summary>What does a generic record give you?</summary><p>Declaring an immutable data class with type parameters in one line: fields, the canonical constructor, accessors, equals, hashCode and toString are automatic.</p></details>
+    <details class="qa"><summary>What is the difference between an instance generic method and a static generic method?</summary><p>An instance method can use both the class’s type parameters and its own; a static method cannot see the class parameters and works only with its own type parameters.</p></details>
+    <details class="qa"><summary>When is a bounded type parameter needed?</summary><p>When the class needs to call specific methods (narx(), compareTo()) on T objects; the bound rejects wrong type arguments at compile time.</p></details>
+    <details class="qa"><summary>What do Sumka&lt;T&gt; and Xazina&lt;T extends Buyum&gt; look like after erasure?</summary><p>In Sumka T → Object, in Xazina T → Buyum (the bound). The compiler inserts the required casts at the call sites.</p></details>
+    <details class="qa"><summary>How is a generic class written in Python and how does it differ from Java?</summary><p>T = TypeVar("T"), class Quti(Generic[T]). Annotations are not checked at run time (mypy checks them statically), while in Java the compiler checks and refuses to compile the program if there is an error.</p></details>
+    <details class="qa"><summary>When is writing a generic class unnecessary?</summary><p>If a class works with only one concrete type and is not expected to be used with another, generics add complexity and no benefit.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Generic Programming exercises</b> (4 hours) Write your variant's generic class in Java from scratch: have at least one type parameter bounded, a minimum of 4 methods per class and one generic method; <code>main</code> use it with two different type arguments, and show how javac would give an error in a false type argument. <code>TypeVar</code>/<code>Generic</code> write with.</p>
+  <p>Independent study topic from the course syllabus: <b>“Generic Programming exercises”</b> (4 hours). Write the generic class from your variant in Java from scratch: at least one type parameter must be bounded, the class must have at least 4 methods and one generic method; use it in <code>main</code> with two different type arguments and show what error javac gives for a wrong type argument. Write the same class in Python with <code>TypeVar</code>/<code>Generic</code>.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["<code>Inventar&lt;T extends Buyum&gt;</code>: maximum weight, heaviest item, filter by type.",
    "<code>Reyting&lt;T extends Comparable&lt;T&gt;&gt;</code>: addition, top-N, place number, bottom.",
@@ -1647,23 +1647,23 @@ for x in input().split():
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The generic class is correctly designed: bounded type parameter, 4+ method, generic method</td><td>2</td></tr>
-    <tr><td>Use with two different types of arguments, resulting in a screenshot</td><td>1</td></tr>
-    <tr><td>Indicated and explained java error with incorrect type argument</td><td>1</td></tr>
-    <tr><td>Python variants such as TypeVar, Generic, bound</td><td>1</td></tr>
+    <tr><td>The generic class is designed correctly: a bounded type parameter, 4+ methods, a generic method</td><td>2</td></tr>
+    <tr><td>Use with two different type arguments, a screenshot of the output</td><td>1</td></tr>
+    <tr><td>The javac error for a wrong type argument is shown and explained</td><td>1</td></tr>
+    <tr><td>Python version (TypeVar, Generic, bound)</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Design</b>Type-independent components T; internal storage ArrayList&lt;T&gt;, not T[].</div>
-    <div><b>Multiple settings</b>Pair of&lt;K, V&gt;; generic record is constant and short.</div>
-    <div><b>Generic methods</b>Own type parameter: &lt;R&gt; Pair of&lt;K,R&gt; ...; static method only sees its own.</div>
-    <div><b>Boundary</b>T extends to the item t.price (())&lt;String&gt; Not within bounds.</div>
-    <div><b>Delete the name</b>T → cast at the boundary or Object, call.</div>
-    <div><b>Raw type</b>Do not use in new code without warning and type checking.</div>
-    <div><b>Python is ...</b>TypeVar, Generic[T], bound=; check mypy or manually isinstance.</div>
+    <div><b>Design</b>Type-independent parts become T; internal storage is ArrayList&lt;T&gt;, not T[].</div>
+    <div><b>Several parameters</b>Juftlik&lt;K, V&gt;; a generic record is immutable and concise.</div>
+    <div><b>Generic methods</b>Their own type parameter: &lt;R&gt; Juftlik&lt;K,R&gt; …; a static method sees only its own.</div>
+    <div><b>Bound</b>T extends Buyum allows t.narx(), while Xazina&lt;String&gt; gives «not within bounds».</div>
+    <div><b>Erasure</b>T → the bound or Object, a cast at the call site.</div>
+    <div><b>Raw type</b>Warnings and no type checking — do not use it in new code.</div>
+    <div><b>Python</b>TypeVar, Generic[T], bound=; checking is done by mypy or manual isinstance.</div>
   </div>
 </section>
 <section class="final" id="natija">

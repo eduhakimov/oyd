@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/13_Lambda_Expressionlardan_foydalanish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/13_Lambda_Expressionlardan_foydalanish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/13_Lambda_Expressionlardan_foydalanish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/13_Lambda_Expressionlardan_foydalanish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/13_Lambda_Expressionlardan_foydalanish.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "oyd", "title": "Using Lambda Expressions", "lead": "In the previous lesson we went through collections with loops. Today we process them with a single “conveyor”: <code>filter → map → sorted → collect</code>. <b>Lambda expressions</b> and the <b>Stream API</b>, which appeared in Java 8, make code short and readable. You will write a Python twin (lambda, map/filter, comprehension) of every Java pipeline and see in the <b>stream visualizer</b> how elements pass through the conveyor.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain the syntax of lambda expressions and the concept of functional interfaces", "You can write Predicate, Function, Consumer, Supplier, BinaryOperator and Comparator in lambda", "you can use method references (Talaba::ism, System.out::println)", "With the Stream API, you can create filter, map, sorted, limit, reduce, collect (toList, joining, groupingBy) conveyors", "you can “translate” a Java pipeline into Python’s lambda, sorted(key=), map/filter and comprehensions", "you can take into account the lazy , non-reusable and effectively final rules of a stream"], "plan": ["Using Lambda Expressions"], "file": "13_Lambda_Expressionlardan_foydalanish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "oyd", "title": "Using Lambda Expressions", "lead": "In the previous lesson we went through collections with loops. Today we process them with a single “conveyor”: <code>filter → map → sorted → collect</code>. <b>Lambda expressions</b> and the <b>Stream API</b>, which appeared in Java 8, make code short and readable. You will write a Python twin (lambda, map/filter, comprehension) of every Java pipeline and see in the <b>stream visualizer</b> how elements pass through the conveyor.", "duration": "2 academic hours (80 minutes)", "goals": ["explain lambda expression syntax and the concept of a functional interface", "write Predicate, Function, Consumer, Supplier, BinaryOperator and Comparator with lambdas", "use method references (Talaba::ism, System.out::println)", "build Stream API pipelines with filter, map, sorted, limit, reduce and collect (toList, joining, groupingBy)", "“translate” a Java pipeline into Python’s lambda, sorted(key=), map/filter and comprehensions", "take into account the rules that streams are lazy and cannot be reused, and that variables must be effectively final"], "plan": ["Using Lambda Expressions"], "file": "13_Lambda_Expressionlardan_foydalanish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>Object-Oriented Programming Languages</span></a>
@@ -658,12 +658,12 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 13</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">🛡 <b>Class = hero</b> · quests</span>
-    <span class="chip">⚡ Code can be a conveyor too</span>
+    <span class="chip">⚡ Code is a pipeline too</span>
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain the syntax of lambda expressions and the concept of functional interfaces</li><li>You can write Predicate, Function, Consumer, Supplier, BinaryOperator and Comparator in lambda</li><li>you can use method references (Talaba::ism, System.out::println)</li><li>With the Stream API, you can create filter, map, sorted, limit, reduce, collect (toList, joining, groupingBy) conveyors</li><li>you can “translate” a Java pipeline into Python’s lambda, sorted(key=), map/filter and comprehensions</li><li>you can take into account the lazy , non-reusable and effectively final rules of a stream</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Using Lambda Expressions</li></ol></div></div><div class="pyto"><p>The lambda is a small unnamed function. When you read it, take the arrow ... and return ...: <code>t -&gt; t.ball() &gt;= 70</code> takes the number, and if it's greater than 70, returns that.</p></div></section>
-<div class="hook"><b class="q">Can we fit a 10-row loop into one row?</b><p>Task: print, in alphabetical order, the names of those in the group who scored 86 or higher. The classic way: a new list, <code>for</code>, <code>if</code>, <code>add</code>, then <code>sort</code>… With the Stream API it becomes a “conveyor”: <code>talabalar.stream().filter(t -&gt; t.ball() &gt;= 86).map(Talaba::ism).sorted().toList()</code>. Each link does one job, just like the machines on a factory conveyor. You already know this idea from Python: <code>sorted(t.ism for t in talabalar if t.ball &gt;= 86)</code>.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain lambda expression syntax and the concept of a functional interface</li><li>write Predicate, Function, Consumer, Supplier, BinaryOperator and Comparator with lambdas</li><li>use method references (Talaba::ism, System.out::println)</li><li>build Stream API pipelines with filter, map, sorted, limit, reduce and collect (toList, joining, groupingBy)</li><li>“translate” a Java pipeline into Python’s lambda, sorted(key=), map/filter and comprehensions</li><li>take into account the rules that streams are lazy and cannot be reused, and that variables must be effectively final</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Using Lambda Expressions</li></ol></div></div><div class="pyto"><p>A lambda is a “small function without a name”. When reading it, read the arrow as “takes …, returns …”: <code>t -&gt; t.ball() &gt;= 70</code> — “takes a student and returns whether the score is at least 70”.</p></div></section>
+<div class="hook"><b class="q">Can a 10-line loop fit into a single line?</b><p>Task: print, in alphabetical order, the names of those in the group who scored 86 or higher. The classic way: a new list, <code>for</code>, <code>if</code>, <code>add</code>, then <code>sort</code>… With the Stream API it becomes a “conveyor”: <code>talabalar.stream().filter(t -&gt; t.ball() &gt;= 86).map(Talaba::ism).sorted().toList()</code>. Each link does one job, just like the machines on a factory conveyor. You already know this idea from Python: <code>sorted(t.ism for t in talabalar if t.ball &gt;= 86)</code>.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -684,41 +684,41 @@ code{color:var(--accent)}
 <section class="sec" data-toc="About the lab work" data-sub="Introduction">
   <h2>About the lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p>Writing compact code using lambda expressions, functional interfaces and method links; building the skills to filter, modify, sort, and assemble collections with Stream API conveyors; converting each Java conveyor into its Python equivalent.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p>JDK 17+ (in the examples <code>record</code> Java 16+ <code>Stream.toList()</code> Java 16+), IntelliJ IDEA, or VS Code. Python tasks run on this page.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p>Learn to write compact code with lambda expressions, functional interfaces and method references; to filter, transform, sort and collect collections with Stream API pipelines; and to translate every Java pipeline into its Python equivalent.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p>JDK 17+ (the examples use <code>record</code> — Java 16+, <code>Stream.toList()</code> — Java 16+), IntelliJ IDEA or VS Code. Python tasks run right on this page.</p></div>
   </div>
   <h3>Procedure</h3>
   <ol class="num-list">
-    <li>See the table of functional interfaces in theoretical note.</li>
-    <li>Write four sample tasks in the IDE and compare them to those on this page; run Python twins here.</li>
-    <li>Assemble at least 5 different conveyors in a stream visualizer; read the observation on Element.</li>
-    <li>Predict the outcome in test work.</li>
-    <li>Complete 7 independent tasks and the Boss level.</li>
+    <li>Review the table of functional interfaces in the “Theory notes”.</li>
+    <li>Type the four sample tasks into your IDE and compare the output with what is shown on the page; run the Python twins right here.</li>
+    <li>Build at least 5 different pipelines in the stream visualizer; read the “Element-by-element trace”.</li>
+    <li>Predict the results of the experiments.</li>
+    <li>Complete the 7 independent tasks and the Boss level.</li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="1">Title: subject, number and topic of laboratory work, F.I.S., group</li>
-    <li data-pts="2">Java code and result screen for sample tasks</li>
-    <li data-pts="2">Java code and result of 3 conveyors assembled in the visualizer (screenshot)</li>
-    <li data-pts="3">Python code and Check result of independent tasks</li>
-    <li data-pts="2">Boss level solution and conclusion: compare cycle and stream approaches</li>
+    <li data-pts="1">Title page: subject, lab work number and topic, full name, group</li>
+    <li data-pts="2">Java code of the sample tasks and screenshots of the output</li>
+    <li data-pts="2">Java code and results (screenshots) of 3 pipelines built in the visualizer</li>
+    <li data-pts="3">Python code of the independent tasks and the “Check” results</li>
+    <li data-pts="2">Boss level solution and conclusion: compare the loop and stream approaches</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
   <p>Lambda syntax: <code>(parameters) -&gt; expression</code> or <code>(parameters) -&gt; { statements; return result; }</code>. With a single parameter, parentheses are optional; the compiler infers the types itself.</p>
-  <div class="table-wrap"><div class="cap">Table 13.1 is amended as follows: <code>java.util.function</code> main functional interfaces in the package</div>
-  <table><thead><tr><th>Interface</th><th>The method</th><th>Meaning</th><th>The Java lambda</th><th>Python equivalent</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">Table 13.1. The main functional interfaces of the <code>java.util.function</code> package</div>
+  <table><thead><tr><th>Interface</th><th>Method</th><th>Meaning</th><th>Java lambda</th><th>Python equivalent</th></tr></thead><tbody>
     <tr><td><code>Predicate&lt;T&gt;</code></td><td><code>test(T)</code> → boolean</td><td>condition</td><td><code>b -&gt; b &gt;= 55</code></td><td><code>lambda b: b &gt;= 55</code></td></tr>
     <tr><td><code>Function&lt;T,R&gt;</code></td><td><code>apply(T)</code> → R is</td><td>transformation</td><td><code>s -&gt; s.length()</code></td><td><code>lambda s: len(s)</code></td></tr>
-    <tr><td><code>Consumer&lt;T&gt;</code></td><td><code>accept(T)</code></td><td>consumption (without result)</td><td><code>x -&gt; System.out.println(x)</code></td><td><code>lambda x: print(x)</code></td></tr>
-    <tr><td><code>Supplier&lt;T&gt;</code></td><td><code>get()</code> → T</td><td>the supplier</td><td><code>() -&gt; "Dushanba"</code></td><td><code>lambda: "Dushanba"</code></td></tr>
-    <tr><td><code>BinaryOperator&lt;T&gt;</code></td><td><code>apply(T,T)</code> → T</td><td>combine two values</td><td><code>(a, b) -&gt; a + b</code></td><td><code>lambda a, b: a + b</code></td></tr>
+    <tr><td><code>Consumer&lt;T&gt;</code></td><td><code>accept(T)</code></td><td>consumption (no result)</td><td><code>x -&gt; System.out.println(x)</code></td><td><code>lambda x: print(x)</code></td></tr>
+    <tr><td><code>Supplier&lt;T&gt;</code></td><td><code>get()</code> → T</td><td>supplier</td><td><code>() -&gt; "Dushanba"</code></td><td><code>lambda: "Dushanba"</code></td></tr>
+    <tr><td><code>BinaryOperator&lt;T&gt;</code></td><td><code>apply(T,T)</code> → T</td><td>combining two values</td><td><code>(a, b) -&gt; a + b</code></td><td><code>lambda a, b: a + b</code></td></tr>
     <tr><td><code>Comparator&lt;T&gt;</code></td><td><code>compare(T,T)</code> → int is</td><td>comparison</td><td><code>(a, b) -&gt; a.length() - b.length()</code></td><td><code>key=len</code></td></tr>
   </tbody></table></div>
-  <div class="table-wrap"><div class="cap">Table 13.2.Stream actions and translation in Python</div>
-  <table><thead><tr><th>The Java Stream</th><th>Python</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">Table 13.2. Stream operations and their “translation” into Python</div>
+  <table><thead><tr><th>Java Stream</th><th>Python</th></tr></thead><tbody>
     <tr><td><code>.filter(t -&gt; t.ball() &gt;= 70)</code></td><td><code>[t for t in s if t.ball &gt;= 70]</code> or <code>filter(lambda t: ..., s)</code></td></tr>
     <tr><td><code>.map(Talaba::ism)</code></td><td><code>[t.ism for t in s]</code> or <code>map(lambda t: t.ism, s)</code></td></tr>
     <tr><td><code>.sorted(Comparator.comparingInt(Talaba::ball).reversed())</code></td><td><code>sorted(s, key=lambda t: t.ball, reverse=True)</code></td></tr>
@@ -727,19 +727,19 @@ code{color:var(--accent)}
     <tr><td><code>.reduce(0, (a, b) -&gt; a + b)</code></td><td><code>functools.reduce(lambda a, b: a + b, s, 0)</code></td></tr>
     <tr><td><code>.collect(Collectors.joining(", "))</code></td><td><code>", ".join(s)</code></td></tr>
     <tr><td><code>.anyMatch(...)</code> / <code>.allMatch(...)</code></td><td><code>any(...)</code> / <code>all(...)</code></td></tr>
-    <tr><td><code>Collectors.groupingBy(Talaba::guruh)</code></td><td><code>dict</code> + <code>setdefault</code> (or <code>itertools.groupby</code> selected data)</td></tr>
+    <tr><td><code>Collectors.groupingBy(Talaba::guruh)</code></td><td><code>dict</code> + <code>setdefault</code> (or <code>itertools.groupby</code> on sorted data)</td></tr>
   </tbody></table></div>
 </section>
 
-<section class="sec" data-toc="The lambda operation" data-sub="Lab 13">
+<section class="sec" data-toc="Lambda practice" data-sub="Lab 13">
   <h2>Using Lambda Expressions</h2>
-  <p class="lead-p">Four sample tasks: from simple lambdas to full-stream conveyors. Try each Java output in a specific IDE.</p>
+  <p class="lead-p">Four sample tasks: from simple lambdas to complete stream pipelines. Every Java result is exact — check it in your IDE.</p>
 
-  <h3>Model assignment 1 . Functional interfaces and lambda</h3>
+  <h3>Sample task 1. Functional interfaces and lambdas</h3>
   <ol class="steps">
-    <li><div class="st-title">Choose an interface</div><p>Do you need the condition ? <code>Predicate</code>; change the value <code>Function</code>; only performance <code>Consumer</code>; return a value without parameters <code>Supplier</code>.</p></li>
-    <li><div class="st-title">Write to Lambda</div><p>The left side of the arrow is parameters, and the right side is result.</p></li>
-    <li><div class="st-title">Call the interface method</div><p><code>test</code>, <code>apply</code>, <code>accept</code>, <code>get</code>. Bonus is: <code>Predicate</code>of the ready <code>negate()</code>, <code>and()</code>, <code>or()</code> and methods.</p></li>
+    <li><div class="st-title">Choose an interface</div><p>Need a condition — <code>Predicate</code>; transforming a value — <code>Function</code>; just “doing” something — <code>Consumer</code>; supplying a value without parameters — <code>Supplier</code>.</p></li>
+    <li><div class="st-title">Write the lambda</div><p>The left side of the arrow is the parameters, the right side is the result. No types are written: the compiler takes them from the interface.</p></li>
+    <li><div class="st-title">Call the interface method</div><p><code>test</code>, <code>apply</code>, <code>accept</code>, <code>get</code>. Bonus: <code>Predicate</code> comes with ready-made <code>negate()</code>, <code>and()</code> and <code>or()</code> methods.</p></li>
   </ol>
   <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.function.*;
 
@@ -759,13 +759,13 @@ code{color:var(--accent)}
         <span class="tb">System</span>.out.println(otdimi.negate().test(<span class="tn">72</span>));
     }
 }</pre>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java is used &amp;&amp; Java main</span></div><pre>true
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>true
 7
 Salom, Aziz!
 Dushanba
 42
 false</pre></div>
-  <div class="w-py" id="py-1" data-title="Python twin: lambda" data-desc="In Python, lambda is a simple function object: it can be stored in a variable and called directly (no need for test/apply).">
+  <div class="w-py" id="py-1" data-title="Python twin: lambda" data-desc="In Python a lambda is an ordinary function object: you can store it in a variable and call it directly (no test/apply needed).">
   <script type="text/plain" class="kod">
 otdimi = lambda ball: ball >= 55
 uzunlik = lambda s: len(s)
@@ -781,7 +781,7 @@ print(qosh(12, 30))
 print(not otdimi(72))
   </script></div>
 
-  <h3>Sample assignment 2.Comparator, removeIf and method links</h3>
+  <h3>Sample task 2. Comparator, removeIf and method references</h3>
   <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
 <span class="tk">import</span> java.util.<span class="tb">Comparator</span>;
 <span class="tk">import</span> java.util.<span class="tb">List</span>;
@@ -798,14 +798,14 @@ print(not otdimi(72))
         shaharlar.forEach(<span class="tb">System</span>.out::println);                 <span class="tc">// Consumer</span>
     }
 }</pre>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java is used &amp;&amp; Java main</span></div><pre>[Xiva, Nukus, Buxoro, Andijon, Toshkent]
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>[Xiva, Nukus, Buxoro, Andijon, Toshkent]
 [Andijon, Buxoro, Nukus, Toshkent, Xiva]
 ANDIJON
 BUXORO
 NUKUS
 TOSHKENT</pre></div>
-  <div class="callout tip"><span class="ct">4 types of method reference</span><p><code>Math::abs</code> static method; <code>String::toUpperCase</code> method of the parameter object (<code>s -&gt; s.toUpperCase()</code>); <code>System.out::println</code> the method of a specific object (<code>x -&gt; System.out.println(x)</code>); <code>ArrayList::new</code> constructor. If lambda only calls another method, the link is shorter and easier to read.</p></div>
-  <div class="w-py" id="py-2" data-title="Python twin: key and comprehension" data-desc="In Python, sort (() is given a KALIT function rather than a comparator: key=len over the length of each element.">
+  <div class="callout tip"><span class="ct">4 kinds of method references</span><p><code>Math::abs</code> — a static method; <code>String::toUpperCase</code> — a method of the parameter object (<code>s -&gt; s.toUpperCase()</code>); <code>System.out::println</code> — a method of a particular object (<code>x -&gt; System.out.println(x)</code>); <code>ArrayList::new</code> — a constructor. If a lambda only calls another method, a reference is shorter and easier to read.</p></div>
+  <div class="w-py" id="py-2" data-title="Python twin: key and comprehension" data-desc="In Python, sort() takes not a comparator but a KEY function: key=len means “by the length of each element”.">
   <script type="text/plain" class="kod">
 shaharlar = ["Andijon", "Toshkent", "Xiva", "Buxoro", "Nukus"]
 shaharlar.sort(key=len)                         # (a, b) -> a.length() - b.length()
@@ -818,7 +818,7 @@ for s in shaharlar:                                            # forEach(System.
     print(s)
   </script></div>
 
-  <h3>Sample assignment 3 Stream conveyor: analysis by students</h3>
+  <h3>Sample task 3. A stream pipeline: analysing students</h3>
   <p>Now the main tool: the Stream API. <code>record Talaba</code> is a data carrier class as in Lecture 9; <code>Talaba::ball</code> is its automatic getter.</p>
   <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">List</span>;
 <span class="tk">import</span> java.util.<span class="tb">Map</span>;
@@ -858,12 +858,12 @@ for s in shaharlar:                                            # forEach(System.
         <span class="tb">System</span>.out.println(royxat);
     }
 }</pre>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java is used &amp;&amp; Java main</span></div><pre>[Aziz, Kamola, Malika]
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>[Aziz, Kamola, Malika]
 Jami ball: 465
 O‘rtacha: 77.5
 {KI-21=3, KI-22=2, KI-23=1}
 KI-21: Aziz, Bobur, Jasur.</pre></div>
-  <div class="w-py" id="py-3" data-title="Python twin: conveyor" data-desc="Each Java conveyor is converted to a single Python expression. The last row manually creates the TreeMap look in Java.">
+  <div class="w-py" id="py-3" data-title="Python twin: the pipeline" data-desc="Each Java pipeline became a single Python expression. The last line builds Java's TreeMap view by hand.">
   <script type="text/plain" class="kod">
 from collections import namedtuple
 Talaba = namedtuple("Talaba", "ism guruh ball")      # Java’dagi record’ga o‘xshash
@@ -883,8 +883,8 @@ print("{" + ", ".join(f"{g}={n}" for g, n in sorted(guruhlar.items())) + "}")
 print("KI-21: " + ", ".join(t.ism for t in talabalar if t.guruh == "KI-21") + ".")
   </script></div>
 
-  <h3>Sample assignment 4. reduce and dangasa conveyor</h3>
-  <p><code>reduce</code> The second part reveals an important mystery: the stream of elements <b>one by one</b>, passes from the beginning to the end of the conveyor and <code>limit</code> And when he's done, he doesn't read the rest of it.</p>
+  <h3>Sample task 4. reduce and the “lazy” pipeline</h3>
+  <p><code>reduce</code> “folds” all elements into one value. The second part reveals an important secret: a stream passes elements <b>one at a time</b> from the start of the pipeline to the end, and once <code>limit</code> has enough, it does not read the rest at all.</p>
   <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">List</span>;
 <span class="tk">import</span> java.util.stream.<span class="tb">Stream</span>;
 
@@ -901,17 +901,17 @@ print("KI-21: " + ", ".join(t.ism for t in talabalar if t.guruh == "KI-21") + ".
               .forEach(s -&gt; <span class="tb">System</span>.out.println(<span class="ts">"forEach "</span> + s));
     }
 }</pre>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java is used &amp;&amp; Java main</span></div><pre>Savatcha: 54500
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre>Savatcha: 54500
 filter a
 map a
 forEach A
 filter b
 map b
 forEach B</pre></div>
-  <div class="callout info"><span class="ct">You see?</span><p>It is not that all elements were filtered first and then all mapped: each element went through the conveyor <b>vertically</b>. <code>"c"</code> never even reached the filter: once <code>limit(2)</code> was filled, the conveyor stopped. That is why streams can work with infinite sources (<code>Stream.iterate(1, x -&gt; x * 2).limit(10)</code>).</p></div>
+  <div class="callout info"><span class="ct">Did you see that?</span><p>It is not that all elements were filtered first and then all mapped: each element went through the conveyor <b>vertically</b>. <code>"c"</code> never even reached the filter: once <code>limit(2)</code> was filled, the conveyor stopped. That is why streams can work with infinite sources (<code>Stream.iterate(1, x -&gt; x * 2).limit(10)</code>).</p></div>
 
-  <h3>Laboratory: flow conveyor visualizers</h3>
-  <p>Assemble the conveyor yourself: select an action for each stage and click Start. <b>the Java code of this particular conveyor and its exact result</b>, the twin in Python, and element tracking.</p>
+  <h3>Lab: stream pipeline visualizer</h3>
+  <p>Build the pipeline yourself: choose an operation for each stage and press “Run”. The elements pass through step by step, and below you will see <b>the Java code of exactly this pipeline and its exact result</b>, its Python twin and an element-by-element trace.</p>
   <div class="card" id="a13-sp">
     <style>
       #a13-sp .sp-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
@@ -931,17 +931,17 @@ forEach B</pre></div>
     </style>
     <h4 style="margin-top:0">:ik-zavod: Stream pipeline</h4>
     <div class="sp-ctl">
-      <label>1 filter<select class="sp-f"><option value="">— none —</option><option value="a" selected>points &gt;= 70</option><option value="b">points &lt; 60</option><option value="c">group = KI-21</option><option value="d">name length &gt; 5</option></select></label>
-      <label>2 . sorted<select class="sp-s"><option value="">— none —</option><option value="bd" selected>points (no decrease)</option><option value="ba">points (increase)</option><option value="ia">name (alphabet)</option></select></label>
-      <label>3 , map<select class="sp-m"><option value="">not (student)</option><option value="ism" selected>Name of the student:</option><option value="up">ism.toUpperCase()</option><option value="bonus">points + 5</option></select></label>
-      <label>Limit of 4<select class="sp-l"><option value="">— none —</option><option value="3" selected>3</option><option value="5">5</option></select></label>
-      <label>5 . Final action<select class="sp-t"><option value="list" selected>toList()</option><option value="count">count()</option><option value="join">of which:</option><option value="sum">sum()</option><option value="each">forEach (in print)</option></select></label>
+      <label>1. filter<select class="sp-f"><option value="">— none —</option><option value="a" selected>score &gt;= 70</option><option value="b">score &lt; 60</option><option value="c">group = KI-21</option><option value="d">name length &gt; 5</option></select></label>
+      <label>2. sorted<select class="sp-s"><option value="">— none —</option><option value="bd" selected>score (descending)</option><option value="ba">score (ascending)</option><option value="ia">name (alphabetical)</option></select></label>
+      <label>3. map<select class="sp-m"><option value="">— none (Talaba) —</option><option value="ism" selected>Talaba::ism</option><option value="up">ism.toUpperCase()</option><option value="bonus">score + 5</option></select></label>
+      <label>4. limit<select class="sp-l"><option value="">— none —</option><option value="3" selected>3</option><option value="5">5</option></select></label>
+      <label>5. terminal operation<select class="sp-t"><option value="list" selected>toList()</option><option value="count">count()</option><option value="join">joining(", ")</option><option value="sum">sum()</option><option value="each">forEach(println)</option></select></label>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn sm primary sp-run" type="button">:ik-ijro: Run</button><button class="btn sm sp-v" type="button">:ik-kod: Python egizagi</button></div>
     <div class="sp-flow"></div>
     <div class="sp-msg"></div>
     <pre class="code sp-pre"></pre>
-    <div class="term sp-out"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java is used &amp;&amp; Java main</span></div><pre class="sp-res"></pre></div>
+    <div class="term sp-out"><div class="tbar"><i></i><i></i><i></i><span>javac Main.java &amp;&amp; java Main</span></div><pre class="sp-res"></pre></div>
     <div class="sp-trace"></div>
   </div>
   <script>
@@ -1043,9 +1043,9 @@ forEach B</pre></div>
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">7 tasks, each representing a single Java lambda/stream idea in Python. <code>input()</code>So, if you're going to use the word "call",</p>
+  <p class="lead-p">7 tasks: each is the Python form of one lambda/stream idea from Java. The matching Java operation is given in the title. Use <code>input()</code> without a prompt.</p>
 
-  <div class="w-py" id="py-4" data-title="1. sort by key (Comparator → key=)" data-desc="Words are entered on one line. Sort them by length and, if equal, alphabetically, and print them separated by a single space. In Java: comparingInt(String::length).thenComparing(naturalOrder())." data-stdin="nok olma uzum anor qovun">
+  <div class="w-py" id="py-4" data-title="1. Sorting by key (Comparator → key=)" data-desc="Words are entered on one line. Sort them by length and, if equal, alphabetically, and print them separated by a single space. In Java: comparingInt(String::length).thenComparing(naturalOrder())." data-stdin="nok olma uzum anor qovun">
   <script type="text/plain" class="kod">
 sozlar = input().split()
   </script>
@@ -1055,7 +1055,7 @@ sozlar = input().split()
 print(" ".join(sorted(sozlar, key=lambda s: (len(s), s))))
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="2. squares of pairs (filter + map)" data-desc="Integers on one line. Print the squares of the even numbers, in input order, as a list (for example, [4, 16]). In Java: filter(x -> x % 2 == 0).map(x -> x * x).toList()." data-stdin="1 2 3 4 5">
+  <div class="w-py" id="py-5" data-title="2. Squares of the even numbers (filter + map)" data-desc="Integers on one line. Print the squares of the even numbers, in input order, as a list (for example, [4, 16]). In Java: filter(x -> x % 2 == 0).map(x -> x * x).toList()." data-stdin="1 2 3 4 5">
   <script type="text/plain" class="kod">
 sonlar = list(map(int, input().split()))
   </script>
@@ -1065,7 +1065,7 @@ sonlar = list(map(int, input().split()))
 print([x * x for x in sonlar if x % 2 == 0])
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="3 . Date of the discount (filter + map + forEach)" data-desc="n, then in row n product price. Apply a 10% discount (price * 90 // 100) to products over 50,000 and only print them as product: new_price. If there is no such product No discounted product." data-stdin="4\nquloqchin 250000\nruchka 3000\nkitob 50000\nchoy 18000">
+  <div class="w-py" id="py-6" data-title="3. Discount day (filter + map + forEach)" data-desc="n, then n lines of “mahsulot narx”. Apply a 10% discount (narx * 90 // 100) to products priced 50,000 or more and print only those as “mahsulot: yangi_narx”. If there are none, print “Chegirmali mahsulot yo‘q”." data-stdin="4\nquloqchin 250000\nruchka 3000\nkitob 50000\nchoy 18000">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1080,7 +1080,7 @@ for nom, narx in chegirmali:
     print(f"{nom}: {narx}")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="4 . Reduced" data-desc="Prices on one line. Using functools.reduce, find the total and the highest price: «Jami: X», «Eng qimmat: Y». In Java: reduce(0, Integer::sum) and reduce(Integer::max)." data-stdin="12000 4500 30000 8000">
+  <div class="w-py" id="py-7" data-title="4. Shopping cart (reduce)" data-desc="Prices on one line. Using functools.reduce, find the total and the highest price: «Jami: X», «Eng qimmat: Y». In Java: reduce(0, Integer::sum) and reduce(Integer::max)." data-stdin="12000 4500 30000 8000">
   <script type="text/plain" class="kod">
 from functools import reduce
 narxlar = list(map(int, input().split()))
@@ -1095,7 +1095,7 @@ print("Jami:", jami)
 print("Eng qimmat:", eng)
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="5. groupingBy in Java" data-desc="n, then in row n name group. Count by groups and output the result as a Java TreeMap: {KI-21=2, KI-22=1}. In Java: groupingBy(Student::group, TreeMap::new, counting (())." data-stdin="3\nAziz KI-21\nMalika KI-22\nBobur KI-21">
+  <div class="w-py" id="py-8" data-title="5. Java-style groupingBy" data-desc="n, then n lines of “ism guruh”. Count by group and print the result like a Java TreeMap: {KI-21=2, KI-22=1}. In Java: groupingBy(Talaba::guruh, TreeMap::new, counting())." data-stdin="3\nAziz KI-21\nMalika KI-22\nBobur KI-21">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1109,7 +1109,7 @@ for _ in range(n):
 print("{" + ", ".join(f"{g}={k}" for g, k in sorted(sanoq.items())) + "}")
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="6. anyMatch, allMatch, count" data-desc="Points in a row. Select: All passed: True/False (all >= 55), There is an answer: True/False ?? (at least one of them >= 86), Debtors: N (less than 55)" data-stdin="88 54 91 70">
+  <div class="w-py" id="py-9" data-title="6. anyMatch, allMatch, count" data-desc="Scores on one line. Print: “Hammasi o‘tdi: True/False” (all >= 55), “A’lochi bor: True/False” (at least one >= 86), “Qarzdorlar: N” (below 55)." data-stdin="88 54 91 70">
   <script type="text/plain" class="kod">
 ballar = list(map(int, input().split()))
   </script>
@@ -1121,7 +1121,7 @@ print("A’lochi bor:", any(b >= 86 for b in ballar))
 print("Qarzdorlar:", sum(1 for b in ballar if b < 55))
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="7 . Composition of functions (Function.andThen)" data-desc="Write the function kompozitsiya(f, g): it must return a NEW function (lambda) that takes x and returns g(f(x)). The part below tests it. In Java: f.andThen(g)." data-stdin="7">
+  <div class="w-py" id="py-10" data-title="7. Function composition (Function.andThen)" data-desc="Write the function kompozitsiya(f, g): it must return a NEW function (lambda) that takes x and returns g(f(x)). The part below tests it. In Java: f.andThen(g)." data-stdin="7">
   <script type="text/plain" class="kod">
 def kompozitsiya(f, g):
     pass   # lambda qaytaring
@@ -1152,15 +1152,15 @@ print(kompozitsiya(str, len)(x * 1000))
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Forget the last action</td><td>Conveyor not working at all</td><td>At the End <code>toList()</code>, <code>forEach</code>, <code>count()</code>…</td></tr>
-    <tr><td>Save the stream in a variable and run it twice</td><td><code>IllegalStateException</code></td><td>Every time <code>list.stream()</code></td></tr>
-    <tr><td>Change an external local variable within lambda</td><td>Compilation error (effectively final)</td><td><code>reduce</code>, <code>sum</code>, <code>collect</code> with</td></tr>
-    <tr><td><code>.toList()</code> to result <code>add</code></td><td><code>UnsupportedOperationException</code> list is immutable</td><td><code>new ArrayList&lt;&gt;(...)</code> or <code>collect(Collectors.toList())</code></td></tr>
-    <tr><td><code>sorted(...).reversed()</code> yozishga urinish</td><td>In the stream <code>reversed()</code> not available</td><td><code>sorted(Comparator.comparingInt(...).reversed())</code></td></tr>
-    <tr><td>Very long conveyor with 15 nodes</td><td>Difficult to read and error-finding</td><td>Subtract the intermediate result to a named variable or write a simple loop</td></tr>
-    <tr><td>In Python <code>map()</code> double the result</td><td>Second time empty (iterator finished) Looks like a Java stream</td><td><code>list(map(...))</code> save as</td></tr>
+    <tr><td>Forgetting the terminal operation</td><td>The pipeline does not run at all</td><td>At the end put <code>toList()</code>, <code>forEach</code>, <code>count()</code>…</td></tr>
+    <tr><td>Storing a stream in a variable and using it twice</td><td><code>IllegalStateException</code></td><td>Call <code>list.stream()</code> each time</td></tr>
+    <tr><td>Changing an outer local variable inside a lambda</td><td>Compilation error (effectively final)</td><td>Accumulate with <code>reduce</code>, <code>sum</code> or <code>collect</code></td></tr>
+    <tr><td>Calling <code>add</code> on the result of <code>.toList()</code></td><td><code>UnsupportedOperationException</code> — the list is immutable</td><td><code>new ArrayList&lt;&gt;(...)</code> or <code>collect(Collectors.toList())</code></td></tr>
+    <tr><td><code>sorted(...).reversed()</code> yozishga urinish</td><td>A stream has no <code>reversed()</code></td><td><code>sorted(Comparator.comparingInt(...).reversed())</code></td></tr>
+    <tr><td>A very long pipeline with 15 stages</td><td>Hard to read and to find errors in</td><td>Move an intermediate result into a named variable or write a plain loop</td></tr>
+    <tr><td>Iterating over the result of Python's <code>map()</code> twice</td><td>The second time it is empty (the iterator is exhausted) — just like a Java stream</td><td>Save it as <code>list(map(...))</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-11" data-bug data-title="Bug hunt: the rating conveyor" data-desc="The program should output the names of people who scored 70 or higher in descending order, with a comma." data-stdin="Aziz 88\nBobur 64\nMalika 95">
+  <div class="w-py" id="py-11" data-bug data-title="Bug hunt: the ranking pipeline" data-desc="The program should print the names of those who scored 70 or higher, in descending order of score, separated by commas. There are 3 errors." data-stdin="Aziz 88\nBobur 64\nMalika 95">
   <script type="text/plain" class="kod">
 qatorlar = [input().split() for _ in range(3)]
 talabalar = [(ism, ball) for ism, ball in qatorlar]
@@ -1181,15 +1181,15 @@ print(", ".join(t[0] for t in saralangan))
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: the sales analytics assembly</h3>
-    <p>The store's one-day sale: n, then in row n<code>name price category number</code>.Revenue = price × number. Extract:</p>
+    <h3>Boss level: sales analytics pipeline</h3>
+    <p>One day of sales in a shop: n, then n lines of “<code>nom kategoriya narx soni</code>”. Revenue = narx × soni. Print:</p>
     <ol>
       <li><code>Jami tushum: X</code></li>
-      <li><code>Kategoriyalar: {elektronika=..., kiyim=...}</code> Summary of revenue by category, in Java TreeMap format (keys are alphabetical);</li>
-      <li><code>Top-2: nom1 (tushum1), nom2 (tushum2)</code> decrease in revenue, alphabetically by equal name (if the product is one one);</li>
-      <li><code>Eng ko‘p sotilgan: nom (soni)</code> is the largest, and it's also first in alphabetical order.</li>
+      <li><code>Kategoriyalar: {elektronika=..., kiyim=...}</code> — total revenue per category, in Java TreeMap form (keys in alphabetical order);</li>
+      <li><code>Top-2: nom1 (tushum1), nom2 (tushum2)</code> — by revenue in descending order, ties by name alphabetically (if there is only one product, just that one);</li>
+      <li><code>Eng ko‘p sotilgan: nom (soni)</code> — the one with the largest quantity, ties broken by the first alphabetically.</li>
     </ol>
-    <p>As much lambda as possible, <code>sorted(key=...)</code>, <code>max(key=...)</code>, <code>sum(...)</code> And use extensions, just like with Java streams. <span class="xp">+ 60 XP</span></p>
+    <p>Use lambdas, <code>sorted(key=...)</code>, <code>max(key=...)</code>, <code>sum(...)</code> and comprehensions wherever possible — just like Java streams. <span class="xp">+60 XP</span></p>
     <div class="w-py" id="py-12" data-title="Sales analytics" data-stdin="4\nquloqchin elektronika 250000 2\nfutbolka kiyim 90000 5\nzaryadlovchi elektronika 60000 5\nkepka kiyim 45000 1" data-rows="18">
     <script type="text/plain" class="kod">
 n = int(input())
@@ -1234,43 +1234,43 @@ print(f"Eng ko‘p sotilgan: {eng[0]} ({eng[3]})")
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What is a lambda expression? Tell me its syntax.</summary><p>A nameless function: <code>(parameters) -&gt; expression</code> or <code>(parameters) -&gt; { ... return ...; }</code>. Available since Java 8.</p></details>
-    <details class="qa"><summary>What is a functional interface?</summary><p>Unified abstract method interface: <code>Predicate</code>, <code>Function</code>, <code>Consumer</code>, <code>Supplier</code>, <code>Comparator</code>, <code>Runnable</code>.</p></details>
-    <details class="qa"><summary>What types of method references are there?</summary><p>Static method (<code>Math::abs</code>), the method of parameter object (<code>String::length</code>), specific object method (<code>System.out::println</code>), constructor (<code>ArrayList::new</code>).</p></details>
-    <details class="qa"><summary>What's the difference between intermediate and final actions?</summary><p>The intermediate action returns the new stream and is sluggish; the final action turns on the conveyor, producing a result.</p></details>
-    <details class="qa"><summary>Why is the stream called a "stream" and what does it do?</summary><p>Nothing is done until the final action is called, elements are passed one by one; <code>limit</code>, <code>findFirst</code> It stops the unnecessary calculation.</p></details>
-    <details class="qa"><summary>What is the Effectively final rule?</summary><p>The external local variable that Lambda uses should not be changed after the announcement.</p></details>
-    <details class="qa"><summary>What does Collectors.groupingBy and joining do?</summary><p>groupingBy creates a map by grouping the elements by key; joining to the line separator (and prefix/suffix).</p></details>
-    <details class="qa"><summary>How do you write a Java stream conveyor in Python?</summary><p>filter/map comprehensive or <code>filter()</code>/<code>map()</code>; sorted <code>sorted(key=...)</code>; limit offset <code>[:n]</code>; reduce <code>functools.reduce</code>; count/sum <code>len</code>/<code>sum</code>.</p></details>
+    <details class="qa"><summary>What is a lambda expression? State its syntax.</summary><p>A nameless function: <code>(parameters) -&gt; expression</code> or <code>(parameters) -&gt; { ... return ...; }</code>. Available since Java 8.</p></details>
+    <details class="qa"><summary>What is a functional interface? Give examples.</summary><p>An interface with a single abstract method: <code>Predicate</code>, <code>Function</code>, <code>Consumer</code>, <code>Supplier</code>, <code>Comparator</code>, <code>Runnable</code>.</p></details>
+    <details class="qa"><summary>What kinds of method references are there?</summary><p>A static method (<code>Math::abs</code>), a method of the parameter object (<code>String::length</code>), a method of a particular object (<code>System.out::println</code>), a constructor (<code>ArrayList::new</code>).</p></details>
+    <details class="qa"><summary>What is the difference between intermediate and terminal operations?</summary><p>Intermediate operations return a new stream and are lazy; a terminal operation starts the pipeline and produces a result.</p></details>
+    <details class="qa"><summary>Why is a stream called “lazy”? What does this give us?</summary><p>Nothing runs until a terminal operation is called, and elements pass through one at a time; operations such as <code>limit</code> and <code>findFirst</code> stop unnecessary computation.</p></details>
+    <details class="qa"><summary>What is the “effectively final” rule?</summary><p>An outer local variable used by a lambda must not be changed after it is declared.</p></details>
+    <details class="qa"><summary>What do Collectors.groupingBy and joining do?</summary><p>groupingBy groups elements by key and builds a Map; joining concatenates strings with a separator (and a prefix/suffix).</p></details>
+    <details class="qa"><summary>How is a Java stream pipeline written in Python?</summary><p>filter/map — a comprehension or <code>filter()</code>/<code>map()</code>; sorted — <code>sorted(key=...)</code>; limit — a <code>[:n]</code> slice; reduce — <code>functools.reduce</code>; count/sum — <code>len</code>/<code>sum</code>.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Lambda Expression examples</b> (4 hours) In Java for your data set variant <code>record</code> create, enter at least 8 objects and complete the following queries <b>stream is</b> Write (1) filter + sort + limit, (2) map + joining, (3) groupingBy + counting or summing, (4) anyMatch/allMatch, (5) the query you thought of.</p>
+  <p>Independent work topic from the course syllabus: <b>“Lambda Expression examples”</b> (4 hours). For the data set of your variant, create a <code>record</code> in Java, enter at least 8 objects and write the following queries with a <b>stream</b>: (1) filter + sort + limit, (2) map + joining, (3) groupingBy + counting or summing, (4) anyMatch/allMatch, (5) a query of your own. Also write the Python twin of each query.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Books (title, author, genre, year, page): 3 of the thickest books after 2000, number by genre.","Players (name, team, goal, age): 5 highest goalscorers, total goals by teams.","Products (name, category, price, residual): finished goods, average price by category.","Students (name, group, subject, score): excellence in the subject, average score for groups.","Films (title, genre, rating, duration): rated 8 or higher, the longest film by genre.","Taxi journeys (driver, distance, cost, time): the most profitable driver, number of trips made at night.","Weather (city, date, temperature, rainfall): the hottest 3 days with average temperatures by city.","Bank transactions (card, type, amount, date): the total sum of large transactions by types.","RPG characters (name, class, level, power): number of levels above 10, by classes.","Cars (brand, model, year, price): 3 of the cheapest, average price by brand.","Telegram channels (name, topic, subscriber, post): Channels with 10,000+ subscribers, total subscribers by topic.","Exams (student, subject, score, attempt): percent of students who retake the exam, percentage of students who pass."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Correctly typed and running with five query streams</td><td>2</td></tr>
-    <tr><td>Lambda and method links are used appropriately</td><td>1</td></tr>
-    <tr><td>The Python twin of each query returns the same result</td><td>1</td></tr>
-    <tr><td>The code is easy to read, with a result screen attached</td><td>1</td></tr>
+    <tr><td>All five queries are written correctly with streams and work</td><td>2</td></tr>
+    <tr><td>Lambdas and method references are used appropriately</td><td>1</td></tr>
+    <tr><td>The Python twin of each query gives the same result</td><td>1</td></tr>
+    <tr><td>The code is easy to read and a screenshot of the output is attached</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>The Lambda</b>(x) is&gt; expression lambda x: the expression is an unnamed function.</div>
-    <div><b>Functional interface</b>This is a list of all the variables that can be used in an array, such as predicate, function, consumer, supplier, binary operator, comparator.</div>
+    <div><b>Lambda</b>(x) -&gt; expression ↔ lambda x: expression — a function without a name.</div>
+    <div><b>Functional interface</b>Predicate, Function, Consumer, Supplier, BinaryOperator, Comparator.</div>
     <div><b>Method reference</b>Talaba::ism, String::toUpperCase, System.out::println.</div>
-    <div><b>Conveyor</b>stream ((() → filtered → sorted → map → limit → final action</div>
-    <div><b>Accumulate</b>toList, join, groupingBy, count, reduce, and sum.</div>
-    <div><b>Weighting</b>Without the final action, nothing is done; elements pass by one after another.</div>
-    <div><b>Python twin</b>comprehension, sorted(key=), map/filter, reduce, any/all</div>
-    <div><b>Rules and Regulations</b>Stream is one-time; effectively final; count() long.</div>
+    <div><b>Pipeline</b>stream() → filter → sorted → map → limit → terminal operation.</div>
+    <div><b>Collecting</b>toList, joining, groupingBy, counting, reduce, sum.</div>
+    <div><b>Laziness</b>Without a terminal operation nothing runs; elements pass through one at a time.</div>
+    <div><b>Python twin</b>comprehension, sorted(key=), map/filter, reduce, any/all.</div>
+    <div><b>Rules</b>A stream is single-use; effectively final; count() returns long.</div>
   </div>
 </section>
 <section class="final" id="natija">

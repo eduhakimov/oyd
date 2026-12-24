@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/16_Singleton_va_Factory_Pattern.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/16_Singleton_va_Factory_Pattern.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/16_Singleton_va_Factory_Pattern.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/16_Singleton_va_Factory_Pattern.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/16_Singleton_va_Factory_Pattern.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "oyd", "title": "Singleton 与 Factory Pattern", "lead": "游戏里应该只有一个设置窗口——如果有两个，一个把音量调到30，另一个调到70，就要吵起来了。而在军营里招募士兵时，军营<b>自己</b>决定创建哪个类的对象。本次实验课中你将用Java编写两种创建型（creational）设计模式——<b>Singleton</b>和<b>Factory</b>，在模拟器中看到它们在多线程环境下的陷阱，并在Python中借助自动检查完成7个任务。", "duration": "2 个学时（80 分钟）", "goals": ["能够用private构造方法和静态getInstance()在Java中实现Singleton", "能解释 eager， lazy （synchronized）， double-checked locking， holder 和 enum 的区别吗？", "在多流环境中 ， 简单的Lazy Singleton可以生成两个副本", "您可以使用界面和抽象类实现简单工厂和工厂方法的示例", "您可以在不更改现有代码的情况下添加基于目录的工厂新品种 （OCP）", "你可以用Python编写Singleton和Factory并进行测试."], "plan": ["Singleton 与 Factory Pattern"], "file": "16_Singleton_va_Factory_Pattern.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "oyd", "title": "Singleton 与 Factory Pattern", "lead": "游戏里应该只有一个设置窗口——如果有两个，一个把音量调到30，另一个调到70，就要吵起来了。而在军营里招募士兵时，军营<b>自己</b>决定创建哪个类的对象。本次实验课中你将用Java编写两种创建型（creational）设计模式——<b>Singleton</b>和<b>Factory</b>，在模拟器中看到它们在多线程环境下的陷阱，并在Python中借助自动检查完成7个任务。", "duration": "2 个学时（80 分钟）", "goals": ["用private构造方法和静态getInstance()在Java中实现Singleton", "解释 eager、lazy（synchronized）、double-checked locking、holder 和 enum 几种实现方式的区别", "说明为什么简单的懒汉式 Singleton 在多线程环境中可能创建出两个实例", "借助接口和抽象类实现 Simple Factory 和 Factory Method 模式", "借助基于注册表的工厂，在不修改现有代码的情况下添加新类型（OCP）", "用 Python 编写 Singleton 和 Factory，并通过测试"], "plan": ["Singleton 与 Factory Pattern"], "file": "16_Singleton_va_Factory_Pattern.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -651,18 +651,18 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">实验课 · OOP · Java 和 C#</span>
+  <span class="kicker">实验课 · 面向对象 · Java 和 C#</span>
   <h1>Singleton 与 Factory Pattern</h1>
   <p class="lead">游戏里应该只有一个设置窗口——如果有两个，一个把音量调到30，另一个调到70，就要吵起来了。而在军营里招募士兵时，军营<b>自己</b>决定创建哪个类的对象。本次实验课中你将用Java编写两种创建型（creational）设计模式——<b>Singleton</b>和<b>Factory</b>，在模拟器中看到它们在多线程环境下的陷阱，并在Python中借助自动检查完成7个任务。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 16</b></span>
     <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
-    <span class="chip">🛡 <b>类 = 英雄</b> · 闯关任务</span>
-    <span class="chip">⚡ 一个实例，众多产品</span>
+    <span class="chip">🛡 <b>类 = 英雄</b> · 任务</span>
+    <span class="chip">⚡ 一个实例，多种产品</span>
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够用private构造方法和静态getInstance()在Java中实现Singleton</li><li>能解释 eager， lazy （synchronized）， double-checked locking， holder 和 enum 的区别吗？</li><li>在多流环境中 ， 简单的Lazy Singleton可以生成两个副本</li><li>您可以使用界面和抽象类实现简单工厂和工厂方法的示例</li><li>您可以在不更改现有代码的情况下添加基于目录的工厂新品种 （OCP）</li><li>你可以用Python编写Singleton和Factory并进行测试.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>Singleton 与 Factory Pattern</li></ol></div></div><div class="pyto"><p>实验室规则： <b>在问题中</b> 这个对象在整个程序中必须是唯一一个？  Singleton. 客户端不应该知道要创建哪个类？  Factory. 如果答案是否，则只需要简单的 new.</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>用private构造方法和静态getInstance()在Java中实现Singleton</li><li>解释 eager、lazy（synchronized）、double-checked locking、holder 和 enum 几种实现方式的区别</li><li>说明为什么简单的懒汉式 Singleton 在多线程环境中可能创建出两个实例</li><li>借助接口和抽象类实现 Simple Factory 和 Factory Method 模式</li><li>借助基于注册表的工厂，在不修改现有代码的情况下添加新类型（OCP）</li><li>用 Python 编写 Singleton 和 Factory，并通过测试</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>Singleton 与 Factory Pattern</li></ol></div></div><div class="pyto"><p>实验室守则：从 <b>问题</b>出发选择模式。“这个对象在整个程序中必须恰好只有一个吗？”——Singleton。“客户端是否不应知道创建的是哪个类？”——Factory。如果答案是“否”，直接 new 就够了。</p></div></section>
 <style>
   #a16-heap .g2,#a16-race .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media (max-width:700px){#a16-heap .g2,#a16-race .g2{grid-template-columns:1fr}}
@@ -689,11 +689,11 @@ code{color:var(--accent)}
   .a16-svg .ln{stroke:var(--line-2);stroke-width:1.4;fill:none}
 </style>
 
-<div class="hook"><b class="q">为什么当你第二次打开电报桌面时，会显示旧窗口而不是新窗口？</b><p>因为它会检查"我已经在工作了吗？" <b>单一的</b> 在游戏中，玩家只能在一个程序里面找到一些东西 - - 配置，日志记录器和连接池. 但另一方面，游戏每分钟都会创造出数百个敌人，而这个问题是："你属于哪种类别？" <code>if</code> 写一个字母 <b>工厂</b>今天我们将手工建造这两种模型.</p></div>
+<div class="hook"><b class="q">为什么第二次打开 Telegram Desktop 时，弹到前台的是原来的窗口，而不是新窗口？</b><p>因为应用会检查“我是不是已经在运行了？”，并遵循 <b>单一实例</b>规则。程序内部也有这样的对象：配置、日志记录器、连接池。另一方面，游戏每分钟要创建上百个敌人，与其到处用 <code>if</code> 来判断“用哪个类创建？”，不如交给一个 <b>工厂</b>。今天我们亲手实现这两种模式。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"创意模式 （creational patterns）","d":"管理对象创建过程的 GoF 样本：Singleton，工厂方法，抽象工厂，构造者，原型."},
    {"t":"Singleton","d":"保证类只有一个副本，并为其赋予全球访问点 （getInstance）."},
@@ -707,59 +707,59 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于实验课</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">在Java中实现Singleton和Factory创建模板，实践分析它们的选项和陷 （多流动性，全局状态），并测试Python中的等价解决方案.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">计算机; JDK 17+ （Temurin或Oracle），IntelliJ IDEA （免费模式） 或Java的VS Code + Extension Pack;此页面上的Python （Pyodide） 的小程序和模拟器.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">用 Java 实现 Singleton 和 Factory 这两种创建型模式，在实践中分析它们的变体与陷阱（多线程、全局状态），并用测试检验 Python 中的等价实现。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">一台计算机；JDK 17+（Temurin 或 Oracle），IntelliJ IDEA（免费模式）或 VS Code + Extension Pack for Java；本页的 Python（Pyodide）组件和模拟器。</p></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="num-list">
-    <li>阅读附加说明 （5 分钟）.</li>
-    <li>模范任务1： <code>OyinSozlamalari</code> 在Java中编写一个单元，然后运行它，并将结果与样本进行比较.</li>
-    <li>在"记忆地图"和"现状模拟器"中工作：在普通的Lazy Singleton上做两个副本，然后修复它.</li>
-    <li>样本任务2：用Java编写简单的工厂和工厂方法.</li>
+    <li>阅读理论提要（5 分钟）。</li>
+    <li>示例任务 1：用 Java 编写 <code>OyinSozlamalari</code> 单例，运行并将结果与示例对比。</li>
+    <li>在“内存图”和“竞态条件”模拟器中操作：让普通的懒汉式单例生成两个实例，然后修复它。</li>
+    <li>示例任务 2：用 Java 编写 Simple Factory 和 Factory Method。</li>
     <li>测试时请先说出结果，然后再检查。</li>
-    <li>执行独立任务 （7项） <b>检查时间</b> 按键进行测试;打开Boss级别.</li>
-    <li>用下面的形式编写报告，并将其发送到 Discord 上的课堂.</li>
+    <li>完成自主练习（共 7 道），用 <b>检查</b> 按钮进行测试；并攻克 Boss 关。</li>
+    <li>按以下格式准备报告，发送到 Discord 中本节课的帖子下。</li>
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
     <li data-pts="1">标题页：姓名、小组、实验课名称和日期</li>
-    <li data-pts="1">单元格的Java代码 （至少有2个不同版本） 和运行结果 （截图）</li>
-    <li data-pts="1">在比赛状态模拟器中生成两个副本的步骤序列及其修复</li>
-    <li data-pts="1">简单工厂和工厂方法代码，UML类图 （手动或PlantUML）</li>
-    <li data-pts="1">简介：Python任务的结果 （绿色测试截图） 和34句结论：什么时候单行本是有害的？</li>
+    <li data-pts="1">Singleton 的 Java 代码（至少 2 种写法）和运行结果（截图）</li>
+    <li data-pts="1">竞态条件模拟器中产生两个实例的步骤顺序，以及修复方法</li>
+    <li data-pts="1">Simple Factory 和 Factory Method 的代码、UML 类图（手绘或用 PlantUML）</li>
+    <li data-pts="1">Python 任务结果（绿色测试截图）和 3～4 句话的总结：Singleton 什么时候有害？</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
   <figure class="fig">
-    <svg class="a16-svg" viewBox="0 0 660 200" role="img" aria-label="单元和工厂方法">
+    <svg class="a16-svg" viewBox="0 0 660 200" role="img" aria-label="Singleton 与 Factory Method 示意图">
       <rect class="bx" x="10" y="20" width="230" height="120" rx="8"/>
-      <text x="125" y="40" text-anchor="middle">游戏设置</text>
+      <text x="125" y="40" text-anchor="middle">OyinSozlamalari</text>
       <path class="ln" d="M10 48 H240 M10 88 H240"/>
-      <text x="20" y="66">- 实例：游戏设置</text><text x="20" y="81">- 声音： int</text>
-      <text x="20" y="106">- 游戏修改</text><text x="20" y="122">+ getInstance()： 游戏设置</text>
-      <text class="sm" x="125" y="160" text-anchor="middle">static字段和方法的底部</text>
-      <rect class="bx" x="330" y="10" width="140" height="50" rx="8"/><text x="400" y="30" text-anchor="middle">库 （摘要）</text><text class="sm" x="400" y="48" text-anchor="middle">+ 招聘：英雄</text>
-      <rect class="bx2" x="510" y="10" width="140" height="50" rx="8"/><text x="580" y="30" text-anchor="middle">接口</text><text x="580" y="48" text-anchor="middle">这就是英雄</text>
-      <rect class="bx" x="300" y="120" width="130" height="40" rx="8"/><text x="365" y="144" text-anchor="middle">北方 阵营</text>
-      <rect class="bx" x="440" y="120" width="110" height="40" rx="8"/><text x="495" y="144" text-anchor="middle">迷人的塔楼</text>
-      <rect class="bx2" x="560" y="120" width="90" height="40" rx="8"/><text x="605" y="144" text-anchor="middle">这是一个战士.</text>
+      <text x="20" y="66">- instance: OyinSozlamalari</text><text x="20" y="81">- ovoz: int</text>
+      <text x="20" y="106">- OyinSozlamalari()</text><text x="20" y="122">+ getInstance(): OyinSozlamalari</text>
+      <text class="sm" x="125" y="160" text-anchor="middle">“static” 字段和方法加下划线</text>
+      <rect class="bx" x="330" y="10" width="140" height="50" rx="8"/><text x="400" y="30" text-anchor="middle">Lager (abstract)</text><text class="sm" x="400" y="48" text-anchor="middle">+ yollash(): Qahramon</text>
+      <rect class="bx2" x="510" y="10" width="140" height="50" rx="8"/><text x="580" y="30" text-anchor="middle">«interface»</text><text x="580" y="48" text-anchor="middle">Qahramon</text>
+      <rect class="bx" x="300" y="120" width="130" height="40" rx="8"/><text x="365" y="144" text-anchor="middle">ShimoliyLager</text>
+      <rect class="bx" x="440" y="120" width="110" height="40" rx="8"/><text x="495" y="144" text-anchor="middle">SehrliMinora</text>
+      <rect class="bx2" x="560" y="120" width="90" height="40" rx="8"/><text x="605" y="144" text-anchor="middle">Jangchi…</text>
       <path class="ln" d="M365 120 V90 H400 V60 M495 120 V90 H400 M605 120 V60"/>
       <path class="ln" d="M470 35 H510" stroke-dasharray="5 4"/>
-      <text class="sm" x="400" y="185" text-anchor="middle">继承者决定哪个营地将创造英雄</text>
+      <text class="sm" x="400" y="185" text-anchor="middle">由子类营地决定创建哪种 Qahramon</text>
     </svg>
-    <figcaption><b>16.1 图</b> 左边是 Singleton （私有构造器，静态副本），右边是 Factory Method （创建者和产品等级）.</figcaption>
+    <figcaption><b>图 16.1</b>　左：Singleton（私有构造方法、静态实例）；右：Factory Method（Creator 和 Product 两个层次结构）。</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">图表16.1 一次性查看两个样本</div>
-  <table><thead><tr><th></th><th>辛格尔顿</th><th>工厂 （简单 / 方法）</th></tr></thead><tbody>
-    <tr><td>问题</td><td>该对象必须在整个应用程序中独一无二</td><td>要隐藏哪个类从客户端创建</td></tr>
-    <tr><td>基本方法</td><td>隐私构造器 + 静态副本 + getInstance （（））</td><td>通用接口 + 创建方法 （switch或重置）</td></tr>
-    <tr><td>生活实例</td><td><code>Runtime.getRuntime()</code>记录器，配置</td><td><code>List.of(...)</code>, <code>Calendar.getInstance()</code>, <code>NumberFormat.getInstance()</code></td></tr>
-    <tr><td>风险</td><td>隐藏的全球状态，难以测试，流动性很高</td><td>许多小班级，工厂变成了"God".</td></tr>
+  <div class="table-wrap"><div class="cap">表 16.1　两种模式一览</div>
+  <table><thead><tr><th></th><th>Singleton</th><th>Factory (Simple / Method)</th></tr></thead><tbody>
+    <tr><td>问题</td><td>某个对象在整个程序中必须唯一</td><td>需要对客户端隐藏创建的是哪个类</td></tr>
+    <tr><td>基本做法</td><td>私有构造方法 + 静态实例 + getInstance()</td><td>公共接口 + 创建方法（switch 或 override）</td></tr>
+    <tr><td>生活实例</td><td><code>Runtime.getRuntime()</code>、日志记录器、配置</td><td><code>List.of(...)</code>, <code>Calendar.getInstance()</code>, <code>NumberFormat.getInstance()</code></td></tr>
+    <tr><td>风险</td><td>隐藏的全局状态、难以测试、多线程问题</td><td>小类过多，工厂变成“上帝类”</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"单元中的构造器 <code>private</code> 现在，你知道的.","a":true,"e":"否则可以在任何地方 <code>new</code> 如果我们有时间，就能复制."},
@@ -769,16 +769,16 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="单元和工厂" data-sub="实验课 16">
+<section class="sec" data-toc="Singleton 与 Factory" data-sub="实验课 16">
   <h2>Singleton 与 Factory Pattern</h2>
-  <p class="lead-p">我们将逐步完成两个示例任务：首先是Singleton，然后是Factory. 在每一个例子中，你先运行Java代码和它的实际结果，然后在Python中的浏览器上运行相同的想法.</p>
+  <p class="lead-p">我们一步步完成两个示例任务：先是 Singleton，再是 Factory。每个任务先给出 Java 代码及其真实输出，然后是同一思路的 Python 版本——你可以在浏览器中运行。</p>
 
-  <h3>模拟任务 1. 游戏设置  Singleton</h3>
+  <h3>示例任务 1　游戏设置——Singleton</h3>
   <ol class="steps">
-    <li><div class="st-title">关闭构造器</div><p><code>private OyinSozlamalari()</code> 现在 <code>new</code> 只有在课堂上.</p></li>
-    <li><div class="st-title">单个副本的静态空间</div><p><code>private static OyinSozlamalari instance;</code> 属于一个类，而不是一个对象.</p></li>
-    <li><div class="st-title">输入点</div><p><code>public static synchronized getInstance()</code>如果没有，它会创建一个副本. <code>synchronized</code> 防止两个流同时进入.</p></li>
-    <li><div class="st-title">检查</div><p>两次 <code>getInstance()</code> 他叫他们出来， <code>a == b</code> 通过记录来查看构造器是否曾经运行过.</p></li>
+    <li><div class="st-title">封闭构造方法</div><p><code>private OyinSozlamalari()</code>——现在只能在类内部使用 <code>new</code>。</p></li>
+    <li><div class="st-title">为唯一实例准备静态字段</div><p><code>private static OyinSozlamalari instance;</code>——属于类，而不属于对象。</p></li>
+    <li><div class="st-title">访问入口</div><p><code>public static synchronized getInstance()</code>：没有实例就创建，有就返回已有的那个。<code>synchronized</code> 防止两个线程同时进入。</p></li>
+    <li><div class="st-title">检查</div><p>调用两次 <code>getInstance()</code> 并输出 <code>a == b</code>（引用是否相同）。通过日志确认构造方法只执行了一次。</p></li>
   </ol>
   <div class="grid c2">
     <div><pre class="code" data-lang="java"><span class="code-cap">OyinSozlamalari.java</span><span class="tk">public</span> <span class="tk">final</span> <span class="tk">class</span> <span class="tb">OyinSozlamalari</span> {
@@ -815,26 +815,26 @@ code{color:var(--accent)}
         <span class="tb">System</span>.out.println(b.getTil() + <span class="ts">" "</span> + a.getOvoz());
     }
 }</pre>
-    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac *.java 没有 &amp;&amp; 在Java中</span></div><pre>Sozlamalar yuklandi (1)
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac *.java &amp;&amp; java Main</span></div><pre>Sozlamalar yuklandi (1)
 true
 en 30</pre></div>
-    <p style="font-size:.92rem">只有已上传的 <b>一次</b> chiqdi; <code>a</code> 通过语言更改 <code>b</code> 因为它只是一个物体.</p></div>
+    <p style="font-size:.92rem">“yuklandi”只输出了 <b>一次</b>；通过 <code>a</code> 修改的语言在 <code>b</code> 中也能看到——因为它们是同一个对象。</p></div>
   </div>
 
-  <h3>单元格的五种形式</h3>
+  <h3>Singleton 的五种写法</h3>
   <div class="tabs">
     <div class="tab" data-label="Eager">
       <pre class="code" data-lang="java"><span class="code-cap">类加载时创建 — 简单且线程安全</span><span class="tk">public</span> <span class="tk">final</span> <span class="tk">class</span> <span class="tb">Logger</span> {
     <span class="tk">private</span> <span class="tk">static</span> <span class="tk">final</span> <span class="tb">Logger</span> <span class="tb">INSTANCE</span> = <span class="tk">new</span> <span class="tb">Logger</span>();
     <span class="tk">private</span> <span class="tb">Logger</span>() { }
     <span class="tk">public</span> <span class="tk">static</span> <span class="tb">Logger</span> getInstance() { <span class="tk">return</span> <span class="tb">INSTANCE</span>; }
-}</pre><p>缺点：即使不需要 ，也会创建副本 （如果是重资源 ，则浪费）.</p>
+}</pre><p>缺点：即使用不到也会创建实例（如果是重量级资源就很浪费）。</p>
     </div>
     <div class="tab" data-label="Lazy + synchronized">
       <pre class="code" data-lang="java"><span class="code-cap">首次请求时；每次调用都加锁</span><span class="tk">public</span> <span class="tk">static</span> <span class="tk">synchronized</span> <span class="tb">Logger</span> getInstance() {
     <span class="tk">if</span> (instance == <span class="tk">null</span>) instance = <span class="tk">new</span> <span class="tb">Logger</span>();
     <span class="tk">return</span> instance;
-}</pre><p>是的，但是每次通话都会被锁定.如果打太多电话，可能会变慢.</p>
+}</pre><p>正确，但每次调用都要加锁——调用非常频繁时可能变慢。</p>
     </div>
     <div class="tab" data-label="Double-checked locking">
       <pre class="code" data-lang="java"><span class="code-cap">必须用 volatile！</span><span class="tk">private</span> <span class="tk">static</span> <span class="tk">volatile</span> <span class="tb">Logger</span> instance;
@@ -850,7 +850,7 @@ en 30</pre></div>
         }
     }
     <span class="tk">return</span> natija;
-}</pre><p><code>volatile</code>你可能会看到另一个流没有完全构建的对象 （Java内存模型）. 这个选项从 Java 5 开始就正常运行了.</p>
+}</pre><p>如果没有 <code>volatile</code>，其他线程可能看到尚未构造完成的对象（Java 内存模型）。这种写法从 Java 5 起能正确工作。</p>
     </div>
     <div class="tab" data-label="Holder idiomasi">
       <pre class="code" data-lang="java"><span class="code-cap">lazy + 无锁 + 安全</span><span class="tk">public</span> <span class="tk">final</span> <span class="tk">class</span> <span class="tb">Logger</span> {
@@ -859,28 +859,28 @@ en 30</pre></div>
         <span class="tk">static</span> <span class="tk">final</span> <span class="tb">Logger</span> <span class="tb">INSTANCE</span> = <span class="tk">new</span> <span class="tb">Logger</span>();
     }
     <span class="tk">public</span> <span class="tk">static</span> <span class="tb">Logger</span> getInstance() { <span class="tk">return</span> <span class="tb">Holder</span>.<span class="tb">INSTANCE</span>; }
-}</pre><p>在内 <code>Holder</code> 只有类 <code>getInstance()</code> 在第一个调用时被加载; JVM 将安全地对流进行类初始化.</p>
+}</pre><p>内部类 <code>Holder</code> 只在第一次调用 <code>getInstance()</code> 时才加载；JVM 以线程安全的方式完成类初始化。</p>
     </div>
     <div class="tab" data-label="Enum">
       <pre class="code" data-lang="java"><span class="code-cap">J. Bloch 在《Effective Java》中的建议</span><span class="tk">public</span> <span class="tk">enum</span> <span class="tb">Logger</span> {
     <span class="tb">INSTANCE</span>;
     <span class="tk">public</span> <span class="tk">void</span> log(<span class="tb">String</span> xabar) { <span class="tb">System</span>.out.println(<span class="ts">"[LOG] "</span> + xabar); }
 }
-<span class="tc">// ishlatish: Logger.INSTANCE.log("Server ishga tushdi");</span></pre><p>缺点是它不能从其他类中继承.</p>
+<span class="tc">// ishlatish: Logger.INSTANCE.log("Server ishga tushdi");</span></pre><p>还能抵御序列化和反射攻击。缺点：不能继承其他类。</p>
     </div>
   </div>
 
-  <h3>模拟器： 内存地图</h3>
-  <p>左边是的变量 （链接），右边是中的对象. 在一个普通类中，每个 <code>new</code> 创建一个新对象; 在 Singleton 中 ，所有变量 <b>一个</b> 他看着一个物体.</p>
+  <h3>模拟器：内存图</h3>
+  <p>左边是栈中的变量（引用），右边是堆中的对象。普通类中每次 <code>new</code> 都会创建新对象；而在 Singleton 中，所有变量都指向 <b>同一个</b>对象。</p>
   <div class="card" id="a16-heap">
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <button class="btn sm a16-n" type="button">刀剑 q = new 刀剑 （（（）</button>
-      <button class="btn sm primary a16-s" type="button">游戏设置 s = getInstance （（）</button>
+      <button class="btn sm a16-n" type="button">Qilich q = new Qilich()</button>
+      <button class="btn sm primary a16-s" type="button">OyinSozlamalari s = getInstance()</button>
       <button class="btn sm a16-r" type="button">清除</button>
     </div>
     <div class="g2">
-      <div class="box"><h5>变量组数</h5><div class="a16-st"></div></div>
-      <div class="box"><h5>堆 （对象）</h5><div class="a16-hp"></div></div>
+      <div class="box"><h5>栈（变量）</h5><div class="a16-st"></div></div>
+      <div class="box"><h5>堆（对象）</h5><div class="a16-hp"></div></div>
     </div>
     <p class="a16-iz" style="margin:8px 0 0;color:var(--text-2)"></p>
   </div>
@@ -902,18 +902,18 @@ en 30</pre></div>
   })();
   </script>
 
-  <h3>模拟器：比赛状态 （race condition）</h3>
-  <p>两个流 （例如，两个玩家同时打开设置） <code>getInstance()</code> 您可以按顺序执行. <b>任务：</b> 在"平凡的惰"模式下，找到这样一个顺序： <b>两个副本</b> 然后在同步和持有模式下重复.</p>
+  <h3>模拟器：竞态条件（race condition）</h3>
+  <p>两个线程（例如两名玩家同时打开设置）同时调用 <code>getInstance()</code>。由你来安排两个线程的交替执行。<b>任务：</b>在“普通懒汉式”模式下找出一种执行顺序，使其创建出 <b>两个实例</b>。然后在“synchronized”和“Holder”模式下试着重现。</p>
   <div class="card" id="a16-race">
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <label>模式： <select class="a16-m"><option value="lazy">简单的惰 （没有同步）</option><option value="sync">synchronized getInstance （同步的 实例）</option><option value="hold">Holder idiomasi</option></select></label>
-      <button class="btn sm primary a16-t1" type="button">T1： 步骤</button>
-      <button class="btn sm primary a16-t2" type="button">T2： 步骤</button>
+      <label>模式： <select class="a16-m"><option value="lazy">普通懒汉式（无 synchronized）</option><option value="sync">synchronized getInstance()</option><option value="hold">Holder idiomasi</option></select></label>
+      <button class="btn sm primary a16-t1" type="button">T1：执行一步</button>
+      <button class="btn sm primary a16-t2" type="button">T2：执行一步</button>
       <button class="btn sm a16-rr" type="button">重来</button>
     </div>
     <div class="g2">
-      <div class="box"><h5>流量T1</h5><pre class="a16-c1"></pre><div class="st a16-s1"></div></div>
-      <div class="box"><h5>流量T2</h5><pre class="a16-c2"></pre><div class="st a16-s2"></div></div>
+      <div class="box"><h5>线程 T1</h5><pre class="a16-c1"></pre><div class="st a16-s1"></div></div>
+      <div class="box"><h5>线程 T2</h5><pre class="a16-c2"></pre><div class="st a16-s2"></div></div>
     </div>
     <div class="st a16-sh"></div>
     <div class="res a16-res" style="display:none"></div>
@@ -957,11 +957,11 @@ en 30</pre></div>
     boshla();
   })();
   </script>
-  <div class="callout tip"><span class="ct">解决方式</span><p>在平时惰模式下： <b>T1 步 → T2 步 → T1 步 →T2 步</b>. 这两种流 <code>instance == null</code> 时间： <code>true</code> 这两者都可能是 <code>new</code> 在现实应用中，这种情况很少发生，而且是随机的，所以发现这些错误非常困难.</p></div>
+  <div class="callout tip"><span class="ct">解题关键</span><p>在普通懒汉式模式下：<b>T1 一步 → T2 一步 → T1 一步 → T2 一步</b>。两个线程都看到 <code>instance == null</code> 为 <code>true</code>，于是都执行了 <code>new</code>。在真实程序中这种情况极少、且随机发生——所以这类错误很难发现。</p></div>
 
-  <h3>在 Python 中使用 Singleton</h3>
-  <p>在Python中，你不能使构造器变为"私有"，但是有一个特殊的方法来控制对象创建： <code>__new__</code>没有 . <code>__init__</code> 检查了该项目的数据 <code>Sinf()</code> 这样做是对象的结果</p>
-  <div class="w-py" id="py-1" data-title="与一个单元： __ new__" data-trace>
+  <h3>Python 中的 Singleton</h3>
+  <p>Python 中无法把构造方法设为“私有”，但有一个控制对象创建的特殊方法：<code>__new__</code>。它在 <code>__init__</code> 之前被调用，它返回的对象就是表达式 <code>Sinf()</code> 的结果。</p>
+  <div class="w-py" id="py-1" data-title="Singleton：用 __new__ 实现" data-trace>
   <script type="text/plain" class="kod">
 class OyinSozlamalari:
     _instance = None
@@ -984,12 +984,12 @@ print(a is b)
 print(b.til, a.ovoz)
   </script></div>
 
-  <h3>典型任务 2 ，英雄工厂 简单的工厂和工厂方法</h3>
+  <h3>示例任务 2　英雄工厂——Simple Factory 与 Factory Method</h3>
   <ol class="steps">
-    <li><div class="st-title">通用界面</div><p><code>interface Qahramon { String nom(); int hujum(); }</code>——客户端只知道它。</p></li>
-    <li><div class="st-title">特定的类</div><p><code>Jangchi</code>, <code>Sehrgar</code>, <code>Kamonchi</code> 这样一来，你就能实现一个接口.</p></li>
-    <li><div class="st-title">简单的工厂</div><p><code>QahramonFactory.yarat(String tur)</code> — <code>switch</code> 选择一个特定的类别，并排除一种未知类型的异常.</p></li>
-    <li><div class="st-title">工厂方法</div><p>摘要： <code>Lager</code> 在类 <code>abstract Qahramon yollash()</code>每个继承者营地都会创建自己的士兵，<code>jangga()</code>在家中，</p></li>
+    <li><div class="st-title">公共接口</div><p><code>interface Qahramon { String nom(); int hujum(); }</code>——客户端只知道它。</p></li>
+    <li><div class="st-title">具体类</div><p><code>Jangchi</code>、<code>Sehrgar</code>、<code>Kamonchi</code> 实现该接口。</p></li>
+    <li><div class="st-title">Simple Factory</div><p><code>QahramonFactory.yarat(String tur)</code>——用 <code>switch</code> 表达式选择所需的类，遇到未知类型则抛出异常。</p></li>
+    <li><div class="st-title">Factory Method</div><p>抽象类 <code>Lager</code> 中声明了 <code>abstract Qahramon yollash()</code>；每个子类营地创建自己的战士，而公共算法（<code>jangga()</code>）放在父类中。</p></li>
   </ol>
   <pre class="code" data-lang="java"><span class="code-cap">FactoryDemo.java</span><span class="tk">interface</span> <span class="tb">Qahramon</span> {
     <span class="tb">String</span> nom();
@@ -1055,15 +1055,15 @@ print(b.til, a.ovoz)
         lagerlar[<span class="tn">1</span>].jangga(<span class="tn">2</span>);
     }
 }</pre>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac FactoryDemo.java 的一个版本 &amp;&amp; 在Java FactoryDemo中</span></div><pre>Sehrgar yaratildi, hujum = 18
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>javac FactoryDemo.java &amp;&amp; java FactoryDemo</span></div><pre>Sehrgar yaratildi, hujum = 18
 Jangchi yaratildi, hujum = 12
 Kamonchi yaratildi, hujum = 15
 Xato: Noma'lum tur: ajdar
 Jamoa hujumi: 45
 ShimoliyLager: 4 ta askar, kuch = 48
 SehrliMinora: 2 ta askar, kuch = 36</pre></div>
-  <p>请注意： <code>main()</code> 在任何地方 <code>new Jangchi()</code> 不会写  它只 <code>Qahramon</code> 他知道接口，即使是大写的"战士"，也可以使用. <code>toLowerCase()</code> 在Java中，有很多工厂： <code>List.of()</code>, <code>Integer.valueOf()</code>, <code>Calendar.getInstance()</code>.</p>
-  <div class="w-py" id="py-2" data-title="简单的工厂和工厂方法">
+  <p>请注意：<code>main()</code> 中没有任何地方写 <code>new Jangchi()</code>——它只知道 <code>Qahramon</code> 接口。首字母大写的“Jangchi”也能正常工作，因为工厂做了 <code>toLowerCase()</code>。Java 本身也有很多工厂：<code>List.of()</code>、<code>Integer.valueOf()</code>、<code>Calendar.getInstance()</code>。</p>
+  <div class="w-py" id="py-2" data-title="Python 中的 Simple Factory 和 Factory Method">
   <script type="text/plain" class="kod">
 from abc import ABC, abstractmethod
 
@@ -1122,9 +1122,9 @@ SehrliMinora().jangga(2)
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">七个简单的任务，每一个都带有已备好的驱动程序代码. 不要修改它，只需写下类/函数. <code>input()</code> 没有邀请文本. <b>检查时间</b> 按一下"开始"按</p>
+  <p class="lead-p">7 道由易到难的任务。每道都有现成的“驱动”代码——请勿修改，只编写类/函数。<code>input()</code> 不带提示文字。每道题都点击 <b>检查</b> 按钮。</p>
 
-  <div class="w-py" id="py-3" data-title="1. 单元记录器 （__new__）" data-stdin="3\nstart\nload\nquit" data-desc="logger() 每次返回一个对象. log（message） 会存储消息，返回全部的列表 （）： start. 邮件将通过 a 和 b 来顺序编写.">
+  <div class="w-py" id="py-3" data-title="1. Logger Singleton（__new__）" data-stdin="3\nstart\nload\nquit" data-desc="Logger() 必须始终返回同一个对象。log(xabar) 保存消息，hammasi() 返回形如“1: start”的列表。消息交替通过 a 和 b 写入。">
   <script type="text/plain" class="kod">
 class Logger:
     _instance = None
@@ -1173,7 +1173,7 @@ for satr in Logger().hammasi():
     print(satr)
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="2. Java 样式的 get_instance （（）" data-stdin="4\nset til en\nget til\nnew\nget ovoz" data-desc="设置.get_instance() 将返回一个单一的实例 （在第一个调用时创建）. 如果有实例，直接调用设置 （），则通过 RuntimeError （（只通过 get_instance （（！）） 删除. 起始值： language=length， volume=70.">
+  <div class="w-py" id="py-4" data-title="2. Java 风格的 get_instance()" data-stdin="4\nset til en\nget til\nnew\nget ovoz" data-desc="Sozlamalar.get_instance() 返回唯一实例（首次调用时创建）。当实例已存在时，若直接调用 Sozlamalar()，应抛出 RuntimeError(“Faqat get_instance() orqali!”)。初始值：til=uz，ovoz=70。">
   <script type="text/plain" class="kod">
 class Sozlamalar:
     _instance = None
@@ -1233,7 +1233,7 @@ for _ in range(int(input())):
             print("Xato:", e)
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="3. 简单的工厂：英雄" data-stdin="3\njangchi Aziz\nSEHRGAR Malika\najdar Rustam" data-desc="yarat(tur, ism)——不区分tur的大小写，返回Jangchi（攻击12）、Sehrgar（18）或Kamonchi（15）对象；str(对象) → “Aziz [Jangchi] hujum=12”。未知类型：ValueError(“Noma’lum tur: ajdar”)。">
+  <div class="w-py" id="py-5" data-title="3. Simple Factory：英雄" data-stdin="3\njangchi Aziz\nSEHRGAR Malika\najdar Rustam" data-desc="yarat(tur, ism)——不区分tur的大小写，返回Jangchi（攻击12）、Sehrgar（18）或Kamonchi（15）对象；str(对象) → “Aziz [Jangchi] hujum=12”。未知类型：ValueError(“Noma’lum tur: ajdar”)。">
   <script type="text/plain" class="kod">
 class Qahramon:
     hujum = 0
@@ -1289,7 +1289,7 @@ for _ in range(int(input())):
         print("Xato:", e)
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="4. 清单工厂：运输" data-stdin="4\navtobus 7\nmetro 12\ntaksi 4\nsamolyot 900" data-desc="TransportFabrika.roject写入（名字，类） 添加新类型，创建 （（名字） 返回对象 （如果没有 ValueError（没有运输：名称））.课程票价： 公交车 2000 苏姆 （不论距离），地铁 2000 ，出租车 5000 + 2500 ×公里.司机可以自己注册代码类.">
+  <div class="w-py" id="py-6" data-title="4. 注册表工厂：交通工具" data-stdin="4\navtobus 7\nmetro 12\ntaksi 4\nsamolyot 900" data-desc="TransportFabrika.royxat(nom, sinf) 添加新类型，yarat(nom) 返回对象（不存在时抛出 ValueError(“Transport yo‘q: nom”)）。教材中的票价：公交车 2000 苏姆（与距离无关），地铁 2000，出租车 5000 + 2500 × km。驱动代码会自行注册这些类。">
   <script type="text/plain" class="kod">
 class TransportFabrika:
     def __init__(self):
@@ -1346,7 +1346,7 @@ for _ in range(int(input())):
         print("Xato:", e)
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="5. 工厂方法：文件" data-stdin="2\nrezyume Aziz\nhisobot Mart" data-desc="摘要 在文档类中，创建_页面 （） 是工厂方法和预制的输出 （） 是准备好的方法.简历页面是： 个人资料， 经验， 技巧;报告： 入口， 结果.输出 （） → 简历 （优秀）： 3 页，每个页面都是名字形式.">
+  <div class="w-py" id="py-7" data-title="5. Factory Method：文档" data-stdin="2\nrezyume Aziz\nhisobot Mart" data-desc="抽象类 Hujjat 中有工厂方法 yarat_sahifalar() 和现成的方法 chiqar()。Rezyume 的页面：“Shaxsiy ma’lumot”“Tajriba”“Ko‘nikmalar”；Hisobot 的页面：“Kirish”“Natijalar”。chiqar() → “Rezyume (Aziz): 3 sahifa”，每一页按“ - nom”的格式输出。">
   <script type="text/plain" class="kod">
 from abc import ABC, abstractmethod
 
@@ -1404,7 +1404,7 @@ for _ in range(int(input())):
     turlar[t](nom).chiqar()
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="6. @ 单元装饰器" data-stdin="" data-desc="singleton （（cls） 装饰器找到了一个类：当它调用了被装饰的名称时，该类只能返回一个副本 （通过第一个调用的参数来创建）. 每个级别都有一个副本！">
+  <div class="w-py" id="py-8" data-title="6. @singleton 装饰器" data-stdin="" data-desc="singleton(cls) 装饰器“包装”一个类：调用被装饰的名称时应返回该类的唯一实例（用第一次调用的参数创建）。每个类各有自己的实例！">
   <script type="text/plain" class="kod">
 def singleton(cls):
     pass
@@ -1461,7 +1461,7 @@ print(b2.url, b1.ulanishlar)
 print(k2.malumot["xp"])
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="7 ， 切割厂" data-stdin="5\ndaraxt yashil\ntosh kulrang\ndaraxt yashil\ndaraxt sariq\ntosh kulrang" data-desc="游戏地图上有成千上万的树木和石头. 工厂ShapeFabric.ol （（种类，颜色） 返回一个先前创建的对相同 （种类，颜色）. 每个查询中，请选择类/颜色 -> #N （物体序号 N ），最后为创建： K，查询： S.">
+  <div class="w-py" id="py-9" data-title="7. 带缓存的工厂" data-stdin="5\ndaraxt yashil\ntosh kulrang\ndaraxt yashil\ndaraxt sariq\ntosh kulrang" data-desc="游戏地图上有成千上万棵树和石头。工厂 ShaklFabrika.ol(tur, rang) 对相同的 (tur, rang) 组合应返回之前创建的对象（Flyweight 思想）。每次请求输出“tur/rang -> #N”（N 为对象序号），最后输出“Yaratildi: K, so‘rovlar: S”。">
   <script type="text/plain" class="kod">
 class Shakl:
     soni = 0
@@ -1515,22 +1515,22 @@ print(f"Yaratildi: {Shakl.soni}, so‘rovlar: {f.sorovlar}")
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>设计人员 <code>public</code> 剩下的</td><td>在任何位置 <code>new</code> 单元已被破坏</td><td><code>private</code> 设计师</td></tr>
-    <tr><td>在多流应用程序中 ， 简单的lazy <code>getInstance()</code></td><td>罕见的，不重复的双拷贝错误</td><td><code>synchronized</code>持有人的成语或名词</td></tr>
-    <tr><td>在双检查锁定时 <code>volatile</code> 没有</td><td>可能是未完成的</td><td><code>private static volatile</code></td></tr>
-    <tr><td>让所有东西都成为Singleton</td><td>隐藏的全球现象，测试相互影响.</td><td>通常只需要一个对象通过DI传输</td></tr>
-    <tr><td>在Python中初始值 <code>__init__</code> 在</td><td>每一个 <code>S()</code> 在调用时恢复状态</td><td>设置一个值 <code>__new__</code> 只有首次提供</td></tr>
-    <tr><td>工厂类型不明 <code>null</code>/<code>None</code> 返回的是</td><td>错误会在以后的时间发生，它是NullPointerException</td><td>立即删除特定异常</td></tr>
-    <tr><td>在工厂内为新品种 <code>switch</code>每次编辑</td><td>这样一来，我们就会有很多问题.</td><td>注册式工厂或 Factory 方法</td></tr>
+    <tr><td>构造方法仍是 <code>public</code></td><td>任何地方都能 <code>new</code>——Singleton 被破坏</td><td><code>private</code> 构造方法</td></tr>
+    <tr><td>在多线程程序中使用普通懒汉式 <code>getInstance()</code></td><td>罕见且难以复现的“两个实例”错误</td><td><code>synchronized</code>、holder 惯用法或 enum</td></tr>
+    <tr><td>双重检查锁定中缺少 <code>volatile</code></td><td>可能看到构造了一半的对象</td><td><code>private static volatile</code></td></tr>
+    <tr><td>把什么都做成 Singleton</td><td>隐藏的全局状态，测试之间相互影响</td><td>很多时候通过 DI 传递同一个对象就够了</td></tr>
+    <tr><td>在 Python 中把初始值写在 <code>__init__</code> 里</td><td>每次调用 <code>S()</code> 状态都会被重置</td><td>只在第一次时于 <code>__new__</code> 中赋值</td></tr>
+    <tr><td>工厂对未知类型返回 <code>null</code>/<code>None</code></td><td>错误稍后在别处以 NullPointerException 的形式冒出来</td><td>立即抛出明确的异常</td></tr>
+    <tr><td>每增加一种类型就去修改工厂里的 <code>switch</code></td><td>违反 OCP，工厂不断膨胀</td><td>注册表工厂或 Factory Method</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>主人级别：英雄工作室</h3>
-    <p>把两种模式结合起来。<code>Sozlama</code>是Singleton（<code>__new__</code>），初始<code>koef = 1</code>。<code>Fabrika.royxat(nom)</code>是一个<b>返回装饰器</b>的类方法：把类加入注册表并返回该类本身；<code>Fabrika.yarat(tur, ism)</code>创建对象或抛出<code>ValueError(f"Noma’lum tur: {tur}")</code>。英雄攻击力 = <code>基础值 × Sozlama().koef</code>（koef改变时，已有英雄的攻击力也随之改变）。命令：<code>yarat TUR ISM</code>、<code>koef K</code>、<code>jamoa</code>。<span class="xp">+60 XP</span></p>
-    <div class="w-py" id="py-10" data-title="英雄工作坊" data-stdin="6\nyarat jangchi Aziz\nyarat sehrgar Malika\nyarat ajdar Rustam\njamoa\nkoef 2\njamoa" data-rows="20">
+    <h3>Boss 关：英雄工坊</h3>
+    <p>把两种模式结合起来。<code>Sozlama</code>是Singleton（<code>__new__</code>），初始<code>koef = 1</code>。<code>Fabrika.royxat(nom)</code>是一个<b>返回装饰器</b>的类方法：把类加入注册表并返回该类本身；<code>Fabrika.yarat(tur, ism)</code>创建对象或抛出<code>ValueError(f"Noma’lum tur: {tur}")</code>。英雄攻击力 = <code>asosiy × Sozlama().koef</code>（koef改变时，已有英雄的攻击力也随之改变）。命令：<code>yarat TUR ISM</code>、<code>koef K</code>、<code>jamoa</code>。<span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-10" data-title="英雄工坊" data-stdin="6\nyarat jangchi Aziz\nyarat sehrgar Malika\nyarat ajdar Rustam\njamoa\nkoef 2\njamoa" data-rows="20">
     <script type="text/plain" class="kod">
 class Sozlama:
     _i = None
@@ -1650,7 +1650,7 @@ print("Sozlama yagona:", Sozlama() is Sozlama())
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"单元中的三个必不可少的元素是什么？","o":["private konstruktor, private static nusxa, public static getInstance()","公共构造器，静态副本，最终方法","abstract sinf, interfeys, getInstance()","私人场地，盖特和塞特"],"a":0,"e":"这三种方法可以保证唯一的副本."},
    {"q":"一个惰而安全的无锁单机？","o":["Holder idiomasi","Oddiy lazy","Eager","公共静态空间"],"a":0,"e":"Ichki statik sinf faqat birinchi murojaatda yuklanadi; JVM buni xavfsiz bajaradi."},
    {"q":"在 Factory 模式下，谁来决定什么类型的对象被创建？","o":["继承者 （具体） Creator 类","用 new 的客户端代码","Product interfeysi","JVM"],"a":0,"e":"上层阶级宣称抽象工厂方法，继承者则取消了它."},
@@ -1662,43 +1662,43 @@ print("Sozlama yagona:", Sozlama() is Sozlama())
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>辛格尔顿解决了什么问题？给我三个实例.</summary><p>提供一个单一的类副本和全球访问. 例如：配置，日志，连接池; 在Java中 <code>Runtime.getRuntime()</code>.</p></details>
-    <details class="qa"><summary>积极和惰的初始化有哪些优点？</summary><p>时会在类加载时创建 （简单，安全，但不需要）; lazy时会在第一个请求时创建 （节省资源，但注意流动性）.</p></details>
-    <details class="qa"><summary>为什么一个平凡的惰单人会在充满流动的环境中变得如此危险？</summary><p>两个流同时 <code>instance == null</code> 两个对象都能产生一个物体，也就是说，它们可以同时创造一个实在的物体.</p></details>
-    <details class="qa"><summary>在双检查锁定中，为什么需要 volatile？</summary><p>在对象完全建成之前，防止链接出现在其他流中 （重新排序）.</p></details>
-    <details class="qa"><summary>什么是Enum Singleton的优点？</summary><p>JVM保证了统一性，对流是安全的，无法通过序列化和反射创建副本.</p></details>
-    <details class="qa"><summary>解释简单工厂和工厂方法之间的区别.</summary><p>简单的工厂方法 （Simple Factory） 根据一个参数选择类;工厂方法 （Factory Method） 声明父类创建抽象方法，并通过继承者覆盖来确定类型.</p></details>
-    <details class="qa"><summary>如何使Factory简化客户端代码？</summary><p>客户只知道界面，具体的类名称和创建细节 （规范化，验证） 都集中在一个地方.</p></details>
-    <details class="qa"><summary>单元是什么时候成为一个反样本？</summary><p>如果用它作为一个全球变量，你会发现隐藏的关联，测试因总体而相互影响，很难被替换.</p></details>
+    <details class="qa"><summary>Singleton 解决什么问题？举三个生活中的例子。</summary><p>保证一个类只有一个实例，并提供全局访问点。例如：配置、日志记录器、连接池；Java 中的 <code>Runtime.getRuntime()</code>。</p></details>
+    <details class="qa"><summary>饿汉式（eager）和懒汉式（lazy）初始化有什么区别？各有什么优点？</summary><p>饿汉式：类加载时创建（简单、安全，但即使用不到也会创建）；懒汉式：首次请求时创建（节省资源，但要注意多线程）。</p></details>
+    <details class="qa"><summary>为什么普通懒汉式单例在多线程环境中不安全？</summary><p>两个线程可能同时认为 <code>instance == null</code> 成立，从而各自创建一个对象（竞态条件）。</p></details>
+    <details class="qa"><summary>双重检查锁定中为什么需要 volatile？</summary><p>它防止在对象构造完成之前，引用就被其他线程看到（指令重排序）。</p></details>
+    <details class="qa"><summary>枚举单例有哪些优点？</summary><p>JVM 保证唯一性，线程安全，无法通过序列化或反射创建第二个实例。</p></details>
+    <details class="qa"><summary>请解释 Simple Factory 和 Factory Method 的区别。</summary><p>Simple Factory：由一个方法根据参数选择类；Factory Method：父类声明抽象的创建方法，由子类通过重写来决定类型。</p></details>
+    <details class="qa"><summary>Factory 如何简化客户端代码？</summary><p>客户端只需知道接口；具体类名和创建细节（规范化、校验）都集中在一处。</p></details>
+    <details class="qa"><summary>Singleton 什么时候会变成“反模式”？</summary><p>当把它当全局变量使用时：会产生隐藏依赖，测试因共享状态而相互影响，也很难替换。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的自主教育专题包括： <b>实现单元模式</b> 和第 <b>实行Factory模式</b> （每个时间为4小时）. 在Java中，根据您的选择： （1） 用两种不同的方式来写单元格 （例如持有器和enum），并进行多流测试 （<code>ExecutorService</code> 100个任务 <code>getInstance()</code> （2） 写出相应的简单或工厂方法; （3） 绘制一个UML类图.</p>
+  <p>课程大纲中的自主学习主题：<b>“实现 Singleton 模式”</b>和 <b>“实现 Factory 模式”</b>（各 4 学时）。按你的题号用 Java 完成：(1) 用两种不同方式（如 holder 和 enum）编写 Singleton，并做多线程测试（用 <code>ExecutorService</code> 让 100 个任务调用 <code>getInstance()</code>，统计实例个数）；(2) 编写合适的 Factory（Simple 或 Factory Method）；(3) 绘制 UML 类图。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["Bank tizimi: Singleton — tranzaksiyalar jurnali; Factory — hisob turlari (jamg‘arma, joriy, valyuta).","Taksi xizmati: Singleton — tarif sozlamalari; Factory — avtomobil sinfi (ekonom, komfort, biznes).","Kutubxona: Singleton — katalog; Factory — nashr turlari (kitob, jurnal, elektron kitob).","Onlayn do‘kon: Singleton — savat xizmati; Factory — to‘lov usullari (Payme, Click, karta).","Mobil o‘yin: Singleton — ovoz menejeri; Factory — dushmanlar (goblin, ork, ajdar).","Universitet: Singleton — HEMIS ulanishi; Factory — foydalanuvchi rollari (talaba, o‘qituvchi, dekanat).","Logistika: Singleton — marshrut keshi; Factory — transport (yuk mashinasi, kema, samolyot) — Factory Method bilan.","Restoran: Singleton — buyurtmalar navbati; Factory — taomlar (osh, lag‘mon, somsa).","Bildirishnomalar: Singleton — sozlamalar; Factory — kanal (SMS, e-mail, Telegram).","Fayl eksporti: Singleton — eksport jurnali; Factory — format (CSV, JSON, XML).","Smart-uy: Singleton — markaziy kontroller; Factory — qurilmalar (chiroq, konditsioner, eshik qulfi).","Shaxmat: Singleton — o‘yin taxtasi; Factory — figuralar (piyoda, ot, fil, rux, farzin, shoh)."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>单元二方法是正确的，多流试验中的样本是唯一</td><td>2</td></tr>
-    <tr><td>通过工厂界面，未知类型的明确异常</td><td>1</td></tr>
-    <tr><td>UML 类图与代码相匹配</td><td>1</td></tr>
-    <tr><td>代码清晰，有说明，报告和结论</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>两种写法的 Singleton 都正确，多线程测试中实例唯一</td><td>2</td></tr>
+    <tr><td>Factory 通过接口工作，未知类型时抛出明确的异常</td><td>1</td></tr>
+    <tr><td>UML 类图与代码一致</td><td>1</td></tr>
+    <tr><td>代码整洁、有注释，并附报告和总结</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>辛格尔顿</b>private构造器 + 静态副本 + getInstance （（）：一个对象，全局实例.</div>
-    <div><b>其他选项</b>Eager，lazy+synchronized，DCL+volatile，holder，enum 是根据上下文来选择的.</div>
-    <div><b>竞赛状态</b>在许多流程中，一个单个惰的Singleton只能生成两个副本.</div>
-    <div><b>Python 编程</b><code>__new__</code> 或装饰师;初步状态只是在第一个创作.</div>
-    <div><b>简单的工厂</b>选择类的参数在一个地方;客户端只知道界面.</div>
-    <div><b>工厂方法</b>将创作交给后续的类;总算法在父类中.</div>
-    <div><b>查看目录</b>新类型新输入，不改变工厂代码 （OCP）.</div>
-    <div><b>标志性</b>不要用单元作为全局变量;通常DI就足够了.</div>
+    <div><b>Singleton</b>私有构造方法 + 静态实例 + getInstance()：单一对象，全局访问。</div>
+    <div><b>写法</b>Eager、lazy+synchronized、DCL+volatile、holder、enum——根据场景选择。</div>
+    <div><b>竞态条件</b>普通懒汉式单例在多线程下可能创建两个实例。</div>
+    <div><b>Python</b><code>__new__</code> 或装饰器；初始状态只在首次创建时设置。</div>
+    <div><b>Simple Factory</b>按参数选择类的逻辑集中在一处；客户端只知道接口。</div>
+    <div><b>Factory Method</b>把创建交给子类；公共算法放在父类。</div>
+    <div><b>注册表</b>新类型就是新条目，工厂代码无需改动（OCP）。</div>
+    <div><b>适度</b>不要把 Singleton 当全局变量用；很多时候 DI 就够了。</div>
   </div>
 </section>
 <section class="final" id="natija">
