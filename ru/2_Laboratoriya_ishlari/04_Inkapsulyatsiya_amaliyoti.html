@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Inkapsulyatsiya (encapsulation)","d":"Объединение данных и методов работы с ними в один класс, а также защита внутреннего состояния от прямого изменения со стороны."},
-   {"t":"Модификатор доступа","d":"Определяет местоположение пользователя. Java: private, (пакет без модификатора), protected, public."},
-   {"t":"Getter / setter","d":"Методы getX и setX с проверкой закрытого поля."},
-   {"t":"Invariant","d":"Условие, которое всегда должно быть верным для объекта: баланс ≥ 0, ценность в диапазоне 0100."},
-   {"t":"Validatsiya","d":"Qiymatni qabul qilishdan oldin tekshirish; noto‘g‘ri bo‘lsa — istisno (exception) tashlash."},
-   {"t":"@property (Python)","d":"Metodni atribut kabi o‘qish imkonini beradi; @x.setter bilan yozish ham tekshiruv orqali o‘tadi."},
-   {"t":"Name mangling (Python)","d":"<code>__balans</code> атрибут с именем в классе <code>_Sinf__balans</code> защита от случайного обращения."},
-   {"t":"Неизменный объект (immutable)","d":"Yaratilgandan keyin holati o‘zgarmaydigan obyekt: Java’da String, record; Python’da tuple, frozen dataclass."}
+   {"t":"Inkapsulyatsiya (encapsulation)","d":"Объединение данных и методов, работающих с ними, в один класс и защита внутреннего состояния от прямого изменения извне."},
+   {"t":"Модификатор доступа","d":"Определяет, откуда виден член класса. Java: private, (пакет — без модификатора), protected, public."},
+   {"t":"Getter / setter","d":"Методы чтения закрытого поля (getX) и его изменения с проверкой (setX)."},
+   {"t":"Invariant","d":"Условие, которое всегда должно выполняться для объекта: «баланс ≥ 0», «оценка в пределах 0–100»."},
+   {"t":"Валидация","d":"Проверка значения перед тем, как принять его; если оно неверное — выбрасывается исключение."},
+   {"t":"@property (Python)","d":"Позволяет читать метод как атрибут; с @x.setter запись тоже проходит через проверку."},
+   {"t":"Искажение имён (Python)","d":"Атрибут с именем <code>__balans</code> внутри класса превращается в <code>_Sinf__balans</code> — защита от случайного обращения."},
+   {"t":"Неизменяемый объект","d":"Объект, состояние которого не меняется после создания: в Java — String, record; в Python — tuple, frozen dataclass."}
   ]
   </script></div>
 </section>
@@ -726,10 +726,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">Главное различие</span><p>В Java <code>private</code> — <b>строгое правило</b>: обращение из другого класса не скомпилируется. В Python же действует философия «мы все взрослые люди»: <code>_x</code> — <b>соглашение</b> «не трогать», <code>__x</code> изменяет имя и затрудняет случайный доступ, но не запрещает его полностью. В обоих языках главная защита — <b>методы с проверкой</b> (setter, property).</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"<code>protected</code> поле является наследником класса в другом пакете.","a":true,"e":"protected = paket + vorislar."},
-   {"s":"Поле без вставки модификатора видно повсюду.","a":false,"e":"Уровень пакета без модификатора (package-private): только в этом пакете."},
-   {"s":"Python’da <code>self.__x</code> ga tashqaridan umuman murojaat qilib bo‘lmaydi.","a":false,"e":"<code>obj._Sinf__x</code> orqali bo‘ladi. Name mangling — himoya emas, tasodifdan saqlash."},
-   {"s":"Сеттер просто записывает значение, проверка не его работа.","a":false,"e":"Основное значение сеттера заключается в том, что проверка не отличается от открытого поля."}]
+  [{"s":"Поле <code>protected</code> видно из подкласса в другом пакете.","a":true,"e":"protected = пакет + наследники."},
+   {"s":"Поле без модификатора видно отовсюду.","a":false,"e":"Без модификатора — уровень пакета (package-private): только внутри этого пакета."},
+   {"s":"В Python к <code>self.__x</code> извне вообще нельзя обратиться.","a":false,"e":"Можно через <code>obj._Sinf__x</code>. Искажение имён — не защита, а предохранение от случайностей."},
+   {"s":"Сеттер только записывает значение, проверка — не его задача.","a":false,"e":"Главный смысл сеттера именно в проверке — иначе он ничем не отличается от открытого поля."}]
   </script></div>
 </section>
 
@@ -889,7 +889,7 @@ print([a for a in vars(k) if "balans" in a])
   <script>
   (function(){
     var w=document.getElementById('a04-mat'); if(!w) return;
-    var Q=[["private long balans;",[1,0,0,0]],["long limit;  // modifikatorsiz",[1,1,0,0]],["protected String egasi;",[1,1,1,0]],["public String getRaqam()",[1,1,1,1]]];
+    var Q=[["private long balans;",[1,0,0,0]],["long limit;  // без модификатора",[1,1,0,0]],["protected String egasi;",[1,1,1,0]],["public String getRaqam()",[1,1,1,1]]];
     var tb=w.querySelector('.a04-tb'), res=w.querySelector('.a04-res');
     Q.forEach(function(q,i){
       var tr=document.createElement('tr'); var th=document.createElement('td'); th.innerHTML='<code></code>'; th.firstChild.textContent=q[0]; th.style.textAlign='left'; tr.appendChild(th);
@@ -904,11 +904,11 @@ print([a for a in vars(k) if "balans" in a])
       cells.forEach(function(td){ var i=+td.getAttribute('data-i'), j=+td.getAttribute('data-j'), h=td.getAttribute('data-h'), k=Q[i][1][j];
         if(h===''){ b++; td.classList.remove('togri','notogri'); return; }
         if(+h===k){ t++; td.classList.add('togri'); td.classList.remove('notogri'); } else { td.classList.add('notogri'); td.classList.remove('togri'); xato.push(Q[i][0].split(' ')[0]); } });
-      var s=t+' / 16 to‘g‘ri'+(b?' ('+b+' (по одной ячейке)':'');
-      if(t===16) s=':ik-kubok: 16 / 16! Kirish darajalarini to‘liq o‘zlashtirdingiz.';
-      else if(xato.length) s+='\nQayta ko‘ring: '+xato.filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ')+'\nMaslahat: protected = paket + vorislar; modifikatorsiz = faqat paket.';
+      var s=t+' / 16 верно'+(b?' ('+b+' яч. пусто)':'');
+      if(t===16) s=':ik-kubok: 16 / 16! Вы полностью освоили уровни доступа.';
+      else if(xato.length) s+='\nПовторите: '+xato.filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ')+'\nПодсказка: protected = пакет + наследники; без модификатора = только пакет.';
       res.textContent=s;
-      if(window.KG && window.KG.setScore) try{ window.KG.setScore('a04-mat',t,16,'Матрица уровней входа'); }catch(e){}
+      if(window.KG && window.KG.setScore) try{ window.KG.setScore('a04-mat',t,16,'Матрица уровней доступа'); }catch(e){}
     });
     w.querySelector('.a04-toz').addEventListener('click',function(){ cells.forEach(function(td){ td.setAttribute('data-h',''); td.textContent=''; td.className='a04-c'; }); res.textContent='Нажимайте на ячейки: пусто → ✓ → ✕ → пусто.'; });
   })();
@@ -916,10 +916,10 @@ print([a for a in vars(k) if "balans" in a])
 
   <h3>Проверочные испытания: попробуйте обмануть компилятор</h3>
   <div class="w-trials" data-title="Java: результат или ошибка?"><script type="application/json">
-  [{"t":"за пределами частного поля","task":"<pre class=\"code\">// Main.java, main ichida:\nBankKarta k = new BankKarta(\"8600123412345678\", \"Aziz\", \"1234\");\nk.balans = 1000000;</pre>","predict":{"q":"Nima bo‘ladi?","o":["Kompilyatsiya xatosi","Balans 1 000 000 bo‘ladi","Ошибка во время работы","Появляется предупреждение, но работает"],"a":0},"result":"<b>error: balance has private access in BankKarta (баланс имеет частный доступ в БанкКарту)</b>","why":"private доступен только внутри своего класса компилятор проверяет это.","more":"Python’da esa <code>k.__balans = …</code> xato bermaydi — yangi atribut yaratadi (yuqoridagi misol)."},
-   {"t":"Konstruktordagi tekshiruv","task":"<pre class=\"code\">BankKarta k = new BankKarta(\"8600 1234\", \"Aziz\", \"1234\");\nSystem.out.println(\"Yaratildi\");</pre>","predict":{"q":"Nima chiqadi?","o":["Exception ... IllegalArgumentException: Номер карты должен быть 16-значным","Yaratildi","Kompilyatsiya xatosi","null"],"a":0},"result":"<code>Exception in thread \"main\" java.lang.IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak</code>","why":"Конструктор исключил объект не создан и следующая строка выполнена.","more":"Неправильный объект не должен возникать вообще самая сильная защита."},
-   {"t":"Геттер , возвращающий массив","task":"<pre class=\"code\">class Jurnal {\n  private final int[] baholar = {5, 4, 5};\n  public int[] getBaholar() { return baholar; }\n}\n// main:\nJurnal j = new Jurnal();\nj.getBaholar()[0] = 2;\nSystem.out.println(j.getBaholar()[0]);</pre>","predict":{"q":"Nima chiqadi?","o":["2","5","Ошибка компиляции: final","ArrayIndexOutOfBoundsException"],"a":0},"result":"<code>2</code>","why":"Внутренний массив Геттера <b>самостоятельно</b> (Возвращает ссылку) финал только запрещает переназначение ссылки, а не внутри массива.","more":"To‘g‘risi: <code>return baholar.clone();</code> yoki <code>List.copyOf(...)</code>."},
-   {"t":"Обходить настройки","task":"<pre class=\"code\">class Talaba {\n  private int baho;\n  Talaba(int baho) { this.baho = baho; }\n  void setBaho(int b) {\n    if (b &lt; 0 || b &gt; 100) throw new IllegalArgumentException();\n    baho = b;\n  }\n  int getBaho() { return baho; }\n}\n// main:\nSystem.out.println(new Talaba(150).getBaho());</pre>","predict":{"q":"Nima chiqadi?","o":["150","Exception","0","100"],"a":0},"result":"<code>150</code>","why":"Конструктор написал прямо в поле и обошел проверку на сеттере.","more":"Konstruktorda ham <code>setBaho(baho)</code> ni chaqiring (yoki tekshiruvni alohida private metodga chiqaring)."}]
+  [{"t":"Обращение к private-полю извне","task":"<pre class=\"code\">// Main.java, main ichida:\nBankKarta k = new BankKarta(\"8600123412345678\", \"Aziz\", \"1234\");\nk.balans = 1000000;</pre>","predict":{"q":"Что произойдёт?","o":["Ошибка компиляции","Баланс станет 1 000 000","Ошибка во время выполнения","Появляется предупреждение, но работает"],"a":0},"result":"<b>error: balans has private access in BankKarta</b>","why":"К private-члену можно обращаться только внутри своего класса — это проверяет компилятор.","more":"А в Python <code>k.__balans = …</code> не даёт ошибки — создаётся новый атрибут (пример выше)."},
+   {"t":"Проверка в конструкторе","task":"<pre class=\"code\">BankKarta k = new BankKarta(\"8600 1234\", \"Aziz\", \"1234\");\nSystem.out.println(\"Yaratildi\");</pre>","predict":{"q":"Что выведет?","o":["Exception … IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak","Yaratildi","Ошибка компиляции","null"],"a":0},"result":"<code>Exception in thread \"main\" java.lang.IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak</code>","why":"Конструктор выбросил исключение — объект не создан, и следующая строка не выполнилась.","more":"Чтобы неверный объект вообще не появился на свет — самая сильная защита."},
+   {"t":"Геттер, возвращающий массив","task":"<pre class=\"code\">class Jurnal {\n  private final int[] baholar = {5, 4, 5};\n  public int[] getBaholar() { return baholar; }\n}\n// main:\nJurnal j = new Jurnal();\nj.getBaholar()[0] = 2;\nSystem.out.println(j.getBaholar()[0]);</pre>","predict":{"q":"Что выведет?","o":["2","5","Ошибка компиляции: final","ArrayIndexOutOfBoundsException"],"a":0},"result":"<code>2</code>","why":"Геттер вернул <b>сам</b> внутренний массив (ссылку на него). final запрещает только переприсваивать ссылку, но не менять содержимое массива. Инкапсуляция «протекла»!","more":"Правильно: <code>return baholar.clone();</code> или <code>List.copyOf(...)</code>."},
+   {"t":"Обход сеттера","task":"<pre class=\"code\">class Talaba {\n  private int baho;\n  Talaba(int baho) { this.baho = baho; }\n  void setBaho(int b) {\n    if (b &lt; 0 || b &gt; 100) throw new IllegalArgumentException();\n    baho = b;\n  }\n  int getBaho() { return baho; }\n}\n// main:\nSystem.out.println(new Talaba(150).getBaho());</pre>","predict":{"q":"Что выведет?","o":["150","Exception","0","100"],"a":0},"result":"<code>150</code>","why":"Конструктор записал значение прямо в поле и обошёл проверку в сеттере.","more":"Вызывайте <code>setBaho(baho)</code> и в конструкторе (или вынесите проверку в отдельный private-метод)."}]
   </script></div>
 
   <h3>Неизменяемые объекты: самая надёжная инкапсуляция</h3>
@@ -1370,7 +1370,7 @@ for _ in range(n):
 
   <h3>Перевод на Java: восстановите порядок</h3>
   <div class="w-order" data-title="Инкапсуляция класса Talaba в Java" data-desc="Шаги написания на Java класса Talaba из задания 1. Расставьте в правильном порядке."><script type="application/json">
-  ["Maydonlarni private qiling: private String ism; private int baho;","setBaho(int b) metodida 0–100 tekshiruvini yozing va noto‘g‘ri bo‘lsa IllegalArgumentException tashlang","Konstruktorda baho maydoniga to‘g‘ridan-to‘g‘ri emas, setBaho(baho) orqali yozing","public int getBaho() getter’ini qo‘shing","Попробуйте поймать неверное значение в main и выпустите сообщение"]
+  ["Сделайте поля закрытыми: private String ism; private int baho;","В методе setBaho(int b) напишите проверку 0–100 и выбросьте IllegalArgumentException, если значение неверно","В конструкторе записывайте поле baho не напрямую, а через setBaho(baho)","Добавьте геттер public int getBaho()","В main проверьте неверное значение через try/catch и выведите сообщение"]
   </script></div>
 </section>
 
@@ -1549,11 +1549,11 @@ print([a for a in vars(k) if "pin" in a.lower()])
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой модификатор в Java означает \"только внутри этого пакета\"?","o":["Modifikatorsiz (package-private)","protected","private","public"],"a":0,"e":"Кроме того, protected открыт для преемников из других пакетов."},
-   {"q":"Какой дизайн подходит для баланса?","o":["private balans + getBalans() + toldirish()/yechish() (tekshiruv bilan)","public balans","private balans + setBalans(long) tekshiruvsiz","protected balans"],"a":0,"e":"Баланс должен меняться только через деловые действия."},
-   {"q":"Без сеттеров в Python <code>@property</code> Что мы можем сделать с этим?","o":["AttributeError","Qiymat yoziladi","ValueError","Ничего не произойдёт"],"a":0,"e":"Запрещено записывать property , доступное только для чтения."},
-   {"q":"<code>private final List&lt;String&gt; r = new ArrayList&lt;&gt;();</code> va <code>getR() { return r; }</code> — muammo nimada?","o":["Tashqi kod getR().add(...) bilan ichki ro‘yxatni o‘zgartira oladi","Не удалось добавить в список из-за final","Kompilyatsiya xatosi","Muammo yo‘q"],"a":0,"e":"final — faqat havola uchun. Nusxa qaytaring: List.copyOf(r)."},
-   {"q":"<code>record Nuqta(int x, int y) {}</code> uchun avtomatik nima yaratiladi?","o":["private final maydonlar, x() va y() getterlari, equals, hashCode, toString","Setterlar ham","Faqat konstruktor","Hech narsa"],"a":0,"e":"record неизменный носитель данных, нет setter."}]
+  [{"q":"Какой модификатор в Java означает «только внутри этого пакета»?","o":["Без модификатора (package-private)","protected","private","public"],"a":0,"e":"protected дополнительно открыт и для наследников из других пакетов."},
+   {"q":"Какой дизайн правильный для баланса?","o":["private balans + getBalans() + toldirish()/yechish() (с проверкой)","public balans","private balans + setBalans(long) без проверки","protected balans"],"a":0,"e":"Баланс должен меняться только через бизнес-операции."},
+   {"q":"Что будет в Python, если присвоить значение <code>@property</code> без сеттера?","o":["AttributeError","Значение запишется","ValueError","Ничего не произойдёт"],"a":0,"e":"Свойство только для чтения — запись запрещена."},
+   {"q":"<code>private final List&lt;String&gt; r = new ArrayList&lt;&gt;();</code> va <code>getR() { return r; }</code> — muammo nimada?","o":["Внешний код может изменить внутренний список через getR().add(...)","Из-за final в список ничего нельзя добавить","Ошибка компиляции","Проблемы нет"],"a":0,"e":"final — только для ссылки. Возвращайте копию: List.copyOf(r)."},
+   {"q":"<code>record Nuqta(int x, int y) {}</code> uchun avtomatik nima yaratiladi?","o":["Поля private final, геттеры x() и y(), equals, hashCode, toString","Ещё и сеттеры","Только конструктор","Ничего"],"a":0,"e":"record — это неизменяемый класс-носитель данных, сеттеров у него нет."}]
   </script></div>
 </section>
 
@@ -1575,7 +1575,7 @@ print([a for a in vars(k) if "pin" in a.lower()])
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Изучение модификаторов доступа»</b> (4 часа). Полностью инкапсулируйте класс своего варианта <b>на Java</b>: обоснованно используйте не менее 2 разных уровней доступа, защитите сеттерами/методами не менее 2 инвариантов, возвращайте внутреннюю коллекцию копией. Разнесите классы по двум пакетам (<code>model</code> и <code>app</code>) и покажите в таблице, какие обращения компилируются, а какие нет (с текстом ошибки). Дополнительно: напишите тот же класс на Python с <code>@property</code>.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Kitob (kutubxona): nusxalar soni ≥ 0, ISBN — 13 raqam; berilganlar ro‘yxati — nusxa bilan qaytsin.","Avtomobil (taksi parki): yurgan masofa faqat oshadi, yoqilg‘i 0–60 litr; safarlar tarixi.","Talaba (dekanat): GPA 0.0–4.0, kurs 1–4; fanlar ro‘yxati.","Mahsulot (Uzum ombori): narx > 0, qoldiq ≥ 0; narx o‘zgarishlari tarixi.","Mobil abonent: balans ≥ −5000 (kredit chegarasi), tarif nomi bo‘sh emas; qo‘ng‘iroqlar jurnali.","Xodim (HR): oylik ≥ eng kam ish haqi, lavozim bo‘sh emas; ta’tillar ro‘yxati.","Bank depoziti: foiz 0–30%, muddat 1–60 oy; to‘ldirishlar tarixi.","Futbol jamoasi: o‘yinchilar soni ≤ 25, ochko ≥ 0; o‘yin natijalari ro‘yxati.","Kvartira (ijara): xonalar 1–10, narx > 0; ijarachilar tarixi.","Poyezd chiptasi: vagon 1–20, o‘rin 1–54; sotuvdan qaytarish taqiqlangan holat.","Smart soat: qadamlar faqat oshadi, batareya 0–100%; puls o‘lchovlari ro‘yxati.","Onlayn kurs: talabalar ≤ sig‘im, narx ≥ 0; baholar jurnali."]
+  ["Книга (библиотека): число экземпляров ≥ 0, ISBN — 13 цифр; список выдач возвращать копией.","Автомобиль (таксопарк): пробег только растёт, топливо 0–60 литров; история поездок.","Студент (деканат): GPA 0.0–4.0, курс 1–4; список дисциплин.","Товар (склад Uzum): цена > 0, остаток ≥ 0; история изменения цен.","Абонент мобильной связи: баланс ≥ −5000 (кредитный лимит), название тарифа не пустое; журнал звонков.","Сотрудник (HR): зарплата ≥ минимальной, должность не пустая; список отпусков.","Банковский вклад: ставка 0–30%, срок 1–60 месяцев; история пополнений.","Футбольная команда: игроков ≤ 25, очки ≥ 0; список результатов матчей.","Квартира (аренда): комнат 1–10, цена > 0; история арендаторов.","Железнодорожный билет: вагон 1–20, место 1–54; состояние, в котором возврат запрещён.","Смарт-часы: шаги только растут, заряд 0–100%; список измерений пульса.","Онлайн-курс: студентов ≤ вместимости, цена ≥ 0; журнал оценок."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1918,7 +1918,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

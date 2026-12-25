@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Path","d":"<code>java.nio.file.Path</code> — fayl yoki papka manzili: <code>Path.of(\"saves\", \"slot1.txt\")</code>. O‘zi faylni ochmaydi, faqat yo‘lni ifodalaydi."},
-   {"t":"Files","d":"<code>java.nio.file.Files</code> — fayllar ustida static metodlar: <code>readString</code>, <code>readAllLines</code>, <code>writeString</code>, <code>write</code>, <code>exists</code>, <code>size</code>, <code>delete</code>, <code>newBufferedReader</code>…"},
-   {"t":"BufferedReader","d":"Faylni bloklab (bufer bilan) o‘qiydi. <code>readLine()</code> navbatdagi qatorni yangi qator belgisisiz qaytaradi, fayl tugasa — <code>null</code>."},
-   {"t":"BufferedWriter","d":"Bufer orqali yozadi: <code>write(\"...\")</code>, <code>newLine()</code>. Ma’lumot diskka <code>flush()</code> yoki <code>close()</code> paytida tushadi."},
-   {"t":"Kodirovka (charset)","d":"The rule for converting characters to bytes. universal standard <b>UTF-8 is</b>: o, sh, and ʼ are also preserved."},
-   {"t":"StandardOpenOption","d":"File opening modes: <code>CREATE</code>, <code>APPEND</code> (adding at the end), <code>TRUNCATE_EXISTING</code> (rewrite), <code>CREATE_NEW</code> (new only)."},
-   {"t":"Relative and absolute path","d":"<code>save.txt</code> — joriy papkaga nisbatan; <code>C:\\Users\\Aziz\\save.txt</code> yoki <code>/home/aziz/save.txt</code> — mutlaq. <code>path.toAbsolutePath()</code>."},
-   {"t":"CSV","d":"Comma-Separated Values: A text file where each row is separated by a comma (or semicolon) and the columns are marked ."}
+   {"t":"Path","d":"<code>java.nio.file.Path</code> — the address of a file or folder: <code>Path.of(\"saves\", \"slot1.txt\")</code>. It does not open the file itself, it only represents the path."},
+   {"t":"Files","d":"<code>java.nio.file.Files</code> — static methods for working with files: <code>readString</code>, <code>readAllLines</code>, <code>writeString</code>, <code>write</code>, <code>exists</code>, <code>size</code>, <code>delete</code>, <code>newBufferedReader</code>…"},
+   {"t":"BufferedReader","d":"Reads a file in blocks (with a buffer). <code>readLine()</code> returns the next line without the newline character, or <code>null</code> when the file ends."},
+   {"t":"BufferedWriter","d":"Writes through a buffer: <code>write(\"...\")</code>, <code>newLine()</code>. The data reaches the disk on <code>flush()</code> or <code>close()</code>."},
+   {"t":"Kodirovka (charset)","d":"The rule for turning characters into bytes. The universal standard is <b>UTF-8</b>: “o‘”, “sh”, “’” are also stored correctly."},
+   {"t":"StandardOpenOption","d":"File opening modes: <code>CREATE</code>, <code>APPEND</code> (add to the end), <code>TRUNCATE_EXISTING</code> (clear and write), <code>CREATE_NEW</code> (new only)."},
+   {"t":"Relative and absolute path","d":"<code>save.txt</code> — relative to the current folder; <code>C:\\Users\\Aziz\\save.txt</code> or <code>/home/aziz/save.txt</code> — absolute. <code>path.toAbsolutePath()</code>."},
+   {"t":"CSV","d":"Comma-Separated Values: a text file where each line is a record and columns are separated by commas (or semicolons). Excel can open it too."}
   ]
   </script></div>
 </section>
@@ -720,10 +720,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Encoding: state UTF-8 explicitly</span><p>The methods of the <code>Files</code> class <b>always use UTF-8</b> by default. The old <code>FileReader</code>/<code>FileWriter</code>, however, up to Java 17 (including 17) take the operating system’s default encoding — on Windows this is often not UTF-8, and the «o‘» characters may get corrupted. Since Java 18 (JEP 400) the default encoding is UTF-8 everywhere. The reliable way: <code>new FileReader(f, StandardCharsets.UTF_8)</code> or the <code>Files</code> methods.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"<code>Path.of(\"save.txt\")</code> yozilishi bilan disk’da fayl yaratiladi.","a":false,"e":"Path — faqat manzil. Faylni <code>Files.writeString</code>, <code>Files.createFile</code> kabi metodlar yaratadi."},
-   {"s":"<code>readLine()</code> fayl oxirida bo‘sh satr <code>\"\"</code> qaytaradi.","a":false,"e":"At the end of file <code>null</code>. Blank row indicates that the file actually has an empty row."},
-   {"s":"<code>Files.writeString(p, s)</code> fayl mavjud bo‘lsa, uni tozalab qayta yozadi.","a":true,"e":"By default, CREATE + TRUNCATE_EXISTING + WRITE.To add to the end of a string, type APPEND when you want to do so."},
-   {"s":"Mavjud bo‘lmagan faylni <code>Files.readAllLines</code> bilan o‘qisa, <code>NoSuchFileException</code> otiladi.","a":true,"e":"It is the successor to IOException (checked), so it needs catch or throws."}]
+  [{"s":"As soon as <code>Path.of(\"save.txt\")</code> is written, a file is created on disk.","a":false,"e":"Path is just an address. The file is created by methods such as <code>Files.writeString</code> and <code>Files.createFile</code>."},
+   {"s":"<code>readLine()</code> returns an empty string <code>\"\"</code> at the end of the file.","a":false,"e":"At the end of the file it is <code>null</code>. An empty string means the file really does contain an empty line."},
+   {"s":"If the file exists, <code>Files.writeString(p, s)</code> clears it and writes anew.","a":true,"e":"By default it is CREATE + TRUNCATE_EXISTING + WRITE. To append, pass APPEND."},
+   {"s":"Reading a non-existent file with <code>Files.readAllLines</code> throws <code>NoSuchFileException</code>.","a":true,"e":"It is a subclass of IOException (checked), so catch or throws is required."}]
   </script></div>
 </section>
 
@@ -856,7 +856,7 @@ Fayl topilmadi: yoq.txt</pre></div>
   (function(){
     var w=document.getElementById('a10-fp'); if(!w) return;
     var F=["Ajdarni top\nSandiqni och\nQishloqqa qayt\n","Kirish\n\nXulosa\n","Qilich\nQalqon","" ];
-    var NOTE=["Har bir qator ↵ bilan tugaydi — Files.write shunday yozadi.","2-qator bo‘sh: readLine() uni \"\" (bo‘sh satr) sifatida qaytaradi — bu null EMAS!","Oxirgi qatordan keyin ↵ yo‘q, lekin readLine() baribir \"Qalqon\" ni qaytaradi.","Bo‘sh fayl: birinchi readLine() darhol null qaytaradi, sikl bir marta ham aylanmaydi."];
+    var NOTE=["Each line ends with ↵ — this is how Files.write writes it.","Line 2 is empty: readLine() returns it as \"\" (an empty string) — this is NOT null!","There is no ↵ after the last line, but readLine() still returns \"Qalqon\".","Empty file: the first readLine() immediately returns null, and the loop does not run even once."];
     var s, pos, busy=false, cnt=0;
     function q(x){ return w.querySelector(x); }
     function open_(){ s=F[+q('.fp-sel').value]; pos=0; q('.fp-log').innerHTML=''; log('BufferedReader r = Files.newBufferedReader(Path.of(...));'); q('.fp-info').textContent=NOTE[+q('.fp-sel').value]; draw(); }
@@ -882,7 +882,7 @@ Fayl topilmadi: yoq.txt</pre></div>
     q('.fp-sel').addEventListener('change',function(){ if(!busy) open_(); });
     q('.fp-all').addEventListener('click',function(){
       if(busy) return; open_(); busy=true; var n=0;
-      (function step(){ var t=rl(); if(t===null){ log('Jami: '+n+' row cycle ended'); busy=false; cnt++; if(window.KG && cnt>=4) window.KG.setScore('a10-fp',1,1,'Fayl ko‘rsatkichi'); return; } n++; log('  '+n+': '+t); setTimeout(step,650); })();
+      (function step(){ var t=rl(); if(t===null){ log('Jami: '+n+' line(s) — loop finished'); busy=false; cnt++; if(window.KG && cnt>=4) window.KG.setScore('a10-fp',1,1,'File pointer'); return; } n++; log('  '+n+': '+t); setTimeout(step,650); })();
     });
     open_();
   })();
@@ -955,10 +955,10 @@ print(open(yol, encoding="utf-8").read())
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Double write without APPEND","task":"<pre class=\"code\">Path p = Path.of(\"log.txt\");\nFiles.writeString(p, \"birinchi\\n\");\nFiles.writeString(p, \"ikkinchi\\n\");\nSystem.out.println(Files.readAllLines(p));</pre>","predict":{"q":"Natija?","o":["[birinchi, ikkinchi]","[ikkinchi]","[birinchi]","Error: the item is a file"],"a":1},"result":"<code>[ikkinchi]</code>","why":"Ikkinchi writeString faylni tozalab qayta yozdi (TRUNCATE_EXISTING). Saqlab qolish uchun StandardOpenOption.APPEND kerak."},
-   {"t":"close() unutilsa","task":"<pre class=\"code\">BufferedWriter w = Files.newBufferedWriter(Path.of(\"a.txt\"));\nw.write(\"Salom\");\n// w.close() yo'q, dastur shu yerda tugadi\n// keyin a.txt hajmi?</pre>","predict":{"q":"a.txt da nima bo‘ladi?","o":["Salom","Empty file (0 bytes)","The file cannot be created at all","Xato chiqadi"],"a":1},"result":"Usually <b>empty file</b>","why":"Fayl ochilishi bilan yaratildi, lekin «Salom» buferda qoldi: flush()/close() chaqirilmadi va JVM tugashida bufer avtomatik bo‘shatilmaydi. try-with-resources aynan shu xatodan saqlaydi."},
-   {"t":"readAllLines and last blank line","task":"<pre class=\"code\">Files.writeString(p, \"a\\nb\\n\\n\");\nSystem.out.println(Files.readAllLines(p).size());</pre>","predict":{"q":"Nechta qator?","o":["2","3","4","Error"],"a":1},"result":"<code>3</code> — <code>[a, b, ]</code>","why":"Text ab: rows a, b and blank . A new row does not start after the last ."},
-   {"t":"Where does the relative path point to?","task":"<pre class=\"code\">Files.writeString(Path.of(\"natija.txt\"), \"OK\");</pre>","predict":{"q":"Where will the file appear?","o":["Always in the Documents folder","The current folder where the Java application is running (IntelliJ project folder)","Main.java turgan papkada, har doim","C:\\ diskning ildizida"],"a":1},"result":"Joriy ishchi papkada (<code>System.getProperty(\"user.dir\")</code>)","why":"The relative path is calculated relative to the current workbook. IntelliJ IDEA starts from the project folder by default."}]
+  [{"t":"Writing twice without APPEND","task":"<pre class=\"code\">Path p = Path.of(\"log.txt\");\nFiles.writeString(p, \"birinchi\\n\");\nFiles.writeString(p, \"ikkinchi\\n\");\nSystem.out.println(Files.readAllLines(p));</pre>","predict":{"q":"Natija?","o":["[birinchi, ikkinchi]","[ikkinchi]","[birinchi]","Error: the file is busy"],"a":1},"result":"<code>[ikkinchi]</code>","why":"The second writeString cleared the file and wrote again (TRUNCATE_EXISTING). To keep the data, StandardOpenOption.APPEND is needed."},
+   {"t":"close() unutilsa","task":"<pre class=\"code\">BufferedWriter w = Files.newBufferedWriter(Path.of(\"a.txt\"));\nw.write(\"Salom\");\n// no w.close(), the program ends here\n// then what is the size of a.txt?</pre>","predict":{"q":"What will be in a.txt?","o":["Salom","An empty file (0 bytes)","The file is not created at all","An error occurs"],"a":1},"result":"Usually an <b>empty file</b>","why":"The file was created when opened, but “Salom” stayed in the buffer: flush()/close() was not called, and the JVM does not flush the buffer automatically on exit. try-with-resources protects against exactly this mistake."},
+   {"t":"readAllLines and the last empty line","task":"<pre class=\"code\">Files.writeString(p, \"a\\nb\\n\\n\");\nSystem.out.println(Files.readAllLines(p).size());</pre>","predict":{"q":"How many rows?","o":["2","3","4","Error"],"a":1},"result":"<code>3</code> — <code>[a, b, ]</code>","why":"Text “a↵b↵↵”: the lines are “a”, “b” and an empty “”. No new line starts after the last ↵."},
+   {"t":"Where does a relative path write?","task":"<pre class=\"code\">Files.writeString(Path.of(\"natija.txt\"), \"OK\");</pre>","predict":{"q":"Where will the file appear?","o":["Always in the Documents folder","In the current folder where the Java program was launched (in IntelliJ — the project folder)","Always in the folder containing Main.java","In the root of the C:\\ drive"],"a":1},"result":"Joriy ishchi papkada (<code>System.getProperty(\"user.dir\")</code>)","why":"A relative path is resolved against the current working directory. IntelliJ IDEA runs from the project folder by default."}]
   </script></div>
 </section>
 
@@ -1265,11 +1265,11 @@ while (s := input()) != "stop":
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is the correct Java invocation for adding text to the end of a file?","o":["<code>Files.writeString(p, s, StandardOpenOption.APPEND)</code>","<code>Files.writeString(p, s)</code>","<code>Files.readString(p, APPEND)</code>","<code>Path.of(p).append(s)</code>"],"a":0,"e":"WriteString overwrites the file without APPEND. (If there is no file, add CREATE.)"},
-   {"q":"<code>BufferedReader.readLine()</code> fayl tugaganda nima qaytaradi?","o":["null","\"\" (bo‘sh satr)","-1","EOFException otadi"],"a":0,"e":"-1 ni read() qaytaradi; readLine() — null."},
-   {"q":"Nega <code>Files.lines(p)</code> ni try-with-resources ichida ishlatish kerak?","o":["It returns a sluggish stream that keeps the file open","Otherwise compilation error","It will delete the file","It reads only one row"],"a":0,"e":"When the stream is closed, the file closes as well."},
-   {"q":"Mavjud bo‘lmagan faylni <code>Files.readAllLines</code> o‘qisa qaysi istisno chiqadi?","o":["NoSuchFileException","NullPointerException","FileExistsException","ArrayIndexOutOfBoundsException"],"a":0,"e":"java.nio.file.NoSuchFileException — IOException vorisi."},
-   {"q":"Python in Java <code>CREATE_NEW</code> What's the opposite of a regime?","o":["<code>open(p, \"x\")</code>","<code>open(p, \"w\")</code>","<code>open(p, \"a\")</code>","<code>open(p, \"r+\")</code>"],"a":0,"e":"\"x\" — faqat yangi fayl; bor bo‘lsa FileExistsError."}]
+  [{"q":"Which Java call is right for adding text to the end of a file?","o":["<code>Files.writeString(p, s, StandardOpenOption.APPEND)</code>","<code>Files.writeString(p, s)</code>","<code>Files.readString(p, APPEND)</code>","<code>Path.of(p).append(s)</code>"],"a":0,"e":"Without APPEND, writeString clears the file and writes. (If the file may not exist, add CREATE too.)"},
+   {"q":"What does <code>BufferedReader.readLine()</code> return when the file ends?","o":["null","\"\" (empty string)","-1","It throws EOFException"],"a":0,"e":"read() returns -1; readLine() returns null."},
+   {"q":"Why should <code>Files.lines(p)</code> be used inside try-with-resources?","o":["It returns a lazy stream that keeps the file open","Otherwise it is a compile error","It deletes the file","It reads only one line"],"a":0,"e":"When the Stream is closed, the file is closed too."},
+   {"q":"Which exception occurs if <code>Files.readAllLines</code> reads a non-existent file?","o":["NoSuchFileException","NullPointerException","FileExistsException","ArrayIndexOutOfBoundsException"],"a":0,"e":"java.nio.file.NoSuchFileException — IOException vorisi."},
+   {"q":"What is the Python counterpart of Java’s <code>CREATE_NEW</code> mode?","o":["<code>open(p, \"x\")</code>","<code>open(p, \"w\")</code>","<code>open(p, \"a\")</code>","<code>open(p, \"r+\")</code>"],"a":0,"e":"\"x\" — a new file only; if it exists, FileExistsError."}]
   </script></div>
 </section>
 
@@ -1291,18 +1291,18 @@ while (s := input()) != "stop":
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“File I/O practice”</b> (4 hours). Following your variant, write a Java program that <b>writes data to a CSV file</b> (BufferedWriter), <b>reads it back</b> (BufferedReader or Files), extends a report file in <b>APPEND</b> mode and handles all file errors with try-with-resources + catch. Do the same in Python.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Guruh jurnali: talabalar va baholar CSV; o‘rtacha ball va «a’lochilar.txt» hisoboti.",
-   "Do‘kon ombori: mahsulot,narx,soni; tugayotgan (soni &lt; 5) mahsulotlar ro‘yxati faylga.",
-   "RPG saqlash: qahramonlar CSV; eng kuchli 3 tasi «top.txt» ga, har saqlashda «log.txt» ga APPEND.",
-   "Kutubxona: kitob,muallif,yil; 2000-yildan keyingi kitoblar alohida faylga.",
-   "Kommunal to‘lovlar: oy,svet,gaz,suv; yillik jami va eng qimmat oy hisoboti.",
-   "Sport musobaqasi: ishtirokchi,natija (soniya); saralangan natijalar jadvali faylga.",
+  ["Group register: students and grades in CSV; average score and an “a’lochilar.txt” report.",
+   "Shop warehouse: product,price,quantity; write the list of products running out (quantity &lt; 5) to a file.",
+   "RPG save: heroes in CSV; the 3 strongest to “top.txt”, APPEND to “log.txt” on every save.",
+   "Library: book,author,year; books published after 2000 into a separate file.",
+   "Utility payments: month,electricity,gas,water; a report of the yearly total and the most expensive month.",
+   "Sports competition: participant,result (seconds); a sorted results table into a file.",
    "Telegram eksport: vaqt,muallif,xabar; eng faol 3 muallif statistikasi.",
-   "Metro: bekat,yo‘lovchilar; eng gavjum bekat va jami yo‘lovchilar hisoboti.",
-   "Shaxsiy byudjet: sana,kategoriya,summa; kategoriyalar bo‘yicha jami (TreeMap) faylga.",
-   "Ob-havo: sana,harorat; o‘rtacha, min, max va sovuq kunlar (&lt; 0) soni.",
-   "Taksi safarlari: haydovchi,masofa,narx; har bir haydovchining jami daromadi.",
-   "Server logi: vaqt,daraja,xabar; faqat ERROR qatorlarini «xatolar.log» ga ajratish va sanash."]
+   "Metro: station,passengers; a report on the busiest station and the total number of passengers.",
+   "Personal budget: date,category,amount; totals by category (TreeMap) into a file.",
+   "Weather: date,temperature; average, min, max and the number of cold days (&lt; 0).",
+   "Taxi trips: driver,distance,price; the total income of each driver.",
+   "Server log: time,level,message; extract only the ERROR lines into “xatolar.log” and count them."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1535,7 +1535,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1646,7 +1646,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

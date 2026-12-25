@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"UML (Unified Modeling Language)","d":"Dasturiy tizimlarni vizual modellashtirishning standart tili. OMG tashkiloti standarti; 2026-yil holatiga ko‘ra joriy versiyasi — UML 2.5.1."},
-   {"t":"Model","d":"It's a simplified representation of the system: highlighting what is important, leaving out what isn't."},
-   {"t":"Aktyor (actor)","d":"An external role that interacts with the system: a user, other system or device."},
-   {"t":"Use case","d":"The system function that gives the actor a useful result: Giving feedback, Seeing prices."},
-   {"t":"Class diagrammasi","d":"The static structure of the system: classes, their domains, methods and interconnections."},
-   {"t":"Sequence diagrammasi","d":"Specifies the sequence in which messages (method calls) between objects are sent over time."},
-   {"t":"Lifeline","d":"In a Sequence diagram, the long line down from an object is the object's life over time."},
-   {"t":"Ko‘plik (multiplicity)","d":"The number of objects that can be on each end of the link is 1, 0..1, *, 1..*."},
-   {"t":"Kompozitsiya (composition)","d":"Strong butunfragment association: the part does not exist without the whole (the hero and his inventory)."},
-   {"t":"Agregatsiya (aggregation)","d":"Weak totalpart connection: the part can live independently (group and student)."}
+   {"t":"UML (Unified Modeling Language)","d":"The standard language for visual modelling of software systems. An OMG standard; as of 2026 the current version is UML 2.5.1."},
+   {"t":"Model","d":"A simplified representation of a system: the important aspects are shown, secondary ones are left out."},
+   {"t":"Aktyor (actor)","d":"An external role that interacts with the system: a user, another system or a device. In a Use Case diagram, a “stick figure”."},
+   {"t":"Use case","d":"A system function that gives an actor a useful result: “Place an order”, “View grades”. Drawn as an ellipse."},
+   {"t":"Class diagram","d":"The static structure of a system: classes, their fields, methods and relationships."},
+   {"t":"Sequence diagram","d":"Shows in what time sequence messages (method calls) are sent between objects."},
+   {"t":"Lifeline","d":"In a sequence diagram, the dashed line going down from an object is the object's “life” over time."},
+   {"t":"Multiplicity","d":"How many objects can be at each end of a relationship: 1, 0..1, *, 1..*."},
+   {"t":"Kompozitsiya (composition)","d":"A strong “whole–part” relationship: the part cannot live without the whole (a hero and his inventory). Its symbol is a filled diamond ◆."},
+   {"t":"Agregatsiya (aggregation)","d":"A weak “whole–part” relationship: the part can live independently (a group and a student). Its symbol is an empty diamond ◇."}
   ]
   </script></div>
 </section>
@@ -962,7 +962,7 @@ print("Haydovchi hali ham bor:", aziz.ism)
   </script></div>
 
   <div class="w-match" data-title="Match the symbol with its meaning"><script type="application/json">
-  [["▷ (blank line, triangle is empty)","Vorislik: extends"],["- - ▷ (long line, triangle is empty)","Realizatsiya: implements"],["◆—— (to‘ldirilgan romb)","Composition: part dies with whole"],["◇—— (bo‘sh romb)","Aggregation: the part lives independently"],["——> (ochiq strelka)","Association: one knows the other"],["- - -> (uzuq ochiq strelka)","Dependency: temporary use (parameter)"]]
+  [["——▷ (solid line, hollow triangle)","Inheritance: extends"],["- - ▷ (dashed line, hollow triangle)","Realizatsiya: implements"],["◆—— (filled diamond)","Composition: the part dies with the whole"],["◇—— (empty diamond)","Aggregation: the part lives independently"],["——> (open arrow)","Association: one knows the other"],["- - -> (dashed open arrow)","Dependency: temporary use (parameter)"]]
   </script></div>
 
   <h3>3. Sequence diagram — “who said what to whom over time?”</h3>
@@ -1020,17 +1020,17 @@ print("Haydovchi hali ham bor:", aziz.ism)
     var w=document.getElementById('m10-seq'); if(!w) return;
     var info=w.querySelector('.sq-info'), k=0;
     var T=[
-      ['The user clicks the Pay button. <b>The Annex</b> The application\'s activity column has started.','ilova.tolovQil("8600 **** 1234", 50000);'],
-      ['The application itself does not charge the work <b>The service of Tolov</b>It\'s the division of labor.','String chek = xizmat.yarat(karta, summa);'],
-      ['The Service <b>The Bank</b>Asks for a withdrawal and receives the answer <b>waiting</b> (Synchronous message)','boolean ok = bank.yechish(karta, summa);'],
-      ['The bank replied A long line.','return true;'],
-      ['The service creates a check number and returns it to the Appendix.','return ok ? "chek #" + raqam : "rad etildi";'],
-      ['Ilova foydalanuvchiga natijani ko‘rsatadi. Ssenariy tugadi: <b>6 ta xabar = 3 ta metod chaqiruvi + 3 ta return</b>.','System.out.println("Ilova: To‘lov muvaffaqiyatli, " + chek);']
+      ['The user pressed the “Pay” button. This is a synchronous message to the <b>Ilova</b> (app) object. The app\'s activation bar has started.','ilova.tolovQil("8600 **** 1234", 50000);'],
+      ['The app does not withdraw money itself — it hands the job to <b>TolovXizmati</b> (payment service): distribution of responsibilities!','String chek = xizmat.yarat(karta, summa);'],
+      ['The service asks <b>Bank</b> to withdraw the money and <b>waits</b> for the reply (a synchronous message).','boolean ok = bank.yechish(karta, summa);'],
+      ['The Bank returned a reply — a dashed line. The Bank\'s activation bar has ended.','return true;'],
+      ['The service creates a receipt number and returns it to the app.','return ok ? "chek #" + raqam : "rad etildi";'],
+      ['The app shows the result to the user. The scenario is over: <b>6 messages = 3 method calls + 3 returns</b>.','System.out.println("Ilova: To‘lov muvaffaqiyatli, " + chek);']
     ];
     function show(n){
       [].forEach.call(w.querySelectorAll('.sq-m'),function(g){var s=+g.getAttribute('data-s');g.classList.toggle('off',s>=n);g.classList.toggle('now',s===n-1);});
       if(n===0){info.innerHTML='Press the “Next message” button.';return;}
-      var t=T[n-1]; info.innerHTML='<b>'+n+'-qadam.</b> '+t[0]+'<br>Java’da: <code></code>'; info.querySelector('code').textContent=t[1];
+      var t=T[n-1]; info.innerHTML='<b>'+n+'-step.</b> '+t[0]+'<br>In Java: <code></code>'; info.querySelector('code').textContent=t[1];
     }
     w.querySelector('.sq-next').addEventListener('click',function(){ if(k<T.length){k++;show(k);} });
     w.querySelector('.sq-all').addEventListener('click',function(){ k=T.length; show(k); });
@@ -1102,11 +1102,11 @@ ilova.tolov_qil("8600 **** 1234", 50000)
   </script></div>
 
   <div class="w-tf" data-title="Quick check: Topic 10.1"><script type="application/json">
-  [{"s":"A Use Case diagram plots the buttons and classes.","a":false,"e":"Use Case faqat «kim nima qiladi» degan savolga javob beradi; ichki tuzilma va interfeys tafsilotlari yo‘q."},
-   {"s":"include is the part that always occurs, and extend is the part that can be added with a condition.","a":true,"e":"For example, login always involves checking the SMS code and password reset only if you forget your password."},
-   {"s":"The triangle of the hereditary streak faces the class heir (warrior).","a":false,"e":"The triangle always looks at the parent (hero): Warrior A type of hero."},
-   {"s":"In a sequence diagram, time flows from top to bottom.","a":true,"e":"The first message is drawn at the top, and all the others are drawn below."},
-   {"s":"<code>- ball: int</code> Java’da <code>private int ball;</code> ga mos keladi.","a":true,"e":"Minus — private; UML’da avval nom, keyin tur yoziladi."}]
+  [{"s":"A Use Case diagram shows buttons and classes.","a":false,"e":"A Use Case answers only “who does what”; it has no internal structure or interface details."},
+   {"s":"“include” is a part that is always performed, “extend” is a part added under a condition.","a":true,"e":"For example, logging in always includes SMS code verification, while password recovery happens only when the password is forgotten."},
+   {"s":"The triangle of an inheritance arrow points to the subclass (Jangchi).","a":false,"e":"The triangle always points to the superclass (Qahramon): “Jangchi is a kind of Qahramon”."},
+   {"s":"In a sequence diagram time flows from top to bottom.","a":true,"e":"The first message is drawn at the very top, the following ones lower."},
+   {"s":"<code>- ball: int</code> corresponds to <code>private int ball;</code> in Java.","a":true,"e":"Minus means private; in UML the name is written first, then the type."}]
   </script></div>
 </section>
 
@@ -1187,8 +1187,8 @@ ilova.tolov_qil("8600 **** 1234", 50000)
   function msg(t,c){var m=q('.ub-msg');m.className='ub-msg'+(c?' '+c:'');m.innerHTML=t;}
   function find(n){n=String(n).toLowerCase();for(var i=0;i<S.c.length;i++){if(S.c[i].n.toLowerCase()===n)return i;}return -1;}
   function addClass(n,k,x,y,f,m){
-    n=idn(n); if(!n){msg(':ik-ogoh: Sinf nomini lotin harflarida kiriting (masalan, <code>Talaba</code>).','bad');return -1;}
-    if(find(n)>=0){msg(':ik-ogoh: <b>'+esc(n)+'</b> There\'s already a class named that.','bad');return -1;}
+    n=idn(n); if(!n){msg(':ik-ogoh: Enter the class name in Latin letters (for example, <code>Talaba</code>).','bad');return -1;}
+    if(find(n)>=0){msg(':ik-ogoh: <b>'+esc(n)+'A class named </b> already exists.','bad');return -1;}
     if(!/^[A-Z]/.test(n)) n=n.charAt(0).toUpperCase()+n.slice(1);
     var i=S.c.length;
     if(x===undefined){x=20+(i%4)*220;y=20+Math.floor(i/4)*190;}
@@ -1247,7 +1247,7 @@ ilova.tolov_qil("8600 **** 1234", 50000)
       c.m.forEach(function(s,j){var ab=/\{abstract\}/.test(s);o+='<text x="'+(c.x+10)+'" y="'+(y2+17+j*17)+'"'+(ab?' font-style="italic"':'')+'>'+esc(s.replace(/\s*\{abstract\}\s*/,' ').trim())+'</text>';});
       o+='</g>';
     });
-    if(!S.c.length) o+='<text x="20" y="40" class="ub-ml" style="font-size:14px">Empty board. Add a class or upload a sample.</text>';
+    if(!S.c.length) o+='<text x="20" y="40" class="ub-ml" style="font-size:14px">The board is empty. Add a class or load the example.</text>';
     svg.innerHTML=o;
     lists(); code();
   }
@@ -1258,7 +1258,7 @@ ilova.tolov_qil("8600 **** 1234", 50000)
     var R=q('.ub-rels'); R.innerHTML='';
     S.r.forEach(function(r,i){
       var sp=document.createElement('span');
-      sp.innerHTML=esc(S.c[r.a].n)+' '+RS[r.t]+' '+esc(S.c[r.b].n)+(r.k?' ['+esc(r.k)+']':'')+' <button type="button" title="O‘chirish" data-r="'+i+'">×</button>';
+      sp.innerHTML=esc(S.c[r.a].n)+' '+RS[r.t]+' '+esc(S.c[r.b].n)+(r.k?' ['+esc(r.k)+']':'')+' <button type="button" title="Delete" data-r="'+i+'">×</button>';
       R.appendChild(sp);
     });
   }
@@ -1283,7 +1283,7 @@ ilova.tolov_qil("8600 **** 1234", 50000)
     return out;
   }
   function java(){
-    if(!S.c.length) return '// Doska bo‘sh';
+    if(!S.c.length) return '// The board is empty';
     var list=false, parts=[];
     S.c.forEach(function(c,i){
       var ext=[],imp=[],fl=[];
@@ -1295,7 +1295,7 @@ ilova.tolov_qil("8600 **** 1234", 50000)
           var many=/\*|\.\.\d*[2-9]|n$/.test(r.k||''), nm=lf(b.n)+(many?'lar':''), ty=many?'List<'+b.n+'>':b.n;
           if(many) list=true;
           var init=r.t==='comp'?(many?' = new ArrayList<>()':' = new '+b.n+'()'):(many?' = new ArrayList<>()':'');
-          var iz={assoc:'// assotsiatsiya: '+c.n+' '+b.n+'ni biladi',agg:'// agregatsiya: tashqaridan beriladi, '+c.n+'you live too',comp:'// kompozitsiya: '+c.n+' is born and dies with'}[r.t];
+          var iz={assoc:'// assotsiatsiya: '+c.n+' '+b.n+'is known to it',agg:'// aggregation: passed in from outside, even without '+c.n+'it lives on',comp:'// kompozitsiya: '+c.n+' — born and dies together with it'}[r.t];
           fl.push('    private '+(r.t==='comp'?'final ':'')+ty+' '+nm+init+';   '+iz);
         }
       });
@@ -1320,7 +1320,7 @@ ilova.tolov_qil("8600 **** 1234", 50000)
       }
       L.push('}'); parts.push(L.join('\n'));
     });
-    return '// Har bir public sinf alohida faylga yoziladi: '+S.c.map(function(c){return c.n+'.java';}).join(', ')+'\n'+(list?'import java.util.ArrayList;\nimport java.util.List;\n':'')+'\n'+parts.join('\n\n');
+    return '// Each public class is written in a separate file: '+S.c.map(function(c){return c.n+'.java';}).join(', ')+'\n'+(list?'import java.util.ArrayList;\nimport java.util.List;\n':'')+'\n'+parts.join('\n\n');
   }
   function puml(){
     var L=['@startuml'];
@@ -1340,19 +1340,19 @@ ilova.tolov_qil("8600 **** 1234", 50000)
   function ancestors(i,seen){seen=seen||{};S.r.forEach(function(r){if(r.a===i&&r.t==='inh'&&!seen[r.b]){seen[r.b]=1;ancestors(r.b,seen);}});return seen;}
   function addRel(a,t,b,k){
     var A=S.c[a],B2=S.c[b]; if(!A||!B2) return false;
-    if(a===b){msg(':ik-ogoh: Sinf o‘zi bilan bog‘lanmaydi (bu doskada).','bad');return false;}
-    if(t==='impl'&&B2.k!=='interface'){msg(':ik-xato: <b>implements</b> faqat interfeysga yo‘naltiriladi. '+esc(B2.n)+' is not an interface. Select inheritance to inherit from the class.','bad');return false;}
-    if(t==='impl'&&A.k==='interface'){msg(':ik-xato: Interfeys boshqa interfeysni <b>implements</b> qilmaydi, balki <b>extends</b> qiladi — «vorislik»ni tanlang.','bad');return false;}
+    if(a===b){msg(':ik-ogoh: A class cannot be linked to itself (on this board).','bad');return false;}
+    if(t==='impl'&&B2.k!=='interface'){msg(':ik-xato: <b>implements</b> can point only to an interface. '+esc(B2.n)+' is not an interface. To inherit from a class, choose “inheritance”.','bad');return false;}
+    if(t==='impl'&&A.k==='interface'){msg(':ik-xato: An interface does not <b>implements</b> another interface, it <b>extends</b> it — choose “inheritance”.','bad');return false;}
     if(t==='inh'){
-      if(A.k==='interface'&&B2.k!=='interface'){msg(':ik-xato: Interfeys sinfdan meros ololmaydi.','bad');return false;}
-      if(A.k!=='interface'&&B2.k==='interface'){msg(':ik-ogoh: Sinf interfeysni <b>implements</b> qiladi — men bog‘lanishni «realizatsiya»ga almashtirdim.','');t='impl';}
+      if(A.k==='interface'&&B2.k!=='interface'){msg(':ik-xato: An interface cannot inherit from a class.','bad');return false;}
+      if(A.k!=='interface'&&B2.k==='interface'){msg(':ik-ogoh: A class <b>implements</b> an interface — I changed the link to “realization”.','');t='impl';}
       else if(A.k!=='interface'){
         var has=S.r.some(function(r){return r.a===a&&r.t==='inh';});
-        if(has){msg(':ik-taqiq: Java’da sinf faqat <b>bitta</b> sinfdan meros oladi (<code>extends</code>). Bir nechta xulq kerak bo‘lsa — interfeyslardan foydalaning.','bad');return false;}
+        if(has){msg(':ik-taqiq: In Java a class inherits from only <b>one</b> class (<code>extends</code>). If you need several behaviors, use interfaces.','bad');return false;}
       }
-      if(ancestors(b)[a]){msg(':ik-taqiq: Bu bog‘lanish vorislikda sikl hosil qiladi (A → B → A). Bunday ierarxiya mumkin emas.','bad');return false;}
+      if(ancestors(b)[a]){msg(':ik-taqiq: This link creates a cycle in inheritance (A → B → A). Such a hierarchy is impossible.','bad');return false;}
     }
-    if(S.r.some(function(r){return r.a===a&&r.b===b&&r.t===t;})){msg('This connection already exists.','bad');return false;}
+    if(S.r.some(function(r){return r.a===a&&r.b===b&&r.t===t;})){msg('This link already exists.','bad');return false;}
     S.r.push({a:a,t:t,b:b,k:(t==='inh'||t==='impl')?'':(k||'')});
     return true;
   }
@@ -1379,19 +1379,19 @@ ilova.tolov_qil("8600 **** 1234", 50000)
       addRel(0,'assoc',1,'0..*');addRel(1,'comp',2,'1..*');addRel(2,'assoc',3,'1');addRel(1,'assoc',4,'1');addRel(5,'impl',4);addRel(6,'impl',4);
     }
   };
-  function load(n){S.c=[];S.r=[];S.sel=-1;PRE[n]();draw();msg(n==='bosh'?':ik-info: Doska bo‘sh. Yuqoridagi maydonlar orqali sinflar, a’zolar va bog‘lanishlarni qo‘shing.':':ik-info: Namuna yuklandi. Sinflarni sichqoncha yoki barmoq bilan suring; pastda Java kodi avtomatik yangilanadi.','');}
+  function load(n){S.c=[];S.r=[];S.sel=-1;PRE[n]();draw();msg(n==='bosh'?':ik-info: The board is empty. Add classes, members and links using the fields above.':':ik-info: The example is loaded. Drag the classes with the mouse or a finger; the Java code below updates automatically.','');}
   /* ---------- hodisalar ---------- */
-  q('.ub-add').addEventListener('click',function(){var i=addClass(q('.ub-nom').value,q('.ub-tur').value);if(i>=0){S.sel=i;q('.ub-nom').value='';draw();msg(':ik-ok: <b>'+esc(S.c[i].n)+'</b> Now add fields and methods to it.','ok');}});
+  q('.ub-add').addEventListener('click',function(){var i=addClass(q('.ub-nom').value,q('.ub-tur').value);if(i>=0){S.sel=i;q('.ub-nom').value='';draw();msg(':ik-ok: <b>'+esc(S.c[i].n)+'</b> added. Now add fields and methods to it.','ok');}});
   q('.ub-madd').addEventListener('click',function(){
     var i=+q('.ub-cls').value, s=q('.ub-mem').value.trim(); if(!S.c[i]||!s) return;
     var isM=s.indexOf('(')>=0;
     if(isM&&!pm(s)){msg(':ik-ogoh: Metod formati: <code>+ nom(param: Tur): QaytishTuri</code>','bad');return;}
-    if(!isM&&!pf(s)){msg(':ik-ogoh: Maydon formati: <code>- nom: Tur</code> (belgilar: + public, - private, # protected, ~ paket)','bad');return;}
-    if(!isM&&S.c[i].k==='interface'){msg(':ik-ogoh: Interfeysga odatda maydon emas, metod qo‘shiladi (Java’da interfeys maydonlari avtomatik <code>public static final</code> konstanta bo‘ladi).','bad');return;}
-    (isM?S.c[i].m:S.c[i].f).push(s); q('.ub-mem').value=''; S.sel=i; draw(); msg(':ik-ok: '+(isM?'Metod':'Maydon')+' qo‘shildi.','ok');
+    if(!isM&&!pf(s)){msg(':ik-ogoh: Field format: <code>- nom: Tur</code> (symbols: + public, - private, # protected, ~ package)','bad');return;}
+    if(!isM&&S.c[i].k==='interface'){msg(':ik-ogoh: Usually methods, not fields, are added to an interface (in Java interface fields automatically become <code>public static final</code> constants).','bad');return;}
+    (isM?S.c[i].m:S.c[i].f).push(s); q('.ub-mem').value=''; S.sel=i; draw(); msg(':ik-ok: '+(isM?'Metod':'Maydon')+' added.','ok');
   });
-  q('.ub-radd').addEventListener('click',function(){var a=+q('.ub-a').value,b=+q('.ub-b').value,t=q('.ub-t').value;if(addRel(a,t,b,q('.ub-k').value)){draw();if(S.r[S.r.length-1].t===t)msg(':ik-ok: '+esc(S.c[a].n)+' '+RS[t]+' '+esc(S.c[b].n)+' — '+RN[t]+' qo‘shildi.','ok');}});
-  q('.ub-del').addEventListener('click',function(){var i=S.sel;if(i<0||!S.c[i])return;var n=S.c[i].n;S.c.splice(i,1);S.r=S.r.filter(function(r){return r.a!==i&&r.b!==i;}).map(function(r){return {a:r.a>i?r.a-1:r.a,t:r.t,b:r.b>i?r.b-1:r.b,k:r.k};});S.sel=-1;draw();msg('<b>'+esc(n)+'</b> And his connections were deleted.','');});
+  q('.ub-radd').addEventListener('click',function(){var a=+q('.ub-a').value,b=+q('.ub-b').value,t=q('.ub-t').value;if(addRel(a,t,b,q('.ub-k').value)){draw();if(S.r[S.r.length-1].t===t)msg(':ik-ok: '+esc(S.c[a].n)+' '+RS[t]+' '+esc(S.c[b].n)+' — '+RN[t]+' added.','ok');}});
+  q('.ub-del').addEventListener('click',function(){var i=S.sel;if(i<0||!S.c[i])return;var n=S.c[i].n;S.c.splice(i,1);S.r=S.r.filter(function(r){return r.a!==i&&r.b!==i;}).map(function(r){return {a:r.a>i?r.a-1:r.a,t:r.t,b:r.b>i?r.b-1:r.b,k:r.k};});S.sel=-1;draw();msg('<b>'+esc(n)+'</b> and its links have been removed.','');});
   q('.ub-clr').addEventListener('click',function(){S.c=[];S.r=[];S.sel=-1;draw();msg('Doska tozalandi.','');});
   q('.ub-p1').addEventListener('click',function(){load('rpg');});
   q('.ub-p2').addEventListener('click',function(){load('dokon');});
@@ -1454,7 +1454,7 @@ Tolov &lt;|.. ClickTolov
   <div class="callout warn"><span class="ct">Note: a “good enough” model</span><p>UML is a tool, not a goal. Modern (Agile) teams do not draw every getter/setter: a diagram is detailed <b>enough to answer the question being discussed</b>. Nobody will read a diagram that draws “everything” with 200 classes.</p></div>
 
   <div class="w-order" data-title="Put the modelling stages in order" data-desc="Put the path from the customer's text to code in the correct order."><script type="application/json">
-  ["Obtaining the text of requirements from the customer","Identifying actors and precedents (use case)","Speech analysis: distinguishing between class and method candidates","Class diagram: marking connections and multiples","Sequence diagram for major scenarios","Create and iterate code skeletons from diagrams"]
+  ["Getting the text of the requirements from the customer","Identifying actors and use cases","Noun–verb analysis: picking out candidate classes and methods","Class diagram: marking relationships and multiplicities","Sequence diagrams for the main scenarios","Creating a code skeleton from the diagram and iterating"]
   </script></div>
 
   <h3>From diagram to code: try it in Python</h3>
@@ -1596,27 +1596,27 @@ for t in talabalar:
     <div><span class="e">:ik-oyin:</span><b>Games</b>Hero hierarchies, inventory and weapons are a classic example of inheritance and composition.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"You can run a UML diagram on your computer and get the result.","a":false,"e":"UML is a modeling language, not a programming language. It can be used to create code, but it doesn't do the diagram itself."},
-   {"s":"In an aggregation, a part can survive even after the whole thing is deleted.","a":true,"e":"For example, if the group is dispersed, the students remain."},
-   {"s":"<code># hisobla(): double</code> Java’da <code>protected double hisobla()</code>.","a":true,"e":"# — protected; qaytish turi ikki nuqtadan keyin yoziladi."},
-   {"s":"The implementation of the interface is drawn with a solid line and filled triangle.","a":false,"e":"The realization is a straight line and an empty triangle."},
-   {"s":"In verb-verb analysis, verbs usually become methods.","a":true,"e":"«to‘laydi» → <code>tola()</code>, «hisoblanadi» → <code>jami()</code>."}]
+  [{"s":"A UML diagram can be run on a computer to get a result.","a":false,"e":"UML is a modelling language, not a programming language. Code can be generated from it, but the diagram itself does not execute."},
+   {"s":"In aggregation the part can live on after the whole is deleted.","a":true,"e":"For example, even if a group is disbanded, the students remain."},
+   {"s":"<code># hisobla(): double</code> is <code>protected double hisobla()</code> in Java.","a":true,"e":"# means protected; the return type is written after the colon."},
+   {"s":"Implementing an interface is drawn with a solid line and a filled triangle.","a":false,"e":"Realization is a dashed line with a hollow triangle."},
+   {"s":"In noun–verb analysis verbs usually become methods.","a":true,"e":"“pays” → <code>tola()</code>, “is calculated” → <code>jami()</code>."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 10"><script type="application/json">
-  [{"q":"Which organization is UML the standard for?","o":["OMG (Object Management Group)","ISO/IEC 27001","W3C","IEEE 754"],"a":0,"e":"UML is a 1997 OMG standard."},
-   {"q":"What does the actor represent in a Use Case diagram?","o":["An external role that interacts with the system","The class in the system","The database table is","Metod chaqiruvini"],"a":0,"e":"Actor role: user, other system or device."},
-   {"q":"Password reset is only done when the user has forgotten their password. How does this relate to login?","o":["«extend»","«include»","Kompozitsiya","Vorislik"],"a":0,"e":"Conditional, optional additional extend."},
-   {"q":"In the UML <code>~ hisob: int</code> How do you write it in Java?","o":["<code>int hisob;</code> (modifikatorsiz)","<code>private int hisob;</code>","<code>protected int hisob;</code>","<code>public int hisob;</code>"],"a":0,"e":"~ — paket darajasidagi ko‘rinish, Java’da modifikator yozilmaydi."},
-   {"q":"<code>class B extends A</code> How do you draw in UML?","o":["A perfect line from B to A, with a triangle at the end","A straight line from A to B, with a triangle at the end","A straight line from B to A, triangle","Between A and B , full rhombus"],"a":0,"e":"The triangle looks at the parent class."},
-   {"q":"The house and its rooms: if the house is destroyed, so are the rooms.","o":["Kompozitsiya","Agregatsiya","Realizatsiya","Bog‘liqlik"],"a":0,"e":"The part dies with the whole composition (◆)."},
-   {"q":"<code>Buyurtma ◆—— \"1..*\" BuyurtmaQatori</code> yozuvidagi <code>1..*</code> nimani bildiradi?","o":["The order contains at least one row","The order has at most one row","The row is for multiple orders","Number of rows unknown, possibly 0"],"a":0,"e":"1..* one or more."},
-   {"q":"What does the curved arrow on a sequence diagram usually mean?","o":["Reply (return)","Create a new object","Vorislik","Sikl"],"a":0,"e":"The synchronous call is homogeneous, the response long."},
-   {"q":"Sequence chart <code>loop</code> What does this fragment of code correspond to?","o":["for / while cycle","if / else to","try / catch ga","return ga"],"a":0,"e":"alt if/else, opt if, and loop cycle."},
-   {"q":"How do we automatically extract a class diagram from the code of an existing Java project?","o":["Reverse engineering","Forward engineering","Refaktoring","Kompilyatsiya"],"a":0,"e":"Kod → diagramma — reverse engineering; diagramma → kod — forward engineering."}]
+  [{"q":"Which organization's standard is UML?","o":["OMG (Object Management Group)","ISO/IEC 27001","W3C","IEEE 754"],"a":0,"e":"UML has been an OMG standard since 1997."},
+   {"q":"What does an actor denote in a Use Case diagram?","o":["An external role that interacts with the system","A class inside the system","A database table","Metod chaqiruvini"],"a":0,"e":"An actor is a role: a user, another system or a device."},
+   {"q":"“Password recovery” is performed only when the user forgets the password. How is it linked to “Log in”?","o":["«extend»","«include»","Kompozitsiya","Vorislik"],"a":0,"e":"A conditional, optional addition — extend."},
+   {"q":"How is UML's <code>~ hisob: int</code> written in Java?","o":["<code>int hisob;</code> (without a modifier)","<code>private int hisob;</code>","<code>protected int hisob;</code>","<code>public int hisob;</code>"],"a":0,"e":"~ is package-level visibility; in Java no modifier is written."},
+   {"q":"How is <code>class B extends A</code> drawn in UML?","o":["A solid line from B to A with a hollow triangle at the end","A solid line from A to B with a hollow triangle at the end","A dashed line from B to A, a triangle","A filled diamond between A and B"],"a":0,"e":"The triangle points to the superclass."},
+   {"q":"A house and its rooms: if the house is destroyed, the rooms are gone too. Which relationship is this?","o":["Kompozitsiya","Agregatsiya","Realizatsiya","Dependency"],"a":0,"e":"The part dies together with the whole — composition (◆)."},
+   {"q":"What does <code>1..*</code> mean in <code>Buyurtma ◆—— \"1..*\" BuyurtmaQatori</code>?","o":["An order has at least one line","An order has at most one line","A line belongs to several orders","The number of lines is unknown and may be 0"],"a":0,"e":"1..* means one or more."},
+   {"q":"What does a dashed arrow in a sequence diagram usually denote?","o":["Reply (return)","Creating a new object","Vorislik","Sikl"],"a":0,"e":"A synchronous call is solid, a reply is dashed."},
+   {"q":"What in code does the <code>loop</code> fragment of a sequence diagram correspond to?","o":["A for / while loop","if / else","try / catch","return ga"],"a":0,"e":"alt is if/else, opt is if, loop is a loop."},
+   {"q":"What is it called to automatically obtain a class diagram from the code of an existing Java project?","o":["Reverse engineering","Forward engineering","Refaktoring","Kompilyatsiya"],"a":0,"e":"Kod → diagramma — reverse engineering; diagramma → kod — forward engineering."}]
   </script></div>
 </section>
 
@@ -1646,7 +1646,7 @@ for t in talabalar:
     <li>Write the scenario in Java (or Python): each message is a method call; the program output must confirm the order shown in the diagram.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment (scenario)"><script type="application/json">
-  ["To top up a mobile account by clicking (User, Application, ClickServer, Operator)","Calling a taxi from Yandex Go (Passenger, Application, Order Service and Driver) is not required.","Withdrawal of cash from an ATM (Customer, ATM, BankServer, Account).","It is possible to obtain an e-book from the library (Library, Portal, Catalogue, Lease).","It is also possible to take online exams (Student, TestTisimi, QuestionBank, Assessor).","my.gov.uz orqali ariza yuborish (Fuqaro, Portal, Identifikatsiya, Idora).","Cancel an order on the Marketplace (Customer, Application, OrderService, Warehouse, or Other).","Online filling of the metro card (Passenger, Application, Travel Service and Card System) is also available.","A single battle round in an RPG game (player, combat, hero, opponent, count).","See the grades on the student portal (Student, Portal, Authentication, Valuation Service).","Payment by card at the supermarket checkout (Cashier, Cash Box, Terminal, Bank).","Asking for the weather on a Telegram bot (User, Bot, Weather Service, ExternalAPI)"]
+  ["Topping up a mobile account via Click (User, App, ClickServer, Operator).","Ordering a taxi in Yandex Go (Passenger, App, OrderService, Driver).","Withdrawing cash from an ATM (Customer, ATM, BankServer, Account).","Borrowing an e-book from the library (Reader, Portal, Catalog, Loan).","Taking an online exam (Student, TestSystem, QuestionBank, Grader).","Submitting an application via my.gov.uz (Citizen, Portal, Identification, Agency).","Cancelling an order on a marketplace (Customer, App, OrderService, Warehouse, Payment).","Topping up a metro card online (Passenger, App, PaymentService, CardSystem).","One battle round in an RPG game (Player, Battle, Hero, Opponent, Score).","Viewing grades on the student portal (Student, Portal, Authentication, GradeService).","Paying by card at a supermarket checkout (Cashier, CashRegister, Terminal, Bank).","Asking a Telegram bot for the weather (User, Bot, WeatherService, ExternalAPI)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1990,7 +1990,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

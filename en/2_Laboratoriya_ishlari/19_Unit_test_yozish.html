@@ -669,16 +669,16 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="10 terms"><script type="application/json">
   [
-   {"t":"Unit test","d":"Code that automatically checks the smallest part of a program (usually one method or class) separately from the others, running in milliseconds and repeating as many times as desired."},
-   {"t":"JUnit 5 (Jupiter)","d":"The most popular testing framework for Java. <b>Platforms</b> (launching), <b>Jupiter is</b> (new API: @Test, Assertions) and <b>The Vintage</b> (for the old JUnit 4 tests)."},
-   {"t":"@Test","d":"Metodni test sifatida belgilovchi annotatsiya (<code>org.junit.jupiter.api.Test</code>). JUnit bunday metodlarni o‘zi topib, ishga tushiradi."},
-   {"t":"Assertion (tasdiq)","d":"Kutilgan va haqiqiy natijani solishtiruvchi metod: <code>assertEquals(kutilgan, haqiqiy)</code>. Shart bajarilmasa — <code>AssertionFailedError</code>, test qizaradi."},
-   {"t":"AAA","d":"Arrange Act Assert: prepare (create an object), execute (call a method), verify (verify the result). The classic structure of each test."},
-   {"t":"@BeforeEach","d":"From each test <b>before</b> It usually creates a new fixture so that the tests don't interfere with each other."},
-   {"t":"@ParameterizedTest","d":"Running a single test method with several data sets. Sources: @ValueSource, @CsvSource, @MethodSource and others"},
-   {"t":"Edge case is","d":"The marginal value of the input data is 0, 1, max, max+1, negative number, blank row, null."},
-   {"t":"Coverage of the test","d":"A measure of the percentage of code executed when tests are run: by line and branch. JaCoCo in Java"},
-   {"t":"Mutatsion test","d":"To test whether a small error (mutant) can be detected by testing, the code is deliberately inserted."}
+   {"t":"Unit test","d":"Code that automatically checks the smallest part of a program (usually a single method or class) in isolation from others. It runs in milliseconds and can be repeated any number of times."},
+   {"t":"JUnit 5 (Jupiter)","d":"The most popular test framework for Java. Modules: <b>Platform</b> (launcher), <b>Jupiter</b> (new API: @Test, Assertions) and <b>Vintage</b> (for old JUnit 4 tests)."},
+   {"t":"@Test","d":"The annotation that marks a method as a test (<code>org.junit.jupiter.api.Test</code>). JUnit finds and runs such methods itself."},
+   {"t":"Assertion (tasdiq)","d":"A method that compares the expected and actual results: <code>assertEquals(kutilgan, haqiqiy)</code>. If the condition fails — <code>AssertionFailedError</code>, and the test turns red."},
+   {"t":"AAA","d":"Arrange – Act – Assert: prepare (create the object), act (call the method), assert (check the result). The classic structure of every test."},
+   {"t":"@BeforeEach","d":"A method that runs <b>before</b> each test. It usually creates a new object (fixture) so that tests do not affect one another."},
+   {"t":"@ParameterizedTest","d":"Running one test method with several data sets. Sources: @ValueSource, @CsvSource, @MethodSource and others."},
+   {"t":"Edge case (boundary case)","d":"An extreme value of the input: 0, 1, maximum, maximum+1, a negative number, an empty string, null. Most bugs live here."},
+   {"t":"Test coverage","d":"A measure showing what percentage of the code ran while the tests executed: by lines and by branches. In Java — JaCoCo."},
+   {"t":"Mutatsion test","d":"Deliberately introducing a small bug (a “mutant”) into the code and checking whether the tests catch it. If caught, the mutant is “killed”. In Java — PIT (pitest)."}
   ]
   </script></div>
 </section>
@@ -755,11 +755,11 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Don't mix up the order!</span><p>In JUnit <b>the expected value comes first</b>, then the actual one: <code>assertEquals(100, q.getHp())</code>. The test still works if you write them the other way round, but on failure the message is misleading: “expected: &lt;-20&gt; but was: &lt;0&gt;” — as if the code were right and the test wrong.</p></div>
   <div class="w-tf" data-title="Warm-up: 5 ideas"><script type="application/json">
-  [{"s":"Test method in JUnit 5 <code>public</code> It's got to be.","a":false,"e":"In JUnit 5, both the test class and the test method can be packet-level (without a modifier) only not private."},
-   {"s":"<code>@BeforeEach</code> This method only works once for the entire test class.","a":false,"e":"@BeforeEach runs once before each test."},
-   {"s":"Tests should be independent and run in any order.","a":true,"e":"JUnit doesn't guarantee the order of tests. Each test builds its own state (fixture)."},
-   {"s":"If 100% of the lines of code are covered by tests, then there's no error.","a":false,"e":"A curve means that the row has been started, not that it's been checked correctly."},
-   {"s":"<code>assertThrows</code> Returns the exception object that was passed, and its message can also be checked.","a":true,"e":"<code>var e = assertThrows(...); assertEquals(\"…\", e.getMessage());</code>"}]
+  [{"s":"In JUnit 5 a test method must be <code>public</code>.","a":false,"e":"In JUnit 5 both the test class and the test method may be package-level (no modifier) — just not private. JUnit 4 required public."},
+   {"s":"The <code>@BeforeEach</code> method runs only once for the whole test class.","a":false,"e":"@BeforeAll is the one that runs once. @BeforeEach runs again before every test."},
+   {"s":"Tests should not depend on one another and should run in any order.","a":true,"e":"JUnit does not guarantee the order of tests. Each test prepares its own state (fixture)."},
+   {"s":"If 100% of code lines are covered by tests, there are no bugs in it.","a":false,"e":"Coverage tells you a line ran, not that the result was checked correctly. Today you will see this with your own eyes in the arena."},
+   {"s":"<code>assertThrows</code> returns the thrown exception object, so its message can be checked too.","a":true,"e":"<code>var e = assertThrows(...); assertEquals(\"…\", e.getMessage());</code>"}]
   </script></div>
 </section>
 
@@ -1015,12 +1015,12 @@ org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
       [null,'}']
     ];
     var MUT=[
-      {id:'',n:'(mutantsiz, asl kod)'},
+      {id:'',n:'(no mutant, original code)'},
       {id:'M1',n:'M1: Math.max olib tashlangan (hp = hp - zarba)',q:'L4'},
-      {id:'M2',n:'M2: davolash doim to‘liq (hp = maxHp)',q:'L10'},
-      {id:'M3',n:'M3: Mortality untreated Checking disabled',q:'L9'},
-      {id:'M4',n:'M4: Negative impact test is disabled',q:'L2'},
-      {id:'M5',n:'M5: zarba &lt; 0 o‘rniga zarba &lt;= 0',q:'L2'}
+      {id:'M2',n:'M2: healing is always full (hp = maxHp)',q:'L10'},
+      {id:'M3',n:'M3: the “the dead are not healed” check is removed',q:'L9'},
+      {id:'M4',n:'M4: the negative damage check is removed',q:'L2'},
+      {id:'M5',n:'M5: damage &lt;= 0 instead of damage &lt; 0',q:'L2'}
     ];
     // Qahramon modeli: mutant va qamrov yozuvi bilan
     function Q(m,cov){
@@ -1045,7 +1045,7 @@ org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
     function eq(k,h){ if(k!==h) throw {fail:'expected: &lt;'+k+'&gt; but was: &lt;'+h+'&gt;'}; }
     function thr(f){ try{f();}catch(e){ if(e.tur) return; throw e; } throw {fail:'Expected IllegalArgumentException to be thrown, but nothing was thrown.'}; }
     var T=[
-      {n:'yangiQahramonToliqHp',d:'yangi qahramon: hp == 100',f:function(q){eq(100,q.hp);}},
+      {n:'yangiQahramonToliqHp',d:'a new hero: hp == 100',f:function(q){eq(100,q.hp);}},
       {n:'zarbaHpniKamaytiradi',d:'zarbaOl(30) → hp == 70',f:function(q){q.zarba(30);eq(70,q.hp);}},
       {n:'hpManfiyBolmaydi',d:'zarbaOl(120) → hp == 0',f:function(q){q.zarba(120);eq(0,q.hp);}},
       {n:'manfiyZarbaXatoBeradi',d:'zarbaOl(-5) → IllegalArgumentException',f:function(q){thr(function(){q.zarba(-5);});}},
@@ -1084,17 +1084,17 @@ org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
       bar.className='a19-bar '+(f?'bad':'ok');
       bar.textContent=f?('✗ Tests failed: '+f+', passed: '+(ts.length-f)+' of '+ts.length+' tests'):('✓ Tests passed: '+ts.length+' of '+ts.length+' tests');
       rows.innerHTML='<div>▾ QahramonTest</div>'+r.res.map(function(x){ return '<div class="'+(x.ok?'p':'f')+'">&nbsp;&nbsp;'+(x.ok?'✓ ':'✗ ')+x.t.n+'()</div>'+(x.ok?'':'<small>'+x.msg+'</small>'); }).join('');
-      chiz(r.cov); w.querySelector('.a19-cov').innerHTML=covMatn(r.cov)+(sel.value?'':'<br><span style="color:var(--text-2)">Green is done, red no tests have been completed, yellow only one branch of the condition has been tested.</span>');
+      chiz(r.cov); w.querySelector('.a19-cov').innerHTML=covMatn(r.cov)+(sel.value?'':'<br><span style="color:var(--text-2)">Green — executed, red — no test reached it, yellow — only one branch of the condition was tested.</span>');
     });
     w.querySelector('.a19-war').addEventListener('click',function(){
-      var ts=tanlangan(), box=w.querySelector('.a19-mt'); if(!ts.length){ box.innerHTML='<div>First, select the tests.</div>'; return; }
+      var ts=tanlangan(), box=w.querySelector('.a19-mt'); if(!ts.length){ box.innerHTML='<div>Select tests first.</div>'; return; }
       var o=0, h=MUT.slice(1).map(function(m){
         var r=yugur(ts,m.id), qotil=r.res.filter(function(x){return !x.ok;}).map(function(x){return x.t.n;});
         if(qotil.length) o++;
-        return '<div class="'+(qotil.length?'k':'t')+'"><b>'+(qotil.length?'✓ o‘ldirildi':'✗ tirik qoldi')+'</b><br>'+m.n+(qotil.length?'<br><small>qotil: '+qotil[0]+'()</small>':'')+'</div>';
+        return '<div class="'+(qotil.length?'k':'t')+'"><b>'+(qotil.length?'✓ killed':'✗ survived')+'</b><br>'+m.n+(qotil.length?'<br><small>qotil: '+qotil[0]+'()</small>':'')+'</div>';
       });
       var asl=yugur(ts,''), cv=covMatn(asl.cov);
-      box.innerHTML='<div style="grid-column:1/-1"><b>Mutatsion ball: '+o+'/5</b> · '+cv+(o===5?' Great, your test suite is strong!':(asl.cov.l.L10&&asl.cov.l.L3&&asl.cov.l.L8&&o<5?' Coverage is high, but some mutants are alive: coverage ≠ quality!':''))+'</div>'+h.join('');
+      box.innerHTML='<div style="grid-column:1/-1"><b>Mutatsion ball: '+o+'/5</b> · '+cv+(o===5?' — great, your test suite is strong!':(asl.cov.l.L10&&asl.cov.l.L3&&asl.cov.l.L8&&o<5?' — coverage is high, but some mutants survive: coverage ≠ quality!':''))+'</div>'+h.join('');
       chiz(asl.cov);
     });
     w.querySelector('.a19-all').addEventListener('click',function(){ tl.querySelectorAll('input').forEach(function(x){x.checked=true;}); });
@@ -1220,11 +1220,11 @@ ishga_tushir()
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"double’larni solishtirish","task":"<pre class=\"code\">@Test\nvoid summa() {\n    assertEquals(0.3, 0.1 + 0.2);\n}</pre>","predict":{"q":"Test natijasi?","o":["O‘tadi","Yiqiladi","Kompilyatsiya xatosi","Skipped"],"a":1},"result":"<code>expected: &lt;0.3&gt; but was: &lt;0.30000000000000004&gt;</code>","why":"0.1 va 0.2 ikkilik sanoq tizimida aniq ifodalanmaydi, yig‘indi 0.30000000000000004 bo‘ladi.","more":"double uchun delta bilan: <code>assertEquals(0.3, 0.1 + 0.2, 1e-9)</code>. Pul uchun esa umuman double emas — <code>long</code> (tiyinlarda) yoki <code>BigDecimal</code>."},
-   {"t":"@BeforeEach How often?","task":"<pre class=\"code\">class T {\n    static int n = 0;\n    @BeforeEach void s() { n++; }\n    @Test void a() {}\n    @Test void b() {}\n    @Test void c() {}\n    @AfterAll static void oxir() { System.out.println(n); }\n}</pre>","predict":{"q":"Nima chiqadi?","o":["1","3","0","4"],"a":1},"result":"<code>3</code>","why":"@BeforeEach runs before each test: 3 tests 3 times.","more":"@ BeforeAll runs once and must be static (in the standard lifecycle)."},
-   {"t":"Assert’siz test","task":"<pre class=\"code\">@Test\nvoid hpTekshir() {\n    Qahramon q = new Qahramon(\"Ali\", 100);\n    q.zarbaOl(500);\n    boolean ok = q.getHp() == 0;\n}</pre>","predict":{"q":"Agar zarbaOl xato ishlab, hp = -400 bo‘lsa, test…","o":["yiqiladi","o‘tadi (yashil)","Error beradi","o‘tkazib yuboriladi"],"a":1},"result":"Testing <b>green</b> will be","why":"No assertions are available <code>ok</code> JUnit only fails the test if an exception is thrown.","more":"Bunday test — «yolg‘onchi qo‘riqchi». Har testda kamida bitta assert bo‘lsin: <code>assertEquals(0, q.getHp())</code>."},
-   {"t":"test in try/catch","task":"<pre class=\"code\">@Test\nvoid manfiyZarba() {\n    try {\n        q.zarbaOl(-5);\n    } catch (IllegalArgumentException e) {\n        assertEquals(\"Zarba manfiy...\", e.getMessage());\n    }\n}</pre>","predict":{"q":"What if the code deactivates verification and doesn't delete the exception at all?","o":["Test yiqiladi","Test o‘tadi","Error","Kompilyatsiya xatosi"],"a":1},"result":"Testing <b>passes</b> error not detected","why":"Without an exception, the catch block doesn't work and the assertion is not executed. The test ends quietly.","more":"Correct <code>assertThrows</code>Expected ... to be thrown, but nothing was thrown."},
-   {"t":"General static state","task":"<pre class=\"code\">class InventarTest {\n    static List&lt;String&gt; inv = new ArrayList&lt;&gt;();\n    @Test void qosh() { inv.add(\"qilich\"); assertEquals(1, inv.size()); }\n    @Test void bosh() { assertTrue(inv.isEmpty()); }\n}</pre>","predict":{"q":"Natija qanday?","o":["Both always pass","The result depends on the order of tests","Both always fall","Kompilyatsiya xatosi"],"a":1},"result":"Agar <code>qosh</code> birinchi ishlasa — <code>bosh</code> yiqiladi; aks holda ikkalasi o‘tadi","why":"The static list is divided between tests that have become interdependent (flaky tests).","more":"Yechim: static emas, oddiy maydon va <code>@BeforeEach</code> da <code>inv = new ArrayList&lt;&gt;()</code>."}]
+  [{"t":"Comparing doubles","task":"<pre class=\"code\">@Test\nvoid summa() {\n    assertEquals(0.3, 0.1 + 0.2);\n}</pre>","predict":{"q":"Test result?","o":["Passes","Yiqiladi","Compile error","Skipped"],"a":1},"result":"<code>expected: &lt;0.3&gt; but was: &lt;0.30000000000000004&gt;</code>","why":"0.1 and 0.2 cannot be represented exactly in binary, so the sum is 0.30000000000000004.","more":"For double use a delta: <code>assertEquals(0.3, 0.1 + 0.2, 1e-9)</code>. For money, don’t use double at all — use <code>long</code> (in tiyin) or <code>BigDecimal</code>."},
+   {"t":"How many times does @BeforeEach run?","task":"<pre class=\"code\">class T {\n    static int n = 0;\n    @BeforeEach void s() { n++; }\n    @Test void a() {}\n    @Test void b() {}\n    @Test void c() {}\n    @AfterAll static void oxir() { System.out.println(n); }\n}</pre>","predict":{"q":"What will be output?","o":["1","3","0","4"],"a":1},"result":"<code>3</code>","why":"@BeforeEach runs before every test: 3 tests — 3 times.","more":"@BeforeAll, however, runs once and must be static (in the standard lifecycle)."},
+   {"t":"A test without an assert","task":"<pre class=\"code\">@Test\nvoid hpTekshir() {\n    Qahramon q = new Qahramon(\"Ali\", 100);\n    q.zarbaOl(500);\n    boolean ok = q.getHp() == 0;\n}</pre>","predict":{"q":"If zarbaOl is buggy and hp = -400, the test…","o":["yiqiladi","passes (green)","gives Error","is skipped"],"a":1},"result":"The test is <b>green</b>","why":"There is no assertion at all — the <code>ok</code> variable is just computed and discarded. JUnit fails a test only if an exception is thrown.","more":"Such a test is a “lying guard”. Every test should have at least one assert: <code>assertEquals(0, q.getHp())</code>."},
+   {"t":"A test inside try/catch","task":"<pre class=\"code\">@Test\nvoid manfiyZarba() {\n    try {\n        q.zarbaOl(-5);\n    } catch (IllegalArgumentException e) {\n        assertEquals(\"Zarba manfiy...\", e.getMessage());\n    }\n}</pre>","predict":{"q":"What if the check is removed from the code and no exception is thrown at all?","o":["The test fails","The test passes","Error","Compile error"],"a":1},"result":"The test <b>passes</b> — the bug goes unnoticed","why":"With no exception the catch block does not run and the assert is not executed — the test ends silently.","more":"The right way is <code>assertThrows</code>: if there is no exception, it fails the test itself with “Expected … to be thrown, but nothing was thrown.”"},
+   {"t":"Shared static state","task":"<pre class=\"code\">class InventarTest {\n    static List&lt;String&gt; inv = new ArrayList&lt;&gt;();\n    @Test void qosh() { inv.add(\"qilich\"); assertEquals(1, inv.size()); }\n    @Test void bosh() { assertTrue(inv.isEmpty()); }\n}</pre>","predict":{"q":"Natija qanday?","o":["Both always pass","The result depends on the order of the tests","Both always fail","Compile error"],"a":1},"result":"If <code>qosh</code> runs first, <code>bosh</code> fails; otherwise both pass","why":"The static list is shared between tests — the tests became dependent on each other (“flaky” tests).","more":"Solution: an ordinary, non-static field and <code>inv = new ArrayList&lt;&gt;()</code> in <code>@BeforeEach</code>."}]
   </script></div>
   <div class="w-order" data-title="Restore the AAA order" data-desc="Put the lines of a test for withdrawing money from a wallet in the correct order."><script type="application/json">
   ["@Test","void yechishBalansniKamaytiradi() {","    Hamyon h = new Hamyon();          // Arrange","    h.toldir(50_000);                  // Arrange","    h.yech(20_000);                    // Act","    assertEquals(30_000, h.getBalans()); // Assert","}"]
@@ -2020,11 +2020,11 @@ else:
     <div><span class="e">:ik-server:</span><b>CI (GitHub Actions)</b>You will see in the next lab: after every push, <code>mvn test</code> runs automatically, and code with a red test is not merged into the main branch.</div>
   </div>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"<code>assertEquals(0, q.getHp())</code> yiqilib, hisobotda «expected: &lt;0&gt; but was: &lt;-20&gt;» chiqdi. Bu nimani bildiradi?","o":["It was supposed to return 0, but it returned -20","Test incorrectly expected 0","Kompilyatsiya xatosi","Missed test"],"a":0,"e":"The first argument is the expected value, and the second one is the actual result of the code."},
-   {"q":"Before each test , a new <code>Qahramon</code> what annotation to create the object?","o":["@BeforeEach","@BeforeAll","@Test","@AfterEach"],"a":0,"e":"@BeforeEach har bir test oldidan; @BeforeAll — bir marta, static."},
-   {"q":"The method is in the negative argument <code>IllegalArgumentException</code> How do you test it?","o":["<code>assertThrows(IllegalArgumentException.class, () -&gt; q.zarbaOl(-5))</code>","<code>assertEquals(IllegalArgumentException, q.zarbaOl(-5))</code>","<code>try { q.zarbaOl(-5); } catch (Exception e) {}</code>","<code>assertFalse(q.zarbaOl(-5))</code>"],"a":0,"e":"assertThrows drops the test and returns the exception if there is no exception or it's of a different type."},
-   {"q":"<code>@ParameterizedTest</code> + 5 rows <code>@CsvSource</code> and 3 more simple <code>@Test</code>. How many Tests run in the report?","o":["8","4","5","1"],"a":0,"e":"Parametrlangan testning har bir qatori alohida test: 5 + 3 = 8."},
-   {"q":"Testlar kodning 100% qatorini qamraydi, lekin mutant (<code>&lt;</code> → <code>&lt;=</code>) tirik qoldi. Nima qilish kerak?","o":["Add a test for a boundary value (e.g., exactly 0)","Curve is 100% You don ' t need anything else","Mutantni o‘chirish","Replacing assertTrue with assertEquals"],"a":0,"e":"&lt; va &lt;= faqat chegaraviy qiymatda farq qiladi — aynan shu qiymatni tekshiruvchi test kerak."}]
+  [{"q":"<code>assertEquals(0, q.getHp())</code> failed, and the report shows “expected: &lt;0&gt; but was: &lt;-20&gt;”. What does it mean?","o":["The code should have returned 0 but returned −20","The test wrongly expected 0","Compile error","The test was skipped"],"a":0,"e":"The first argument is the expected value, the second is the code’s actual result."},
+   {"q":"Which annotation creates a new <code>Qahramon</code> object before every test?","o":["@BeforeEach","@BeforeAll","@Test","@AfterEach"],"a":0,"e":"@BeforeEach — before every test; @BeforeAll — once, static."},
+   {"q":"How do you check that a method throws <code>IllegalArgumentException</code> on a negative argument?","o":["<code>assertThrows(IllegalArgumentException.class, () -&gt; q.zarbaOl(-5))</code>","<code>assertEquals(IllegalArgumentException, q.zarbaOl(-5))</code>","<code>try { q.zarbaOl(-5); } catch (Exception e) {}</code>","<code>assertFalse(q.zarbaOl(-5))</code>"],"a":0,"e":"assertThrows fails the test if there is no exception or the type differs, and returns the exception."},
+   {"q":"<code>@ParameterizedTest</code> + a 5-row <code>@CsvSource</code> and 3 more ordinary <code>@Test</code>s. What is “Tests run” in the report?","o":["8","4","5","1"],"a":0,"e":"Each row of a parameterized test is a separate test: 5 + 3 = 8."},
+   {"q":"Tests cover 100% of code lines, but a mutant (<code>&lt;</code> → <code>&lt;=</code>) survived. What should be done?","o":["Add a test for the boundary value (for example, exactly 0)","100% coverage — nothing else is needed","Delete the mutant","Replace assertTrue with assertEquals"],"a":0,"e":"&lt; and &lt;= differ only at the boundary value — a test is needed that checks exactly that value."}]
   </script></div>
 </section>
 
@@ -2054,18 +2054,18 @@ else:
     <li>Optional (+bonus): a mutation report with PIT.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["BankHisobi: toldir, yech, otkaz, foiz qo‘shish; minus balans va limitlar uchun testlar.",
-   "Savat (onlayn do‘kon): mahsulot qo‘shish/o‘chirish, miqdor, promokod, jami summa; bo‘sh savat va manfiy miqdor holatlari.",
-   "The library book rental: give, return, late fee (in days), limit of 3 books.",
-   "Hero and Battle: Attack, Defense, Critical Strike (test the randomness with a Random seed).",
+  ["Bank account: deposit, withdraw, transfer, add interest; tests for negative balance and limits.",
+   "Cart (online shop): adding/removing products, quantity, promo code, total; cases of an empty cart and negative quantity.",
+   "Library book lending: issue, return, late fine (by days), a limit of 3 books.",
+   "Hero and battle: attack, defence, critical hit (test randomness by controlling it with a Random seed).",
    "Taymer / Pomodoro: boshlash, pauza, davom, tugash; vaqtni Clock orqali soxtalashtirib testlash.",
-   "Password checker: length, upper/lower case letters, numbers, special characters, forbidden words parameterized tests",
-   "The class of the matrix: addition, multiplication, transpose, except when the dimensions don't match.",
-   "Queuing (electronic queue system): getting in line, being called, VIP priority, calling from a free queue.",
-   "Fraction: subtract, add, divide, the denominator is 0 except, equals/hashCode.",
-   "Parking: paid by time of entry/exit, overnight rate, full parking status.",
-   "Student rating: grade point average, transition to GPA (borderline scores are 55/71/86).",
-   "Currency converter: rate table, rounding (BigDecimal), unknown currency excluded."]
+   "Password checker: length, upper/lower case, digit, special character, forbidden words — parameterized tests.",
+   "Matrix class: addition, multiplication, transposition, an exception if the sizes do not match.",
+   "Queue (electronic queue system): taking a ticket, calling, VIP priority, calling from an empty queue.",
+   "Fraction: reduction, addition, division, denominator 0 — exception, equals/hashCode.",
+   "Parking lot: fee by entry/exit time, night rate, full-lot state.",
+   "Student rating: adding grades, average, conversion to GPA (boundary scores 55/71/86).",
+   "Currency converter: rate table, rounding (BigDecimal), unknown currency — exception."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -2409,7 +2409,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

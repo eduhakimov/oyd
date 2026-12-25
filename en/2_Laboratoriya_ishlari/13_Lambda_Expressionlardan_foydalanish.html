@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Lambda ifoda","d":"Unnamed function: <code>(parametrlar) -&gt; ifoda</code>For example, <code>x -&gt; x * x</code>. In Python: <code>lambda x: x * x</code>."},
-   {"t":"Funksional interfeys","d":"Unified abstract method interface (<code>@FunctionalInterface</code>That's exactly what Lambda is going to do."},
-   {"t":"Method reference","d":"Tayyor metodga qisqa havola: <code>Talaba::ism</code>, <code>String::toUpperCase</code>, <code>System.out::println</code>."},
-   {"t":"Stream","d":"Ma’lumotlar oqimi ustida konveyer amallari ketma-ketligi. Kolleksiyani o‘zgartirmaydi; bir marta ishlatiladi."},
-   {"t":"Intermediate action","d":"Returns a new stream and if lazy: <code>filter</code>, <code>map</code>, <code>sorted</code>, <code>limit</code>, <code>distinct</code>."},
-   {"t":"The terminal","d":"Starts the conveyor and returns: <code>toList</code>, <code>collect</code>, <code>count</code>, <code>sum</code>, <code>forEach</code>, <code>reduce</code>."},
-   {"t":"Collectors","d":"Natijani yig‘uvchi tayyor «kollektorlar»: <code>toList()</code>, <code>joining()</code>, <code>groupingBy()</code>, <code>counting()</code>."},
-   {"t":"Effectively final","d":"The value of an external local variable used within a lambda should not be changed (although it is not final, in fact it remains unchanged)."}
+   {"t":"Lambda ifoda","d":"An anonymous function: <code>(parameters) -&gt; expression</code>. For example, <code>x -&gt; x * x</code>. In Python: <code>lambda x: x * x</code>."},
+   {"t":"Functional interface","d":"An interface with a single abstract method (<code>@FunctionalInterface</code>). A lambda is an implementation of exactly such an interface."},
+   {"t":"Method reference","d":"A short reference to an existing method: <code>Talaba::ism</code>, <code>String::toUpperCase</code>, <code>System.out::println</code>."},
+   {"t":"Stream","d":"A pipeline of operations over a stream of data. It does not change the collection and is used only once."},
+   {"t":"Intermediate operation","d":"Returns a new stream and is lazy: <code>filter</code>, <code>map</code>, <code>sorted</code>, <code>limit</code>, <code>distinct</code>."},
+   {"t":"Terminal operation","d":"Starts the pipeline and produces a result: <code>toList</code>, <code>collect</code>, <code>count</code>, <code>sum</code>, <code>forEach</code>, <code>reduce</code>."},
+   {"t":"Collectors","d":"Ready-made “collectors” that gather the result: <code>toList()</code>, <code>joining()</code>, <code>groupingBy()</code>, <code>counting()</code>."},
+   {"t":"Effectively final","d":"The value of an outer local variable used inside a lambda must not be changed (even if not final, effectively unchanged)."}
   ]
   </script></div>
 </section>
@@ -960,7 +960,7 @@ forEach B</pre></div>
       timers.forEach(clearTimeout); timers=[];
       var f=q('.sp-f').value, s=q('.sp-s').value, m=q('.sp-m').value, l=q('.sp-l').value, t=q('.sp-t').value;
       var typ=m?M[m][2]:'T', msg='';
-      if(t==='sum'&&typ==='S'){msg='sum() faqat sonlar uchun: String elementlarni qo‘shib bo‘lmaydi (Java’da mapToInt kerak, satrdan esa int olinmaydi). Boshqa map yoki yakuniy amal tanlang.';}
+      if(t==='sum'&&typ==='S'){msg='sum() is only for numbers: String elements cannot be added up (Java needs mapToInt, and you cannot get an int from a string). Choose another map or terminal operation.';}
       q('.sp-msg').textContent=msg;
       /* bosqichlar */
       var src=D.slice(), st=[{h:'manba ('+src.length+')',it:src.map(function(x){return {v:x,x:false};})}], cur=src, tr=[];
@@ -979,7 +979,7 @@ forEach B</pre></div>
       else res=fin.map(ts).join('\n');
       st.push({h:{list:'toList()',count:'count()',join:'joining',sum:'sum()',each:'forEach'}[t],it:(t==='count'||t==='sum')?[{v:res,x:false,r:1}]:fin.map(function(x){return {v:x,x:false,r:1};})});
       /* Java kodi */
-      var J=['List<Talaba> talabalar = ...;  // 8 ta talaba', (t==='count'?'long':t==='sum'?'int':t==='join'?'String':t==='each'?'':(typ==='T'?'List<Talaba>':typ==='S'?'List<String>':'List<Integer>'))];
+      var J=['List<Talaba> talabalar = ...;  // 8 students', (t==='count'?'long':t==='sum'?'int':t==='join'?'String':t==='each'?'':(typ==='T'?'List<Talaba>':typ==='S'?'List<String>':'List<Integer>'))];
       var lines=['talabalar.stream()'];
       if(f) lines.push('    .filter('+F[f][0]+')');
       if(s) lines.push('    .sorted('+SO[s][0]+')');
@@ -992,28 +992,28 @@ forEach B</pre></div>
       else lines.push('    .forEach(System.out::println);');
       var java=J[0]+'\n'+(t==='each'?lines.join('\n'):J[1]+' natija = '+lines.join('\n')+'\nSystem.out.println(natija);');
       /* Python */
-      var P=['s = talabalar                       # Talaba(ism, guruh, ball) ro‘yxati'];
+      var P=['s = talabalar                       # list of Talaba(ism, guruh, ball)'];
       if(f) P.push('s = [t for t in s if '+F[f][1]+']');
       if(s) P.push('s = sorted(s, '+SO[s][1]+')');
       if(m) P.push('s = [' +M[m][1]+' for t in s]');
       if(l) P.push('s = s[:'+l+']');
-      if(t==='list') P.push('print(s)            # Python ro‘yxatni qo‘shtirnoqlar bilan chiqaradi');
+      if(t==='list') P.push('print(s)            # Python prints the list with quotes');
       else if(t==='count') P.push('print(len(s))');
       else if(t==='join') P.push('print(", ".join(str(x) for x in s))');
       else if(t==='sum') P.push(typ==='T'?'print(sum(t.ball for t in s))':'print(sum(s))');
       else P.push('for x in s:\n    print(x)');
       q('.sp-pre').textContent=py?P.join('\n'):java;
       w.__java=java; w.__py=P.join('\n');
-      q('.sp-res').textContent=msg?'(kompilyatsiya xatosi)':res;
+      q('.sp-res').textContent=msg?'(compilation error)':res;
       /* element bo‘yicha kuzatuv */
       var lim=l?+l:1e9, got=0, T=[];
-      function down(x){ var y=m?M[m][3](x):x; if(m) T.push('   map: '+nm(x)+' -> '+nm(y)); got++; T.push('   '+(l?'limit ('+got+'/'+lim+')':'')+' -> yakuniy amalga: '+nm(y)); return got>=lim; }
+      function down(x){ var y=m?M[m][3](x):x; if(m) T.push('   map: '+nm(x)+' -> '+nm(y)); got++; T.push('   '+(l?'limit ('+got+'/'+lim+')':'')+' -> to the terminal operation: '+nm(y)); return got>=lim; }
       if(!s){
-        for(var i=0;i<D.length;i++){ var x=D[i]; T.push(nm(x)+':'); if(f&&!F[f][2](x)){T.push('   filter: dropped');continue;} if(f) T.push('   filter: o‘tdi'); if(down(x)){ if(i<D.length-1) T.push('limit is full remaining '+(D.length-1-i)+' no item was read at all!'); break; } }
+        for(var i=0;i<D.length;i++){ var x=D[i]; T.push(nm(x)+':'); if(f&&!F[f][2](x)){T.push('   filter: dropped');continue;} if(f) T.push('   filter: passed'); if(down(x)){ if(i<D.length-1) T.push('limit is full — the remaining '+(D.length-1-i)+' element(s) were never read at all!'); break; } }
       } else {
-        D.forEach(function(x){ T.push(nm(x)+': '+(f?(F[f][2](x)?'filter o‘tdi -> sorted buferiga':'filter: dropped'):'sorted buferiga')); });
-        T.push('sorted: '+cur.length+' ta element has been collected and sorted (the status operation expects all)');
-        for(var k=0;k<cur.length;k++){ T.push(nm(cur[k])+':'); if(down(cur[k])){ if(k<cur.length-1) T.push('limit is full remaining '+(cur.length-1-k)+' the selected element didn \' t go down'); break; } }
+        D.forEach(function(x){ T.push(nm(x)+': '+(f?(F[f][2](x)?'passed filter -> into the sorted buffer':'filter: dropped'):'sorted buferiga')); });
+        T.push('sorted: '+cur.length+' element(s) collected and sorted (a stateful operation — it waits for all of them)');
+        for(var k=0;k<cur.length;k++){ T.push(nm(cur[k])+':'); if(down(cur[k])){ if(k<cur.length-1) T.push('limit is full — the remaining '+(cur.length-1-k)+' sorted element(s) did not go further down'); break; } }
       }
       q('.sp-trace').textContent='// Element bo‘yicha kuzatuv (Java stream ichida aynan shunday ishlaydi)\n'+T.join('\n');
       /* animatsiya */
@@ -1025,7 +1025,7 @@ forEach B</pre></div>
       });
     }
     q('.sp-run').addEventListener('click',run);
-    q('.sp-v').addEventListener('click',function(){py=!py;this.innerHTML=py?':ik-kod: Java kodi':':ik-kod: Python egizagi';q('.sp-pre').textContent=py?w.__py:w.__java;});
+    q('.sp-v').addEventListener('click',function(){py=!py;this.innerHTML=py?':ik-kod: Java code':':ik-kod: Python egizagi';q('.sp-pre').textContent=py?w.__py:w.__java;});
     [].forEach.call(w.querySelectorAll('select'),function(e){e.addEventListener('change',run);});
     run();
   })();
@@ -1033,11 +1033,11 @@ forEach B</pre></div>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Final defective conveyor","task":"<pre class=\"code\">Stream.of(1, 2, 3)\n      .map(x -&gt; { System.out.println(x); return x * 2; });</pre>","predict":{"q":"What is displayed on the screen?","o":["Hech narsa","1 2 3","2 4 6","Error"],"a":0},"result":"<i>nothing is output</i>","why":"Intermediate actions are: final action (<code>toList</code>, <code>forEach</code>, <code>count</code>...) the conveyor won't start."},
-   {"t":"Use the stream twice","task":"<pre class=\"code\">Stream&lt;String&gt; s = List.of(\"a\", \"b\").stream();\nSystem.out.println(s.count());\nSystem.out.println(s.count());</pre>","predict":{"q":"Nima bo‘ladi?","o":["2, so‘ng IllegalStateException","2 va 2","2 va 0","Kompilyatsiya xatosi"],"a":0},"result":"<code>2</code>, then <b>StateException is illegal</b>: stream has already been operated upon or closed","why":"Stream bir martalik. Qayta kerak bo‘lsa, kolleksiyadan yangi <code>stream()</code> oling."},
-   {"t":"Lambda and variable","task":"<pre class=\"code\">int bonus = 5;\nbonus++;\nList.of(1, 2).forEach(x -&gt; System.out.println(x + bonus));</pre>","predict":{"q":"Natija?","o":["Kompilyatsiya xatosi","6 7","7 8","1 2"],"a":0},"result":"<b>Compilation error occurred</b>: local variables referenced from a lambda expression must be final or effectively final","why":"<code>bonus++</code> Because the variable is not invariant in the operation, Lambda copies an external local variable, so it must be unchanged.","more":"Python doesn't have such a restriction: lambda reads the variable with its value when it is called."},
-   {"t":"map and method reference","task":"<pre class=\"code\">System.out.println(Stream.of(\"a\", \"bb\", \"ccc\")\n    .map(String::length)\n    .toList());</pre>","predict":{"q":"Natija?","o":["[1, 2, 3]","[a, bb, ccc]","6","[3, 2, 1]"],"a":0},"result":"<code>[1, 2, 3]</code>","why":"<code>String::length</code> — <code>s -&gt; s.length()</code>; har bir satr uzunligiga aylandi."},
-   {"t":"count() ning turi","task":"<pre class=\"code\">int n = List.of(1, 2, 3).stream().count();</pre>","predict":{"q":"Kompilyatsiya bo‘ladimi?","o":["Yo‘q: count() long qaytaradi","Ha, n = 3","Ha, n = 3L","Yo‘q: count() mavjud emas"],"a":0},"result":"<b>Compilation error occurred</b>: incompatible types: possible lossy conversion from long to int","why":"<code>count()</code> <code>long</code> qaytaradi. <code>long n = ...</code> yozing yoki ataylab <code>(int)</code> ga o‘giring."}]
+  [{"t":"Pipeline without a terminal operation","task":"<pre class=\"code\">Stream.of(1, 2, 3)\n      .map(x -&gt; { System.out.println(x); return x * 2; });</pre>","predict":{"q":"What is displayed on the screen?","o":["Nothing","1 2 3","2 4 6","Error"],"a":0},"result":"<i>nothing is output</i>","why":"Intermediate operations are lazy: without a terminal operation (<code>toList</code>, <code>forEach</code>, <code>count</code>…) the pipeline does not start."},
+   {"t":"Using a stream twice","task":"<pre class=\"code\">Stream&lt;String&gt; s = List.of(\"a\", \"b\").stream();\nSystem.out.println(s.count());\nSystem.out.println(s.count());</pre>","predict":{"q":"What happens?","o":["2, then IllegalStateException","2 and 2","2 and 0","Compile error"],"a":0},"result":"<code>2</code>, then <b>IllegalStateException</b>: stream has already been operated upon or closed","why":"A stream is single-use. If you need it again, get a new <code>stream()</code> from the collection."},
+   {"t":"Lambdas and variables","task":"<pre class=\"code\">int bonus = 5;\nbonus++;\nList.of(1, 2).forEach(x -&gt; System.out.println(x + bonus));</pre>","predict":{"q":"Natija?","o":["Compile error","6 7","7 8","1 2"],"a":0},"result":"<b>Compile error</b>: local variables referenced from a lambda expression must be final or effectively final","why":"Because of <code>bonus++</code>, the variable is not “effectively final”. A lambda takes a copy of the outer local variable, so it must not change.","more":"Python has no such restriction: a lambda reads the variable’s value at the time it is called."},
+   {"t":"map and method references","task":"<pre class=\"code\">System.out.println(Stream.of(\"a\", \"bb\", \"ccc\")\n    .map(String::length)\n    .toList());</pre>","predict":{"q":"Natija?","o":["[1, 2, 3]","[a, bb, ccc]","6","[3, 2, 1]"],"a":0},"result":"<code>[1, 2, 3]</code>","why":"<code>String::length</code> is <code>s -&gt; s.length()</code>; each string turned into its length."},
+   {"t":"The type of count()","task":"<pre class=\"code\">int n = List.of(1, 2, 3).stream().count();</pre>","predict":{"q":"Does it compile?","o":["No: count() returns long","Ha, n = 3","Ha, n = 3L","No: count() does not exist"],"a":0},"result":"<b>Compile error</b>: incompatible types: possible lossy conversion from long to int","why":"<code>count()</code> returns <code>long</code>. Write <code>long n = ...</code> or deliberately cast to <code>(int)</code>."}]
   </script></div>
 </section>
 
@@ -1223,11 +1223,11 @@ print(f"Eng ko‘p sotilgan: {eng[0]} ({eng[3]})")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which interface is designed for the shart (boolean returning) lambda?","o":["Predicate&lt;T&gt;","Supplier&lt;T&gt;","Consumer&lt;T&gt;","Function&lt;T,R&gt;"],"a":0,"e":"Predicate.test(T) → boolean."},
-   {"q":"<code>.map(Talaba::ism)</code> qaysi lambdaga teng?","o":["<code>t -&gt; t.ism()</code>","<code>t -&gt; Talaba.ism</code>","<code>() -&gt; t.ism()</code>","<code>Talaba -&gt; ism</code>"],"a":0,"e":"A method reference calls the method of a parameter object."},
-   {"q":"Which of the following is a terminal function?","o":["collect","filter","map","sorted"],"a":0,"e":"The rest is intermediate stuff."},
-   {"q":"Java’dagi <code>.sorted(Comparator.comparingInt(Talaba::ball).reversed())</code> ga Python’da nima mos?","o":["sorted(s, key=lambda t: t.ball, reverse=True)","sorted(s).reverse()","s.sort(t.ball)","reversed(s)"],"a":0,"e":"The key is score, the sequence is decrease."},
-   {"q":"<code>Stream.of(\"x\", \"y\").map(String::toUpperCase);</code> bajarilganda nima bo‘ladi?","o":["None No final action","[X, Y] chiqadi","Error","X Y chiqadi"],"a":0,"e":"Intermediate actions are lazy."}]
+  [{"q":"Which interface is meant for a “condition” lambda (returning boolean)?","o":["Predicate&lt;T&gt;","Supplier&lt;T&gt;","Consumer&lt;T&gt;","Function&lt;T,R&gt;"],"a":0,"e":"Predicate.test(T) → boolean."},
+   {"q":"Which lambda is <code>.map(Talaba::ism)</code> equivalent to?","o":["<code>t -&gt; t.ism()</code>","<code>t -&gt; Talaba.ism</code>","<code>() -&gt; t.ism()</code>","<code>Talaba -&gt; ism</code>"],"a":0,"e":"A method reference calls the method of the parameter object."},
+   {"q":"Which of the following is a terminal operation?","o":["collect","filter","map","sorted"],"a":0,"e":"The rest are intermediate operations."},
+   {"q":"What in Python corresponds to Java’s <code>.sorted(Comparator.comparingInt(Talaba::ball).reversed())</code>?","o":["sorted(s, key=lambda t: t.ball, reverse=True)","sorted(s).reverse()","s.sort(t.ball)","reversed(s)"],"a":0,"e":"The key is ball, the order is descending."},
+   {"q":"What happens when <code>Stream.of(\"x\", \"y\").map(String::toUpperCase);</code> is executed?","o":["Nothing — there is no terminal operation","[X, Y] chiqadi","Error","X Y is printed"],"a":0,"e":"Intermediate operations are lazy."}]
   </script></div>
 </section>
 
@@ -1249,7 +1249,7 @@ print(f"Eng ko‘p sotilgan: {eng[0]} ({eng[3]})")
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Lambda Expression examples”</b> (4 hours). For the data set of your variant, create a <code>record</code> in Java, enter at least 8 objects and write the following queries with a <b>stream</b>: (1) filter + sort + limit, (2) map + joining, (3) groupingBy + counting or summing, (4) anyMatch/allMatch, (5) a query of your own. Also write the Python twin of each query.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Books (title, author, genre, year, page): 3 of the thickest books after 2000, number by genre.","Players (name, team, goal, age): 5 highest goalscorers, total goals by teams.","Products (name, category, price, residual): finished goods, average price by category.","Students (name, group, subject, score): excellence in the subject, average score for groups.","Films (title, genre, rating, duration): rated 8 or higher, the longest film by genre.","Taxi journeys (driver, distance, cost, time): the most profitable driver, number of trips made at night.","Weather (city, date, temperature, rainfall): the hottest 3 days with average temperatures by city.","Bank transactions (card, type, amount, date): the total sum of large transactions by types.","RPG characters (name, class, level, power): number of levels above 10, by classes.","Cars (brand, model, year, price): 3 of the cheapest, average price by brand.","Telegram channels (name, topic, subscriber, post): Channels with 10,000+ subscribers, total subscribers by topic.","Exams (student, subject, score, attempt): percent of students who retake the exam, percentage of students who pass."]
+  ["Books (title, author, genre, year, pages): the 3 thickest books published after 2000, count by genre.","Footballers (name, team, goals, age): the top 5 scorers, total goals by team.","Products (name, category, price, stock): those running out, average price by category.","Students (name, group, subject, score): top performers by subject, average score by group.","Films (title, genre, rating, duration): rated above 8, the longest film by genre.","Taxi trips (driver, distance, price, time): the most profitable driver, number of night trips.","Weather (city, date, temperature, precipitation): the 3 hottest days, average temperature by city.","Bank transactions (card, type, amount, date): large transactions, total amount by type.","RPG heroes (name, class, level, strength): level above 10, count by class.","Cars (make, model, year, price): the 3 cheapest, average price by make.","Telegram channels (name, topic, subscribers, posts): channels with 10 000+ subscribers, total subscribers by topic.","Exams (student, subject, score, attempt): those who resat, pass rate by subject."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1482,7 +1482,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1593,7 +1593,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

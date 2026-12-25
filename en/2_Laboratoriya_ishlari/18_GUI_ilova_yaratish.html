@@ -703,14 +703,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"JFrame","d":"Sarlavha, ramka va yopish tugmasiga ega asosiy oyna. Ichidagi tarkib <code>getContentPane()</code> konteynerida."},
-   {"t":"JPanel","d":"Komponentlarni guruhlash uchun «ko‘rinmas» konteyner; o‘z joylashuv menejeriga ega bo‘ladi."},
-   {"t":"JTextField / JCheckBox","d":"Bir qatorli matn maydoni (<code>getText()</code>) va belgilash katagi (<code>isSelected()</code>)."},
-   {"t":"JOptionPane","d":"Dialogs that are ready to use: <code>showMessageDialog</code> (message), <code>showConfirmDialog</code> (yes/no) <code>showInputDialog</code> (input)"},
+   {"t":"JFrame","d":"The main window with a title, a frame and a close button. Its content sits in the <code>getContentPane()</code> container."},
+   {"t":"JPanel","d":"An “invisible” container for grouping components; it has its own layout manager."},
+   {"t":"JTextField / JCheckBox","d":"A single-line text field (<code>getText()</code>) and a checkbox (<code>isSelected()</code>)."},
+   {"t":"JOptionPane","d":"Ready-made dialogs: <code>showMessageDialog</code> (message), <code>showConfirmDialog</code> (yes/no), <code>showInputDialog</code> (input)."},
    {"t":"JList + DefaultListModel","d":"The list component and its observable model: when an element is added to the model, JList redraws itself (Observer)."},
-   {"t":"MVC","d":"Model — ma’lumot va qoidalar; View — ko‘rinish; Controller — foydalanuvchi harakatini modelga yetkazuvchi qism. Swing’da View va Controller ko‘pincha bitta sinfda."},
-   {"t":"invokeLater","d":"<code>SwingUtilities.invokeLater(...)</code> — kodni EDT (UI oqimi)da bajarish. Oyna doim shu orqali yaratiladi."},
-   {"t":"tkinter","d":"Python’ning standart GUI kutubxonasi: <code>Tk</code> (oyna), <code>Label</code>, <code>Entry</code>, <code>Button(command=...)</code>, <code>grid()</code>/<code>pack()</code>."}
+   {"t":"MVC","d":"Model — data and rules; View — presentation; Controller — the part that passes user actions to the model. In Swing the View and Controller are often in one class."},
+   {"t":"invokeLater","d":"<code>SwingUtilities.invokeLater(...)</code> — running code on the EDT (UI thread). A window is always created this way."},
+   {"t":"tkinter","d":"Python’s standard GUI library: <code>Tk</code> (window), <code>Label</code>, <code>Entry</code>, <code>Button(command=...)</code>, <code>grid()</code>/<code>pack()</code>."}
   ]
   </script></div>
 </section>
@@ -875,10 +875,10 @@ Xato: Ball 0..100 bo'lishi kerak</pre></div></div>
     function oyna(t,m,ogoh){ w.querySelector('.a18-dt').textContent=t; w.querySelector('.a18-dm').textContent=m; w.querySelector('.a18-di').className='ic a18-di'+(ogoh?' w':''); dlg.style.display='flex'; }
     function hisobla(){
       var bs=w.querySelector('.a18-b').value.trim(), zs=w.querySelector('.a18-z').value.trim();
-      if(!/^-?\d+$/.test(bs)||!/^-?\d+$/.test(zs)){ oyna('Error','Just enter a whole number!',false); return; }
+      if(!/^-?\d+$/.test(bs)||!/^-?\d+$/.test(zs)){ oyna('Error','Enter whole numbers only!',false); return; }
       var b=parseInt(bs,10), z=parseInt(zs,10), f=w.querySelector('.a18-f').checked;
-      if(b<0||b>100){ oyna('Warning','Ball 0..100 bo\'lishi kerak',true); return; }
-      if(z<=0){ oyna('Warning','Bazaviy summa musbat bo\'lishi kerak',true); return; }
+      if(b<0||b>100){ oyna('Warning','The score must be in 0..100',true); return; }
+      if(z<=0){ oyna('Warning','The base amount must be positive',true); return; }
       var s=0; if(b>=71){ s=z; if(b>=86) s+=Math.floor(z*20/100); if(f) s+=Math.floor(z*10/100); }
       w.querySelector('.a18-r').textContent = s===0?'Stipendiya tayinlanmaydi':'Stipendiya: '+s+' so\'m';
     }
@@ -937,12 +937,12 @@ Xato: Ball 0..100 bo'lishi kerak</pre></div></div>
   <script>
   (function(){
     var w=document.getElementById('a18-w2'); if(!w) return;
-    var model=['Java 17 o‘rnatish','Send the report by 16'], sel=-1;
+    var model=['Install Java 17','Submit the Lab 16 report'], sel=-1;
     function chiz(){ var L=w.querySelector('.a18-l'); L.innerHTML=''; model.forEach(function(t,i){ var d=document.createElement('div'); d.textContent=t; if(i===sel) d.className='sel'; d.addEventListener('click',function(){ sel=i; chiz(); }); L.appendChild(d); }); }
     function qosh(){ var inp=w.querySelector('.a18-t'), t=inp.value.trim(); if(t){ model.push(t); inp.value=''; chiz(); } }
     w.querySelector('.a18-q').addEventListener('click',qosh);
     w.querySelector('.a18-t').addEventListener('keydown',function(e){ if(e.key==='Enter') qosh(); });
-    w.querySelector('.a18-o').addEventListener('click',function(){ if(sel>=0){ model.splice(sel,1); sel=-1; chiz(); } else alert('Select the task first'); });
+    w.querySelector('.a18-o').addEventListener('click',function(){ if(sel>=0){ model.splice(sel,1); sel=-1; chiz(); } else alert('Select a task first'); });
     chiz();
   })();
   </script>
@@ -973,7 +973,7 @@ Xato: Ball 0..100 bo'lishi kerak</pre></div></div>
   <script>
   (function(){
     var w=document.getElementById('a18-q'); if(!w) return;
-    var K=[{k:'JLabel',m:'Ism:'},{k:'JTextField',m:''},{k:'JLabel',m:'Telefon:'},{k:'JTextField',m:'+998'},{k:'JCheckBox',m:'Shartlarga roziman'},{k:'JButton',m:'Yuborish'}];
+    var K=[{k:'JLabel',m:'Name:'},{k:'JTextField',m:''},{k:'JLabel',m:'Telefon:'},{k:'JTextField',m:'+998'},{k:'JCheckBox',m:'Shartlarga roziman'},{k:'JButton',m:'Send'}];
     function q(s){ return '"'+String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'; }
     function chiz(){
       var lay=w.querySelector('.a18-lay').value, sar=w.querySelector('.a18-sar').value||'Window', pv=w.querySelector('.a18-pv');
@@ -998,7 +998,7 @@ Xato: Ball 0..100 bo'lishi kerak</pre></div></div>
         (L?'        panel.setLayout('+L+');\n':'        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));\n')+
         '        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));\n\n'+satr.join('\n')+'\n\n        oyna.setContentPane(panel);\n        oyna.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);\n        oyna.pack();\n        oyna.setLocationRelativeTo(null);\n        oyna.setVisible(true);\n    }\n}';
       w.querySelector('.a18-kod').textContent=kod;
-      w.querySelector('.a18-iz').textContent='Komponentlar: '+K.length+(lay==='grid'?' · GridLayout(0, 2): qatorlar soni avtomatik, har qatorda 2 ta katak — «yozuv + maydon» juftliklari uchun qulay.':lay==='flow'?' · FlowLayout: components flow in rows.':' BoxLayout: one column');
+      w.querySelector('.a18-iz').textContent='Components: '+K.length+(lay==='grid'?' · GridLayout(0, 2): the number of rows is automatic, 2 cells per row — handy for “label + field” pairs.':lay==='flow'?' · FlowLayout: components flow row by row.':' · BoxLayout: a single column.');
     }
     w.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click',function(){ var k=b.getAttribute('data-k');
       if(k==='del') K.pop(); else if(k==='clr') K=[]; else if(K.length<14) K.push({k:k,m:w.querySelector('.a18-mt').value});
@@ -1055,10 +1055,10 @@ oyna.mainloop()
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Catch tartibi","task":"<p><code>hisobla()</code> da catch bloklari almashtirildi: avval <code>catch (IllegalArgumentException ex)</code>, keyin <code>catch (NumberFormatException ex)</code>.</p>","predict":{"q":"Nima bo‘ladi?","o":["Everything works as before","Compilation error: second catch not available","It just sends an alert, it works","Runtime’da xato"],"a":1},"result":"<code>error: exception NumberFormatException has already been caught</code>","why":"NumberFormatException — IllegalArgumentException’ning vorisi; birinchi catch uni ham ushlaydi, ikkinchisiga hech qachon navbat kelmaydi — Java buni xato deb hisoblaydi.","more":"Rule: catch blocks are written from the more specific (inheritor) species to the commoner."},
-   {"t":"Order of GridLayout completion","task":"<p><code>new GridLayout(3, 2)</code> panelga 6 ta komponent qo‘shildi: L1, M1, L2, M2, C, B.</p>","predict":{"q":"Which component is in row 1 of row 2?","o":["L2","M1","C","B"],"a":0},"result":"<b>L2</b>","why":"GridLayout fills the cells row by row, from left to right: (L1 M1) (L2 M2) (C B).","more":"So we just add the pairs inscribed + space consecutively."},
-   {"t":"pack() va setVisible()","task":"<p>Konstruktorda <code>oyna.pack()</code> o‘rniga hech narsa yozilmadi va o‘lcham ham berilmadi.</p>","predict":{"q":"What does a mirror look like?","o":["Normal","Very small (almost only the header)","Butun ekranga","Umuman ko‘rinmaydi"],"a":1},"result":"Small window","why":"JFrame boshlang‘ich o‘lchami 0×0; o‘lcham <code>pack()</code> yoki <code>setSize()</code> bilan beriladi.","more":"<code>pack()</code> komponentlarning afzal o‘lchamini hisoblaydi — ko‘pincha eng yaxshi tanlov."},
-   {"t":"DefaultListModel","task":"<p>Vazifalar ilovasida <code>model.addElement(t)</code> dan keyin <code>royxat.repaint()</code> chaqirilmadi.</p>","predict":{"q":"Will the new task appear in the list?","o":["No, repaint is required","Yes, the model will notify JList automatically","Only when the window is enlarged","Only when Enter is pressed"],"a":1},"result":"Yeah, you can tell.","why":"DefaultListModel Subject, JList its listener (ListDataListener). The observer is run automatically.","more":"If you were to store your data in a simple ArrayList, you would have to do that yourself."}]
+  [{"t":"Order of catch blocks","task":"<p><code>hisobla()</code> da catch bloklari almashtirildi: avval <code>catch (IllegalArgumentException ex)</code>, keyin <code>catch (NumberFormatException ex)</code>.</p>","predict":{"q":"What happens?","o":["Everything works as before","Compile error: the second catch is unreachable","Only a warning appears; it works","Error at runtime"],"a":1},"result":"<code>error: exception NumberFormatException has already been caught</code>","why":"NumberFormatException is a subclass of IllegalArgumentException; the first catch catches it too, so the second one never gets a turn — Java considers this an error.","more":"Rule: catch blocks are written from the more specific (subclass) type to the more general one."},
+   {"t":"GridLayout filling order","task":"6 components were added to a <p><code>new GridLayout(3, 2)</code> panel: L1, M1, L2, M2, C, B.</p>","predict":{"q":"Which component is in cell 1 of row 2?","o":["L2","M1","C","B"],"a":0},"result":"<b>L2</b>","why":"GridLayout fills the cells row by row, left to right: (L1 M1) (L2 M2) (C B).","more":"So it is enough to add the “label + field” pairs one after another."},
+   {"t":"pack() and setVisible()","task":"<p>Nothing was written in place of <code>oyna.pack()</code> in the constructor, and no size was set either.</p>","predict":{"q":"What will the window look like?","o":["Normal","Very small (almost only the title bar)","To the whole screen","Not visible at all"],"a":1},"result":"A tiny “strip” window","why":"A JFrame’s initial size is 0×0; the size is set with <code>pack()</code> or <code>setSize()</code>.","more":"<code>pack()</code> computes the preferred size of the components — often the best choice."},
+   {"t":"DefaultListModel","task":"<p>In the tasks app, <code>royxat.repaint()</code> was not called after <code>model.addElement(t)</code>.</p>","predict":{"q":"Will the new task appear in the list?","o":["No, repaint is required","Yes, the model notifies the JList itself","Only when the window is resized","Only when Enter is pressed"],"a":1},"result":"Yes, it appears immediately.","why":"DefaultListModel is the Subject, JList is its listener (ListDataListener). Observer works automatically.","more":"If you kept your data in a plain ArrayList, you would have to handle this yourself."}]
   </script></div>
 </section>
 
@@ -1528,11 +1528,11 @@ oyna.mainloop()
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Where should the computational logic be in a Swing app?","o":["In a separate model class","actionPerformed ichida","main() ichida","In the constructor of a class that inherits from JFrame"],"a":0,"e":"Model oynasiz yoziladi va testlanadi; tinglovchi faqat uni chaqiradi."},
-   {"q":"<code>new GridLayout(0, 2)</code> nimani bildiradi?","o":["2 columns, automatic number of rows","Rows 0 errors","2 rows, columns automatically","Bitta katak"],"a":0,"e":"0 is the quantity needed."},
-   {"q":"Matn maydonidagi «abc» ni <code>Integer.parseInt</code> qilganda qaysi istisno chiqadi?","o":["NumberFormatException","NullPointerException","ArithmeticException","ClassCastException"],"a":0,"e":"It is held, and the user is notified with JOptionPane."},
-   {"q":"What is used to update itself when an item is added to the JList?","o":["DefaultListModel","ArrayList","String[] massiv","JTextArea"],"a":0,"e":"DefaultListModel The model that is observed (Observer)."},
-   {"q":"correctly associate a function to the button on the keyboard?","o":["<code>Button(oyna, text=\"OK\", command=bosildi)</code>","<code>Button(oyna, text=\"OK\", command=bosildi())</code>","<code>Button(oyna, bosildi)</code>","<code>Button.onclick = bosildi</code>"],"a":0,"e":"Without parentheses, the function itself is extended and called when pressed."}]
+  [{"q":"Where should the calculation logic be in a Swing app?","o":["In a separate model class","Inside actionPerformed","main() ichida","In the constructor of a class that extends JFrame"],"a":0,"e":"The model is written and tested without a window; the listener only calls it."},
+   {"q":"What does <code>new GridLayout(0, 2)</code> mean?","o":["2 columns, the number of rows is automatic","0 rows — an error","2 rows, columns automatic","A single cell"],"a":0,"e":"0 means “as many as needed”."},
+   {"q":"Which exception is thrown when “abc” from a text field is passed to <code>Integer.parseInt</code>?","o":["NumberFormatException","NullPointerException","ArithmeticException","ClassCastException"],"a":0,"e":"Catch it and inform the user with JOptionPane."},
+   {"q":"What is used so that a JList updates itself when an element is added?","o":["DefaultListModel","ArrayList","String[] massiv","JTextArea"],"a":0,"e":"DefaultListModel — an observable model (Observer)."},
+   {"q":"How to correctly bind a function to a button in tkinter?","o":["<code>Button(oyna, text=\"OK\", command=bosildi)</code>","<code>Button(oyna, text=\"OK\", command=bosildi())</code>","<code>Button(oyna, bosildi)</code>","<code>Button.onclick = bosildi</code>"],"a":0,"e":"Without parentheses — the function itself is passed and called on click."}]
   </script></div>
 </section>
 
@@ -1554,7 +1554,7 @@ oyna.mainloop()
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“MVC architecture”</b> (4 hours). Build the application of your variant in Java Swing using MVC: a <code>Model</code> (logic, without Swing, notifies observers), a <code>View</code> (the window, subscribes to the model and updates itself) and a <code>Controller</code> (listeners, validates input). Connect at least two different views to one model (for example, a table and a total label). At least 3 JUnit tests for the model.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Xarajatlar daftari: xarajat qo‘shish (summa, toifa); ko‘rinishlar — ro‘yxat va oylik jami.","Talabalar davomati: ism va «keldi/kelmadi»; ko‘rinishlar — ro‘yxat va davomat foizi.","Kafe buyurtmasi: taom tanlash (JCheckBox); ko‘rinishlar — chek va umumiy summa.","Kutubxona: kitob qo‘shish/berish; ko‘rinishlar — katalog (JList) va «bandlar soni».","Qahramon yaratish: kuch/epchillik/aql nuqtalari (JSpinner); ko‘rinishlar — xususiyatlar va «qolgan nuqtalar».","Valyuta ayirboshlagich: summa va valyuta (JComboBox); ko‘rinishlar — natija va amallar tarixi.","To-do ro‘yxati muddatlar bilan; ko‘rinishlar — ro‘yxat va «bugun muddati tugaydiganlar».","Test-viktorina: savol va variantlar (JRadioButton); ko‘rinishlar — savol oynasi va ball paneli.","Mahsulot ombori: kirim/chiqim; ko‘rinishlar — qoldiqlar jadvali (JTable) va kam qolganlar ogohlantirishi.","Sport musobaqasi: natija kiritish; ko‘rinishlar — reyting jadvali va g‘olib yorlig‘i.","Telefon daftarchasi: kontakt qo‘shish/qidirish; ko‘rinishlar — ro‘yxat va topilganlar soni.","Kommunal to‘lov kalkulyatori: elektr, gaz, suv ko‘rsatkichlari; ko‘rinishlar — har biri va jami."]
+  ["Expense book: adding an expense (amount, category); views — a list and the monthly total.","Student attendance: name and “present/absent”; views — a list and the attendance percentage.","Café order: choosing dishes (JCheckBox); views — the receipt and the total.","Library: adding/lending a book; views — a catalogue (JList) and the “number on loan”.","Hero creation: strength/agility/intelligence points (JSpinner); views — attributes and “points left”.","Currency converter: amount and currency (JComboBox); views — the result and the operation history.","To-do list with deadlines; views — the list and “due today”.","Quiz: a question and options (JRadioButton); views — the question window and the score panel.","Product warehouse: stock in/out; views — a table of stock (JTable) and a low-stock warning.","Sports competition: entering results; views — a ranking table and a winner label.","Phone book: adding/searching contacts; views — a list and the number found.","Utility bill calculator: electricity, gas, water readings; views — each one and the total."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1897,7 +1897,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

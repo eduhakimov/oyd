@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Istisno (exception)","d":"An object that represents an anomaly in the execution of a program. <code>Throwable</code> inherits from the class and carries error information (type, message, stack)."},
-   {"t":"throw","d":"Istisno obyektini «otish» operatori: <code>throw new IllegalArgumentException(\"...\")</code>. Shu zahoti joriy kod bajarilishi to‘xtaydi."},
-   {"t":"try / catch","d":"<code>try</code> — xato chiqishi mumkin bo‘lgan kod; <code>catch (Tur e)</code> — shu turdagi istisno ushlanganda bajariladigan kod."},
-   {"t":"finally","d":"try blokidan qanday chiqilishidan qat’i nazar (oddiy, return, istisno) bajariladigan blok. Odatda resurslarni bo‘shatish uchun."},
-   {"t":"throws","d":"Metod sarlavhasidagi e’lon: «bu metod shu checked istisnoni o‘zi ushlamaydi, chaqiruvchiga uzatadi». <code>void oqi() throws IOException</code>"},
-   {"t":"Call stack","d":"The chain of methods currently executed is: main → orderBer → unknownQil. If the exception isn't caught, it spreads down the stack towards callers."},
-   {"t":"Stack trace","d":"A report that is generated when an exception fails: the type of exception, its message and a list of methods it has gone through with their serial numbers."},
-   {"t":"Checked istisno","d":"<code>Exception</code> inherited from, but <code>RuntimeException</code> The compiler requires them to be declared with a catch or throws."},
-   {"t":"Unchecked istisno","d":"<code>RuntimeException</code> and its successors (NullPointerException, ArithmeticException...) and <code>Error</code>The compiler doesn't force them usually a programmer error."},
-   {"t":"Custom exception is","d":"Exception class created by the programmer: <code>class MablagYetarliEmasException extends Exception</code>. To name the exact field error and provide additional information."}
+   {"t":"Istisno (exception)","d":"An object representing an unusual situation during program execution. In Java it inherits from the <code>Throwable</code> class and carries information about the error (type, message, stack)."},
+   {"t":"throw","d":"The statement that “throws” an exception object: <code>throw new IllegalArgumentException(\"...\")</code>. Execution of the current code stops immediately."},
+   {"t":"try / catch","d":"<code>try</code> is the code where an error may occur; <code>catch (Tur e)</code> is the code that runs when an exception of that type is caught."},
+   {"t":"finally","d":"A block that runs however the try block is left (normally, by return or by an exception). Usually used to release resources."},
+   {"t":"throws","d":"A declaration in the method header: “this method does not catch this checked exception itself but passes it to the caller”. <code>void oqi() throws IOException</code>"},
+   {"t":"Call stack","d":"The chain of methods currently executing: main → buyurtmaBer → tolovQil. If an exception is not caught, it travels down the stack towards the callers."},
+   {"t":"Stack trace","d":"The report printed when an exception is not caught: the exception type, its message and the list of methods it passed through, with line numbers."},
+   {"t":"Checked exception","d":"Inherits from <code>Exception</code> but not from <code>RuntimeException</code> (IOException, SQLException). The compiler requires you to catch them or declare them with throws."},
+   {"t":"Unchecked exception","d":"<code>RuntimeException</code> and its subclasses (NullPointerException, ArithmeticException…) as well as <code>Error</code>. The compiler does not force you to handle them — usually a programmer's mistake."},
+   {"t":"Custom exception","d":"An exception class created by the programmer: <code>class MablagYetarliEmasException extends Exception</code>. It names a domain error precisely and gives additional information."}
   ]
   </script></div>
 </section>
@@ -839,7 +839,7 @@ Dastur davom etmoqda</pre></div>
     var cards=[], busy=false, runs=0, good=0;
     for(var i=3;i>=0;i--){
       var d=document.createElement('div'); d.className='st-fr';
-      d.innerHTML='<b>'+F[i]+'()</b>'+(i===3?' <small>here <code>throw</code></small>':(i===0?' <small>— stek tubi</small>':''))+
+      d.innerHTML='<b>'+F[i]+'()</b>'+(i===3?' <small>— <code>throw</code></small> happens here':(i===0?' <small>— bottom of the stack</small>':''))+
         '<div class="st-row"><span>catch (</span><select class="c"></select><span>e)</span><label><input type="checkbox" class="f"> finally</label></div>';
       var sel=d.querySelector('select'); CT.forEach(function(c){ var o=document.createElement('option'); o.textContent=c; sel.appendChild(o); });
       box.appendChild(d); cards[i]=d;
@@ -856,30 +856,30 @@ Dastur davom etmoqda</pre></div>
       for(i=3;i>=0;i--){
         var c=cfg(i);
         if(c.c!=='—' && isA(ex,c.c)){ ev.push({i:i,k:'catch',s:F[i]+': catch ('+c.c+' e) — ushlandi!',c:'c'}); if(c.f) ev.push({i:i,k:'catch',s:F[i]+': finally',c:'f'}); h=i; break; }
-        if(c.f) ev.push({i:i,k:'hit',s:F[i]+': finally (istisno yo‘lda)',c:'f'});
-        ev.push({i:i,k:'gone',s:F[i]+'() favqulodda tugadi ↓',c:'e'});
+        if(c.f) ev.push({i:i,k:'hit',s:F[i]+': finally (exception in flight)',c:'f'});
+        ev.push({i:i,k:'gone',s:F[i]+'() ended abruptly ↓',c:'e'});
       }
       if(h>=0){
-        ev.push({i:h,k:'catch',s:F[h]+'() ishini davom ettirdi va normal tugadi'});
-        for(j=h-1;j>=0;j--){ if(cfg(j).f) ev.push({i:j,k:'act',s:F[j]+': finally (normal yo‘l)',c:'f'}); ev.push({i:j,k:'act',s:F[j]+'() normal tugadi'}); }
+        ev.push({i:h,k:'catch',s:F[h]+'() continued its work and ended normally'});
+        for(j=h-1;j>=0;j--){ if(cfg(j).f) ev.push({i:j,k:'act',s:F[j]+': finally (normal path)',c:'f'}); ev.push({i:j,k:'act',s:F[j]+'() ended normally'}); }
       } else {
-        ev.push({i:0,k:'gone',s:'Exception in thread " main " '+FQ[ex]+'\n\tat Main.kartaniTekshir(...)\n\tat Main.tolovQil(...)\n\tat Main.buyurtmaBer(...)\n\tat Main.main(...)',c:'e'});
+        ev.push({i:0,k:'gone',s:'Exception in thread "main" '+FQ[ex]+'\n\tat Main.kartaniTekshir(...)\n\tat Main.tolovQil(...)\n\tat Main.buyurtmaBer(...)\n\tat Main.main(...)',c:'e'});
       }
       var ans=h>=0?F[h]:'no one (the program crashes)', g=w.querySelector('.st-guess').value;
       var n=0; (function step(){
         if(n<ev.length){ var e=ev[n++]; cards[e.i].className='st-fr '+e.k; line(e.s,e.c); setTimeout(step,520); return; }
         runs++; if(g===ans) good++;
-        var izoh=(g===ans?':ik-ok: Bashorat to‘g‘ri! ':':ik-xato: Bashorat noto‘g‘ri. ')+'Ushladi: <b>'+ans+'</b>. Hisob: '+good+' / '+runs+'.';
-        if(ex==='MablagYetarliEmasException') izoh+=' <br>Note: this <b>checked</b> exception to each method header that doesn \' t support it <code>throws MablagYetarliEmasException</code> It has to be written, or it\'s not going to compile.';
+        var izoh=(g===ans?':ik-ok: Your prediction is correct! ':':ik-xato: Your prediction is wrong. ')+'Caught by: <b>'+ans+'</b>. Hisob: '+good+' / '+runs+'.';
+        if(ex==='MablagYetarliEmasException') izoh+=' <br>Note: this is a <b>checked</b> exception — every method that does not catch it must have <code>throws MablagYetarliEmasException</code> in its header, otherwise the program will not even compile.';
         res.innerHTML=izoh; busy=false;
-        if(window.KG) window.KG.setScore('m08-st',Math.min(good,5),5,'Exception trip (five correct predictions)');
+        if(window.KG) window.KG.setScore('m08-st',Math.min(good,5),5,'The exception\'s journey (5 correct predictions)');
       })();
     }
     function rnd(){
       if(busy) return;
       w.querySelector('.st-ex').selectedIndex=Math.floor(Math.random()*3);
       cards.forEach(function(c){ var s=c.querySelector('select'); s.selectedIndex=Math.random()<0.45?0:Math.floor(Math.random()*CT.length); c.querySelector('.f').checked=Math.random()<0.4; c.className='st-fr'; });
-      con.textContent='Predict and execute.'; res.textContent='Choose from the list above.';
+      con.textContent='A new scenario. Make a prediction and run it.'; res.textContent='Who catches it? Choose from the list above.';
     }
     w.querySelector('.st-run').addEventListener('click',run);
     w.querySelector('.st-rnd').addEventListener('click',rnd);
@@ -944,10 +944,10 @@ finally:
   </script></div>
 
   <div class="w-trials" data-title="Make a prediction: control flow in Java"><script type="application/json">
-  [{"t":"Which rows will be executed?","task":"<pre class=\"code\">try {\n    System.out.println(\"A\");\n    int x = 5 / 0;\n    System.out.println(\"B\");\n} catch (ArithmeticException e) {\n    System.out.println(\"C\");\n}\nSystem.out.println(\"D\");</pre>","predict":{"q":"What is printed to the console?","o":["A B C D","A C D","A C","C D"],"a":1},"result":"<code>A</code>, <code>C</code>, <code>D</code> (each in a new row)","why":"As soon as an exception is thrown, the rest of try (B) is dropped, catch runs, and then the program continues after trycatch."},
-   {"t":"New exception in catch","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"1\");\n} catch (RuntimeException e) {\n    System.out.println(\"catch-1\");\n    throw new IllegalStateException(\"2\");\n} catch (Exception e) {\n    System.out.println(\"catch-2\");\n} finally {\n    System.out.println(\"finally\");\n}</pre>","predict":{"q":"Nima bo‘ladi?","o":["catch-1, catch-2, finally","catch-1, finally, then IllegalStateException goes up","catch-1, catch-2","Kompilyatsiya xatosi"],"a":1},"result":"<code>catch-1</code>, <code>finally</code>, then propagates to the exception caller","why":"Catches of one try only <b>try block</b>Catch the exceptions in a catch. finally executed, and goes to the top."},
-   {"t":"Massiv chegarasi","task":"<pre class=\"code\">int[] hp = new int[3];\ntry {\n    hp[3] = 100;\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.println(e.getMessage());\n}</pre>","predict":{"q":"getMessage() nima qaytaradi (Java 17)?","o":["Index 3 out of bounds for length 3","3","null","Index out of range"],"a":0},"result":"<code>Index 3 out of bounds for length 3</code>","why":"The indexes of a 3-element array are 0, 1, 2.Since Java 11, the message is explicitly indexed and long."},
-   {"t":"return va finally","task":"<pre class=\"code\">static int test() {\n    try {\n        System.out.println(\"try\");\n        return 1;\n    } finally {\n        System.out.println(\"finally\");\n    }\n}\n// main:\nSystem.out.println(\"natija: \" + test());</pre>","predict":{"q":"Natija?","o":["try / natija: 1","try / finally / result: 1","try / result: 1 / finally","finally / try / result: 1"],"a":1},"result":"<code>try</code>, <code>finally</code>, <code>natija: 1</code>","why":"return qiymati (1) tayyorlanadi, lekin metoddan chiqishdan oldin finally bajariladi. «natija: » + test() — avval test() to‘liq bajariladi, so‘ng satr chiqadi."}]
+  [{"t":"Which lines are executed?","task":"<pre class=\"code\">try {\n    System.out.println(\"A\");\n    int x = 5 / 0;\n    System.out.println(\"B\");\n} catch (ArithmeticException e) {\n    System.out.println(\"C\");\n}\nSystem.out.println(\"D\");</pre>","predict":{"q":"What is printed to the console?","o":["A B C D","A C D","A C","C D"],"a":1},"result":"<code>A</code>, <code>C</code>, <code>D</code> (each on a new line)","why":"As soon as the exception is thrown, the rest of try (B) is skipped, catch runs, and then the program continues after try–catch."},
+   {"t":"A new exception inside catch","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"1\");\n} catch (RuntimeException e) {\n    System.out.println(\"catch-1\");\n    throw new IllegalStateException(\"2\");\n} catch (Exception e) {\n    System.out.println(\"catch-2\");\n} finally {\n    System.out.println(\"finally\");\n}</pre>","predict":{"q":"What happens?","o":["catch-1, catch-2, finally","catch-1, finally, then IllegalStateException goes up","catch-1, catch-2","Compile error"],"a":1},"result":"<code>catch-1</code>, <code>finally</code>, then the exception propagates to the caller","why":"The catch blocks of one try catch only exceptions from the <b>try block</b>. An exception thrown inside catch does not fall into the neighbouring catch — finally runs and it goes up."},
+   {"t":"Array bounds","task":"<pre class=\"code\">int[] hp = new int[3];\ntry {\n    hp[3] = 100;\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.println(e.getMessage());\n}</pre>","predict":{"q":"What does getMessage() return (Java 17)?","o":["Index 3 out of bounds for length 3","3","null","Array index out of range"],"a":0},"result":"<code>Index 3 out of bounds for length 3</code>","why":"The indexes of a 3-element array are 0, 1, 2. Since Java 11 the message shows the index and the length precisely."},
+   {"t":"return and finally","task":"<pre class=\"code\">static int test() {\n    try {\n        System.out.println(\"try\");\n        return 1;\n    } finally {\n        System.out.println(\"finally\");\n    }\n}\n// main:\nSystem.out.println(\"natija: \" + test());</pre>","predict":{"q":"Natija?","o":["try / natija: 1","try / finally / natija: 1","try / natija: 1 / finally","finally / try / natija: 1"],"a":1},"result":"<code>try</code>, <code>finally</code>, <code>natija: 1</code>","why":"The return value (1) is prepared, but finally runs before leaving the method. “natija: ” + test() — first test() runs completely, then the string is printed."}]
   </script></div>
 </section>
 
@@ -1062,22 +1062,22 @@ finally:
   (function(){
     var w=document.getElementById('m08-ce'); if(!w) return;
     var D=[
-      {t:"The order of the catch blocks.",
+      {t:"The order of catch blocks. On which line is the error?",
        c:["import java.io.*;","public class Main {","    public static void main(String[] args) {","        try {","            FileReader r = new FileReader(\"save.txt\");","            r.close();","        } catch (IOException e) {","            System.out.println(\"Kiritish/chiqarish xatosi\");","        } catch (FileNotFoundException e) {","            System.out.println(\"Fayl topilmadi\");","        }","    }","}"],x:9,
        m:"Main.java:9: error: exception FileNotFoundException has already been caught\n        } catch (FileNotFoundException e) {\n          ^\n1 error",
-       w:"FileNotFoundException is the successor to IOException. The generic catch at the top already holds it, so you can't reach the bottom catch. Write the specific type first."},
-      {t:"Waiting for a defeat message. What is the compiler unhappy about?",
+       w:"FileNotFoundException is a subclass of IOException. The general catch above already catches it, so the catch below is unreachable. Write the specific type first."},
+      {t:"Waiting for the defeat message. What is the compiler unhappy about?",
        c:["public class Main {","    static void kut() {","        System.out.println(\"Raund tugadi...\");","        Thread.sleep(1000);","    }","    public static void main(String[] args) {","        kut();","    }","}"],x:4,
        m:"Main.java:4: error: unreported exception InterruptedException; must be caught or declared to be thrown\n        Thread.sleep(1000);\n                    ^\n1 error",
-       w:"Thread.sleep checked InterruptedException otishi mumkin. Yo try–catch bilan o‘rang, yo kut() sarlavhasiga throws InterruptedException yozing (unda main ham buni hal qilishi kerak bo‘ladi)."},
-      {t:"The method that shoots its own exception.",
+       w:"Thread.sleep can throw the checked InterruptedException. Either wrap it in try–catch or write throws InterruptedException in the header of kut() (then main has to handle it too)."},
+      {t:"A method that throws its own exception. Where is the error?",
        c:["public class Main {","    static void sehr(int mana) {","        if (mana < 10) {","            throw new Exception(\"Mana yetarli emas\");","        }","        System.out.println(\"Olov shari!\");","    }","    public static void main(String[] args) {","        sehr(5);","    }","}"],x:4,
        m:"Main.java:4: error: unreported exception Exception; must be caught or declared to be thrown\n            throw new Exception(\"Mana yetarli emas\");\n            ^\n1 error",
-       w:"Exception — checked. Metod sarlavhasiga throws Exception qo‘shing yoki unchecked turni oting: throw new IllegalStateException(...)."},
-      {t:"Too cautious. Why isn't this code being compiled?",
+       w:"Exception is checked. Add throws Exception to the method header or throw an unchecked type: throw new IllegalStateException(...)."},
+      {t:"Excessive caution. Why does this code not compile?",
        c:["import java.io.IOException;","public class Main {","    public static void main(String[] args) {","        try {","            int hp = 100 - 30;","            System.out.println(hp);","        } catch (IOException e) {","            System.out.println(\"Xato\");","        }","    }","}"],x:7,
        m:"Main.java:7: error: exception IOException is never thrown in body of corresponding try statement\n        } catch (IOException e) {\n          ^\n1 error",
-       w:"A checked exception can only be captured if it is actually executable in the try. (catch (Exception e) is allowed because it includes unchecked ones.)"}
+       w:"A checked exception can be caught only if it can actually be thrown inside try. (catch (Exception e) is allowed, though, because it also covers unchecked ones.)"}
     ];
     var i=0, sol={};
     var code=w.querySelector('.ce-code'), msg=w.querySelector('.ce-msg'), why=w.querySelector('.ce-why');
@@ -1094,7 +1094,7 @@ finally:
           l.classList.add(ok?'ok':'no');
           if(!ok) code.children[d.x-1].classList.add('ok');
           msg.textContent=d.m; msg.style.display='block';
-          why.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: To‘g‘ri topdingiz!</b> ':'<b style="color:var(--bad)">:ik-xato: Bu qator emas.</b> ')+d.w;
+          why.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: You got it right!</b> ':'<b style="color:var(--bad)">:ik-xato: It is not this line.</b> ')+d.w;
           upd();
         });
         code.appendChild(l);
@@ -1197,7 +1197,7 @@ Sehr kitobi yopildi</pre></div>
   <h3>The Java → Python bridge: the exception hierarchy and custom exceptions</h3>
   <p>In Python, exceptions also form a class hierarchy: <code>BaseException → Exception → ArithmeticError → ZeroDivisionError</code>, <code>Exception → LookupError → IndexError / KeyError</code>, <code>Exception → OSError → FileNotFoundError</code>. The difference is that Python has <b>no checked exceptions</b>: no <code>throws</code> is ever required. A custom exception also inherits from <code>Exception</code>, just as in Java.</p>
   <div class="w-match" data-title="A Java exception and its Python counterpart"><script type="application/json">
-  [["ArithmeticException (/ by zero)","ZeroDivisionError"],["NumberFormatException","ValueError"],["ArrayIndexOutOfBoundsException","IndexError"],["NullPointerException","AttributeError (None of the above)"],["FileNotFoundException / NoSuchFileException","FileNotFoundError"],["ClassCastException","TypeError"]]
+  [["ArithmeticException (/ by zero)","ZeroDivisionError"],["NumberFormatException","ValueError"],["ArrayIndexOutOfBoundsException","IndexError"],["NullPointerException","AttributeError (attribute of None)"],["FileNotFoundException / NoSuchFileException","FileNotFoundError"],["ClassCastException","TypeError"]]
   </script></div>
   <div class="w-py" id="py-3" data-title="Task: a wallet and a custom exception" data-desc="The first line holds the starting balance, the second the number of payments n, and the next n lines the payment amounts. Write the class MablagYetarliEmas(Exception): its constructor takes the missing amount and sets the message to “Mablag‘ yetarli emas, yana X so‘m kerak”. Hamyon.tola() must throw this exception if the funds are not enough; otherwise it prints “S so‘m to‘landi, qoldiq: Q”. The main code must catch the exception and print “Rad etildi: xabar”." data-stdin="80000\n3\n30000\n70000\n50000">
   <script type="text/plain" class="kod">
@@ -1249,9 +1249,9 @@ for _ in range(n):
   </script></div>
 
   <div class="w-quiz" data-title="Quick check: the hierarchy"><script type="application/json">
-  [{"q":"Which exception <b>checked</b>?","o":["IOException","NullPointerException","ArithmeticException","IllegalStateException"],"a":0,"e":"IOException inherits from Exception, but not RuntimeException which the compiler requires to be solved with catch or throws."},
-   {"q":"<code>catch (RuntimeException e)</code> Which exception does it not capture?","o":["FileNotFoundException","NumberFormatException","ArrayIndexOutOfBoundsException","NullPointerException"],"a":0,"e":"FileNotFoundException is from the IOException (checked) family, not a successor to RuntimeException."},
-   {"q":"When the special exception <code>extends RuntimeException</code> qilinadi?","o":["If it reports a programmer error and there is no need to force the caller","Always checked exceptions are outdated","Only when working with files","Hech qachon"],"a":0,"e":"Tiklanishi mumkin bo‘lgan tashqi holatlar — checked; noto‘g‘ri argument, noto‘g‘ri holat — unchecked."}]
+  [{"q":"Which exception is <b>checked</b>?","o":["IOException","NullPointerException","ArithmeticException","IllegalStateException"],"a":0,"e":"IOException inherits from Exception but not from RuntimeException — the compiler requires handling it with catch or throws."},
+   {"q":"Which exception does <code>catch (RuntimeException e)</code> not catch?","o":["FileNotFoundException","NumberFormatException","ArrayIndexOutOfBoundsException","NullPointerException"],"a":0,"e":"FileNotFoundException belongs to the IOException (checked) family and is not a subclass of RuntimeException."},
+   {"q":"When is a custom exception declared with <code>extends RuntimeException</code>?","o":["When it signals a programmer's error and the caller need not be forced to handle it","Always — checked exceptions are outdated","Only when working with files","Never"],"a":0,"e":"External conditions that can be recovered from are checked; an invalid argument or invalid state is unchecked."}]
   </script></div>
 </section>
 
@@ -1320,28 +1320,28 @@ else:
     <div><span class="e">:ik-oyin:</span><b>Games</b>If the save file is corrupted, the game offers to “Start a new game” — the IOException was caught and a fallback path chosen.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"If the exception is thrown in a try block, then all other rows of try are executed.","a":false,"e":"As soon as an exception is made, the control goes to catch' (or up)."},
+  [{"s":"If an exception is thrown inside try, the remaining lines of try are executed too.","a":false,"e":"As soon as the exception is thrown, control passes to catch (or higher up)."},
    {"s":"NullPointerException is an unchecked exception.","a":true,"e":"U RuntimeException vorisi; kompilyator uni ushlashni talab qilmaydi."},
-   {"s":"You can write multiple catch for a try.","a":true,"e":"They're checked from top to bottom, the first mass is active."},
-   {"s":"Finally block is executed only if an exception occurs.","a":false,"e":"finally is always done whether it's an exception or not."},
-   {"s":"In Python, you must declare which exceptions to fire in the method header.","a":false,"e":"Python doesn't have a checked exception."},
-   {"s":"<code>throws</code> The keyword shoots the exception object in the method body.","a":false,"e":"Shooter throw. throws headline ad."}]
+   {"s":"Several catch blocks can be written for one try.","a":true,"e":"They are checked from top to bottom, and the first that matches runs."},
+   {"s":"The finally block runs only when an exception occurs.","a":false,"e":"finally always runs — whether there is an exception or not."},
+   {"s":"In Python you must declare in the method header which exceptions it throws.","a":false,"e":"Python has no concept of checked exceptions."},
+   {"s":"The <code>throws</code> keyword throws an exception object in the method body.","a":false,"e":"The one that throws is throw (in the body). throws is the declaration in the header."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 8"><script type="application/json">
-  [{"q":"What is the common parent class of all exceptions and errors in Java?","o":["Throwable","Exception","Error","RuntimeException"],"a":0,"e":"Throwable will network Error and Exception."},
-   {"q":"Which one checked the exception?","o":["FileNotFoundException","ArithmeticException","NumberFormatException","ClassCastException"],"a":0,"e":"FileNotFoundException → IOException → Exception (which is not a RuntimeException)"},
-   {"q":"<code>Integer.parseInt(\"12a\")</code> qaysi istisnoni otadi?","o":["NumberFormatException","ArithmeticException","IllegalStateException","IOException"],"a":0,"e":"Xabari: For input string: \"12a\"."},
-   {"q":"What is the correct order of catch blocks?","o":["Exception is not found","Exception → IOException → FileNotFoundException is not supported","IOException → Exception → FileNotFoundException is the exception","Tartib ahamiyatsiz"],"a":0,"e":"Directly to general. the reverse sequence gives a compilation error."},
-   {"q":"What is written so that the method passes the checked exception to the caller without capturing it?","o":["In the header <code>throws TurNomi</code>","In the cell <code>throw TurNomi</code>","<code>finally</code> bloki","<code>catch (TurNomi e) { }</code>"],"a":0,"e":"The declare part of the Catch or declare rule."},
-   {"q":"<code>try { return 1; } finally { System.out.print(\"F\"); }</code> bajarilganda nima bo‘ladi?","o":["F comes out, then method returns 1","Method returns 1, does not output F","F is not displayed, compilation error","Returns f, method returns 0."],"a":0,"e":"finally return’dan oldin bajariladi."},
-   {"q":"What happens if the exception is never caught?","o":["Exit stack trace and stop the program (stream)","JVM is ignoring it","Kompilyator ogohlantiradi","finally blocks are not executed"],"a":0,"e":"«Exception in thread \"main\" …» va metodlar ro‘yxati chiqadi."},
-   {"q":"How do I declare a special checked exception class?","o":["<code>class XatoMeniki extends Exception</code>","<code>class XatoMeniki extends RuntimeException</code>","<code>class XatoMeniki implements Throwable</code>","<code>interface XatoMeniki extends Exception</code>"],"a":0,"e":"The class that inherits from the exception (not RuntimeException) is checked. Throwable is a class, not an interface."},
-   {"q":"Python’da Java’dagi <code>throw new X(\"m\")</code> qanday yoziladi?","o":["<code>raise X(\"m\")</code>","<code>throw X(\"m\")</code>","<code>raise new X(\"m\")</code>","<code>except X(\"m\")</code>"],"a":0,"e":"In Python, raise and new are constructor calls."},
-   {"q":"In Python <code>else</code> when is the block (try ... except ... else) executed?","o":["when there is no exception in the try block","Istisno ushlanganda","Always","Istisno ushlanmaganda"],"a":0,"e":"else — «muvaffaqiyatli yo‘l» davomi; Java’da bevosita muqobili yo‘q."}]
+  [{"q":"What is the common superclass of all exceptions and errors in Java?","o":["Throwable","Exception","Error","RuntimeException"],"a":0,"e":"Error and Exception branch off from Throwable."},
+   {"q":"Which one is a checked exception?","o":["FileNotFoundException","ArithmeticException","NumberFormatException","ClassCastException"],"a":0,"e":"FileNotFoundException → IOException → Exception (not RuntimeException)."},
+   {"q":"Which exception does <code>Integer.parseInt(\"12a\")</code> throw?","o":["NumberFormatException","ArithmeticException","IllegalStateException","IOException"],"a":0,"e":"Xabari: For input string: \"12a\"."},
+   {"q":"What is the correct order of catch blocks?","o":["FileNotFoundException → IOException → Exception","Exception → IOException → FileNotFoundException","IOException → Exception → FileNotFoundException","The order does not matter"],"a":0,"e":"From specific to general. The reverse order gives a compilation error."},
+   {"q":"What is written so that a method passes a checked exception to the caller without catching it itself?","o":["<code>throws TurNomi</code> in the header","In the cell <code>throw TurNomi</code>","<code>finally</code> block","<code>catch (TurNomi e) { }</code>"],"a":0,"e":"This is the “declare” part of the “catch or declare” rule."},
+   {"q":"What happens when <code>try { return 1; } finally { System.out.print(\"F\"); }</code> is executed?","o":["F is printed, then the method returns 1","The method returns 1, F is not printed","F is not printed, compilation error","F is printed, the method returns 0"],"a":0,"e":"finally runs before the return."},
+   {"q":"What happens if an exception is not caught anywhere?","o":["A stack trace is printed and the program (thread) stops","The JVM ignores it","The compiler gives a warning","finally blocks are not executed"],"a":0,"e":"“Exception in thread \"main\" …” and the list of methods are printed."},
+   {"q":"How is a custom checked exception class declared?","o":["<code>class XatoMeniki extends Exception</code>","<code>class XatoMeniki extends RuntimeException</code>","<code>class XatoMeniki implements Throwable</code>","<code>interface XatoMeniki extends Exception</code>"],"a":0,"e":"A class that inherits from Exception (not from RuntimeException) is checked. Throwable is a class, not an interface."},
+   {"q":"How is Java's <code>throw new X(\"m\")</code> written in Python?","o":["<code>raise X(\"m\")</code>","<code>throw X(\"m\")</code>","<code>raise new X(\"m\")</code>","<code>except X(\"m\")</code>"],"a":0,"e":"In Python it is raise and a constructor call without new."},
+   {"q":"When does the <code>else</code> block in Python (try … except … else) run?","o":["When there is no exception in the try block","When the exception is caught","Always","When the exception is not caught"],"a":0,"e":"else is the continuation of the “success path”; Java has no direct equivalent."}]
   </script></div>
 </section>
 
@@ -1371,18 +1371,18 @@ else:
     <li>Write the same logic in Python (raise, try/except/else/finally) and describe the differences in 5–7 sentences.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Bank transfer: Money enoughCashException (checked), incorrectCard numberException (unchecked, not 16 digits in length).",
-   "Exam system: BallBorderedException (except 0100), ContinuousEnoughNotChecked",
-   "RPG battle: HereEnoughEmasException (checked), DeadHeroException (unchecked if attacked by a hero with HP ≤ 0).",
-   "Metro ticket: Balance is Enough by EmasException, Ticket Expired by Exception.",
-   "The online store (Uzum): In the StoreNoException (checked), Not TrueQuantityException (0 or a negative value).",
-   "Library: BandException (checked), Exception is not foundException (unchecked).",
-   "Parking: LocationNoException (checked), IncorrectTimeException (before the exit time is entered).",
-   "Taxi order: Driver not foundException (checked), Destination incorrectException (address is empty).",
-   "Telegram bot: UserBlockedException (checked), MessageLongerException (4096 characters or more).",
-   "Bedroom: RoomRightException (checked), not trueRoomNumberException",
-   "Elektron navbat (my.gov.uz): NavbatYopiqException (checked), NotogriJShShIRException (14 xonali emas).",
-   "Sports event: RocketClosedException (checked), AgeLimitException (unchecked) This is a list of sports events ."]
+  ["Bank transfer: MablagYetarliEmasException (checked), NotogriKartaRaqamiException (unchecked, not 16 digits).",
+   "Exam system: BallChegaradanTashqariException (outside 0–100), DavomatYetarliEmasException (checked).",
+   "RPG battle: ManaYetarliEmasException (checked), OlikQahramonException (unchecked, if a hero with HP ≤ 0 attacks).",
+   "Metro ticket: BalansYetarliEmasException, ChiptaMuddatiOtganException.",
+   "Online store (Uzum): OmbordaYoqException (checked), NotogriMiqdorException (quantity 0 or negative).",
+   "Library: KitobBandException (checked), KitobTopilmadiException (unchecked).",
+   "Car park: JoyYoqException (checked), NotogriVaqtException (exit time earlier than entry).",
+   "Taxi order: HaydovchiTopilmadiException (checked), NotogriManzilException (empty address).",
+   "Telegram bot: FoydalanuvchiBloklaganException (checked), XabarJudaUzunException (more than 4096 characters).",
+   "Dormitory: XonaToliqException (checked), NotogriXonaRaqamiException.",
+   "Electronic queue (my.gov.uz): NavbatYopiqException (checked), NotogriJShShIRException (not 14 digits).",
+   "Sports competition: RoyxatYopilganException (checked), YoshChegarasiException (unchecked)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1726,7 +1726,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

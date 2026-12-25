@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Collection Framework","d":"<code>java.util</code> paketidagi kolleksiya interfeyslari (List, Set, Queue, Map) va ularning tayyor realizatsiyalari to‘plami."},
-   {"t":"List (ro‘yxat)","d":"Порядочная, индексированная коллекция с разрешением на повторение: <code>ArrayList</code>, <code>LinkedList</code>. В Python <code>list</code>."},
-   {"t":"Set (to‘plam)","d":"Одинаковые элементы: <code>HashSet</code> (без порядка), <code>LinkedHashSet</code> (порядок присоединения), <code>TreeSet</code> (сортированный). в Python <code>set</code>."},
-   {"t":"Map (lug‘at)","d":"«Kalit → qiymat» juftliklari; kalitlar takrorlanmaydi: <code>HashMap</code>, <code>TreeMap</code>. Python’da — <code>dict</code>."},
-   {"t":"Кью / Деку (код)","d":"FIFO navbat va ikki uchli navbat: <code>ArrayDeque</code>; stek sifatida ham ishlatiladi. Python’da — <code>collections.deque</code>."},
-   {"t":"Xesh-kod (hashCode)","d":"Obyektdan hisoblanadigan butun son; HashSet/HashMap elementni qaysi «savat»ga (bucket) qo‘yishni shu bilan aniqlaydi."},
-   {"t":"Wrapper sinf","d":"Объектный вид примитивов: <code>int → Integer</code>. В коллекциях хранятся только объекты: <code>List&lt;Integer&gt;</code>, <code>List&lt;int&gt;</code> нет."},
-   {"t":"Murakkablik O(1), O(n), O(log n)","d":"Amal vaqtining element soniga bog‘liqligi: HashSet’da contains — o‘rtacha O(1), ArrayList’da — O(n), TreeSet’da — O(log n)."}
+   {"t":"Collection Framework","d":"Набор интерфейсов коллекций (List, Set, Queue, Map) пакета <code>java.util</code> и их готовых реализаций."},
+   {"t":"List (список)","d":"Упорядоченная индексируемая коллекция с повторами: <code>ArrayList</code>, <code>LinkedList</code>. В Python — <code>list</code>."},
+   {"t":"Set (множество)","d":"Элементы без повторов: <code>HashSet</code> (без порядка), <code>LinkedHashSet</code> (порядок добавления), <code>TreeSet</code> (отсортированный). В Python — <code>set</code>."},
+   {"t":"Map (словарь)","d":"Пары «ключ → значение»; ключи не повторяются: <code>HashMap</code>, <code>TreeMap</code>. В Python — <code>dict</code>."},
+   {"t":"Queue / Deque (очередь)","d":"Очередь FIFO и двусторонняя очередь: <code>ArrayDeque</code>; используется и как стек. В Python — <code>collections.deque</code>."},
+   {"t":"Xesh-kod (hashCode)","d":"Целое число, вычисляемое по объекту; HashSet/HashMap по нему определяют, в какую «корзину» (bucket) положить элемент."},
+   {"t":"Wrapper sinf","d":"Объектная форма примитивов: <code>int → Integer</code>. В коллекциях хранятся только объекты: <code>List&lt;Integer&gt;</code>, а не <code>List&lt;int&gt;</code>."},
+   {"t":"Сложность O(1), O(n), O(log n)","d":"Зависимость времени операции от числа элементов: contains в HashSet — в среднем O(1), в ArrayList — O(n), в TreeSet — O(log n)."}
   ]
   </script></div>
 </section>
@@ -929,26 +929,26 @@ print("Orqaga:", tarix.pop(), "->", tarix[-1])
       q('.cv-oH').textContent='['+H.join(', ')+']  size='+K.length;
       q('.cv-oT').textContent='['+T.join(', ')+']  size='+K.length;
       var bk={}; hashOrder().forEach(function(o){(bk[o.b]=bk[o.b]||[]).push(o.x+(mode==='S'?' (hash='+jh(o.x)+')':''));});
-      q('.cv-bk').textContent='Количество коек (capacity): '+cap+'\n'+Object.keys(bk).map(function(b){return '['+b+'] '+bk[b].join(' -> ');}).join('\n');
+      q('.cv-bk').textContent='Число корзин (capacity): '+cap+'\n'+Object.keys(bk).map(function(b){return '['+b+'] '+bk[b].join(' -> ');}).join('\n');
       q('.cv-log').textContent=log.length?log.slice(-6).join('\n'):'// здесь результаты операций';
     }
     function parse(){
       var a=q('.cv-in').value.split(',').map(function(s){return s.trim();}).filter(function(s){return s.length;});
-      if(mode==='I'){ for(var i=0;i<a.length;i++){ if(!/^-?\d{1,9}$/.test(a[i])){ log.push('// Xato: "'+a[i]+'" Integer emas'); draw(); return null; } } a=a.map(Number); }
+      if(mode==='I'){ for(var i=0;i<a.length;i++){ if(!/^-?\d{1,9}$/.test(a[i])){ log.push('// Ошибка: "'+a[i]+'" не является Integer'); draw(); return null; } } a=a.map(Number); }
       return a;
     }
     function add(a){ a.forEach(function(x){
       L.push(x); var yangi=K.indexOf(x)<0; if(yangi){K.push(x); while(K.length>cap*0.75) cap*=2;}
-      log.push('list.add('+lit(x)+') -> true;   set.add('+lit(x)+') -> '+yangi+(yangi?'':'  (takror, qo‘shilmadi)'));
+      log.push('list.add('+lit(x)+') -> true;   set.add('+lit(x)+') -> '+yangi+(yangi?'':'  (повтор, не добавлен)'));
     }); draw(); }
     q('.cv-add').addEventListener('click',function(){var a=parse(); if(a) add(a);});
     q('.cv-rem').addEventListener('click',function(){var a=parse(); if(!a) return; a.forEach(function(x){
       var i=L.indexOf(x), j=K.indexOf(x); if(i>=0) L.splice(i,1); if(j>=0) K.splice(j,1);
-      log.push('list.remove('+(mode==='I'?'Integer.valueOf('+x+')':lit(x))+') -> '+(i>=0)+';   set.remove('+lit(x)+') -> '+(j>=0)+(mode==='I'?'   // list.remove('+x+') по индексу!':''));
+      log.push('list.remove('+(mode==='I'?'Integer.valueOf('+x+')':lit(x))+') -> '+(i>=0)+';   set.remove('+lit(x)+') -> '+(j>=0)+(mode==='I'?'   // list.remove('+x+') — это было бы по индексу!':''));
     }); draw();});
     q('.cv-has').addEventListener('click',function(){var a=parse(); if(!a||!a.length) return; var x=a[0], h=K.indexOf(x)>=0;
-      log.push('set.contains('+lit(x)+') -> '+h+(mode==='S'?'   // hash='+jh(x)+', savat ['+idx(x)+'] tekshirildi — O(1)':'')); draw(h?x:null);});
-    q('.cv-clr').addEventListener('click',function(){L=[];K=[];log=['list.clear(); set.clear();   // diqqat: HashSet savatlar sonini ('+cap+') kamaytirmaydi'];draw();});
+      log.push('set.contains('+lit(x)+') -> '+h+(mode==='S'?'   // hash='+jh(x)+', корзина ['+idx(x)+'] tekshirildi — O(1)':'')); draw(h?x:null);});
+    q('.cv-clr').addEventListener('click',function(){L=[];K=[];log=['list.clear(); set.clear();   // внимание: HashSet сохраняет число корзин ('+cap+') kamaytirmaydi'];draw();});
     q('.cv-mode').addEventListener('change',function(){mode=this.value;L=[];K=[];cap=16;log=['// Yangi kolleksiyalar: List<'+(mode==='I'?'Integer':'String')+'>, Set<'+(mode==='I'?'Integer':'String')+'>'];q('.cv-in').value=mode==='I'?'42':'olma';draw();});
     q('.cv-ex1').addEventListener('click',function(){q('.cv-mode').value='S';mode='S';L=[];K=[];cap=16;log=[];add(['olma','nok','olma','uzum','anor','nok','behi']);});
     q('.cv-ex2').addEventListener('click',function(){q('.cv-mode').value='I';mode='I';L=[];K=[];cap=16;log=[];add([42,7,100,7,23,16,3]);});
@@ -959,12 +959,12 @@ print("Orqaga:", tarix.pop(), "->", tarix[-1])
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"remove(int) tuzog‘i","task":"<pre class=\"code\">List&lt;Integer&gt; l = new ArrayList&lt;&gt;(List.of(10, 20, 30));\nl.remove(1);\nSystem.out.println(l);</pre>","predict":{"q":"Nima chiqadi?","o":["[10, 30]","[20, 30]","[10, 20, 30]","Ошибка"],"a":0},"result":"<code>[10, 30]</code>","why":"<code>remove(int index)</code> tanlandi — 1-indeksdagi 20 o‘chdi. 1 qiymatini o‘chirish uchun <code>remove(Integer.valueOf(1))</code>.","more":"Python’da <code>l.remove(1)</code> doim qiymat bo‘yicha, indeks uchun — <code>del l[1]</code> yoki <code>l.pop(1)</code>."},
-   {"t":"Добавить дубликат в набор","task":"<pre class=\"code\">Set&lt;String&gt; s = new HashSet&lt;&gt;();\nSystem.out.println(s.add(\"a\") + \" \" + s.add(\"a\") + \" \" + s.size());</pre>","predict":{"q":"Natija?","o":["true false 1","true true 2","true true 1","Ошибка"],"a":0},"result":"<code>true false 1</code>","why":"<code>add</code> добавлен ли элемент <code>boolean</code> Это не повторяется."},
-   {"t":"Если ключ повторяется в карте","task":"<pre class=\"code\">Map&lt;String, Integer&gt; m = new HashMap&lt;&gt;();\nm.put(\"x\", 1);\nSystem.out.println(m.put(\"x\", 2));\nSystem.out.println(m);</pre>","predict":{"q":"Что выведется в двух строках?","o":["1 va {x=2}","null va {x=1, x=2}","2 va {x=2}","Ошибка"],"a":0},"result":"<code>1</code><br><code>{x=2}</code>","why":"Ключ не дублируется: новое значение заменяет старое, <code>put</code> а также <b>старый</b> возвращает значение."},
-   {"t":"O‘zgarmas ro‘yxat","task":"<pre class=\"code\">List&lt;String&gt; l = List.of(\"a\", \"b\");\nl.add(\"c\");</pre>","predict":{"q":"Nima bo‘ladi?","o":["UnsupportedOperationException","[a, b, c]","Kompilyatsiya xatosi","Hech narsa"],"a":0},"result":"<b>Не поддерживаемаяOperationException</b> (в рабочее время)","why":"<code>List.of</code> o‘zgarmas (immutable) ro‘yxat qaytaradi. Kompilyator bunga e’tiroz bildirmaydi — xato faqat ishga tushganda.","more":"O‘zgaruvchan nusxa: <code>new ArrayList&lt;&gt;(List.of(\"a\", \"b\"))</code>."},
-   {"t":"Удалить в for-each","task":"<pre class=\"code\">List&lt;Integer&gt; l = new ArrayList&lt;&gt;(List.of(1, 2, 3, 4));\nfor (Integer x : l) {\n    if (x == 1) l.remove(x);\n}</pre>","predict":{"q":"Nima bo‘ladi?","o":["ConcurrentModificationException","[2, 3, 4]","[1, 3, 4]","Cheksiz sikl"],"a":0},"result":"<b>ConcurrentModificationException</b>","why":"Aylanish paytida ro‘yxat tuzilmasi o‘zgardi. To‘g‘ri usul: <code>l.removeIf(x -&gt; x == 1)</code> yoki <code>Iterator.remove()</code>.","more":"<code>removeIf</code> ichidagi <code>x -&gt; x == 1</code> — lambda ifoda; keyingi laboratoriya ishida batafsil."},
-   {"t":"TreeSet и номера строк","task":"<pre class=\"code\">Set&lt;String&gt; t = new TreeSet&lt;&gt;(List.of(\"9\", \"100\", \"10\"));\nSystem.out.println(t);</pre>","predict":{"q":"Tartib qanday?","o":["[10, 100, 9]","[9, 10, 100]","[100, 10, 9]","[9, 100, 10]"],"a":0},"result":"<code>[10, 100, 9]</code>","why":"Сравнение знаков строки: 1 &lt; 9. для сортировки как числа <code>TreeSet&lt;Integer&gt;</code> Используйте его."}]
+  [{"t":"Ловушка remove(int)","task":"<pre class=\"code\">List&lt;Integer&gt; l = new ArrayList&lt;&gt;(List.of(10, 20, 30));\nl.remove(1);\nSystem.out.println(l);</pre>","predict":{"q":"Что выведет?","o":["[10, 30]","[20, 30]","[10, 20, 30]","Ошибка"],"a":0},"result":"<code>[10, 30]</code>","why":"Выбран <code>remove(int index)</code> — удалено 20 с индексом 1. Чтобы удалить значение 1, используйте <code>remove(Integer.valueOf(1))</code>.","more":"В Python <code>l.remove(1)</code> всегда по значению, по индексу — <code>del l[1]</code> или <code>l.pop(1)</code>."},
+   {"t":"Добавление повтора в Set","task":"<pre class=\"code\">Set&lt;String&gt; s = new HashSet&lt;&gt;();\nSystem.out.println(s.add(\"a\") + \" \" + s.add(\"a\") + \" \" + s.size());</pre>","predict":{"q":"Natija?","o":["true false 1","true true 2","true true 1","Ошибка"],"a":0},"result":"<code>true false 1</code>","why":"<code>add</code> возвращает <code>boolean</code> — добавлен ли элемент. Повтор не добавляется."},
+   {"t":"Если ключ в Map повторяется","task":"<pre class=\"code\">Map&lt;String, Integer&gt; m = new HashMap&lt;&gt;();\nm.put(\"x\", 1);\nSystem.out.println(m.put(\"x\", 2));\nSystem.out.println(m);</pre>","predict":{"q":"Что выведется в двух строках?","o":["1 и {x=2}","null и {x=1, x=2}","2 и {x=2}","Ошибка"],"a":0},"result":"<code>1</code><br><code>{x=2}</code>","why":"Ключи не повторяются: новое значение заменяет старое, а <code>put</code> возвращает <b>старое</b> значение."},
+   {"t":"Неизменяемый список","task":"<pre class=\"code\">List&lt;String&gt; l = List.of(\"a\", \"b\");\nl.add(\"c\");</pre>","predict":{"q":"Что произойдёт?","o":["UnsupportedOperationException","[a, b, c]","Ошибка компиляции","Ничего"],"a":0},"result":"<b>UnsupportedOperationException</b> (во время выполнения)","why":"<code>List.of</code> возвращает неизменяемый (immutable) список. Компилятор не возражает — ошибка проявится только при запуске.","more":"Изменяемая копия: <code>new ArrayList&lt;&gt;(List.of(\"a\", \"b\"))</code>."},
+   {"t":"Удаление внутри for-each","task":"<pre class=\"code\">List&lt;Integer&gt; l = new ArrayList&lt;&gt;(List.of(1, 2, 3, 4));\nfor (Integer x : l) {\n    if (x == 1) l.remove(x);\n}</pre>","predict":{"q":"Что произойдёт?","o":["ConcurrentModificationException","[2, 3, 4]","[1, 3, 4]","Бесконечный цикл"],"a":0},"result":"<b>ConcurrentModificationException</b>","why":"Во время обхода изменилась структура списка. Правильно: <code>l.removeIf(x -&gt; x == 1)</code> или <code>Iterator.remove()</code>.","more":"<code>removeIf</code> ichidagi <code>x -&gt; x == 1</code> — lambda ifoda; keyingi laboratoriya ishida batafsil."},
+   {"t":"TreeSet и числа-строки","task":"<pre class=\"code\">Set&lt;String&gt; t = new TreeSet&lt;&gt;(List.of(\"9\", \"100\", \"10\"));\nSystem.out.println(t);</pre>","predict":{"q":"Какой порядок?","o":["[10, 100, 9]","[9, 10, 100]","[100, 10, 9]","[9, 100, 10]"],"a":0},"result":"<code>[10, 100, 9]</code>","why":"Строки сравниваются посимвольно: «1» &lt; «9». Чтобы сортировать как числа, используйте <code>TreeSet&lt;Integer&gt;</code>."}]
   </script></div>
 </section>
 
@@ -1156,11 +1156,11 @@ for _ in range(n):
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Студенческие идентификаторы не должны повторяться и должны выходить в порядке возрастания. Какая коллекция Java подходит?","o":["TreeSet&lt;Integer&gt;","ArrayList&lt;Integer&gt;","HashSet&lt;Integer&gt;","ArrayDeque&lt;Integer&gt;"],"a":0,"e":"Takrorsiz + saralangan = TreeSet."},
-   {"q":"Что нужно для хранения данных Область → население?","o":["Карта&lt;String, Integer&gt;","List&lt;String&gt;","Set&lt;Integer&gt;","Queue&lt;String&gt;"],"a":0,"e":"Пара ключевых значений Map."},
-   {"q":"Java’dagi <code>ArrayDeque</code> ning <code>poll()</code> metodiga Python’da nima mos keladi?","o":["deque.popleft()","list.pop()","set.pop()","dict.popitem()"],"a":0,"e":"poll с начала очереди."},
-   {"q":"<code>List&lt;Integer&gt; l = new ArrayList&lt;&gt;(List.of(5, 6, 7)); l.remove(Integer.valueOf(6));</code> dan keyin <code>l</code>?","o":["[5, 7]","[5, 6]","[6, 7]","Ошибка"],"a":0,"e":"Удалить по стоимости."},
-   {"q":"Почему переменная <code>List&lt;String&gt;</code> Республики Узбекистан <code>ArrayList&lt;String&gt;</code> Вы не ошибаетесь?","o":["Код подключается к интерфейсу и позволяет легко изменять реализацию","Ускорить работу ArrayList","В противном случае произойдет ошибка компиляции","Для экономии памяти"],"a":0,"e":"Это уменьшенное изображение DIP: подключитесь к абстракции."}]
+  [{"q":"Номера ID студентов не должны повторяться и должны выводиться по возрастанию. Какая коллекция Java подходит?","o":["TreeSet&lt;Integer&gt;","ArrayList&lt;Integer&gt;","HashSet&lt;Integer&gt;","ArrayDeque&lt;Integer&gt;"],"a":0,"e":"Без повторов + отсортировано = TreeSet."},
+   {"q":"Что нужно для хранения данных «область → население»?","o":["Карта&lt;String, Integer&gt;","List&lt;String&gt;","Set&lt;Integer&gt;","Queue&lt;String&gt;"],"a":0,"e":"Пара «ключ–значение» — Map."},
+   {"q":"Что в Python соответствует методу <code>poll()</code> у <code>ArrayDeque</code> из Java?","o":["deque.popleft()","list.pop()","set.pop()","dict.popitem()"],"a":0,"e":"poll — взять из начала очереди."},
+   {"q":"Каким будет <code>l</code> после <code>List&lt;Integer&gt; l = new ArrayList&lt;&gt;(List.of(5, 6, 7)); l.remove(Integer.valueOf(6));</code>?","o":["[5, 7]","[5, 6]","[6, 7]","Ошибка"],"a":0,"e":"Удалено по значению."},
+   {"q":"Почему переменную объявляют как <code>List&lt;String&gt;</code>, а не <code>ArrayList&lt;String&gt;</code>?","o":["Код привязан к интерфейсу, и реализацию легко заменить","Чтобы ArrayList работал быстрее","Иначе будет ошибка компиляции","Чтобы экономить память"],"a":0,"e":"Это DIP в миниатюре: зависьте от абстракции."}]
   </script></div>
 </section>
 
@@ -1182,7 +1182,7 @@ for _ in range(n):
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Изучение Collection Framework»</b> (4 часа). Напишите программу на Java по своему варианту: используйте не менее <b>трёх разных</b> коллекций (List, Set или Map, Deque), причину выбора каждой объясните в комментарии; приложите снимок экрана с результатом программы.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Библиотека: список книг (List), уникальные авторы (TreeSet), жанры → книги (Map), очередь на аренду (Deque).","Корзина Marketplace: продукты (список), уникальные категории (набор), продукт → количество (карта), последние посещения (текст).","Рейтинг студентов: баллы (List), уникальные группы (TreeSet), группа → средний балл (TreeMap), отбор Top-5.","Telegram чат: сообщения (List), уникальные участники (LinkedHashSet), пользователь → количество сообщений (Map), очередь непрочитанных сообщений.","Поликлиника: очередь пациентов (Deque), врачи (Set), врач → приемные (Map).","Инвентарь RPG: предметы (List), уникальные артефакты (Set), нарса → число (TreeMap), история действий (тек).","Автостоянка: въезжающие машины (List), уникальные номера (Set), номер → время входа (Map), очередь выезда.","Футбольный турнир: игры (List), команды (TreeSet), команда → очко (Map), сортировка таблицы турнира.","Музыкальный плейер: плейлист (List), уникальные исполнители (Set), жанр → песни (Map), очередь следующих песен .","Приложение словарь: слова (TreeSet), слово → перевод (TreeMap), история поиска (Deque), список повторений (List).","Служба такси: очередь заказов (Deque), свободные водители (Set), водитель → выполненные заказы (Map).","График экзаменов: предметы (List), уникальные аудитории (TreeSet), день → экзамены (TreeMap), очередь повторной сдачи."]
+  ["Библиотека: список книг (List), уникальные авторы (TreeSet), «жанр → книги» (Map), очередь на выдачу (Deque).","Корзина маркетплейса: товары (List), уникальные категории (Set), «товар → количество» (Map), недавно просмотренные (стек).","Рейтинг студентов: баллы (List), уникальные группы (TreeSet), «группа → средний балл» (TreeMap), сортировка Топ-5.","Чат Telegram: сообщения (List), уникальные участники (LinkedHashSet), «пользователь → число сообщений» (Map), очередь непрочитанных.","Поликлиника: очередь пациентов (Deque), врачи (Set), «врач → пациенты на приёме» (Map).","Инвентарь RPG: предметы (List), уникальные артефакты (Set), «предмет → количество» (TreeMap), история действий (стек).","Автостоянка: въехавшие машины (List), уникальные номера (Set), «номер → время въезда» (Map), очередь на выезд.","Футбольный турнир: матчи (List), команды (TreeSet), «команда → очки» (Map), сортировка турнирной таблицы.","Музыкальный плеер: плейлист (List), уникальные исполнители (Set), «жанр → песни» (Map), очередь «следующие песни».","Приложение-словарь: слова (TreeSet), «слово → перевод» (TreeMap), история поиска (Deque), список повторения (List).","Служба такси: очередь заказов (Deque), свободные водители (Set), «водитель → выполненные заказы» (Map).","Расписание экзаменов: предметы (List), уникальные аудитории (TreeSet), «день → экзамены» (TreeMap), очередь на пересдачу."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1525,7 +1525,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

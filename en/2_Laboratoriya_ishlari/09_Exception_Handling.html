@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Validatsiya (validation)","d":"Check the input data before use: format, range, mandatory. Clear message and ask again if there is an error."},
-   {"t":"Istisnolar ierarxiyasi","d":"One common parent exception (<code>DokonException</code>) and specific children (<code>OltinYetarliEmasException</code>The caller can choose to be general or specific."},
-   {"t":"Wrap the exception (exception chain)","d":"Past darajadagi xatoni yuqori darajadagisiga sabab qilib berish: <code>throw new BuyurtmaException(\"...\", e)</code>; keyin <code>getCause()</code>."},
-   {"t":"Rethrow","d":"catch ichida qisman ishlov berib (masalan, log yozib), istisnoni yana yuqoriga uzatish: <code>throw e;</code>"},
-   {"t":"Suppressed exception","d":"try-with-resources’da asosiy xato bo‘lgan paytda <code>close()</code> ham xato bersa, ikkinchisi yo‘qolmaydi — <code>e.getSuppressed()</code> massiviga qo‘shiladi."},
-   {"t":"Multi-catch","d":"<code>catch (NumberFormatException | ArithmeticException e)</code> — bir nechta turga bitta blok. Bunda <code>e</code> o‘zgaruvchisi yashirin final."},
-   {"t":"Fail fast","d":"The principle of \"quick knock\" is to make exceptions as soon as a mistake has been identified, and not hide it too deeply."},
-   {"t":"raise from (Python)","d":"Java’dagi cause’ning Python muqobili: <code>raise BuyurtmaXatosi(\"...\") from e</code>; sabab <code>__cause__</code> atributida."}
+   {"t":"Validation","d":"Checking input data before using it: format, range, whether it is required. On error — a clear message and a repeated prompt."},
+   {"t":"Exception hierarchy","d":"One common parent exception (<code>DokonException</code>) and specific children (<code>OltinYetarliEmasException</code>…). The caller catches the general one or a specific one as it wishes."},
+   {"t":"Exception chaining","d":"Passing a low-level error as the cause of a higher-level one: <code>throw new BuyurtmaException(\"...\", e)</code>; then <code>getCause()</code>."},
+   {"t":"Rethrowing","d":"Handling the exception partially inside catch (for example, writing a log) and passing it further up: <code>throw e;</code>"},
+   {"t":"Suppressed exception","d":"In try-with-resources, if <code>close()</code> also fails while the main error is in progress, the second one is not lost — it is added to the <code>e.getSuppressed()</code> array."},
+   {"t":"Multi-catch","d":"<code>catch (NumberFormatException | ArithmeticException e)</code> — one block for several types. Here the variable <code>e</code> is implicitly final."},
+   {"t":"Fail fast","d":"The “fail fast” principle: throw an exception as soon as an invalid state is detected, instead of hiding the error deep inside."},
+   {"t":"raise … from (Python)","d":"The Python counterpart of Java’s cause: <code>raise BuyurtmaXatosi(\"...\") from e</code>; the cause is in the <code>__cause__</code> attribute."}
   ]
   </script></div>
 </section>
@@ -967,28 +967,28 @@ Bostirilgan: yopishda xato</pre></div>
   (function(){
     var w=document.getElementById('a09-sort'); if(!w) return;
     var D=[
-      ['IOException','java.io','C','It inherits from Exception, not RuntimeException the parent of file/network errors.'],
-      ['FileNotFoundException','java.io','C','IOException successor is checked.'],
-      ['NoSuchFileException','java.nio.file','C','FileSystemException → IOException successor is checked'],
-      ['SQLException','java.sql','C','Database errors are checked .'],
-      ['InterruptedException','java.lang','C','Oqim kutish paytida to‘xtatilsa — checked (Thread.sleep uchun majburiy).'],
+      ['IOException','java.io','C','Inherits from Exception, not RuntimeException — the parent of file/network errors.'],
+      ['FileNotFoundException','java.io','C','A subclass of IOException — checked.'],
+      ['NoSuchFileException','java.nio.file','C','FileSystemException → a subclass of IOException — checked.'],
+      ['SQLException','java.sql','C','Database errors — checked.'],
+      ['InterruptedException','java.lang','C','If a thread is interrupted while waiting — checked (mandatory for Thread.sleep).'],
       ['ClassNotFoundException','java.lang','C','Class.forName sinfni topmasa — checked (ReflectiveOperationException vorisi).'],
-      ['ParseException','java.text','C','The old SimpleDateFormat cannot read the date checked.'],
-      ['NullPointerException','java.lang','U','method call over null reference programmer error, unchecked'],
-      ['ArithmeticException','java.lang','U','Divide an integer by zero unchecked.'],
-      ['ArrayIndexOutOfBoundsException','java.lang','U','IndexOutOfBoundsException → RuntimeException is not checked'],
-      ['NumberFormatException','java.lang','U','IllegalArgumentException → RuntimeException is not checked.'],
-      ['IllegalStateException','java.lang','U','The object is in an incorrect state unchecked.'],
-      ['ClassCastException','java.lang','U','Incorrect type change unchecked'],
+      ['ParseException','java.text','C','When the old SimpleDateFormat cannot parse a date — checked.'],
+      ['NullPointerException','java.lang','U','Calling a method through a null reference — a programmer’s error, unchecked.'],
+      ['ArithmeticException','java.lang','U','Integer division by zero — unchecked.'],
+      ['ArrayIndexOutOfBoundsException','java.lang','U','IndexOutOfBoundsException → RuntimeException — unchecked.'],
+      ['NumberFormatException','java.lang','U','IllegalArgumentException → RuntimeException — unchecked.'],
+      ['IllegalStateException','java.lang','U','The object is in an invalid state — unchecked.'],
+      ['ClassCastException','java.lang','U','An invalid type cast — unchecked.'],
       ['UnsupportedOperationException','java.lang','U','Masalan, List.of(...).add() — unchecked.'],
-      ['ConcurrentModificationException','java.util','U','Change the collection during for-each unchecked.'],
+      ['ConcurrentModificationException','java.util','U','Modifying a collection during for-each — unchecked.'],
       ['InputMismatchException','java.util','U','Scanner.nextInt() son topmasa — NoSuchElementException → RuntimeException, unchecked.'],
-      ['DateTimeParseException','java.time.format','U','DateTimeException → RuntimeException: yangi java.time API unchecked istisnolardan foydalanadi.'],
-      ['UncheckedIOException','java.io','U','As the name suggests , IOException is used to wrap RuntimeException (used in streams).'],
-      ['StackOverflowError','java.lang','E','The infinite recursion stack is full.'],
-      ['OutOfMemoryError','java.lang','E','There is no space left in the heap Error.'],
-      ['AssertionError','java.lang','E','assert condition not met Error heir'],
-      ['ExceptionInInitializerError','java.lang','E','The exception in the static block is LinkageError → Error.']
+      ['DateTimeParseException','java.time.format','U','DateTimeException → RuntimeException: the new java.time API uses unchecked exceptions.'],
+      ['UncheckedIOException','java.io','U','As the name shows: a RuntimeException that wraps IOException (used in streams).'],
+      ['StackOverflowError','java.lang','E','Infinite recursion — the stack overflowed. The Error family.'],
+      ['OutOfMemoryError','java.lang','E','No space left in the heap — Error.'],
+      ['AssertionError','java.lang','E','The assert condition failed — a subclass of Error.'],
+      ['ExceptionInInitializerError','java.lang','E','An exception in a static block — LinkageError → Error.']
     ];
     var NM={C:'Checked',U:'Unchecked',E:'Error'};
     var ord,i,sc;
@@ -998,9 +998,9 @@ Bostirilgan: yopishda xato</pre></div>
       Array.prototype.forEach.call(w.querySelectorAll('.so-bin .it'),function(e){ e.remove(); });
       q('.so-fb').textContent='Which family does the exception belong to? Press the matching button.'; show(); }
     function show(){
-      q('.so-st').textContent='Savol: '+Math.min(i+1,ord.length)+' / '+ord.length+'   ·   To‘g‘ri: '+sc;
-      if(i>=ord.length){ q('.so-card').innerHTML='Tugadi: '+sc+' / '+ord.length+(sc>=14?'<small>:ik-kubok: Siz kompilyator kabi fikrlaysiz!</small>':'<small>Less than 14 try again.</small>');
-        if(window.KG) window.KG.setScore('a09-sort',sc,ord.length,'Istisnolar saralagichi'); return; }
+      q('.so-st').textContent='Question: '+Math.min(i+1,ord.length)+' / '+ord.length+'   ·   Correct: '+sc;
+      if(i>=ord.length){ q('.so-card').innerHTML='Finished: '+sc+' / '+ord.length+(sc>=14?'<small>:ik-kubok: You think like a compiler!</small>':'<small>Fewer than 14 — try again.</small>');
+        if(window.KG) window.KG.setScore('a09-sort',sc,ord.length,'Exception sorter'); return; }
       var d=ord[i]; q('.so-card').innerHTML=d[0]+'<small>'+d[1]+'</small>';
     }
     Array.prototype.forEach.call(w.querySelectorAll('.so-bin'),function(b){
@@ -1009,7 +1009,7 @@ Bostirilgan: yopishda xato</pre></div>
         if(ok) sc++;
         var t=document.createElement('span'); t.className='it'+(ok?'':' no'); t.textContent=d[0].replace('Exception','Ex.'); b.appendChild(t);
         if(!ok){ var t2=document.createElement('span'); t2.className='it'; t2.textContent=d[0].replace('Exception','Ex.'); w.querySelector('.so-bin[data-k="'+d[2]+'"]').appendChild(t2); }
-        q('.so-fb').innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: To‘g‘ri.</b> ':'<b style="color:var(--bad)">:ik-xato: Yo‘q, bu — '+NM[d[2]]+'.</b> ')+d[3];
+        q('.so-fb').innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: Correct.</b> ':'<b style="color:var(--bad)">:ik-xato: No, this is '+NM[d[2]]+'.</b> ')+d[3];
         i++; show();
       });
     });
@@ -1021,9 +1021,9 @@ Bostirilgan: yopishda xato</pre></div>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Ichma-ich try","task":"<pre class=\"code\">try {\n    try {\n        throw new IllegalStateException(\"A\");\n    } finally {\n        System.out.print(\"1 \");\n    }\n} catch (RuntimeException e) {\n    System.out.print(\"2 \");\n} finally {\n    System.out.print(\"3\");\n}</pre>","predict":{"q":"Natija?","o":["1 2 3","2 1 3","1 3","2 3"],"a":0},"result":"<code>1 2 3</code>","why":"There's no catch in the inner try: the inner finally (1) is done, the exception goes to the outer catch (2), then the outer finally (3)."},
-   {"t":"finally’dagi istisno","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"birinchi\");\n} finally {\n    throw new RuntimeException(\"ikkinchi\");\n}\n// chaqiruvchida: catch (RuntimeException e) { print(e.getMessage()); }</pre>","predict":{"q":"What message will the caller see?","o":["birinchi","ikkinchi","ikkalasini","hech qaysini"],"a":1},"result":"<code>ikkinchi</code>","why":"The new exception in finally completely overrides the first one first (it can't be suppressed!)."},
-   {"t":"Multi-catch parametri","task":"<pre class=\"code\">try { ... }\ncatch (NumberFormatException | ArithmeticException e) {\n    e = new ArithmeticException(\"yangi\");\n}</pre>","predict":{"q":"Is this code a compilation?","o":["Ha","No multi-catch parameter is hidden final","Yes, but with a caveat.","No these species are hereditary"],"a":1},"result":"<b>error: multi-catch parameter e may not be assigned</b>","why":"Multi-catched <code>e</code> Hide the name <code>final</code>: cannot be assigned a value."},
+  [{"t":"Nested try","task":"<pre class=\"code\">try {\n    try {\n        throw new IllegalStateException(\"A\");\n    } finally {\n        System.out.print(\"1 \");\n    }\n} catch (RuntimeException e) {\n    System.out.print(\"2 \");\n} finally {\n    System.out.print(\"3\");\n}</pre>","predict":{"q":"Natija?","o":["1 2 3","2 1 3","1 3","2 3"],"a":0},"result":"<code>1 2 3</code>","why":"The inner try has no catch: the inner finally (1) runs, the exception goes to the outer catch (2), then the outer finally (3)."},
+   {"t":"An exception in finally","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"birinchi\");\n} finally {\n    throw new RuntimeException(\"ikkinchi\");\n}\n// chaqiruvchida: catch (RuntimeException e) { print(e.getMessage()); }</pre>","predict":{"q":"Which message does the caller see?","o":["birinchi","ikkinchi","ikkalasini","none of them"],"a":1},"result":"<code>second</code>","why":"The new exception in finally completely replaces the first one — the “first” is lost (not even suppressed!). That is why you should not throw exceptions in finally."},
+   {"t":"Multi-catch parametri","task":"<pre class=\"code\">try { ... }\ncatch (NumberFormatException | ArithmeticException e) {\n    e = new ArithmeticException(\"yangi\");\n}</pre>","predict":{"q":"Does this code compile?","o":["Ha","No — a multi-catch parameter is implicitly final","Yes, but with a warning","No — these types are subclasses of one another"],"a":1},"result":"<b>error: multi-catch parameter e may not be assigned</b>","why":"In a multi-catch, <code>e</code> is implicitly <code>final</code>: you cannot assign a value to it."},
    {"t":"getCause() zanjiri","task":"<pre class=\"code\">Exception a = new java.io.IOException(\"disk\");\nException b = new RuntimeException(\"xizmat\", a);\nException c = new Exception(\"ilova\", b);\nSystem.out.println(c.getCause().getCause().getMessage());</pre>","predict":{"q":"Natija?","o":["ilova","xizmat","disk","null"],"a":2},"result":"<code>disk</code>","why":"c → sababi b → sababi a. Ikki marta getCause() — eng pastki IOException."}]
   </script></div>
 </section>
@@ -1403,11 +1403,11 @@ for nom in sorted(sanoq):
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is the correct way to wrap an exception?","o":["<code>throw new XizmatException(\"...\", e);</code>","<code>throw new XizmatException(e.getMessage());</code>","<code>return new XizmatException(e);</code>","<code>catch (e) { }</code>"],"a":0,"e":"Ikkinchi argument — sabab: asl stack trace saqlanadi va getCause() bilan olinadi."},
-   {"q":"try-with-resources’da try bloki va close() ikkalasi ham istisno otsa, catch qaysi istisnoni oladi?","o":["try blokidagisini; close() dagisi getSuppressed() da","close() dagisini","Both in separate catches","Hech qaysini"],"a":0,"e":"The original error is saved, and the closing error is appended as deleted."},
-   {"q":"Which exception <b>unchecked</b>?","o":["InputMismatchException","InterruptedException","SQLException","FileNotFoundException"],"a":0,"e":"InputMismatchException → NoSuchElementException → RuntimeException."},
-   {"q":"<code>catch (DokonException e)</code> What are the exceptions?","o":["DoconException and all its successors","Use only DoconException","Faqat vorislarini","Barcha Exception’larni"],"a":0,"e":"catch checks the is-a relationship by type."},
-   {"q":"Python’da Java’dagi <code>new X(\"m\", e)</code> (cause) ning muqobili?","o":["<code>raise X(\"m\") from e</code>","<code>raise X(\"m\", e)</code> — har doim bir xil","<code>raise e from X</code>","<code>except X from e</code>"],"a":0,"e":"from e writes the cause to __cause__."}]
+  [{"q":"What is the correct way to wrap and rethrow an exception?","o":["<code>throw new XizmatException(\"...\", e);</code>","<code>throw new XizmatException(e.getMessage());</code>","<code>return new XizmatException(e);</code>","<code>catch (e) { }</code>"],"a":0,"e":"The second argument is the cause: the original stack trace is kept and can be obtained with getCause()."},
+   {"q":"If both the try block and close() throw in try-with-resources, which exception does catch receive?","o":["try blokidagisini; close() dagisi getSuppressed() da","close() dagisini","Both, in separate catches","None of them"],"a":0,"e":"The main error is kept, and the closing error is attached as “suppressed”."},
+   {"q":"Which exception is <b>unchecked</b>?","o":["InputMismatchException","InterruptedException","SQLException","FileNotFoundException"],"a":0,"e":"InputMismatchException → NoSuchElementException → RuntimeException."},
+   {"q":"Which exceptions does <code>catch (DokonException e)</code> catch?","o":["DokonException and all its subclasses","Only exactly DokonException","Only its subclasses","All Exceptions"],"a":0,"e":"catch checks the “is-a” relationship by type."},
+   {"q":"What is the Python counterpart of Java’s <code>new X(\"m\", e)</code> (cause)?","o":["<code>raise X(\"m\") from e</code>","<code>raise X(\"m\", e)</code> — always the same","<code>raise e from X</code>","<code>except X from e</code>"],"a":0,"e":"from e records the cause in __cause__."}]
   </script></div>
 </section>
 
@@ -1429,18 +1429,18 @@ for nom in sorted(sanoq):
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Exception Handling exercises”</b> (4 hours). Unlike the variant from Lecture 8, this time you write a <b>complete small program</b>: an input validation loop, a hierarchy of at least 3 exceptions, exception wrapping (cause) and a resource class used with try-with-resources.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Onlayn imtihon: javoblarni qabul qilish (VaqtTugadi, NotogriJavobFormati, SavolTopilmadi); resurs — «ImtihonSessiyasi».",
-   "Kinoteatr: chipta bron qilish (JoyBand, SeansTopilmadi, YoshCheklovi); resurs — «KassaUlanishi».",
-   "Yetkazib berish: buyurtma (ManzilNotogri, KuryerYoq, OgirlikLimiti); resurs — «XaritaAPI».",
-   "Kutubxona: kitob berish (KitobBand, AzolikMuddatiOtgan, LimitOshdi); resurs — «KatalogBazasi».",
-   "Mobil operator: tarif almashtirish (BalansYetarliEmas, TarifTopilmadi, OyigaBirMarta); resurs — «BillingSessiya».",
-   "RPG jangi: hujum (ManaYetarliEmas, NishonTopilmadi, QahramonYiqilgan); resurs — «JangLogi».",
-   "Yotoqxona: joylashtirish (XonaToliq, TalabaRoyxatdaYoq, ToLovQarzi); resurs — «KalitlarJurnali».",
-   "Taksi: buyurtma (HaydovchiYoq, MasofaJudaUzoq, KartaRadEtildi); resurs — «GPSUlanish».",
-   "Uzum do‘koni: savat (OmbordaYoq, PromokodEskirgan, MinimalSumma); resurs — «ToLovShlyuzi».",
+  ["Online exam: accepting answers (VaqtTugadi, NotogriJavobFormati, SavolTopilmadi); resource — “ImtihonSessiyasi”.",
+   "Cinema: ticket booking (JoyBand, SeansTopilmadi, YoshCheklovi); resource — “KassaUlanishi”.",
+   "Delivery: an order (ManzilNotogri, KuryerYoq, OgirlikLimiti); resource — “XaritaAPI”.",
+   "Library: lending a book (KitobBand, AzolikMuddatiOtgan, LimitOshdi); resource — “KatalogBazasi”.",
+   "Mobile operator: changing the tariff (BalansYetarliEmas, TarifTopilmadi, OyigaBirMarta); resource — “BillingSessiya”.",
+   "RPG battle: an attack (ManaYetarliEmas, NishonTopilmadi, QahramonYiqilgan); resource — “JangLogi”.",
+   "Dormitory: room assignment (XonaToliq, TalabaRoyxatdaYoq, ToLovQarzi); resource — “KalitlarJurnali”.",
+   "Taxi: an order (HaydovchiYoq, MasofaJudaUzoq, KartaRadEtildi); resource — “GPSUlanish”.",
+   "Uzum shop: the cart (OmbordaYoq, PromokodEskirgan, MinimalSumma); resource — “ToLovShlyuzi”.",
    "Sport zali: abonement (MuddatTugagan, ZalToliq, YoshYetmaydi); resurs — «TurniketUlanishi».",
-   "Elektron navbat: qabulga yozilish (VaqtBand, HujjatYetishmaydi, NotogriJShShIR); resurs — «NavbatServeri».",
-   "Bank krediti: ariza (DaromadYetarliEmas, KreditTarixiYomon, SummaLimitdan); resurs — «SkoringXizmati»."]
+   "Electronic queue: booking an appointment (VaqtBand, HujjatYetishmaydi, NotogriJShShIR); resource — “NavbatServeri”.",
+   "Bank loan: an application (DaromadYetarliEmas, KreditTarixiYomon, SummaLimitdan); resource — “SkoringXizmati”."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1783,7 +1783,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

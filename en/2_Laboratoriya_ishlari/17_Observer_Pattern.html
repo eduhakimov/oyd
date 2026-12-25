@@ -687,14 +687,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Template of the Observer","d":"Inter-subject interconnection: When the state of a single object (Subject) changes, all objects associated with it are automatically notified (GoF, behavior pattern)."},
-   {"t":"Subject (Publisher, Observable)","d":"Observable object: maintains a list of observers, adds/removes them and reports."},
-   {"t":"Observer (Subscriber, Listener)","d":"Xabar oluvchi obyekt: umumiy interfeysni (masalan, <code>yangilandi(...)</code>) amalga oshiradi."},
-   {"t":"attach / detach / notify","d":"Subscribe, unsubscribe, notify all subscribers. <code>addXxxListener</code>, <code>removeXxxListener</code>, <code>fireXxx</code>."},
-   {"t":"Push modeli","d":"Subject o‘zgargan ma’lumotni xabar bilan birga yuboradi: <code>yangilandi(\"USD\", 12930)</code>."},
-   {"t":"Pull modeli","d":"Subject faqat «o‘zgardim» deydi, kuzatuvchi kerakli ma’lumotni o‘zi so‘rab oladi: <code>yangilandi(subject)</code> → <code>subject.getUsd()</code>."},
-   {"t":"Publish / Subscribe (event chain)","d":"Nashr qiluvchi va obunachilar orasida vositachi (event bus, broker) bo‘ladi; obuna mavzu (topic) bo‘yicha. Ular bir-birini umuman bilmaydi."},
-   {"t":"Loose coupling","d":"Subject doesn ' t know the exact class of observers Adding a new observer does not change the Open/Closed code for the subject ."}
+   {"t":"The Observer pattern","d":"A one-to-many relationship between objects: when the state of one object (Subject) changes, all objects depending on it are notified automatically (a GoF behavioural pattern)."},
+   {"t":"Subject (Publisher, Observable)","d":"The observed object: it keeps the list of observers, adds/removes them and sends notifications."},
+   {"t":"Observer (Subscriber, Listener)","d":"The receiving object: it implements a common interface (for example, <code>yangilandi(...)</code>)."},
+   {"t":"attach / detach / notify","d":"Subscribing, unsubscribing, notifying all subscribers. In Java usually <code>addXxxListener</code>, <code>removeXxxListener</code>, <code>fireXxx</code>."},
+   {"t":"Push model","d":"The Subject sends the changed data along with the notification: <code>yangilandi(\"USD\", 12930)</code>."},
+   {"t":"Pull model","d":"The Subject only says “I changed”, and the observer asks for the data it needs: <code>yangilandi(subject)</code> → <code>subject.getUsd()</code>."},
+   {"t":"Publish/Subscribe (event bus)","d":"There is an intermediary (event bus, broker) between publisher and subscribers; subscription is by topic. They do not know each other at all."},
+   {"t":"Loose coupling","d":"The Subject does not know the observers’ concrete classes — adding a new observer does not change the Subject code (Open/Closed)."}
   ]
   </script></div>
 </section>
@@ -863,29 +863,29 @@ code{color:var(--accent)}
       var g=el('g',{}); el('circle',{cx:S.x,cy:S.y,r:52,fill:'rgba(251,191,36,.15)',stroke:'#FBBF24','stroke-width':2},g);
       var t1=el('text',{x:S.x,y:S.y-6,'text-anchor':'middle'},g); t1.textContent='Markaziy bank';
       var t2=el('text',{x:S.x,y:S.y+12,'text-anchor':'middle','class':'sm'},g); t2.textContent='USD = '+(qiymat===null?'—':qiymat);
-      var t3=el('text',{x:S.x,y:S.y+28,'text-anchor':'middle','class':'sm'},g); t3.textContent='obunachilar: '+obs.length;
+      var t3=el('text',{x:S.x,y:S.y+28,'text-anchor':'middle','class':'sm'},g); t3.textContent='subscribers: '+obs.length;
       obs.forEach(function(o,i){ var p=poz(i); var gg=el('g',{'class':'ob'}); el('rect',{x:p.x-60,y:p.y-20,width:120,height:40,rx:9},gg);
-        var a=el('text',{x:p.x,y:p.y-3,'text-anchor':'middle'},gg); a.textContent=o.t; var b=el('text',{x:p.x,y:p.y+13,'text-anchor':'middle','class':'sm'},gg); b.textContent=o.v===null?'no messages yet':'oldi: '+o.v;
+        var a=el('text',{x:p.x,y:p.y-3,'text-anchor':'middle'},gg); a.textContent=o.t; var b=el('text',{x:p.x,y:p.y+13,'text-anchor':'middle','class':'sm'},gg); b.textContent=o.v===null?'no notification yet':'received: '+o.v;
         var tt=el('title',{},gg); tt.textContent='Click to unsubscribe';
-        gg.addEventListener('click',function(){ if(band) return; obs.splice(obs.indexOf(o),1); log('detach: '+o.t+' cancelled the subscription'); chiz(); }); });
-      if(!obs.length){ var e=el('text',{x:470,y:150,'text-anchor':'middle','class':'sm'}); e.textContent='No subscribers yet Add from above'; }
+        gg.addEventListener('click',function(){ if(band) return; obs.splice(obs.indexOf(o),1); log('detach: '+o.t+' unsubscribed'); chiz(); }); });
+      if(!obs.length){ var e=el('text',{x:470,y:150,'text-anchor':'middle','class':'sm'}); e.textContent='No subscribers yet — add them above'; }
     }
     function uch(x1,y1,x2,y2,rang,dt,tugadi){ var c=el('circle',{cx:x1,cy:y1,r:7,fill:rang}); var t0=Date.now();
       var tm=setInterval(function(){ var k=Math.min(1,(Date.now()-t0)/dt); c.setAttribute('cx',x1+(x2-x1)*k); c.setAttribute('cy',y1+(y2-y1)*k); if(k>=1){ clearInterval(tm); c.remove(); tugadi&&tugadi(); } },16); }
     w.querySelectorAll('.a17-add').forEach(function(b){ b.addEventListener('click',function(){ if(band) return; var t=b.getAttribute('data-t');
-      if(obs.some(function(o){return o.t===t;})){ log('attach: '+t+' already subscribed (re-subscription denied)'); return; }
-      if(obs.length>=5) return; obs.push({t:t,v:null}); log('attach: '+t+' obuna bo‘ldi'); chiz(); }); });
+      if(obs.some(function(o){return o.t===t;})){ log('attach: '+t+' is already subscribed (the duplicate subscription was rejected)'); return; }
+      if(obs.length>=5) return; obs.push({t:t,v:null}); log('attach: '+t+' subscribed'); chiz(); }); });
     w.querySelector('.a17-pub').addEventListener('click',function(){
       if(band) return; var k=parseInt(w.querySelector('.a17-k').value,10); if(isNaN(k)) return;
-      if(k===qiymat){ log('notify: course not changed ('+k+')'); return; }
+      if(k===qiymat){ log('no notify: the rate did not change ('+k+')'); return; }
       qiymat=k; chiz(); var m=w.querySelector('input[name=a17-m]:checked').value; band=true; var qoldi=obs.length, strel=0;
-      if(!qoldi){ log('notify: No subscribers Message not sent to anyone'); band=false; return; }
-      log('notify('+m+'): '+qoldi+' ta obunachiga');
+      if(!qoldi){ log('notify: no subscribers — the message went to no one'); band=false; return; }
+      log('notify('+m+'): '+qoldi+' subscriber(s)');
       obs.forEach(function(o,i){ var p=poz(i); setTimeout(function(){
         if(m==='push'){ strel++; uch(S.x+55,S.y,p.x-60,p.y,'#FBBF24',700,function(){ o.v=k; log('  '+o.t+'.yangilandi("USD", '+k+')'); fin(); }); }
         else { strel+=3; uch(S.x+55,S.y,p.x-60,p.y,'#A78BFA',600,function(){ uch(p.x-60,p.y,S.x+55,S.y,'#60A5FA',600,function(){ uch(S.x+55,S.y,p.x-60,p.y,'#FBBF24',600,function(){ o.v=k; log('  '+o.t+'.yangilandi(subject) → subject.getUsd() = '+k); fin(); }); }); }); }
       }, i*150); });
-      function fin(){ qoldi--; if(qoldi===0){ band=false; xabarlar+=strel; chiz(); log('The messages (arrows) in this announcement are: '+strel+(m==='pull'?' pull more, but the observer only asks':'')); } }
+      function fin(){ qoldi--; if(qoldi===0){ band=false; xabarlar+=strel; chiz(); log('Finished. Messages (arrows) in this announcement: '+strel+(m==='pull'?' — pull has more, but the observer requests only what it needs':'')); } }
     });
     obs=[{t:'Banking app',v:null},{t:'Telegram bot',v:null},{t:'SMS service',v:null}]; chiz();
   })();
@@ -971,10 +971,10 @@ q.hp -= 10
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Subscribe twice","task":"<p><code>markaziyBank.obunaBol(bank)</code> ikki marta chaqirildi (ro‘yxat — <code>ArrayList</code>), so‘ng <code>setUsd(12850)</code>.</p>","predict":{"q":"How many times does the row [Bank] appear?","o":["1","2","0","Error"],"a":1},"result":"2 marta","why":"ArrayList allows duplicates twice in the array.","more":"Yechim: <code>if (!kuzatuvchilar.contains(k)) add(k)</code> yoki <code>LinkedHashSet</code>. Bir marta <code>remove(k)</code> faqat bitta nusxani o‘chiradi!"},
-   {"t":"Cancel subscription during the message","task":"<p>Kuzatuvchi <code>yangilandi()</code> ichida <code>subject.obunaniBekorQil(this)</code> chaqiradi. Subject esa <code>for (K k : kuzatuvchilar)</code> bilan aylanmoqda.</p>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi joyida","ConcurrentModificationException","Observer receives two messages","Kompilyatsiya xatosi"],"a":1},"result":"<b>ConcurrentModificationException</b>","why":"The list was modified during iteration.","more":"Solution: Rotate over the copy (<code>new ArrayList&lt;&gt;(kuzatuvchilar)</code>) or <code>CopyOnWriteArrayList</code>. Python doesn't make mistakes, but the next observer <b>will drop</b> It's more dangerous!"},
-   {"t":"Cancel the lambda","task":"<pre class=\"code\">s.obunaBol((v, k) -&gt; log(k));\ns.obunaniBekorQil((v, k) -&gt; log(k));</pre>","predict":{"q":"Will the subscription be canceled?","o":["Ha","No these are two different objects","Kompilyatsiya xatosi","Java 21 only"],"a":1},"result":"No, the lambda stays in the list.","why":"Har bir lambda ifodasi alohida obyekt; <code>remove()</code> uni <code>equals</code> bilan topa olmaydi.","more":"Save the lambda in a variable and undo that one."},
-   {"t":"Tartib","task":"<p>The three observers are added in the order A, B, C. An exception is entered into B that Subject cannot detect.</p>","predict":{"q":"C xabar oladimi?","o":["Ha","Yo‘q","Push mode only","Tasodifiy"],"a":1},"result":"No excluded <code>for</code> It stops the cycle.","why":"One \"bad\" observer leaves the rest unaware.","more":"Trusted Subject calls <code>try/catch</code> And it logs the error."}]
+  [{"t":"Subscribing twice","task":"<p><code>markaziyBank.obunaBol(bank)</code> was called twice (the list is an <code>ArrayList</code>), then <code>setUsd(12850)</code>.</p>","predict":{"q":"How many times is the “[Bank]” line printed?","o":["1","2","0","Error"],"a":1},"result":"2 marta","why":"ArrayList allows duplicates — the bank is in the list twice.","more":"Solution: <code>if (!kuzatuvchilar.contains(k)) add(k)</code> or <code>LinkedHashSet</code>. A single <code>remove(k)</code> removes only one copy!"},
+   {"t":"Unsubscribing during a notification","task":"<p>An observer calls <code>subject.obunaniBekorQil(this)</code> inside <code>yangilandi()</code>, while the Subject is iterating with <code>for (K k : kuzatuvchilar)</code>.</p>","predict":{"q":"What happens?","o":["Everything is fine","ConcurrentModificationException","The observer is notified twice","Compile error"],"a":1},"result":"<b>ConcurrentModificationException</b>","why":"The list was modified during iteration.","more":"Solution: iterate over a copy (<code>new ArrayList&lt;&gt;(kuzatuvchilar)</code>) or <code>CopyOnWriteArrayList</code>. Python raises no error, but the next observer <b>gets skipped</b> — which is even more dangerous!"},
+   {"t":"Removing a lambda","task":"<pre class=\"code\">s.obunaBol((v, k) -&gt; log(k));\ns.obunaniBekorQil((v, k) -&gt; log(k));</pre>","predict":{"q":"Will the subscription be removed?","o":["Ha","No — these are two different objects","Compile error","Only in Java 21"],"a":1},"result":"No, the lambda stays in the list.","why":"Every lambda expression is a separate object; <code>remove()</code> cannot find it with <code>equals</code>.","more":"Store the lambda in a variable and unsubscribe exactly that one."},
+   {"t":"Procedure","task":"<p>Three observers were added in the order A, B, C. An exception occurred inside B, and the Subject does not catch it.</p>","predict":{"q":"Will C be notified?","o":["Ha","No","Only in the push model","Tasodifiy"],"a":1},"result":"No — the exception stops the <code>for</code> loop.","why":"One “bad” observer leaves the rest without a notification.","more":"A robust Subject performs each call inside <code>try/catch</code> and logs the error."}]
   </script></div>
 </section>
 
@@ -1505,11 +1505,11 @@ for _ in range(int(input())):
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"In the Observer sample, what does the Subject know about observers?","o":["Only their common interface","Their exact classes","Neither the list stores anything","Their internal areas"],"a":0,"e":"Blank link: new observer does not change the Subject code."},
-   {"q":"In the Pull model, how does an observer get information?","o":["Requests Subject (using getter)","Comes with a message","Global o‘zgaruvchidan","Fayldan"],"a":0,"e":"Subject just says \"modified\" and gives himself a link."},
-   {"q":"In Java <code>for</code> when reporting to observers with a cycle , one of the <code>remove</code> What if he does?","o":["ConcurrentModificationException","Nothing will happen","Kompilyatsiya xatosi","Turn off all trackers"],"a":0,"e":"Solution Rotate over the copy or CopyOnWriteArrayList."},
-   {"q":"PropertyChangeSupport.firePropertyChange(\"hp\", 0, 0) chaqirilsa?","o":["No message will be sent to anyone","All listeners are invited","Istisno tashlanadi","Only the first listener is called"],"a":0,"e":"The old and new values are equal (and not null) event is not passed."},
-   {"q":"What's the main difference between Publish/Subscribe and Observer?","o":["There's a broker in the middle, subscribing to","There will be no observer in Pub/Sub","Observer works only in GUI","Farqi yo‘q"],"a":0,"e":"Pub/Sub, the parties don't know each other at all."}]
+  [{"q":"In the Observer pattern, what does the Subject know about observers?","o":["Only their common interface","Their concrete classes","Nothing — it does not even keep a list","Their internal fields"],"a":0,"e":"Loose coupling: a new observer does not change the Subject code."},
+   {"q":"In the pull model, how does the observer get the data?","o":["It asks the Subject itself (via a getter)","It arrives with the notification","From a global variable","Fayldan"],"a":0,"e":"The Subject only says “I changed” and hands over a reference to itself."},
+   {"q":"In Java, what if one observer <code>remove</code>s itself while observers are being notified in a <code>for</code> loop?","o":["ConcurrentModificationException","Nothing will happen","Compile error","All observers are removed"],"a":0,"e":"Solution — iterate over a copy or use CopyOnWriteArrayList."},
+   {"q":"PropertyChangeSupport.firePropertyChange(\"hp\", 0, 0) chaqirilsa?","o":["No one is notified","All listeners are called","An exception is thrown","Only the first listener is called"],"a":0,"e":"The old and new values are equal (and not null) — no event is sent."},
+   {"q":"The main difference of Publish/Subscribe from the classic Observer?","o":["There is an intermediary (bus/broker), and subscription is by topic","There are no observers in Pub/Sub","Observer works only in GUIs","It makes no difference"],"a":0,"e":"In Pub/Sub the parties do not know each other at all."}]
   </script></div>
 </section>
 
@@ -1531,7 +1531,7 @@ for _ in range(int(input())):
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Applying the Observer Pattern”</b> (4 hours). In Java, according to your variant, create a Subject and at least 3 different observers (one of them a lambda). Requirements: protection against repeated subscription, error-free unsubscribing during notification, no notification if the value does not change, an observer's exception must not affect the others. Bonus: rewrite the same task with <code>PropertyChangeSupport</code>.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Currency rates: a banking app, an exchange rate table, SMS when there are sharp fluctuations.","Weather station: current screen, daily statistics, warning of \"expected rain\".","Onlayn auksion: lot narxi; ishtirokchilar, raqobatchi oshirganda bildirishnoma, auksion tarixi jurnali.","Student ratings (HEMIS): notification to the student, parents and dean's office when a grade is given (separately for low grades).","Delivery: the status of an order (received, on its way, delivered) customer, courier, operator.","The football live count: the scoreboard, statistics, push-notification service.","A smart home: a thermometer, an air conditioner, heating, and a mobile app.","Stock: Alert when the stock price crosses a threshold, graph, portfolio value.","The game: the hero HP health panel, sound effects, game over window.","The library: book returned next reader, catalog, statistics.","Bus tracking: the bus is approaching a stop stop table, app, dispatcher.","YouTube channel: new video subscribers, recommendation system and analytics"]
+  ["Exchange rates: a bank app, an exchange office display, an SMS on a sharp change.","Weather station: current display, daily statistics, a “rain expected” warning.","Online auction: lot price; bidders, a notification when outbid, auction history log.","Student grades (HEMIS): when a grade is entered, notify the student, parents and the dean’s office (separately for a low grade).","Delivery: order status (accepted, on the way, delivered) — customer, courier, operator.","Live football score: scoreboard, statistics, push notification service.","Smart home: temperature sensor — air conditioner, heating, mobile app.","Stock exchange: share price — an alert when crossing a threshold, a chart, portfolio value.","Game: hero HP — health bar, sound effect, “game over” window.","Library: a book is returned — the next reader in line, the catalogue, statistics.","Bus tracking: the bus approaches a stop — stop display, app, dispatcher.","YouTube channel: a new video — subscribers, recommendation system, analytics."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1763,7 +1763,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1874,7 +1874,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

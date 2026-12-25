@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Tur parametri (T)","d":"The class name is followed by a square bracket: <code>class Sumka&lt;T&gt;</code>. Used in class as a simple type: field, parameter, return type."},
-   {"t":"Parametrlangan tur","d":"Generic with type argument: <code>Sumka&lt;String&gt;</code>, <code>Juftlik&lt;String, Integer&gt;</code>."},
+   {"t":"Tur parametri (T)","d":"Declared in angle brackets after the class name: <code>class Sumka&lt;T&gt;</code>. Inside the class it is used like an ordinary type: field, parameter, return type."},
+   {"t":"Parametrlangan tur","d":"A generic with type arguments supplied: <code>Sumka&lt;String&gt;</code>, <code>Juftlik&lt;String, Integer&gt;</code>."},
    {"t":"Generik record","d":"Java 16+: <code>record Juftlik&lt;K, V&gt;(K kalit, V qiymat) { }</code> — maydonlar, konstruktor, equals, toString avtomatik."},
-   {"t":"Generik metod","d":"O‘z tur parametriga ega metod: <code>static &lt;A, B&gt; Juftlik&lt;B, A&gt; teskari(Juftlik&lt;A, B&gt; j)</code>. Generik sinf ichida ham, oddiy sinfda ham bo‘ladi."},
-   {"t":"Upper bound","d":"<code>&lt;T extends Buyum&gt;</code> — T faqat Buyum yoki uning vorisi. Shu tufayli sinf ichida <code>t.narx()</code> chaqirish mumkin."},
-   {"t":"not within bounds error","d":"Given a type argument that does not match the boundary: <code>Xazina&lt;String&gt;</code> → type argument String is not within bounds of type-variable T."},
-   {"t":"Erasure natijasi","d":"After compilation, T is replaced by its boundary (if there is no boundary Object), and the call points are cast automatically."},
-   {"t":"TypeVar(bound=...)","d":"Python: <code>T = TypeVar(\"T\", bound=Buyum)</code> — Java’dagi <code>T extends Buyum</code> muqobili (mypy tekshiradi)."}
+   {"t":"Generik metod","d":"A method with its own type parameter: <code>static &lt;A, B&gt; Juftlik&lt;B, A&gt; teskari(Juftlik&lt;A, B&gt; j)</code>. It can be in a generic class or an ordinary class."},
+   {"t":"Upper bound","d":"<code>&lt;T extends Buyum&gt;</code> — T is only Buyum or its subclass. Thanks to this, <code>t.narx()</code> can be called inside the class."},
+   {"t":"The “not within bounds” error","d":"When a type argument that does not satisfy the bound is given: <code>Xazina&lt;String&gt;</code> → “type argument String is not within bounds of type-variable T”."},
+   {"t":"Result of erasure","d":"After compilation, T is replaced by its bound (Object if there is none), and casts are inserted automatically at the call sites."},
+   {"t":"TypeVar(bound=...)","d":"Python: <code>T = TypeVar(\"T\", bound=Buyum)</code> is the counterpart of Java’s <code>T extends Buyum</code> (checked by mypy)."}
   ]
   </script></div>
 </section>
@@ -728,10 +728,10 @@ code{color:var(--accent)}
     <tr><td><code>R</code></td><td>Result — the result type</td><td><code>Function&lt;T, R&gt;</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"<code>class Sumka&lt;T&gt;</code> ichida <code>T[] massiv = new T[10];</code> yozish mumkin.","a":false,"e":"generic array creation error: caused by erasure. for internal storage <code>ArrayList&lt;T&gt;</code> Please use it."},
-   {"s":"<code>Sumka&lt;int&gt;</code> cannot be written <code>Sumka&lt;Integer&gt;</code> But you can.","a":true,"e":"Tur argumenti faqat havola turi; autoboxing int ↔ Integer ni o‘zi bajaradi."},
-   {"s":"Generik metodning tur parametri qaytarish turidan keyin yoziladi: <code>static T &lt;T&gt; f()</code>.","a":false,"e":"Oldin: <code>static &lt;T&gt; T f()</code>."},
-   {"s":"<code>&lt;T extends Buyum&gt;</code> da Even if the object is an interface <code>extends</code> It says,","a":true,"e":"Tur parametrlari chegarasida sinf ham, interfeys ham <code>extends</code> bilan yoziladi; bir nechtasi <code>&amp;</code> bilan: <code>&lt;T extends Buyum &amp; Comparable&lt;T&gt;&gt;</code>."}]
+  [{"s":"Inside <code>class Sumka&lt;T&gt;</code> you can write <code>T[] massiv = new T[10];</code>.","a":false,"e":"The “generic array creation” error, because of erasure. Use <code>ArrayList&lt;T&gt;</code> for internal storage."},
+   {"s":"You cannot write <code>Sumka&lt;int&gt;</code>, but <code>Sumka&lt;Integer&gt;</code> is allowed.","a":true,"e":"A type argument can only be a reference type; autoboxing handles int ↔ Integer by itself."},
+   {"s":"The type parameter of a generic method is written after the return type: <code>static T &lt;T&gt; f()</code>.","a":false,"e":"Oldin: <code>static &lt;T&gt; T f()</code>."},
+   {"s":"In <code>&lt;T extends Buyum&gt;</code>, <code>extends</code> is written even if Buyum is an interface.","a":true,"e":"In type parameter bounds, both a class and an interface are written with <code>extends</code>; several are joined with <code>&amp;</code>: <code>&lt;T extends Buyum &amp; Comparable&lt;T&gt;&gt;</code>."}]
   </script></div>
 </section>
 
@@ -978,7 +978,7 @@ Sandiq: 145, eng qimmati: Kamon-qilich
       var ok=!bound || T==='Buyum' || SUB[T]==='Buyum';
       var R=er?(bound?'Buyum':'Object'):T, m=function(x){ return '<mark>'+x+'</mark>'; };
       var L=[];
-      L.push('class '+nom+(er?'':'&lt;'+m(T)+'&gt;')+' {   '+(er?'// T o‘chirildi → '+R:'// T = '+T));
+      L.push('class '+nom+(er?'':'&lt;'+m(T)+'&gt;')+' {   '+(er?'// T erased → '+R:'// T = '+T));
       L.push('    private final List'+(er?'':'&lt;'+m(R)+'&gt;')+' ichi = new ArrayList'+(er?'':'&lt;&gt;')+'();');
       L.push('    void qosh('+m(R)+' narsa) { ichi.add(narsa); }');
       L.push('    '+m(R)+' ol(int i) { return ichi.get(i); }');
@@ -988,20 +988,20 @@ Sandiq: 145, eng qimmati: Kamon-qilich
       L.push(nom+'&lt;'+esc(T)+'&gt; s = new '+nom+'&lt;&gt;();');
       q('.sb-code').innerHTML=L.join('\n');
       var box=q('.sb-ops'); box.innerHTML='';
-      if(!ok){ var e=document.createElement('div'); e.className='sb-err'; e.textContent='Main.java:8: error: type argument '+T+' is not within bounds of type-variable T\n        Xazina<'+T+'> s = new Xazina<>();\n               ^\n\n'+T+' Buyum emas — shuning uchun e’lonning o‘zi kompilyatsiya bo‘lmaydi. T = Buyum, Qilich yoki Eliksir tanlang.'; box.appendChild(e); return; }
+      if(!ok){ var e=document.createElement('div'); e.className='sb-err'; e.textContent='Main.java:8: error: type argument '+T+' is not within bounds of type-variable T\n        Xazina<'+T+'> s = new Xazina<>();\n               ^\n\n'+T+' is not a Buyum — so the declaration itself does not compile. Choose T = Buyum, Qilich or Eliksir.'; box.appendChild(e); return; }
       OPS.forEach(function(o){
         var good=o.k==='in'?asg(o.a,T):asg(T,o.a);
-        var msg=good?(o.k==='out'&&er?'bayt-kodda: ('+(o.a==='int'?'Integer':o.a)+') cast qo‘yiladi':'kompilyatsiya bo‘ladi'):('error: incompatible types: '+(o.k==='in'?o.a:T)+' cannot be converted to '+(o.k==='in'?T:o.a));
+        var msg=good?(o.k==='out'&&er?'in bytecode: ('+(o.a==='int'?'Integer':o.a)+') cast is inserted':'compiles'):('error: incompatible types: '+(o.k==='in'?o.a:T)+' cannot be converted to '+(o.k==='in'?T:o.a));
         var d=document.createElement('div'); d.className='sb-op';
         d.innerHTML='<div><code>'+esc(o.c)+'</code><div class="sb-msg"></div></div><div class="b"><button class="btn sm" type="button">✓</button><button class="btn sm" type="button">✗</button></div>';
         var bs=d.querySelectorAll('button');
         function ans(p){ if(d.dataset.done) return; d.dataset.done=1; tot++; var hit=(p===good); if(hit) right++;
-          d.className='sb-op '+(good?'ok':'no'); d.querySelector('.sb-msg').textContent=(hit?'Bashorat to‘g‘ri · ':'Bashorat xato · ')+msg; st(); }
+          d.className='sb-op '+(good?'ok':'no'); d.querySelector('.sb-msg').textContent=(hit?'Prediction correct · ':'Wrong prediction · ')+msg; st(); }
         bs[0].addEventListener('click',function(){ ans(true); }); bs[1].addEventListener('click',function(){ ans(false); });
         box.appendChild(d);
       });
     }
-    function st(){ q('.sb-st').textContent='Bashoratlar: '+right+' / '+tot+' to‘g‘ri'+(tot>=10?(right>=8?'  ·  Ajoyib!':'  · Practice again'):'  · Make at least 10 predictions'); if(window.KG && tot>=10) window.KG.setScore('a11-sub',Math.min(right,10),10,'Replacement laboratory'); }
+    function st(){ q('.sb-st').textContent='Predictions: '+right+' / '+tot+' correct'+(tot>=10?(right>=8?'  ·  Ajoyib!':'  ·  Practise more'):'  ·  make at least 10 predictions'); if(window.KG && tot>=10) window.KG.setScore('a11-sub',Math.min(right,10),10,'Type substitution lab'); }
     ['.sb-cls','.sb-t','.sb-er'].forEach(function(s){ q(s).addEventListener('change',draw); });
     draw(); st();
   })();
@@ -1009,10 +1009,10 @@ Sandiq: 145, eng qimmati: Kamon-qilich
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Static field and generic","task":"<pre class=\"code\">class Hisob&lt;T&gt; { static int soni = 0; Hisob() { soni++; } }\n// main:\nnew Hisob&lt;String&gt;(); new Hisob&lt;Integer&gt;(); new Hisob&lt;Double&gt;();\nSystem.out.println(Hisob.soni);</pre>","predict":{"q":"Natija?","o":["1","3","Separately for each type: 1 1 1","Kompilyatsiya xatosi"],"a":1},"result":"<code>3</code>","why":"Delete all accounts&lt;…&gt; There's only one class of computation, and there's only one static field."},
-   {"t":"Generic method and inference","task":"<pre class=\"code\">static &lt;T&gt; T birinchi(T a, T b) { return a; }\n// main:\nvar x = birinchi(\"olma\", 5);\nSystem.out.println(x);</pre>","predict":{"q":"Is there going to be a compilation, and what's it going to come out with?","o":["Error: String and Integer are not the same","Ha: olma","Ha: 5","Ha: null"],"a":1},"result":"<code>olma</code>","why":"The compiler produces a generic type for T that matches both arguments (a intercept type close to the object)."},
-   {"t":"Raw type warning","task":"<pre class=\"code\">Sumka s = new Sumka(3);     // &lt;&gt; yo'q!\ns.qosh(\"Qilich\");\ns.qosh(42);\nSystem.out.println(s.hajm());</pre>","predict":{"q":"Nima bo‘ladi?","o":["Kompilyatsiya xatosi","2 but javac warns unchecked","ClassCastException is running","0"],"a":1},"result":"<code>2</code> va «Note: Main.java uses unchecked or unsafe operations.»","why":"Removes raw generics: the compiler abandons type control and only warns. Do not use raw in new code."},
-   {"t":"Boundary and method","task":"<pre class=\"code\">class Quti&lt;T&gt; {\n    T ichi;\n    int uzunlik() { return ichi.length(); }\n}</pre>","predict":{"q":"Is this a class compilation?","o":["Ha","Yo‘q: T uchun length() metodi noma’lum","Box only&lt;String&gt; if and only","Yes, but with a caveat."],"a":1},"result":"<b>error: cannot find symbol</b> (method length())","why":"For infinite T, the compiler only knows Object methods. <code>class Quti&lt;T extends CharSequence&gt;</code>."}]
+  [{"t":"Static field and generics","task":"<pre class=\"code\">class Hisob&lt;T&gt; { static int soni = 0; Hisob() { soni++; } }\n// main:\nnew Hisob&lt;String&gt;(); new Hisob&lt;Integer&gt;(); new Hisob&lt;Double&gt;();\nSystem.out.println(Hisob.soni);</pre>","predict":{"q":"Natija?","o":["1","3","Separate for each type: 1 1 1","Compile error"],"a":1},"result":"<code>3</code>","why":"Erasure: all Hisob&lt;…&gt; are a single Hisob class at run time, and there is also only one static field."},
+   {"t":"Generic method and inference","task":"<pre class=\"code\">static &lt;T&gt; T birinchi(T a, T b) { return a; }\n// main:\nvar x = birinchi(\"olma\", 5);\nSystem.out.println(x);</pre>","predict":{"q":"Does it compile, and what is printed?","o":["Error: String and Integer are not the same","Ha: olma","Ha: 5","Ha: null"],"a":1},"result":"<code>olma</code>","why":"For T the compiler infers a common type suitable for both arguments (an “intersection” type close to Object). Generic methods are very flexible — sometimes too much so."},
+   {"t":"Raw type warning","task":"<pre class=\"code\">Sumka s = new Sumka(3);     // no &lt;&gt;!\ns.qosh(\"Qilich\");\ns.qosh(42);\nSystem.out.println(s.hajm());</pre>","predict":{"q":"What happens?","o":["Compile error","2 — but javac warns “unchecked”","ClassCastException at run time","0"],"a":1},"result":"<code>2</code> and “Note: Main.java uses unchecked or unsafe operations.”","why":"A raw type switches generics off: the compiler gives up type checking and only warns. Do not use raw types in new code."},
+   {"t":"Bound and method","task":"<pre class=\"code\">class Quti&lt;T&gt; {\n    T ichi;\n    int uzunlik() { return ichi.length(); }\n}</pre>","predict":{"q":"Does this class compile?","o":["Ha","No: the length() method is unknown for T","Only if it is Quti&lt;String&gt;","Yes, but with a warning"],"a":1},"result":"<b>error: cannot find symbol</b> (method length())","why":"For an unbounded T the compiler knows only the Object methods. Solution: <code>class Quti&lt;T extends CharSequence&gt;</code>."}]
   </script></div>
 </section>
 
@@ -1606,11 +1606,11 @@ for x in input().split():
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"The best choice for storing elements within a generic class?","o":["<code>private final List&lt;T&gt; ichi = new ArrayList&lt;&gt;();</code>","<code>private T[] ichi = new T[10];</code>","<code>private Object[] ichi;</code> va har joyda cast","<code>private List ichi;</code> (raw)"],"a":0,"e":"Generik massiv yaratib bo‘lmaydi; raw tur va Object[] tur xavfsizligini yo‘qotadi."},
-   {"q":"<code>class Xazina&lt;T extends Buyum&gt;</code> What can I call inside?","o":["<code>t.narx()</code> (Buyum metodi)","<code>t.kuch</code> (faqat Qilich maydoni)","<code>new T()</code>","<code>T.class</code>"],"a":0,"e":"The compiler only knows the limit of T Item."},
-   {"q":"<code>record Juftlik&lt;K, V&gt;(K kalit, V qiymat)</code> uchun <code>new Juftlik&lt;&gt;(\"A\", 1).toString()</code>?","o":["Juftlik[kalit=A, qiymat=1]","(A, 1)","Juftlik@1b6d3586","A=1"],"a":0,"e":"Record’ning avtomatik toString formati: Nom[komponent=qiymat, ...]."},
-   {"q":"can the static generic method use class Tcd?","o":["No it declares its type parameter","Yes, always","Only if T is bounded","Faqat record’larda"],"a":0,"e":"Sinfning T si obyektga bog‘liq; static kontekstda u yo‘q."},
-   {"q":"In Python <code>T extends Buyum</code> What's the probability of that?","o":["<code>T = TypeVar(\"T\", bound=Buyum)</code>","<code>T = TypeVar(\"T\", Buyum)</code>","<code>class T(Buyum): ...</code>","<code>T: Buyum = TypeVar()</code>"],"a":0,"e":"bound= — yuqori chegara. TypeVar(\"T\", A, B) esa «faqat A yoki B» degan cheklov."}]
+  [{"q":"What is the best choice for storing elements inside a generic class?","o":["<code>private final List&lt;T&gt; ichi = new ArrayList&lt;&gt;();</code>","<code>private T[] ichi = new T[10];</code>","<code>private Object[] ichi;</code> and casts everywhere","<code>private List ichi;</code> (raw)"],"a":0,"e":"A generic array cannot be created; a raw type and Object[] lose type safety."},
+   {"q":"Which call is possible inside <code>class Xazina&lt;T extends Buyum&gt;</code>?","o":["<code>t.narx()</code> (Buyum metodi)","<code>t.kuch</code> (a Qilich-only field)","<code>new T()</code>","<code>T.class</code>"],"a":0,"e":"The compiler knows only the bound of T — Buyum."},
+   {"q":"For <code>record Juftlik&lt;K, V&gt;(K kalit, V qiymat)</code>, what is <code>new Juftlik&lt;&gt;(\"A\", 1).toString()</code>?","o":["Juftlik[kalit=A, qiymat=1]","(A, 1)","Juftlik@1b6d3586","A=1"],"a":0,"e":"The format of a record’s automatic toString: Name[component=value, ...]."},
+   {"q":"Can a static generic method use the class’s T?","o":["No — it declares its own type parameter","Yes, always","Only if T is bounded","Only in records"],"a":0,"e":"The class’s T depends on the object; it does not exist in a static context."},
+   {"q":"What is the Python counterpart of <code>T extends Buyum</code>?","o":["<code>T = TypeVar(\"T\", bound=Buyum)</code>","<code>T = TypeVar(\"T\", Buyum)</code>","<code>class T(Buyum): ...</code>","<code>T: Buyum = TypeVar()</code>"],"a":0,"e":"bound= is the upper bound. TypeVar(\"T\", A, B), by contrast, is the constraint “only A or B”."}]
   </script></div>
 </section>
 
@@ -1632,18 +1632,18 @@ for x in input().split():
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Generic Programming exercises”</b> (4 hours). Write the generic class from your variant in Java from scratch: at least one type parameter must be bounded, the class must have at least 4 methods and one generic method; use it in <code>main</code> with two different type arguments and show what error javac gives for a wrong type argument. Write the same class in Python with <code>TypeVar</code>/<code>Generic</code>.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["<code>Inventar&lt;T extends Buyum&gt;</code>: maximum weight, heaviest item, filter by type.",
-   "<code>Reyting&lt;T extends Comparable&lt;T&gt;&gt;</code>: addition, top-N, place number, bottom.",
-   "<code>Statistika&lt;N extends Number&gt;</code>: o‘rtacha, mediana, min, max; Integer va Double bilan.",
+  ["<code>Inventar&lt;T extends Buyum&gt;</code>: maximum weight, the heaviest item, filtering by type.",
+   "<code>Reyting&lt;T extends Comparable&lt;T&gt;&gt;</code>: add, top-N, rank number, the lowest.",
+   "<code>Statistika&lt;N extends Number&gt;</code>: average, median, min, max; with Integer and Double.",
    "<code>UchlikRekord&lt;A, B, C&gt;</code> (record): birinchi, ikkinchi, uchinchi; generik <code>almashtir</code> metodlari.",
-   "<code>Navbat&lt;T&gt;</code> (Buffer with ring, capacity): addition, subtraction, sum, and empty.",
-   "<code>Kesh&lt;K, V&gt;</code>: capacity LRU, the hit/miss statistic.",
-   "<code>Graf&lt;T&gt;</code>: adding nodes, adding edges, neighbors, the order of BFS.",
-   "<code>Daraxt&lt;T extends Comparable&lt;T&gt;&gt;</code>And you can do this in the following ways: addition, search, in-order, height.",
-   "<code>Hisoblagich&lt;T&gt;</code>: the frequency of an element, its most common, its total number.",
-   "<code>Matritsa&lt;N extends Number&gt;</code>: row/column sum, transpose (List&lt;List of&lt;N&gt;&gt;).",
-   "<code>Tarix&lt;T&gt;</code>: undo/redo (two stacks), current state",
-   "<code>Katalog&lt;T extends Mahsulot&gt;</code>: search by price range, cheapest, group by category."]
+   "<code>Navbat&lt;T&gt;</code> (ring buffer with a capacity): add, take, fullness, whether empty.",
+   "<code>Kesh&lt;K, V&gt;</code>: an LRU with a capacity, hit/miss statistics.",
+   "<code>Graf&lt;T&gt;</code>: adding a node, adding an edge, neighbours, BFS order.",
+   "<code>Daraxt&lt;T extends Comparable&lt;T&gt;&gt;</code>: insert, search, in-order, height.",
+   "<code>Hisoblagich&lt;T&gt;</code>: element frequency, the most common one, total count.",
+   "<code>Matritsa&lt;N extends Number&gt;</code>: row/column sums, transposition (List&lt;List&lt;N&gt;&gt;).",
+   "<code>Tarix&lt;T&gt;</code>: undo/redo (two stacks), current state.",
+   "<code>Katalog&lt;T extends Mahsulot&gt;</code>: search by price range, the cheapest, grouping by category."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1986,7 +1986,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

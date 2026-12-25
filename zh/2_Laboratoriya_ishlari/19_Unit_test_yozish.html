@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/19_Unit_test_yozish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/19_Unit_test_yozish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/19_Unit_test_yozish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/19_Unit_test_yozish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/19_Unit_test_yozish.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "oyd", "title": "编写单元测试", "lead": "你的英雄在战斗中挨了120点伤害——结果HP变成了<b>−20</b>。玩家会立刻发现，而你必须赶在他们之前发现。今天你将在Java中用<b>JUnit 5</b>编写单元测试：<code>@Test</code>、断言、<code>@BeforeEach</code>、参数化测试和测试覆盖率（coverage）。你将在测试竞技场中猎杀“变异体”错误，并在浏览器中用Python构建自己的迷你测试框架。", "duration": "2 个学时（80 分钟）", "goals": ["在 Maven 项目中引入 JUnit 5，并在 src/test/java 目录下创建测试类", "按 Arrange–Act–Assert（AAA）结构编写测试，并正确使用 assertEquals、assertTrue/False、assertThrows、assertAll", "使用 @BeforeEach / @AfterEach 为每个测试准备干净的初始状态（fixture）", "使用 @ParameterizedTest 和 @CsvSource 让一个测试在多组数据上运行", "找出边界情况和出错情况（edge cases），并为它们编写测试", "解释测试覆盖率（line/branch coverage）和变异测试的思想", "读懂测试结果报告（绿色/红色），找出并修复错误"], "plan": ["编写单元测试"], "file": "19_Unit_test_yozish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "oyd", "title": "编写单元测试", "lead": "你的英雄在战斗中挨了120点伤害——结果HP变成了<b>−20</b>。玩家会立刻发现，而你必须赶在他们之前发现。今天你将在Java中用<b>JUnit 5</b>编写单元测试：<code>@Test</code>、断言、<code>@BeforeEach</code>、参数化测试和测试覆盖率（coverage）。你将在测试竞技场中猎杀“变异体”错误，并在浏览器中用Python构建自己的迷你测试框架。", "duration": "2课时（80分钟）", "goals": ["在 Maven 项目中引入 JUnit 5，并在 src/test/java 目录下创建测试类", "按 Arrange–Act–Assert（AAA）结构编写测试，并正确使用 assertEquals、assertTrue/False、assertThrows、assertAll", "使用 @BeforeEach / @AfterEach 为每个测试准备干净的初始状态（fixture）", "使用 @ParameterizedTest 和 @CsvSource 让一个测试在多组数据上运行", "找出边界情况和出错情况（edge cases），并为它们编写测试", "解释测试覆盖率（line/branch coverage）和变异测试的思想", "读懂测试结果报告（绿色/红色），找出并修复错误"], "plan": ["编写单元测试"], "file": "19_Unit_test_yozish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -669,16 +669,16 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="10 个术语"><script type="application/json">
   [
-   {"t":"Unit test","d":"程序中最小的部分 （通常是单个方法或类） 的自动检查代码，与其它不同. 它在几毫秒内运行并随时重复."},
-   {"t":"JUnit 5 (Jupiter)","d":"最受欢迎的Java测试框架. 模块包括： <b>提供平台</b> （启动人） <b>木星的时间</b> （新的 API： @Test， Assertions） 和 <b>复古的</b> （对于以前的 JUnit 4 测试）."},
-   {"t":"@Test","d":"Metodni test sifatida belgilovchi annotatsiya (<code>org.junit.jupiter.api.Test</code>). JUnit bunday metodlarni o‘zi topib, ishga tushiradi."},
-   {"t":"Assertion (tasdiq)","d":"Kutilgan va haqiqiy natijani solishtiruvchi metod: <code>assertEquals(kutilgan, haqiqiy)</code>. Shart bajarilmasa — <code>AssertionFailedError</code>, test qizaradi."},
-   {"t":"AAA","d":"Arrange  Act  Assert：做好 （创建一个对象），执行 （调用方法），验证 （检查结果）. 每个测试的经典结构."},
-   {"t":"@BeforeEach","d":"每个测试 <b>在此之前</b> 通常是创建一个新的实体，这样测试就不会相互影响."},
-   {"t":"@ParameterizedTest","d":"使用多个数据集运行一个测试方法. 来源： @ValueSource， @CsvSource， @MethodSource 等等"},
-   {"t":"边缘情况","d":"输入数据的边值为：0，1，最大，最大+1，一个负数，空行，null. 这里就是大多数错误所在的地方."},
-   {"t":"测试覆盖范围","d":"测试时运行代码的百分比，以线和分支为单位. 在Java中是 JaCoCo."},
-   {"t":"Mutatsion test","d":"在代码中故意添加一个小错误 （mutant），以检查测试是否可以抓住它.如果抓住了，则会发现  mutant 已被杀死.在Java中，这就是 PIT （pitest）."}
+   {"t":"Unit test","d":"独立于其他部分、自动检验程序最小单元（通常是一个方法或类）的代码。毫秒级运行，可任意次重复。"},
+   {"t":"JUnit 5 (Jupiter)","d":"Java 最流行的测试框架。模块：<b>Platform</b>（启动器）、<b>Jupiter</b>（新 API：@Test、Assertions）和 <b>Vintage</b>（用于旧的 JUnit 4 测试）。"},
+   {"t":"@Test","d":"将方法标记为测试的注解（<code>org.junit.jupiter.api.Test</code>）。JUnit 会自动找到并运行这类方法。"},
+   {"t":"Assertion (tasdiq)","d":"比较预期结果与实际结果的方法：<code>assertEquals(kutilgan, haqiqiy)</code>。条件不满足时抛出 <code>AssertionFailedError</code>，测试变红。"},
+   {"t":"AAA","d":"Arrange – Act – Assert：准备（创建对象）、执行（调用方法）、断言（检查结果）。每个测试的经典结构。"},
+   {"t":"@BeforeEach","d":"在每个测试<b>之前</b>运行的方法。通常创建一个新对象（fixture），使测试之间互不影响。"},
+   {"t":"@ParameterizedTest","d":"用多组数据运行同一个测试方法。数据源：@ValueSource、@CsvSource、@MethodSource 等。"},
+   {"t":"边界情况（edge case）","d":"输入数据的极端取值：0、1、最大值、最大值+1、负数、空字符串、null。大多数错误就藏在这里。"},
+   {"t":"测试覆盖率（coverage）","d":"表示运行测试时有多少百分比代码被执行的指标：按行（line）和分支（branch）统计。Java 中使用 JaCoCo。"},
+   {"t":"Mutatsion test","d":"故意在代码中植入小错误（“变异体”），检验测试能否发现。发现了就算“杀死”变异体。Java 中使用 PIT（pitest）。"}
   ]
   </script></div>
 </section>
@@ -755,11 +755,11 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">别把顺序搞反了！</span><p>在 JUnit 中，<b>先写期望值</b>，再写实际值：<code>assertEquals(100, q.getHp())</code>。写反了测试照样能运行，但失败时的提示会误导人：“expected: &lt;-20&gt; but was: &lt;0&gt;”——好像代码是对的、测试是错的。</p></div>
   <div class="w-tf" data-title="热身：5 个想法"><script type="application/json">
-  [{"s":"在 JUnit 5 中测试方法 <code>public</code> 现在，我们可以","a":false,"e":"在 JUnit 5 中，测试类和测试方法可以在包级 （没有修改器） 进行测试，但不能是私有."},
-   {"s":"<code>@BeforeEach</code> 这种方法只能在整个测试类中运行一次.","a":false,"e":"一次运行  @BeforeAll. @BeforeEach 在每一次测试之前重新运行."},
-   {"s":"测试应该是独立的，可以随意执行.","a":true,"e":"JUnit 不能保证测试的顺序.每个测试都会自行设置一个固定的状态 （fixture）."},
-   {"s":"如果代码中100%的行被测试了，那就没有错误.","a":false,"e":"表示行已启动，而不是检查结果正确.今天在竞技场上你会看到这一点."},
-   {"s":"<code>assertThrows</code> 返回一个已删除的异常对象，其消息也可以被检查.","a":true,"e":"<code>var e = assertThrows(...); assertEquals(\"…\", e.getMessage());</code>"}]
+  [{"s":"JUnit 5 中测试方法必须是 <code>public</code> 的。","a":false,"e":"JUnit 5 中测试类和测试方法都可以是包级（不写修饰符），只要不是 private。JUnit 4 要求 public。"},
+   {"s":"<code>@BeforeEach</code> 方法对整个测试类只执行一次。","a":false,"e":"只执行一次的是 @BeforeAll。@BeforeEach 在每个测试前都重新执行。"},
+   {"s":"测试之间不应相互依赖，应能以任意顺序运行。","a":true,"e":"JUnit 不保证测试顺序。每个测试自己准备所需状态（fixture）。"},
+   {"s":"如果测试覆盖了 100% 的代码行，代码就没有错误。","a":false,"e":"覆盖率只说明某行被执行过，不代表结果得到了正确检验。今天您将在竞技场中亲眼看到这一点。"},
+   {"s":"<code>assertThrows</code> 返回抛出的异常对象，还可以检查它的消息。","a":true,"e":"<code>var e = assertThrows(...); assertEquals(\"…\", e.getMessage());</code>"}]
   </script></div>
 </section>
 
@@ -1015,12 +1015,12 @@ org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
       [null,'}']
     ];
     var MUT=[
-      {id:'',n:'(mutantsiz, asl kod)'},
+      {id:'',n:'（无变异体，原始代码）'},
       {id:'M1',n:'M1: Math.max olib tashlangan (hp = hp - zarba)',q:'L4'},
-      {id:'M2',n:'M2: davolash doim to‘liq (hp = maxHp)',q:'L10'},
-      {id:'M3',n:'M3： 死亡没有治疗检查已关闭',q:'L9'},
-      {id:'M4',n:'M4： 负冲击检查已关闭',q:'L2'},
-      {id:'M5',n:'M5: zarba &lt; 0 o‘rniga zarba &lt;= 0',q:'L2'}
+      {id:'M2',n:'M2：治疗总是回满（hp = maxHp）',q:'L10'},
+      {id:'M3',n:'M3：删除了“死者不能治疗”的检查',q:'L9'},
+      {id:'M4',n:'M4：删除了负数伤害检查',q:'L2'},
+      {id:'M5',n:'M5：将 伤害 &lt; 0 改为 伤害 &lt;= 0',q:'L2'}
     ];
     // Qahramon modeli: mutant va qamrov yozuvi bilan
     function Q(m,cov){
@@ -1043,9 +1043,9 @@ org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
       return o;
     }
     function eq(k,h){ if(k!==h) throw {fail:'expected: &lt;'+k+'&gt; but was: &lt;'+h+'&gt;'}; }
-    function thr(f){ try{f();}catch(e){ if(e.tur) return; throw e; } throw {fail:'预计非法的参数Exception被抛出，但没有任何东西被抛出.'}; }
+    function thr(f){ try{f();}catch(e){ if(e.tur) return; throw e; } throw {fail:'Expected IllegalArgumentException to be thrown, but nothing was thrown.'}; }
     var T=[
-      {n:'yangiQahramonToliqHp',d:'yangi qahramon: hp == 100',f:function(q){eq(100,q.hp);}},
+      {n:'yangiQahramonToliqHp',d:'新英雄：hp == 100',f:function(q){eq(100,q.hp);}},
       {n:'zarbaHpniKamaytiradi',d:'zarbaOl(30) → hp == 70',f:function(q){q.zarba(30);eq(70,q.hp);}},
       {n:'hpManfiyBolmaydi',d:'zarbaOl(120) → hp == 0',f:function(q){q.zarba(120);eq(0,q.hp);}},
       {n:'manfiyZarbaXatoBeradi',d:'zarbaOl(-5) → IllegalArgumentException',f:function(q){thr(function(){q.zarba(-5);});}},
@@ -1079,22 +1079,22 @@ org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
     }
     w.querySelector('.a19-run').addEventListener('click',function(){
       var ts=tanlangan(), bar=w.querySelector('.a19-bar'), rows=w.querySelector('.a19-rows');
-      if(!ts.length){ bar.className='a19-bar'; bar.textContent='选择至少一个测试'; rows.innerHTML=''; return; }
+      if(!ts.length){ bar.className='a19-bar'; bar.textContent='请至少选择一个测试'; rows.innerHTML=''; return; }
       var r=yugur(ts,sel.value), f=r.res.filter(function(x){return !x.ok;}).length;
       bar.className='a19-bar '+(f?'bad':'ok');
       bar.textContent=f?('✗ Tests failed: '+f+', passed: '+(ts.length-f)+' of '+ts.length+' tests'):('✓ Tests passed: '+ts.length+' of '+ts.length+' tests');
       rows.innerHTML='<div>▾ QahramonTest</div>'+r.res.map(function(x){ return '<div class="'+(x.ok?'p':'f')+'">&nbsp;&nbsp;'+(x.ok?'✓ ':'✗ ')+x.t.n+'()</div>'+(x.ok?'':'<small>'+x.msg+'</small>'); }).join('');
-      chiz(r.cov); w.querySelector('.a19-cov').innerHTML=covMatn(r.cov)+(sel.value?'':'<br><span style="color:var(--text-2)">绿色的已经完成，红色的还没有测试过，黄色的只测试了条件的一个链.</span>');
+      chiz(r.cov); w.querySelector('.a19-cov').innerHTML=covMatn(r.cov)+(sel.value?'':'<br><span style="color:var(--text-2)">绿色 —— 已执行，红色 —— 没有测试到达，黄色 —— 只测试了条件的一个分支。</span>');
     });
     w.querySelector('.a19-war').addEventListener('click',function(){
-      var ts=tanlangan(), box=w.querySelector('.a19-mt'); if(!ts.length){ box.innerHTML='<div>首先选择一个测试.</div>'; return; }
+      var ts=tanlangan(), box=w.querySelector('.a19-mt'); if(!ts.length){ box.innerHTML='<div>请先选择测试。</div>'; return; }
       var o=0, h=MUT.slice(1).map(function(m){
         var r=yugur(ts,m.id), qotil=r.res.filter(function(x){return !x.ok;}).map(function(x){return x.t.n;});
         if(qotil.length) o++;
-        return '<div class="'+(qotil.length?'k':'t')+'"><b>'+(qotil.length?'✓ o‘ldirildi':'✗ tirik qoldi')+'</b><br>'+m.n+(qotil.length?'<br><small>qotil: '+qotil[0]+'()</small>':'')+'</div>';
+        return '<div class="'+(qotil.length?'k':'t')+'"><b>'+(qotil.length?'✓ 已杀死':'✗ 存活')+'</b><br>'+m.n+(qotil.length?'<br><small>qotil: '+qotil[0]+'()</small>':'')+'</div>';
       });
       var asl=yugur(ts,''), cv=covMatn(asl.cov);
-      box.innerHTML='<div style="grid-column:1/-1"><b>Mutatsion ball: '+o+'/5</b> · '+cv+(o===5?' ，你的测试套件很强大！':(asl.cov.l.L10&&asl.cov.l.L3&&asl.cov.l.L8&&o<5?' 覆盖率很高，但有些突变物还活着：覆盖率≠质量！':''))+'</div>'+h.join('');
+      box.innerHTML='<div style="grid-column:1/-1"><b>Mutatsion ball: '+o+'/5</b> · '+cv+(o===5?' —— 很棒，您的测试套件很强！':(asl.cov.l.L10&&asl.cov.l.L3&&asl.cov.l.L8&&o<5?' —— 覆盖率很高，但仍有变异体存活：覆盖率 ≠ 质量！':''))+'</div>'+h.join('');
       chiz(asl.cov);
     });
     w.querySelector('.a19-all').addEventListener('click',function(){ tl.querySelectorAll('input').forEach(function(x){x.checked=true;}); });
@@ -1220,11 +1220,11 @@ ishga_tushir()
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"double’larni solishtirish","task":"<pre class=\"code\">@Test\nvoid summa() {\n    assertEquals(0.3, 0.1 + 0.2);\n}</pre>","predict":{"q":"Test natijasi?","o":["O‘tadi","Yiqiladi","Kompilyatsiya xatosi","Skipped"],"a":1},"result":"<code>expected: &lt;0.3&gt; but was: &lt;0.30000000000000004&gt;</code>","why":"0.1 va 0.2 ikkilik sanoq tizimida aniq ifodalanmaydi, yig‘indi 0.30000000000000004 bo‘ladi.","more":"double uchun delta bilan: <code>assertEquals(0.3, 0.1 + 0.2, 1e-9)</code>. Pul uchun esa umuman double emas — <code>long</code> (tiyinlarda) yoki <code>BigDecimal</code>."},
-   {"t":"@BeforeEach 有多少次？","task":"<pre class=\"code\">class T {\n    static int n = 0;\n    @BeforeEach void s() { n++; }\n    @Test void a() {}\n    @Test void b() {}\n    @Test void c() {}\n    @AfterAll static void oxir() { System.out.println(n); }\n}</pre>","predict":{"q":"Nima chiqadi?","o":["1","3","0","4"],"a":1},"result":"<code>3</code>","why":"@BeforeEach 在每次测试之前运行： 3 次测试  3 次.","more":"@ BeforeAll 则只运行一次 ，并且必须是静态的 （标准生命周期）."},
-   {"t":"Assert’siz test","task":"<pre class=\"code\">@Test\nvoid hpTekshir() {\n    Qahramon q = new Qahramon(\"Ali\", 100);\n    q.zarbaOl(500);\n    boolean ok = q.getHp() == 0;\n}</pre>","predict":{"q":"Agar zarbaOl xato ishlab, hp = -400 bo‘lsa, test…","o":["yiqiladi","o‘tadi (yashil)","Error beradi","o‘tkazib yuboriladi"],"a":1},"result":"测试时间 <b>绿色的</b> 这里是","why":"没有任何主张 <code>ok</code> 只有在有例外的情况下，JUnit才会失败.","more":"Bunday test — «yolg‘onchi qo‘riqchi». Har testda kamida bitta assert bo‘lsin: <code>assertEquals(0, q.getHp())</code>."},
-   {"t":"在 try/catch 中测试","task":"<pre class=\"code\">@Test\nvoid manfiyZarba() {\n    try {\n        q.zarbaOl(-5);\n    } catch (IllegalArgumentException e) {\n        assertEquals(\"Zarba manfiy...\", e.getMessage());\n    }\n}</pre>","predict":{"q":"假如代码中删除了检查，并且没有删除异常？","o":["Test yiqiladi","Test o‘tadi","Error","Kompilyatsiya xatosi"],"a":1},"result":"测试时间 <b>通过</b> 没有误差","why":"如果没有例外，catch块就无法运行，assert也无法执行. 测试会停止.","more":"正确的 <code>assertThrows</code>没有例外，它会写成\"预计...被扔掉，但什么都没有被扔掉."},
-   {"t":"一般静态状态","task":"<pre class=\"code\">class InventarTest {\n    static List&lt;String&gt; inv = new ArrayList&lt;&gt;();\n    @Test void qosh() { inv.add(\"qilich\"); assertEquals(1, inv.size()); }\n    @Test void bosh() { assertTrue(inv.isEmpty()); }\n}</pre>","predict":{"q":"Natija qanday?","o":["两者都会一直通过","结果取决于测试顺序","两者总是会崩","Kompilyatsiya xatosi"],"a":1},"result":"Agar <code>qosh</code> birinchi ishlasa — <code>bosh</code> yiqiladi; aks holda ikkalasi o‘tadi","why":"静态列表将会在测试之间进行测试 （平面测试）.","more":"Yechim: static emas, oddiy maydon va <code>@BeforeEach</code> da <code>inv = new ArrayList&lt;&gt;()</code>."}]
+  [{"t":"比较 double","task":"<pre class=\"code\">@Test\nvoid summa() {\n    assertEquals(0.3, 0.1 + 0.2);\n}</pre>","predict":{"q":"测试结果是什么？","o":["通过","Yiqiladi","编译错误","Skipped"],"a":1},"result":"<code>expected: &lt;0.3&gt; but was: &lt;0.30000000000000004&gt;</code>","why":"0.1 和 0.2 在二进制中无法精确表示，和为 0.30000000000000004。","more":"double 要带误差值（delta）比较：<code>assertEquals(0.3, 0.1 + 0.2, 1e-9)</code>。金额根本不要用 double —— 用 <code>long</code>（以分为单位）或 <code>BigDecimal</code>。"},
+   {"t":"@BeforeEach 执行几次？","task":"<pre class=\"code\">class T {\n    static int n = 0;\n    @BeforeEach void s() { n++; }\n    @Test void a() {}\n    @Test void b() {}\n    @Test void c() {}\n    @AfterAll static void oxir() { System.out.println(n); }\n}</pre>","predict":{"q":"输出什么？","o":["1","3","0","4"],"a":1},"result":"<code>3</code>","why":"@BeforeEach 在每个测试前执行：3 个测试 —— 3 次。","more":"而 @BeforeAll 只执行一次，且必须是 static（在默认生命周期下）。"},
+   {"t":"没有断言的测试","task":"<pre class=\"code\">@Test\nvoid hpTekshir() {\n    Qahramon q = new Qahramon(\"Ali\", 100);\n    q.zarbaOl(500);\n    boolean ok = q.getHp() == 0;\n}</pre>","predict":{"q":"如果 zarbaOl 有错、hp = -400，测试会……","o":["yiqiladi","通过（绿色）","报 Error","被跳过"],"a":1},"result":"测试为<b>绿色</b>","why":"完全没有断言 —— 变量 <code>ok</code> 只是被计算后丢弃。只有抛出异常时 JUnit 才会让测试失败。","more":"这样的测试是“说谎的哨兵”。每个测试至少要有一个断言：<code>assertEquals(0, q.getHp())</code>。"},
+   {"t":"try/catch 中的测试","task":"<pre class=\"code\">@Test\nvoid manfiyZarba() {\n    try {\n        q.zarbaOl(-5);\n    } catch (IllegalArgumentException e) {\n        assertEquals(\"Zarba manfiy...\", e.getMessage());\n    }\n}</pre>","predict":{"q":"如果删掉代码中的检查、根本不抛异常会怎样？","o":["测试失败","测试通过","Error","编译错误"],"a":1},"result":"测试<b>通过</b> —— 错误未被发现","why":"没有异常时 catch 块不执行，断言也不执行 —— 测试悄无声息地结束。","more":"正确做法是用 <code>assertThrows</code>：如果没有异常，它会以 “Expected … to be thrown, but nothing was thrown.” 让测试失败。"},
+   {"t":"共享的 static 状态","task":"<pre class=\"code\">class InventarTest {\n    static List&lt;String&gt; inv = new ArrayList&lt;&gt;();\n    @Test void qosh() { inv.add(\"qilich\"); assertEquals(1, inv.size()); }\n    @Test void bosh() { assertTrue(inv.isEmpty()); }\n}</pre>","predict":{"q":"Natija qanday?","o":["两个总是通过","结果取决于测试顺序","两个总是失败","编译错误"],"a":1},"result":"若 <code>qosh</code> 先运行，<code>bosh</code> 失败；否则两个都通过","why":"static 列表在测试之间共享 —— 测试变得相互依赖（“flaky” 不稳定测试）。","more":"解决办法：用普通的非 static 字段，并在 <code>@BeforeEach</code> 中写 <code>inv = new ArrayList&lt;&gt;()</code>。"}]
   </script></div>
   <div class="w-order" data-title="还原 AAA 顺序" data-desc="把“从钱包取款”测试的代码行排成正确顺序。"><script type="application/json">
   ["@Test","void yechishBalansniKamaytiradi() {","    Hamyon h = new Hamyon();          // Arrange","    h.toldir(50_000);                  // Arrange","    h.yech(20_000);                    // Act","    assertEquals(30_000, h.getBalans()); // Assert","}"]
@@ -2020,11 +2020,11 @@ else:
     <div><span class="e">:ik-server:</span><b>CI（GitHub Actions）</b>下一次实验课你会看到：每次push后都会自动运行<code>mvn test</code>，测试为红色的代码不会合并到主分支。</div>
   </div>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"<code>assertEquals(0, q.getHp())</code> yiqilib, hisobotda «expected: &lt;0&gt; but was: &lt;-20&gt;» chiqdi. Bu nimani bildiradi?","o":["代码应该返回0，但它返回了-20","测试错误预期0","Kompilyatsiya xatosi","错过了测试"],"a":0,"e":"第一个参数是预期值，第二个参数是代码的实际结果."},
-   {"q":"在每次测试之前 <code>Qahramon</code> 创建一个对象的注释是什么？","o":["@BeforeEach","@BeforeAll","@Test","@AfterEach"],"a":0,"e":"@BeforeEach har bir test oldidan; @BeforeAll — bir marta, static."},
-   {"q":"在负参数的方法 <code>IllegalArgumentException</code> 如何检查它是否发射？","o":["<code>assertThrows(IllegalArgumentException.class, () -&gt; q.zarbaOl(-5))</code>","<code>assertEquals(IllegalArgumentException, q.zarbaOl(-5))</code>","<code>try { q.zarbaOl(-5); } catch (Exception e) {}</code>","<code>assertFalse(q.zarbaOl(-5))</code>"],"a":0,"e":"assertThrows 如果没有异常，或者是其他类型的异常，则会抛弃测试并返回异常."},
-   {"q":"<code>@ParameterizedTest</code> + 5 行 的 <code>@CsvSource</code> 还有3个简单的 <code>@Test</code>. 报告中有多少次测试？","o":["8","4","5","1"],"a":0,"e":"Parametrlangan testning har bir qatori alohida test: 5 + 3 = 8."},
-   {"q":"Testlar kodning 100% qatorini qamraydi, lekin mutant (<code>&lt;</code> → <code>&lt;=</code>) tirik qoldi. Nima qilish kerak?","o":["在边值 （例如 0） 中添加测试","100%  不需要其他任何东西","Mutantni o‘chirish","将assertTrue替换为assertEquals"],"a":0,"e":"&lt; va &lt;= faqat chegaraviy qiymatda farq qiladi — aynan shu qiymatni tekshiruvchi test kerak."}]
+  [{"q":"<code>assertEquals(0, q.getHp())</code> 失败，报告显示 “expected: &lt;0&gt; but was: &lt;-20&gt;”。这说明什么？","o":["代码本应返回 0，实际返回 −20","测试错误地预期了 0","编译错误","测试被跳过"],"a":0,"e":"第一个参数是预期值，第二个是代码的实际结果。"},
+   {"q":"要在每个测试前创建新的 <code>Qahramon</code> 对象，应使用哪个注解？","o":["@BeforeEach","@BeforeAll","@Test","@AfterEach"],"a":0,"e":"@BeforeEach —— 每个测试前执行；@BeforeAll —— 执行一次，须为 static。"},
+   {"q":"如何检验方法在传入负数参数时抛出 <code>IllegalArgumentException</code>？","o":["<code>assertThrows(IllegalArgumentException.class, () -&gt; q.zarbaOl(-5))</code>","<code>assertEquals(IllegalArgumentException, q.zarbaOl(-5))</code>","<code>try { q.zarbaOl(-5); } catch (Exception e) {}</code>","<code>assertFalse(q.zarbaOl(-5))</code>"],"a":0,"e":"如果没有异常或类型不符，assertThrows 会让测试失败；成功时返回异常对象。"},
+   {"q":"<code>@ParameterizedTest</code> + 5 行 <code>@CsvSource</code>，另有 3 个普通 <code>@Test</code>。报告中的 “Tests run” 是多少？","o":["8","4","5","1"],"a":0,"e":"参数化测试的每一行都是一个独立测试：5 + 3 = 8。"},
+   {"q":"测试覆盖了 100% 代码行，但变异体（<code>&lt;</code> → <code>&lt;=</code>）存活了。应该怎么办？","o":["为边界值（例如恰好为 0）添加测试","覆盖率 100% —— 无需其他","删除变异体","把 assertTrue 换成 assertEquals"],"a":0,"e":"&lt; 与 &lt;= 只在边界值上不同 —— 需要专门检验该值的测试。"}]
   </script></div>
 </section>
 
@@ -2054,18 +2054,18 @@ else:
     <li>选做（+加分）：使用 PIT 生成变异测试报告。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["BankHisobi: toldir, yech, otkaz, foiz qo‘shish; minus balans va limitlar uchun testlar.",
-   "Savat (onlayn do‘kon): mahsulot qo‘shish/o‘chirish, miqdor, promokod, jami summa; bo‘sh savat va manfiy miqdor holatlari.",
-   "图书馆的书租金：交付，退还，延误罚款 （按日数），限额为3本.",
-   "英雄和战斗：攻击，防守，关键打击 （通过随机种子来测试）.",
+  ["银行账户：存款、取款、转账、计息；为负余额和限额编写测试。",
+   "购物车（网店）：添加/删除商品、数量、优惠码、总金额；空购物车和负数量的情况。",
+   "图书借阅：借出、归还、逾期罚款（按天）、限借 3 本。",
+   "英雄与战斗：攻击、防御、暴击（通过 Random 种子控制随机性来测试）。",
    "Taymer / Pomodoro: boshlash, pauza, davom, tugash; vaqtni Clock orqali soxtalashtirib testlash.",
-   "密码检查：长度，大小写，数字，特殊符号，禁止单词的测试.",
-   "矩阵类别：加法，乘法，转换，如果尺寸不匹配的话.",
-   "排队 （电子排队系统）：排队，接电话，VIP优先级，空排名.",
-   "分数 （Fraction）：减小，加上，除法，分母 0  除外， equals/hashCode.",
-   "停车场：入住/退出时间付费，夜间票价，完全停车场状态.",
-   "学生评分：加成绩，平均，转入GPA （边界分为55/71/86）.",
-   "货币转换器：汇率表，圆形 （BigDecimal），未知货币例外."]
+   "密码校验器：长度、大小写字母、数字、特殊字符、禁用词 —— 参数化测试。",
+   "矩阵类：加法、乘法、转置，尺寸不匹配时抛异常。",
+   "排队（电子叫号系统）：取号、叫号、VIP 优先、从空队列叫号。",
+   "分数（Fraction）：约分、加法、除法、分母为 0 抛异常、equals/hashCode。",
+   "停车场：按进出时间计费、夜间费率、车位已满状态。",
+   "学生评分：添加成绩、平均分、换算为 GPA（边界分数 55/71/86）。",
+   "货币换算器：汇率表、舍入（BigDecimal）、未知币种抛异常。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -2263,7 +2263,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -2277,7 +2277,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -2409,7 +2409,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

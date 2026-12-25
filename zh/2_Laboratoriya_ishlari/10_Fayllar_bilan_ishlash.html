@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/10_Fayllar_bilan_ishlash.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "oyd", "title": "文件操作", "lead": "即使关掉游戏再打开，你的英雄仍是7级，Telegram记得聊天记录，HEMIS不会丢失成绩。原因是数据不是存在内存中，而是保存在<b>文件</b>里。今天你将学习用Java现代的<code>java.nio.file</code> API（<code>Path</code>、<code>Files</code>）和经典的<code>BufferedReader</code>/<code>BufferedWriter</code>读写文件、捕获文件错误，在“文件指针”动画中查看<code>readLine()</code>的内部过程，并在浏览器中用Python的<code>open()</code>、<code>with</code>、<code>csv</code>和<code>io.StringIO</code>完成7个任务。", "duration": "2 个学时（80 分钟）", "goals": ["使用 Path 和 Files 类完成文件的创建、覆盖写入、末尾追加和完整读取", "在try-with-resources中使用BufferedReader.readLine()循环（null表示文件结束）和BufferedWriter.newLine()", "捕获 NoSuchFileException、IOException 等文件异常，并向用户给出易懂的提示", "解释文本编码（UTF-8）问题以及 Java 18 中的相关变化", "将 CSV 格式的数据写入文件，再读回并进行分析", "用Python的open()模式（r、w、a、x）、with、csv、json和io.StringIO完成文件任务"], "plan": ["文件操作"], "file": "10_Fayllar_bilan_ishlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "oyd", "title": "文件操作", "lead": "即使关掉游戏再打开，你的英雄仍是7级，Telegram记得聊天记录，HEMIS不会丢失成绩。原因是数据不是存在内存中，而是保存在<b>文件</b>里。今天你将学习用Java现代的<code>java.nio.file</code> API（<code>Path</code>、<code>Files</code>）和经典的<code>BufferedReader</code>/<code>BufferedWriter</code>读写文件、捕获文件错误，在“文件指针”动画中查看<code>readLine()</code>的内部过程，并在浏览器中用Python的<code>open()</code>、<code>with</code>、<code>csv</code>和<code>io.StringIO</code>完成7个任务。", "duration": "2课时（80分钟）", "goals": ["使用 Path 和 Files 类完成文件的创建、覆盖写入、末尾追加和完整读取", "在try-with-resources中使用BufferedReader.readLine()循环（null表示文件结束）和BufferedWriter.newLine()", "捕获 NoSuchFileException、IOException 等文件异常，并向用户给出易懂的提示", "解释文本编码（UTF-8）问题以及 Java 18 中的相关变化", "将 CSV 格式的数据写入文件，再读回并进行分析", "用Python的open()模式（r、w、a、x）、with、csv、json和io.StringIO完成文件任务"], "plan": ["文件操作"], "file": "10_Fayllar_bilan_ishlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Path","d":"<code>java.nio.file.Path</code> — fayl yoki papka manzili: <code>Path.of(\"saves\", \"slot1.txt\")</code>. O‘zi faylni ochmaydi, faqat yo‘lni ifodalaydi."},
-   {"t":"Files","d":"<code>java.nio.file.Files</code> — fayllar ustida static metodlar: <code>readString</code>, <code>readAllLines</code>, <code>writeString</code>, <code>write</code>, <code>exists</code>, <code>size</code>, <code>delete</code>, <code>newBufferedReader</code>…"},
-   {"t":"BufferedReader","d":"Faylni bloklab (bufer bilan) o‘qiydi. <code>readLine()</code> navbatdagi qatorni yangi qator belgisisiz qaytaradi, fayl tugasa — <code>null</code>."},
-   {"t":"BufferedWriter","d":"Bufer orqali yozadi: <code>write(\"...\")</code>, <code>newLine()</code>. Ma’lumot diskka <code>flush()</code> yoki <code>close()</code> paytida tushadi."},
-   {"t":"Kodirovka (charset)","d":"将符号转换为字节的规则. 全局标准 <b>UTF-8 字体</b>o，sh和ʼ也会被保存为正确的."},
-   {"t":"StandardOpenOption","d":"文件打开模式： <code>CREATE</code>, <code>APPEND</code> （补充到最后） <code>TRUNCATE_EXISTING</code> （修改） 的 <code>CREATE_NEW</code> （仅限新增）"},
-   {"t":"相对和绝对路径","d":"<code>save.txt</code> — joriy papkaga nisbatan; <code>C:\\Users\\Aziz\\save.txt</code> yoki <code>/home/aziz/save.txt</code> — mutlaq. <code>path.toAbsolutePath()</code>."},
-   {"t":"CSV","d":"逗号分隔值：每个行是的，每列以小数点 （或点点） 分离. Excel 也可以打开它."}
+   {"t":"Path","d":"<code>java.nio.file.Path</code> —— 文件或文件夹的地址：<code>Path.of(\"saves\", \"slot1.txt\")</code>。它本身不打开文件，只表示路径。"},
+   {"t":"Files","d":"<code>java.nio.file.Files</code> —— 操作文件的静态方法：<code>readString</code>、<code>readAllLines</code>、<code>writeString</code>、<code>write</code>、<code>exists</code>、<code>size</code>、<code>delete</code>、<code>newBufferedReader</code>……"},
+   {"t":"BufferedReader","d":"按块（带缓冲）读取文件。<code>readLine()</code> 返回下一行（不含换行符），文件结束时返回 <code>null</code>。"},
+   {"t":"BufferedWriter","d":"通过缓冲区写入：<code>write(\"...\")</code>、<code>newLine()</code>。数据在 <code>flush()</code> 或 <code>close()</code> 时写入磁盘。"},
+   {"t":"Kodirovka (charset)","d":"将字符转换为字节的规则。通用标准是 <b>UTF-8</b>：“o‘”“sh”“’” 也能正确保存。"},
+   {"t":"StandardOpenOption","d":"文件打开模式：<code>CREATE</code>、<code>APPEND</code>（追加到末尾）、<code>TRUNCATE_EXISTING</code>（清空后写入）、<code>CREATE_NEW</code>（仅新建）。"},
+   {"t":"相对路径与绝对路径","d":"<code>save.txt</code> —— 相对于当前文件夹；<code>C:\\Users\\Aziz\\save.txt</code> 或 <code>/home/aziz/save.txt</code> —— 绝对路径。<code>path.toAbsolutePath()</code>。"},
+   {"t":"CSV","d":"Comma-Separated Values：文本文件，每行是一条记录，列以逗号（或分号）分隔。Excel 也能打开。"}
   ]
   </script></div>
 </section>
@@ -720,10 +720,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">编码：明确指定 UTF-8</span><p><code>Files</code> 类的方法默认<b>始终使用 UTF-8</b>。而旧的 <code>FileReader</code>/<code>FileWriter</code> 在 Java 17 及以前（包括 17）使用操作系统的默认编码——在 Windows 上往往不是 UTF-8，«o‘» 这类字符可能出现乱码。从 Java 18（JEP 400）起，默认编码在所有平台上都是 UTF-8。可靠的做法：<code>new FileReader(f, StandardCharsets.UTF_8)</code> 或使用 <code>Files</code> 的方法。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"<code>Path.of(\"save.txt\")</code> yozilishi bilan disk’da fayl yaratiladi.","a":false,"e":"Path — faqat manzil. Faylni <code>Files.writeString</code>, <code>Files.createFile</code> kabi metodlar yaratadi."},
-   {"s":"<code>readLine()</code> fayl oxirida bo‘sh satr <code>\"\"</code> qaytaradi.","a":false,"e":"在文件末尾 <code>null</code>空行表示文件中确实有空行."},
-   {"s":"<code>Files.writeString(p, s)</code> fayl mavjud bo‘lsa, uni tozalab qayta yozadi.","a":true,"e":"按键CREATE + TRUNCATE_EXISTING + WRITE. 在底部添加APPEND时，请输入"},
-   {"s":"Mavjud bo‘lmagan faylni <code>Files.readAllLines</code> bilan o‘qisa, <code>NoSuchFileException</code> otiladi.","a":true,"e":"它是IOException的继承者 （checked），所以需要catch或throws."}]
+  [{"s":"只要写下 <code>Path.of(\"save.txt\")</code>，磁盘上就会创建文件。","a":false,"e":"Path 只是地址。文件由 <code>Files.writeString</code>、<code>Files.createFile</code> 等方法创建。"},
+   {"s":"<code>readLine()</code> 在文件末尾返回空字符串 <code>\"\"</code>。","a":false,"e":"文件末尾返回 <code>null</code>。空字符串表示文件中确实有一个空行。"},
+   {"s":"如果文件已存在，<code>Files.writeString(p, s)</code> 会清空后重新写入。","a":true,"e":"默认是 CREATE + TRUNCATE_EXISTING + WRITE。要追加到末尾，请传入 APPEND。"},
+   {"s":"用 <code>Files.readAllLines</code> 读取不存在的文件会抛出 <code>NoSuchFileException</code>。","a":true,"e":"它是 IOException 的子类（checked），因此需要 catch 或 throws。"}]
   </script></div>
 </section>
 
@@ -856,7 +856,7 @@ Fayl topilmadi: yoq.txt</pre></div>
   (function(){
     var w=document.getElementById('a10-fp'); if(!w) return;
     var F=["Ajdarni top\nSandiqni och\nQishloqqa qayt\n","Kirish\n\nXulosa\n","Qilich\nQalqon","" ];
-    var NOTE=["Har bir qator ↵ bilan tugaydi — Files.write shunday yozadi.","2-qator bo‘sh: readLine() uni \"\" (bo‘sh satr) sifatida qaytaradi — bu null EMAS!","Oxirgi qatordan keyin ↵ yo‘q, lekin readLine() baribir \"Qalqon\" ni qaytaradi.","Bo‘sh fayl: birinchi readLine() darhol null qaytaradi, sikl bir marta ham aylanmaydi."];
+    var NOTE=["每一行都以 ↵ 结尾 —— Files.write 就是这样写的。","第 2 行是空行：readLine() 将其返回为 \"\"（空字符串）—— 这不是 null！","最后一行后没有 ↵，但 readLine() 仍会返回 \"Qalqon\"。","空文件：第一次 readLine() 立即返回 null，循环一次也不执行。"];
     var s, pos, busy=false, cnt=0;
     function q(x){ return w.querySelector(x); }
     function open_(){ s=F[+q('.fp-sel').value]; pos=0; q('.fp-log').innerHTML=''; log('BufferedReader r = Files.newBufferedReader(Path.of(...));'); q('.fp-info').textContent=NOTE[+q('.fp-sel').value]; draw(); }
@@ -882,7 +882,7 @@ Fayl topilmadi: yoq.txt</pre></div>
     q('.fp-sel').addEventListener('change',function(){ if(!busy) open_(); });
     q('.fp-all').addEventListener('click',function(){
       if(busy) return; open_(); busy=true; var n=0;
-      (function step(){ var t=rl(); if(t===null){ log('Jami: '+n+' 已结束行循环'); busy=false; cnt++; if(window.KG && cnt>=4) window.KG.setScore('a10-fp',1,1,'Fayl ko‘rsatkichi'); return; } n++; log('  '+n+': '+t); setTimeout(step,650); })();
+      (function step(){ var t=rl(); if(t===null){ log('Jami: '+n+' 行 —— 循环结束'); busy=false; cnt++; if(window.KG && cnt>=4) window.KG.setScore('a10-fp',1,1,'文件指针'); return; } n++; log('  '+n+': '+t); setTimeout(step,650); })();
     });
     open_();
   })();
@@ -955,10 +955,10 @@ print(open(yol, encoding="utf-8").read())
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"在没有APPEND的情况下重写","task":"<pre class=\"code\">Path p = Path.of(\"log.txt\");\nFiles.writeString(p, \"birinchi\\n\");\nFiles.writeString(p, \"ikkinchi\\n\");\nSystem.out.println(Files.readAllLines(p));</pre>","predict":{"q":"Natija?","o":["[birinchi, ikkinchi]","[ikkinchi]","[birinchi]","错误： 文件项目"],"a":1},"result":"<code>[ikkinchi]</code>","why":"Ikkinchi writeString faylni tozalab qayta yozdi (TRUNCATE_EXISTING). Saqlab qolish uchun StandardOpenOption.APPEND kerak."},
-   {"t":"close() unutilsa","task":"<pre class=\"code\">BufferedWriter w = Files.newBufferedWriter(Path.of(\"a.txt\"));\nw.write(\"Salom\");\n// w.close() yo'q, dastur shu yerda tugadi\n// keyin a.txt hajmi?</pre>","predict":{"q":"a.txt da nima bo‘ladi?","o":["Salom","空的文件 （0 字节）","根本无法创建文件","Xato chiqadi"],"a":1},"result":"通常情况下 <b>空的文件</b>","why":"Fayl ochilishi bilan yaratildi, lekin «Salom» buferda qoldi: flush()/close() chaqirilmadi va JVM tugashida bufer avtomatik bo‘shatilmaydi. try-with-resources aynan shu xatodan saqlaydi."},
-   {"t":"readAllLines和最后一个空行","task":"<pre class=\"code\">Files.writeString(p, \"a\\nb\\n\\n\");\nSystem.out.println(Files.readAllLines(p).size());</pre>","predict":{"q":"Nechta qator?","o":["2","3","4","错误"],"a":1},"result":"<code>3</code> — <code>[a, b, ]</code>","why":"文本ab：行是a，b和空白的.最后一个后没有新行的开头."},
-   {"t":"相对路线指向哪里？","task":"<pre class=\"code\">Files.writeString(Path.of(\"natija.txt\"), \"OK\");</pre>","predict":{"q":"文件在哪里出现？","o":["始终在文件中","在当前运行Java文件 （IntelliJ中的项目文件）","Main.java turgan papkada, har doim","C:\\ diskning ildizida"],"a":1},"result":"Joriy ishchi papkada (<code>System.getProperty(\"user.dir\")</code>)","why":"相对路径是与当前工作文件相比计算的. IntelliJ IDEA 默认地从项目文件中启动."}]
+  [{"t":"不带 APPEND 写两次","task":"<pre class=\"code\">Path p = Path.of(\"log.txt\");\nFiles.writeString(p, \"birinchi\\n\");\nFiles.writeString(p, \"ikkinchi\\n\");\nSystem.out.println(Files.readAllLines(p));</pre>","predict":{"q":"Natija?","o":["[birinchi, ikkinchi]","[ikkinchi]","[birinchi]","错误：文件被占用"],"a":1},"result":"<code>[ikkinchi]</code>","why":"第二次 writeString 清空文件后重新写入（TRUNCATE_EXISTING）。要保留内容，需要 StandardOpenOption.APPEND。"},
+   {"t":"close() unutilsa","task":"<pre class=\"code\">BufferedWriter w = Files.newBufferedWriter(Path.of(\"a.txt\"));\nw.write(\"Salom\");\n// 没有 w.close()，程序到此结束\n// 那么 a.txt 的大小是多少？</pre>","predict":{"q":"a.txt 中会有什么？","o":["Salom","空文件（0 字节）","文件根本不会创建","会报错"],"a":1},"result":"通常是一个<b>空文件</b>","why":"文件在打开时已创建，但 “Salom” 留在缓冲区里：没有调用 flush()/close()，JVM 退出时也不会自动刷新缓冲区。try-with-resources 正是用来防止这种错误。"},
+   {"t":"readAllLines 与末尾空行","task":"<pre class=\"code\">Files.writeString(p, \"a\\nb\\n\\n\");\nSystem.out.println(Files.readAllLines(p).size());</pre>","predict":{"q":"多少行？","o":["2","3","4","错误"],"a":1},"result":"<code>3</code> — <code>[a, b, ]</code>","why":"文本 “a↵b↵↵”：各行为 “a”、“b” 和空行 “”。最后一个 ↵ 之后不再开始新行。"},
+   {"t":"相对路径会写到哪里？","task":"<pre class=\"code\">Files.writeString(Path.of(\"natija.txt\"), \"OK\");</pre>","predict":{"q":"文件会出现在哪里？","o":["总是在“文档”文件夹中","在启动 Java 程序的当前文件夹中（IntelliJ 中为项目文件夹）","总是在 Main.java 所在的文件夹中","在 C:\\ 盘的根目录"],"a":1},"result":"Joriy ishchi papkada (<code>System.getProperty(\"user.dir\")</code>)","why":"相对路径相对于当前工作目录计算。IntelliJ IDEA 默认从项目文件夹启动。"}]
   </script></div>
 </section>
 
@@ -1265,11 +1265,11 @@ while (s := input()) != "stop":
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在Java中，在文件末尾添加文本的正确调用是什么？","o":["<code>Files.writeString(p, s, StandardOpenOption.APPEND)</code>","<code>Files.writeString(p, s)</code>","<code>Files.readString(p, APPEND)</code>","<code>Path.of(p).append(s)</code>"],"a":0,"e":"在没有APPEND的情况下，writeString会对文件进行清除写入. （如果没有文件，请添加CREATE）"},
-   {"q":"<code>BufferedReader.readLine()</code> fayl tugaganda nima qaytaradi?","o":["null","\"\" (bo‘sh satr)","-1","EOFException otadi"],"a":0,"e":"-1 ni read() qaytaradi; readLine() — null."},
-   {"q":"Nega <code>Files.lines(p)</code> ni try-with-resources ichida ishlatish kerak?","o":["它会返回保持文件开放的缓慢流","否则是编译错误","它会删除文件","它只读取一个行"],"a":0,"e":"当流关闭时，文件也会被关闭."},
-   {"q":"Mavjud bo‘lmagan faylni <code>Files.readAllLines</code> o‘qisa qaysi istisno chiqadi?","o":["NoSuchFileException","NullPointerException","FileExistsException","ArrayIndexOutOfBoundsException"],"a":0,"e":"java.nio.file.NoSuchFileException — IOException vorisi."},
-   {"q":"在Python中使用Java <code>CREATE_NEW</code> 美国政府的反抗？","o":["<code>open(p, \"x\")</code>","<code>open(p, \"w\")</code>","<code>open(p, \"a\")</code>","<code>open(p, \"r+\")</code>"],"a":0,"e":"\"x\" — faqat yangi fayl; bor bo‘lsa FileExistsError."}]
+  [{"q":"Java 中哪个调用能正确地向文件末尾追加文本？","o":["<code>Files.writeString(p, s, StandardOpenOption.APPEND)</code>","<code>Files.writeString(p, s)</code>","<code>Files.readString(p, APPEND)</code>","<code>Path.of(p).append(s)</code>"],"a":0,"e":"不带 APPEND 时，writeString 会清空文件后写入。（若文件可能不存在，还要加上 CREATE。）"},
+   {"q":"文件结束时 <code>BufferedReader.readLine()</code> 返回什么？","o":["null","\"\"（空字符串）","-1","抛出 EOFException"],"a":0,"e":"返回 -1 的是 read()；readLine() 返回 null。"},
+   {"q":"为什么 <code>Files.lines(p)</code> 要在 try-with-resources 中使用？","o":["它返回一个保持文件打开的惰性流","否则会编译错误","它会删除文件","它只读取一行"],"a":0,"e":"Stream 关闭时，文件也随之关闭。"},
+   {"q":"用 <code>Files.readAllLines</code> 读取不存在的文件会抛出哪个异常？","o":["NoSuchFileException","NullPointerException","FileExistsException","ArrayIndexOutOfBoundsException"],"a":0,"e":"java.nio.file.NoSuchFileException — IOException vorisi."},
+   {"q":"Java 的 <code>CREATE_NEW</code> 模式在 Python 中的对应是什么？","o":["<code>open(p, \"x\")</code>","<code>open(p, \"w\")</code>","<code>open(p, \"a\")</code>","<code>open(p, \"r+\")</code>"],"a":0,"e":"\"x\" —— 仅限新文件；如果已存在则引发 FileExistsError。"}]
   </script></div>
 </section>
 
@@ -1291,18 +1291,18 @@ while (s := input()) != "stop":
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“File I/O 实践”</b>（4 学时）。按照分到的题目编写 Java 程序：把数据<b>写入 CSV 文件</b>（BufferedWriter），再<b>读回来</b>（BufferedReader 或 Files），以 <b>APPEND</b> 模式续写报告文件，并用 try-with-resources + catch 处理所有文件错误。用 Python 完成同样的工作。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Guruh jurnali: talabalar va baholar CSV; o‘rtacha ball va «a’lochilar.txt» hisoboti.",
-   "Do‘kon ombori: mahsulot,narx,soni; tugayotgan (soni &lt; 5) mahsulotlar ro‘yxati faylga.",
-   "RPG saqlash: qahramonlar CSV; eng kuchli 3 tasi «top.txt» ga, har saqlashda «log.txt» ga APPEND.",
-   "Kutubxona: kitob,muallif,yil; 2000-yildan keyingi kitoblar alohida faylga.",
-   "Kommunal to‘lovlar: oy,svet,gaz,suv; yillik jami va eng qimmat oy hisoboti.",
-   "Sport musobaqasi: ishtirokchi,natija (soniya); saralangan natijalar jadvali faylga.",
+  ["班级成绩册：学生和成绩存为 CSV；平均分以及 “a’lochilar.txt” 报告。",
+   "商店仓库：商品,价格,数量；将即将售罄（数量 &lt; 5）的商品列表写入文件。",
+   "RPG 存档：英雄存为 CSV；最强的 3 个写入 “top.txt”，每次存档向 “log.txt” APPEND。",
+   "图书馆：书名,作者,年份；2000 年以后的图书单独写入一个文件。",
+   "水电费：月份,电费,燃气费,水费；年度总额和费用最高月份的报告。",
+   "体育比赛：选手,成绩（秒）；将排序后的成绩表写入文件。",
    "Telegram eksport: vaqt,muallif,xabar; eng faol 3 muallif statistikasi.",
-   "Metro: bekat,yo‘lovchilar; eng gavjum bekat va jami yo‘lovchilar hisoboti.",
-   "Shaxsiy byudjet: sana,kategoriya,summa; kategoriyalar bo‘yicha jami (TreeMap) faylga.",
-   "Ob-havo: sana,harorat; o‘rtacha, min, max va sovuq kunlar (&lt; 0) soni.",
-   "Taksi safarlari: haydovchi,masofa,narx; har bir haydovchining jami daromadi.",
-   "Server logi: vaqt,daraja,xabar; faqat ERROR qatorlarini «xatolar.log» ga ajratish va sanash."]
+   "地铁：车站,乘客数；最繁忙车站和总乘客数的报告。",
+   "个人预算：日期,类别,金额；按类别汇总（TreeMap）写入文件。",
+   "天气：日期,温度；平均值、最小值、最大值以及寒冷天数（&lt; 0）。",
+   "出租车行程：司机,距离,价格；每位司机的总收入。",
+   "服务器日志：时间,级别,消息；仅把 ERROR 行提取到 “xatolar.log” 并计数。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1500,7 +1500,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1514,7 +1514,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1535,7 +1535,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1646,7 +1646,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

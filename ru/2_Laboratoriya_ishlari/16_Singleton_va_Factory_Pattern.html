@@ -695,14 +695,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Творческие паттерны","d":"Образцы GoF, управляющие процессом создания объекта: Singleton, Factory Method, Abstract Factory, Builder, Prototype."},
-   {"t":"Singleton","d":"Гарантирует наличие только одной копии класса и предоставляет ему глобальную точку доступа (getInstance)."},
-   {"t":"Private konstruktor","d":"Внешние <code>new</code> Только класс может создать копию."},
-   {"t":"Ленивая и жадная инициализация","d":"Lazy — nusxa birinchi so‘ralganda yaratiladi; eager — sinf yuklanganda darhol."},
-   {"t":"Состояние гонки (race condition)","d":"Два потока одновременно изменяют общую информацию, и результат зависит от последовательности выполнения."},
-   {"t":"Simple Factory","d":"Метод, который создает объект класса в зависимости от параметра и возвращает его как общий тип интерфейса. (Не включен в список GoF, но используется очень часто.)"},
-   {"t":"Factory Method","d":"Родитель объявляет абстрактный метод создания класса, а следующие классы решают, какой объект будет создан."},
-   {"t":"Reyestrli fabrika","d":"Название типа → словарь класса. Новый тип добавляется в список без изменения фабрики (принцип Open/Closed)."}
+   {"t":"Порождающие паттерны (creational patterns)","d":"Паттерны GoF, управляющие созданием объектов: Singleton, Factory Method, Abstract Factory, Builder, Prototype."},
+   {"t":"Singleton","d":"Гарантирует, что у класса только один экземпляр, и даёт к нему глобальную точку доступа (getInstance)."},
+   {"t":"Private konstruktor","d":"Запрещает <code>new</code> извне — экземпляр может создать только сам класс."},
+   {"t":"Ленивая (lazy) и жадная (eager) инициализация","d":"Lazy — экземпляр создаётся при первом запросе; eager — сразу при загрузке класса."},
+   {"t":"Состояние гонки (race condition)","d":"Два потока одновременно меняют общие данные, и результат зависит от порядка выполнения. В простом lazy Singleton может появиться два экземпляра."},
+   {"t":"Simple Factory","d":"Метод, создающий объект нужного класса по параметру и возвращающий его как тип общего интерфейса. (В списке GoF его нет, но используется очень часто.)"},
+   {"t":"Factory Method","d":"Родительский класс объявляет абстрактный метод создания, а какой объект создать — решают подклассы."},
+   {"t":"Reyestrli fabrika","d":"Словарь «имя типа → класс». Новый тип добавляется в реестр без изменения фабрики (принцип Open/Closed)."}
   ]
   </script></div>
 </section>
@@ -762,10 +762,10 @@ code{color:var(--accent)}
     <tr><td>Опасность</td><td>Скрытое глобальное состояние, трудно тестировать, многопоточность</td><td>Слишком много мелких классов, фабрика превращается в «божественный класс»</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Конструктор в синглетоне <code>private</code> Я не знаю.","a":true,"e":"В противном случае , где угодно <code>new</code> Если бы мы сделали копию, то могли бы сделать вторую."},
-   {"s":"Тип объекта, который будет создан в Factory Method, определяется классом-наследником.","a":true,"e":"Ота-класс объявляет только абстрактный метод, а оверрайд - наследники."},
-   {"s":"<code>getInstance()</code> metodi nostatik bo‘lishi kerak.","a":false,"e":"Копия должна быть вызвана , пока она еще не существует <code>static</code>."},
-   {"s":"Один из 23 образцов в книге Simple Factory GoF.","a":false,"e":"GoF’da Factory Method va Abstract Factory bor; Simple Factory — amaliyotdagi idioma."}]
+  [{"s":"В Singleton конструктор <code>private</code>.","a":true,"e":"Иначе в любом месте можно было бы сделать <code>new</code> и создать второй экземпляр."},
+   {"s":"В Factory Method тип создаваемого объекта определяет подкласс.","a":true,"e":"Родительский класс только объявляет абстрактный метод, а переопределения — в подклассах."},
+   {"s":"Метод <code>getInstance()</code> должен быть нестатическим.","a":false,"e":"Его нужно вызывать, пока экземпляра ещё нет, — значит, он <code>static</code>."},
+   {"s":"Simple Factory — один из 23 паттернов из книги GoF.","a":false,"e":"В GoF есть Factory Method и Abstract Factory; Simple Factory — практическая идиома."}]
   </script></div>
 </section>
 
@@ -890,10 +890,10 @@ en 30</pre></div>
     var vars=[], obs=[], sing=null, nq=0, ns=0;
     function adr(){ return '@'+(0x1b6d3586+Math.floor(Math.random()*0xfffff)).toString(16); }
     function chiz(yangi){
-      w.querySelector('.a16-st').innerHTML=vars.length?vars.map(function(v){return '<div class="v"><b>'+v.n+'</b> → '+v.a+'</div>';}).join(''):'<span style="color:var(--muted)">bo‘sh</span>';
-      w.querySelector('.a16-hp').innerHTML=obs.length?obs.map(function(o){ var k=vars.filter(function(v){return v.a===o.a;}).length; return '<span class="ob'+(o.s?' s':'')+(o.a===yangi?' yangi':'')+'">'+o.t+' '+o.a+'<br><small>havolalar: '+k+'</small></span>';}).join(''):'<span style="color:var(--muted)">bo‘sh</span>';
+      w.querySelector('.a16-st').innerHTML=vars.length?vars.map(function(v){return '<div class="v"><b>'+v.n+'</b> → '+v.a+'</div>';}).join(''):'<span style="color:var(--muted)">пусто</span>';
+      w.querySelector('.a16-hp').innerHTML=obs.length?obs.map(function(o){ var k=vars.filter(function(v){return v.a===o.a;}).length; return '<span class="ob'+(o.s?' s':'')+(o.a===yangi?' yangi':'')+'">'+o.t+' '+o.a+'<br><small>ссылки: '+k+'</small></span>';}).join(''):'<span style="color:var(--muted)">пусто</span>';
       var q=obs.filter(function(o){return !o.s;}).length;
-      w.querySelector('.a16-iz').textContent='Qilich obyektlari: '+q+' · OyinSozlamalari obyektlari: '+(sing?1:0)+(ns>1?' — '+ns+' ta o‘zgaruvchi, lekin obyekt bitta! s1 == s2 → true':'');
+      w.querySelector('.a16-iz').textContent='Qilich obyektlari: '+q+' · OyinSozlamalari obyektlari: '+(sing?1:0)+(ns>1?' — '+ns+' перем., а объект один! s1 == s2 → true':'');
     }
     w.querySelector('.a16-n').addEventListener('click',function(){ nq++; var a=adr(); obs.push({t:'Qilich',a:a}); vars.push({n:'q'+nq,a:a}); chiz(a); });
     w.querySelector('.a16-s').addEventListener('click',function(){ ns++; var y=null; if(!sing){ sing=adr(); obs.push({t:'OyinSozlamalari',a:sing,s:true}); y=sing; } vars.push({n:'s'+ns,a:sing}); chiz(y); });
@@ -922,8 +922,8 @@ en 30</pre></div>
   (function(){
     var w=document.getElementById('a16-race'); if(!w) return;
     var P={lazy:['if (instance == null) {','    instance = new Sozlamalar();','}','return instance;'],
-           sync:['synchronized: снятие замка','if (instance == null) {','    instance = new Sozlamalar();','}','return instance;  // qulf bo‘shaydi'],
-           hold:['return Holder.INSTANCE;  // JVM bir marta yaratadi']};
+           sync:['synchronized: захват блокировки','if (instance == null) {','    instance = new Sozlamalar();','}','return instance;  // блокировка освобождается'],
+           hold:['return Holder.INSTANCE;  // JVM создаёт один раз']};
     var m, inst, sana, qulf, T;
     function boshla(){ m=w.querySelector('.a16-m').value; inst=null; sana=0; qulf=null; T=[{pc:0,null_kordi:null,natija:null,blk:false},{pc:0,null_kordi:null,natija:null,blk:false}]; chiz(); w.querySelector('.a16-res').style.display='none'; }
     function yangi(){ sana++; inst='#'+sana; }
@@ -943,13 +943,13 @@ en 30</pre></div>
       }
       chiz();
       if(T[0].natija&&T[1].natija){ var r=w.querySelector('.a16-res'); r.style.display='block';
-        if(sana>1){ r.className='res bad a16-res'; r.textContent='✗ XATO: '+sana+' создано! T1 → '+T[0].natija+', T2 → '+T[1].natija+'. Ikkala oqim ham «instance == null» ni ko‘rib ulgurdi.'; }
-        else { r.className='res ok a16-res'; r.textContent='✓ Bitta nusxa: T1 → '+T[0].natija+', T2 → '+T[1].natija+'.'+(m==='lazy'?' На этот раз вам повезло Попробуйте другой порядок!':''); } }
+        if(sana>1){ r.className='res bad a16-res'; r.textContent='✗ ОШИБКА: '+sana+' экз. создано! T1 → '+T[0].natija+', T2 → '+T[1].natija+'. Ikkala oqim ham «instance == null» ni ko‘rib ulgurdi.'; }
+        else { r.className='res ok a16-res'; r.textContent='✓ Один экземпляр: T1 → '+T[0].natija+', T2 → '+T[1].natija+'.'+(m==='lazy'?' На этот раз вам повезло — попробуйте другой порядок!':''); } }
     }
     function kod(k){ var t=T[k], p=P[m]; return p.map(function(s,i){ var c=(!t.natija&&i===t.pc)?(t.blk?'blk':'on'):''; return '<span class="'+c+'">'+s.replace(/</g,'&lt;')+'</span>'; }).join(''); }
-    function hol(k){ var t=T[k]; return t.natija?'tugadi → '+t.natija:(t.blk?'БЛОКОВАННЫЙ: блокировка в другом потоке':(t.null_kordi===null?'':'instance == null ko‘rdi: '+t.null_kordi)); }
+    function hol(k){ var t=T[k]; return t.natija?'завершён → '+t.natija:(t.blk?'ЗАБЛОКИРОВАН: блокировка у другого потока':(t.null_kordi===null?'':'увидел instance == null: '+t.null_kordi)); }
     function chiz(){ w.querySelector('.a16-c1').innerHTML=kod(0); w.querySelector('.a16-c2').innerHTML=kod(1); w.querySelector('.a16-s1').textContent=hol(0); w.querySelector('.a16-s2').textContent=hol(1);
-      w.querySelector('.a16-sh').textContent='Umumiy holat: instance = '+(inst||'null')+' · yaratilgan nusxalar: '+sana+(m==='sync'?' · qulf: '+(qulf===null?'bo‘sh':'T'+(qulf+1)):''); }
+      w.querySelector('.a16-sh').textContent='Umumiy holat: instance = '+(inst||'null')+' · создано экземпляров: '+sana+(m==='sync'?' · блокировка: '+(qulf===null?'пусто':'T'+(qulf+1)):''); }
     w.querySelector('.a16-t1').addEventListener('click',function(){qadam(0);});
     w.querySelector('.a16-t2').addEventListener('click',function(){qadam(1);});
     w.querySelector('.a16-rr').addEventListener('click',boshla);
@@ -1113,10 +1113,10 @@ SehrliMinora().jangga(2)
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Private konstruktor","task":"<p><code>Main.java</code> ga <code>OyinSozlamalari x = new OyinSozlamalari();</code> qatorini qo‘shing.</p>","predict":{"q":"Nima bo‘ladi?","o":["Создание второй копии","Kompilyatsiya xatosi","Runtime’da NullPointerException","getInstance() avtomatik chaqiriladi"],"a":1},"result":"<code>error: OyinSozlamalari() has private access in OyinSozlamalari</code>","why":"private конструктор недоступен вне класса ошибка будет обнаружена на стадии компиляции.","more":"В Python нет такой защиты поэтому используется объект уровня __new__ или модуля."},
-   {"t":"Когда появится Эйгер Синглтон?","task":"<pre class=\"code\">class Logger {\n  static final Logger I = new Logger();\n  private Logger(){ System.out.println(\"Logger!\"); }\n  static void salom(){ System.out.println(\"salom\"); }\n}\n// main: Logger.salom();</pre>","predict":{"q":"Natija?","o":["salom","Logger! поздно привет","Привет, Логгер!","Hech narsa"],"a":1},"result":"<code>Logger!</code><br><code>salom</code>","why":"Statik metod chaqirilganda sinf initsializatsiya qilinadi va statik maydon (nusxa) yaratiladi — getInstance() chaqirilmagan bo‘lsa ham.","more":"Holder idiomasi aynan shuni oldini oladi: nusxa faqat getInstance() da yaratiladi."},
-   {"t":"Ловушка Python __ init__","task":"<pre class=\"code\">class S:\n    _i = None\n    def __new__(cls):\n        if cls._i is None:\n            cls._i = super().__new__(cls)\n        return cls._i\n    def __init__(self):\n        self.ovoz = 70\na = S(); a.ovoz = 30\nb = S()\nprint(a.ovoz)</pre>","predict":{"q":"Nima chiqadi?","o":["30","70","Ошибка","None"],"a":1},"result":"<code>70</code>","why":"<code>__new__</code> возвращает старый объект, но Python каждый раз <code>__init__</code> И он поднимает его до 70!","more":"Введите исходные значения только в __new__ при первом создании (или проверьте флагом)."},
-   {"t":"Фабрика и коммутатор","task":"<p><code>QahramonFactory.yarat(\"SEHRGAR\")</code> chaqirildi.</p>","predict":{"q":"Natija?","o":["IllegalArgumentException","Sehrgar obyekti","null","Kompilyatsiya xatosi"],"a":1},"result":"Sehrgar obyekti","why":"Fabrika kirishni <code>toLowerCase()</code> qiladi — bu ham fabrikaning afzalligi: normalizatsiya bitta joyda.","more":"Если бы не фабрика, то пришлось бы повторять это на каждом вызове."}]
+  [{"t":"Private konstruktor","task":"Добавьте в <p><code>Main.java</code> строку <code>OyinSozlamalari x = new OyinSozlamalari();</code>.</p>","predict":{"q":"Что произойдёт?","o":["Создастся второй экземпляр","Ошибка компиляции","NullPointerException в runtime","getInstance() вызовется автоматически"],"a":1},"result":"<code>error: OyinSozlamalari() has private access in OyinSozlamalari</code>","why":"К private-конструктору вне класса обратиться нельзя — ошибка ловится на этапе компиляции.","more":"В Python такой защиты нет — поэтому используют __new__ или объект уровня модуля."},
+   {"t":"Когда создаётся eager Singleton?","task":"<pre class=\"code\">class Logger {\n  static final Logger I = new Logger();\n  private Logger(){ System.out.println(\"Logger!\"); }\n  static void salom(){ System.out.println(\"salom\"); }\n}\n// main: Logger.salom();</pre>","predict":{"q":"Natija?","o":["salom","Logger!, затем salom","salom, затем Logger!","Ничего"],"a":1},"result":"<code>Logger!</code><br><code>salom</code>","why":"При вызове статического метода класс инициализируется и создаётся статическое поле (экземпляр) — даже если getInstance() не вызывался.","more":"Идиома Holder предотвращает именно это: экземпляр создаётся только в getInstance()."},
+   {"t":"Ловушка __init__ в Python","task":"<pre class=\"code\">class S:\n    _i = None\n    def __new__(cls):\n        if cls._i is None:\n            cls._i = super().__new__(cls)\n        return cls._i\n    def __init__(self):\n        self.ovoz = 70\na = S(); a.ovoz = 30\nb = S()\nprint(a.ovoz)</pre>","predict":{"q":"Что выведет?","o":["30","70","Ошибка","None"],"a":1},"result":"<code>70</code>","why":"<code>__new__</code> возвращает старый объект, но Python каждый раз вызывает и <code>__init__</code>, а он сбрасывает громкость до 70!","more":"Начальные значения задавайте только при первом создании — внутри __new__ (или проверяйте флагом)."},
+   {"t":"Фабрика и switch","task":"<p><code>QahramonFactory.yarat(\"SEHRGAR\")</code> chaqirildi.</p>","predict":{"q":"Natija?","o":["IllegalArgumentException","Объект волшебника","null","Ошибка компиляции"],"a":1},"result":"Объект волшебника","why":"Фабрика приводит вход к <code>toLowerCase()</code> — тоже преимущество фабрики: нормализация в одном месте.","more":"Без фабрики это пришлось бы повторять в каждом месте вызова."}]
   </script></div>
 </section>
 
@@ -1651,11 +1651,11 @@ print("Sozlama yagona:", Sozlama() is Sozlama())
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Каковы три обязательных элемента синглтона?","o":["private konstruktor, private static nusxa, public static getInstance()","public конструктор, статический экземпляр, конечный метод","abstract sinf, interfeys, getInstance()","частные поля, геттер и setter"],"a":0,"e":"Именно они гарантируют единственную копию."},
-   {"q":"Ленивый и безопасный для потоков вариант Синглтона без замка?","o":["Holder idiomasi","Oddiy lazy","Eager","публичная статическая область"],"a":0,"e":"Ichki statik sinf faqat birinchi murojaatda yuklanadi; JVM buni xavfsiz bajaradi."},
-   {"q":"Кто определяет тип объекта, который будет создан в Factory Method?","o":["Класс Creator преемник (конкретный)","Клиент с кодом new","Product interfeysi","JVM"],"a":0,"e":"Ота-класс объявляет абстрактный метод фабрики, наследники его отменяют."},
-   {"q":"Основное преимущество завода с реестром?","o":["При добавлении нового типа не требуется изменение заводского кода (OCP)","Tezroq ishlaydi","Singleton’ni almashtiradi","Не требуется интерфейс"],"a":0,"e":"Новая запись будет добавлена в словарь класса, только."},
-   {"q":"Где в Python безопасно задать исходное значение в синглетоне?","o":["В __new__, только при первом создании","__init__ ichida","__str__ ichida","Каждый раз в глобальной переменной"],"a":0,"e":"__init__ har S() chaqiruvida qayta ishlaydi va holatni tiklab yuboradi."}]
+  [{"q":"Какие три обязательных элемента у Singleton?","o":["private konstruktor, private static nusxa, public static getInstance()","public-конструктор, static-экземпляр, final-метод","abstract sinf, interfeys, getInstance()","private-поля, геттер и сеттер"],"a":0,"e":"Именно эти три гарантируют единственный экземпляр."},
+   {"q":"Вариант Singleton: ленивый, потокобезопасный и без блокировок?","o":["Holder idiomasi","Обычный lazy","Eager","public static поле"],"a":0,"e":"Вложенный статический класс загружается только при первом обращении; JVM делает это безопасно."},
+   {"q":"Кто определяет тип создаваемого объекта в паттерне Factory Method?","o":["Подкласс (конкретный) Creator","Клиентский код через new","Интерфейс Product","JVM"],"a":0,"e":"Родительский класс объявляет абстрактный фабричный метод, а подклассы переопределяют его."},
+   {"q":"Главное преимущество фабрики с реестром?","o":["При добавлении нового типа не нужно менять код фабрики (OCP)","Работает быстрее","Заменяет Singleton","Интерфейс не нужен"],"a":0,"e":"В словарь «тип → класс» добавляется новая запись, и всё."},
+   {"q":"Где в Singleton на Python безопасно задавать начальное значение?","o":["Внутри __new__, только при первом создании","__init__ ichida","__str__ ichida","Каждый раз в глобальной переменной"],"a":0,"e":"__init__ срабатывает при каждом вызове S() и сбрасывает состояние."}]
   </script></div>
 </section>
 
@@ -1677,7 +1677,7 @@ print("Sozlama yagona:", Sozlama() is Sozlama())
   <h2>Самостоятельная работа</h2>
   <p>Темы самостоятельной работы из программы дисциплины: <b>«Реализация паттерна Singleton»</b> и <b>«Реализация паттерна Factory»</b> (по 4 часа). По своему варианту на Java: (1) напишите Singleton двумя разными способами (например, holder и enum) и проведите многопоточную проверку (пусть 100 задач через <code>ExecutorService</code> вызывают <code>getInstance()</code>, посчитайте количество экземпляров); (2) напишите подходящий Factory (Simple или Factory Method); (3) начертите UML-диаграмму классов.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Bank tizimi: Singleton — tranzaksiyalar jurnali; Factory — hisob turlari (jamg‘arma, joriy, valyuta).","Taksi xizmati: Singleton — tarif sozlamalari; Factory — avtomobil sinfi (ekonom, komfort, biznes).","Kutubxona: Singleton — katalog; Factory — nashr turlari (kitob, jurnal, elektron kitob).","Onlayn do‘kon: Singleton — savat xizmati; Factory — to‘lov usullari (Payme, Click, karta).","Mobil o‘yin: Singleton — ovoz menejeri; Factory — dushmanlar (goblin, ork, ajdar).","Universitet: Singleton — HEMIS ulanishi; Factory — foydalanuvchi rollari (talaba, o‘qituvchi, dekanat).","Logistika: Singleton — marshrut keshi; Factory — transport (yuk mashinasi, kema, samolyot) — Factory Method bilan.","Restoran: Singleton — buyurtmalar navbati; Factory — taomlar (osh, lag‘mon, somsa).","Bildirishnomalar: Singleton — sozlamalar; Factory — kanal (SMS, e-mail, Telegram).","Fayl eksporti: Singleton — eksport jurnali; Factory — format (CSV, JSON, XML).","Smart-uy: Singleton — markaziy kontroller; Factory — qurilmalar (chiroq, konditsioner, eshik qulfi).","Shaxmat: Singleton — o‘yin taxtasi; Factory — figuralar (piyoda, ot, fil, rux, farzin, shoh)."]
+  ["Банковская система: Singleton — журнал транзакций; Factory — типы счетов (сберегательный, текущий, валютный).","Taksi xizmati: Singleton — tarif sozlamalari; Factory — avtomobil sinfi (ekonom, komfort, biznes).","Kutubxona: Singleton — katalog; Factory — nashr turlari (kitob, jurnal, elektron kitob).","Интернет-магазин: Singleton — сервис корзины; Factory — способы оплаты (Payme, Click, карта).","Мобильная игра: Singleton — менеджер звука; Factory — враги (гоблин, орк, дракон).","Университет: Singleton — подключение к HEMIS; Factory — роли пользователей (студент, преподаватель, деканат).","Логистика: Singleton — кэш маршрутов; Factory — транспорт (грузовик, корабль, самолёт) — через Factory Method.","Ресторан: Singleton — очередь заказов; Factory — блюда (плов, лагман, самса).","Уведомления: Singleton — настройки; Factory — канал (SMS, e-mail, Telegram).","Fayl eksporti: Singleton — eksport jurnali; Factory — format (CSV, JSON, XML).","Умный дом: Singleton — центральный контроллер; Factory — устройства (свет, кондиционер, дверной замок).","Шахматы: Singleton — игровая доска; Factory — фигуры (пешка, конь, слон, ладья, ферзь, король)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -2021,7 +2021,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

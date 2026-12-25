@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"abstract class","d":"Класс, в котором объект не может быть создан."},
-   {"t":"Abstrakt metod","d":"Tanasiz metod: <code>abstract double yuza();</code>. Aniq voris uni albatta amalga oshiradi."},
-   {"t":"Класс бетонный","d":"Класс, в котором реализованы все абстрактные методы создания объекта."},
-   {"t":"Промежуточный абстрактный класс","d":"Класс, который реализовал некоторые из абстрактных методов своего отца, но сам остался абстрактным."},
-   {"t":"Метод шаблона","d":"Ota sinfdagi final metod algoritm qadamlari tartibini belgilaydi; qadamlarning o‘zi abstrakt — vorislar yozadi."},
-   {"t":"Метод обводки (хук)","d":"Отцовский метод, реализованный по умолчанию в классе: наследник может отменить его, если захочет, а не хочет - нет."},
+   {"t":"abstract class","d":"Класс, объекты которого не создаются. Может иметь поля, конструктор, готовые и абстрактные методы."},
+   {"t":"Abstrakt metod","d":"Метод без тела: <code>abstract double yuza();</code>. Конкретный наследник обязательно его реализует."},
+   {"t":"Конкретный (concrete) класс","d":"Класс, в котором реализованы все абстрактные методы и можно создавать объекты."},
+   {"t":"Промежуточный абстрактный класс","d":"Класс, реализовавший часть абстрактных методов родителя, но сам оставшийся абстрактным."},
+   {"t":"Шаблонный метод (Template Method)","d":"final-метод в родительском классе задаёт порядок шагов алгоритма; сами шаги абстрактны — их пишут наследники."},
+   {"t":"Метод-хук (hook)","d":"Метод с реализацией по умолчанию в родительском классе: наследник переопределяет его по желанию."},
    {"t":"Anonim sinf","d":"Java: nomsiz voris sinfni joyida yaratish: <code>new Shakl() { double yuza() { … } }</code>."},
-   {"t":"ABC, @abstractmethod","d":"Абстрактные классы и методы в Python. Оставшийся объект класса создает абстрактный метод <code>TypeError</code>."}
+   {"t":"ABC, @abstractmethod","d":"Абстрактные классы и методы в Python. Попытка создать объект класса с нереализованными абстрактными методами — <code>TypeError</code>."}
   ]
   </script></div>
 </section>
@@ -729,10 +729,10 @@ code{color:var(--accent)}
     <tr><td>Abstrakt getter: <code>abstract int getOyoq();</code></td><td><code>@property</code> + <code>@abstractmethod</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Класс, не имеющий абстрактного метода, также может быть объявлен абстрактным.","a":true,"e":"Например, родительский класс, который содержит только общий код, но сам по себе не имеет значения."},
-   {"s":"Абстрактный метод может быть окончательным.","a":false,"e":"final запрещается, abstract обязательно."},
-   {"s":"Наследник абстрактного класса может быть также абстрактом.","a":true,"e":"Тогда он может не писать абстрактные методы своего отца обязанность переходит к следующему наследнику."},
-   {"s":"В Python, чтобы @abstractmethod работал, класс должен унаследовать ABC (или ABCMeta).","a":true,"e":"В противном случае декоратор ничего не запрещает."}]
+  [{"s":"Абстрактным можно объявить и класс без абстрактных методов.","a":true,"e":"Например, родительский класс, хранящий только общий код, но сам по себе бессмысленный."},
+   {"s":"Абстрактный метод может быть final.","a":false,"e":"final запрещает переопределение, abstract требует его. Они противоречат друг другу."},
+   {"s":"Наследник абстрактного класса тоже может быть абстрактным.","a":true,"e":"Тогда он может не писать абстрактные методы родителя — обязанность переходит к следующему наследнику."},
+   {"s":"Чтобы @abstractmethod работал в Python, класс должен наследоваться от ABC (или использовать ABCMeta).","a":true,"e":"Иначе декоратор ничего не запрещает."}]
   </script></div>
 </section>
 
@@ -926,26 +926,26 @@ for h in [DavomatHisoboti("KI-24", 25, 22), BaholarHisoboti("KI-24", 86, 71, 93,
       var j=w.querySelector('.a07-j'), p=w.querySelector('.a07-p');
       if(abs){
         j.className='a07-box a07-j bad';
-        j.textContent='✕ Main.java: error: Chiroq is abstract; cannot be instantiated\n\nSinf deklaratsiyasi xatosiz — abstrakt sinf metodlarni yozmasligi mumkin. Lekin endi Chiroq ning ham obyekti yaratilmaydi: majburiyat keyingi vorisga o‘tdi.';
+        j.textContent='✕ Main.java: error: Chiroq is abstract; cannot be instantiated\n\nОбъявление класса без ошибок — абстрактный класс может не писать методы. Но теперь и объект Chiroq не создать: обязанность перешла к следующему наследнику.';
       } else if(yoq.length){
         j.className='a07-box a07-j bad';
-        j.textContent='error: Свеча не абстрактна и не отменяет метод абстракции '+yoq[0]+'() in Qurilma\n\n(javac bajarilmagan metodlardan birini nomlaydi; tuzatgach, navbatdagisini aytadi. Hammasi: '+yoq.map(function(m){return m+'()';}).join(', ')+')';
+        j.textContent='✕ error: Chiroq is not abstract and does not override abstract method '+yoq[0]+'() in Qurilma\n\n(javac называет один из нереализованных методов; после исправления сообщит о следующем. Всего: '+yoq.map(function(m){return m+'()';}).join(', ')+')';
       } else {
         j.className='a07-box a07-j ok';
         j.textContent='✓ Kompilyatsiya muvaffaqiyatli.\nnew Chiroq() — obyekt yaratildi, q.qayta() ishlaydi.';
       }
       if(abs){
         p.className='a07-box a07-p '+(yoq.length?'bad':'ok');
-        p.textContent=yoq.length?pyXato(yoq)+'\n\n(Python’da «abstract class» kalit so‘zi yo‘q: abstraktlik faqat bajarilmagan @abstractmethod’lar bilan aniqlanadi.)':'✓ Obyekt yaratildi.\nPython’da «abstract» belgisi yo‘q — hamma metod yozilgani uchun sinf aniq.';
+        p.textContent=yoq.length?pyXato(yoq)+'\n\n(В Python нет ключевого слова «abstract class»: абстрактность определяется только нереализованными @abstractmethod.)':'✓ Объект создан.\nВ Python нет пометки «abstract» — все методы написаны, значит класс конкретный.';
       } else if(yoq.length){
-        p.className='a07-box a07-p bad'; p.textContent=pyXato(yoq)+'\n\nE’tibor: xato sinf e’lon qilinganda emas, obyekt yaratilayotganda chiqdi.';
+        p.className='a07-box a07-p bad'; p.textContent=pyXato(yoq)+'\n\nОбратите внимание: ошибка возникла не при объявлении класса, а при создании объекта.';
       } else {
         p.className='a07-box a07-p ok'; p.textContent='✓ Chiroq() — obyekt yaratildi.';
       }
     }
     function pyXato(yoq){
       var s=yoq.slice().sort();
-      return "TypeError: Can't instantiate abstract class Ошибка типа: Не удалось установить абстрактный класс без реализации для абстрактного метода"+(s.length>1?'s ':' ')+s.map(function(m){return "'"+m+"'";}).join(', ');
+      return "✕ TypeError: Can't instantiate abstract class Chiroq without an implementation for abstract method"+(s.length>1?'s ':' ')+s.map(function(m){return "'"+m+"'";}).join(', ');
     }
     w.querySelectorAll('input').forEach(function(c){ c.addEventListener('change',yangila); });
     yangila();
@@ -954,15 +954,15 @@ for h in [DavomatHisoboti("KI-24", 25, 22), BaholarHisoboti("KI-24", 86, 71, 93,
 
   <h3>Пробные задания: что скажет компилятор?</h3>
   <div class="w-trials" data-title="Java: результат или ошибка?"><script type="application/json">
-  [{"t":"abstract + final","task":"<pre class=\"code\">abstract class Shakl {\n  abstract final double yuza();\n}</pre>","predict":{"q":"Natija?","o":["Kompilyatsiya xatosi","Muvaffaqiyatli","Faqat ogohlantirish","Ошибка во время работы"],"a":0},"result":"<b>error: illegal combination of modifiers: abstract and final (незаконная комбинация модификаторов):</b>","why":"abstract Пусть запишут наследники, final пусть никто не переписывает.","more":"Точно так же: abstract + private (не видит наследников), abstract + static (статический метод не перезаписывается)."},
-   {"t":"Anonim voris","task":"<pre class=\"code\">abstract class Shakl {\n  abstract double yuza();\n}\n// main:\nShakl s = new Shakl() {\n  @Override double yuza() { return 2.5; }\n};\nSystem.out.println(s.yuza());</pre>","predict":{"q":"Nima bo‘ladi?","o":["2.5 chiqadi","Ошибка компиляции: Форма является абстрактной","0.0","Ошибка во время работы"],"a":0},"result":"<code>2.5</code>","why":"Bu abstrakt sinf obyekti emas: <code>new Shakl() { … }</code> joyida nomsiz voris sinf yaratadi va uning obyektini qaytaradi.","more":"Bir martalik implementatsiyalar uchun qulay; Java 8+ da bitta abstrakt metodli interfeyslar uchun lambda yanada qisqa (13-laboratoriya)."},
-   {"t":"Konstruktordagi xabar","task":"<pre class=\"code\">abstract class Hisob {\n  Hisob() { System.out.print(\"H \"); }\n}\nclass Karta extends Hisob {\n  Karta() { System.out.print(\"K \"); }\n}\n// main:\nnew Karta();\nnew Karta();</pre>","predict":{"q":"Что отобразится на экране?","o":["H K H K","K K","H H K K","Ошибка компиляции: абстрактный класс не имеет конструктора"],"a":0},"result":"<code>H K H K </code>","why":"Abstrakt sinf konstruktori har bir voris obyekt yaratilganda super() orqali ishlaydi.","more":"У абстрактного класса нет объекта, но есть конструктор это не противоречие."},
-   {"t":"Промежуточный абстрактный класс","task":"<pre class=\"code\">abstract class Transport {\n  abstract String nom();\n  abstract int narx(int km);\n}\nabstract class YerUsti extends Transport {\n  @Override int narx(int km) { return 2000; }\n}\nclass Avtobus extends YerUsti {\n  @Override String nom() { return \"Avtobus\"; }\n}\n// main:\nTransport t = new Avtobus();\nSystem.out.println(t.nom() + \" \" + t.narx(5));</pre>","predict":{"q":"Natija?","o":["Avtobus 2000","Kompilyatsiya xatosi: YerUsti nom() ni yozmagan","Kompilyatsiya xatosi: Avtobus narx() ni yozmagan","null 2000"],"a":0},"result":"<code>Avtobus 2000</code>","why":"YerUsti abstrakt — u nom() ni yozmasligi mumkin. Avtobus aniq sinf: nom() ni o‘zi yozdi, narx() esa YerUsti’dan meros. Barcha va’dalar bajarildi.","more":"Такие промежуточные классы распределяют общий код поэтапно."}]
+  [{"t":"abstract + final","task":"<pre class=\"code\">abstract class Shakl {\n  abstract final double yuza();\n}</pre>","predict":{"q":"Natija?","o":["Ошибка компиляции","Muvaffaqiyatli","Только предупреждение","Ошибка во время выполнения"],"a":0},"result":"<b>error: illegal combination of modifiers: abstract and final</b>","why":"abstract — «пусть напишут наследники», final — «никто не перепишет». Вместе это бессмыслица.","more":"Точно так же: abstract + private (наследник не видит), abstract + static (static-метод не переопределяется)."},
+   {"t":"Anonim voris","task":"<pre class=\"code\">abstract class Shakl {\n  abstract double yuza();\n}\n// main:\nShakl s = new Shakl() {\n  @Override double yuza() { return 2.5; }\n};\nSystem.out.println(s.yuza());</pre>","predict":{"q":"Что произойдёт?","o":["Выведется 2.5","Ошибка компиляции: Shakl is abstract","0.0","Ошибка во время выполнения"],"a":0},"result":"<code>2.5</code>","why":"Bu abstrakt sinf obyekti emas: <code>new Shakl() { … }</code> joyida nomsiz voris sinf yaratadi va uning obyektini qaytaradi.","more":"Удобно для одноразовых реализаций; в Java 8+ для интерфейсов с одним абстрактным методом лямбда ещё короче (лабораторная 13)."},
+   {"t":"Konstruktordagi xabar","task":"<pre class=\"code\">abstract class Hisob {\n  Hisob() { System.out.print(\"H \"); }\n}\nclass Karta extends Hisob {\n  Karta() { System.out.print(\"K \"); }\n}\n// main:\nnew Karta();\nnew Karta();</pre>","predict":{"q":"Что отобразится на экране?","o":["H K H K","K K","H H K K","Ошибка компиляции: у абстрактного класса не бывает конструктора"],"a":0},"result":"<code>H K H K </code>","why":"Конструктор абстрактного класса выполняется через super() при каждом создании объекта наследника.","more":"У абстрактного класса нет объектов, но конструктор есть — это не противоречие."},
+   {"t":"Промежуточный абстрактный класс","task":"<pre class=\"code\">abstract class Transport {\n  abstract String nom();\n  abstract int narx(int km);\n}\nabstract class YerUsti extends Transport {\n  @Override int narx(int km) { return 2000; }\n}\nclass Avtobus extends YerUsti {\n  @Override String nom() { return \"Avtobus\"; }\n}\n// main:\nTransport t = new Avtobus();\nSystem.out.println(t.nom() + \" \" + t.narx(5));</pre>","predict":{"q":"Natija?","o":["Avtobus 2000","Kompilyatsiya xatosi: YerUsti nom() ni yozmagan","Kompilyatsiya xatosi: Avtobus narx() ni yozmagan","null 2000"],"a":0},"result":"<code>Avtobus 2000</code>","why":"YerUsti абстрактный — может не писать nom(). Avtobus — конкретный класс: nom() написал сам, а narx() унаследовал от YerUsti. Все обещания выполнены.","more":"Такие промежуточные классы распределяют общий код по уровням."}]
   </script></div>
 
   <h3>Упорядочьте иерархию</h3>
   <div class="w-order" data-title="Добавление нового типа отчёта" data-desc="Шаги добавления StipendiyaHisoboti в систему. Расставьте их в правильном порядке."><script type="application/json">
-  ["class СтипендияОтчет extends Объявить как отчет","Konstruktor yozing va birinchi qatorda super(guruh) ni chaqiring","Abstrakt nom() va tana() metodlarini @Override bilan amalga oshiring","Kerak bo‘lsa, imzo() ilmog‘ini override qiling","Компилировать: нет ошибок , если все абстрактные методы написаны","Добавить новый объект в массив отчета[] Не изменяется цикл в Main"]
+  ["Объявите class StipendiyaHisoboti extends Hisobot","Напишите конструктор и в первой строке вызовите super(guruh)","Реализуйте абстрактные методы nom() и tana() с @Override","При необходимости переопределите хук imzo()","Скомпилируйте: если все абстрактные методы написаны, ошибок нет","Добавьте новый объект в массив Hisobot[] — цикл в Main не меняется"]
   </script></div>
 </section>
 
@@ -1665,11 +1665,11 @@ except TypeError:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"В примере Template Method, как обычно объявляется шаблонный метод в Java?","o":["public final","abstract","private static","protected abstract"],"a":0,"e":"final — vorislar algoritm tartibini buzolmasin; qadamlar esa abstrakt."},
-   {"q":"Что такое метод крючка?","o":["Метод с добровольным перезаписыванием, реализованный по пустоте","Обязательный метод","private вспомогательный метод","Konstruktor"],"a":0,"e":"Masalan, imzo() → «Dekanat»; kerak bo‘lsa voris o‘zgartiradi."},
-   {"q":"<code>abstract class YerUsti extends Transport</code> otasining abstrakt <code>nom()</code> metodini yozmasa?","o":["Без ошибок обязательство переходит к следующему конкретному наследнику","Kompilyatsiya xatosi","nom() avtomatik null qaytaradi","Ошибка во время работы"],"a":0,"e":"Абстрактный класс не обязательно выполняет все обещания."},
-   {"q":"Как объявить абстрактное свойство в Python?","o":["Под @ property @ abstractmethod","@ property под @ abstractmethod","faqat @abstractproperty (3.3+ da tavsiya etiladi)","@property(abstract=True)"],"a":0,"e":"@abstractproperty 3.3 dan eskirgan; to‘g‘ri tartib — avval @property, so‘ng @abstractmethod."},
-   {"q":"<code>new Shakl() { double yuza() { return 1; } }</code> (Shakl abstrakt) nima?","o":["Объект класса анонимного наследника будет компиляцией","Kompilyatsiya xatosi","Сам объект формы","Lambda ifoda"],"a":0,"e":"Неизвестный очевидный наследник, созданный на месте."}]
+  [{"q":"Как обычно объявляют шаблонный метод в Java в паттерне Template Method?","o":["public final","abstract","private static","protected abstract"],"a":0,"e":"final — чтобы наследники не нарушили порядок алгоритма; шаги же абстрактны."},
+   {"q":"Что такое метод-хук (hook)?","o":["Метод с реализацией по умолчанию, переопределяемый по желанию","Метод, который обязательно переопределять","private вспомогательный метод","Konstruktor"],"a":0,"e":"Например, imzo() → «Dekanat»; при необходимости наследник изменит."},
+   {"q":"Что, если <code>abstract class YerUsti extends Transport</code> не напишет абстрактный метод родителя <code>nom()</code>?","o":["Ошибки нет — обязанность переходит к следующему конкретному наследнику","Ошибка компиляции","nom() автоматически возвращает null","Ошибка во время выполнения"],"a":0,"e":"Абстрактный класс не обязан выполнять все обещания."},
+   {"q":"Как объявляется абстрактное свойство в Python?","o":["@abstractmethod под @property","@property под @abstractmethod","только @abstractproperty (рекомендуется с 3.3+)","@property(abstract=True)"],"a":0,"e":"@abstractproperty устарел с 3.3; правильный порядок — сначала @property, затем @abstractmethod."},
+   {"q":"<code>new Shakl() { double yuza() { return 1; } }</code> (Shakl abstrakt) nima?","o":["Объект анонимного подкласса — компилируется","Ошибка компиляции","Объект самого Shakl","Lambda ifoda"],"a":0,"e":"Безымянный конкретный наследник, созданный на месте."}]
   </script></div>
 </section>
 
@@ -1691,7 +1691,7 @@ except TypeError:
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Примеры абстрактных классов»</b> (4 часа). По своему варианту напишите на Java небольшую систему на основе абстрактного класса. Требования: (1) в абстрактном классе конструктор, не менее 1 поля, не менее 2 абстрактных методов и 1 крючок; (2) шаблонный метод <code>public final</code> (Template Method); (3) не менее 3 конкретных подклассов и 1 промежуточный абстрактный класс; (4) использование в <code>main</code> через массив абстрактного типа; (5) один анонимный подкласс. Напишите ту же систему на Python с <code>ABC</code> и покажите результат попытки создать объект абстрактного класса.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Hisobot generatori: abstract Hujjat (sarlavha/tana/imzo); Ariza, Buyruq, Malumotnoma; oraliq: RasmiyHujjat.","To‘lov: abstract Tolov (tekshir/bajar/chek shabloni); KartaTolov, NaqdTolov, QRTolov; oraliq: ElektronTolov.","O‘yin darajasi: abstract Daraja (yukla/oyna/yakunla); OrmonDarajasi, GorDarajasi, BossDarajasi; oraliq: OchiqDaraja.","Imtihon: abstract Imtihon (savollar/baholash/natija); Test, Yozma, Ogzaki; oraliq: KompyuterdaImtihon.","Buyurtma: abstract Buyurtma (yigish/qadoqlash/yetkazish); Pitsa, Kitob, Gul; oraliq: TezBuzuladigan.","Ma’lumot eksporti: abstract Eksport (sarlavha/qator/yakun); CSV, JSON, HTML; oraliq: MatnliEksport.","Bildirishnoma: abstract Xabarnoma (formatla/yubor/log); SMS, Email, Push; oraliq: InternetXabarnoma.","Transport safari: abstract Safar (chipta/yolga chiq/yetib kel); Poyezd, Avtobus, Samolyot; oraliq: YerUstiSafar.","Ovqat retsepti: abstract Retsept (tayyorlash/pishirish/suzish); Osh, Manti, Salat; oraliq: IssiqTaom.","Sport mashg‘uloti: abstract Mashgulot (isinish/asosiy/sovish); Yugurish, Suzish, Kurash; oraliq: KardioMashgulot.","Ma’lumotlar bazasi ulanishi: abstract Ulanish (och/sorov/yop); SQLite, PostgreSQL, MySQL; oraliq: TarmoqUlanishi.","Kutubxona xizmati: abstract Xizmat (royxat/berish/qaytarish); KitobBerish, ElektronKitob, Audiokitob; oraliq: FizikXizmat."]
+  ["Hisobot generatori: abstract Hujjat (sarlavha/tana/imzo); Ariza, Buyruq, Malumotnoma; oraliq: RasmiyHujjat.","Оплата: abstract Tolov (шаблон проверить/выполнить/чек); KartaTolov, NaqdTolov, QRTolov; промежуточный: ElektronTolov.","Уровень игры: abstract Daraja (загрузка/игра/завершение); OrmonDarajasi, GorDarajasi, BossDarajasi; промежуточный: OchiqDaraja.","Экзамен: abstract Imtihon (вопросы/оценивание/результат); Test, Yozma, Ogzaki; промежуточный: KompyuterdaImtihon.","Заказ: abstract Buyurtma (сборка/упаковка/доставка); Pitsa, Kitob, Gul; промежуточный: TezBuzuladigan.","Экспорт данных: abstract Eksport (заголовок/строка/итог); CSV, JSON, HTML; промежуточный: MatnliEksport.","Bildirishnoma: abstract Xabarnoma (formatla/yubor/log); SMS, Email, Push; oraliq: InternetXabarnoma.","Transport safari: abstract Safar (chipta/yolga chiq/yetib kel); Poyezd, Avtobus, Samolyot; oraliq: YerUstiSafar.","Рецепт блюда: abstract Retsept (подготовка/приготовление/подача); Osh, Manti, Salat; промежуточный: IssiqTaom.","Тренировка: abstract Mashgulot (разминка/основная часть/заминка); Yugurish, Suzish, Kurash; промежуточный: KardioMashgulot.","Подключение к базе данных: abstract Ulanish (открыть/запрос/закрыть); SQLite, PostgreSQL, MySQL; промежуточный: TarmoqUlanishi.","Библиотечная услуга: abstract Xizmat (регистрация/выдача/возврат); KitobBerish, ElektronKitob, Audiokitob; промежуточный: FizikXizmat."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -2034,7 +2034,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

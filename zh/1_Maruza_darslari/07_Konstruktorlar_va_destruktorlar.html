@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/07_Konstruktorlar_va_destruktorlar.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "oyd", "title": "构造函数与析构函数", "lead": "在游戏中点击“新建英雄”按钮，瞬间就出现一个现成的英雄：有名字、1级、100 HP和空物品栏。让他“诞生”的代码就是<b>构造方法</b>。而退出游戏时，存档文件要关闭、服务器连接要断开——这就是<b>资源管理</b>。本课中你将以Java为例学习对象的诞生与告别，与C++的析构函数作比较，并在本页面用Python验证这些概念。", "duration": "2 个学时（80 分钟）", "goals": ["解释什么是构造函数、它与普通方法的区别以及它如何与 new 运算符配合工作", "编写默认、无参、有参和拷贝构造方法，并用this(...)将它们串联起来", "判断字段初始化器、初始化块、static 块和构造函数的执行顺序", "解释Java没有析构函数、Garbage Collector如何工作以及finalize()为何被废弃", "使用 try-with-resources 和 AutoCloseable 可靠地关闭文件、连接等资源", "将 C++ 的析构函数和 RAII、Python 的 __init__、__del__ 和 with 结构与 Java 进行比较"], "plan": ["学习构造函数的类型和对象初始化的方法", "探讨资源管理原则"], "file": "07_Konstruktorlar_va_destruktorlar.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "oyd", "title": "构造函数与析构函数", "lead": "在游戏中点击“新建英雄”按钮，瞬间就出现一个现成的英雄：有名字、1级、100 HP和空物品栏。让他“诞生”的代码就是<b>构造方法</b>。而退出游戏时，存档文件要关闭、服务器连接要断开——这就是<b>资源管理</b>。本课中你将以Java为例学习对象的诞生与告别，与C++的析构函数作比较，并在本页面用Python验证这些概念。", "duration": "2课时（80分钟）", "goals": ["解释什么是构造函数、它与普通方法的区别以及它如何与 new 运算符配合工作", "编写默认、无参、有参和拷贝构造方法，并用this(...)将它们串联起来", "判断字段初始化器、初始化块、static 块和构造函数的执行顺序", "解释Java没有析构函数、Garbage Collector如何工作以及finalize()为何被废弃", "使用 try-with-resources 和 AutoCloseable 可靠地关闭文件、连接等资源", "将 C++ 的析构函数和 RAII、Python 的 __init__、__del__ 和 with 结构与 Java 进行比较"], "plan": ["学习构造函数的类型和对象初始化的方法", "探讨资源管理原则"], "file": "07_Konstruktorlar_va_destruktorlar.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -670,15 +670,15 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Konstruktor (constructor)","d":"在创建对象时 （<code>new</code>） 是一个自动调用的特殊块. 名称与类名相同，没有返回类型. 它的任务是将对象恢复到原始状态."},
-   {"t":"标准构造器 （默认构造器）","d":"如果类中没有构造函数，那么编译器将是一个空的构造函数.只要输入一个构造函数，它就会消失."},
-   {"t":"Parametrli konstruktor","d":"Qiymatlarni argument sifatida qabul qiladigan konstruktor: <code>new Qahramon(\"Alpomish\", 100)</code>."},
-   {"t":"重载构造器 （过载）","d":"在一个类中，有多个参数的构造器，它们的参数数量或类型不同."},
-   {"t":"this(...) zanjiri","d":"在构造器中调用同类的另一个构造器.在 Java 24 之前，它必须是构造器中的第一个命令 （Java 25， JEP 513 允许以前不引用对象的简单命令）."},
-   {"t":"复制构造器 （copy constructor）","d":"构造函数是指一个类中的另一个对象，并将其复制. 在Java中它可以手写，在C++中也可以编译."},
-   {"t":"Initsializatsiya bloki","d":"Sinf ichidagi <code>{ ... }</code> (har bir obyekt uchun) yoki <code>static { ... }</code> (sinf yuklanganda bir marta) bloki."},
-   {"t":"Destruktor (destructor)","d":"Obyekt yo‘q qilinayotganda chaqiriladigan maxsus metod. C++’da <code>~Sinf()</code>. Java’da destruktor yo‘q."},
-   {"t":"垃圾收集器 （GC）","d":"这是一个自动释放对象内存的 JVM 部件，它无法从任何地方访问. JVM 自行决定何时启动."},
+   {"t":"Konstruktor (constructor)","d":"创建对象（<code>new</code>）时自动调用的特殊代码块。名称与类名相同，没有返回类型。作用是把对象置于初始状态。"},
+   {"t":"默认构造方法（default constructor）","d":"如果类中没有任何构造方法，编译器会自动添加的无参空构造方法。只要你写了一个，它就消失。"},
+   {"t":"Parametrli konstruktor","d":"以参数形式接收值的构造方法：<code>new Qahramon(\"Alpomish\", 100)</code>。"},
+   {"t":"构造方法重载（overloading）","d":"同一个类中参数个数或类型不同的多个构造方法。"},
+   {"t":"this(...) zanjiri","d":"在构造方法内部调用本类的另一个构造方法。Java 24 及以前它必须是构造方法中的第一条语句（Java 25 的 JEP 513 允许在它之前写不访问对象的普通语句）。"},
+   {"t":"拷贝构造方法（copy constructor）","d":"接收本类另一个对象并创建其副本的构造方法。Java 中需手动编写，C++ 中编译器也会自动生成。"},
+   {"t":"初始化块","d":"类中的 <code>{ ... }</code> 代码块（针对每个对象）或 <code>static { ... }</code> 代码块（类加载时执行一次）。"},
+   {"t":"Destruktor (destructor)","d":"对象被销毁时调用的特殊方法。C++ 中写作 <code>~Sinf()</code>。Java 中没有析构函数。"},
+   {"t":"垃圾回收器（Garbage Collector，GC）","d":"JVM 的组成部分，自动释放再也无法从任何地方访问的对象所占内存。何时运行由 JVM 决定。"},
    {"t":"try-with-resources / AutoCloseable","d":"Java 7 dan beri: <code>try (Resurs r = ...) { }</code> — blok tugashi bilan <code>r.close()</code> albatta chaqiriladi. Resurs sinfi <code>AutoCloseable</code> interfeysini amalga oshiradi."}
   ]
   </script></div>
@@ -881,7 +881,7 @@ Ajdarlar soni: 2</pre></div>
 Sehrgar konstruktori</pre></div>
 
   <div class="w-order" data-title="对象是如何诞生的？请排序" data-desc="new Ajdar(\"Smaug\") birinchi marta bajarilganda nimalar sodir bo‘ladi? Bosqichlarni to‘g‘ri tartibga keltiring."><script type="application/json">
-  ["Sinf yuklanadi va <code>static { }</code> bloki bir marta bajariladi","将 JVM 堆中的对象抽出空间","所有的字段都会得到标准值 （0，false，null）","Ota sinf konstruktori (<code>super()</code>) bajariladi","Maydon initsializatorlari va <code>{ }</code> bloklari yozilish tartibida bajariladi","构造器体已经完成","<code>new</code> 返回链接到已成对象"]
+  ["类被加载，<code>static { }</code> 代码块执行一次","JVM 在堆上为对象分配空间","所有字段获得默认值（0、false、null）","执行父类构造方法（<code>super()</code>）","字段初始化语句和 <code>{ }</code> 代码块按书写顺序执行","执行构造方法体","<code>new</code> 返回已构造好对象的引用"]
   </script></div>
 
   <h3>扮演编译器：找出构造方法中的错误</h3>
@@ -909,19 +909,19 @@ Sehrgar konstruktori</pre></div>
   (function(){
     var w=document.getElementById('m07-ce'); if(!w) return;
     var D=[
-      {t:"这是一个参数构造函数的类. 编译器在哪一行停留？",
+      {t:"一个写了有参构造方法的类。编译器会在哪一行报错？",
        c:["class Qahramon {","    String ism;","    Qahramon(String ism) {","        this.ism = ism;","    }","}","public class Main {","    public static void main(String[] args) {","        Qahramon q = new Qahramon();","    }","}"],x:9,
        m:"Main.java:9: error: constructor Qahramon in class Qahramon cannot be applied to given types;\n        Qahramon q = new Qahramon();\n                     ^\n  required: String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length",
-       w:"Parametrli konstruktor yozilgani uchun kompilyator standart Qahramon() ni qo‘shmadi. Yechim: parametrsiz konstruktorni ham yozing yoki new Qahramon(\"Ali\") deb chaqiring."},
-      {t:"学生写了\"构造者\"，但他给它加了一个空格.错误在哪里？",
+       w:"由于写了有参构造方法，编译器没有添加默认的 Qahramon()。解决办法：同时写一个无参构造方法，或调用 new Qahramon(\"Ali\")。"},
+      {t:"一名学生写了一个“构造方法”，却给它加了 void。错误出现在哪里？",
        c:["class Qahramon {","    String ism;","    void Qahramon(String ism) {","        this.ism = ism;","    }","}","public class Main {","    public static void main(String[] args) {","        Qahramon q = new Qahramon(\"Ali\");","    }","}"],x:9,
        m:"Main.java:9: error: constructor Qahramon in class Qahramon cannot be applied to given types;\n        Qahramon q = new Qahramon(\"Ali\");\n                     ^\n  required: no arguments\n  found:    String\n  reason: actual and formal argument lists differ in length",
-       w:"Tuzoq! 3-qator xato emas: void yozilgani uchun bu konstruktor emas, sinf nomi bilan atalgan ODDIY METOD bo‘lib qoldi. Konstruktor yo‘q — kompilyator standart Qahramon() ni qo‘shdi, u esa argument qabul qilmaydi."},
-      {t:"构造者的链条.哪个行违反了规则？",
+       w:"陷阱！错的不是第 3 行：因为写了 void，它并不是构造方法，而是一个以类名命名的普通方法。类中没有构造方法，编译器添加了默认的 Qahramon()，而它不接收任何参数。"},
+      {t:"构造方法链。哪一行违反了规则？",
        c:["class Qahramon {","    String ism;","    int hp;","    Qahramon(String ism, int hp) {","        this.ism = ism;","        this.hp = hp;","    }","    Qahramon() {","        System.out.println(\"Yangi qahramon\");","        this(\"Nomsiz\", 100);","    }","}"],x:10,
        m:"Main.java:10: error: call to this must be first statement in constructor\n        this(\"Nomsiz\", 100);\n            ^",
-       w:"Java 24 gacha (shu jumladan Java 17 da) this(...) va super(...) konstruktorning birinchi buyrug‘i bo‘lishi shart. println ni this(...) dan keyinga o‘tkazing."},
-      {t:"父类只有参数构造器. 子类的错误在哪里？",
+       w:"在 Java 24 及以前（包括 Java 17），this(...) 和 super(...) 必须是构造方法的第一条语句。请把 println 移到 this(...) 之后。"},
+      {t:"父类只有有参构造方法。子类中的错误在哪里？",
        c:["class Personaj {","    String ism;","    Personaj(String ism) { this.ism = ism; }","}","class Sehrgar extends Personaj {","    int mana;","    Sehrgar() {","        mana = 50;","    }","}"],x:7,
        m:"Main.java:7: error: constructor Personaj in class Personaj cannot be applied to given types;\n    Sehrgar() {\n              ^\n  required: String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length",
        w:"Sehrgar() ichiga kompilyator yashirin super(); qo‘yadi, lekin Personaj() mavjud emas. Yechim: Sehrgar() { super(\"Merlin\"); mana = 50; }"}
@@ -941,7 +941,7 @@ Sehrgar konstruktori</pre></div>
           l.classList.add(ok?'ok':'no');
           if(!ok) code.children[d.x-1].classList.add('ok');
           msg.textContent=d.m; msg.style.display='block';
-          why.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: To‘g‘ri topdingiz!</b> ':'<b style="color:var(--bad)">:ik-xato: Bu qator emas.</b> ')+d.w;
+          why.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: 找对了！</b> ':'<b style="color:var(--bad)">:ik-xato: 不是这一行。</b> ')+d.w;
           upd();
         });
         code.appendChild(l);
@@ -1012,10 +1012,10 @@ print("Jami yaratildi:", Qahramon.soni)
   </script></div>
 
   <div class="w-trials" data-title="预测：构造方法"><script type="application/json">
-  [{"t":"Zanjir tartibi","task":"<pre class=\"code\">class A {\n  A() { this(5); System.out.print(\"A \"); }\n  A(int x) { System.out.print(\"B\" + x + \" \"); }\n}\n// main: new A();</pre>","predict":{"q":"控制台会输出什么？","o":["A B5","B5 A","A","B5"],"a":1},"result":"<code>B5 A</code>","why":"<code>A()</code> avval <code>this(5)</code> ni bajaradi — u «B5 » ni chiqaradi; keyin boshqaruv <code>A()</code> ga qaytib, «A » chiqadi.","more":"this(...) har doim birinchi buyruq, shuning uchun «ichki» konstruktor matni doim oldin chiqadi."},
-   {"t":"默认值","task":"<pre class=\"code\">class Sandiq { int oltin; String egasi; boolean ochiq; }\n// main:\nSandiq s = new Sandiq();\nSystem.out.println(s.oltin + \" \" + s.egasi + \" \" + s.ochiq);</pre>","predict":{"q":"Natija?","o":["0 null false","编译错误：未初始化字段","0  false","null null null"],"a":0},"result":"<code>0 null false</code>","why":"这是一个 <b>面积为</b> 它总是得到一个标准值. <b>在本地</b> 变量是不能使用的，如果不使用它们就会导致编译错误."},
-   {"t":"继承和静态","task":"<pre class=\"code\">class P { static { System.out.print(\"Ps \"); }\n          P() { System.out.print(\"P \"); } }\nclass S extends P { static { System.out.print(\"Ss \"); }\n          S() { System.out.print(\"S \"); } }\n// main: new S(); new S();</pre>","predict":{"q":"Natija?","o":["Ps Ss P S P S","Ps P Ss S Ps P Ss S","Ss Ps S P S P","P S P S"],"a":0},"result":"<code>Ps Ss P S P S</code>","why":"Bola sinfni yuklashdan oldin ota sinf yuklanadi: avval ikkala static blok (bir martadan), keyin har bir <code>new S()</code> da P va S konstruktorlari."},
-   {"t":"表面复制陷","task":"<pre class=\"code\">int[] a = {1, 2, 3};\nint[] b = a;          // nusxa emas!\nb[0] = 99;\nSystem.out.println(a[0]);</pre>","predict":{"q":"a[0] = ?","o":["1","99","0","错误"],"a":1},"result":"<code>99</code>","why":"<code>b = a</code> yangi massiv yaratmaydi — ikki o‘zgaruvchi bitta massivga ko‘rsatadi. Mustaqil nusxa uchun <code>a.clone()</code> yoki <code>Arrays.copyOf(a, a.length)</code>.","more":"这就是为什么我们要在复制构造器中重新创建数组/列表字段."}]
+  [{"t":"链式调用顺序","task":"<pre class=\"code\">class A {\n  A() { this(5); System.out.print(\"A \"); }\n  A(int x) { System.out.print(\"B\" + x + \" \"); }\n}\n// main: new A();</pre>","predict":{"q":"控制台会输出什么？","o":["A B5","B5 A","A","B5"],"a":1},"result":"<code>B5 A</code>","why":"<code>A()</code> 先执行 <code>this(5)</code>，它输出“B5 ”；然后控制权回到 <code>A()</code>，输出“A ”。","more":"this(...) 永远是第一条语句，所以“内层”构造方法的文字总是先输出。"},
+   {"t":"默认值","task":"<pre class=\"code\">class Sandiq { int oltin; String egasi; boolean ochiq; }\n// main:\nSandiq s = new Sandiq();\nSystem.out.println(s.oltin + \" \" + s.egasi + \" \" + s.ochiq);</pre>","predict":{"q":"Natija?","o":["0 null false","编译错误：字段未初始化","0  false","null null null"],"a":0},"result":"<code>0 null false</code>","why":"对象的<b>字段</b>总会获得默认值。（方法内的<b>局部</b>变量则不会，未赋值就使用它们是编译错误。）"},
+   {"t":"继承与 static","task":"<pre class=\"code\">class P { static { System.out.print(\"Ps \"); }\n          P() { System.out.print(\"P \"); } }\nclass S extends P { static { System.out.print(\"Ss \"); }\n          S() { System.out.print(\"S \"); } }\n// main: new S(); new S();</pre>","predict":{"q":"Natija?","o":["Ps Ss P S P S","Ps P Ss S Ps P Ss S","Ss Ps S P S P","P S P S"],"a":0},"result":"<code>Ps Ss P S P S</code>","why":"父类先于子类加载：先执行两个 static 代码块（各一次），之后每次 <code>new S()</code> 执行 P 和 S 的构造方法。"},
+   {"t":"浅拷贝陷阱","task":"<pre class=\"code\">int[] a = {1, 2, 3};\nint[] b = a;          // 这不是复制！\nb[0] = 99;\nSystem.out.println(a[0]);</pre>","predict":{"q":"a[0] = ?","o":["1","99","0","错误"],"a":1},"result":"<code>99</code>","why":"<code>b = a</code> 不会创建新数组——两个变量指向同一个数组。要得到独立副本，请用 <code>a.clone()</code> 或 <code>Arrays.copyOf(a, a.length)</code>。","more":"正因如此，在拷贝构造方法中要重新创建数组和列表字段。"}]
   </script></div>
 
   <div class="boss">
@@ -1150,18 +1150,18 @@ Alpomish xayrlashdi</pre></div>
     var VARS=['a','b','c','x','y'];
     var POS={1:[250,50],2:[440,50],3:[250,165],4:[300,235],5:[480,290]};
     var STEPS=[
-      {c:'Qahramon a = new Qahramon("Alpomish");',f:function(s){s.o[1]={n:'Alpomish',t:'Qahramon',r:{}};s.v.a=1;},m:'创建了一个Alpomish对象，a将指向它.'},
-      {c:'Qahramon b = new Qahramon("Barchinoy");',f:function(s){s.o[2]={n:'Barchinoy',t:'Qahramon',r:{}};s.v.b=2;},m:'第二个目标，他们两个都活着.'},
-      {c:'a.dost = b;',f:function(s){s.o[1].r.dost=2;},m:'石对象的图形面积指向巴奇诺伊.'},
-      {c:'b = null;',f:function(s){s.v.b=null;},m:'现在他什么都没有.但Barchinoy还活着：a → dost的传递.'},
-      {c:'Qahramon c = new Qahramon("Qorajon");',f:function(s){s.o[3]={n:'Qorajon',t:'Qahramon',r:{}};s.v.c=3;},m:'创建了第三个对象.'},
-      {c:'c = a;',f:function(s){s.v.c=1;},m:'c 现在指向阿尔波米斯.没有人会指向黑，因为她是GC的候选人.'},
-      {c:'a.dost = null;',f:function(s){delete s.o[1].r.dost;},m:'现在，他已经是最后一个候选人了.'},
-      {c:'Ajdar x = new Ajdar("Smaug");',f:function(s){s.o[4]={n:'Smaug',t:'Ajdar',r:{}};s.v.x=4;},m:'Ajdar obyekti.'},
-      {c:'Ajdar y = new Ajdar("Drogon");',f:function(s){s.o[5]={n:'Drogon',t:'Ajdar',r:{}};s.v.y=5;},m:'Ikkinchi ajdar.'},
-      {c:'x.dushman = y; y.dushman = x;',f:function(s){s.o[4].r.dushman=5;s.o[5].r.dushman=4;},m:'龙指向对方，形成一个循环.'},
-      {c:'x = null; y = null;',f:function(s){s.v.x=null;s.v.y=null;},m:'两只蛇互相看着，但它们突然没有根源.他们也是灰尘.'},
-      {c:'a = null;',f:function(s){s.v.a=null;},m:'虽然a是null，但是Alpomish还活着： c仍然指向他.'}
+      {c:'Qahramon a = new Qahramon("Alpomish");',f:function(s){s.o[1]={n:'Alpomish',t:'Qahramon',r:{}};s.v.a=1;},m:'堆上创建了 Alpomish 对象，a 指向它。'},
+      {c:'Qahramon b = new Qahramon("Barchinoy");',f:function(s){s.o[2]={n:'Barchinoy',t:'Qahramon',r:{}};s.v.b=2;},m:'第二个对象。目前两个都是存活的。'},
+      {c:'a.dost = b;',f:function(s){s.o[1].r.dost=2;},m:'Alpomish 对象的 dost 字段指向 Barchinoy。'},
+      {c:'b = null;',f:function(s){s.v.b=null;},m:'b 现在不指向任何东西。但 Barchinoy 仍然存活：可以通过 a → dost 访问到它！'},
+      {c:'Qahramon c = new Qahramon("Qorajon");',f:function(s){s.o[3]={n:'Qorajon',t:'Qahramon',r:{}};s.v.c=3;},m:'创建了第三个对象。'},
+      {c:'c = a;',f:function(s){s.v.c=1;},m:'c 现在指向 Alpomish。没有任何引用指向 Qorajon，它成为 GC 回收对象。'},
+      {c:'a.dost = null;',f:function(s){delete s.o[1].r.dost;},m:'通向 Barchinoy 的最后一条路径也断了，它同样成为回收对象。'},
+      {c:'Ajdar x = new Ajdar("Smaug");',f:function(s){s.o[4]={n:'Smaug',t:'Ajdar',r:{}};s.v.x=4;},m:'龙对象。'},
+      {c:'Ajdar y = new Ajdar("Drogon");',f:function(s){s.o[5]={n:'Drogon',t:'Ajdar',r:{}};s.v.y=5;},m:'第二条龙。'},
+      {c:'x.dushman = y; y.dushman = x;',f:function(s){s.o[4].r.dushman=5;s.o[5].r.dushman=4;},m:'两条龙互相指向——形成了循环引用（cycle）。'},
+      {c:'x = null; y = null;',f:function(s){s.v.x=null;s.v.y=null;},m:'两条龙互相指向，但从根（栈）无法到达它们。它们同样是垃圾！'},
+      {c:'a = null;',f:function(s){s.v.a=null;},m:'a 变成了 null，但 Alpomish 仍存活：c 还指向它。'}
     ];
     var S,k,guess,busy;
     function reset(){ S={o:{},v:{a:null,b:null,c:null,x:null,y:null},live:{},dead:{}}; k=0; guess={}; busy=false;
@@ -1178,7 +1178,7 @@ Alpomish xayrlashdi</pre></div>
     function draw(){
       while(svg.firstChild) svg.removeChild(svg.firstChild);
       E('rect',{x:8,y:8,width:120,height:314,rx:12,fill:'rgba(96,165,250,.08)',stroke:'#60A5FA'});
-      E('text',{x:68,y:30,'text-anchor':'middle',fill:'#60A5FA','font-size':13,'font-weight':700},'STEK (main)');
+      E('text',{x:68,y:30,'text-anchor':'middle',fill:'#60A5FA','font-size':13,'font-weight':700},'栈（main）');
       E('text',{x:345,y:24,'text-anchor':'middle',fill:'#CBBFA4','font-size':13,'font-weight':700},'HEAP');
       VARS.forEach(function(v,i){
         var y=60+i*55; E('rect',{x:22,y:y-18,width:92,height:36,rx:8,fill:'#0B1020',stroke:'#60A5FA'});
@@ -1198,27 +1198,27 @@ Alpomish xayrlashdi</pre></div>
         if(guess[id]){ da='6 4'; if(!S.live[id]&&S.dead[id]!=='dying'){ st='#FBBF24'; sw=3; } }
         var r=document.createElementNS(NS,'rect'); var at={x:p[0]-44,y:p[1]-28,width:88,height:56,rx:12,fill:fill,stroke:st,'stroke-width':sw,'stroke-dasharray':da}; for(var q in at) r.setAttribute(q,at[q]); g.appendChild(r);
         var t1=document.createElementNS(NS,'text'); t1.setAttribute('x',p[0]); t1.setAttribute('y',p[1]-4); t1.setAttribute('text-anchor','middle'); t1.setAttribute('fill','#F5EEDC'); t1.setAttribute('font-size','13'); t1.setAttribute('font-weight','700'); t1.textContent=o.n; g.appendChild(t1);
-        var t2=document.createElementNS(NS,'text'); t2.setAttribute('x',p[0]); t2.setAttribute('y',p[1]+15); t2.setAttribute('text-anchor','middle'); t2.setAttribute('fill','#8E8270'); t2.setAttribute('font-size','11'); t2.textContent=o.t+(guess[id]?' · axlat?':''); g.appendChild(t2);
+        var t2=document.createElementNS(NS,'text'); t2.setAttribute('x',p[0]); t2.setAttribute('y',p[1]+15); t2.setAttribute('text-anchor','middle'); t2.setAttribute('fill','#8E8270'); t2.setAttribute('font-size','11'); t2.textContent=o.t+(guess[id]?' · 是垃圾？':''); g.appendChild(t2);
         g.addEventListener('click',function(){ if(busy) return; guess[id]=!guess[id]; draw(); });
       });
       Array.prototype.forEach.call(ol.children,function(li,i){ li.className=i<k-1?'done':(i===k-1?'cur':''); });
     }
-    function next(){ if(busy) return; if(k>=STEPS.length){ log.innerHTML=':ik-bayroq: Dastur tugadi. GC ni ishga tushiring yoki «Qaytadan» bosing.'; return; }
-      S.live={}; STEPS[k].f(S); log.textContent=(k+1)+'-qadam: '+STEPS[k].m; k++; draw(); }
+    function next(){ if(busy) return; if(k>=STEPS.length){ log.innerHTML=':ik-bayroq: 程序结束。请运行 GC 或点击“重新开始”。'; return; }
+      S.live={}; STEPS[k].f(S); log.textContent=(k+1)+'步： '+STEPS[k].m; k++; draw(); }
     function gc(){
       if(busy) return; var ids=Object.keys(S.o).filter(function(id){return S.dead[id]!=='gone';});
-      if(!ids.length){ log.textContent='是空的，没有 GC.'; return; }
+      if(!ids.length){ log.textContent='堆是空的，GC 无事可做。'; return; }
       busy=true; S.live={};
       var order=[], seen={}, qu=[];
       VARS.forEach(function(v){ var t=S.v[v]; if(t&&!seen[t]&&S.dead[t]!=='gone'){ seen[t]=1; qu.push(t); } });
       while(qu.length){ var id=qu.shift(); order.push(id); Object.keys(S.o[id].r).forEach(function(f){ var t=S.o[id].r[f]; if(!seen[t]&&S.dead[t]!=='gone'){ seen[t]=1; qu.push(t); } }); }
-      log.textContent='标记：从root （stech变量） 开始，将现实对象设置为...';
+      log.textContent='MARK：正在从根（栈变量）出发标记存活对象……';
       var i=0; (function step(){ if(i<order.length){ S.live[order[i]]=1; i++; draw(); setTimeout(step,450); return; }
         var dead=ids.filter(function(id){return !seen[id];});
         dead.forEach(function(id){ S.dead[id]='dying'; }); draw();
         var togri=dead.filter(function(id){return guess[id];}).length, ortiqcha=ids.filter(function(id){return guess[id]&&seen[id];}).length;
-        var nom=dead.map(function(id){return S.o[id].n;}).join(', ')||'hech narsa';
-        log.innerHTML='SWEEP: o‘chiriladi — <b>'+nom+'</b>. Bashoratingiz: to‘g‘ri topilgan '+togri+' / '+dead.length+(ortiqcha?'标定现存物体为垃圾时： '+ortiqcha:'')+'.'+(togri===dead.length&&!ortiqcha?' :ik-kubok: Siz GC dan qolishmaysiz!':'');
+        var nom=dead.map(function(id){return S.o[id].n;}).join(', ')||'什么都没改';
+        log.innerHTML='SWEEP：正在删除——<b>'+nom+'</b>。你的预测：正确找出 '+togri+' / '+dead.length+(ortiqcha?'，被你误判为垃圾的存活对象： '+ortiqcha:'')+'.'+(togri===dead.length&&!ortiqcha?' :ik-kubok: 你和 GC 一样厉害！':'');
         if(window.KG && k>=STEPS.length) window.KG.setScore('m07-gc',(togri===dead.length&&!ortiqcha)?1:0,1,'GC animatori');
         setTimeout(function(){ dead.forEach(function(id){ S.dead[id]='gone'; delete guess[id]; }); S.live={}; busy=false; draw(); },1400);
       })();
@@ -1404,9 +1404,9 @@ except ZeroDivisionError:
   </script></div>
 
   <div class="w-quiz" data-title="快速检测：资源"><script type="application/json">
-  [{"q":"在Java中，什么时候一个对象是GC的候选者？","o":["如果它没有从 GC 根 （stech，静态域） 的路径","最后调用它的方法","<code>finalize()</code> chaqirilganda","应用程序运行 1 分钟"],"a":0,"e":"无法到达 （unreachability） 是唯一的标准. 如果一个环形物体被切断，它也会被折叠."},
-   {"q":"<code>System.gc()</code> chaqirilsa nima bo‘ladi?","o":["建议JVM运行GC，但没有保证","立即删除所有对象","Dastur to‘xtaydi","Kompilyatsiya xatosi"],"a":0,"e":"这只是一个请求. JVM 也可以忽略它."},
-   {"q":"try-with-resources’da ikkita resurs e’lon qilingan: <code>try (A a = ...; B b = ...)</code>. Qaysi tartibda yopiladi?","o":["Avval b, keyin a","Avval a, keyin b","Bir vaqtda","Faqat a yopiladi"],"a":0,"e":"是C++中最常见的解码器：最后打开的会被第一个关闭."}]
+  [{"q":"Java 对象何时成为 GC 回收对象？","o":["当从 GC 根（栈、static 字段）没有任何路径可到达它时","当它的方法最后一次被调用时","<code>finalize()</code> chaqirilganda","当程序运行了 1 分钟时"],"a":0,"e":"不可达是唯一标准。形成循环引用的对象只要与根断开，也会被回收。"},
+   {"q":"调用 <code>System.gc()</code> 会怎样？","o":["向 JVM“建议”运行 GC，但不保证执行","所有对象立即被删除","程序停止运行","编译错误"],"a":0,"e":"这只是一个请求，JVM 也可能忽略它。"},
+   {"q":"try-with-resources 中声明了两个资源：<code>try (A a = ...; B b = ...)</code>。它们按什么顺序关闭？","o":["先 b，后 a","先 a，后 b","同时处理","只关闭 a"],"a":0,"e":"按相反顺序——和 C++ 析构函数一样：最后打开的最先关闭。"}]
   </script></div>
 </section>
 
@@ -1475,31 +1475,31 @@ print(b.ism, b.inventar)
     <div><span class="e">:ik-kitob:</span><b>图书馆（ARM）</b>借书是获取资源，还书就是<code>close()</code>。没还的书，下一个学生就借不到。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"Java 构造器 <code>void</code> 它们会返回.","a":false,"e":"在构造函数中，返回的类型是完全不写出来的. <code>void</code> 这样一来，它就变成了一种简单的方法."},
-   {"s":"如果一个类只有一个参数构造函数，编译器也会添加一个没有参数的构造函数.","a":false,"e":"只有当没有任何构造符写入时，标准的构造符才会被添加."},
-   {"s":"每一个静态初始化块 <code>new</code> 这样做是很好的.","a":false,"e":"U sinf yuklanganda faqat bir marta bajariladi. Har bir <code>new</code> da <code>{ }</code> (static’siz) blok bajariladi."},
-   {"s":"两个相互指向的Java对象，但它们与steck没有联系，可以被GC组合.","a":true,"e":"在Java GC中，它不计算链接，而是检查从root到达的链路."},
-   {"s":"try-with-resources’da <code>close()</code> catch blokidan keyin chaqiriladi.","a":false,"e":"资源在 try 区块结束时，从 catch 和 finally <b>在此之前</b> 现在关闭."},
-   {"s":"在C++中，当一个局部对象构造器在它宣布的区块结束时就会被调用.","a":true,"e":"这种决定性消灭是RII的基础."}]
+  [{"s":"Java 构造方法返回 <code>void</code>。","a":false,"e":"构造方法根本不写返回类型。如果写了 <code>void</code>，它就变成普通方法。"},
+   {"s":"即使类中有一个有参构造方法，编译器仍会再添加一个无参构造方法。","a":false,"e":"只有在一个构造方法都没写时，才会添加默认构造方法。"},
+   {"s":"static 初始化块在每次 <code>new</code> 时都执行。","a":false,"e":"它只在类加载时执行一次。每次 <code>new</code> 执行的是 <code>{ }</code> 代码块（不带 static）。"},
+   {"s":"两个互相引用但与栈断开的 Java 对象可以被 GC 回收。","a":true,"e":"Java 的 GC 不做引用计数，而是检查能否从根到达，因此循环引用不是问题。"},
+   {"s":"try-with-resources 中 <code>close()</code> 在 catch 块之后调用。","a":false,"e":"try 块一结束资源就关闭，<b>早于</b> catch 和 finally。"},
+   {"s":"C++ 中局部对象的析构函数在其声明所在的代码块结束时立即调用。","a":true,"e":"这是确定性销毁（时间点确定）——RAII 的基础。"}]
   </script></div>
   <div class="w-match" data-title="概念及其说明"><script type="application/json">
-  [["<code>this(...)</code>","调用同类的另一个构造函数"],["<code>super(...)</code>","调用父类构造器"],["<code>~Qahramon()</code>","C++ destruktori"],["<code>AutoCloseable</code>","用于尝试资源的接口"],["<code>finalize()</code>","Java 9 的过时的清除方法"],["<code>__exit__</code>","在 Python with 块结束时调用"],["<code>static { }</code>","在加载类时只执行一次"]]
+  [["<code>this(...)</code>","调用本类的另一个构造方法"],["<code>super(...)</code>","调用父类构造方法"],["<code>~Qahramon()</code>","C++ destruktori"],["<code>AutoCloseable</code>","用于 try-with-resources 的接口"],["<code>finalize()</code>","自 Java 9 起已废弃的“清理”方法"],["<code>__exit__</code>","Python 的 with 块结束时调用"],["<code>static { }</code>","类加载时执行一次"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 7 结业测试"><script type="application/json">
-  [{"q":"下面哪一个是正确的Java构造器标题 （<code>Sehrgar</code> 在班上？","o":["<code>public Sehrgar(String ism)</code>","<code>public void Sehrgar(String ism)</code>","<code>public static Sehrgar(String ism)</code>","<code>public Sehrgar Sehrgar(String ism)</code>"],"a":0,"e":"构造函数没有返回类型，也不能是静态的."},
-   {"q":"Sinfda faqat <code>Qahramon(String ism)</code> konstruktori bor. <code>new Qahramon()</code> nima beradi?","o":["Kompilyatsiya xatosi","ism = null bo‘lgan obyekt","ism = \"\" bo‘lgan obyekt","在运行中使用NullPointerException"],"a":0,"e":"没有添加标准构造符的编译器无法找到相应的构造符."},
-   {"q":"<code>new Ajdar()</code> bajarilganda birinchi navbatda nima ishlaydi (sinf hali yuklanmagan)?","o":["静态初始化块","Konstruktor tanasi","Maydon initsializatorlari","Obyekt initsializatsiya bloki { }"],"a":0,"e":"类在第一次使用时会被加载，而静态块只执行一次."},
-   {"q":"Nusxa konstruktorida ro‘yxat maydonini <code>this.inv = boshqa.inv;</code> deb nusxalash nimaga olib keladi?","o":["两个对象共享一个列表 （一百个副本）","清单深度复制","Kompilyatsiya xatosi","清单将保持空白"],"a":0,"e":"Faqat havola nusxalanadi. Chuqur nusxa uchun <code>new ArrayList&lt;&gt;(boshqa.inv)</code>."},
-   {"q":"<code>A() { this(1); System.out.print(\"X\"); }</code> va <code>A(int n) { System.out.print(\"Y\"); }</code>. <code>new A()</code> natijasi?","o":["YX","XY","X","Y"],"a":0,"e":"this(1) birinchi bajariladi (Y), keyin A() qolgan qismi (X)."},
-   {"q":"在Java中，哪个方法可以作为一个破解函数？","o":["<code>finalize()</code>","<code>close()</code>","<code>dispose()</code>","<code>~Object()</code>"],"a":0,"e":"finalize() Java 9 da deprecated, Java 18 da (JEP 421) olib tashlanishga belgilangan."},
-   {"q":"在 try-with-resources 中使用的类应该实现哪个接口？","o":["<code>AutoCloseable</code> （或根据 <code>Closeable</code>)","<code>Runnable</code>","<code>Serializable</code>","<code>Comparable</code>"],"a":0,"e":"编译器检查资源类型是否是AutoCloseable. Closeable  是其IOException的继承者."},
-   {"q":"C++’da bitta blokda <code>A a; B b;</code> e’lon qilingan. Blok tugaganda destruktorlar tartibi?","o":["~B, keyin ~A","~A, keyin ~B","Tartib noma’lum","Faqat ~A"],"a":0,"e":"局部对象被消灭的顺序是创建的反向顺序."},
-   {"q":"在Python中，哪个工具最接近Java的资源尝试？","o":["<code>with</code> 运营商和 <code>__enter__/__exit__</code>","<code>__del__</code> metodi","<code>gc.collect()</code>","<code>del</code> operatori"],"a":0,"e":"当with块结束时， __exit__ 必须被调用. __del__ 的时间不保证"},
-   {"q":"在什么情况下，Java对象不能被GC编译？","o":["如果它通过静态字段链接","如果两个对象互相指向，但被切断","如果指定变量为null","如果创建的方法已过期"],"a":0,"e":"static maydonlar — GC ildizlari; ular orqali yetib boriladigan obyekt «tirik»."}]
+  [{"q":"下列哪个是 Java 构造方法的正确声明头（在 <code>Sehrgar</code> 类中）？","o":["<code>public Sehrgar(String ism)</code>","<code>public void Sehrgar(String ism)</code>","<code>public static Sehrgar(String ism)</code>","<code>public Sehrgar Sehrgar(String ism)</code>"],"a":0,"e":"构造方法没有返回类型，也不能是 static。"},
+   {"q":"类中只有 <code>Qahramon(String ism)</code> 构造方法。<code>new Qahramon()</code> 会怎样？","o":["编译错误","得到 ism = null 的对象","得到 ism = \"\" 的对象","运行时抛出 NullPointerException"],"a":0,"e":"没有添加默认构造方法，编译器找不到匹配的构造方法。"},
+   {"q":"执行 <code>new Ajdar()</code> 时（类尚未加载），最先执行什么？","o":["static 初始化块","Konstruktor tanasi","Maydon initsializatorlari","Obyekt initsializatsiya bloki { }"],"a":0,"e":"类在首次使用时加载，static 块执行一次。"},
+   {"q":"在拷贝构造方法中用 <code>this.inv = boshqa.inv;</code> 复制列表字段会导致什么？","o":["两个对象共用一个列表（浅拷贝）","列表被深拷贝","编译错误","列表变为空"],"a":0,"e":"这只复制了引用。要深拷贝，请用 <code>new ArrayList&lt;&gt;(boshqa.inv)</code>。"},
+   {"q":"<code>A() { this(1); System.out.print(\"X\"); }</code> va <code>A(int n) { System.out.print(\"Y\"); }</code>. <code>new A()</code> natijasi?","o":["YX","XY","X","Y"],"a":0,"e":"先执行 this(1)（Y），再执行 A() 的剩余部分（X）。"},
+   {"q":"Java 中哪个现已废弃的方法部分承担析构函数的作用？","o":["<code>finalize()</code>","<code>close()</code>","<code>dispose()</code>","<code>~Object()</code>"],"a":0,"e":"finalize() Java 9 da deprecated, Java 18 da (JEP 421) olib tashlanishga belgilangan."},
+   {"q":"用于 try-with-resources 的类必须实现哪个接口？","o":["<code>AutoCloseable</code> （或根据 <code>Closeable</code>)","<code>Runnable</code>","<code>Serializable</code>","<code>Comparable</code>"],"a":0,"e":"编译器检查资源类型是否为 AutoCloseable。Closeable 是它的子接口，抛出 IOException。"},
+   {"q":"C++ 中在同一代码块内声明了 <code>A a; B b;</code>。代码块结束时析构函数的调用顺序是什么？","o":["先 ~B，后 ~A","先 ~A，后 ~B","顺序不确定","只调用 ~A"],"a":0,"e":"局部对象按与创建相反的顺序销毁。"},
+   {"q":"Python 中与 Java 的 try-with-resources 最接近的是什么？","o":["<code>with</code> 语句和 <code>__enter__/__exit__</code>","<code>__del__</code> metodi","<code>gc.collect()</code>","<code>del</code> operatori"],"a":0,"e":"with 块结束时一定会调用 __exit__。__del__ 的调用时间则没有保证。"},
+   {"q":"哪种情况下 Java 对象不能被 GC 回收？","o":["有 static 字段引用着它时","两个对象互相引用但与根断开时","指向它的变量被赋为 null 时","创建它的方法已经结束时"],"a":0,"e":"static 字段是 GC 根；能经由它们到达的对象是“存活”的。"}]
   </script></div>
 </section>
 
@@ -1529,18 +1529,18 @@ print(b.ism, b.inventar)
     <li>简短对比（1 页）：C++ 析构函数、Java GC + try-with-resources、Python 的 <code>with</code>。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["图书 （ARM图书馆）：名称，作者，数量.资源 租：打开时给了书，关闭时退回书.",
-   "角色 （RPG）：名字，类，HP，库存列表.资源 保存文件：打开下载游戏关闭保存游戏",
-   "银行卡 （Uzcard/Humo）：号码，持有者，余额.资源 BankSessies （类似于Click）：打开和关闭时的消息.",
-   "Talaba: F.I.Sh., guruh, kurs, baholar ro‘yxati. Resurs — «HEMIS ulanishi»: ochilganda «tizimga kirildi», yopilganda «chiqildi».",
-   "MetroChipta：站点，日期，剩余的行程. 资源 门：打开时 通道，关闭时 门已关闭.",
-   "产品 （Uzum Market）：名称，价格，库存量.资源： 购物会：当收盘时，购物篮被清除.",
-   "汽车：型号，年份，行驶距离. 资源 发动机：打开时火，关闭时灭.",
-   "TelegramBot：名称，代币，用户数. 资源 连接：开启时连接到服务器，关闭时删除.",
-   "Ajdar (RPG): ism, olov kuchi, oltin xazinasi. Resurs — «G‘or eshigi»: ochilganda va yopilganda xabar; ikki eshik — teskari tartibni ko‘rsating.",
-   "课程 （在线平台）：名称，课程列表，学生人数. 资源 视频流：打开时开始关闭时结束",
-   "房间 （卧室）：号码，容量，居民名单.资源 关键：收到和交付时的消息.",
-   "订单 （送货服务）：号码，地址，菜单.资源 快递员会话：打开时快递员出发，关闭时到达."]
+  ["图书（信息资源中心图书馆）：书名、作者、册数。资源——“借阅单”：打开时显示“图书已借出”，关闭时显示“图书已归还”。",
+   "角色（RPG）：名字、职业、HP、背包列表。资源——“存档文件”：打开时“游戏已载入”，关闭时“游戏已保存”。",
+   "银行卡（Uzcard/Humo）：卡号、持卡人、余额。资源——“银行会话”（类似 Click）：打开和关闭时各显示一条消息。",
+   "学生：姓名、班级、年级、成绩列表。资源——“HEMIS 连接”：打开时“已登录系统”，关闭时“已退出”。",
+   "地铁票：车站、日期、剩余次数。资源——“闸机”：打开时“允许通行”，关闭时“闸机已关闭”。",
+   "商品（Uzum Market）：名称、价格、库存数量。资源——“购物车会话”：关闭时清空购物车。",
+   "汽车：型号、年份、行驶里程。资源——“发动机”：打开时“已启动”，关闭时“已熄火”。",
+   "Telegram 机器人：名称、token、订阅人数。资源——“连接”：打开时“已连接服务器”，关闭时“已断开”。",
+   "龙（RPG）：名字、火焰威力、金库。资源——“洞穴之门”：打开和关闭时各显示消息；用两扇门展示相反的顺序。",
+   "课程（在线平台）：名称、课时列表、学生人数。资源——“视频流”：打开时“直播开始”，关闭时“直播结束”。",
+   "宿舍房间：房号、容量、住户列表。资源——“钥匙”：领取和交还时各显示一条消息。",
+   "订单（配送服务）：单号、地址、菜品列表。资源——“配送员会话”：打开时“配送员已出发”，关闭时“已送达”。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1738,7 +1738,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1752,7 +1752,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1884,7 +1884,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

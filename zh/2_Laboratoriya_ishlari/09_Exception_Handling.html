@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/09_Exception_Handling.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/09_Exception_Handling.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/09_Exception_Handling.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/09_Exception_Handling.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/09_Exception_Handling.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "oyd", "title": "Exception Handling", "lead": "在讲座中你看到了异常如何被抛出、传播和捕获。今天是“锻造铠甲”日：让你的程序经得起错误输入、金币不足、服务器宕机之类的打击。你将在Java中学习输入校验循环、自定义异常层次、异常包装（cause）以及try-with-resources中“被抑制”的错误，在checked/unchecked分拣器中练习，并在Python中借助自动测试完成6个任务。", "duration": "2 个学时（80 分钟）", "goals": ["用 try–catch 循环校验用户输入，直到输入正确的值为止", "设计自定义异常的继承体系，并区分按父类和子类捕获的不同", "将底层异常连同原因（cause）包装为高层异常后重新抛出", "在 try-with-resources 中区分主异常和被抑制（suppressed）的异常", "将任意标准异常正确归入受检异常、非受检异常或 Error 类别", "用 Python 实现同样的手法（raise … from、自定义继承体系、重试），并通过自动测试"], "plan": ["Exception Handling"], "file": "09_Exception_Handling.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "oyd", "title": "Exception Handling", "lead": "在讲座中你看到了异常如何被抛出、传播和捕获。今天是“锻造铠甲”日：让你的程序经得起错误输入、金币不足、服务器宕机之类的打击。你将在Java中学习输入校验循环、自定义异常层次、异常包装（cause）以及try-with-resources中“被抑制”的错误，在checked/unchecked分拣器中练习，并在Python中借助自动测试完成6个任务。", "duration": "2课时（80分钟）", "goals": ["用 try–catch 循环校验用户输入，直到输入正确的值为止", "设计自定义异常的继承体系，并区分按父类和子类捕获的不同", "将底层异常连同原因（cause）包装为高层异常后重新抛出", "在 try-with-resources 中区分主异常和被抑制（suppressed）的异常", "将任意标准异常正确归入受检异常、非受检异常或 Error 类别", "用 Python 实现同样的手法（raise … from、自定义继承体系、重试），并通过自动测试"], "plan": ["Exception Handling"], "file": "09_Exception_Handling.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Validatsiya (validation)","d":"在使用之前检查输入数据：格式，空间，是否强制性. 如果有错误 请明确并重新请求."},
-   {"t":"Istisnolar ierarxiyasi","d":"一个共同的原始例外 （<code>DokonException</code>） 和特定儿童 （<code>OltinYetarliEmasException</code>呼唤者可以选择通用，也可以选择具体."},
-   {"t":"包裹一个异常 （exception chaining）","d":"Past darajadagi xatoni yuqori darajadagisiga sabab qilib berish: <code>throw new BuyurtmaException(\"...\", e)</code>; keyin <code>getCause()</code>."},
-   {"t":"重新放映","d":"catch ichida qisman ishlov berib (masalan, log yozib), istisnoni yana yuqoriga uzatish: <code>throw e;</code>"},
-   {"t":"压缩的异常 （suppressed）","d":"try-with-resources’da asosiy xato bo‘lgan paytda <code>close()</code> ham xato bersa, ikkinchisi yo‘qolmaydi — <code>e.getSuppressed()</code> massiviga qo‘shiladi."},
-   {"t":"Multi-catch","d":"<code>catch (NumberFormatException | ArithmeticException e)</code> — bir nechta turga bitta blok. Bunda <code>e</code> o‘zgaruvchisi yashirin final."},
-   {"t":"Fail fast","d":"快速失败的原则：发现错误时立即做出异常，不要掩盖错误."},
-   {"t":"从 （Python） 中提升","d":"Java’dagi cause’ning Python muqobili: <code>raise BuyurtmaXatosi(\"...\") from e</code>; sabab <code>__cause__</code> atributida."}
+   {"t":"确认（validation）","d":"在使用输入数据之前进行检查：格式、范围、是否必填。出错时给出清晰的提示并重新询问。"},
+   {"t":"异常层次结构","d":"一个公共父异常（<code>DokonException</code>）和具体的子异常（<code>OltinYetarliEmasException</code>……）。调用方可按需捕获通用或具体异常。"},
+   {"t":"异常链（exception chaining）","d":"将底层错误作为高层错误的原因传递：<code>throw new BuyurtmaException(\"...\", e)</code>；之后用 <code>getCause()</code> 获取。"},
+   {"t":"重新抛出（rethrow）","d":"在 catch 中做部分处理（例如写日志），再把异常继续向上抛出：<code>throw e;</code>"},
+   {"t":"被抑制的异常（suppressed）","d":"在 try-with-resources 中，若主错误发生时 <code>close()</code> 也出错，第二个错误不会丢失 —— 它被加入 <code>e.getSuppressed()</code> 数组。"},
+   {"t":"Multi-catch","d":"<code>catch (NumberFormatException | ArithmeticException e)</code> —— 一个块处理多种类型。此时变量 <code>e</code> 隐式为 final。"},
+   {"t":"Fail fast","d":"“快速失败”原则：一旦发现无效状态就立即抛出异常，而不是把错误深藏起来。"},
+   {"t":"raise … from（Python）","d":"Java 中 cause 在 Python 的对应写法：<code>raise BuyurtmaXatosi(\"...\") from e</code>；原因保存在 <code>__cause__</code> 属性中。"}
   ]
   </script></div>
 </section>
@@ -967,28 +967,28 @@ Bostirilgan: yopishda xato</pre></div>
   (function(){
     var w=document.getElementById('a09-sort'); if(!w) return;
     var D=[
-      ['IOException','java.io','C','继承了exception，而不是RuntimeException的文件/网络错误.'],
-      ['FileNotFoundException','java.io','C','在IOException的继承者中，  checked.'],
-      ['NoSuchFileException','java.nio.file','C','文件系统异常 → IOException 的继承者  checked.'],
-      ['SQLException','java.sql','C','数据库错误已检查.'],
-      ['InterruptedException','java.lang','C','Oqim kutish paytida to‘xtatilsa — checked (Thread.sleep uchun majburiy).'],
+      ['IOException','java.io','C','继承自 Exception 而非 RuntimeException —— 文件/网络错误的父类。'],
+      ['FileNotFoundException','java.io','C','IOException 的子类 —— checked。'],
+      ['NoSuchFileException','java.nio.file','C','FileSystemException → IOException 的子类 —— checked。'],
+      ['SQLException','java.sql','C','数据库错误 —— checked。'],
+      ['InterruptedException','java.lang','C','线程在等待时被中断 —— checked（Thread.sleep 必须处理）。'],
       ['ClassNotFoundException','java.lang','C','Class.forName sinfni topmasa — checked (ReflectiveOperationException vorisi).'],
-      ['ParseException','java.text','C','如果旧的 SimpleDateFormat 无法读取日期，则 checked.'],
-      ['NullPointerException','java.lang','U','调用 null 引用方法时发生的程序员错误，未检查.'],
-      ['ArithmeticException','java.lang','U','将整数除以零 未选'],
-      ['ArrayIndexOutOfBoundsException','java.lang','U','IndexOutOfBoundsException → RuntimeException 没有被选中'],
-      ['NumberFormatException','java.lang','U','不合法ArgumentException → 运行时间异常 未选'],
-      ['IllegalStateException','java.lang','U','该对象的位置不正确  unchecked'],
-      ['ClassCastException','java.lang','U','不正确的类型转换 未选'],
+      ['ParseException','java.text','C','旧的 SimpleDateFormat 无法解析日期时 —— checked。'],
+      ['NullPointerException','java.lang','U','通过 null 引用调用方法 —— 程序员的错误，unchecked。'],
+      ['ArithmeticException','java.lang','U','整数除以零 —— unchecked。'],
+      ['ArrayIndexOutOfBoundsException','java.lang','U','IndexOutOfBoundsException → RuntimeException —— unchecked。'],
+      ['NumberFormatException','java.lang','U','IllegalArgumentException → RuntimeException —— unchecked。'],
+      ['IllegalStateException','java.lang','U','对象处于错误状态 —— unchecked。'],
+      ['ClassCastException','java.lang','U','错误的类型转换 —— unchecked。'],
       ['UnsupportedOperationException','java.lang','U','Masalan, List.of(...).add() — unchecked.'],
-      ['ConcurrentModificationException','java.util','U','在for-each中更改集合 未选'],
+      ['ConcurrentModificationException','java.util','U','在 for-each 期间修改集合 —— unchecked。'],
       ['InputMismatchException','java.util','U','Scanner.nextInt() son topmasa — NoSuchElementException → RuntimeException, unchecked.'],
-      ['DateTimeParseException','java.time.format','U','DateTimeException → RuntimeException: yangi java.time API unchecked istisnolardan foydalanadi.'],
-      ['UncheckedIOException','java.io','U','正如名称所示 ， IOException 是 RuntimeException （用于流中的） 的附加程序 .'],
-      ['StackOverflowError','java.lang','E','无限重复函数堆满了. 一个错误家族'],
-      ['OutOfMemoryError','java.lang','E','堆没有空间.'],
-      ['AssertionError','java.lang','E','没有满足assert条件. 错误继承者'],
-      ['ExceptionInInitializerError','java.lang','E','在 static 块中的异常是：  LinkageError → Error.']
+      ['DateTimeParseException','java.time.format','U','DateTimeException → RuntimeException：新的 java.time API 使用 unchecked 异常。'],
+      ['UncheckedIOException','java.io','U','顾名思义：包装 IOException 的 RuntimeException（用于 stream）。'],
+      ['StackOverflowError','java.lang','E','无限递归 —— 栈已溢出。属于 Error 家族。'],
+      ['OutOfMemoryError','java.lang','E','堆（heap）中没有剩余空间 —— Error。'],
+      ['AssertionError','java.lang','E','assert 条件不成立 —— Error 的子类。'],
+      ['ExceptionInInitializerError','java.lang','E','static 块中抛出异常 —— LinkageError → Error。']
     ];
     var NM={C:'Checked',U:'Unchecked',E:'Error'};
     var ord,i,sc;
@@ -998,9 +998,9 @@ Bostirilgan: yopishda xato</pre></div>
       Array.prototype.forEach.call(w.querySelectorAll('.so-bin .it'),function(e){ e.remove(); });
       q('.so-fb').textContent='这个异常属于哪一家族？请点击对应的按钮。'; show(); }
     function show(){
-      q('.so-st').textContent='Savol: '+Math.min(i+1,ord.length)+' / '+ord.length+'   ·   To‘g‘ri: '+sc;
-      if(i>=ord.length){ q('.so-card').innerHTML='Tugadi: '+sc+' / '+ord.length+(sc>=14?'<small>:ik-kubok: Siz kompilyator kabi fikrlaysiz!</small>':'<small>试一下14次以下的时间.</small>');
-        if(window.KG) window.KG.setScore('a09-sort',sc,ord.length,'Istisnolar saralagichi'); return; }
+      q('.so-st').textContent='问题： '+Math.min(i+1,ord.length)+' / '+ord.length+'   ·   正确： '+sc;
+      if(i>=ord.length){ q('.so-card').innerHTML='完成： '+sc+' / '+ord.length+(sc>=14?'<small>:ik-kubok: 您的思路和编译器一样！</small>':'<small>少于 14 —— 请再试一次。</small>');
+        if(window.KG) window.KG.setScore('a09-sort',sc,ord.length,'异常分类器'); return; }
       var d=ord[i]; q('.so-card').innerHTML=d[0]+'<small>'+d[1]+'</small>';
     }
     Array.prototype.forEach.call(w.querySelectorAll('.so-bin'),function(b){
@@ -1009,7 +1009,7 @@ Bostirilgan: yopishda xato</pre></div>
         if(ok) sc++;
         var t=document.createElement('span'); t.className='it'+(ok?'':' no'); t.textContent=d[0].replace('Exception','Ex.'); b.appendChild(t);
         if(!ok){ var t2=document.createElement('span'); t2.className='it'; t2.textContent=d[0].replace('Exception','Ex.'); w.querySelector('.so-bin[data-k="'+d[2]+'"]').appendChild(t2); }
-        q('.so-fb').innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: To‘g‘ri.</b> ':'<b style="color:var(--bad)">:ik-xato: Yo‘q, bu — '+NM[d[2]]+'.</b> ')+d[3];
+        q('.so-fb').innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: 正确。</b> ':'<b style="color:var(--bad)">:ik-xato: 不对，这是 '+NM[d[2]]+'.</b> ')+d[3];
         i++; show();
       });
     });
@@ -1021,9 +1021,9 @@ Bostirilgan: yopishda xato</pre></div>
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Ichma-ich try","task":"<pre class=\"code\">try {\n    try {\n        throw new IllegalStateException(\"A\");\n    } finally {\n        System.out.print(\"1 \");\n    }\n} catch (RuntimeException e) {\n    System.out.print(\"2 \");\n} finally {\n    System.out.print(\"3\");\n}</pre>","predict":{"q":"Natija?","o":["1 2 3","2 1 3","1 3","2 3"],"a":0},"result":"<code>1 2 3</code>","why":"内部试题没有catch：内 finally （1） 是执行的，异常会落到外catt （2），然后是外cath （3）."},
-   {"t":"finally’dagi istisno","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"birinchi\");\n} finally {\n    throw new RuntimeException(\"ikkinchi\");\n}\n// chaqiruvchida: catch (RuntimeException e) { print(e.getMessage()); }</pre>","predict":{"q":"打电话的人会看到什么消息？","o":["birinchi","ikkinchi","ikkalasini","hech qaysini"],"a":1},"result":"<code>ikkinchi</code>","why":"最后的新异常将完全取代第一个，也就不会被删除了.所以我们不应该在最后做出异常."},
-   {"t":"Multi-catch parametri","task":"<pre class=\"code\">try { ... }\ncatch (NumberFormatException | ArithmeticException e) {\n    e = new ArithmeticException(\"yangi\");\n}</pre>","predict":{"q":"这个代码是编译的吗？","o":["Ha","没有 隐藏多捕获参数 final","是的，但有警告","没有 这些物种是相互继承的"],"a":1},"result":"<b>错误： multi-catch参数e可能没有被分配</b>","why":"在Multi-catch中 <code>e</code> 隐藏一个 <code>final</code>： 无法赋值给它"},
+  [{"t":"嵌套 try","task":"<pre class=\"code\">try {\n    try {\n        throw new IllegalStateException(\"A\");\n    } finally {\n        System.out.print(\"1 \");\n    }\n} catch (RuntimeException e) {\n    System.out.print(\"2 \");\n} finally {\n    System.out.print(\"3\");\n}</pre>","predict":{"q":"Natija?","o":["1 2 3","2 1 3","1 3","2 3"],"a":0},"result":"<code>1 2 3</code>","why":"内层 try 没有 catch：先执行内层 finally (1)，异常进入外层 catch (2)，然后执行外层 finally (3)。"},
+   {"t":"finally 中的异常","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"birinchi\");\n} finally {\n    throw new RuntimeException(\"ikkinchi\");\n}\n// chaqiruvchida: catch (RuntimeException e) { print(e.getMessage()); }</pre>","predict":{"q":"调用方看到的是哪条消息？","o":["birinchi","ikkinchi","ikkalasini","一个也不"],"a":1},"result":"<code>第二个</code>","why":"finally 中的新异常会完全取代第一个异常 —— “第一个”丢失了（甚至不在 suppressed 中！）。因此不应在 finally 中抛出异常。"},
+   {"t":"Multi-catch parametri","task":"<pre class=\"code\">try { ... }\ncatch (NumberFormatException | ArithmeticException e) {\n    e = new ArithmeticException(\"yangi\");\n}</pre>","predict":{"q":"这段代码能编译吗？","o":["Ha","不能 —— multi-catch 参数隐式为 final","可以，但会有警告","不能 —— 这两个类型互为父子类"],"a":1},"result":"<b>error: multi-catch parameter e may not be assigned</b>","why":"multi-catch 中的 <code>e</code> 隐式为 <code>final</code>：不能给它赋值。"},
    {"t":"getCause() zanjiri","task":"<pre class=\"code\">Exception a = new java.io.IOException(\"disk\");\nException b = new RuntimeException(\"xizmat\", a);\nException c = new Exception(\"ilova\", b);\nSystem.out.println(c.getCause().getCause().getMessage());</pre>","predict":{"q":"Natija?","o":["ilova","xizmat","disk","null"],"a":2},"result":"<code>disk</code>","why":"c → sababi b → sababi a. Ikki marta getCause() — eng pastki IOException."}]
   </script></div>
 </section>
@@ -1403,11 +1403,11 @@ for nom in sorted(sanoq):
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"什么是包裹例外的正确方法？","o":["<code>throw new XizmatException(\"...\", e);</code>","<code>throw new XizmatException(e.getMessage());</code>","<code>return new XizmatException(e);</code>","<code>catch (e) { }</code>"],"a":0,"e":"Ikkinchi argument — sabab: asl stack trace saqlanadi va getCause() bilan olinadi."},
-   {"q":"try-with-resources’da try bloki va close() ikkalasi ham istisno otsa, catch qaysi istisnoni oladi?","o":["try blokidagisini; close() dagisi getSuppressed() da","close() dagisini","在单独的 catch 中","Hech qaysini"],"a":0,"e":"主错将被保存，关闭时的错误将作为\"已删除\"."},
-   {"q":"什么是例外 <b>没有检查</b>?","o":["InputMismatchException","InterruptedException","SQLException","FileNotFoundException"],"a":0,"e":"输入不匹配的异常 → NoSuchElementException → RuntimeException"},
-   {"q":"<code>catch (DokonException e)</code> 什么是例外呢？","o":["禁区Exception及其所有继承者","仅使用DoconException","Faqat vorislarini","Barcha Exception’larni"],"a":0,"e":"catch检查了类型上的is-a关系."},
-   {"q":"Python’da Java’dagi <code>new X(\"m\", e)</code> (cause) ning muqobili?","o":["<code>raise X(\"m\") from e</code>","<code>raise X(\"m\", e)</code> — har doim bir xil","<code>raise e from X</code>","<code>except X from e</code>"],"a":0,"e":"从e将原因写成__cause__."}]
+  [{"q":"包装异常并重新抛出的正确做法是什么？","o":["<code>throw new XizmatException(\"...\", e);</code>","<code>throw new XizmatException(e.getMessage());</code>","<code>return new XizmatException(e);</code>","<code>catch (e) { }</code>"],"a":0,"e":"第二个参数是原因：原始堆栈轨迹得以保留，可用 getCause() 获取。"},
+   {"q":"在 try-with-resources 中，若 try 块和 close() 都抛出异常，catch 会收到哪一个？","o":["try blokidagisini; close() dagisi getSuppressed() da","close() dagisini","两个，分别进入不同的 catch","哪个都不是"],"a":0,"e":"主错误被保留，关闭时的错误作为“被抑制”异常附加其上。"},
+   {"q":"哪个异常是 <b>unchecked</b> 的？","o":["InputMismatchException","InterruptedException","SQLException","FileNotFoundException"],"a":0,"e":"InputMismatchException → NoSuchElementException → RuntimeException。"},
+   {"q":"<code>catch (DokonException e)</code> 捕获哪些异常？","o":["DokonException 及其所有子类","仅 DokonException 本身","仅它的子类","所有 Exception"],"a":0,"e":"catch 按类型检查 “is-a” 关系。"},
+   {"q":"Java 中 <code>new X(\"m\", e)</code>（cause）在 Python 中的对应写法是什么？","o":["<code>raise X(\"m\") from e</code>","<code>raise X(\"m\", e)</code> —— 总是一样","<code>raise e from X</code>","<code>except X from e</code>"],"a":0,"e":"from e 会把原因写入 __cause__。"}]
   </script></div>
 </section>
 
@@ -1429,18 +1429,18 @@ for nom in sorted(sanoq):
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“Exception Handling 练习”</b>（4 学时）。与第8讲的题目不同，这次要编写一个<b>完整的小程序</b>：输入校验循环、至少包含 3 个异常的层次结构、异常包装（cause），以及配合 try-with-resources 使用的资源类。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Onlayn imtihon: javoblarni qabul qilish (VaqtTugadi, NotogriJavobFormati, SavolTopilmadi); resurs — «ImtihonSessiyasi».",
-   "Kinoteatr: chipta bron qilish (JoyBand, SeansTopilmadi, YoshCheklovi); resurs — «KassaUlanishi».",
-   "Yetkazib berish: buyurtma (ManzilNotogri, KuryerYoq, OgirlikLimiti); resurs — «XaritaAPI».",
-   "Kutubxona: kitob berish (KitobBand, AzolikMuddatiOtgan, LimitOshdi); resurs — «KatalogBazasi».",
-   "Mobil operator: tarif almashtirish (BalansYetarliEmas, TarifTopilmadi, OyigaBirMarta); resurs — «BillingSessiya».",
-   "RPG jangi: hujum (ManaYetarliEmas, NishonTopilmadi, QahramonYiqilgan); resurs — «JangLogi».",
-   "Yotoqxona: joylashtirish (XonaToliq, TalabaRoyxatdaYoq, ToLovQarzi); resurs — «KalitlarJurnali».",
-   "Taksi: buyurtma (HaydovchiYoq, MasofaJudaUzoq, KartaRadEtildi); resurs — «GPSUlanish».",
-   "Uzum do‘koni: savat (OmbordaYoq, PromokodEskirgan, MinimalSumma); resurs — «ToLovShlyuzi».",
+  ["在线考试：接收答案（VaqtTugadi、NotogriJavobFormati、SavolTopilmadi）；资源为“ImtihonSessiyasi”。",
+   "电影院：订票（JoyBand、SeansTopilmadi、YoshCheklovi）；资源为“KassaUlanishi”。",
+   "配送：下单（ManzilNotogri、KuryerYoq、OgirlikLimiti）；资源为“XaritaAPI”。",
+   "图书馆：借书（KitobBand、AzolikMuddatiOtgan、LimitOshdi）；资源为“KatalogBazasi”。",
+   "移动运营商：更换套餐（BalansYetarliEmas、TarifTopilmadi、OyigaBirMarta）；资源为“BillingSessiya”。",
+   "RPG 战斗：攻击（ManaYetarliEmas、NishonTopilmadi、QahramonYiqilgan）；资源为“JangLogi”。",
+   "宿舍：入住安排（XonaToliq、TalabaRoyxatdaYoq、ToLovQarzi）；资源为“KalitlarJurnali”。",
+   "出租车：下单（HaydovchiYoq、MasofaJudaUzoq、KartaRadEtildi）；资源为“GPSUlanish”。",
+   "Uzum 商店：购物车（OmbordaYoq、PromokodEskirgan、MinimalSumma）；资源为“ToLovShlyuzi”。",
    "Sport zali: abonement (MuddatTugagan, ZalToliq, YoshYetmaydi); resurs — «TurniketUlanishi».",
-   "Elektron navbat: qabulga yozilish (VaqtBand, HujjatYetishmaydi, NotogriJShShIR); resurs — «NavbatServeri».",
-   "Bank krediti: ariza (DaromadYetarliEmas, KreditTarixiYomon, SummaLimitdan); resurs — «SkoringXizmati»."]
+   "电子排队：预约（VaqtBand、HujjatYetishmaydi、NotogriJShShIR）；资源为“NavbatServeri”。",
+   "银行贷款：申请（DaromadYetarliEmas、KreditTarixiYomon、SummaLimitdan）；资源为“SkoringXizmati”。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1637,7 +1637,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1651,7 +1651,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1783,7 +1783,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

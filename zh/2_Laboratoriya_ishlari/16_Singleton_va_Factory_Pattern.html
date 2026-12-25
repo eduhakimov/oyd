@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/16_Singleton_va_Factory_Pattern.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/16_Singleton_va_Factory_Pattern.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/16_Singleton_va_Factory_Pattern.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/16_Singleton_va_Factory_Pattern.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/16_Singleton_va_Factory_Pattern.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "oyd", "title": "Singleton 与 Factory Pattern", "lead": "游戏里应该只有一个设置窗口——如果有两个，一个把音量调到30，另一个调到70，就要吵起来了。而在军营里招募士兵时，军营<b>自己</b>决定创建哪个类的对象。本次实验课中你将用Java编写两种创建型（creational）设计模式——<b>Singleton</b>和<b>Factory</b>，在模拟器中看到它们在多线程环境下的陷阱，并在Python中借助自动检查完成7个任务。", "duration": "2 个学时（80 分钟）", "goals": ["用private构造方法和静态getInstance()在Java中实现Singleton", "解释 eager、lazy（synchronized）、double-checked locking、holder 和 enum 几种实现方式的区别", "说明为什么简单的懒汉式 Singleton 在多线程环境中可能创建出两个实例", "借助接口和抽象类实现 Simple Factory 和 Factory Method 模式", "借助基于注册表的工厂，在不修改现有代码的情况下添加新类型（OCP）", "用 Python 编写 Singleton 和 Factory，并通过测试"], "plan": ["Singleton 与 Factory Pattern"], "file": "16_Singleton_va_Factory_Pattern.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "oyd", "title": "Singleton 与 Factory Pattern", "lead": "游戏里应该只有一个设置窗口——如果有两个，一个把音量调到30，另一个调到70，就要吵起来了。而在军营里招募士兵时，军营<b>自己</b>决定创建哪个类的对象。本次实验课中你将用Java编写两种创建型（creational）设计模式——<b>Singleton</b>和<b>Factory</b>，在模拟器中看到它们在多线程环境下的陷阱，并在Python中借助自动检查完成7个任务。", "duration": "2课时（80分钟）", "goals": ["用private构造方法和静态getInstance()在Java中实现Singleton", "解释 eager、lazy（synchronized）、double-checked locking、holder 和 enum 几种实现方式的区别", "说明为什么简单的懒汉式 Singleton 在多线程环境中可能创建出两个实例", "借助接口和抽象类实现 Simple Factory 和 Factory Method 模式", "借助基于注册表的工厂，在不修改现有代码的情况下添加新类型（OCP）", "用 Python 编写 Singleton 和 Factory，并通过测试"], "plan": ["Singleton 与 Factory Pattern"], "file": "16_Singleton_va_Factory_Pattern.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -695,14 +695,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"创意模式 （creational patterns）","d":"管理对象创建过程的 GoF 样本：Singleton，工厂方法，抽象工厂，构造者，原型."},
-   {"t":"Singleton","d":"保证类只有一个副本，并为其赋予全球访问点 （getInstance）."},
-   {"t":"Private konstruktor","d":"从外部 <code>new</code> 只有班级自己才能创建副本."},
-   {"t":"惰而敏捷的启动","d":"Lazy — nusxa birinchi so‘ralganda yaratiladi; eager — sinf yuklanganda darhol."},
-   {"t":"竞态条件（race condition）","d":"两个流可以同时交换共享数据，而结果则取决于执行顺序. 在一个简单的惰单元中，可能会出现两副本."},
-   {"t":"Simple Factory","d":"根据参数创建一个特定类对象，然后以通用接口形式返回它. （没有在GoF列表中，但非常常用的）"},
-   {"t":"Factory Method","d":"代码声明了创建一个类的抽象方法，继承类决定哪个类对象被创建."},
-   {"t":"Reyestrli fabrika","d":"类型名称 → 类词典. 新的类型将被添加到列表中，而不会改变工厂 （Open/Closed原则）."}
+   {"t":"创建型模式（creational patterns）","d":"控制对象创建过程的 GoF 模式：Singleton、Factory Method、Abstract Factory、Builder、Prototype。"},
+   {"t":"Singleton","d":"保证一个类只有一个实例，并提供访问它的全局入口（getInstance）。"},
+   {"t":"Private konstruktor","d":"禁止在外部使用 <code>new</code> —— 只有类自身能创建实例。"},
+   {"t":"懒汉式（lazy）与饿汉式（eager）初始化","d":"Lazy —— 首次请求时创建实例；eager —— 类加载时立即创建。"},
+   {"t":"竞态条件（race condition）","d":"两个线程同时修改共享数据，结果取决于执行顺序。在简单的懒汉式 Singleton 中可能出现两个实例。"},
+   {"t":"Simple Factory","d":"根据参数创建所需类的对象、并以公共接口类型返回的方法。（不在 GoF 列表中，但使用极广。）"},
+   {"t":"Factory Method","d":"父类声明一个用于创建的抽象方法，具体创建哪个类的对象由子类决定。"},
+   {"t":"Reyestrli fabrika","d":"“类型名 → 类”字典。新类型只需加入注册表，无需修改工厂（开闭原则）。"}
   ]
   </script></div>
 </section>
@@ -762,10 +762,10 @@ code{color:var(--accent)}
     <tr><td>风险</td><td>隐藏的全局状态、难以测试、多线程问题</td><td>小类过多，工厂变成“上帝类”</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"单元中的构造器 <code>private</code> 现在，你知道的.","a":true,"e":"否则可以在任何地方 <code>new</code> 如果我们有时间，就能复制."},
-   {"s":"在 Factory 方法中，继承类定义了它所创建的对象类型.","a":true,"e":"一个父类只发布一个抽象的方法，而代码则在继承者身上."},
-   {"s":"<code>getInstance()</code> metodi nostatik bo‘lishi kerak.","a":false,"e":"必须在没有副本的时候调用它 ，所以它 <code>static</code>."},
-   {"s":"简单工厂是GoF的23个样本之一.","a":false,"e":"GoF’da Factory Method va Abstract Factory bor; Simple Factory — amaliyotdagi idioma."}]
+  [{"s":"在 Singleton 中，构造函数是 <code>private</code> 的。","a":true,"e":"否则在任何地方用 <code>new</code> 就能创建第二个实例。"},
+   {"s":"在 Factory Method 中，由子类决定所创建对象的类型。","a":true,"e":"父类只声明抽象方法，重写在子类中。"},
+   {"s":"<code>getInstance()</code> 方法必须是非静态的。","a":false,"e":"它需要在实例尚不存在时就能调用 —— 所以是 <code>static</code> 的。"},
+   {"s":"Simple Factory 是 GoF 书中的 23 种模式之一。","a":false,"e":"GoF 中有 Factory Method 和 Abstract Factory；Simple Factory 是实践中的惯用法。"}]
   </script></div>
 </section>
 
@@ -890,10 +890,10 @@ en 30</pre></div>
     var vars=[], obs=[], sing=null, nq=0, ns=0;
     function adr(){ return '@'+(0x1b6d3586+Math.floor(Math.random()*0xfffff)).toString(16); }
     function chiz(yangi){
-      w.querySelector('.a16-st').innerHTML=vars.length?vars.map(function(v){return '<div class="v"><b>'+v.n+'</b> → '+v.a+'</div>';}).join(''):'<span style="color:var(--muted)">bo‘sh</span>';
-      w.querySelector('.a16-hp').innerHTML=obs.length?obs.map(function(o){ var k=vars.filter(function(v){return v.a===o.a;}).length; return '<span class="ob'+(o.s?' s':'')+(o.a===yangi?' yangi':'')+'">'+o.t+' '+o.a+'<br><small>havolalar: '+k+'</small></span>';}).join(''):'<span style="color:var(--muted)">bo‘sh</span>';
+      w.querySelector('.a16-st').innerHTML=vars.length?vars.map(function(v){return '<div class="v"><b>'+v.n+'</b> → '+v.a+'</div>';}).join(''):'<span style="color:var(--muted)">空</span>';
+      w.querySelector('.a16-hp').innerHTML=obs.length?obs.map(function(o){ var k=vars.filter(function(v){return v.a===o.a;}).length; return '<span class="ob'+(o.s?' s':'')+(o.a===yangi?' yangi':'')+'">'+o.t+' '+o.a+'<br><small>引用： '+k+'</small></span>';}).join(''):'<span style="color:var(--muted)">空</span>';
       var q=obs.filter(function(o){return !o.s;}).length;
-      w.querySelector('.a16-iz').textContent='Qilich obyektlari: '+q+' · OyinSozlamalari obyektlari: '+(sing?1:0)+(ns>1?' — '+ns+' ta o‘zgaruvchi, lekin obyekt bitta! s1 == s2 → true':'');
+      w.querySelector('.a16-iz').textContent='Qilich obyektlari: '+q+' · OyinSozlamalari obyektlari: '+(sing?1:0)+(ns>1?' — '+ns+' 个变量，但对象只有一个！s1 == s2 → true':'');
     }
     w.querySelector('.a16-n').addEventListener('click',function(){ nq++; var a=adr(); obs.push({t:'Qilich',a:a}); vars.push({n:'q'+nq,a:a}); chiz(a); });
     w.querySelector('.a16-s').addEventListener('click',function(){ ns++; var y=null; if(!sing){ sing=adr(); obs.push({t:'OyinSozlamalari',a:sing,s:true}); y=sing; } vars.push({n:'s'+ns,a:sing}); chiz(y); });
@@ -922,8 +922,8 @@ en 30</pre></div>
   (function(){
     var w=document.getElementById('a16-race'); if(!w) return;
     var P={lazy:['if (instance == null) {','    instance = new Sozlamalar();','}','return instance;'],
-           sync:['synchronized： 获取锁','if (instance == null) {','    instance = new Sozlamalar();','}','return instance;  // qulf bo‘shaydi'],
-           hold:['return Holder.INSTANCE;  // JVM bir marta yaratadi']};
+           sync:['synchronized：获取锁','if (instance == null) {','    instance = new Sozlamalar();','}','return instance;  // 释放锁'],
+           hold:['return Holder.INSTANCE;  // JVM 只创建一次']};
     var m, inst, sana, qulf, T;
     function boshla(){ m=w.querySelector('.a16-m').value; inst=null; sana=0; qulf=null; T=[{pc:0,null_kordi:null,natija:null,blk:false},{pc:0,null_kordi:null,natija:null,blk:false}]; chiz(); w.querySelector('.a16-res').style.display='none'; }
     function yangi(){ sana++; inst='#'+sana; }
@@ -943,13 +943,13 @@ en 30</pre></div>
       }
       chiz();
       if(T[0].natija&&T[1].natija){ var r=w.querySelector('.a16-res'); r.style.display='block';
-        if(sana>1){ r.className='res bad a16-res'; r.textContent='✗ XATO: '+sana+' 已经创建了！ T1 → '+T[0].natija+', T2 → '+T[1].natija+'. Ikkala oqim ham «instance == null» ni ko‘rib ulgurdi.'; }
-        else { r.className='res ok a16-res'; r.textContent='✓ Bitta nusxa: T1 → '+T[0].natija+', T2 → '+T[1].natija+'.'+(m==='lazy'?' 这次你很幸运，试试不同的排序！':''); } }
+        if(sana>1){ r.className='res bad a16-res'; r.textContent='✗ 错误： '+sana+' 个实例已创建！T1 → '+T[0].natija+', T2 → '+T[1].natija+'. Ikkala oqim ham «instance == null» ni ko‘rib ulgurdi.'; }
+        else { r.className='res ok a16-res'; r.textContent='✓ 单一实例：T1 → '+T[0].natija+', T2 → '+T[1].natija+'.'+(m==='lazy'?' 这次运气不错 —— 换一种顺序试试！':''); } }
     }
     function kod(k){ var t=T[k], p=P[m]; return p.map(function(s,i){ var c=(!t.natija&&i===t.pc)?(t.blk?'blk':'on'):''; return '<span class="'+c+'">'+s.replace(/</g,'&lt;')+'</span>'; }).join(''); }
-    function hol(k){ var t=T[k]; return t.natija?'tugadi → '+t.natija:(t.blk?'BLOCKED： 锁定不同流':(t.null_kordi===null?'':'instance == null ko‘rdi: '+t.null_kordi)); }
+    function hol(k){ var t=T[k]; return t.natija?'结束 → '+t.natija:(t.blk?'已阻塞：锁在另一个线程手中':(t.null_kordi===null?'':'看到 instance == null： '+t.null_kordi)); }
     function chiz(){ w.querySelector('.a16-c1').innerHTML=kod(0); w.querySelector('.a16-c2').innerHTML=kod(1); w.querySelector('.a16-s1').textContent=hol(0); w.querySelector('.a16-s2').textContent=hol(1);
-      w.querySelector('.a16-sh').textContent='Umumiy holat: instance = '+(inst||'null')+' · yaratilgan nusxalar: '+sana+(m==='sync'?' · qulf: '+(qulf===null?'bo‘sh':'T'+(qulf+1)):''); }
+      w.querySelector('.a16-sh').textContent='Umumiy holat: instance = '+(inst||'null')+' · 已创建实例数： '+sana+(m==='sync'?' · 锁： '+(qulf===null?'空':'T'+(qulf+1)):''); }
     w.querySelector('.a16-t1').addEventListener('click',function(){qadam(0);});
     w.querySelector('.a16-t2').addEventListener('click',function(){qadam(1);});
     w.querySelector('.a16-rr').addEventListener('click',boshla);
@@ -1113,10 +1113,10 @@ SehrliMinora().jangga(2)
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Private konstruktor","task":"<p><code>Main.java</code> ga <code>OyinSozlamalari x = new OyinSozlamalari();</code> qatorini qo‘shing.</p>","predict":{"q":"Nima bo‘ladi?","o":["创建第二个副本","Kompilyatsiya xatosi","Runtime’da NullPointerException","getInstance() avtomatik chaqiriladi"],"a":1},"result":"<code>error: OyinSozlamalari() has private access in OyinSozlamalari</code>","why":"private 构造器在类之外是不可访问的. 错误会被编译阶段抓住.","more":"在Python中没有这种保护，所以使用的是__new__或模块级别的对象."},
-   {"t":"艾格·辛格尔顿是什么时候出现的？","task":"<pre class=\"code\">class Logger {\n  static final Logger I = new Logger();\n  private Logger(){ System.out.println(\"Logger!\"); }\n  static void salom(){ System.out.println(\"salom\"); }\n}\n// main: Logger.salom();</pre>","predict":{"q":"Natija?","o":["salom","登录器！ 在那之后你好","你好，然后登录器！","Hech narsa"],"a":1},"result":"<code>Logger!</code><br><code>salom</code>","why":"Statik metod chaqirilganda sinf initsializatsiya qilinadi va statik maydon (nusxa) yaratiladi — getInstance() chaqirilmagan bo‘lsa ham.","more":"Holder idiomasi aynan shuni oldini oladi: nusxa faqat getInstance() da yaratiladi."},
-   {"t":"Python 的 __init__ 陷","task":"<pre class=\"code\">class S:\n    _i = None\n    def __new__(cls):\n        if cls._i is None:\n            cls._i = super().__new__(cls)\n        return cls._i\n    def __init__(self):\n        self.ovoz = 70\na = S(); a.ovoz = 30\nb = S()\nprint(a.ovoz)</pre>","predict":{"q":"Nima chiqadi?","o":["30","70","错误","None"],"a":1},"result":"<code>70</code>","why":"<code>__new__</code> 返回一个旧对象，但是每次Python <code>__init__</code> 他把音量降低到70度！","more":"只在第一次创建时输入初始值 （或使用标志符检查）."},
-   {"t":"工厂和交换机","task":"<p><code>QahramonFactory.yarat(\"SEHRGAR\")</code> chaqirildi.</p>","predict":{"q":"Natija?","o":["IllegalArgumentException","Sehrgar obyekti","null","Kompilyatsiya xatosi"],"a":1},"result":"Sehrgar obyekti","why":"Fabrika kirishni <code>toLowerCase()</code> qiladi — bu ham fabrikaning afzalligi: normalizatsiya bitta joyda.","more":"如果没有工厂，你就必须在每一个调用点上重复这个过程."}]
+  [{"t":"Private konstruktor","task":"请在 <p><code>Main.java</code> 中添加一行 <code>OyinSozlamalari x = new OyinSozlamalari();</code>。</p>","predict":{"q":"会发生什么？","o":["会创建第二个实例","编译错误","运行时出现 NullPointerException","getInstance() 会被自动调用"],"a":1},"result":"<code>error: OyinSozlamalari() has private access in OyinSozlamalari</code>","why":"private 构造函数无法在类外访问 —— 错误在编译阶段就被发现。","more":"Python 没有这种保护 —— 因此使用 __new__ 或模块级对象。"},
+   {"t":"饿汉式（eager）Singleton 何时创建？","task":"<pre class=\"code\">class Logger {\n  static final Logger I = new Logger();\n  private Logger(){ System.out.println(\"Logger!\"); }\n  static void salom(){ System.out.println(\"salom\"); }\n}\n// main: Logger.salom();</pre>","predict":{"q":"Natija?","o":["salom","先 Logger!，后 salom","先 salom，后 Logger!","什么都没有"],"a":1},"result":"<code>Logger!</code><br><code>salom</code>","why":"调用静态方法时类会被初始化，静态字段（实例）随之创建 —— 即使从未调用 getInstance()。","more":"Holder 惯用法正是为了避免这一点：实例只在 getInstance() 中创建。"},
+   {"t":"Python 的 __init__ 陷阱","task":"<pre class=\"code\">class S:\n    _i = None\n    def __new__(cls):\n        if cls._i is None:\n            cls._i = super().__new__(cls)\n        return cls._i\n    def __init__(self):\n        self.ovoz = 70\na = S(); a.ovoz = 30\nb = S()\nprint(a.ovoz)</pre>","predict":{"q":"输出什么？","o":["30","70","错误","None"],"a":1},"result":"<code>70</code>","why":"<code>__new__</code> 返回旧对象，但 Python 每次还会调用 <code>__init__</code>，它把音量重置为 70！","more":"初始值只在首次创建时设置 —— 放在 __new__ 中（或用标志位检查）。"},
+   {"t":"工厂与 switch","task":"<p><code>QahramonFactory.yarat(\"SEHRGAR\")</code> chaqirildi.</p>","predict":{"q":"Natija?","o":["IllegalArgumentException","巫师对象","null","编译错误"],"a":1},"result":"巫师对象","why":"工厂对输入做 <code>toLowerCase()</code> 处理 —— 这也是工厂的优点：归一化集中在一处。","more":"没有工厂的话，每个调用处都得重复这一步。"}]
   </script></div>
 </section>
 
@@ -1651,11 +1651,11 @@ print("Sozlama yagona:", Sozlama() is Sozlama())
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"单元中的三个必不可少的元素是什么？","o":["private konstruktor, private static nusxa, public static getInstance()","公共构造器，静态副本，最终方法","abstract sinf, interfeys, getInstance()","私人场地，盖特和塞特"],"a":0,"e":"这三种方法可以保证唯一的副本."},
-   {"q":"一个惰而安全的无锁单机？","o":["Holder idiomasi","Oddiy lazy","Eager","公共静态空间"],"a":0,"e":"Ichki statik sinf faqat birinchi murojaatda yuklanadi; JVM buni xavfsiz bajaradi."},
-   {"q":"在 Factory 模式下，谁来决定什么类型的对象被创建？","o":["继承者 （具体） Creator 类","用 new 的客户端代码","Product interfeysi","JVM"],"a":0,"e":"上层阶级宣称抽象工厂方法，继承者则取消了它."},
-   {"q":"什么是注册工厂的主要优势？","o":["不需要更改OCP代码来添加新品种","Tezroq ishlaydi","Singleton’ni almashtiradi","不需要接口"],"a":0,"e":"类型 → 只会在该类词典中添加一个新条目."},
-   {"q":"在Python中，在Singleton中的哪个地方是安全的？","o":["在 __new__ 中，只在第一个创建","__init__ ichida","__str__ ichida","每次在全局变量中"],"a":0,"e":"__init__ har S() chaqiruvida qayta ishlaydi va holatni tiklab yuboradi."}]
+  [{"q":"Singleton 的三个必备要素是什么？","o":["private konstruktor, private static nusxa, public static getInstance()","public 构造函数、static 实例、final 方法","abstract sinf, interfeys, getInstance()","private 字段、getter 和 setter"],"a":0,"e":"正是这三者保证了唯一实例。"},
+   {"q":"懒加载、线程安全且无锁的 Singleton 写法是哪一种？","o":["Holder idiomasi","普通懒汉式","Eager","public static 字段"],"a":0,"e":"嵌套静态类仅在首次访问时加载；JVM 会安全地完成这一过程。"},
+   {"q":"在 Factory Method 模式中，由谁决定所创建对象的类型？","o":["子类（具体的）Creator","客户端代码用 new","Product 接口","JVM"],"a":0,"e":"父类声明抽象工厂方法，由子类重写。"},
+   {"q":"基于注册表的工厂主要优点是什么？","o":["新增类型时无需修改工厂代码（OCP）","运行更快","可以替代 Singleton","不需要接口"],"a":0,"e":"只需在“类型 → 类”字典中新增一条记录。"},
+   {"q":"在 Python 的 Singleton 中，在哪里设置初始值才安全？","o":["在 __new__ 中，仅在首次创建时","__init__ ichida","__str__ ichida","每次都写在全局变量中"],"a":0,"e":"每次调用 S() 时 __init__ 都会重新执行，把状态重置。"}]
   </script></div>
 </section>
 
@@ -1677,7 +1677,7 @@ print("Sozlama yagona:", Sozlama() is Sozlama())
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“实现 Singleton 模式”</b>和 <b>“实现 Factory 模式”</b>（各 4 学时）。按你的题号用 Java 完成：(1) 用两种不同方式（如 holder 和 enum）编写 Singleton，并做多线程测试（用 <code>ExecutorService</code> 让 100 个任务调用 <code>getInstance()</code>，统计实例个数）；(2) 编写合适的 Factory（Simple 或 Factory Method）；(3) 绘制 UML 类图。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Bank tizimi: Singleton — tranzaksiyalar jurnali; Factory — hisob turlari (jamg‘arma, joriy, valyuta).","Taksi xizmati: Singleton — tarif sozlamalari; Factory — avtomobil sinfi (ekonom, komfort, biznes).","Kutubxona: Singleton — katalog; Factory — nashr turlari (kitob, jurnal, elektron kitob).","Onlayn do‘kon: Singleton — savat xizmati; Factory — to‘lov usullari (Payme, Click, karta).","Mobil o‘yin: Singleton — ovoz menejeri; Factory — dushmanlar (goblin, ork, ajdar).","Universitet: Singleton — HEMIS ulanishi; Factory — foydalanuvchi rollari (talaba, o‘qituvchi, dekanat).","Logistika: Singleton — marshrut keshi; Factory — transport (yuk mashinasi, kema, samolyot) — Factory Method bilan.","Restoran: Singleton — buyurtmalar navbati; Factory — taomlar (osh, lag‘mon, somsa).","Bildirishnomalar: Singleton — sozlamalar; Factory — kanal (SMS, e-mail, Telegram).","Fayl eksporti: Singleton — eksport jurnali; Factory — format (CSV, JSON, XML).","Smart-uy: Singleton — markaziy kontroller; Factory — qurilmalar (chiroq, konditsioner, eshik qulfi).","Shaxmat: Singleton — o‘yin taxtasi; Factory — figuralar (piyoda, ot, fil, rux, farzin, shoh)."]
+  ["银行系统：Singleton —— 交易日志；Factory —— 账户类型（储蓄、活期、外币）。","Taksi xizmati: Singleton — tarif sozlamalari; Factory — avtomobil sinfi (ekonom, komfort, biznes).","Kutubxona: Singleton — katalog; Factory — nashr turlari (kitob, jurnal, elektron kitob).","网店：Singleton —— 购物车服务；Factory —— 支付方式（Payme、Click、银行卡）。","手机游戏：Singleton —— 声音管理器；Factory —— 敌人（哥布林、兽人、龙）。","大学：Singleton —— HEMIS 连接；Factory —— 用户角色（学生、教师、系办公室）。","物流：Singleton —— 路线缓存；Factory —— 运输工具（卡车、轮船、飞机），使用 Factory Method。","餐厅：Singleton —— 订单队列；Factory —— 菜品（抓饭、拉条子、烤包子）。","通知：Singleton —— 设置；Factory —— 渠道（短信、电子邮件、Telegram）。","Fayl eksporti: Singleton — eksport jurnali; Factory — format (CSV, JSON, XML).","智能家居：Singleton —— 中央控制器；Factory —— 设备（灯、空调、门锁）。","国际象棋：Singleton —— 棋盘；Factory —— 棋子（兵、马、象、车、后、王）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1875,7 +1875,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1889,7 +1889,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -2021,7 +2021,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

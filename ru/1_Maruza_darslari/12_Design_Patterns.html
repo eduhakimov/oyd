@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Образец дизайна (design pattern)","d":"Название общего, многоразового решения одной из наиболее распространенных проблем проектирования. схема решения, а не готовый код."},
-   {"t":"GoF (Gang of Four)","d":"«To‘rtlik»: Gamma, Helm, Johnson, Vlissides. 1994-yilgi «Design Patterns» kitobi mualliflari; kitobda 23 ta namuna bor."},
-   {"t":"Творческие шаблоны (creational)","d":"Управляет процессом создания объекта: Singleton, Factory Method, Abstract Factory, Builder, Prototype."},
-   {"t":"Структурные образцы (structural)","d":"Объединяет классы и объекты в более крупные структуры: Adapter, Decorator, Facade, Proxy и т.д."},
-   {"t":"Образцы поведения (behavioral)","d":"Диалог и распределение ответственности между объектами: Observer, Strategy, Command, Iterator и так далее."},
-   {"t":"Singleton","d":"Гарантирует, что есть только одна копия класса и глобальная точка доступа к нему."},
-   {"t":"Factory (fabrika)","d":"Объект поручает создание отдельному методу или классу: клиент не знает, какой именно класс будет создан."},
-   {"t":"Observer (kuzatuvchi)","d":"При изменении состояния одного объекта (субъекта) автоматически оповещаются все подписчики."},
-   {"t":"Strategy (strategiya)","d":"Алгоритмы разделяют семью на отдельные классы, которые можно заменять в рабочее время."},
-   {"t":"Anti-namuna (anti-pattern)","d":"Часто используемое, но в конечном итоге пагубное решение: злоупотребление божественным классом Синглтона как глобальной переменной."}
+   {"t":"Паттерн проектирования (design pattern)","d":"Именованное, повторно используемое общее решение часто встречающейся задачи проектирования. Не готовый код, а схема решения."},
+   {"t":"GoF (Gang of Four)","d":"«Банда четырёх»: Gamma, Helm, Johnson, Vlissides. Авторы книги «Design Patterns» 1994 года; в ней 23 паттерна."},
+   {"t":"Порождающие паттерны (creational)","d":"Управляют процессом создания объектов: Singleton, Factory Method, Abstract Factory, Builder, Prototype."},
+   {"t":"Структурные паттерны (structural)","d":"Собирают классы и объекты в более крупные структуры: Adapter, Decorator, Facade, Proxy и другие."},
+   {"t":"Поведенческие паттерны (behavioral)","d":"Взаимодействие объектов и распределение обязанностей: Observer, Strategy, Command, Iterator и другие."},
+   {"t":"Singleton","d":"Гарантирует, что у класса только один экземпляр, и даёт глобальную точку доступа к нему."},
+   {"t":"Factory (fabrika)","d":"Поручает создание объекта отдельному методу или классу: клиент не знает, какой конкретный класс создаётся."},
+   {"t":"Observer (kuzatuvchi)","d":"Когда меняется состояние одного объекта (субъекта), все подписанные на него объекты уведомляются автоматически."},
+   {"t":"Strategy (strategiya)","d":"Выносит семейство алгоритмов в отдельные классы и позволяет менять их во время выполнения."},
+   {"t":"Антипаттерн (anti-pattern)","d":"Часто применяемое «решение», которое в итоге вредит: божественный класс, злоупотребление Singleton как глобальной переменной."}
   ]
   </script></div>
 </section>
@@ -1052,7 +1052,7 @@ print(nav.yol(6))
     var objs=[],vars=[],inst=null,rang=['#FBBF24','#60A5FA','#34D399','#A78BFA','#FB7185','#F472B6','#22D3EE'];
     function hex(){return Math.floor(Math.random()*0xfffffff).toString(16);}
     function sdraw(){
-      q('.pl-scount').textContent='Xotirada: '+objs.length+' ta Объект настроек';
+      q('.pl-scount').textContent='Xotirada: '+objs.length+' шт. объектов Sozlamalar';
       q('.pl-sobj').innerHTML=objs.map(function(o,i){return '<span class="pl-chip" style="border-color:'+rang[i%rang.length]+'">Sozlamalar@'+o+'</span>';}).join('');
       var L=vars.map(function(v,i){return 'Sozlamalar s'+(i+1)+' = '+v.how+';   // -> @'+v.id;});
       if(vars.length>1){var a=vars[vars.length-2],b=vars[vars.length-1];L.push('s'+(vars.length-1)+' == s'+vars.length+'  ->  '+(a.id===b.id));}
@@ -1067,21 +1067,21 @@ print(nav.yol(6))
     q('.pl-fgo').addEventListener('click',function(){
       var t=q('.pl-fin').value.trim(), s=parseInt(q('.pl-fsum').value,10)||0, r=q('.pl-fres');
       if(FB[t]){ r.className='pl-res pl-fres'; r.textContent='-> new '+FB[t]+'()'; fl.push('Tolov t = TolovFabrikasi.yarat("'+t+'");  // '+FB[t]+'\nt.tola('+s+')  ->  "'+FB[t].replace('Tolov','')+' orqali '+s+' so‘m to‘landi"'); }
-      else { r.className='пл-рес пл-фреш пл-бад'; r.textContent='IllegalArgumentException'; fl.push('TolovFabrikasi.yarat("'+t+'")  ->  IllegalArgumentException: Noma’lum to‘lov turi: '+t); }
+      else { r.className='pl-res pl-fres pl-bad'; r.textContent='IllegalArgumentException'; fl.push('TolovFabrikasi.yarat("'+t+'")  ->  IllegalArgumentException: Noma’lum to‘lov turi: '+t); }
       q('.pl-flog').textContent=fl.slice(-4).join('\n');
     });
     /* Observer */
     var subs=[{n:'Aziz',t:'Telegram'},{n:'malika@mail.uz',t:'Email'}], ol=[];
     function odraw(){
       var box=q('.pl-osubs'); box.innerHTML='';
-      if(!subs.length) box.innerHTML='<span class="pl-chip">Obunachilar yo‘q</span>';
+      if(!subs.length) box.innerHTML='<span class="pl-chip">Нет подписчиков</span>';
       subs.forEach(function(s,i){var d=document.createElement('div');d.className='pl-sub';d.innerHTML='<button type="button" title="obunaniBekorQil()">×</button><b>'+esc(s.n)+'</b>'+esc(s.t)+'Obunachi<small>'+(s.last?esc(s.last):'—')+'</small>';
         d.querySelector('button').addEventListener('click',function(){ol.push('kanal.obunaniBekorQil('+s.n+');');subs.splice(i,1);odraw();olog();});box.appendChild(d);});
     }
     function olog(){q('.pl-olog').textContent=ol.slice(-6).join('\n');}
     q('.pl-oadd').addEventListener('click',function(){var n=q('.pl-oname').value.trim();if(!n)return;var t=q('.pl-otype').value;subs.push({n:n,t:t});ol.push('kanal.obunaBol(new '+t+'Obunachi("'+n+'"));');q('.pl-oname').value='';odraw();olog();});
     q('.pl-ogo').addEventListener('click',function(){
-      var x=q('.pl-opost').value.trim()||'(bo‘sh post)'; ol.push('kanal.joyla("'+x+'");  // '+subs.length+' ta yangilan() chaqiruvi');
+      var x=q('.pl-opost').value.trim()||'(пустой пост)'; ol.push('kanal.joyla("'+x+'");  // '+subs.length+' выз. yangilan()');
       subs.forEach(function(s){s.last=x;}); odraw(); olog();
       [].forEach.call(w.querySelectorAll('.pl-sub'),function(d,i){setTimeout(function(){d.classList.add('flash');setTimeout(function(){d.classList.remove('flash');},500);},i*180);});
     });
@@ -1092,17 +1092,17 @@ print(nav.yol(6))
     ST.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.className='btn sm'+(i===0?' primary':'');b.textContent=s[0];
       b.addEventListener('click',function(){cur=i;[].forEach.call(tb.children,function(x,j){x.classList.toggle('primary',j===i);});tl.push('nav.setStrategiya(new '+s[0]+'());');tdraw();});tb.appendChild(b);});
     function tdraw(){var km=+q('.pl-trng').value;q('.pl-tkm').textContent=km;var s=ST[cur];q('.pl-tres').textContent=s[0]+': '+s[1](km)+' daqiqa';
-      var cmp=ST.map(function(x){return x[0]+'='+x[1](km);}).join(', ');q('.pl-tlog').textContent=tl.slice(-3).concat(['nav.yol('+km+')  ->  "'+s[0]+': '+s[1](km)+' daqiqa"','// solishtiring: '+cmp]).join('\n');}
+      var cmp=ST.map(function(x){return x[0]+'='+x[1](km);}).join(', ');q('.pl-tlog').textContent=tl.slice(-3).concat(['nav.yol('+km+')  ->  "'+s[0]+': '+s[1](km)+' daqiqa"','// сравните: '+cmp]).join('\n');}
     q('.pl-trng').addEventListener('input',tdraw); tdraw();
   })();
   </script>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 12.1"><script type="application/json">
-  [{"s":"Конструктор в синглетоне <code>public</code> И это должно быть так.","a":false,"e":"Конструктор <code>private</code> в противном случае каждый <code>new</code> Это создает новую копию."},
-   {"s":"Factory освобождает клиента от необходимости знать точные классы.","a":true,"e":"Клиент работает с интерфейсом, завод выбирает конкретный класс."},
-   {"s":"В обсерваторе субъект обязан знать точный тип каждого абонента.","a":false,"e":"Субъект знает только общий интерфейс (или вызванный объект)."},
-   {"s":"В стратегии алгоритм можно заменить в рабочее время.","a":true,"e":"Контекст сохраняет стратегию в поле и заменяет ее через setter."},
-   {"s":"Синглтон, Метод Фабрики Образцы поведения.","a":false,"e":"Это модели творческого поведения, наблюдательного и стратегического."}]
+  [{"s":"В Singleton конструктор должен быть <code>public</code>.","a":false,"e":"Конструктор <code>private</code> — иначе любой создаст новый экземпляр через <code>new</code>."},
+   {"s":"Фабрика освобождает клиента от знания конкретных классов.","a":true,"e":"Клиент работает с интерфейсом, конкретный класс выбирает фабрика."},
+   {"s":"В Observer субъект обязан знать точный тип каждого подписчика.","a":false,"e":"Субъект знает только общий интерфейс (или вызываемый объект)."},
+   {"s":"В Strategy алгоритм можно менять во время выполнения.","a":true,"e":"Контекст хранит стратегию в поле и заменяет её через сеттер."},
+   {"s":"Singleton и Factory Method — поведенческие паттерны.","a":false,"e":"Это порождающие (creational) паттерны. Observer и Strategy — поведенческие."}]
   </script></div>
 </section>
 
@@ -1195,7 +1195,7 @@ b.tolash("payme")
   <div class="callout warn"><span class="ct">Внимание: паттерн — это лекарство, а не витамин</span><p>Запихивать только что изученный паттерн повсюду — классическая ошибка новичков («у кого в руках молоток, тому всё кажется гвоздём»). Singleton часто называют <b>антипаттерном</b>: он превращается в скрытую глобальную переменную, прячет зависимости между классами и затрудняет модульное тестирование. Правило: сначала проблема, потом паттерн (KISS, YAGNI).</p></div>
 
   <div class="w-match" data-title="Сопоставьте ситуацию с паттерном"><script type="application/json">
-  [["Уведомление всех подписчиков о появлении нового видео на YouTube","Observer"],["Приложение должно иметь один пул ссылок на базы данных","Singleton"],["Пользователь выбирает PDF, Excel или CSV Создается соответствующий экспортер","Factory"],["Режимы по цене, по рейтингу, новинки в отборе","Strategy"],["Подключить кнопку на свинге реакцию через addActionListener","Observer"],["Integer.valueOf(42) va List.of(1, 2, 3) statik metodlari","Factory"]]
+  [["Уведомление всем подписчикам о новом видео на YouTube-канале","Observer"],["В приложении должен быть один пул соединений с базой данных","Singleton"],["Пользователь выбирает «PDF», «Excel» или «CSV» — создаётся нужный объект-экспортёр","Factory"],["Режимы сортировки «по цене», «по рейтингу», «новинки»","Strategy"],["Подключение реакции к кнопке в Swing через addActionListener","Observer"],["Статические методы Integer.valueOf(42) и List.of(1, 2, 3)","Factory"]]
   </script></div>
 
   <div class="boss">
@@ -1298,27 +1298,27 @@ print("Jami:", ", ".join(f"{o.ism}={o.qabul}" for o in odamlar.values()))
     <div><span class="e">:ik-tanga:</span><b>Платёжные шлюзы</b>Создание нужного объекта для выбранного способа — Factory.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"Образец дизайна готовый код, импортируемый из библиотеки.","a":false,"e":"Namuna — yechim g‘oyasi va tuzilishi; har bir tilda o‘zingiz amalga oshirasiz."},
-   {"s":"<code>enum</code> Это позволяет создавать синглетон в Java.","a":true,"e":"<code>enum Sozlamalar { INSTANCE; }</code> — JVM bitta nusxani kafolatlaydi."},
-   {"s":"В Java <code>Comparator</code> Пример стратегии.","a":true,"e":"Алгоритм ранжирования не меняется, стратегия сравнения - нет."},
-   {"s":"Чтобы добавить новый тип подписчика в Observer, необходимо изменить класс субъекта.","a":false,"e":"Новый тип реализует общий интерфейс субъект неизменен (OCP)."},
-   {"s":"Синглтон всегда лучший выбор, потому что он сохраняет память.","a":false,"e":"U global holat yaratadi va testlashni qiyinlashtiradi; faqat haqiqatan yagona resurs uchun."}]
+  [{"s":"Паттерн проектирования — готовый код, импортируемый из библиотеки.","a":false,"e":"Паттерн — это идея и структура решения; в каждом языке вы реализуете его сами."},
+   {"s":"В Java Singleton можно создать с помощью <code>enum</code>.","a":true,"e":"<code>enum Sozlamalar { INSTANCE; }</code> — JVM гарантирует один экземпляр."},
+   {"s":"<code>Comparator</code> в Java — пример паттерна Strategy.","a":true,"e":"Алгоритм сортировки не меняется, а стратегия сравнения заменяется."},
+   {"s":"В Observer для добавления нового типа подписчика нужно менять класс субъекта.","a":false,"e":"Новый тип реализует общий интерфейс — субъект не меняется (OCP)."},
+   {"s":"Singleton всегда лучший выбор, потому что экономит память.","a":false,"e":"Он создаёт глобальное состояние и затрудняет тестирование; только для действительно единственного ресурса."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 12"><script type="application/json">
-  [{"q":"Сколько примеров дизайна описано в книге GoF?","o":["23","10","5","50"],"a":0,"e":"5 творческих, 7 структурных, 11 поведенческих."},
-   {"q":"Какая из этих групп считается креативной?","o":["Singleton","Observer","Strategy","Iterator"],"a":0,"e":"Синглтон управляет созданием объекта."},
-   {"q":"Какой будет конструктор синглтона?","o":["private","public","protected","abstract"],"a":0,"e":"Не поддается внешнему обновлению."},
-   {"q":"<code>getInstance()</code> birinchi chaqirilganda obyekt yaratilishi nima deyiladi?","o":["Создание с задержкой (lazy initialization)","Создать раннее (eager)","Klonlash","Serializatsiya"],"a":0,"e":"Объект будет создан только тогда, когда он нужен."},
-   {"q":"Какова главная польза модели Factory?","o":["Код клиента не может быть привязан к определенным классам","Объекты работают быстрее","Xotira tejaladi","Не требуется преемственность"],"a":0,"e":"Решение о том, какой класс создать, будет собрано в одном месте."},
-   {"q":"Что сохраняет subject в примере Observer?","o":["Загрузить список подписчиков (смотрящих)","Список всех классов","Только одного подписчика","Strategiyani"],"a":0,"e":"И он сообщит всем, когда это произойдет."},
-   {"q":"Java Swing’dagi <code>button.addActionListener(...)</code> qaysi namunaga misol?","o":["Observer","Singleton","Factory","Strategy"],"a":0,"e":"Кнопка субъект, слушатель наблюдатель."},
-   {"q":"Что делает \"контекст\" в стратегии?","o":["Сохраняет стратегию и поручает ей работу","Выбирает все алгоритмы с if","Создает и уничтожает стратегии","Уведомляет подписчиков"],"a":0,"e":"Navigator strategiya maydoniga ega va yol() ni unga topshiradi."},
-   {"q":"<code>list.sort(Comparator.comparingInt(Talaba::ball))</code> da qaysi namuna ishlatilgan?","o":["Strategy","Observer","Singleton","Factory Method"],"a":0,"e":"Компаратор стратегия сравнения."},
-   {"q":"Почему Синглтон иногда называют антиобразцом?","o":["Создает глобальный контекст, скрывает связь и затрудняет тестирование.","U Java’da ishlamaydi","Очень большая память","Он существует только в C++"],"a":0,"e":"Поэтому часто предпочитают ИИ."}]
+  [{"q":"Сколько паттернов проектирования описано в книге GoF?","o":["23","10","5","50"],"a":0,"e":"5 порождающих, 7 структурных, 11 поведенческих паттернов."},
+   {"q":"Какой паттерн относится к порождающим (creational)?","o":["Singleton","Observer","Strategy","Iterator"],"a":0,"e":"Singleton управляет созданием объекта."},
+   {"q":"Каким бывает конструктор Singleton?","o":["private","public","protected","abstract"],"a":0,"e":"Чтобы его нельзя было вызвать через new извне."},
+   {"q":"Как называется создание объекта при первом вызове <code>getInstance()</code>?","o":["Отложенное создание (lazy initialization)","Ранее создание (eager)","Klonlash","Serializatsiya"],"a":0,"e":"Объект создаётся только тогда, когда нужен."},
+   {"q":"В чём главная польза паттерна Factory?","o":["Клиентский код не привязан к конкретным классам","Объекты работают быстрее","Экономится память","Наследование не нужно"],"a":0,"e":"Решение, какой класс создавать, собрано в одном месте."},
+   {"q":"Что хранит «субъект» в паттерне Observer?","o":["Список подписчиков (наблюдателей)","Список всех классов","Только одного подписчика","Strategiyani"],"a":0,"e":"И при событии оповещает их всех."},
+   {"q":"Примером какого паттерна является <code>button.addActionListener(...)</code> в Java Swing?","o":["Observer","Singleton","Factory","Strategy"],"a":0,"e":"Кнопка — субъект, listener — наблюдатель."},
+   {"q":"Что делает «контекст» в паттерне Strategy?","o":["Хранит стратегию и поручает ей работу","Выбирает все алгоритмы через if","Создаёт и уничтожает стратегии","Оповещает подписчиков"],"a":0,"e":"У навигатора есть поле-стратегия, и yol() он поручает ей."},
+   {"q":"Какой паттерн использован в <code>list.sort(Comparator.comparingInt(Talaba::ball))</code>?","o":["Strategy","Observer","Singleton","Factory Method"],"a":0,"e":"Comparator — стратегия сравнения."},
+   {"q":"Почему Singleton иногда называют антипаттерном?","o":["Создаёт глобальное состояние, скрывает зависимости и затрудняет тестирование","Он не работает в Java","Он занимает очень много памяти","Он есть только в C++"],"a":0,"e":"Поэтому часто предпочитают DI."}]
   </script></div>
 </section>
 
@@ -1347,7 +1347,7 @@ print("Jami:", ", ".join(f"{o.ism}={o.qabul}" for o in odamlar.values()))
     <li>Бонус: добавьте в систему одну Strategy (например, способ расчёта цены или сортировки).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Библиотека: Конфигурация (Singleton), Издательская фабрика книга/журнал/электронная книга (Factory), сообщение читателям при поступлении новой книги (Observer).","Кинотеатр онлайн: Настройки, Контент-фабрика фильм/сериал/мультфильм, уведомление подписчиков при выходе новой части.","Метеостанция: Регистр датчиков, фабрика датчика, обновление дисплеев при изменении температуры.","Портал университета: подключение к базе данных, Фабрика пользователей (ученик/преподаватель/админ), уведомление студента при оценке.","Ресторан: конфигурация кухни, Фабрика еды, сообщение официанту и клиенту о готовности заказа.","RPG игра: игровой мир (Singleton), фабрика противника (орк, гоблин, дракон), сообщение в систему достижений при повышении уровня героя.","Курсы валют: Источник курса, Валютная фабрика, уведомление виджетов приложения о смене курса.","Приложение для фитнеса: профиль пользователя, фабрика упражнений (бег, плавание, велосипед), сообщение о достижении цели.","Логистика: Маршрутная служба, Транспортная фабрика (грузовой автомобиль, фургон, дрон), уведомление клиента при изменении состояния груза.","Умный дом: центральное управление (Синглтон), фабрика устройств, сигнализация и свет при работе датчика движения.","Система онлайн-тестов: настройки экзамена, фабрика вопросов (тест, открытый, адаптационный), сообщение всем студентам по истечении времени.","Marketplace: служба корзины, Фабрика доставки, уведомление владельцев продукта, за которым наблюдается снижение цены."]
+  ["Библиотека: Конфигурация (Singleton), фабрика изданий — книга/журнал/электронная книга (Factory), уведомление читателей о новой книге (Observer).","Онлайн-кинотеатр: настройки, фабрика контента — фильм/сериал/мультфильм, уведомление подписчиков о новой серии.","Метеостанция: реестр датчиков, фабрика датчиков, обновление дисплеев при изменении температуры.","Университетский портал: подключение к базе данных, фабрика пользователей (студент/преподаватель/админ), уведомление студента о выставленной оценке.","Ресторан: конфигурация кухни, фабрика блюд, уведомление официанта и клиента о готовности заказа.","RPG-игра: игровой мир (Singleton), фабрика врагов (орк, гоблин, дракон), уведомление системы достижений при повышении уровня героя.","Курсы валют: источник курса, фабрика валют, уведомление виджетов приложения при изменении курса.","Фитнес-приложение: профиль пользователя, фабрика тренировок (бег, плавание, велосипед), уведомление при достижении цели.","Логистика: сервис маршрутов, фабрика транспорта (грузовик, фургон, дрон), уведомление клиента об изменении статуса груза.","Умный дом: центральное управление (Singleton), фабрика устройств, уведомление света и сигнализации при срабатывании датчика движения.","Система онлайн-тестирования: настройки экзамена, фабрика вопросов (тест, открытый, на соответствие), уведомление всех студентов об окончании времени.","Маркетплейс: сервис корзины, фабрика доставки, уведомление «следящих» за товаром при снижении цены."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1691,7 +1691,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

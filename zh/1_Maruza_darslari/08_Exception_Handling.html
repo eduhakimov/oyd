@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/08_Exception_Handling.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/08_Exception_Handling.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/08_Exception_Handling.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/08_Exception_Handling.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/08_Exception_Handling.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "oyd", "title": "异常处理（Exception Handling）", "lead": "你想通过Payme给朋友转50 000苏姆，但卡里只有30 000。应用不会闪退——它提示“余额不足”并继续运行。让程序在意外情况下不崩溃、把它“消化”掉的机制就是<b>异常处理（exception handling）</b>。本课中你将学习Java中错误如何被“抛出”、如何沿调用栈传给调用者、如何被捕获，以及为什么<code>finally</code>总会执行。", "duration": "2 个学时（80 分钟）", "goals": ["解释异常（exception）的概念及其相对于返回错误码的优势", "正确使用 try、catch、finally、throw 和 throws 关键字", "跟踪异常沿调用栈的传播过程，并预判哪个方法会捕获它", "解释 Throwable 继承体系、受检异常与非受检异常的区别，以及编译器的“catch or declare”规则", "创建自定义异常类，并在其中携带附加信息", "将 Java 的相关机制与 Python 的 try/except/else/finally 和 raise 结构进行对比，并在浏览器中动手尝试"], "plan": ["学习错误的捕获与处理机制", "讲解 Exception 类以及 finally 块的作用"], "file": "08_Exception_Handling.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "oyd", "title": "异常处理（Exception Handling）", "lead": "你想通过Payme给朋友转50 000苏姆，但卡里只有30 000。应用不会闪退——它提示“余额不足”并继续运行。让程序在意外情况下不崩溃、把它“消化”掉的机制就是<b>异常处理（exception handling）</b>。本课中你将学习Java中错误如何被“抛出”、如何沿调用栈传给调用者、如何被捕获，以及为什么<code>finally</code>总会执行。", "duration": "2课时（80分钟）", "goals": ["解释异常（exception）的概念及其相对于返回错误码的优势", "正确使用 try、catch、finally、throw 和 throws 关键字", "跟踪异常沿调用栈的传播过程，并预判哪个方法会捕获它", "解释 Throwable 继承体系、受检异常与非受检异常的区别，以及编译器的“catch or declare”规则", "创建自定义异常类，并在其中携带附加信息", "将 Java 的相关机制与 Python 的 try/except/else/finally 和 raise 结构进行对比，并在浏览器中动手尝试"], "plan": ["学习错误的捕获与处理机制", "讲解 Exception 类以及 finally 块的作用"], "file": "08_Exception_Handling.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Istisno (exception)","d":"在程序运行中表示异常的对象.在Java中，它是 <code>Throwable</code> 继承类，并携带有关错误的信息 （类型，消息，stech）."},
-   {"t":"throw","d":"Istisno obyektini «otish» operatori: <code>throw new IllegalArgumentException(\"...\")</code>. Shu zahoti joriy kod bajarilishi to‘xtaydi."},
-   {"t":"try / catch","d":"<code>try</code> — xato chiqishi mumkin bo‘lgan kod; <code>catch (Tur e)</code> — shu turdagi istisno ushlanganda bajariladigan kod."},
-   {"t":"finally","d":"try blokidan qanday chiqilishidan qat’i nazar (oddiy, return, istisno) bajariladigan blok. Odatda resurslarni bo‘shatish uchun."},
-   {"t":"throws","d":"Metod sarlavhasidagi e’lon: «bu metod shu checked istisnoni o‘zi ushlamaydi, chaqiruvchiga uzatadi». <code>void oqi() throws IOException</code>"},
-   {"t":"调用栈（call stack）","d":"现在正在执行的方法链是：main → orderBer → tolovQil.如果没有抓住异常，则将沿着stec向下调用者."},
-   {"t":"Stack trace","d":"当异常被抓不到时，会出现一个报告：异常的类型，消息以及它经历过的方法列表."},
-   {"t":"Checked istisno","d":"<code>Exception</code> 继承的，但 <code>RuntimeException</code> 而不是 （IOException，SQLException）. 编译器需要他们通过抓取或抛出来声明."},
-   {"t":"Unchecked istisno","d":"<code>RuntimeException</code> 和它的后代 （NullPointerException， ArithmeticException...） 以及 <code>Error</code>. 编译器没有强制它们，通常是程序员错误."},
-   {"t":"自定义异常","d":"程序员创建的异常类别： <code>class MablagYetarliEmasException extends Exception</code>. 为了更准确地命名领域错误并提供更多信息."}
+   {"t":"Istisno (exception)","d":"表示程序执行中异常情况的对象。Java 中它继承自 <code>Throwable</code> 类，携带错误信息（类型、消息、调用栈）。"},
+   {"t":"throw","d":"“抛出”异常对象的语句：<code>throw new IllegalArgumentException(\"...\")</code>。当前代码立即停止执行。"},
+   {"t":"try / catch","d":"<code>try</code> 是可能出错的代码；<code>catch (Tur e)</code> 是捕获到该类型异常时执行的代码。"},
+   {"t":"finally","d":"无论以何种方式离开 try 块（正常、return、异常）都会执行的代码块。通常用于释放资源。"},
+   {"t":"throws","d":"方法头中的声明：“本方法不自行捕获该受检异常，而是交给调用者”。<code>void oqi() throws IOException</code>"},
+   {"t":"调用栈（call stack）","d":"当前正在执行的方法链：main → buyurtmaBer → tolovQil。异常若未被捕获，就沿调用栈向下传给调用者。"},
+   {"t":"Stack trace","d":"异常未被捕获时输出的报告：异常类型、消息，以及它经过的方法列表和行号。"},
+   {"t":"受检异常","d":"继承自 <code>Exception</code> 但不继承 <code>RuntimeException</code>（如 IOException、SQLException）。编译器要求捕获它们或用 throws 声明。"},
+   {"t":"非受检异常","d":"<code>RuntimeException</code> 及其子类（NullPointerException、ArithmeticException……）以及 <code>Error</code>。编译器不强制处理，它们通常是程序员的错误。"},
+   {"t":"自定义异常（custom exception）","d":"程序员创建的异常类：<code>class MablagYetarliEmasException extends Exception</code>。用于准确命名业务领域错误并提供附加信息。"}
   ]
   </script></div>
 </section>
@@ -839,7 +839,7 @@ Dastur davom etmoqda</pre></div>
     var cards=[], busy=false, runs=0, good=0;
     for(var i=3;i>=0;i--){
       var d=document.createElement('div'); d.className='st-fr';
-      d.innerHTML='<b>'+F[i]+'()</b>'+(i===3?' <small>在这里 <code>throw</code></small>':(i===0?' <small>— stek tubi</small>':''))+
+      d.innerHTML='<b>'+F[i]+'()</b>'+(i===3?' <small>——在此 <code>throw</code></small>':(i===0?' <small>— 栈底</small>':''))+
         '<div class="st-row"><span>catch (</span><select class="c"></select><span>e)</span><label><input type="checkbox" class="f"> finally</label></div>';
       var sel=d.querySelector('select'); CT.forEach(function(c){ var o=document.createElement('option'); o.textContent=c; sel.appendChild(o); });
       box.appendChild(d); cards[i]=d;
@@ -856,30 +856,30 @@ Dastur davom etmoqda</pre></div>
       for(i=3;i>=0;i--){
         var c=cfg(i);
         if(c.c!=='—' && isA(ex,c.c)){ ev.push({i:i,k:'catch',s:F[i]+': catch ('+c.c+' e) — ushlandi!',c:'c'}); if(c.f) ev.push({i:i,k:'catch',s:F[i]+': finally',c:'f'}); h=i; break; }
-        if(c.f) ev.push({i:i,k:'hit',s:F[i]+': finally (istisno yo‘lda)',c:'f'});
-        ev.push({i:i,k:'gone',s:F[i]+'() favqulodda tugadi ↓',c:'e'});
+        if(c.f) ev.push({i:i,k:'hit',s:F[i]+'：finally（异常传播途中）',c:'f'});
+        ev.push({i:i,k:'gone',s:F[i]+'() 异常结束 ↓',c:'e'});
       }
       if(h>=0){
-        ev.push({i:h,k:'catch',s:F[h]+'() ishini davom ettirdi va normal tugadi'});
-        for(j=h-1;j>=0;j--){ if(cfg(j).f) ev.push({i:j,k:'act',s:F[j]+': finally (normal yo‘l)',c:'f'}); ev.push({i:j,k:'act',s:F[j]+'() normal tugadi'}); }
+        ev.push({i:h,k:'catch',s:F[h]+'() 继续执行并正常结束'});
+        for(j=h-1;j>=0;j--){ if(cfg(j).f) ev.push({i:j,k:'act',s:F[j]+'：finally（正常路径）',c:'f'}); ev.push({i:j,k:'act',s:F[j]+'() 正常结束'}); }
       } else {
-        ev.push({i:0,k:'gone',s:'在线程中的异常 '+FQ[ex]+'\n\tat Main.kartaniTekshir(...)\n\tat Main.tolovQil(...)\n\tat Main.buyurtmaBer(...)\n\tat Main.main(...)',c:'e'});
+        ev.push({i:0,k:'gone',s:'Exception in thread "main" '+FQ[ex]+'\n\tat Main.kartaniTekshir(...)\n\tat Main.tolovQil(...)\n\tat Main.buyurtmaBer(...)\n\tat Main.main(...)',c:'e'});
       }
       var ans=h>=0?F[h]:'无人捕获（程序崩溃）', g=w.querySelector('.st-guess').value;
       var n=0; (function step(){
         if(n<ev.length){ var e=ev[n++]; cards[e.i].className='st-fr '+e.k; line(e.s,e.c); setTimeout(step,520); return; }
         runs++; if(g===ans) good++;
-        var izoh=(g===ans?':ik-ok: Bashorat to‘g‘ri! ':':ik-xato: Bashorat noto‘g‘ri. ')+'Ushladi: <b>'+ans+'</b>. Hisob: '+good+' / '+runs+'.';
-        if(ex==='MablagYetarliEmasException') izoh+=' <br>注意： 这是一个 <b>已检查</b> exception  在没有它的每个方法标题中 <code>throws MablagYetarliEmasException</code> 不然就没有编译程序了.';
+        var izoh=(g===ans?':ik-ok: 预测正确！ ':':ik-xato: 预测错误。 ')+'捕获者：<b>'+ans+'</b>. Hisob: '+good+' / '+runs+'.';
+        if(ex==='MablagYetarliEmasException') izoh+=' <br>注意：这是<b>受检</b>异常——每个不捕获它的方法都必须在方法头写上 <code>throws MablagYetarliEmasException</code>，否则程序无法通过编译。';
         res.innerHTML=izoh; busy=false;
-        if(window.KG) window.KG.setScore('m08-st',Math.min(good,5),5,'异常之旅 （5个正确的预言）');
+        if(window.KG) window.KG.setScore('m08-st',Math.min(good,5),5,'异常之旅（5 次正确预测）');
       })();
     }
     function rnd(){
       if(busy) return;
       w.querySelector('.st-ex').selectedIndex=Math.floor(Math.random()*3);
       cards.forEach(function(c){ var s=c.querySelector('select'); s.selectedIndex=Math.random()<0.45?0:Math.floor(Math.random()*CT.length); c.querySelector('.f').checked=Math.random()<0.4; c.className='st-fr'; });
-      con.textContent='新的场景. 预测并运行'; res.textContent='谁能抓住它？请从上面的列表中选择.';
+      con.textContent='新场景。先预测，再运行。'; res.textContent='由谁捕获？从上面的列表中选择。';
     }
     w.querySelector('.st-run').addEventListener('click',run);
     w.querySelector('.st-rnd').addEventListener('click',rnd);
@@ -944,10 +944,10 @@ finally:
   </script></div>
 
   <div class="w-trials" data-title="做个预测：Java 中的控制流"><script type="application/json">
-  [{"t":"哪些数列可以被运行？","task":"<pre class=\"code\">try {\n    System.out.println(\"A\");\n    int x = 5 / 0;\n    System.out.println(\"B\");\n} catch (ArithmeticException e) {\n    System.out.println(\"C\");\n}\nSystem.out.println(\"D\");</pre>","predict":{"q":"控制台会输出什么？","o":["A B C D","A C D","A C","C D"],"a":1},"result":"<code>A</code>, <code>C</code>, <code>D</code> （每一个新行）","why":"当一个异常被删除后，其余的try （B） 则会被丢弃， catch 会运行，然后 trycatch之后程序继续."},
-   {"t":"在 catch 中的新异常","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"1\");\n} catch (RuntimeException e) {\n    System.out.println(\"catch-1\");\n    throw new IllegalStateException(\"2\");\n} catch (Exception e) {\n    System.out.println(\"catch-2\");\n} finally {\n    System.out.println(\"finally\");\n}</pre>","predict":{"q":"Nima bo‘ladi?","o":["抓-1，抓-2，最后","catch-1，最后，然后走到 IllegalStateException 的顶部","catch-1, catch-2","Kompilyatsiya xatosi"],"a":1},"result":"<code>catch-1</code>, <code>finally</code>然后传递给异常调用者","why":"一个 try 的 catch 只有 <b>尝试区块</b>在 catch 中的例外，  finally 的异常将会被抓住. 如果在 catch 内的异常没有被抓到， 它就会被移动到相邻的 catch 上面."},
-   {"t":"Massiv chegarasi","task":"<pre class=\"code\">int[] hp = new int[3];\ntry {\n    hp[3] = 100;\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.println(e.getMessage());\n}</pre>","predict":{"q":"getMessage() nima qaytaradi (Java 17)?","o":["长度为3的界限之外的Index 3","3","null","数组索引在范围之外"],"a":0},"result":"<code>Index 3 out of bounds for length 3</code>","why":"3元数组的索引为0，1，2. 自从Java 11开始，该消息可以直接显示索引和长度."},
-   {"t":"return va finally","task":"<pre class=\"code\">static int test() {\n    try {\n        System.out.println(\"try\");\n        return 1;\n    } finally {\n        System.out.println(\"finally\");\n    }\n}\n// main:\nSystem.out.println(\"natija: \" + test());</pre>","predict":{"q":"Natija?","o":["try / natija: 1","尝试 / 最后 / 结果： 1","尝试 / 最后结果： 1","最后 / 尝试"],"a":1},"result":"<code>try</code>, <code>finally</code>, <code>natija: 1</code>","why":"return qiymati (1) tayyorlanadi, lekin metoddan chiqishdan oldin finally bajariladi. «natija: » + test() — avval test() to‘liq bajariladi, so‘ng satr chiqadi."}]
+  [{"t":"哪些语句会被执行？","task":"<pre class=\"code\">try {\n    System.out.println(\"A\");\n    int x = 5 / 0;\n    System.out.println(\"B\");\n} catch (ArithmeticException e) {\n    System.out.println(\"C\");\n}\nSystem.out.println(\"D\");</pre>","predict":{"q":"控制台会输出什么？","o":["A B C D","A C D","A C","C D"],"a":1},"result":"<code>A</code>、<code>C</code>、<code>D</code>（各占一行）","why":"异常一抛出，try 的剩余部分（B）即被跳过，执行 catch，然后程序从 try–catch 之后继续。"},
+   {"t":"catch 中抛出新异常","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"1\");\n} catch (RuntimeException e) {\n    System.out.println(\"catch-1\");\n    throw new IllegalStateException(\"2\");\n} catch (Exception e) {\n    System.out.println(\"catch-2\");\n} finally {\n    System.out.println(\"finally\");\n}</pre>","predict":{"q":"会发生什么？","o":["catch-1、catch-2、finally","catch-1、finally，然后 IllegalStateException 向上抛出","catch-1, catch-2","编译错误"],"a":1},"result":"<code>catch-1</code>、<code>finally</code>，然后异常传给调用者","why":"同一个 try 的多个 catch 只捕获 <b>try 块</b>中的异常。在 catch 中抛出的异常不会进入相邻的 catch，而是执行 finally 后向上抛出。"},
+   {"t":"数组边界","task":"<pre class=\"code\">int[] hp = new int[3];\ntry {\n    hp[3] = 100;\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.println(e.getMessage());\n}</pre>","predict":{"q":"getMessage() 返回什么（Java 17）？","o":["Index 3 out of bounds for length 3","3","null","Array index out of range"],"a":0},"result":"<code>Index 3 out of bounds for length 3</code>","why":"含 3 个元素的数组，索引为 0、1、2。自 Java 11 起，消息会明确给出索引和长度。"},
+   {"t":"return 与 finally","task":"<pre class=\"code\">static int test() {\n    try {\n        System.out.println(\"try\");\n        return 1;\n    } finally {\n        System.out.println(\"finally\");\n    }\n}\n// main:\nSystem.out.println(\"natija: \" + test());</pre>","predict":{"q":"Natija?","o":["try / natija: 1","try / finally / natija: 1","try / natija: 1 / finally","finally / try / natija: 1"],"a":1},"result":"<code>try</code>, <code>finally</code>, <code>natija: 1</code>","why":"返回值（1）已准备好，但离开方法前要先执行 finally。“natija: ” + test() —— 先完整执行 test()，再输出字符串。"}]
   </script></div>
 </section>
 
@@ -1062,22 +1062,22 @@ finally:
   (function(){
     var w=document.getElementById('m08-ce'); if(!w) return;
     var D=[
-      {t:"catch块的顺序. 错误的是哪一行？",
+      {t:"catch 块的顺序。错误在哪一行？",
        c:["import java.io.*;","public class Main {","    public static void main(String[] args) {","        try {","            FileReader r = new FileReader(\"save.txt\");","            r.close();","        } catch (IOException e) {","            System.out.println(\"Kiritish/chiqarish xatosi\");","        } catch (FileNotFoundException e) {","            System.out.println(\"Fayl topilmadi\");","        }","    }","}"],x:9,
        m:"Main.java:9: error: exception FileNotFoundException has already been caught\n        } catch (FileNotFoundException e) {\n          ^\n1 error",
-       w:"FileNotFoundException  是IOException的后继者. 上面的通用catch已经包含了它，所以你无法访问下面的catch. 先输入确定的类型."},
-      {t:"等待失败消息. 编译器对什么不满？",
+       w:"FileNotFoundException 是 IOException 的子类。上面的通用 catch 已经捕获它，下面的 catch 永远到达不了。应把具体类型写在前面。"},
+      {t:"等待战败消息。编译器对什么不满？",
        c:["public class Main {","    static void kut() {","        System.out.println(\"Raund tugadi...\");","        Thread.sleep(1000);","    }","    public static void main(String[] args) {","        kut();","    }","}"],x:4,
        m:"Main.java:4: error: unreported exception InterruptedException; must be caught or declared to be thrown\n        Thread.sleep(1000);\n                    ^\n1 error",
-       w:"Thread.sleep checked InterruptedException otishi mumkin. Yo try–catch bilan o‘rang, yo kut() sarlavhasiga throws InterruptedException yozing (unda main ham buni hal qilishi kerak bo‘ladi)."},
-      {t:"这种方法会抛出自己的例外. 错在哪里？",
+       w:"Thread.sleep 可能抛出受检异常 InterruptedException。要么用 try–catch 包起来，要么在 kut() 方法头写 throws InterruptedException（那么 main 也必须处理它）。"},
+      {t:"一个抛出自己异常的方法。错误在哪里？",
        c:["public class Main {","    static void sehr(int mana) {","        if (mana < 10) {","            throw new Exception(\"Mana yetarli emas\");","        }","        System.out.println(\"Olov shari!\");","    }","    public static void main(String[] args) {","        sehr(5);","    }","}"],x:4,
        m:"Main.java:4: error: unreported exception Exception; must be caught or declared to be thrown\n            throw new Exception(\"Mana yetarli emas\");\n            ^\n1 error",
-       w:"Exception — checked. Metod sarlavhasiga throws Exception qo‘shing yoki unchecked turni oting: throw new IllegalStateException(...)."},
-      {t:"过分谨慎. 为什么这个代码不能编译？",
+       w:"Exception 是受检异常。在方法头添加 throws Exception，或抛出非受检类型：throw new IllegalStateException(...)。"},
+      {t:"过度谨慎。这段代码为什么无法编译？",
        c:["import java.io.IOException;","public class Main {","    public static void main(String[] args) {","        try {","            int hp = 100 - 30;","            System.out.println(hp);","        } catch (IOException e) {","            System.out.println(\"Xato\");","        }","    }","}"],x:7,
        m:"Main.java:7: error: exception IOException is never thrown in body of corresponding try statement\n        } catch (IOException e) {\n          ^\n1 error",
-       w:"只有在 try 中，它真的可以被删除时才能捕捉到 checked 异常. （catch （Exception e） 是允许的，因为它包含了未检查的.）"}
+       w:"只有当 try 中确实可能抛出某个受检异常时，才能捕获它。（而 catch (Exception e) 是允许的，因为它也涵盖非受检异常。）"}
     ];
     var i=0, sol={};
     var code=w.querySelector('.ce-code'), msg=w.querySelector('.ce-msg'), why=w.querySelector('.ce-why');
@@ -1094,7 +1094,7 @@ finally:
           l.classList.add(ok?'ok':'no');
           if(!ok) code.children[d.x-1].classList.add('ok');
           msg.textContent=d.m; msg.style.display='block';
-          why.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: To‘g‘ri topdingiz!</b> ':'<b style="color:var(--bad)">:ik-xato: Bu qator emas.</b> ')+d.w;
+          why.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: 找对了！</b> ':'<b style="color:var(--bad)">:ik-xato: 不是这一行。</b> ')+d.w;
           upd();
         });
         code.appendChild(l);
@@ -1197,7 +1197,7 @@ Sehr kitobi yopildi</pre></div>
   <h3>从 Java 到 Python：异常层次结构与自定义异常</h3>
   <p>Python 中的异常同样构成类层次结构：<code>BaseException → Exception → ArithmeticError → ZeroDivisionError</code>、<code>Exception → LookupError → IndexError / KeyError</code>、<code>Exception → OSError → FileNotFoundError</code>。区别在于 Python <b>没有受检异常</b>：从不要求写 <code>throws</code>。自定义异常也和 Java 中一样，继承自 <code>Exception</code>。</p>
   <div class="w-match" data-title="Java 异常及其在 Python 中的对应"><script type="application/json">
-  [["数学异常 （/ by zero）","ZeroDivisionError"],["NumberFormatException","ValueError"],["ArrayIndexOutOfBoundsException","IndexError"],["NullPointerException","AttributeError （没有属性）"],["FileNotFoundException / NoSuchFileException","FileNotFoundError"],["ClassCastException","TypeError"]]
+  [["ArithmeticException（/ by zero）","ZeroDivisionError"],["NumberFormatException","ValueError"],["ArrayIndexOutOfBoundsException","IndexError"],["NullPointerException","AttributeError（访问 None 的属性）"],["FileNotFoundException / NoSuchFileException","FileNotFoundError"],["ClassCastException","TypeError"]]
   </script></div>
   <div class="w-py" id="py-3" data-title="任务：钱包与自定义异常" data-desc="第一行是初始余额，第二行是付款次数 n，接下来的 n 行是各次付款金额。编写类 MablagYetarliEmas(Exception)：其构造方法接收还差的金额，并把消息设为“Mablag‘ yetarli emas, yana X so‘m kerak”。余额不足时，Hamyon.tola() 应抛出该异常；否则输出“S so‘m to‘landi, qoldiq: Q”。主代码应捕获异常并输出“Rad etildi: xabar”。" data-stdin="80000\n3\n30000\n70000\n50000">
   <script type="text/plain" class="kod">
@@ -1249,9 +1249,9 @@ for _ in range(n):
   </script></div>
 
   <div class="w-quiz" data-title="快速检测：层次结构"><script type="application/json">
-  [{"q":"什么是例外 <b>已检查</b>?","o":["IOException","NullPointerException","ArithmeticException","IllegalStateException"],"a":0,"e":"编译器需要用 catch 或 throws 来解决 IOException，而不是 RuntimeException."},
-   {"q":"<code>catch (RuntimeException e)</code> 哪一个例外？","o":["FileNotFoundException","NumberFormatException","ArrayIndexOutOfBoundsException","NullPointerException"],"a":0,"e":"FileNotFoundException 来自IOException （checked） 家族，而不是RuntimeException的继承者."},
-   {"q":"什么时候特殊的异常 <code>extends RuntimeException</code> 现在是什么？","o":["如果它表示程序员错误 ，并且不需要强制调用者","总是检查过的异常","只有处理文件时","Hech qachon"],"a":0,"e":"Tiklanishi mumkin bo‘lgan tashqi holatlar — checked; noto‘g‘ri argument, noto‘g‘ri holat — unchecked."}]
+  [{"q":"哪个异常是<b>受检</b>异常？","o":["IOException","NullPointerException","ArithmeticException","IllegalStateException"],"a":0,"e":"IOException 继承自 Exception 而非 RuntimeException——编译器要求用 catch 或 throws 处理它。"},
+   {"q":"<code>catch (RuntimeException e)</code> 捕获不到哪个异常？","o":["FileNotFoundException","NumberFormatException","ArrayIndexOutOfBoundsException","NullPointerException"],"a":0,"e":"FileNotFoundException 属于 IOException（受检）家族，不是 RuntimeException 的子类。"},
+   {"q":"什么时候让自定义异常 <code>extends RuntimeException</code>？","o":["当它表示程序员错误、无需强制调用者处理时","任何时候——受检异常已经过时","仅在处理文件时","从不"],"a":0,"e":"可以恢复的外部情况用受检异常；参数错误、状态错误用非受检异常。"}]
   </script></div>
 </section>
 
@@ -1320,28 +1320,28 @@ else:
     <div><span class="e">:ik-oyin:</span><b>游戏</b>如果存档文件损坏，游戏会提示“开始新游戏”——这是捕获了IOException后走了备用路径。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"如果在 try 块中删除了异常，则其余的 try 行也会被执行.","a":false,"e":"执行异常后，控制权将会移动至 catch （或更高）."},
-   {"s":"NullPointerException 未检查的异常","a":true,"e":"U RuntimeException vorisi; kompilyator uni ushlashni talab qilmaydi."},
-   {"s":"一个 try 时可以写多个 catch.","a":true,"e":"他们从头到尾都被检查，第一台机器上线了."},
-   {"s":"只有在特殊情况下才能执行 finally.","a":false,"e":"最后总是会发生，不管它是否是一个例外."},
-   {"s":"在Python中，你必须在方法标题中声明哪些例外会被除.","a":false,"e":"在Python中没有 checked 异常."},
-   {"s":"<code>throws</code> 关键字在方法体中指向异常对象.","a":false,"e":"投手 throw （天下）. throws 标题中的广告."}]
+  [{"s":"如果 try 块中抛出异常，try 的其余语句也会执行。","a":false,"e":"异常一抛出，控制权立即转到 catch（或向上传递）。"},
+   {"s":"NullPointerException 是非受检异常。","a":true,"e":"U RuntimeException vorisi; kompilyator uni ushlashni talab qilmaydi."},
+   {"s":"一个 try 可以写多个 catch。","a":true,"e":"它们自上而下依次匹配，执行第一个匹配的块。"},
+   {"s":"finally 块只在发生异常时执行。","a":false,"e":"finally 总会执行——无论有没有异常。"},
+   {"s":"Python 要求在方法头声明会抛出哪些异常。","a":false,"e":"Python 没有受检异常的概念。"},
+   {"s":"<code>throws</code> 关键字在方法体中抛出异常对象。","a":false,"e":"抛出用的是 throw（在方法体中）。throws 是方法头中的声明。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 8 结业测试"><script type="application/json">
-  [{"q":"在Java中，所有异常和错误的共同父类是什么？","o":["Throwable","Exception","Error","RuntimeException"],"a":0,"e":"错误和异常将从 Throwable 中连接起来."},
-   {"q":"检查了哪一个异常？","o":["FileNotFoundException","ArithmeticException","NumberFormatException","ClassCastException"],"a":0,"e":"FileNotFoundException → IOException → 异常 （不是一个运行时异常）."},
-   {"q":"<code>Integer.parseInt(\"12a\")</code> qaysi istisnoni otadi?","o":["NumberFormatException","ArithmeticException","IllegalStateException","IOException"],"a":0,"e":"Xabari: For input string: \"12a\"."},
-   {"q":"什么是catch块的正确顺序？","o":["文件没有发现异常 → IOException → Exception","异常 → IOException → FileNotFoundException （除此之外）","在IOException → Exception → FileNotFound","Tartib ahamiyatsiz"],"a":0,"e":"直接向一般.反序列会导致编译错误."},
-   {"q":"如何编写方法，以便它将 checked 例外传递给调用者而不是自己抓住？","o":["在标题中 <code>throws TurNomi</code>","在单元中 <code>throw TurNomi</code>","<code>finally</code> bloki","<code>catch (TurNomi e) { }</code>"],"a":0,"e":"Catch or declare规则的部分."},
-   {"q":"<code>try { return 1; } finally { System.out.print(\"F\"); }</code> bajarilganda nima bo‘ladi?","o":["输出F，然后返回方法1.","返回 1 ，没有 F","没有F，编译错误","输出F，方法返回0"],"a":0,"e":"finally return’dan oldin bajariladi."},
-   {"q":"如果没有例外，会发生什么？","o":["完成了堆的跟踪并停止程序 （流）","JVM 忽略它","Kompilyator ogohlantiradi","finally 块无法执行"],"a":0,"e":"«Exception in thread \"main\" …» va metodlar ro‘yxati chiqadi."},
-   {"q":"如何声明一个特殊的 checked 例外类？","o":["<code>class XatoMeniki extends Exception</code>","<code>class XatoMeniki extends RuntimeException</code>","<code>class XatoMeniki implements Throwable</code>","<code>interface XatoMeniki extends Exception</code>"],"a":0,"e":"从异常继承的类 （而不是从RuntimeException） 已被检查. Throwable  是一个类，而非接口."},
-   {"q":"Python’da Java’dagi <code>throw new X(\"m\")</code> qanday yoziladi?","o":["<code>raise X(\"m\")</code>","<code>throw X(\"m\")</code>","<code>raise new X(\"m\")</code>","<code>except X(\"m\")</code>"],"a":0,"e":"在Python中使用 raise和new的构造函数."},
-   {"q":"在 Python 中 <code>else</code> 区块 （try ... except ... else） 是什么时候执行的？","o":["如果 try 块没有异常","Istisno ushlanganda","总是执行","Istisno ushlanmaganda"],"a":0,"e":"else — «muvaffaqiyatli yo‘l» davomi; Java’da bevosita muqobili yo‘q."}]
+  [{"q":"Java 中所有异常和错误的共同父类是什么？","o":["Throwable","Exception","Error","RuntimeException"],"a":0,"e":"Error 和 Exception 都从 Throwable 分支出来。"},
+   {"q":"下列哪个是受检异常？","o":["FileNotFoundException","ArithmeticException","NumberFormatException","ClassCastException"],"a":0,"e":"FileNotFoundException → IOException → Exception（不是 RuntimeException）。"},
+   {"q":"<code>Integer.parseInt(\"12a\")</code> 抛出什么异常？","o":["NumberFormatException","ArithmeticException","IllegalStateException","IOException"],"a":0,"e":"Xabari: For input string: \"12a\"."},
+   {"q":"catch 块的正确顺序是什么？","o":["FileNotFoundException → IOException → Exception","Exception → IOException → FileNotFoundException","IOException → Exception → FileNotFoundException","顺序无关紧要"],"a":0,"e":"从具体到一般。顺序反过来会导致编译错误。"},
+   {"q":"要让方法不自行捕获受检异常而交给调用者，应写什么？","o":["在方法头写 <code>throws TurNomi</code>","在单元中 <code>throw TurNomi</code>","<code>finally</code> 块","<code>catch (TurNomi e) { }</code>"],"a":0,"e":"这是“catch or declare”规则中的“declare”部分。"},
+   {"q":"执行 <code>try { return 1; } finally { System.out.print(\"F\"); }</code> 时会怎样？","o":["输出 F，然后方法返回 1","方法返回 1，不输出 F","不输出 F，编译错误","输出 F，方法返回 0"],"a":0,"e":"finally 在 return 之前执行。"},
+   {"q":"如果异常在任何地方都没有被捕获会怎样？","o":["打印 stack trace，程序（线程）终止","JVM 忽略它","编译器发出警告","finally 块不执行"],"a":0,"e":"输出“Exception in thread \"main\" …”和方法列表。"},
+   {"q":"自定义受检异常类应如何声明？","o":["<code>class XatoMeniki extends Exception</code>","<code>class XatoMeniki extends RuntimeException</code>","<code>class XatoMeniki implements Throwable</code>","<code>interface XatoMeniki extends Exception</code>"],"a":0,"e":"继承 Exception（而非 RuntimeException）的类是受检异常。Throwable 是类，不是接口。"},
+   {"q":"Java 中的 <code>throw new X(\"m\")</code> 在 Python 中怎么写？","o":["<code>raise X(\"m\")</code>","<code>throw X(\"m\")</code>","<code>raise new X(\"m\")</code>","<code>except X(\"m\")</code>"],"a":0,"e":"Python 中用 raise，并且调用构造方法时不写 new。"},
+   {"q":"Python 中（try … except … else）的 <code>else</code> 块何时执行？","o":["当 try 块中没有发生异常时","异常被捕获时","总是执行","异常未被捕获时"],"a":0,"e":"else 是“成功路径”的延续；Java 中没有直接对应的结构。"}]
   </script></div>
 </section>
 
@@ -1371,18 +1371,18 @@ else:
     <li>用 Python 编写同样的逻辑（raise、try/except/else/finally），并用 5–7 句话说明两者的区别。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["银行转账： 足够的钱EmasException （checked）， 不正确的卡号Exception （unchecked，没有16位）.",
-   "测试系统： 不过Ball （除了0100）， 常用EmasException （checked）.",
-   "角色扮演战： 这里是不够的EmasException （已检查）， DeadHeroException （如果英雄攻击时HP ≤ 0，则未检查）.",
-   "地铁票： 余额足够的EmasException， 票过期了Exception.",
-   "在线商店 （Uzum）： 仓库NoException （checked）， 不对数量Exception （0 或负值）.",
-   "图书馆： 本BandException （已检查），本没有被发现Exception （未检查）.",
-   "停车场： 没有Exception （checked）， 不对TimeException （在出发时间之前）.",
-   "出租车预约： 没有找到司机Exception （已检查）， 不准确的地址Exception （空位）.",
-   "电报机器人： 用户被阻止Exception （checked）， 消息长 Exception （超过4096个字符）.",
-   "卧室：房间数量Exception （checked）， 不确定的房间号码Exception.",
-   "Elektron navbat (my.gov.uz): NavbatYopiqException (checked), NotogriJShShIRException (14 xonali emas).",
-   "体育比赛： 登记封闭Exception （checked）， 年龄限制Exception （unchecked）."]
+  ["银行转账：MablagYetarliEmasException（受检），NotogriKartaRaqamiException（非受检，卡号不是 16 位）。",
+   "考试系统：BallChegaradanTashqariException（超出 0–100），DavomatYetarliEmasException（受检）。",
+   "RPG 战斗：ManaYetarliEmasException（受检），OlikQahramonException（非受检，HP ≤ 0 的角色发起攻击时）。",
+   "地铁票：BalansYetarliEmasException、ChiptaMuddatiOtganException。",
+   "网店（Uzum）：OmbordaYoqException（受检），NotogriMiqdorException（数量为 0 或负数）。",
+   "图书馆：KitobBandException（受检），KitobTopilmadiException（非受检）。",
+   "停车场：JoyYoqException（受检），NotogriVaqtException（出场时间早于入场时间）。",
+   "打车订单：HaydovchiTopilmadiException（受检），NotogriManzilException（地址为空）。",
+   "Telegram 机器人：FoydalanuvchiBloklaganException（受检），XabarJudaUzunException（超过 4096 个字符）。",
+   "宿舍：XonaToliqException（受检），NotogriXonaRaqamiException。",
+   "电子排队（my.gov.uz）：NavbatYopiqException（受检），NotogriJShShIRException（不是 14 位）。",
+   "体育比赛：RoyxatYopilganException（受检），YoshChegarasiException（非受检）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1580,7 +1580,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1594,7 +1594,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1726,7 +1726,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

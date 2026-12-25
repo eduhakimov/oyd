@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Path","d":"<code>java.nio.file.Path</code> — fayl yoki papka manzili: <code>Path.of(\"saves\", \"slot1.txt\")</code>. O‘zi faylni ochmaydi, faqat yo‘lni ifodalaydi."},
-   {"t":"Files","d":"<code>java.nio.file.Files</code> — fayllar ustida static metodlar: <code>readString</code>, <code>readAllLines</code>, <code>writeString</code>, <code>write</code>, <code>exists</code>, <code>size</code>, <code>delete</code>, <code>newBufferedReader</code>…"},
-   {"t":"BufferedReader","d":"Faylni bloklab (bufer bilan) o‘qiydi. <code>readLine()</code> navbatdagi qatorni yangi qator belgisisiz qaytaradi, fayl tugasa — <code>null</code>."},
-   {"t":"BufferedWriter","d":"Bufer orqali yozadi: <code>write(\"...\")</code>, <code>newLine()</code>. Ma’lumot diskka <code>flush()</code> yoki <code>close()</code> paytida tushadi."},
-   {"t":"Kodirovka (charset)","d":"Правило преобразования символов в байты. Универсальный стандарт <b>УТФ-8</b>: o, sh, ʼ также сохраняются верными."},
-   {"t":"StandardOpenOption","d":"Режимы открытия файлов: <code>CREATE</code>, <code>APPEND</code> (добавление в конец), <code>TRUNCATE_EXISTING</code> (подчистка), <code>CREATE_NEW</code> (только новые)."},
-   {"t":"Относительный и абсолютный путь","d":"<code>save.txt</code> — joriy papkaga nisbatan; <code>C:\\Users\\Aziz\\save.txt</code> yoki <code>/home/aziz/save.txt</code> — mutlaq. <code>path.toAbsolutePath()</code>."},
-   {"t":"CSV","d":"Comma-Separated Values: это текстовый файл, в котором каждая строка разделена запятой (или точечной запятой), а каждый столбец - запятой."}
+   {"t":"Path","d":"<code>java.nio.file.Path</code> — адрес файла или папки: <code>Path.of(\"saves\", \"slot1.txt\")</code>. Сам файл не открывает, лишь представляет путь."},
+   {"t":"Files","d":"<code>java.nio.file.Files</code> — static-методы для работы с файлами: <code>readString</code>, <code>readAllLines</code>, <code>writeString</code>, <code>write</code>, <code>exists</code>, <code>size</code>, <code>delete</code>, <code>newBufferedReader</code>…"},
+   {"t":"BufferedReader","d":"Читает файл блоками (с буфером). <code>readLine()</code> возвращает очередную строку без символа перевода строки, а в конце файла — <code>null</code>."},
+   {"t":"BufferedWriter","d":"Пишет через буфер: <code>write(\"...\")</code>, <code>newLine()</code>. Данные попадают на диск при <code>flush()</code> или <code>close()</code>."},
+   {"t":"Kodirovka (charset)","d":"Правило преобразования символов в байты. Универсальный стандарт — <b>UTF-8</b>: «o‘», «sh», «’» тоже сохраняются правильно."},
+   {"t":"StandardOpenOption","d":"Режимы открытия файла: <code>CREATE</code>, <code>APPEND</code> (добавить в конец), <code>TRUNCATE_EXISTING</code> (очистить и записать), <code>CREATE_NEW</code> (только новый)."},
+   {"t":"Относительный и абсолютный путь","d":"<code>save.txt</code> — относительно текущей папки; <code>C:\\Users\\Aziz\\save.txt</code> или <code>/home/aziz/save.txt</code> — абсолютный. <code>path.toAbsolutePath()</code>."},
+   {"t":"CSV","d":"Comma-Separated Values: текстовый файл, где каждая строка — запись, а столбцы разделены запятой (или точкой с запятой). Excel тоже открывает."}
   ]
   </script></div>
 </section>
@@ -720,10 +720,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Кодировка: явно указывайте UTF-8</span><p>Методы класса <code>Files</code> по умолчанию <b>всегда используют UTF-8</b>. А старые <code>FileReader</code>/<code>FileWriter</code> до Java 17 (включая 17) берут кодировку операционной системы по умолчанию — в Windows это часто не UTF-8, и символы «o‘» могут исказиться. С Java 18 (JEP 400) кодировка по умолчанию везде UTF-8. Надёжный путь: <code>new FileReader(f, StandardCharsets.UTF_8)</code> или методы <code>Files</code>.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"<code>Path.of(\"save.txt\")</code> yozilishi bilan disk’da fayl yaratiladi.","a":false,"e":"Path — faqat manzil. Faylni <code>Files.writeString</code>, <code>Files.createFile</code> kabi metodlar yaratadi."},
-   {"s":"<code>readLine()</code> fayl oxirida bo‘sh satr <code>\"\"</code> qaytaradi.","a":false,"e":"В конце файла <code>null</code>Пустая строка означает, что файл действительно имеет пустую строку."},
-   {"s":"<code>Files.writeString(p, s)</code> fayl mavjud bo‘lsa, uni tozalab qayta yozadi.","a":true,"e":"По умолчанию введите CREATE + TRUNCATE_EXISTING + WRITE.Введите APPEND, чтобы добавить в конец"},
-   {"s":"Mavjud bo‘lmagan faylni <code>Files.readAllLines</code> bilan o‘qisa, <code>NoSuchFileException</code> otiladi.","a":true,"e":"Он является наследником IOException (checked), поэтому требуется catch или throws."}]
+  [{"s":"Как только написано <code>Path.of(\"save.txt\")</code>, на диске создаётся файл.","a":false,"e":"Path — только адрес. Файл создают методы вроде <code>Files.writeString</code>, <code>Files.createFile</code>."},
+   {"s":"<code>readLine()</code> в конце файла возвращает пустую строку <code>\"\"</code>.","a":false,"e":"В конце файла — <code>null</code>. Пустая строка означает, что в файле действительно есть пустая строка."},
+   {"s":"Если файл существует, <code>Files.writeString(p, s)</code> очищает его и записывает заново.","a":true,"e":"По умолчанию CREATE + TRUNCATE_EXISTING + WRITE. Чтобы дописать в конец, укажите APPEND."},
+   {"s":"Чтение несуществующего файла через <code>Files.readAllLines</code> выбрасывает <code>NoSuchFileException</code>.","a":true,"e":"Это наследник IOException (checked), поэтому нужен catch или throws."}]
   </script></div>
 </section>
 
@@ -856,7 +856,7 @@ Fayl topilmadi: yoq.txt</pre></div>
   (function(){
     var w=document.getElementById('a10-fp'); if(!w) return;
     var F=["Ajdarni top\nSandiqni och\nQishloqqa qayt\n","Kirish\n\nXulosa\n","Qilich\nQalqon","" ];
-    var NOTE=["Har bir qator ↵ bilan tugaydi — Files.write shunday yozadi.","2-qator bo‘sh: readLine() uni \"\" (bo‘sh satr) sifatida qaytaradi — bu null EMAS!","Oxirgi qatordan keyin ↵ yo‘q, lekin readLine() baribir \"Qalqon\" ni qaytaradi.","Bo‘sh fayl: birinchi readLine() darhol null qaytaradi, sikl bir marta ham aylanmaydi."];
+    var NOTE=["Каждая строка заканчивается ↵ — так пишет Files.write.","2-я строка пустая: readLine() вернёт её как \"\" (пустую строку) — это НЕ null!","После последней строки нет ↵, но readLine() всё равно вернёт \"Qalqon\".","Пустой файл: первый readLine() сразу вернёт null, цикл не выполнится ни разу."];
     var s, pos, busy=false, cnt=0;
     function q(x){ return w.querySelector(x); }
     function open_(){ s=F[+q('.fp-sel').value]; pos=0; q('.fp-log').innerHTML=''; log('BufferedReader r = Files.newBufferedReader(Path.of(...));'); q('.fp-info').textContent=NOTE[+q('.fp-sel').value]; draw(); }
@@ -882,7 +882,7 @@ Fayl topilmadi: yoq.txt</pre></div>
     q('.fp-sel').addEventListener('change',function(){ if(!busy) open_(); });
     q('.fp-all').addEventListener('click',function(){
       if(busy) return; open_(); busy=true; var n=0;
-      (function step(){ var t=rl(); if(t===null){ log('Jami: '+n+' Завершился цикл строки'); busy=false; cnt++; if(window.KG && cnt>=4) window.KG.setScore('a10-fp',1,1,'Fayl ko‘rsatkichi'); return; } n++; log('  '+n+': '+t); setTimeout(step,650); })();
+      (function step(){ var t=rl(); if(t===null){ log('Jami: '+n+' стр. — цикл завершён'); busy=false; cnt++; if(window.KG && cnt>=4) window.KG.setScore('a10-fp',1,1,'Указатель файла'); return; } n++; log('  '+n+': '+t); setTimeout(step,650); })();
     });
     open_();
   })();
@@ -955,10 +955,10 @@ print(open(yol, encoding="utf-8").read())
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Двойная запись без APPEND","task":"<pre class=\"code\">Path p = Path.of(\"log.txt\");\nFiles.writeString(p, \"birinchi\\n\");\nFiles.writeString(p, \"ikkinchi\\n\");\nSystem.out.println(Files.readAllLines(p));</pre>","predict":{"q":"Natija?","o":["[birinchi, ikkinchi]","[ikkinchi]","[birinchi]","Ошибка: элемент файла"],"a":1},"result":"<code>[ikkinchi]</code>","why":"Ikkinchi writeString faylni tozalab qayta yozdi (TRUNCATE_EXISTING). Saqlab qolish uchun StandardOpenOption.APPEND kerak."},
-   {"t":"close() unutilsa","task":"<pre class=\"code\">BufferedWriter w = Files.newBufferedWriter(Path.of(\"a.txt\"));\nw.write(\"Salom\");\n// w.close() yo'q, dastur shu yerda tugadi\n// keyin a.txt hajmi?</pre>","predict":{"q":"a.txt da nima bo‘ladi?","o":["Salom","Пустой файл (0 байт)","Файл не может быть создан","Xato chiqadi"],"a":1},"result":"Обычно <b>пустой файл</b>","why":"Fayl ochilishi bilan yaratildi, lekin «Salom» buferda qoldi: flush()/close() chaqirilmadi va JVM tugashida bufer avtomatik bo‘shatilmaydi. try-with-resources aynan shu xatodan saqlaydi."},
-   {"t":"readAllLines и последняя пустая строка","task":"<pre class=\"code\">Files.writeString(p, \"a\\nb\\n\\n\");\nSystem.out.println(Files.readAllLines(p).size());</pre>","predict":{"q":"Nechta qator?","o":["2","3","4","Ошибка"],"a":1},"result":"<code>3</code> — <code>[a, b, ]</code>","why":"Текст ab: строки a, b и пустой . После последней новая строка не начинается."},
-   {"t":"Куда направляет относительный путь?","task":"<pre class=\"code\">Files.writeString(Path.of(\"natija.txt\"), \"OK\");</pre>","predict":{"q":"Где появится файл?","o":["Всегда в папке Документы","В текущей папке , в которой запущена программа Java (папка проекта IntelliJ)","Main.java turgan papkada, har doim","C:\\ diskning ildizida"],"a":1},"result":"Joriy ishchi papkada (<code>System.getProperty(\"user.dir\")</code>)","why":"Относительный путь рассчитывается относительно текущей рабочей папки. IntelliJ IDEA запускается в папке проекта по умолчанию."}]
+  [{"t":"Две записи без APPEND","task":"<pre class=\"code\">Path p = Path.of(\"log.txt\");\nFiles.writeString(p, \"birinchi\\n\");\nFiles.writeString(p, \"ikkinchi\\n\");\nSystem.out.println(Files.readAllLines(p));</pre>","predict":{"q":"Natija?","o":["[birinchi, ikkinchi]","[ikkinchi]","[birinchi]","Ошибка: файл занят"],"a":1},"result":"<code>[ikkinchi]</code>","why":"Второй writeString очистил файл и записал заново (TRUNCATE_EXISTING). Чтобы сохранить данные, нужен StandardOpenOption.APPEND."},
+   {"t":"close() unutilsa","task":"<pre class=\"code\">BufferedWriter w = Files.newBufferedWriter(Path.of(\"a.txt\"));\nw.write(\"Salom\");\n// w.close() нет, программа закончилась здесь\n// каков потом размер a.txt?</pre>","predict":{"q":"Что окажется в a.txt?","o":["Salom","Пустой файл (0 байт)","Файл вообще не создаётся","Возникнет ошибка"],"a":1},"result":"Обычно <b>пустой файл</b>","why":"Файл создан при открытии, но «Salom» остался в буфере: flush()/close() не вызывались, а при завершении JVM буфер сам не сбрасывается. try-with-resources защищает именно от этой ошибки."},
+   {"t":"readAllLines и последняя пустая строка","task":"<pre class=\"code\">Files.writeString(p, \"a\\nb\\n\\n\");\nSystem.out.println(Files.readAllLines(p).size());</pre>","predict":{"q":"Сколько строк?","o":["2","3","4","Ошибка"],"a":1},"result":"<code>3</code> — <code>[a, b, ]</code>","why":"Текст «a↵b↵↵»: строки «a», «b» и пустая «». После последнего ↵ новая строка не начинается."},
+   {"t":"Куда пишет относительный путь?","task":"<pre class=\"code\">Files.writeString(Path.of(\"natija.txt\"), \"OK\");</pre>","predict":{"q":"Где появится файл?","o":["Всегда в папке «Документы»","В текущей папке запуска Java-программы (в IntelliJ — папка проекта)","Всегда в папке, где лежит Main.java","В корне диска C:\\"],"a":1},"result":"Joriy ishchi papkada (<code>System.getProperty(\"user.dir\")</code>)","why":"Относительный путь отсчитывается от текущей рабочей папки. IntelliJ IDEA по умолчанию запускает из папки проекта."}]
   </script></div>
 </section>
 
@@ -1265,11 +1265,11 @@ while (s := input()) != "stop":
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой вызов в Java правильный для добавления текста к концу файла?","o":["<code>Files.writeString(p, s, StandardOpenOption.APPEND)</code>","<code>Files.writeString(p, s)</code>","<code>Files.readString(p, APPEND)</code>","<code>Path.of(p).append(s)</code>"],"a":0,"e":"writeString очищает и переписывает файл без APPEND (если нет файла, добавьте CREATE)"},
-   {"q":"<code>BufferedReader.readLine()</code> fayl tugaganda nima qaytaradi?","o":["null","\"\" (bo‘sh satr)","-1","EOFException otadi"],"a":0,"e":"-1 ni read() qaytaradi; readLine() — null."},
-   {"q":"Nega <code>Files.lines(p)</code> ni try-with-resources ichida ishlatish kerak?","o":["Он возвращает медленный поток , который держит файл открытым","В противном случае ошибка компиляции","Удалить файл","Читать только одну строку"],"a":0,"e":"Когда поток закрывается, файл также закрывается."},
-   {"q":"Mavjud bo‘lmagan faylni <code>Files.readAllLines</code> o‘qisa qaysi istisno chiqadi?","o":["NoSuchFileException","NullPointerException","FileExistsException","ArrayIndexOutOfBoundsException"],"a":0,"e":"java.nio.file.NoSuchFileException — IOException vorisi."},
-   {"q":"В Python , в Java <code>CREATE_NEW</code> Что вы думаете об этой войне?","o":["<code>open(p, \"x\")</code>","<code>open(p, \"w\")</code>","<code>open(p, \"a\")</code>","<code>open(p, \"r+\")</code>"],"a":0,"e":"\"x\" — faqat yangi fayl; bor bo‘lsa FileExistsError."}]
+  [{"q":"Какой вызов в Java правильно добавляет текст в конец файла?","o":["<code>Files.writeString(p, s, StandardOpenOption.APPEND)</code>","<code>Files.writeString(p, s)</code>","<code>Files.readString(p, APPEND)</code>","<code>Path.of(p).append(s)</code>"],"a":0,"e":"Без APPEND writeString очищает файл и пишет. (Если файла может не быть, добавьте и CREATE.)"},
+   {"q":"Что возвращает <code>BufferedReader.readLine()</code> в конце файла?","o":["null","\"\" (пустая строка)","-1","Выбрасывает EOFException"],"a":0,"e":"-1 возвращает read(); readLine() — null."},
+   {"q":"Почему <code>Files.lines(p)</code> нужно использовать внутри try-with-resources?","o":["Он возвращает ленивый поток, держащий файл открытым","Иначе ошибка компиляции","Он удаляет файл","Он читает только одну строку"],"a":0,"e":"При закрытии Stream закрывается и файл."},
+   {"q":"Какое исключение возникнет, если <code>Files.readAllLines</code> читает несуществующий файл?","o":["NoSuchFileException","NullPointerException","FileExistsException","ArrayIndexOutOfBoundsException"],"a":0,"e":"java.nio.file.NoSuchFileException — IOException vorisi."},
+   {"q":"Какой аналог режима <code>CREATE_NEW</code> из Java есть в Python?","o":["<code>open(p, \"x\")</code>","<code>open(p, \"w\")</code>","<code>open(p, \"a\")</code>","<code>open(p, \"r+\")</code>"],"a":0,"e":"\"x\" — только новый файл; если он есть — FileExistsError."}]
   </script></div>
 </section>
 
@@ -1291,18 +1291,18 @@ while (s := input()) != "stop":
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Практика File I/O»</b> (4 часа). По своему варианту напишите программу на Java: она <b>записывает данные в CSV-файл</b> (BufferedWriter), <b>читает их обратно</b> (BufferedReader или Files), дополняет файл отчёта в режиме <b>APPEND</b> и обрабатывает все файловые ошибки через try-with-resources + catch. Сделайте то же самое на Python.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Guruh jurnali: talabalar va baholar CSV; o‘rtacha ball va «a’lochilar.txt» hisoboti.",
-   "Do‘kon ombori: mahsulot,narx,soni; tugayotgan (soni &lt; 5) mahsulotlar ro‘yxati faylga.",
-   "RPG saqlash: qahramonlar CSV; eng kuchli 3 tasi «top.txt» ga, har saqlashda «log.txt» ga APPEND.",
-   "Kutubxona: kitob,muallif,yil; 2000-yildan keyingi kitoblar alohida faylga.",
-   "Kommunal to‘lovlar: oy,svet,gaz,suv; yillik jami va eng qimmat oy hisoboti.",
-   "Sport musobaqasi: ishtirokchi,natija (soniya); saralangan natijalar jadvali faylga.",
+  ["Журнал группы: студенты и оценки в CSV; средний балл и отчёт «a’lochilar.txt».",
+   "Склад магазина: товар,цена,кол-во; список заканчивающихся (кол-во &lt; 5) товаров в файл.",
+   "Сохранение RPG: герои в CSV; 3 сильнейших — в «top.txt», при каждом сохранении APPEND в «log.txt».",
+   "Библиотека: книга,автор,год; книги после 2000 года — в отдельный файл.",
+   "Коммунальные платежи: месяц,свет,газ,вода; отчёт о годовой сумме и самом дорогом месяце.",
+   "Спортивное соревнование: участник,результат (секунды); отсортированную таблицу результатов в файл.",
    "Telegram eksport: vaqt,muallif,xabar; eng faol 3 muallif statistikasi.",
-   "Metro: bekat,yo‘lovchilar; eng gavjum bekat va jami yo‘lovchilar hisoboti.",
-   "Shaxsiy byudjet: sana,kategoriya,summa; kategoriyalar bo‘yicha jami (TreeMap) faylga.",
-   "Ob-havo: sana,harorat; o‘rtacha, min, max va sovuq kunlar (&lt; 0) soni.",
-   "Taksi safarlari: haydovchi,masofa,narx; har bir haydovchining jami daromadi.",
-   "Server logi: vaqt,daraja,xabar; faqat ERROR qatorlarini «xatolar.log» ga ajratish va sanash."]
+   "Метро: станция,пассажиры; отчёт о самой загруженной станции и общем числе пассажиров.",
+   "Личный бюджет: дата,категория,сумма; итоги по категориям (TreeMap) в файл.",
+   "Погода: дата,температура; среднее, мин, макс и число холодных дней (&lt; 0).",
+   "Поездки такси: водитель,расстояние,цена; общий доход каждого водителя.",
+   "Лог сервера: время,уровень,сообщение; выделить только строки ERROR в «xatolar.log» и посчитать их."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1535,7 +1535,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1646,7 +1646,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

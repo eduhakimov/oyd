@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/09_Umumiy_shaklli_dasturlash_va_kutubxonalar_majmuasi.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/09_Umumiy_shaklli_dasturlash_va_kutubxonalar_majmuasi.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/09_Umumiy_shaklli_dasturlash_va_kutubxonalar_majmuasi.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/09_Umumiy_shaklli_dasturlash_va_kutubxonalar_majmuasi.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/09_Umumiy_shaklli_dasturlash_va_kutubxonalar_majmuasi.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "oyd", "title": "泛型编程与类库集合", "lead": "你英雄的宝箱里既能放剑，也能放金子和药水——但如果不知道从里面取出的是什么，战斗正酣时你手里拿到的可能是药水而不是剑。<b>泛型</b>（泛型编程）让你为不同类型编写同一份代码，同时在编译时检查类型安全。本课中你将学习像<code>Sandiq&lt;T&gt;</code>这样的泛型类、泛型方法、有界类型和通配符，然后学习基于它们构建的<b>Java Collections Framework</b>库。", "duration": "2 个学时（80 分钟）", "goals": ["解释泛型解决了什么问题（相对于使用 Object 和手动类型转换）", "编写带一个或多个类型参数的泛型类、泛型接口和泛型方法", "运用有界类型参数（extends）和通配符（? extends、? super）的规则", "说出类型擦除给泛型带来的限制（基本类型、new T()、instanceof）", "针对具体问题，从 List、Set、Map、Deque 接口及其 ArrayList、HashSet、TreeMap、ArrayDeque 等实现中选出合适者", "将 Java 集合与 Python 的 TypeVar/Generic、list/dict/set、Counter 和 deque 进行对比，并在浏览器中动手尝试"], "plan": ["讲解使用泛型类和泛型方法编写灵活代码的方法", "介绍现代集合的使用方式"], "file": "09_Umumiy_shaklli_dasturlash_va_kutubxonalar_majmuasi.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "oyd", "title": "泛型编程与类库集合", "lead": "你英雄的宝箱里既能放剑，也能放金子和药水——但如果不知道从里面取出的是什么，战斗正酣时你手里拿到的可能是药水而不是剑。<b>泛型</b>（泛型编程）让你为不同类型编写同一份代码，同时在编译时检查类型安全。本课中你将学习像<code>Sandiq&lt;T&gt;</code>这样的泛型类、泛型方法、有界类型和通配符，然后学习基于它们构建的<b>Java Collections Framework</b>库。", "duration": "2课时（80分钟）", "goals": ["解释泛型解决了什么问题（相对于使用 Object 和手动类型转换）", "编写带一个或多个类型参数的泛型类、泛型接口和泛型方法", "运用有界类型参数（extends）和通配符（? extends、? super）的规则", "说出类型擦除给泛型带来的限制（基本类型、new T()、instanceof）", "针对具体问题，从 List、Set、Map、Deque 接口及其 ArrayList、HashSet、TreeMap、ArrayDeque 等实现中选出合适者", "将 Java 集合与 Python 的 TypeVar/Generic、list/dict/set、Counter 和 deque 进行对比，并在浏览器中动手尝试"], "plan": ["讲解使用泛型类和泛型方法编写灵活代码的方法", "介绍现代集合的使用方式"], "file": "09_Umumiy_shaklli_dasturlash_va_kutubxonalar_majmuasi.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"通用编程","d":"将一个类，接口或方法替换为特定的类型 <b>类型参数</b> 写信给： <code>class Sandiq&lt;T&gt;</code>. 在使用过程中，参数将被替换为具体类型."},
-   {"t":"类型参数","d":"在角括号中的代名词： <code>T</code> （类型） <code>E</code> （元素） <code>K</code>/<code>V</code> （关键/值） <code>N</code> （编号） <code>R</code> （结果）"},
-   {"t":"Tur argumenti","d":"使用通用品时的确切类型： <code>Sandiq&lt;String&gt;</code> 在 <code>String</code>."},
-   {"t":"钻石操作员 （diamond） &lt;&gt;","d":"在Java 7+： <code>new ArrayList&lt;&gt;()</code> 编译器将从左边自动生成类型参数."},
-   {"t":"有界类型","d":"<code>&lt;T extends Number&gt;</code> — T faqat Number yoki uning vorisi bo‘la oladi; shuning uchun T ustida Number metodlarini chaqirish mumkin."},
-   {"t":"Wildcard (?)","d":"不知类型： <code>List&lt;? extends Number&gt;</code> 号码或其继任者列表 （可读） <code>List&lt;? super Integer&gt;</code> 是写字的方式."},
-   {"t":"删除类型","d":"编译器检查了通用类型后，将其从字节码中删除：在运行时 <code>List&lt;String&gt;</code> 和第 <code>List&lt;Integer&gt;</code> 一个 <code>ArrayList</code> 这是一个阶级."},
-   {"t":"Autoboxing","d":"自动将原始类型转换为包装类： <code>int → Integer</code>, <code>double → Double</code>泛型仅仅是因为它们可以处理类型的链接."},
-   {"t":"Java Collections Framework","d":"<code>java.util</code> paketidagi generik interfeyslar (List, Set, Queue, Map) va ularning realizatsiyalari (ArrayList, HashSet, ArrayDeque, HashMap…) majmuasi."},
-   {"t":"不变的集合","d":"<code>List.of(...)</code>, <code>Set.of(...)</code>, <code>Map.of(...)</code> (Java 9+) — elementlarini qo‘shib/o‘chirib bo‘lmaydi: <code>UnsupportedOperationException</code>."}
+   {"t":"泛型（generic）编程","d":"用<b>类型参数</b>代替具体类型来编写类、接口或方法：<code>class Sandiq&lt;T&gt;</code>。使用时用具体类型替换该参数。"},
+   {"t":"类型参数（type parameter）","d":"尖括号中的占位名称：<code>T</code>（type）、<code>E</code>（element）、<code>K</code>/<code>V</code>（key/value）、<code>N</code>（number）、<code>R</code>（result）。"},
+   {"t":"类型实参","d":"使用泛型时给出的具体类型：<code>Sandiq&lt;String&gt;</code> 中的 <code>String</code>。"},
+   {"t":"菱形运算符（diamond）&lt;&gt;","d":"Java 7+：<code>new ArrayList&lt;&gt;()</code>——编译器根据左侧自动推断类型实参。"},
+   {"t":"有界类型（bounded type）","d":"<code>&lt;T extends Number&gt;</code> 表示 T 只能是 Number 或其子类，因此可以在 T 上调用 Number 的方法。"},
+   {"t":"Wildcard (?)","d":"未知类型：<code>List&lt;? extends Number&gt;</code> 表示“Number 或其某个子类的列表”（用于读取），<code>List&lt;? super Integer&gt;</code> 用于写入。"},
+   {"t":"类型擦除（type erasure）","d":"编译器检查完泛型类型后，会将它们从字节码中擦除：运行时 <code>List&lt;String&gt;</code> 和 <code>List&lt;Integer&gt;</code> 是同一个 <code>ArrayList</code> 类。"},
+   {"t":"Autoboxing","d":"基本类型自动转换为包装类：<code>int → Integer</code>、<code>double → Double</code>。之所以需要，是因为泛型只能用于引用类型。"},
+   {"t":"Java Collections Framework","d":"<code>java.util</code> 包中的泛型接口（List、Set、Queue、Map）及其实现（ArrayList、HashSet、ArrayDeque、HashMap……）的集合体系。"},
+   {"t":"不可变（immutable）集合","d":"<code>List.of(...)</code>、<code>Set.of(...)</code>、<code>Map.of(...)</code>（Java 9+）——无法添加或删除元素：<code>UnsupportedOperationException</code>。"}
   ]
   </script></div>
 </section>
@@ -871,20 +871,20 @@ java.util.ArrayList</pre></div>
   (function(){
     var w=document.getElementById('m09-tc'); if(!w) return;
     var D=[
-      {x:"",c:"List<String> l = new ArrayList<>();\nl.add(\"Qilich\");",a:1,e:"正确： 添加了一个字符串到字符串列表. <> 是钻石运算符，该类型从左边取."},
-      {x:"",c:"List<String> l = new ArrayList<>();\nl.add(42);",a:0,e:"错误：无法将 int 值转换为字符串. 这就是通用函数 OLDIN 阻止执行的错误."},
-      {x:"",c:"List<int> ballar = new ArrayList<>();",a:0,e:"错误：类型参数仅为引用类型. 正确： List<Integer>."},
-      {x:"",c:"List<Integer> l = new ArrayList<>();\nl.add(5);\nint x = l.get(0) * 2;",a:1,e:"To‘g‘ri: 5 avtomatik Integer ga o‘raladi (autoboxing), get(0) esa int ga ochiladi (unboxing)."},
-      {x:"",c:"List<Number> l = new ArrayList<Integer>();",a:0,e:"错误：通用词是不变的. List<Integer> 一个列表<Number> 没有继承人."},
-      {x:"",c:"List<? extends Number> l = new ArrayList<Integer>();",a:1,e:"正确： ？ extends Number  数字或其任意继承者的列表."},
-      {x:"",c:"List<? extends Number> l = new ArrayList<Integer>();\nl.add(5);",a:0,e:"错误：无法将 ？ extends 写入列表中<Double> 不知道是不是 （PECS： producer extends 仅供阅读）."},
-      {x:"",c:"List<? super Integer> l = new ArrayList<Number>();\nl.add(5);",a:1,e:"准确： ？ 在超整数列表中写成整数是安全的 （consumer super）."},
-      {x:"class Sandiq<T> { private T ichida; ... }",c:"Sandiq<String> s = new Sandiq<>();\nInteger x = s.ol();",a:0,e:"Xato: s.ol() String qaytaradi, uni Integer o‘zgaruvchiga yozib bo‘lmaydi."},
-      {x:"static <T extends Comparable<T>> T max(T a, T b)",c:"String g = max(\"olma\", \"nok\");",a:1,e:"To‘g‘ri: String Comparable<String> ni amalga oshiradi, T = String deb aniqlanadi."},
-      {x:"static <T extends Comparable<T>> T max(T a, T b)",c:"Object g = max(new Object(), new Object());",a:0,e:"错误： 对象不是可比的  T 的边界 （extends Comparable<T>） 没有执行."},
-      {x:"",c:"class Sandiq<T> {\n    T yangi() { return new T(); }\n}",a:0,e:"Xato: type erasure tufayli ishlash vaqtida T noma’lum, new T() yozib bo‘lmaydi."},
-      {x:"",c:"Map<String, Integer> oltin = new HashMap<>();\noltin.put(\"Alpomish\", 120);\nint v = oltin.get(\"Alpomish\");",a:1,e:"To‘g‘ri (lekin ehtiyot bo‘ling: kalit bo‘lmasa get() null qaytaradi va int ga ochishda NullPointerException chiqadi — bu ishlash vaqtidagi xato)."},
-      {x:"",c:"List<String> a = new ArrayList<>();\nList<Object> b = a;",a:0,e:"Xato: invariantlik. Agar ruxsat bo‘lsa, b.add(42) orqali String ro‘yxatiga son tushib qolardi."}
+      {x:"",c:"List<String> l = new ArrayList<>();\nl.add(\"Qilich\");",a:1,e:"正确：向 String 列表添加了 String。<> 是菱形运算符，类型取自左侧。"},
+      {x:"",c:"List<String> l = new ArrayList<>();\nl.add(42);",a:0,e:"错误：int 值无法转换为 String。泛型正是在运行之前捕获这类错误。"},
+      {x:"",c:"List<int> ballar = new ArrayList<>();",a:0,e:"错误：类型实参只能是引用类型。正确写法是 List<Integer>。"},
+      {x:"",c:"List<Integer> l = new ArrayList<>();\nl.add(5);\nint x = l.get(0) * 2;",a:1,e:"正确：5 自动装箱为 Integer，get(0) 则拆箱为 int。"},
+      {x:"",c:"List<Number> l = new ArrayList<Integer>();",a:0,e:"错误：泛型是不变的。List<Integer> 不是 List<Number> 的子类型。"},
+      {x:"",c:"List<? extends Number> l = new ArrayList<Integer>();",a:1,e:"正确：? extends Number 表示 Number 或其任意子类的列表。"},
+      {x:"",c:"List<? extends Number> l = new ArrayList<Integer>();\nl.add(5);",a:0,e:"错误：不能向 ? extends 列表写入——编译器不知道它是否真的是 List<Double>（PECS：producer extends——只读）。"},
+      {x:"",c:"List<? super Integer> l = new ArrayList<Number>();\nl.add(5);",a:1,e:"正确：向 ? super Integer 列表写入 Integer 是安全的（consumer super）。"},
+      {x:"class Sandiq<T> { private T ichida; ... }",c:"Sandiq<String> s = new Sandiq<>();\nInteger x = s.ol();",a:0,e:"错误：s.ol() 返回 String，不能赋给 Integer 变量。"},
+      {x:"static <T extends Comparable<T>> T max(T a, T b)",c:"String g = max(\"olma\", \"nok\");",a:1,e:"正确：String 实现了 Comparable<String>，T 被推断为 String。"},
+      {x:"static <T extends Comparable<T>> T max(T a, T b)",c:"Object g = max(new Object(), new Object());",a:0,e:"错误：Object 不是 Comparable——不满足 T 的边界（extends Comparable<T>）。"},
+      {x:"",c:"class Sandiq<T> {\n    T yangi() { return new T(); }\n}",a:0,e:"错误：由于类型擦除，运行时 T 未知，不能写 new T()。"},
+      {x:"",c:"Map<String, Integer> oltin = new HashMap<>();\noltin.put(\"Alpomish\", 120);\nint v = oltin.get(\"Alpomish\");",a:1,e:"正确（但要小心：如果键不存在，get() 返回 null，拆箱为 int 时会抛出 NullPointerException——这是运行时错误）。"},
+      {x:"",c:"List<String> a = new ArrayList<>();\nList<Object> b = a;",a:0,e:"错误：不变性。如果允许，通过 b.add(42) 就会把数字放进 String 列表。"}
     ];
     var ord, n, sc, streak, best, answered;
     function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
@@ -892,15 +892,15 @@ java.util.ArrayList</pre></div>
     function show(){
       var fb=w.querySelector('.tc-fb');
       if(n>=ord.length){
-        w.querySelector('.tc-ctx').textContent=''; w.querySelector('.tc-code').textContent='游戏结束了！ 正确的答案是： '+sc+' / '+ord.length+'. Eng uzun seriya: '+best+'.';
-        fb.className='tc-fb'+(sc>=10?' ok':''); fb.innerHTML=(sc>=10?':ik-kubok: Ajoyib — siz haqiqiy javac’siz!':':ik-takror: Yana bir bor urinib ko‘ring — tushuntirishlarni diqqat bilan o‘qing.');
+        w.querySelector('.tc-ctx').textContent=''; w.querySelector('.tc-code').textContent='游戏结束！答对数： '+sc+' / '+ord.length+'。最长连胜： '+best+'.';
+        fb.className='tc-fb'+(sc>=10?' ok':''); fb.innerHTML=(sc>=10?':ik-kubok: 太棒了——你就是一个真正的 javac！':':ik-takror: 再试一次——仔细阅读解析。');
         w.querySelector('.tc-ok').style.display='none'; w.querySelector('.tc-no').style.display='none';
-        var nx=w.querySelector('.tc-nx'); nx.style.display=''; nx.textContent='↺ Qaytadan';
-        if(window.KG) window.KG.setScore('m09-tc',sc,ord.length,'通用类型检查器');
+        var nx=w.querySelector('.tc-nx'); nx.style.display=''; nx.textContent='↺ 重新开始';
+        if(window.KG) window.KG.setScore('m09-tc',sc,ord.length,'泛型类型检查器');
         return;
       }
       var d=ord[n]; answered=false;
-      w.querySelector('.tc-ctx').textContent=d.x?('Berilgan: '+d.x):'';
+      w.querySelector('.tc-ctx').textContent=d.x?('已知： '+d.x):'';
       w.querySelector('.tc-code').textContent=d.c;
       fb.className='tc-fb'; fb.textContent='请作出你的判断。';
       w.querySelector('.tc-ok').style.display=''; w.querySelector('.tc-no').style.display='';
@@ -910,7 +910,7 @@ java.util.ArrayList</pre></div>
     function stat(){
       w.querySelector('.tc-r').textContent='Raund: '+Math.min(n+1,ord.length)+' / '+ord.length;
       w.querySelector('.tc-s').textContent='Ball: '+sc;
-      w.querySelector('.tc-k').textContent='Seriya: '+streak;
+      w.querySelector('.tc-k').textContent='连胜： '+streak;
       w.querySelector('.tc-bar i').style.width=(n/ord.length*100)+'%';
     }
     function ans(v){
@@ -918,13 +918,13 @@ java.util.ArrayList</pre></div>
       var d=ord[n], ok=(v===d.a), fb=w.querySelector('.tc-fb');
       if(ok){ sc++; streak++; if(streak>best) best=streak; } else streak=0;
       fb.className='tc-fb '+(ok?'ok':'no');
-      fb.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: To‘g‘ri!</b> ':'<b style="color:var(--bad)">:ik-xato: Noto‘g‘ri.</b> ')+d.e.replace(/</g,'&lt;').replace(/&lt;b>/g,'<b>');
+      fb.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: 正确！</b> ':'<b style="color:var(--bad)">:ik-xato: 错误。</b> ')+d.e.replace(/</g,'&lt;').replace(/&lt;b>/g,'<b>');
       w.querySelector('.tc-ok').style.display='none'; w.querySelector('.tc-no').style.display='none';
       w.querySelector('.tc-nx').style.display=''; n++; stat();
     }
     w.querySelector('.tc-ok').addEventListener('click',function(){ ans(1); });
     w.querySelector('.tc-no').addEventListener('click',function(){ ans(0); });
-    w.querySelector('.tc-nx').addEventListener('click',function(){ if(n>=ord.length && w.querySelector('.tc-ok').style.display==='none' && this.textContent.indexOf('Qaytadan')>=0){ start(); return; } show(); });
+    w.querySelector('.tc-nx').addEventListener('click',function(){ if(n>=ord.length && w.querySelector('.tc-ok').style.display==='none' && this.textContent.indexOf('重新开始')>=0){ start(); return; } show(); });
     start();
   })();
   </script>
@@ -1176,10 +1176,10 @@ Ayoz — 7
   <p>如果标准库不够用，在 Java 中只需一行配置就能通过 <b>Maven</b> 或 <b>Gradle</b> 引入第三方库（Google Guava、Apache Commons Collections）——类似 Python 中的 <code>pip install</code>。</p>
 
   <div class="w-trials" data-title="做个预测：集合中的陷阱"><script type="application/json">
-  [{"t":"remove(1) — indeksmi yoki qiymat?","task":"<pre class=\"code\">List&lt;Integer&gt; l = new ArrayList&lt;&gt;(List.of(10, 20, 30));\nl.remove(1);\nSystem.out.println(l);</pre>","predict":{"q":"Natija?","o":["[20, 30]","[10, 30]","[10, 20, 30]","错误"],"a":1},"result":"<code>[10, 30]</code>","why":"<code>remove(int index)</code> va <code>remove(Object o)</code> — ikki xil metod. <code>1</code> — int, shuning uchun 1-indeksdagi element (20) o‘chdi.","more":"Qiymat bo‘yicha o‘chirish: <code>l.remove(Integer.valueOf(10))</code>."},
-   {"t":"O‘zgarmas ro‘yxat","task":"<pre class=\"code\">List&lt;String&gt; l = List.of(\"Qilich\", \"Qalqon\");\nl.add(\"Kamon\");</pre>","predict":{"q":"Nima bo‘ladi?","o":["[Qilich, Qalqon, Kamon]","编译错误","不支持的OperationException （在运行中）","Hech narsa"],"a":2},"result":"<code>java.lang.UnsupportedOperationException</code>","why":"List.of o‘zgarmas ro‘yxat qaytaradi. Kompilyator buni bilmaydi (tur — oddiy List), xato ishlash vaqtida chiqadi.","more":"O‘zgaruvchan nusxa: <code>new ArrayList&lt;&gt;(List.of(...))</code>."},
-   {"t":"设置并重复","task":"<pre class=\"code\">Set&lt;String&gt; s = new HashSet&lt;&gt;();\nSystem.out.println(s.add(\"Olov\"));\nSystem.out.println(s.add(\"Olov\"));\nSystem.out.println(s.size());</pre>","predict":{"q":"三行结果？","o":["true, true, 2","true, false, 1","false, false, 0","true, false, 2"],"a":1},"result":"<code>true</code>, <code>false</code>, <code>1</code>","why":"add() element haqiqatan qo‘shilganda true qaytaradi. Takror element qo‘shilmaydi."},
-   {"t":"Map.get yo‘q kalit bilan","task":"<pre class=\"code\">Map&lt;String, Integer&gt; m = new HashMap&lt;&gt;();\nm.put(\"Ayoz\", 5);\nSystem.out.println(m.get(\"Ayoz\") + \" \" + m.get(\"Smaug\"));\nSystem.out.println(m.getOrDefault(\"Smaug\", 0));</pre>","predict":{"q":"Natija?","o":["5 0 / 0","5 null / 0","错误：没有密钥","5 null / null"],"a":1},"result":"<code>5 null</code> va <code>0</code>","why":"Yo‘q kalit uchun get() null qaytaradi (istisno emas). getOrDefault — standart qiymat bilan xavfsiz o‘qish."}]
+  [{"t":"remove(1)——索引还是值？","task":"<pre class=\"code\">List&lt;Integer&gt; l = new ArrayList&lt;&gt;(List.of(10, 20, 30));\nl.remove(1);\nSystem.out.println(l);</pre>","predict":{"q":"Natija?","o":["[20, 30]","[10, 30]","[10, 20, 30]","错误"],"a":1},"result":"<code>[10, 30]</code>","why":"<code>remove(int index)</code> 和 <code>remove(Object o)</code> 是两个不同的方法。<code>1</code> 是 int，因此删除的是索引为 1 的元素（20）。","more":"按值删除：<code>l.remove(Integer.valueOf(10))</code>。"},
+   {"t":"不可变列表","task":"<pre class=\"code\">List&lt;String&gt; l = List.of(\"Qilich\", \"Qalqon\");\nl.add(\"Kamon\");</pre>","predict":{"q":"会发生什么？","o":["[Qilich, Qalqon, Kamon]","编译错误","UnsupportedOperationException（运行时）","什么都没有"],"a":2},"result":"<code>java.lang.UnsupportedOperationException</code>","why":"List.of 返回不可变列表。编译器并不知道这一点（类型就是普通的 List），错误在运行时出现。","more":"可变副本：<code>new ArrayList&lt;&gt;(List.of(...))</code>。"},
+   {"t":"Set 与重复元素","task":"<pre class=\"code\">Set&lt;String&gt; s = new HashSet&lt;&gt;();\nSystem.out.println(s.add(\"Olov\"));\nSystem.out.println(s.add(\"Olov\"));\nSystem.out.println(s.size());</pre>","predict":{"q":"三行语句的结果是什么？","o":["true, true, 2","true, false, 1","false, false, 0","true, false, 2"],"a":1},"result":"<code>true</code>, <code>false</code>, <code>1</code>","why":"只有元素确实被添加时，add() 才返回 true。重复元素不会被添加。"},
+   {"t":"用不存在的键调用 Map.get","task":"<pre class=\"code\">Map&lt;String, Integer&gt; m = new HashMap&lt;&gt;();\nm.put(\"Ayoz\", 5);\nSystem.out.println(m.get(\"Ayoz\") + \" \" + m.get(\"Smaug\"));\nSystem.out.println(m.getOrDefault(\"Smaug\", 0));</pre>","predict":{"q":"Natija?","o":["5 0 / 0","5 null / 0","错误：键不存在","5 null / null"],"a":1},"result":"<code>5 null</code> 和 <code>0</code>","why":"键不存在时 get() 返回 null（而不是抛异常）。getOrDefault 带默认值，可安全读取。"}]
   </script></div>
 
   <h3>从 Java 到 Python：集合</h3>
@@ -1353,31 +1353,31 @@ for b in sorted(sanoq):
     <div><span class="e">:ik-oyin:</span><b>游戏</b>排行榜用<code>TreeMap</code>，背包用<code>List&lt;Buyum&gt;</code>，同一类型的宝箱用<code>Sandiq&lt;T&gt;</code>。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"<code>List&lt;String&gt;</code> 时间： <code>Integer</code> 试图添加会在运行过程中产生错误.","a":false,"e":"错误发生 <b>编辑</b> 这就是通用药的主要优势."},
-   {"s":"Ishlash vaqtida <code>new ArrayList&lt;String&gt;().getClass() == new ArrayList&lt;Integer&gt;().getClass()</code> rost.","a":true,"e":"Type erasure: ikkalasi ham java.util.ArrayList."},
-   {"s":"<code>TreeSet</code> 它可以将元素分类.","a":true,"e":"根据自然顺序 （Comparable） 或给定的对比器."},
-   {"s":"<code>Map</code> 接口 <code>Collection</code> 他将继承.","a":false,"e":"地图是一个独立的等级体系，它是以偶数运行的."},
-   {"s":"<code>List&lt;? super Integer&gt;</code> 我们可以加一个整数.","a":true,"e":"写 Consumer super  是安全的"},
-   {"s":"在 Python 运行时 <code>Sandiq[str]</code> 现在，我们可以把它写成一个字.","a":false,"e":"Tur izohlari ishlash vaqtida tekshirilmaydi; buni mypy kabi statik tekshiruvchi aniqlaydi."}]
+  [{"s":"向 <code>List&lt;String&gt;</code> 添加 <code>Integer</code> 会在运行时出错。","a":false,"e":"错误在<b>编译</b>时出现——这是泛型的主要优势。"},
+   {"s":"Ishlash vaqtida <code>new ArrayList&lt;String&gt;().getClass() == new ArrayList&lt;Integer&gt;().getClass()</code> rost.","a":true,"e":"类型擦除：两者都是 java.util.ArrayList。"},
+   {"s":"<code>TreeSet</code> 以排序状态保存元素。","a":true,"e":"按自然顺序（Comparable）或按指定的 Comparator 排序。"},
+   {"s":"<code>Map</code> 接口继承自 <code>Collection</code>。","a":false,"e":"Map 是独立的层次结构，处理的是键值对。"},
+   {"s":"可以向 <code>List&lt;? super Integer&gt;</code> 添加 Integer。","a":true,"e":"Consumer super——写入是安全的。"},
+   {"s":"Python 在运行时禁止向 <code>Sandiq[str]</code> 放入数字。","a":false,"e":"Tur izohlari ishlash vaqtida tekshirilmaydi; buni mypy kabi statik tekshiruvchi aniqlaydi."}]
   </script></div>
   <div class="w-match" data-title="问题与对应的集合"><script type="application/json">
-  [["不重复登录，快速检查","HashSet"],["学生名单，索引申请","ArrayList"],["考试日期 → 科目，以日期顺序","TreeMap"],["浏览器中的“后退”按钮","ArrayDeque (stek)"],["紧急救护：最严重的患者先来","PriorityQueue"],["手机号码 → 联系人的姓名","HashMap"]]
+  [["不重复的登录名，快速查找","HashSet"],["学生名单，按索引访问","ArrayList"],["考试日期 → 科目，按日期顺序","TreeMap"],["浏览器中的“后退”按钮","ArrayDeque（栈）"],["急救：病情最重的患者优先","PriorityQueue"],["电话号码 → 联系人姓名","HashMap"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 9 结业测试"><script type="application/json">
-  [{"q":"什么是通用药的主要优势？","o":["在编译时识别类型错误并无字符重复使用的代码","快速运行应用程序","Xotirani tejash","直接处理原始类型"],"a":0,"e":"类型安全 + 重复使用.几乎没有影响处理速度 （消耗）."},
-   {"q":"一个通用方法的正确标题是什么？","o":["<code>static &lt;T&gt; T birinchi(List&lt;T&gt; r)</code>","<code>static T &lt;T&gt; birinchi(List&lt;T&gt; r)</code>","<code>static T birinchi&lt;T&gt;(List&lt;T&gt; r)</code>","<code>static &lt;T&gt; birinchi(List&lt;T&gt; r) T</code>"],"a":0,"e":"类型参数在返回类型的前面写，然后是修饰符."},
-   {"q":"<code>&lt;T extends Number&gt;</code> 这意味着什么？","o":["T 只能是Number或其继承者","必须是Number的父类","T Number’ni o‘zgartiradi","只有T可以是Int"],"a":0,"e":"Yuqoridan chegaralangan tur; T ustida doubleValue() kabi Number metodlari mavjud."},
-   {"q":"哪个广告会成为一个合集？","o":["<code>List&lt;? extends Number&gt; l = new ArrayList&lt;Integer&gt;();</code>","<code>List&lt;Number&gt; l = new ArrayList&lt;Integer&gt;();</code>","<code>List&lt;int&gt; l = new ArrayList&lt;&gt;();</code>","<code>List&lt;Object&gt; l = new ArrayList&lt;String&gt;();</code>"],"a":0,"e":"只有一个字符串可以缓解不变性."},
-   {"q":"类型删除可能会导致什么？","o":["<code>new T()</code>","<code>List&lt;T&gt;</code> maydon","返回T的方法","<code>T extends Comparable&lt;T&gt;</code>"],"a":0,"e":"运行时 T 是未知，因此无法创建对象."},
-   {"q":"哪个集合的元素是不重复的，并且被分类保存？","o":["TreeSet","ArrayList","HashSet","ArrayDeque"],"a":0,"e":"TreeSet  Set （没有重复） + 分类"},
-   {"q":"<code>Deque&lt;String&gt; d = new ArrayDeque&lt;&gt;(); d.push(\"a\"); d.push(\"b\"); d.pop();</code> qaysi elementni qaytaradi?","o":["b","a","null","错误"],"a":0,"e":"push/pop  stek （LIFO）：最后一个输入的东西会带出第一个."},
-   {"q":"Yo‘q kalit uchun <code>map.get(k)</code> nima qaytaradi?","o":["null","0","NoSuchElementException otadi","Bo‘sh satr"],"a":0,"e":"没有例外，null.安全的选择是 getOrDefault."},
-   {"q":"<code>List.of(\"a\").add(\"b\")</code> natijasi?","o":["UnsupportedOperationException","[a, b]","编译错误","false"],"a":0,"e":"List.of o‘zgarmas ro‘yxat yaratadi."},
-   {"q":"在Python中使用Java <code>class Sandiq&lt;T&gt;</code> ning muqobili qaysi?","o":["<code>T = TypeVar(\"T\")</code> va <code>class Sandiq(Generic[T])</code>","<code>class Sandiq&lt;T&gt;:</code>","<code>class Sandiq(T):</code>","在Python中没有通用概念"],"a":0,"e":"typing moduli orqali; tekshiruvni mypy bajaradi."}]
+  [{"q":"泛型的主要优势是什么？","o":["在编译时发现类型错误，并编写无需强制转换的可复用代码","让程序运行得更快","节省内存","直接处理基本类型"],"a":0,"e":"类型安全 + 代码复用。对运行速度几乎没有影响（擦除）。"},
+   {"q":"泛型方法的正确声明头是哪个？","o":["<code>static &lt;T&gt; T birinchi(List&lt;T&gt; r)</code>","<code>static T &lt;T&gt; birinchi(List&lt;T&gt; r)</code>","<code>static T birinchi&lt;T&gt;(List&lt;T&gt; r)</code>","<code>static &lt;T&gt; birinchi(List&lt;T&gt; r) T</code>"],"a":0,"e":"类型参数写在返回类型之前、修饰符之后。"},
+   {"q":"<code>&lt;T extends Number&gt;</code> 表示什么？","o":["T 只能是 Number 或其子类","T 必须是 Number 的父类","T 会修改 Number","T 只能是 int"],"a":0,"e":"这是有上界的类型；T 上可以使用 doubleValue() 等 Number 方法。"},
+   {"q":"哪条声明可以通过编译？","o":["<code>List&lt;? extends Number&gt; l = new ArrayList&lt;Integer&gt;();</code>","<code>List&lt;Number&gt; l = new ArrayList&lt;Integer&gt;();</code>","<code>List&lt;int&gt; l = new ArrayList&lt;&gt;();</code>","<code>List&lt;Object&gt; l = new ArrayList&lt;String&gt;();</code>"],"a":0,"e":"只有通配符能“放宽”不变性。"},
+   {"q":"由于类型擦除，哪件事无法做到？","o":["<code>new T()</code>","<code>List&lt;T&gt;</code> maydon","返回 T 的方法","<code>T extends Comparable&lt;T&gt;</code>"],"a":0,"e":"运行时 T 未知，因此无法创建它的对象。"},
+   {"q":"哪种集合元素不重复且保持排序？","o":["TreeSet","ArrayList","HashSet","ArrayDeque"],"a":0,"e":"TreeSet——Set（无重复）+ 已排序。"},
+   {"q":"<code>Deque&lt;String&gt; d = new ArrayDeque&lt;&gt;(); d.push(\"a\"); d.push(\"b\"); d.pop();</code> 返回哪个元素？","o":["b","a","null","错误"],"a":0,"e":"push/pop 是栈（LIFO）：后放入的先取出。"},
+   {"q":"键不存在时 <code>map.get(k)</code> 返回什么？","o":["null","0","抛出 NoSuchElementException","空字符串"],"a":0,"e":"不会抛异常，而是返回 null。安全的做法是用 getOrDefault。"},
+   {"q":"<code>List.of(\"a\").add(\"b\")</code> natijasi?","o":["UnsupportedOperationException","[a, b]","编译错误","false"],"a":0,"e":"List.of 创建不可变列表。"},
+   {"q":"Python 中与 Java 的 <code>class Sandiq&lt;T&gt;</code> 对应的写法是什么？","o":["<code>T = TypeVar(\"T\")</code> 和 <code>class Sandiq(Generic[T])</code>","<code>class Sandiq&lt;T&gt;:</code>","<code>class Sandiq(T):</code>","Python 没有泛型的概念"],"a":0,"e":"通过 typing 模块实现；由 mypy 进行检查。"}]
   </script></div>
 </section>
 
@@ -1407,18 +1407,18 @@ for b in sorted(sanoq):
     <li>写出至少 2 种会被编译器阻止的错误用法，并给出 javac 的提示信息。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["<code>Juftlik&lt;K, V&gt;</code> va <code>static &lt;K extends Comparable&lt;K&gt;, V&gt; void saralash(List&lt;Juftlik&lt;K,V&gt;&gt;)</code>: talaba ismi → GPA.",
-   "<code>Inventar&lt;T extends Buyum&gt;</code>: maksimal og‘irlik cheklovi bilan; ichida ArrayList.",
-   "<code>Navbat&lt;T&gt;</code> （基于ArrayDeque）：模拟地铁收银台的排队.",
-   "<code>Kesh&lt;K, V&gt;</code> （基于LinkedHashMap，最多N条）：天气查询缓存",
-   "<code>Statistika&lt;N extends Number&gt;</code>: o‘rtacha, min, max; ballar (Integer) va haroratlar (Double) bilan.",
-   "<code>Reyting&lt;T&gt;</code> (TreeMap asosida): o‘yinchilar reytingi, generik <code>top(n)</code> metodi.",
-   "<code>Katalog&lt;T extends Comparable&lt;T&gt;&gt;</code> （基于TreeSet）：书目，按字母顺序排列.",
-   "<code>Hisoblagich&lt;T&gt;</code> （使用HashMap&lt;T, Integer&gt;）： 在Telegram频道上的词汇频率.",
-   "<code>Grafik&lt;T&gt;</code>： 城市间公路 （Map）&lt;T， 列表&lt;T&gt;&gt;），把邻居们赶走.",
-   "<code>Sandiq&lt;T&gt;</code> va <code>static double jamiQiymat(List&lt;? extends Buyum&gt;)</code>: PECS’ni ko‘rsating.",
-   "<code>UstuvorNavbat&lt;T extends Comparable&lt;T&gt;&gt;</code> （基于优先级队列）：紧急救援.",
-   "<code>Tarix&lt;T&gt;</code> （ArrayDeque stek）：一个文本编辑器的删除功能."]
+  ["<code>Juftlik&lt;K, V&gt;</code> 和 <code>static &lt;K extends Comparable&lt;K&gt;, V&gt; void saralash(List&lt;Juftlik&lt;K,V&gt;&gt;)</code>：学生姓名 → GPA。",
+   "<code>Inventar&lt;T extends Buyum&gt;</code>：带最大重量限制；内部用 ArrayList。",
+   "<code>Navbat&lt;T&gt;</code>（基于 ArrayDeque）：模拟地铁售票处排队。",
+   "<code>Kesh&lt;K, V&gt;</code>（基于 LinkedHashMap，最多 N 条记录）：天气查询缓存。",
+   "<code>Statistika&lt;N extends Number&gt;</code>：平均值、min、max；用分数（Integer）和温度（Double）演示。",
+   "<code>Reyting&lt;T&gt;</code>（基于 TreeMap）：玩家排行榜，带泛型 <code>top(n)</code> 方法。",
+   "<code>Katalog&lt;T extends Comparable&lt;T&gt;&gt;</code>（基于 TreeSet）：按字母顺序排列的图书目录。",
+   "<code>Hisoblagich&lt;T&gt;</code>（HashMap&lt;T, Integer&gt;）：统计 Telegram 频道中的词频。",
+   "<code>Grafik&lt;T&gt;</code>：城市之间的道路（Map&lt;T, List&lt;T&gt;&gt;），输出相邻节点。",
+   "<code>Sandiq&lt;T&gt;</code> 和 <code>static double jamiQiymat(List&lt;? extends Buyum&gt;)</code>：演示 PECS。",
+   "<code>UstuvorNavbat&lt;T extends Comparable&lt;T&gt;&gt;</code>（基于 PriorityQueue）：急救呼叫。",
+   "<code>Tarix&lt;T&gt;</code>（ArrayDeque 栈）：文本编辑器的“撤销”（undo）功能。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1616,7 +1616,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1630,7 +1630,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1762,7 +1762,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

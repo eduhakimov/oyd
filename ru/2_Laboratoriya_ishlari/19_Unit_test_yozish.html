@@ -669,16 +669,16 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="10 терминов"><script type="application/json">
   [
-   {"t":"Unit test","d":"Код, который автоматически проверяет самую маленькую часть программы (обычно один метод или класс), отдельно от остальных."},
-   {"t":"JUnit 5 (Jupiter)","d":"Самая популярная тестовая фреймворк для Java. <b>Платформа</b> (запускающий), <b>Юпитер</b> (новый API: @Test, Assertions) и <b>Винтажный</b> (для предыдущих тестов JUnit 4)"},
-   {"t":"@Test","d":"Metodni test sifatida belgilovchi annotatsiya (<code>org.junit.jupiter.api.Test</code>). JUnit bunday metodlarni o‘zi topib, ishga tushiradi."},
-   {"t":"Assertion (tasdiq)","d":"Kutilgan va haqiqiy natijani solishtiruvchi metod: <code>assertEquals(kutilgan, haqiqiy)</code>. Shart bajarilmasa — <code>AssertionFailedError</code>, test qizaradi."},
-   {"t":"AAA","d":"Arrange Act Assert: подготовить (создать объект), выполнить (вызвать метод), подтвердить (проверить результат)."},
-   {"t":"@BeforeEach","d":"Из каждого теста <b>перед этим</b> Обычно он создает новый объект, чтобы тесты не влияли друг на друга."},
-   {"t":"@ParameterizedTest","d":"Запуск одного метода тестирования с несколькими наборами данных. Истоки: @ValueSource, @CsvSource, @MethodSource и др."},
-   {"t":"Edge case (ограниченный случай)","d":"Пограничные значения входных данных: 0, 1, максимум, максимум+1, отрицательное число, пустая строка, нуль."},
-   {"t":"Покрытие тестирования","d":"Процент кода, который был запущен при выполнении тестов: в строках (line) и ветвях (branch)."},
-   {"t":"Mutatsion test","d":"Введите в код маленькую ошибку (mutant), чтобы проверить, сможет ли тест её обнаружить."}
+   {"t":"Unit test","d":"Код, автоматически проверяющий мельчайшую часть программы (обычно один метод или класс) отдельно от остальных. Работает за миллисекунды и повторяется сколько угодно."},
+   {"t":"JUnit 5 (Jupiter)","d":"Самый популярный тестовый фреймворк для Java. Модули: <b>Platform</b> (запуск), <b>Jupiter</b> (новый API: @Test, Assertions) и <b>Vintage</b> (для старых тестов JUnit 4)."},
+   {"t":"@Test","d":"Аннотация, помечающая метод как тест (<code>org.junit.jupiter.api.Test</code>). JUnit сам находит и запускает такие методы."},
+   {"t":"Assertion (tasdiq)","d":"Метод, сравнивающий ожидаемый и фактический результаты: <code>assertEquals(kutilgan, haqiqiy)</code>. Если условие не выполнено — <code>AssertionFailedError</code>, тест краснеет."},
+   {"t":"AAA","d":"Arrange – Act – Assert: подготовить (создать объект), выполнить (вызвать метод), проверить (проверить результат). Классическая структура каждого теста."},
+   {"t":"@BeforeEach","d":"Метод, выполняющийся <b>перед</b> каждым тестом. Обычно создаёт новый объект (fixture), чтобы тесты не влияли друг на друга."},
+   {"t":"@ParameterizedTest","d":"Запуск одного тестового метода с несколькими наборами данных. Источники: @ValueSource, @CsvSource, @MethodSource и другие."},
+   {"t":"Edge case (граничный случай)","d":"Крайнее значение входных данных: 0, 1, максимум, максимум+1, отрицательное число, пустая строка, null. Здесь живёт большинство ошибок."},
+   {"t":"Покрытие тестами (coverage)","d":"Метрика, показывающая, какой процент кода выполнился при запуске тестов: по строкам (line) и ветвям (branch). В Java — JaCoCo."},
+   {"t":"Mutatsion test","d":"Намеренное внесение мелкой ошибки («мутанта») в код и проверка, поймают ли её тесты. Если поймали — мутант «убит». В Java — PIT (pitest)."}
   ]
   </script></div>
 </section>
@@ -755,11 +755,11 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Не перепутайте порядок!</span><p>В JUnit <b>сначала пишется ожидаемое</b>, затем фактическое значение: <code>assertEquals(100, q.getHp())</code>. Если написать наоборот, тест тоже будет работать, но при падении сообщение сбивает с толку: «expected: &lt;-20&gt; but was: &lt;0&gt;» — будто код верен, а тест ошибочен.</p></div>
   <div class="w-tf" data-title="Разминка: 5 утверждений"><script type="application/json">
-  [{"s":"Метод тестирования в JUnit 5 <code>public</code> Это должно быть так.","a":false,"e":"В JUnit 5 как тестовый класс, так и метод тестирования могут быть на уровне пакета (без модификаторов), но не должны быть частными."},
-   {"s":"<code>@BeforeEach</code> Это будет работать только один раз для всего тестового класса.","a":false,"e":"Запускается один раз @BeforeAll. @BeforeEach перезапускается перед каждым тестом."},
-   {"s":"Тесты должны быть независимыми и работать в любом порядке.","a":true,"e":"JUnit не гарантирует последовательность тестов. Каждый тест сам создает свой фиктурный случай ."},
-   {"s":"Если 100% строк кода покрыты тестами, то нет ошибок.","a":false,"e":"Если вы посмотрите на эту сцену сегодня, то увидите, что это не просто проверка результатов."},
-   {"s":"<code>assertThrows</code> Возвращает объект исключения, который был снят, и его сообщение также можно проверить.","a":true,"e":"<code>var e = assertThrows(...); assertEquals(\"…\", e.getMessage());</code>"}]
+  [{"s":"В JUnit 5 тестовый метод обязан быть <code>public</code>.","a":false,"e":"В JUnit 5 и тестовый класс, и тестовый метод могут быть уровня пакета (без модификатора) — лишь бы не private. В JUnit 4 требовался public."},
+   {"s":"Метод <code>@BeforeEach</code> выполняется только один раз на весь тестовый класс.","a":false,"e":"Один раз выполняется @BeforeAll. @BeforeEach запускается заново перед каждым тестом."},
+   {"s":"Тесты не должны зависеть друг от друга и должны работать в любом порядке.","a":true,"e":"JUnit не гарантирует порядок тестов. Каждый тест сам готовит своё состояние (fixture)."},
+   {"s":"Если тесты покрывают 100% строк кода, ошибок в нём нет.","a":false,"e":"Покрытие говорит, что строка выполнилась, а не что результат правильно проверен. Сегодня вы увидите это своими глазами на арене."},
+   {"s":"<code>assertThrows</code> возвращает брошенный объект исключения, так что можно проверить и его сообщение.","a":true,"e":"<code>var e = assertThrows(...); assertEquals(\"…\", e.getMessage());</code>"}]
   </script></div>
 </section>
 
@@ -1015,12 +1015,12 @@ org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
       [null,'}']
     ];
     var MUT=[
-      {id:'',n:'(mutantsiz, asl kod)'},
+      {id:'',n:'(без мутанта, исходный код)'},
       {id:'M1',n:'M1: Math.max olib tashlangan (hp = hp - zarba)',q:'L4'},
-      {id:'M2',n:'M2: davolash doim to‘liq (hp = maxHp)',q:'L10'},
-      {id:'M3',n:'M3: смертность не поддается лечению проверка отключена',q:'L9'},
-      {id:'M4',n:'M4: проверка отрицательного удара отключена',q:'L2'},
-      {id:'M5',n:'M5: zarba &lt; 0 o‘rniga zarba &lt;= 0',q:'L2'}
+      {id:'M2',n:'M2: лечение всегда полное (hp = maxHp)',q:'L10'},
+      {id:'M3',n:'M3: проверка «мёртвого не лечат» удалена',q:'L9'},
+      {id:'M4',n:'M4: проверка отрицательного урона удалена',q:'L2'},
+      {id:'M5',n:'M5: урон &lt;= 0 вместо урон &lt; 0',q:'L2'}
     ];
     // Qahramon modeli: mutant va qamrov yozuvi bilan
     function Q(m,cov){
@@ -1043,9 +1043,9 @@ org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
       return o;
     }
     function eq(k,h){ if(k!==h) throw {fail:'expected: &lt;'+k+'&gt; but was: &lt;'+h+'&gt;'}; }
-    function thr(f){ try{f();}catch(e){ if(e.tur) return; throw e; } throw {fail:'Expected IllegalArgumentException to be thrown, but nothing was thrown. Ожидается нелегальный аргументИсключение будет брошено, но ничего не было брошено.'}; }
+    function thr(f){ try{f();}catch(e){ if(e.tur) return; throw e; } throw {fail:'Expected IllegalArgumentException to be thrown, but nothing was thrown.'}; }
     var T=[
-      {n:'yangiQahramonToliqHp',d:'yangi qahramon: hp == 100',f:function(q){eq(100,q.hp);}},
+      {n:'yangiQahramonToliqHp',d:'новый герой: hp == 100',f:function(q){eq(100,q.hp);}},
       {n:'zarbaHpniKamaytiradi',d:'zarbaOl(30) → hp == 70',f:function(q){q.zarba(30);eq(70,q.hp);}},
       {n:'hpManfiyBolmaydi',d:'zarbaOl(120) → hp == 0',f:function(q){q.zarba(120);eq(0,q.hp);}},
       {n:'manfiyZarbaXatoBeradi',d:'zarbaOl(-5) → IllegalArgumentException',f:function(q){thr(function(){q.zarba(-5);});}},
@@ -1084,17 +1084,17 @@ org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
       bar.className='a19-bar '+(f?'bad':'ok');
       bar.textContent=f?('✗ Tests failed: '+f+', passed: '+(ts.length-f)+' of '+ts.length+' tests'):('✓ Tests passed: '+ts.length+' of '+ts.length+' tests');
       rows.innerHTML='<div>▾ QahramonTest</div>'+r.res.map(function(x){ return '<div class="'+(x.ok?'p':'f')+'">&nbsp;&nbsp;'+(x.ok?'✓ ':'✗ ')+x.t.n+'()</div>'+(x.ok?'':'<small>'+x.msg+'</small>'); }).join('');
-      chiz(r.cov); w.querySelector('.a19-cov').innerHTML=covMatn(r.cov)+(sel.value?'':'<br><span style="color:var(--text-2)">Зелёный выполнен, красный не проведены тесты, желтый испытан только один участок условия.</span>');
+      chiz(r.cov); w.querySelector('.a19-cov').innerHTML=covMatn(r.cov)+(sel.value?'':'<br><span style="color:var(--text-2)">Зелёный — выполнено, красный — ни один тест не дошёл, жёлтый — проверена только одна ветвь условия.</span>');
     });
     w.querySelector('.a19-war').addEventListener('click',function(){
       var ts=tanlangan(), box=w.querySelector('.a19-mt'); if(!ts.length){ box.innerHTML='<div>Сначала выберите тесты.</div>'; return; }
       var o=0, h=MUT.slice(1).map(function(m){
         var r=yugur(ts,m.id), qotil=r.res.filter(function(x){return !x.ok;}).map(function(x){return x.t.n;});
         if(qotil.length) o++;
-        return '<div class="'+(qotil.length?'k':'t')+'"><b>'+(qotil.length?'✓ o‘ldirildi':'✗ tirik qoldi')+'</b><br>'+m.n+(qotil.length?'<br><small>qotil: '+qotil[0]+'()</small>':'')+'</div>';
+        return '<div class="'+(qotil.length?'k':'t')+'"><b>'+(qotil.length?'✓ убит':'✗ выжил')+'</b><br>'+m.n+(qotil.length?'<br><small>qotil: '+qotil[0]+'()</small>':'')+'</div>';
       });
       var asl=yugur(ts,''), cv=covMatn(asl.cov);
-      box.innerHTML='<div style="grid-column:1/-1"><b>Mutatsion ball: '+o+'/5</b> · '+cv+(o===5?' Отлично, ваш тест-комплект мощный!':(asl.cov.l.L10&&asl.cov.l.L3&&asl.cov.l.L8&&o<5?' охват высокий, но некоторые мутанты живы: охват ≠ качество!':''))+'</div>'+h.join('');
+      box.innerHTML='<div style="grid-column:1/-1"><b>Mutatsion ball: '+o+'/5</b> · '+cv+(o===5?' — отлично, ваш набор тестов силён!':(asl.cov.l.L10&&asl.cov.l.L3&&asl.cov.l.L8&&o<5?' — покрытие высокое, но некоторые мутанты живы: покрытие ≠ качество!':''))+'</div>'+h.join('');
       chiz(asl.cov);
     });
     w.querySelector('.a19-all').addEventListener('click',function(){ tl.querySelectorAll('input').forEach(function(x){x.checked=true;}); });
@@ -1220,11 +1220,11 @@ ishga_tushir()
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"double’larni solishtirish","task":"<pre class=\"code\">@Test\nvoid summa() {\n    assertEquals(0.3, 0.1 + 0.2);\n}</pre>","predict":{"q":"Test natijasi?","o":["O‘tadi","Yiqiladi","Kompilyatsiya xatosi","Skipped"],"a":1},"result":"<code>expected: &lt;0.3&gt; but was: &lt;0.30000000000000004&gt;</code>","why":"0.1 va 0.2 ikkilik sanoq tizimida aniq ifodalanmaydi, yig‘indi 0.30000000000000004 bo‘ladi.","more":"double uchun delta bilan: <code>assertEquals(0.3, 0.1 + 0.2, 1e-9)</code>. Pul uchun esa umuman double emas — <code>long</code> (tiyinlarda) yoki <code>BigDecimal</code>."},
-   {"t":"@BeforeEach Сколько раз?","task":"<pre class=\"code\">class T {\n    static int n = 0;\n    @BeforeEach void s() { n++; }\n    @Test void a() {}\n    @Test void b() {}\n    @Test void c() {}\n    @AfterAll static void oxir() { System.out.println(n); }\n}</pre>","predict":{"q":"Nima chiqadi?","o":["1","3","0","4"],"a":1},"result":"<code>3</code>","why":"@BeforeEach работает перед каждым тестом: 3 теста 3 раза.","more":"@ BeforeAll же работает один раз и должен быть статичным (в стандартном жизненном цикле)."},
-   {"t":"Assert’siz test","task":"<pre class=\"code\">@Test\nvoid hpTekshir() {\n    Qahramon q = new Qahramon(\"Ali\", 100);\n    q.zarbaOl(500);\n    boolean ok = q.getHp() == 0;\n}</pre>","predict":{"q":"Agar zarbaOl xato ishlab, hp = -400 bo‘lsa, test…","o":["yiqiladi","o‘tadi (yashil)","Error beradi","o‘tkazib yuboriladi"],"a":1},"result":"Тестирование <b>зеленый</b> будет","why":"Никаких assertions <code>ok</code> JUnit провалит тест только в случае исключения.","more":"Bunday test — «yolg‘onchi qo‘riqchi». Har testda kamida bitta assert bo‘lsin: <code>assertEquals(0, q.getHp())</code>."},
-   {"t":"test в try/catch","task":"<pre class=\"code\">@Test\nvoid manfiyZarba() {\n    try {\n        q.zarbaOl(-5);\n    } catch (IllegalArgumentException e) {\n        assertEquals(\"Zarba manfiy...\", e.getMessage());\n    }\n}</pre>","predict":{"q":"Что, если проверка в коде отключена и исключение не удалено?","o":["Test yiqiladi","Test o‘tadi","Error","Kompilyatsiya xatosi"],"a":1},"result":"Тестирование <b>проходит</b> не обнаруживается ошибка","why":"Если нет исключения, то блок catch не будет работать и асерт не выполняется тест заканчивается.","more":"Правильно <code>assertThrows</code>: если нет исключений, то он записывается как \"Expected ... to be thrown, but nothing was thrown\"."},
-   {"t":"Общее статическое состояние","task":"<pre class=\"code\">class InventarTest {\n    static List&lt;String&gt; inv = new ArrayList&lt;&gt;();\n    @Test void qosh() { inv.add(\"qilich\"); assertEquals(1, inv.size()); }\n    @Test void bosh() { assertTrue(inv.isEmpty()); }\n}</pre>","predict":{"q":"Natija qanday?","o":["Оба всегда проходят","Результат зависит от порядка тестов","Оба всегда падают","Kompilyatsiya xatosi"],"a":1},"result":"Agar <code>qosh</code> birinchi ishlasa — <code>bosh</code> yiqiladi; aks holda ikkalasi o‘tadi","why":"Статический список делится на тесты , которые связаны друг с другом ( флакированные).","more":"Yechim: static emas, oddiy maydon va <code>@BeforeEach</code> da <code>inv = new ArrayList&lt;&gt;()</code>."}]
+  [{"t":"Сравнение double","task":"<pre class=\"code\">@Test\nvoid summa() {\n    assertEquals(0.3, 0.1 + 0.2);\n}</pre>","predict":{"q":"Результат теста?","o":["Сдаст","Yiqiladi","Ошибка компиляции","Skipped"],"a":1},"result":"<code>expected: &lt;0.3&gt; but was: &lt;0.30000000000000004&gt;</code>","why":"0.1 и 0.2 не представляются точно в двоичной системе, сумма получается 0.30000000000000004.","more":"Для double — с дельтой: <code>assertEquals(0.3, 0.1 + 0.2, 1e-9)</code>. Для денег double вообще не годится — <code>long</code> (в тийинах) или <code>BigDecimal</code>."},
+   {"t":"Сколько раз выполняется @BeforeEach?","task":"<pre class=\"code\">class T {\n    static int n = 0;\n    @BeforeEach void s() { n++; }\n    @Test void a() {}\n    @Test void b() {}\n    @Test void c() {}\n    @AfterAll static void oxir() { System.out.println(n); }\n}</pre>","predict":{"q":"Что выведет?","o":["1","3","0","4"],"a":1},"result":"<code>3</code>","why":"@BeforeEach выполняется перед каждым тестом: 3 теста — 3 раза.","more":"@BeforeAll же выполняется один раз и обязан быть static (в стандартном жизненном цикле)."},
+   {"t":"Тест без assert","task":"<pre class=\"code\">@Test\nvoid hpTekshir() {\n    Qahramon q = new Qahramon(\"Ali\", 100);\n    q.zarbaOl(500);\n    boolean ok = q.getHp() == 0;\n}</pre>","predict":{"q":"Если zarbaOl работает неверно и hp = -400, тест…","o":["yiqiladi","пройдёт (зелёный)","даст Error","будет пропущен"],"a":1},"result":"Тест будет <b>зелёным</b>","why":"Нет ни одного assertion — переменная <code>ok</code> просто вычислена и выброшена. JUnit «роняет» тест, только если брошено исключение.","more":"Такой тест — «лживый сторож». В каждом тесте должен быть хотя бы один assert: <code>assertEquals(0, q.getHp())</code>."},
+   {"t":"Тест внутри try/catch","task":"<pre class=\"code\">@Test\nvoid manfiyZarba() {\n    try {\n        q.zarbaOl(-5);\n    } catch (IllegalArgumentException e) {\n        assertEquals(\"Zarba manfiy...\", e.getMessage());\n    }\n}</pre>","predict":{"q":"А если проверку в коде удалить и исключение вообще не бросается?","o":["Тест упадёт","Тест пройдёт","Error","Ошибка компиляции"],"a":1},"result":"Тест <b>пройдёт</b> — ошибка не заметна","why":"Без исключения блок catch не выполняется и assert тоже — тест тихо завершается.","more":"Правильно — <code>assertThrows</code>: если исключения нет, он сам роняет тест с «Expected … to be thrown, but nothing was thrown.»"},
+   {"t":"Общее static-состояние","task":"<pre class=\"code\">class InventarTest {\n    static List&lt;String&gt; inv = new ArrayList&lt;&gt;();\n    @Test void qosh() { inv.add(\"qilich\"); assertEquals(1, inv.size()); }\n    @Test void bosh() { assertTrue(inv.isEmpty()); }\n}</pre>","predict":{"q":"Natija qanday?","o":["Оба всегда пройдут","Результат зависит от порядка тестов","Оба всегда упадут","Ошибка компиляции"],"a":1},"result":"Если первым запустится <code>qosh</code>, упадёт <code>bosh</code>; иначе пройдут оба","why":"Static-список разделяется между тестами — тесты стали зависеть друг от друга («flaky»-тесты).","more":"Решение: не static, а обычное поле и <code>inv = new ArrayList&lt;&gt;()</code> в <code>@BeforeEach</code>."}]
   </script></div>
   <div class="w-order" data-title="Восстановите порядок AAA" data-desc="Расставьте в правильном порядке строки теста на снятие денег из кошелька."><script type="application/json">
   ["@Test","void yechishBalansniKamaytiradi() {","    Hamyon h = new Hamyon();          // Arrange","    h.toldir(50_000);                  // Arrange","    h.yech(20_000);                    // Act","    assertEquals(30_000, h.getBalans()); // Assert","}"]
@@ -2020,11 +2020,11 @@ else:
     <div><span class="e">:ik-server:</span><b>CI (GitHub Actions)</b>Увидите в следующей лабораторной: после каждого push автоматически запускается <code>mvn test</code>, и код с красным тестом не попадает в основную ветку.</div>
   </div>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"<code>assertEquals(0, q.getHp())</code> yiqilib, hisobotda «expected: &lt;0&gt; but was: &lt;-20&gt;» chiqdi. Bu nimani bildiradi?","o":["Код должен был возвращать 0, но вернул -20","Неправильно ожидание теста 0","Kompilyatsiya xatosi","Пропущенный тест"],"a":0,"e":"Первый аргумент ожидаемое значение, второй фактический результат кода."},
-   {"q":"Перед каждым тестом <code>Qahramon</code> какая аннотация для создания объекта?","o":["@BeforeEach","@BeforeAll","@Test","@AfterEach"],"a":0,"e":"@BeforeEach har bir test oldidan; @BeforeAll — bir marta, static."},
-   {"q":"Метод в отрицательном значении <code>IllegalArgumentException</code> Как вы проверяете, что он стреляет?","o":["<code>assertThrows(IllegalArgumentException.class, () -&gt; q.zarbaOl(-5))</code>","<code>assertEquals(IllegalArgumentException, q.zarbaOl(-5))</code>","<code>try { q.zarbaOl(-5); } catch (Exception e) {}</code>","<code>assertFalse(q.zarbaOl(-5))</code>"],"a":0,"e":"assertThrows отклоняет тест и возвращает исключение, если исключения нет."},
-   {"q":"<code>@ParameterizedTest</code> + 5 строк <code>@CsvSource</code> и еще 3 простых <code>@Test</code>. Сколько Test run в отчете?","o":["8","4","5","1"],"a":0,"e":"Parametrlangan testning har bir qatori alohida test: 5 + 3 = 8."},
-   {"q":"Testlar kodning 100% qatorini qamraydi, lekin mutant (<code>&lt;</code> → <code>&lt;=</code>) tirik qoldi. Nima qilish kerak?","o":["Добавить тест для предельного значения (например, точно 0)","Кумров 100% больше ничего не нужно","Mutantni o‘chirish","Заменить assertTrue на assertEquals"],"a":0,"e":"&lt; va &lt;= faqat chegaraviy qiymatda farq qiladi — aynan shu qiymatni tekshiruvchi test kerak."}]
+  [{"q":"<code>assertEquals(0, q.getHp())</code> упал, в отчёте «expected: &lt;0&gt; but was: &lt;-20&gt;». Что это значит?","o":["Код должен был вернуть 0, а вернул −20","Тест неверно ожидал 0","Ошибка компиляции","Тест пропущен"],"a":0,"e":"Первый аргумент — ожидаемое значение, второй — фактический результат кода."},
+   {"q":"Какая аннотация нужна, чтобы перед каждым тестом создавать новый объект <code>Qahramon</code>?","o":["@BeforeEach","@BeforeAll","@Test","@AfterEach"],"a":0,"e":"@BeforeEach — перед каждым тестом; @BeforeAll — один раз, static."},
+   {"q":"Как проверить, что метод бросает <code>IllegalArgumentException</code> при отрицательном аргументе?","o":["<code>assertThrows(IllegalArgumentException.class, () -&gt; q.zarbaOl(-5))</code>","<code>assertEquals(IllegalArgumentException, q.zarbaOl(-5))</code>","<code>try { q.zarbaOl(-5); } catch (Exception e) {}</code>","<code>assertFalse(q.zarbaOl(-5))</code>"],"a":0,"e":"assertThrows роняет тест, если исключения нет или тип другой, и возвращает исключение."},
+   {"q":"<code>@ParameterizedTest</code> + <code>@CsvSource</code> из 5 строк и ещё 3 обычных <code>@Test</code>. Сколько будет «Tests run» в отчёте?","o":["8","4","5","1"],"a":0,"e":"Каждая строка параметризованного теста — отдельный тест: 5 + 3 = 8."},
+   {"q":"Тесты покрывают 100% строк, но мутант (<code>&lt;</code> → <code>&lt;=</code>) выжил. Что делать?","o":["Добавить тест для граничного значения (например, ровно 0)","Покрытие 100% — больше ничего не нужно","Удалить мутанта","Заменить assertTrue на assertEquals"],"a":0,"e":"&lt; и &lt;= различаются только на граничном значении — нужен тест, проверяющий именно его."}]
   </script></div>
 </section>
 
@@ -2054,18 +2054,18 @@ else:
     <li>По желанию (+бонус): мутационный отчёт с помощью PIT.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["BankHisobi: toldir, yech, otkaz, foiz qo‘shish; minus balans va limitlar uchun testlar.",
-   "Savat (onlayn do‘kon): mahsulot qo‘shish/o‘chirish, miqdor, promokod, jami summa; bo‘sh savat va manfiy miqdor holatlari.",
-   "Аренда книг библиотеки: выдача, возврат, штраф за просрочку (в сутках), лимит 3 книги.",
-   "Герой и Битва: атака, защита, критический удар (тестируйте случайность с помощью Random seed).",
+  ["Банковский счёт: пополнить, снять, перевести, начислить проценты; тесты на отрицательный баланс и лимиты.",
+   "Корзина (интернет-магазин): добавление/удаление товаров, количество, промокод, общая сумма; случаи пустой корзины и отрицательного количества.",
+   "Выдача книг в библиотеке: выдача, возврат, штраф за просрочку (по дням), лимит 3 книги.",
+   "Герой и бой: атака, защита, критический удар (случайность тестируйте, управляя через seed у Random).",
    "Taymer / Pomodoro: boshlash, pauza, davom, tugash; vaqtni Clock orqali soxtalashtirib testlash.",
-   "Проверка паролей: длина, большие/малые буквы, цифры, специальные символы, запрещенные слова тесты с параметрами.",
-   "Класс матрицы: сложение, умножение, транспонирование, исключение при несоответствии размеров.",
-   "Очередь (электронная система очереди): прием в очередь, вызов, VIP-приоритет, свободный звонок из очереди.",
-   "Fraction: уменьшение, сложение, деление, дроби 0 исключение, equals/hashCode.",
-   "Парковка: оплата по времени въезда/выезда, ночной тариф, полная стоянка.",
-   "Студенческий рейтинг: суммирование оценок, средний, перевод на GPA (пограничные баллы 55/71/86).",
-   "Конвертор валют: таблица курсов, округление (BigDecimal), неизвестная валюта исключение."]
+   "Проверка пароля: длина, заглавная/строчная буква, цифра, спецсимвол, запрещённые слова — параметризованные тесты.",
+   "Класс матрицы: сложение, умножение, транспонирование, исключение при несовпадении размеров.",
+   "Очередь (электронная очередь): взять талон, вызвать, VIP-приоритет, вызов из пустой очереди.",
+   "Дробь (Fraction): сокращение, сложение, деление, знаменатель 0 — исключение, equals/hashCode.",
+   "Автостоянка: оплата по времени въезда/выезда, ночной тариф, состояние заполненной стоянки.",
+   "Рейтинг студента: добавление оценок, среднее, перевод в GPA (граничные баллы 55/71/86).",
+   "Конвертер валют: таблица курсов, округление (BigDecimal), неизвестная валюта — исключение."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -2409,7 +2409,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

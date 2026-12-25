@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"SOLID","d":"This is an acronym for the five principles of object-oriented design: SRP, OCP, LSP, ISP, DIP."},
-   {"t":"SRP (Single Responsibility)","d":"Sole liability: for class changes only <b>one reason</b> It should be."},
-   {"t":"OCP (Open or Closed)","d":"Open-closed: A class should be open for expansion, closed for modification."},
-   {"t":"LSP (Liskov Substitution) is the","d":"Liskov substitution: The successor class object must replace the parent class object without breaking the program."},
-   {"t":"This is called Interface Segregation","d":"Separate interfaces: the client should not be dependent on methods that they don't use themselves small, specific interfaces."},
-   {"t":"DIP (Dependency Inversion)","d":"Inversion of dependence: higher-level modules are not assigned to specific classes. <b>to abstractions</b> (interfaces) to be connected."},
-   {"t":"Bog‘liqlik (coupling)","d":"How connected the modules are to each other. <b>lower</b> It's called a dependency."},
-   {"t":"Bog‘lanishlilik (cohesion)","d":"The extent to which members of a given class serve the same purpose. <b>upper</b> It's about connectivity."},
-   {"t":"The smell of code","d":"A sign of a deeper design problem in the code: too long a method, an \"all-knowing\" class, repeating code."},
-   {"t":"Dependence Injection","d":"Object can get the objects it needs from outside (via a constructor) without creating other objects."}
+   {"t":"SOLID","d":"An abbreviation of the 5 principles of object-oriented design: SRP, OCP, LSP, ISP, DIP. Collected by Robert C. Martin (Uncle Bob)."},
+   {"t":"SRP (Single Responsibility)","d":"Single responsibility: a class should have only <b>one reason</b> to change."},
+   {"t":"OCP (Open/Closed)","d":"Open–closed: a class should be open for extension and closed for modification."},
+   {"t":"LSP (Liskov Substitution)","d":"Liskov substitution: a subclass object must work in place of a superclass object without breaking the program."},
+   {"t":"ISP (Interface Segregation)","d":"Interface segregation: a client should not depend on methods it does not use — small, precise interfaces."},
+   {"t":"DIP (Dependency Inversion)","d":"Dependency inversion: high-level modules should depend not on concrete classes but on <b>abstractions</b> (interfaces)."},
+   {"t":"Coupling","d":"How strongly modules are tied to one another. The goal is <b>low</b> coupling."},
+   {"t":"Cohesion","d":"How far the members of one class serve a single purpose. The goal is <b>high</b> cohesion."},
+   {"t":"Code smell","d":"A sign in the code that points to a deeper design problem: a very long method, a class that “knows everything”, duplicated code."},
+   {"t":"Dependency Injection","d":"An object receiving the other objects it needs from outside (through the constructor) instead of creating them itself."}
   ]
   </script></div>
 </section>
@@ -1022,31 +1022,31 @@ print("Test xabarchida:", t.yuborilganlar)
   <script>
   (function(){
     var w=document.getElementById('m11-sg'); if(!w) return;
-    var NOM={S:'S — yagona mas’uliyat',O:'O — ochiq-yopiqlik',L:'Replacing L with Liskov',I:'I — interfeyslarni ajratish',D:'D — bog‘liqlik inversiyasi',X:'Buzilmagan'};
+    var NOM={S:'S — single responsibility',O:'O — open–closed',L:'L — Liskov substitution',I:'I — interface segregation',D:'D — dependency inversion',X:'Buzilmagan'};
     var C=[
-      {k:'S',c:'class Talaba {\n    void ballQosh(int b) { ... }\n    void pdfHisobotYasa() { ... }\n    void bazagaSaqla() { ... }\n    void smsYubor(String matn) { ... }\n}',e:'In one class, there are four different reasons for change: evaluation rules, PDF format, database and SMS.'},
-      {k:'O',c:'double chegirma(String tur) {\n    if (tur.equals("oddiy")) return 0;\n    else if (tur.equals("talaba")) return 0.10;\n    else if (tur.equals("VIP")) return 0.20;\n    return 0;\n}',e:'Each new client type requires this method to be edited. Discount interface and a separate class for each type of OCP.'},
-      {k:'L',c:'class Pingvin extends Qush {\n    @Override\n    void uch() {\n        throw new UnsupportedOperationException();\n    }\n}',e:'Heir breaks the parent-class promise: The bird list rotating code crashes into a penguin. Review the hierarchy (Pilot interface).'},
-      {k:'I',c:'interface Xodim {\n    void kodYoz();\n    void dizaynChiz();\n    void mijozBilanGaplash();\n    void hisobotTopshir();\n}\nclass Dasturchi implements Xodim {\n    public void dizaynChiz() { }        // bo‘sh\n    public void mijozBilanGaplash() { } // bo‘sh\n    ...\n}',e:'Simple interface: The programmer is forced to leave unnecessary methods blank. Separate them into smaller interfaces: Developer, Designer, Manager.'},
-      {k:'D',c:'class BuyurtmaXizmati {\n    private MySqlBaza baza = new MySqlBaza();\n    private SmsYuboruvchi sms = new SmsYuboruvchi();\n    void qabulQil(Buyurtma b) {\n        baza.saqla(b);\n        sms.yubor("Qabul qilindi");\n    }\n}',e:'The higher-level service creates the specific classes itself. Enter the base and messenger interfaces through a constructor (DI).'},
-      {k:'X',c:'class BuyurtmaXizmati {\n    private final Ombor ombor;       // interfeys\n    private final Xabarchi xabarchi; // interfeys\n    BuyurtmaXizmati(Ombor o, Xabarchi x) {\n        this.ombor = o;\n        this.xabarchi = x;\n    }\n}',e:'That\'s right, the service only knows abstractions and gets them from outside.'},
-      {k:'L',c:'class Kvadrat extends Turtburchak {\n    @Override\n    void setEni(int e) {\n        this.eni = e;\n        this.boyi = e;   // bo‘yini ham o‘zgartirdi!\n    }\n}',e:'The user of the quadrilateral expects that and height are independent of each other. Square breaks this expectation is a classic example of an LSP.'},
-      {k:'O',c:'double yuza(Shakl s) {\n    switch (s.turi) {\n        case "doira":   return 3.14 * s.r * s.r;\n        case "kvadrat": return s.a * s.a;\n        default: throw new IllegalArgumentException();\n    }\n}',e:'Tur bo‘yicha switch — yangi shakl (uchburchak) qo‘shilsa, bu metod o‘zgaradi. Polimorfizm: har bir shakl o‘z yuza() metodiga ega bo‘lsin.'},
-      {k:'S',c:'class Foydalanuvchi {\n    boolean parolTogrimi(String p) { ... }\n    void profilniSaqla() { ... }\n    String profilSahifasiHtml() { ... }\n    void logFaylgaYoz(String xabar) { ... }\n}',e:'Authentication, storage, HTML viewing and logging four responsibilities in one classroom.'},
-      {k:'I',c:'interface SmartQurilma {\n    void chopEt(); void skanerla(); void faksYubor();\n}\nclass OddiyPrinter implements SmartQurilma {\n    public void chopEt() { ... }\n    public void skanerla() { throw new UnsupportedOperationException(); }\n    public void faksYubor() { throw new UnsupportedOperationException(); }\n}',e:'A typical printer is forced to use a scanner and fax.'},
-      {k:'X',c:'interface Tolov { boolean tola(int summa); }\nclass PaymeTolov implements Tolov { ... }\nclass ClickTolov implements Tolov { ... }\nclass UzcardTolov implements Tolov { ... } // yangi usul = yangi sinf',e:'Clean: new payment method is added as a new class, existing code is not touched (OCP), all implementations fulfill the same promise (LSP).'},
-      {k:'D',c:'class Hisobot {\n    void yubor(String matn) {\n        GmailKlient g = new GmailKlient("smtp.gmail.com");\n        g.send("dekanat@...", matn);\n    }\n}',e:'The report is cached to a specific email client. Enter the EmailSender interface for easy replacement with another mail or test.'}
+      {k:'S',c:'class Talaba {\n    void ballQosh(int b) { ... }\n    void pdfHisobotYasa() { ... }\n    void bazagaSaqla() { ... }\n    void smsYubor(String matn) { ... }\n}',e:'One class has four different reasons to change: grading rules, PDF format, database and SMS. Separate each into its own class.'},
+      {k:'O',c:'double chegirma(String tur) {\n    if (tur.equals("oddiy")) return 0;\n    else if (tur.equals("talaba")) return 0.10;\n    else if (tur.equals("VIP")) return 0.20;\n    return 0;\n}',e:'Every new customer type requires editing this method. A discount interface and a separate class for each type — OCP.'},
+      {k:'L',c:'class Pingvin extends Qush {\n    @Override\n    void uch() {\n        throw new UnsupportedOperationException();\n    }\n}',e:'The subclass breaks the superclass\'s promise: code iterating over the list of birds crashes on the penguin. Rethink the hierarchy (a flying-bird interface).'},
+      {k:'I',c:'interface Xodim {\n    void kodYoz();\n    void dizaynChiz();\n    void mijozBilanGaplash();\n    void hisobotTopshir();\n}\nclass Dasturchi implements Xodim {\n    public void dizaynChiz() { }        // bo‘sh\n    public void mijozBilanGaplash() { } // bo‘sh\n    ...\n}',e:'A “fat” interface: the programmer is forced to leave unneeded methods empty. Split it into small interfaces: Dasturlovchi (coder), Dizayner (designer), Menejer (manager).'},
+      {k:'D',c:'class BuyurtmaXizmati {\n    private MySqlBaza baza = new MySqlBaza();\n    private SmsYuboruvchi sms = new SmsYuboruvchi();\n    void qabulQil(Buyurtma b) {\n        baza.saqla(b);\n        sms.yubor("Qabul qilindi");\n    }\n}',e:'A high-level service creates concrete classes itself. Inject the database and messenger interfaces through the constructor (DI).'},
+      {k:'X',c:'class BuyurtmaXizmati {\n    private final Ombor ombor;       // interfeys\n    private final Xabarchi xabarchi; // interfeys\n    BuyurtmaXizmati(Ombor o, Xabarchi x) {\n        this.ombor = o;\n        this.xabarchi = x;\n    }\n}',e:'Correct: the service knows only abstractions and receives them from outside. This is a model example of DIP.'},
+      {k:'L',c:'class Kvadrat extends Turtburchak {\n    @Override\n    void setEni(int e) {\n        this.eni = e;\n        this.boyi = e;   // bo‘yini ham o‘zgartirdi!\n    }\n}',e:'A user of Rectangle expects “width and height are independent”. Square breaks this expectation — the classic LSP example.'},
+      {k:'O',c:'double yuza(Shakl s) {\n    switch (s.turi) {\n        case "doira":   return 3.14 * s.r * s.r;\n        case "kvadrat": return s.a * s.a;\n        default: throw new IllegalArgumentException();\n    }\n}',e:'A switch by type: when a new shape (a triangle) is added, this method changes. Polymorphism: let each shape have its own yuza() method.'},
+      {k:'S',c:'class Foydalanuvchi {\n    boolean parolTogrimi(String p) { ... }\n    void profilniSaqla() { ... }\n    String profilSahifasiHtml() { ... }\n    void logFaylgaYoz(String xabar) { ... }\n}',e:'Authentication, storage, the HTML view and logging — four responsibilities in one class.'},
+      {k:'I',c:'interface SmartQurilma {\n    void chopEt(); void skanerla(); void faksYubor();\n}\nclass OddiyPrinter implements SmartQurilma {\n    public void chopEt() { ... }\n    public void skanerla() { throw new UnsupportedOperationException(); }\n    public void faksYubor() { throw new UnsupportedOperationException(); }\n}',e:'A simple printer is forced to “implement” scanner and fax methods. Split into Printer, Skaner and Faks interfaces.'},
+      {k:'X',c:'interface Tolov { boolean tola(int summa); }\nclass PaymeTolov implements Tolov { ... }\nclass ClickTolov implements Tolov { ... }\nclass UzcardTolov implements Tolov { ... } // new method = new class',e:'Clean: a new payment method is added as a new class, existing code is untouched (OCP), and all implementations keep the same promise (LSP).'},
+      {k:'D',c:'class Hisobot {\n    void yubor(String matn) {\n        GmailKlient g = new GmailKlient("smtp.gmail.com");\n        g.send("dekanat@...", matn);\n    }\n}',e:'The report is “welded” to a specific mail client. Introduce an EmailYuboruvchi (email sender) interface — swapping in other mail or a test becomes easy.'}
     ];
     var body=w.querySelector('.sg-body'), sc=w.querySelector('.sg-score'), bar=w.querySelector('.sg-bar i');
     var ord, i, ball, seriya, stat;
     function shuffle(a){for(var j=a.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[r];a[r]=t;}return a;}
     function start(){ord=shuffle(C.map(function(_,j){return j;}));i=0;ball=0;seriya=0;stat={};show();}
     function show(){
-      sc.textContent='Ball: '+ball+' / '+C.length+(seriya>1?'  ·  seriya: '+seriya:'');
+      sc.textContent='Ball: '+ball+' / '+C.length+(seriya>1?'  ·  streak: '+seriya:'');
       bar.style.width=(i/C.length*100)+'%';
       if(i>=C.length) return fin();
       var c=C[ord[i]];
-      body.innerHTML='<div class="sg-q">'+(i+1)+'Which principle has been violated?</div><pre class="code"></pre><div class="sg-opts"></div><div class="sg-e"></div>';
+      body.innerHTML='<div class="sg-q">'+(i+1)+') Which principle is violated?</div><pre class="code"></pre><div class="sg-opts"></div><div class="sg-e"></div>';
       body.querySelector('pre').textContent=c.c;
       var op=body.querySelector('.sg-opts');
       ['S','O','L','I','D','X'].forEach(function(k){
@@ -1058,17 +1058,17 @@ print("Test xabarchida:", t.yuborilganlar)
       var bs=body.querySelectorAll('.sg-opts button'); [].forEach.call(bs,function(x){x.disabled=true; if((x.textContent==='Buzilmagan'?'X':x.textContent)===c.k) x.classList.add('ok');});
       var t=stat[c.k]||(stat[c.k]=[0,0]); t[1]++;
       var e=body.querySelector('.sg-e'); e.classList.add('on');
-      if(k===c.k){ball++;seriya++;t[0]++;e.innerHTML=':ik-ok: <b>To‘g‘ri! '+NOM[c.k]+'.</b> '+c.e;}
-      else {seriya=0;b.classList.add('no');e.innerHTML=':ik-xato: <b>Javob: '+NOM[c.k]+'.</b> '+c.e;}
+      if(k===c.k){ball++;seriya++;t[0]++;e.innerHTML=':ik-ok: <b>Correct! '+NOM[c.k]+'.</b> '+c.e;}
+      else {seriya=0;b.classList.add('no');e.innerHTML=':ik-xato: <b>Answer: '+NOM[c.k]+'.</b> '+c.e;}
       var n=document.createElement('button'); n.type='button'; n.className='btn sm primary'; n.style.marginTop='10px';
-      n.textContent=i+1<C.length?'Keyingi karta →':'Natijani ko‘rish →';
+      n.textContent=i+1<C.length?'Next card →':'See the result →';
       n.addEventListener('click',function(){i++;show();}); e.appendChild(document.createElement('br')); e.appendChild(n);
-      sc.textContent='Ball: '+ball+' / '+C.length+(seriya>1?'  ·  seriya: '+seriya:'');
+      sc.textContent='Ball: '+ball+' / '+C.length+(seriya>1?'  ·  streak: '+seriya:'');
     }
     function fin(){
-      var foiz=Math.round(ball/C.length*100), daraja=foiz>=90?'SOLID ritsari':foiz>=70?'Tajribali detektiv':foiz>=50?'Shogird':'Yangi boshlovchi';
+      var foiz=Math.round(ball/C.length*100), daraja=foiz>=90?'SOLID ritsari':foiz>=70?'Experienced detective':foiz>=50?'Shogird':'Newcomer';
       var rows=['S','O','L','I','D','X'].map(function(k){var t=stat[k]||[0,0];return '<tr><td>'+NOM[k]+'</td><td>'+t[0]+' / '+t[1]+'</td></tr>';}).join('');
-      body.innerHTML='<p class="sg-big">:ik-kubok: '+ball+' / '+C.length+' — '+daraja+'</p><p>See which principle you missed the most, and then read that section again.</p><table><thead><tr><th>Tamoyl</th><th>Right</th></tr></thead><tbody>'+rows+'</tbody></table><button type="button" class="btn sm primary sg-r" style="margin-top:10px">:ik-takror: Qaytadan o‘ynash</button>';
+      body.innerHTML='<p class="sg-big">:ik-kubok: '+ball+' / '+C.length+' — '+daraja+'</p><p>See which principle you got wrong most often and reread that section.</p><table><thead><tr><th>Principle</th><th>Correct</th></tr></thead><tbody>'+rows+'</tbody></table><button type="button" class="btn sm primary sg-r" style="margin-top:10px">:ik-takror: Play again</button>';
       body.querySelector('.sg-r').addEventListener('click',start);
     }
     start();
@@ -1263,23 +1263,23 @@ for _ in range(n):
     <div><span class="e">:ik-oyin:</span><b>Game engines</b>Components: movement, physics and sound are separate — composition over inheritance.</div>
   </div>
   <div class="w-match" data-title="Match the violation with the principle"><script type="application/json">
-  [["The class calculates, writes to the database and generates HTML","S — yagona mas’uliyat"],["Edit if-else chain for new type of client","O — ochiq-yopiqlik"],["Override the successor and discard UnsupportedOperationException","Replacing L with Liskov"],["The class leaves 3 of the 5 methods in the interface blank","I — interfeyslarni ajratish"],["Xizmat ichida new MySqlBaza() yoziladi","D — bog‘liqlik inversiyasi"]]
+  [["A class computes, writes to the database and builds HTML","S — single responsibility"],["An if-else chain is edited for every new customer type","O — open–closed"],["A subclass overrides and throws UnsupportedOperationException","L — Liskov substitution"],["A class leaves 3 of the 5 interface methods empty","I — interface segregation"],["new MySqlBaza() is written inside a service","D — dependency inversion"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 11"><script type="application/json">
-  [{"q":"What should a class be like according to the SRP principle?","o":["There must be only one reason to change it","It must have only one method","It must create only one object","It should not inherit from other classes"],"a":0,"e":"The criterion is the number of reasons for change, not the number of methods."},
-   {"q":"Open for expansion, closed for modification What is this principle?","o":["OCP","LSP","ISP","DIP"],"a":0,"e":"Open/Closed Principle; g‘oya Bertrand Meyer’dan."},
-   {"q":"What is typically used instead of a type-specific long switch?","o":["Polymorphism: each type separate class","If it is longer","Global o‘zgaruvchi","Statik metodlar"],"a":0,"e":"Each species has a methodology for its behavior."},
-   {"q":"<code>Pingvin extends Qush</code> va <code>uch()</code> metodi istisno tashlaydi. Qaysi tamoyil buzilgan?","o":["LSP","SRP","DIP","OCP"],"a":0,"e":"The heir is unable to fulfill the promise of his parents."},
-   {"q":"There are 6 methods in the interface, and the class uses only 2 of them, leaving the rest blank.","o":["ISP","LSP","SRP","OCP"],"a":0,"e":"You have to divide the big interface into small interfaces."},
-   {"q":"According to DIP <code>BuyurtmaXizmati</code> what should be the reason for it?","o":["Xabarchi interfeysiga","SmsYuboruvchi sinfiga","MySQL drayveriga","Main sinfiga"],"a":0,"e":"The higher-level module connects to abstraction."},
-   {"q":"What is Dependency Injection?","o":["Object derives dependencies from the outside (e.g., via a constructor)","Whether the object creates all its dependencies with new inside","Inheritance of a class from another","Reload the method"],"a":0,"e":"This is a practical application of DIP."},
-   {"q":"What's the sign of a good project?","o":["Low coupling, high cohesion","High coupling, low cohesion","High coupling, high cohesion","Low coupling, low cohesion"],"a":0,"e":"The modules are loosely interconnected, and internally they're cohesive."},
-   {"q":"WHAT is the principle of equality?","o":["Don ' t type a feature that you don ' t need right now","Kodni takrorlamang","Always write the interface","Test each class"],"a":0,"e":"You Aren't Gonna Need It"},
-   {"q":"Which language option will support the use of ISP in Java?","o":["Whether a class can implement multiple interfaces","Class inherits from multiple classes","Statik import","Paketlar"],"a":0,"e":"<code>class MFU implements Printer, Skaner</code> assembles the required small interfaces."}]
+  [{"q":"What should a class be like according to SRP?","o":["It should have only one reason to be changed","It should have only one method","It should create only one object","It should not inherit from other classes"],"a":0,"e":"The criterion is the number of reasons to change, not the number of methods."},
+   {"q":"“Open for extension, closed for modification” — which principle is this?","o":["OCP","LSP","ISP","DIP"],"a":0,"e":"The Open/Closed Principle; the idea comes from Bertrand Meyer."},
+   {"q":"What is usually used instead of a long switch by type?","o":["Polymorphism: each type is a separate class","An even longer if-else","A global variable","Static methods"],"a":0,"e":"Each type implements its own behavior in a method."},
+   {"q":"<code>Pingvin extends Qush</code> and the <code>uch()</code> method throws an exception. Which principle is violated?","o":["LSP","SRP","DIP","OCP"],"a":0,"e":"The subclass cannot keep the superclass's promise."},
+   {"q":"An interface has 6 methods, the class uses only 2, the rest are empty. Which principle is violated?","o":["ISP","LSP","SRP","OCP"],"a":0,"e":"A “fat” interface should be split into small interfaces."},
+   {"q":"According to DIP, what should <code>BuyurtmaXizmati</code> depend on?","o":["Xabarchi interfeysiga","SmsYuboruvchi sinfiga","MySQL drayveriga","Main sinfiga"],"a":0,"e":"A high-level module depends on an abstraction."},
+   {"q":"What is Dependency Injection?","o":["An object getting its dependencies from outside (e.g., via the constructor)","An object creating all its dependencies inside with new","A class inheriting from another class","Overloading a method"],"a":0,"e":"It is a way of applying DIP in practice."},
+   {"q":"Which pair is a sign of good design?","o":["Low coupling, high cohesion","High coupling, low cohesion","High coupling, high cohesion","Low coupling, low cohesion"],"a":0,"e":"Modules are loosely tied to each other but coherent inside."},
+   {"q":"What does the YAGNI principle mean?","o":["Do not write a feature that is not needed now","Don't repeat code","Always write an interface","Test every class"],"a":0,"e":"You Aren’t Gonna Need It."},
+   {"q":"Which language feature helps apply ISP in Java?","o":["A class can implement several interfaces","A class can inherit from several classes","Static import","Paketlar"],"a":0,"e":"<code>class MFU implements Printer, Skaner</code> — the needed small interfaces are combined."}]
   </script></div>
 </section>
 
@@ -1308,7 +1308,7 @@ for _ in range(n):
     <li>Write the new version in Java and show it working in <code>main</code>; then add <b>one new type</b> and prove that the old code did not change.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Onlayn do‘kon: chegirma turlari (oddiy, talaba, VIP, bayram) — OCP; yangi tur: «Black Friday».","Bildirishnomalar: SMS, e-mail, Telegram — DIP; yangi kanal: push-xabar.","Fayl eksporti: CSV, JSON, PDF — OCP + SRP; yangi format: XML.","The library: book, magazine, e-book lease LSP (electronic book return problem) is the most common.","Ofis qurilmalari: printer, skaner, MFU — ISP; yangi qurilma: 3D printer.","Taksi tarifi: ekonom, komfort, biznes — OCP; yangi tarif: yuk tashish.","Talabalar reytingi: hisoblash, saqlash, hisobot — SRP; hisobotni HTML’dan Excel’ga almashtiring.","RPG o‘yin: qahramon turlari va hujum usullari — LSP + kompozitsiya; yangi qahramon: Kamonchi.","Bank: omonat turlari (muddatli, jamg‘arma, valyuta) — OCP; yangi tur: yoshlar omonati.","Yetkazib berish: piyoda, avtomobil, dron — OCP + LSP; yangi usul: velosiped.","Logger: konsol, fayl, server — DIP; testlar uchun «xotiradagi» logger qo‘shing.","Aqlli uy: chiroq, konditsioner, eshik qulfi — ISP (yoqish, sozlash, qulflash interfeyslari); yangi qurilma: parda."]
+  ["Online store: discount types (regular, student, VIP, holiday) — OCP; new type: “Black Friday”.","Notifications: SMS, e-mail, Telegram — DIP; new channel: push notification.","File export: CSV, JSON, PDF — OCP + SRP; new format: XML.","Library: lending a book, a journal, an e-book — LSP (the problem of “returning” an e-book).","Office devices: printer, scanner, multifunction device — ISP; new device: 3D printer.","Taxi fare plan: economy, comfort, business — OCP; new plan: cargo delivery.","Student ranking: calculation, storage, report — SRP; switch the report from HTML to Excel.","RPG game: hero types and attack styles — LSP + composition; new hero: Kamonchi (archer).","Bank: deposit types (term, savings, foreign currency) — OCP; new type: youth deposit.","Delivery: on foot, car, drone — OCP + LSP; new method: bicycle.","Logger: console, file, server — DIP; add an “in-memory” logger for tests.","Smart home: light, air conditioner, door lock — ISP (switching, adjusting and locking interfaces); new device: curtain."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1541,7 +1541,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1652,7 +1652,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

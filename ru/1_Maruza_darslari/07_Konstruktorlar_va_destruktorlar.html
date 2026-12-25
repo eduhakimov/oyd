@@ -670,15 +670,15 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Konstruktor (constructor)","d":"При создании объекта (<code>new</code>) - специальный блок, который вызывается автоматически. Имя идентично названию класса, без типа возвращения. Задача восстановить объект до исходного состояния."},
-   {"t":"Конструктор по умолчанию","d":"Если в классе нет ни одного конструктора, компилятор просто пустой конструктор без параметров для добавления."},
-   {"t":"Parametrli konstruktor","d":"Qiymatlarni argument sifatida qabul qiladigan konstruktor: <code>new Qahramon(\"Alpomish\", 100)</code>."},
-   {"t":"Перезагрузка конструктора","d":"Несколько конструкторов в одном классе, отличающихся количеством или типом параметров."},
-   {"t":"this(...) zanjiri","d":"Вызывать другой конструктор того же класса из конструктора. До Java 24 он должен быть первой командой в конструкторе (в Java 25, JEP 513 разрешали простые команды, которые не обращались к объекту до этого)."},
-   {"t":"Конструктор копирования (copy constructor)","d":"Конструктор, который принимает другой объект того же класса и копирует его."},
-   {"t":"Initsializatsiya bloki","d":"Sinf ichidagi <code>{ ... }</code> (har bir obyekt uchun) yoki <code>static { ... }</code> (sinf yuklanganda bir marta) bloki."},
-   {"t":"Destruktor (destructor)","d":"Obyekt yo‘q qilinayotganda chaqiriladigan maxsus metod. C++’da <code>~Sinf()</code>. Java’da destruktor yo‘q."},
-   {"t":"Garbage Collector (GC, сборщик мусора)","d":"Часть JVM, которая автоматически освобождает память для объектов, к которым невозможно получить доступ."},
+   {"t":"Konstruktor (constructor)","d":"Особый блок, вызываемый автоматически при создании объекта (<code>new</code>). Имя совпадает с именем класса, возвращаемого типа нет. Задача — привести объект в начальное состояние."},
+   {"t":"Конструктор по умолчанию (default constructor)","d":"Пустой конструктор без параметров, который компилятор добавляет сам, если в классе нет ни одного конструктора. Напишете хоть один — он исчезает."},
+   {"t":"Parametrli konstruktor","d":"Конструктор, принимающий значения в качестве аргументов: <code>new Qahramon(\"Alpomish\", 100)</code>."},
+   {"t":"Перегрузка конструкторов (overloading)","d":"Несколько конструкторов в одном классе, различающихся числом или типом параметров."},
+   {"t":"this(...) zanjiri","d":"Вызов из конструктора другого конструктора того же класса. До Java 24 он должен быть первой инструкцией конструктора (в Java 25, JEP 513, перед ним разрешены обычные инструкции, не обращающиеся к объекту)."},
+   {"t":"Конструктор копирования (copy constructor)","d":"Конструктор, который принимает другой объект того же класса и создаёт его копию. В Java пишется вручную, в C++ его создаёт и компилятор."},
+   {"t":"Блок инициализации","d":"Блок <code>{ ... }</code> внутри класса (для каждого объекта) или <code>static { ... }</code> (один раз при загрузке класса)."},
+   {"t":"Destruktor (destructor)","d":"Специальный метод, вызываемый при уничтожении объекта. В C++ — <code>~Sinf()</code>. В Java деструктора нет."},
+   {"t":"Garbage Collector (GC, «сборщик мусора»)","d":"Часть JVM, автоматически освобождающая память объектов, к которым уже неоткуда обратиться. Когда ей работать, решает сама JVM."},
    {"t":"try-with-resources / AutoCloseable","d":"Java 7 dan beri: <code>try (Resurs r = ...) { }</code> — blok tugashi bilan <code>r.close()</code> albatta chaqiriladi. Resurs sinfi <code>AutoCloseable</code> interfeysini amalga oshiradi."}
   ]
   </script></div>
@@ -881,7 +881,7 @@ Ajdarlar soni: 2</pre></div>
 Sehrgar konstruktori</pre></div>
 
   <div class="w-order" data-title="Как рождается объект? Расставьте по порядку" data-desc="new Ajdar(\"Smaug\") birinchi marta bajarilganda nimalar sodir bo‘ladi? Bosqichlarni to‘g‘ri tartibga keltiring."><script type="application/json">
-  ["Sinf yuklanadi va <code>static { }</code> bloki bir marta bajariladi","Выделить место для объекта из кучи JVM","Все поля получают стандартные значения (0, false, null)","Ota sinf konstruktori (<code>super()</code>) bajariladi","Maydon initsializatorlari va <code>{ }</code> bloklari yozilish tartibida bajariladi","Выполняется корпус конструктора","<code>new</code> возвращает ссылку на готовый объект"]
+  ["Класс загружается, и блок <code>static { }</code> выполняется один раз","JVM выделяет в куче место для объекта","Все поля получают значения по умолчанию (0, false, null)","Выполняется конструктор суперкласса (<code>super()</code>)","Инициализаторы полей и блоки <code>{ }</code> выполняются в порядке записи","Выполняется тело конструктора","<code>new</code> возвращает ссылку на готовый объект"]
   </script></div>
 
   <h3>В роли компилятора: найдите ошибки в конструкторах</h3>
@@ -909,19 +909,19 @@ Sehrgar konstruktori</pre></div>
   (function(){
     var w=document.getElementById('m07-ce'); if(!w) return;
     var D=[
-      {t:"Класс с параметрическим конструктором. На какой строке остановится компилятор?",
+      {t:"Класс с конструктором с параметрами. На какой строке остановится компилятор?",
        c:["class Qahramon {","    String ism;","    Qahramon(String ism) {","        this.ism = ism;","    }","}","public class Main {","    public static void main(String[] args) {","        Qahramon q = new Qahramon();","    }","}"],x:9,
        m:"Main.java:9: error: constructor Qahramon in class Qahramon cannot be applied to given types;\n        Qahramon q = new Qahramon();\n                     ^\n  required: String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length",
-       w:"Parametrli konstruktor yozilgani uchun kompilyator standart Qahramon() ni qo‘shmadi. Yechim: parametrsiz konstruktorni ham yozing yoki new Qahramon(\"Ali\") deb chaqiring."},
-      {t:"Студент написал \"конструктор\", но добавил в него вакуум.",
+       w:"Раз написан конструктор с параметрами, компилятор не добавил конструктор по умолчанию Qahramon(). Решение: напишите и конструктор без параметров или вызывайте new Qahramon(\"Ali\")."},
+      {t:"Студент написал «конструктор», но приписал к нему void. Где возникнет ошибка?",
        c:["class Qahramon {","    String ism;","    void Qahramon(String ism) {","        this.ism = ism;","    }","}","public class Main {","    public static void main(String[] args) {","        Qahramon q = new Qahramon(\"Ali\");","    }","}"],x:9,
        m:"Main.java:9: error: constructor Qahramon in class Qahramon cannot be applied to given types;\n        Qahramon q = new Qahramon(\"Ali\");\n                     ^\n  required: no arguments\n  found:    String\n  reason: actual and formal argument lists differ in length",
-       w:"Tuzoq! 3-qator xato emas: void yozilgani uchun bu konstruktor emas, sinf nomi bilan atalgan ODDIY METOD bo‘lib qoldi. Konstruktor yo‘q — kompilyator standart Qahramon() ni qo‘shdi, u esa argument qabul qilmaydi."},
+       w:"Ловушка! Ошибка не в строке 3: из-за void это не конструктор, а ОБЫЧНЫЙ МЕТОД с именем класса. Конструктора нет — компилятор добавил Qahramon() по умолчанию, а он аргументов не принимает."},
       {t:"Цепочка конструкторов. Какая строка нарушает правило?",
        c:["class Qahramon {","    String ism;","    int hp;","    Qahramon(String ism, int hp) {","        this.ism = ism;","        this.hp = hp;","    }","    Qahramon() {","        System.out.println(\"Yangi qahramon\");","        this(\"Nomsiz\", 100);","    }","}"],x:10,
        m:"Main.java:10: error: call to this must be first statement in constructor\n        this(\"Nomsiz\", 100);\n            ^",
-       w:"Java 24 gacha (shu jumladan Java 17 da) this(...) va super(...) konstruktorning birinchi buyrug‘i bo‘lishi shart. println ni this(...) dan keyinga o‘tkazing."},
-      {t:"В родительском классе есть только параметрический конструктор.",
+       w:"До Java 24 (в том числе в Java 17) this(...) и super(...) должны быть первой инструкцией конструктора. Перенесите println после this(...)."},
+      {t:"В суперклассе есть только конструктор с параметрами. Где ошибка в подклассе?",
        c:["class Personaj {","    String ism;","    Personaj(String ism) { this.ism = ism; }","}","class Sehrgar extends Personaj {","    int mana;","    Sehrgar() {","        mana = 50;","    }","}"],x:7,
        m:"Main.java:7: error: constructor Personaj in class Personaj cannot be applied to given types;\n    Sehrgar() {\n              ^\n  required: String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length",
        w:"Sehrgar() ichiga kompilyator yashirin super(); qo‘yadi, lekin Personaj() mavjud emas. Yechim: Sehrgar() { super(\"Merlin\"); mana = 50; }"}
@@ -941,7 +941,7 @@ Sehrgar konstruktori</pre></div>
           l.classList.add(ok?'ok':'no');
           if(!ok) code.children[d.x-1].classList.add('ok');
           msg.textContent=d.m; msg.style.display='block';
-          why.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: To‘g‘ri topdingiz!</b> ':'<b style="color:var(--bad)">:ik-xato: Bu qator emas.</b> ')+d.w;
+          why.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: Вы нашли правильно!</b> ':'<b style="color:var(--bad)">:ik-xato: Не эта строка.</b> ')+d.w;
           upd();
         });
         code.appendChild(l);
@@ -1012,10 +1012,10 @@ print("Jami yaratildi:", Qahramon.soni)
   </script></div>
 
   <div class="w-trials" data-title="Предскажите: конструкторы"><script type="application/json">
-  [{"t":"Zanjir tartibi","task":"<pre class=\"code\">class A {\n  A() { this(5); System.out.print(\"A \"); }\n  A(int x) { System.out.print(\"B\" + x + \" \"); }\n}\n// main: new A();</pre>","predict":{"q":"Что выведется в консоль?","o":["A B5","B5 A","A","B5"],"a":1},"result":"<code>B5 A</code>","why":"<code>A()</code> avval <code>this(5)</code> ni bajaradi — u «B5 » ni chiqaradi; keyin boshqaruv <code>A()</code> ga qaytib, «A » chiqadi.","more":"this(...) har doim birinchi buyruq, shuning uchun «ichki» konstruktor matni doim oldin chiqadi."},
-   {"t":"Значения по умолчанию","task":"<pre class=\"code\">class Sandiq { int oltin; String egasi; boolean ochiq; }\n// main:\nSandiq s = new Sandiq();\nSystem.out.println(s.oltin + \" \" + s.egasi + \" \" + s.ochiq);</pre>","predict":{"q":"Natija?","o":["0 null false","Ошибка компиляции: поля не инициализированы","0  false","null null null"],"a":0},"result":"<code>0 null false</code>","why":"Объект <b>площадей</b> всегда получает стандартное значение. <b>локальный</b> переменные не могут использовать их без значения - компиляционная ошибка.)"},
-   {"t":"Наследование и static","task":"<pre class=\"code\">class P { static { System.out.print(\"Ps \"); }\n          P() { System.out.print(\"P \"); } }\nclass S extends P { static { System.out.print(\"Ss \"); }\n          S() { System.out.print(\"S \"); } }\n// main: new S(); new S();</pre>","predict":{"q":"Natija?","o":["Ps Ss P S P S","Ps P Ss S Ps P Ss S","Ss Ps S P S P","P S P S"],"a":0},"result":"<code>Ps Ss P S P S</code>","why":"Bola sinfni yuklashdan oldin ota sinf yuklanadi: avval ikkala static blok (bir martadan), keyin har bir <code>new S()</code> da P va S konstruktorlari."},
-   {"t":"Копирование поверхности","task":"<pre class=\"code\">int[] a = {1, 2, 3};\nint[] b = a;          // nusxa emas!\nb[0] = 99;\nSystem.out.println(a[0]);</pre>","predict":{"q":"a[0] = ?","o":["1","99","0","Ошибка"],"a":1},"result":"<code>99</code>","why":"<code>b = a</code> yangi massiv yaratmaydi — ikki o‘zgaruvchi bitta massivga ko‘rsatadi. Mustaqil nusxa uchun <code>a.clone()</code> yoki <code>Arrays.copyOf(a, a.length)</code>.","more":"Именно поэтому мы создаем новые поля массива/списка в конструкторе копирования."}]
+  [{"t":"Порядок цепочки","task":"<pre class=\"code\">class A {\n  A() { this(5); System.out.print(\"A \"); }\n  A(int x) { System.out.print(\"B\" + x + \" \"); }\n}\n// main: new A();</pre>","predict":{"q":"Что выведется в консоль?","o":["A B5","B5 A","A","B5"],"a":1},"result":"<code>B5 A</code>","why":"<code>A()</code> сначала выполняет <code>this(5)</code> — он выводит «B5 »; затем управление возвращается в <code>A()</code> и выводится «A ».","more":"this(...) всегда первая инструкция, поэтому текст «внутреннего» конструктора всегда выводится раньше."},
+   {"t":"Значения по умолчанию","task":"<pre class=\"code\">class Sandiq { int oltin; String egasi; boolean ochiq; }\n// main:\nSandiq s = new Sandiq();\nSystem.out.println(s.oltin + \" \" + s.egasi + \" \" + s.ochiq);</pre>","predict":{"q":"Natija?","o":["0 null false","Ошибка компиляции: поля не инициализированы","0  false","null null null"],"a":0},"result":"<code>0 null false</code>","why":"<b>Поля</b> объекта всегда получают значения по умолчанию. (А <b>локальные</b> переменные в методе — нет: использовать их без значения — ошибка компиляции.)"},
+   {"t":"Наследование и static","task":"<pre class=\"code\">class P { static { System.out.print(\"Ps \"); }\n          P() { System.out.print(\"P \"); } }\nclass S extends P { static { System.out.print(\"Ss \"); }\n          S() { System.out.print(\"S \"); } }\n// main: new S(); new S();</pre>","predict":{"q":"Natija?","o":["Ps Ss P S P S","Ps P Ss S Ps P Ss S","Ss Ps S P S P","P S P S"],"a":0},"result":"<code>Ps Ss P S P S</code>","why":"Суперкласс загружается раньше подкласса: сначала оба static-блока (по одному разу), затем при каждом <code>new S()</code> — конструкторы P и S."},
+   {"t":"Ловушка поверхностной копии","task":"<pre class=\"code\">int[] a = {1, 2, 3};\nint[] b = a;          // это не копия!\nb[0] = 99;\nSystem.out.println(a[0]);</pre>","predict":{"q":"a[0] = ?","o":["1","99","0","Ошибка"],"a":1},"result":"<code>99</code>","why":"<code>b = a</code> не создаёт нового массива — две переменные указывают на один массив. Для независимой копии — <code>a.clone()</code> или <code>Arrays.copyOf(a, a.length)</code>.","more":"Именно поэтому в конструкторе копирования поля-массивы и списки создаются заново."}]
   </script></div>
 
   <div class="boss">
@@ -1150,18 +1150,18 @@ Alpomish xayrlashdi</pre></div>
     var VARS=['a','b','c','x','y'];
     var POS={1:[250,50],2:[440,50],3:[250,165],4:[300,235],5:[480,290]};
     var STEPS=[
-      {c:'Qahramon a = new Qahramon("Alpomish");',f:function(s){s.o[1]={n:'Alpomish',t:'Qahramon',r:{}};s.v.a=1;},m:'В скоплении создан объект Alpomish, а указывает на него.'},
-      {c:'Qahramon b = new Qahramon("Barchinoy");',f:function(s){s.o[2]={n:'Barchinoy',t:'Qahramon',r:{}};s.v.b=2;},m:'Второй объект. Пока они оба живы.'},
-      {c:'a.dost = b;',f:function(s){s.o[1].r.dost=2;},m:'Площадь доста объекта Алпомиша указывает на Барчиной.'},
-      {c:'b = null;',f:function(s){s.v.b=null;},m:'b больше ничего не показывает. Но Барчиной все еще жив: a → dost может быть достигнута!'},
+      {c:'Qahramon a = new Qahramon("Alpomish");',f:function(s){s.o[1]={n:'Alpomish',t:'Qahramon',r:{}};s.v.a=1;},m:'В куче создан объект Alpomish, a указывает на него.'},
+      {c:'Qahramon b = new Qahramon("Barchinoy");',f:function(s){s.o[2]={n:'Barchinoy',t:'Qahramon',r:{}};s.v.b=2;},m:'Второй объект. Пока оба живы.'},
+      {c:'a.dost = b;',f:function(s){s.o[1].r.dost=2;},m:'Поле dost объекта Alpomish указывает на Barchinoy.'},
+      {c:'b = null;',f:function(s){s.v.b=null;},m:'b больше ни на что не указывает. Но Barchinoy ещё жив: до него можно добраться по a → dost!'},
       {c:'Qahramon c = new Qahramon("Qorajon");',f:function(s){s.o[3]={n:'Qorajon',t:'Qahramon',r:{}};s.v.c=3;},m:'Создан третий объект.'},
-      {c:'c = a;',f:function(s){s.v.c=1;},m:'c теперь указывает на Альпомиса. это кандидат в президенты.'},
-      {c:'a.dost = null;',f:function(s){delete s.o[1].r.dost;},m:'Барчиной был отбит последний шанс - он тоже кандидат.'},
-      {c:'Ajdar x = new Ajdar("Smaug");',f:function(s){s.o[4]={n:'Smaug',t:'Ajdar',r:{}};s.v.x=4;},m:'Ajdar obyekti.'},
-      {c:'Ajdar y = new Ajdar("Drogon");',f:function(s){s.o[5]={n:'Drogon',t:'Ajdar',r:{}};s.v.y=5;},m:'Ikkinchi ajdar.'},
-      {c:'x.dushman = y; y.dushman = x;',f:function(s){s.o[4].r.dushman=5;s.o[5].r.dushman=4;},m:'Драконы указывают друг на друга образуется цикл.'},
-      {c:'x = null; y = null;',f:function(s){s.v.x=null;s.v.y=null;},m:'И вот - два змея, которые видят друг друга, но не могут проникнуть в корни.'},
-      {c:'a = null;',f:function(s){s.v.a=null;},m:'a равна нулю, но Альпомиш жив: c показывает на него.'}
+      {c:'c = a;',f:function(s){s.v.c=1;},m:'c теперь указывает на Alpomish. На Qorajon никто не указывает — он кандидат для GC.'},
+      {c:'a.dost = null;',f:function(s){delete s.o[1].r.dost;},m:'Оборвался и последний путь к Barchinoy — он тоже кандидат.'},
+      {c:'Ajdar x = new Ajdar("Smaug");',f:function(s){s.o[4]={n:'Smaug',t:'Ajdar',r:{}};s.v.x=4;},m:'Объект дракона.'},
+      {c:'Ajdar y = new Ajdar("Drogon");',f:function(s){s.o[5]={n:'Drogon',t:'Ajdar',r:{}};s.v.y=5;},m:'Второй дракон.'},
+      {c:'x.dushman = y; y.dushman = x;',f:function(s){s.o[4].r.dushman=5;s.o[5].r.dushman=4;},m:'Драконы указывают друг на друга — образовалось кольцо (cycle).'},
+      {c:'x = null; y = null;',f:function(s){s.v.x=null;s.v.y=null;},m:'Два дракона указывают друг на друга, но из корней (стека) пути к ним нет. Они тоже мусор!'},
+      {c:'a = null;',f:function(s){s.v.a=null;},m:'a стал null, но Alpomish жив: на него всё ещё указывает c.'}
     ];
     var S,k,guess,busy;
     function reset(){ S={o:{},v:{a:null,b:null,c:null,x:null,y:null},live:{},dead:{}}; k=0; guess={}; busy=false;
@@ -1178,7 +1178,7 @@ Alpomish xayrlashdi</pre></div>
     function draw(){
       while(svg.firstChild) svg.removeChild(svg.firstChild);
       E('rect',{x:8,y:8,width:120,height:314,rx:12,fill:'rgba(96,165,250,.08)',stroke:'#60A5FA'});
-      E('text',{x:68,y:30,'text-anchor':'middle',fill:'#60A5FA','font-size':13,'font-weight':700},'STEK (main)');
+      E('text',{x:68,y:30,'text-anchor':'middle',fill:'#60A5FA','font-size':13,'font-weight':700},'СТЕК (main)');
       E('text',{x:345,y:24,'text-anchor':'middle',fill:'#CBBFA4','font-size':13,'font-weight':700},'HEAP');
       VARS.forEach(function(v,i){
         var y=60+i*55; E('rect',{x:22,y:y-18,width:92,height:36,rx:8,fill:'#0B1020',stroke:'#60A5FA'});
@@ -1198,27 +1198,27 @@ Alpomish xayrlashdi</pre></div>
         if(guess[id]){ da='6 4'; if(!S.live[id]&&S.dead[id]!=='dying'){ st='#FBBF24'; sw=3; } }
         var r=document.createElementNS(NS,'rect'); var at={x:p[0]-44,y:p[1]-28,width:88,height:56,rx:12,fill:fill,stroke:st,'stroke-width':sw,'stroke-dasharray':da}; for(var q in at) r.setAttribute(q,at[q]); g.appendChild(r);
         var t1=document.createElementNS(NS,'text'); t1.setAttribute('x',p[0]); t1.setAttribute('y',p[1]-4); t1.setAttribute('text-anchor','middle'); t1.setAttribute('fill','#F5EEDC'); t1.setAttribute('font-size','13'); t1.setAttribute('font-weight','700'); t1.textContent=o.n; g.appendChild(t1);
-        var t2=document.createElementNS(NS,'text'); t2.setAttribute('x',p[0]); t2.setAttribute('y',p[1]+15); t2.setAttribute('text-anchor','middle'); t2.setAttribute('fill','#8E8270'); t2.setAttribute('font-size','11'); t2.textContent=o.t+(guess[id]?' · axlat?':''); g.appendChild(t2);
+        var t2=document.createElementNS(NS,'text'); t2.setAttribute('x',p[0]); t2.setAttribute('y',p[1]+15); t2.setAttribute('text-anchor','middle'); t2.setAttribute('fill','#8E8270'); t2.setAttribute('font-size','11'); t2.textContent=o.t+(guess[id]?' · мусор?':''); g.appendChild(t2);
         g.addEventListener('click',function(){ if(busy) return; guess[id]=!guess[id]; draw(); });
       });
       Array.prototype.forEach.call(ol.children,function(li,i){ li.className=i<k-1?'done':(i===k-1?'cur':''); });
     }
-    function next(){ if(busy) return; if(k>=STEPS.length){ log.innerHTML=':ik-bayroq: Dastur tugadi. GC ni ishga tushiring yoki «Qaytadan» bosing.'; return; }
-      S.live={}; STEPS[k].f(S); log.textContent=(k+1)+'-qadam: '+STEPS[k].m; k++; draw(); }
+    function next(){ if(busy) return; if(k>=STEPS.length){ log.innerHTML=':ik-bayroq: Программа завершилась. Запустите GC или нажмите «Заново».'; return; }
+      S.live={}; STEPS[k].f(S); log.textContent=(k+1)+'-й шаг: '+STEPS[k].m; k++; draw(); }
     function gc(){
       if(busy) return; var ids=Object.keys(S.o).filter(function(id){return S.dead[id]!=='gone';});
-      if(!ids.length){ log.textContent='Пустая куча GC не работает.'; return; }
+      if(!ids.length){ log.textContent='Куча пуста — для GC работы нет.'; return; }
       busy=true; S.live={};
       var order=[], seen={}, qu=[];
       VARS.forEach(function(v){ var t=S.v[v]; if(t&&!seen[t]&&S.dead[t]!=='gone'){ seen[t]=1; qu.push(t); } });
       while(qu.length){ var id=qu.shift(); order.push(id); Object.keys(S.o[id].r).forEach(function(f){ var t=S.o[id].r[f]; if(!seen[t]&&S.dead[t]!=='gone'){ seen[t]=1; qu.push(t); } }); }
-      log.textContent='MARK: выделяются живые объекты, начиная с корней (стек-переменных)...';
+      log.textContent='MARK: отмечаются живые объекты начиная с корней (переменных стека)…';
       var i=0; (function step(){ if(i<order.length){ S.live[order[i]]=1; i++; draw(); setTimeout(step,450); return; }
         var dead=ids.filter(function(id){return !seen[id];});
         dead.forEach(function(id){ S.dead[id]='dying'; }); draw();
         var togri=dead.filter(function(id){return guess[id];}).length, ortiqcha=ids.filter(function(id){return guess[id]&&seen[id];}).length;
-        var nom=dead.map(function(id){return S.o[id].n;}).join(', ')||'hech narsa';
-        log.innerHTML='SWEEP: o‘chiriladi — <b>'+nom+'</b>. Bashoratingiz: to‘g‘ri topilgan '+togri+' / '+dead.length+(ortiqcha?', определив живый объект как мусор: '+ortiqcha:'')+'.'+(togri===dead.length&&!ortiqcha?' :ik-kubok: Siz GC dan qolishmaysiz!':'');
+        var nom=dead.map(function(id){return S.o[id].n;}).join(', ')||'ничего';
+        log.innerHTML='SWEEP: удаляются — <b>'+nom+'</b>. Ваш прогноз: верно найдено '+togri+' / '+dead.length+(ortiqcha?', живых объектов, ошибочно отмеченных мусором: '+ortiqcha:'')+'.'+(togri===dead.length&&!ortiqcha?' :ik-kubok: Вы не уступаете GC!':'');
         if(window.KG && k>=STEPS.length) window.KG.setScore('m07-gc',(togri===dead.length&&!ortiqcha)?1:0,1,'GC animatori');
         setTimeout(function(){ dead.forEach(function(id){ S.dead[id]='gone'; delete guess[id]; }); S.live={}; busy=false; draw(); },1400);
       })();
@@ -1404,9 +1404,9 @@ except ZeroDivisionError:
   </script></div>
 
   <div class="w-quiz" data-title="Быстрая проверка: ресурсы"><script type="application/json">
-  [{"q":"Когда объект в Java является кандидатом на GC?","o":["Когда нет никакого пути к корням GC (стек, статические поля)","Когда его метод был в последний раз вызван","<code>finalize()</code> chaqirilganda","Программа за 1 минуту работы"],"a":0,"e":"Недоступность (unreachability) единственный критерий. Объекты, которые образуют кольцо, также собираются, если они отрезаны от корня."},
-   {"q":"<code>System.gc()</code> chaqirilsa nima bo‘ladi?","o":["Рекомендуется запускать GC на JVM, но не гарантируется","Удалить все объекты немедленно","Dastur to‘xtaydi","Kompilyatsiya xatosi"],"a":0,"e":"Это просто просьба. JVM может игнорировать её."},
-   {"q":"try-with-resources’da ikkita resurs e’lon qilingan: <code>try (A a = ...; B b = ...)</code>. Qaysi tartibda yopiladi?","o":["Avval b, keyin a","Avval a, keyin b","Bir vaqtda","Faqat a yopiladi"],"a":0,"e":"В обратном порядке как и в C++ деструкторах: последний открытый закрывается первым."}]
+  [{"q":"Когда объект Java становится кандидатом для GC?","o":["Когда к нему не осталось пути от корней GC (стек, static-поля)","Когда его метод вызван в последний раз","<code>finalize()</code> chaqirilganda","Когда программа проработала 1 минуту"],"a":0,"e":"Недостижимость — единственный критерий. Объекты в кольце тоже собираются, если отрезаны от корней."},
+   {"q":"Что произойдёт при вызове <code>System.gc()</code>?","o":["JVM получает «рекомендацию» запустить GC, но гарантии нет","Все объекты сразу удаляются","Программа останавливается","Ошибка компиляции"],"a":0,"e":"Это лишь просьба. JVM может и проигнорировать её."},
+   {"q":"В try-with-resources объявлены два ресурса: <code>try (A a = ...; B b = ...)</code>. В каком порядке они закрываются?","o":["Сначала b, потом a","Сначала a, потом b","Одновременно","Закрывается только a"],"a":0,"e":"В обратном порядке — как деструкторы C++: последний открытый закрывается первым."}]
   </script></div>
 </section>
 
@@ -1475,31 +1475,31 @@ print(b.ism, b.inventar)
     <div><span class="e">:ik-kitob:</span><b>Библиотека (ARM)</b>Взять книгу — получить ресурс, вернуть — <code>close()</code>. Невозвращённая книга не достанется следующему студенту.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"Конструктор Java <code>void</code> возвращает.","a":false,"e":"Конструктор не записывает тип возврата вообще. <code>void</code> И если это будет написано в письменном виде, то станет простым методом."},
-   {"s":"Если в классе есть один параметрированный конструктор, компилятор все равно добавляет и непараметрированный.","a":false,"e":"Стандартный конструктор добавляется только в том случае, если никаких конструкторов не написано."},
-   {"s":"каждый блок статической инициализации <code>new</code> И это будет сделано.","a":false,"e":"U sinf yuklanganda faqat bir marta bajariladi. Har bir <code>new</code> da <code>{ }</code> (static’siz) blok bajariladi."},
-   {"s":"Два Java-объекта, которые указывают друг на друга, но не подключены к стеку, могут быть собраны GC.","a":true,"e":"Java GC не подсчитывает ссылки, а проверяет доступность от корня."},
-   {"s":"try-with-resources’da <code>close()</code> catch blokidan keyin chaqiriladi.","a":false,"e":"Ресурсы переходят от catch и finally по окончании блока try <b>перед этим</b> закрывается."},
-   {"s":"Конструктор локального объекта в C++ вызван по окончании объявленного блока.","a":true,"e":"Это детерминированное уничтожение основа RII."}]
+  [{"s":"Конструктор Java возвращает <code>void</code>.","a":false,"e":"У конструктора возвращаемый тип вообще не пишется. Если написать <code>void</code>, он станет обычным методом."},
+   {"s":"Если в классе есть конструктор с параметрами, компилятор всё равно добавляет и конструктор без параметров.","a":false,"e":"Конструктор по умолчанию добавляется, только когда не написано ни одного конструктора."},
+   {"s":"Блок статической инициализации выполняется при каждом <code>new</code>.","a":false,"e":"Он выполняется только один раз при загрузке класса. При каждом <code>new</code> выполняется блок <code>{ }</code> (без static)."},
+   {"s":"Два объекта Java, ссылающиеся друг на друга, но отрезанные от стека, могут быть собраны GC.","a":true,"e":"GC в Java не считает ссылки, а проверяет достижимость от корней — кольца не проблема."},
+   {"s":"В try-with-resources метод <code>close()</code> вызывается после блока catch.","a":false,"e":"Ресурсы закрываются сразу по окончании блока try, <b>до</b> catch и finally."},
+   {"s":"В C++ деструктор локального объекта вызывается сразу по окончании блока, где он объявлен.","a":true,"e":"Это детерминированное (в точно известный момент) уничтожение — основа RAII."}]
   </script></div>
   <div class="w-match" data-title="Понятие и его описание"><script type="application/json">
-  [["<code>this(...)</code>","Вызвать другой конструктор этого класса"],["<code>super(...)</code>","Вызов конструктора родительского класса"],["<code>~Qahramon()</code>","C++ destruktori"],["<code>AutoCloseable</code>","интерфейс для try-with-resources"],["<code>finalize()</code>","Метод \" очистки \" , устаревший с Java 9"],["<code>__exit__</code>","Вызвать Python with после завершения блока"],["<code>static { }</code>","Загрузка класса выполняется один раз"]]
+  [["<code>this(...)</code>","Вызов другого конструктора этого же класса"],["<code>super(...)</code>","Вызов конструктора суперкласса"],["<code>~Qahramon()</code>","C++ destruktori"],["<code>AutoCloseable</code>","Интерфейс для try-with-resources"],["<code>finalize()</code>","Метод «очистки», устаревший с Java 9"],["<code>__exit__</code>","Вызывается по окончании блока with в Python"],["<code>static { }</code>","Выполняется один раз при загрузке класса"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 7"><script type="application/json">
-  [{"q":"Какой из нижеперечисленных является правильным заголовком конструктора Java (<code>Sehrgar</code> в классе ?","o":["<code>public Sehrgar(String ism)</code>","<code>public void Sehrgar(String ism)</code>","<code>public static Sehrgar(String ism)</code>","<code>public Sehrgar Sehrgar(String ism)</code>"],"a":0,"e":"Конструктор не имеет типа возврата и не может быть статичным."},
-   {"q":"Sinfda faqat <code>Qahramon(String ism)</code> konstruktori bor. <code>new Qahramon()</code> nima beradi?","o":["Kompilyatsiya xatosi","ism = null bo‘lgan obyekt","ism = \"\" bo‘lgan obyekt","Во время выполнения задачи NullPointerException"],"a":0,"e":"Компилятор не может найти соответствующий конструктор без включения стандартного конструктора."},
-   {"q":"<code>new Ajdar()</code> bajarilganda birinchi navbatda nima ishlaydi (sinf hali yuklanmagan)?","o":["блок статической инициализации","Konstruktor tanasi","Maydon initsializatorlari","Obyekt initsializatsiya bloki { }"],"a":0,"e":"Класс загружается при первом использовании, и статический блок выполняется один раз."},
-   {"q":"Nusxa konstruktorida ro‘yxat maydonini <code>this.inv = boshqa.inv;</code> deb nusxalash nimaga olib keladi?","o":["Два объекта разделяют один список (сотни копий)","Глубокая копия списка","Kompilyatsiya xatosi","Список будет пустым"],"a":0,"e":"Faqat havola nusxalanadi. Chuqur nusxa uchun <code>new ArrayList&lt;&gt;(boshqa.inv)</code>."},
-   {"q":"<code>A() { this(1); System.out.print(\"X\"); }</code> va <code>A(int n) { System.out.print(\"Y\"); }</code>. <code>new A()</code> natijasi?","o":["YX","XY","X","Y"],"a":0,"e":"this(1) birinchi bajariladi (Y), keyin A() qolgan qismi (X)."},
-   {"q":"Какой метод в Java является деструктором, но уже устарел?","o":["<code>finalize()</code>","<code>close()</code>","<code>dispose()</code>","<code>~Object()</code>"],"a":0,"e":"finalize() Java 9 da deprecated, Java 18 da (JEP 421) olib tashlanishga belgilangan."},
-   {"q":"Какой интерфейс должен реализовать класс, используемый в try-with-resources?","o":["<code>AutoCloseable</code> (или <code>Closeable</code>)","<code>Runnable</code>","<code>Serializable</code>","<code>Comparable</code>"],"a":0,"e":"Компилятор проверяет, является ли тип ресурса AutoCloseable. Closeable - преемник IOException."},
-   {"q":"C++’da bitta blokda <code>A a; B b;</code> e’lon qilingan. Blok tugaganda destruktorlar tartibi?","o":["~B, keyin ~A","~A, keyin ~B","Tartib noma’lum","Faqat ~A"],"a":0,"e":"Локальные объекты уничтожаются в обратном порядке, чем создаются."},
-   {"q":"Какой инструмент в Python ближе всего к try-with-resources в Java?","o":["<code>with</code> оператора и <code>__enter__/__exit__</code>","<code>__del__</code> metodi","<code>gc.collect()</code>","<code>del</code> operatori"],"a":0,"e":"__exit__ обязательно вызван, как только блок with заканчивается. Время для __del__ не гарантировано"},
-   {"q":"В каком случае Java-объект НЕ МОЖЕТ быть собран GC?","o":["Если ссылка содержится в статическом поле","Если два объекта указывают друг на друга, но отрезаны от корней","Если переменная , к которой она привязана , равна нулю","Если метод , из которого он был создан , завершен"],"a":0,"e":"static maydonlar — GC ildizlari; ular orqali yetib boriladigan obyekt «tirik»."}]
+  [{"q":"Что из перечисленного — правильный заголовок конструктора Java (в классе <code>Sehrgar</code>)?","o":["<code>public Sehrgar(String ism)</code>","<code>public void Sehrgar(String ism)</code>","<code>public static Sehrgar(String ism)</code>","<code>public Sehrgar Sehrgar(String ism)</code>"],"a":0,"e":"У конструктора нет возвращаемого типа, и он не может быть static."},
+   {"q":"В классе есть только конструктор <code>Qahramon(String ism)</code>. Что даст <code>new Qahramon()</code>?","o":["Ошибка компиляции","Объект с ism = null","Объект с ism = \"\"","NullPointerException во время выполнения"],"a":0,"e":"Конструктор по умолчанию не добавлен — компилятор не находит подходящего конструктора."},
+   {"q":"Что сработает первым при выполнении <code>new Ajdar()</code> (класс ещё не загружен)?","o":["Блок статической инициализации","Konstruktor tanasi","Maydon initsializatorlari","Obyekt initsializatsiya bloki { }"],"a":0,"e":"Класс загружается при первом использовании, и static-блок выполняется один раз."},
+   {"q":"К чему приведёт копирование поля-списка в конструкторе копирования как <code>this.inv = boshqa.inv;</code>?","o":["Два объекта делят один список (поверхностная копия)","Список копируется глубоко","Ошибка компиляции","Список окажется пустым"],"a":0,"e":"Копируется только ссылка. Для глубокой копии — <code>new ArrayList&lt;&gt;(boshqa.inv)</code>."},
+   {"q":"<code>A() { this(1); System.out.print(\"X\"); }</code> va <code>A(int n) { System.out.print(\"Y\"); }</code>. <code>new A()</code> natijasi?","o":["YX","XY","X","Y"],"a":0,"e":"Сначала выполняется this(1) (Y), затем остаток A() (X)."},
+   {"q":"Какой устаревший ныне метод отчасти выполняет в Java роль деструктора?","o":["<code>finalize()</code>","<code>close()</code>","<code>dispose()</code>","<code>~Object()</code>"],"a":0,"e":"finalize() Java 9 da deprecated, Java 18 da (JEP 421) olib tashlanishga belgilangan."},
+   {"q":"Какой интерфейс должен реализовать класс, используемый в try-with-resources?","o":["<code>AutoCloseable</code> (или <code>Closeable</code>)","<code>Runnable</code>","<code>Serializable</code>","<code>Comparable</code>"],"a":0,"e":"Компилятор проверяет, что тип ресурса — AutoCloseable. Closeable — его наследник, бросающий IOException."},
+   {"q":"В C++ в одном блоке объявлены <code>A a; B b;</code>. В каком порядке вызовутся деструкторы по окончании блока?","o":["~B, затем ~A","~A, затем ~B","Порядок неизвестен","Только ~A"],"a":0,"e":"Локальные объекты уничтожаются в порядке, обратном их созданию."},
+   {"q":"Какое средство Python ближе всего к try-with-resources в Java?","o":["Оператор <code>with</code> и <code>__enter__/__exit__</code>","<code>__del__</code> metodi","<code>gc.collect()</code>","<code>del</code> operatori"],"a":0,"e":"По окончании блока with __exit__ вызывается обязательно. Время вызова __del__ не гарантировано."},
+   {"q":"В каком случае объект Java НЕ может быть собран GC?","o":["Если на него есть ссылка через static-поле","Если два объекта ссылаются друг на друга, но отрезаны от корней","Если указывавшей на него переменной присвоен null","Если метод, в котором он создан, завершился"],"a":0,"e":"static-поля — корни GC; объект, достижимый через них, «жив»."}]
   </script></div>
 </section>
 
@@ -1529,18 +1529,18 @@ print(b.ism, b.inventar)
     <li>Краткое (1 страница) сравнение: деструктор C++, Java GC + try-with-resources и <code>with</code> в Python.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Книга (библиотека АРМ): название, автор, количество экземпляров. Ресурс Аренда/Отдача: при открытии книга была выдана, при закрытии книга возвращена.",
-   "Герой (RPG): имя, класс, HP, список инвентаря. Ресурс СохранениеФайл: открыт загружен игра закрыт сохранена игра",
-   "BankKarta (Uzcard/Humo): номер, владелец, баланс. Ресурс BankSessies (похожий на клик): сообщение при открытии и закрытии.",
-   "Talaba: F.I.Sh., guruh, kurs, baholar ro‘yxati. Resurs — «HEMIS ulanishi»: ochilganda «tizimga kirildi», yopilganda «chiqildi».",
-   "MetroChipta: остановка, дата, оставшиеся поездки. Ресурс Турникет: открыт переход открыт, закрыт турникет закрыт.",
-   "Продукт (Uzum Market): название, цена, количество на складе. Ресурс Сессия покупок: при закрытии корзина очищается.",
-   "Автомобиль: модель, год, пробег. Ресурс Двигатель : открыт зажжен закрыт выключен",
-   "TelegramBot: имя, токен, количество подписчиков. Ресурс Подключение: открытое подключено к серверу закрытое удалено",
-   "Ajdar (RPG): ism, olov kuchi, oltin xazinasi. Resurs — «G‘or eshigi»: ochilganda va yopilganda xabar; ikki eshik — teskari tartibni ko‘rsating.",
-   "Курс (онлайн-платформа): название, список занятий, количество студентов. Ресурс Видеопоток: открытие началось закрытие закончилось",
-   "Комната (спальня): номер, вместимость, список жителей. Ресурс Ключ: сообщение при получении и передаче.",
-   "Заказ (услуга доставки): номер, адрес, список блюд. Ресурс Сессия курьера: открыт курьер отправился, закрыт доставлен."]
+  ["Книга (библиотека ИРЦ): название, автор, число экземпляров. Ресурс — «Лист выдачи»: при открытии «книга выдана», при закрытии «книга возвращена».",
+   "Герой (RPG): имя, класс, HP, список инвентаря. Ресурс — «Файл сохранения»: при открытии «игра загружена», при закрытии «игра сохранена».",
+   "Банковская карта (Uzcard/Humo): номер, владелец, баланс. Ресурс — «Банковская сессия» (как в Click): сообщение при открытии и закрытии.",
+   "Студент: Ф.И.О., группа, курс, список оценок. Ресурс — «Подключение HEMIS»: при открытии «вход выполнен», при закрытии «выход выполнен».",
+   "Билет метро: станция, дата, оставшиеся поездки. Ресурс — «Турникет»: при открытии «проход открыт», при закрытии «турникет закрыт».",
+   "Товар (Uzum Market): название, цена, количество на складе. Ресурс — «Сессия корзины»: при закрытии корзина очищается.",
+   "Автомобиль: модель, год, пробег. Ресурс — «Двигатель»: при открытии «завёлся», при закрытии «заглушён».",
+   "Telegram-бот: имя, токен, число подписчиков. Ресурс — «Соединение»: при открытии «подключён к серверу», при закрытии «отключён».",
+   "Дракон (RPG): имя, сила огня, золотая казна. Ресурс — «Дверь пещеры»: сообщение при открытии и закрытии; с двумя дверями покажите обратный порядок.",
+   "Курс (онлайн-платформа): название, список уроков, число студентов. Ресурс — «Видеопоток»: при открытии «эфир начался», при закрытии «эфир завершён».",
+   "Комната (общежитие): номер, вместимость, список жильцов. Ресурс — «Ключ»: сообщение при получении и сдаче.",
+   "Заказ (служба доставки): номер, адрес, список блюд. Ресурс — «Сессия курьера»: при открытии «курьер выехал», при закрытии «доставлено»."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1884,7 +1884,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/11_Generic_klasslar_yaratish.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "oyd", "title": "创建泛型类", "lead": "在第9讲中你使用过现成的泛型类（<code>List&lt;T&gt;</code>、<code>Map&lt;K,V&gt;</code>）。今天你要<b>自己动手实现</b>它们：有容量限制的<code>Sumka&lt;T&gt;</code>、带两个类型参数的<code>Juftlik&lt;K,V&gt;</code>（用泛型record）、只接收物品的<code>Xazina&lt;T extends Buyum&gt;</code>。在“类型替换实验室”中你会看到编译器用什么替换T以及erasure之后还剩下什么，然后用Python的<code>TypeVar</code>和<code>Generic</code>编写7个泛型类并通过自动测试。", "duration": "2 个学时（80 分钟）", "goals": ["从零设计并编写带一个类型参数（内含集合）的泛型类", "创建带两个类型参数的泛型类和泛型 record，并为它们添加泛型方法", "借助有界类型参数（T extends Buyum）使用 T 的方法", "预判向泛型类传入不同类型实参时哪些操作能够通过编译", "解释类型擦除（type erasure）后泛型类会变成什么样子", "在 Python 中使用 TypeVar、Generic 和 bound 编写泛型容器（栈、队列、缓存、树）"], "plan": ["创建泛型类"], "file": "11_Generic_klasslar_yaratish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "oyd", "title": "创建泛型类", "lead": "在第9讲中你使用过现成的泛型类（<code>List&lt;T&gt;</code>、<code>Map&lt;K,V&gt;</code>）。今天你要<b>自己动手实现</b>它们：有容量限制的<code>Sumka&lt;T&gt;</code>、带两个类型参数的<code>Juftlik&lt;K,V&gt;</code>（用泛型record）、只接收物品的<code>Xazina&lt;T extends Buyum&gt;</code>。在“类型替换实验室”中你会看到编译器用什么替换T以及erasure之后还剩下什么，然后用Python的<code>TypeVar</code>和<code>Generic</code>编写7个泛型类并通过自动测试。", "duration": "2课时（80分钟）", "goals": ["从零设计并编写带一个类型参数（内含集合）的泛型类", "创建带两个类型参数的泛型类和泛型 record，并为它们添加泛型方法", "借助有界类型参数（T extends Buyum）使用 T 的方法", "预判向泛型类传入不同类型实参时哪些操作能够通过编译", "解释类型擦除（type erasure）后泛型类会变成什么样子", "在 Python 中使用 TypeVar、Generic 和 bound 编写泛型容器（栈、队列、缓存、树）"], "plan": ["创建泛型类"], "file": "11_Generic_klasslar_yaratish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Tur parametri (T)","d":"在类名称后用括号声明： <code>class Sumka&lt;T&gt;</code>. 在课堂中，它被用作一个简单的类型：字段，参数，返回类型."},
-   {"t":"Parametrlangan tur","d":"具有类型参数的通用： <code>Sumka&lt;String&gt;</code>, <code>Juftlik&lt;String, Integer&gt;</code>."},
+   {"t":"Tur parametri (T)","d":"写在类名后的尖括号中：<code>class Sumka&lt;T&gt;</code>。在类内部像普通类型一样使用：字段、参数、返回类型。"},
+   {"t":"Parametrlangan tur","d":"给定了类型实参的泛型：<code>Sumka&lt;String&gt;</code>、<code>Juftlik&lt;String, Integer&gt;</code>。"},
    {"t":"Generik record","d":"Java 16+: <code>record Juftlik&lt;K, V&gt;(K kalit, V qiymat) { }</code> — maydonlar, konstruktor, equals, toString avtomatik."},
-   {"t":"Generik metod","d":"O‘z tur parametriga ega metod: <code>static &lt;A, B&gt; Juftlik&lt;B, A&gt; teskari(Juftlik&lt;A, B&gt; j)</code>. Generik sinf ichida ham, oddiy sinfda ham bo‘ladi."},
-   {"t":"上限 （上界）","d":"<code>&lt;T extends Buyum&gt;</code> — T faqat Buyum yoki uning vorisi. Shu tufayli sinf ichida <code>t.narx()</code> chaqirish mumkin."},
-   {"t":"错误为： not within bounds","d":"给出不符合边界的类型参数时： <code>Xazina&lt;String&gt;</code> → type argument String is not within bounds of type-variable T. 这是一个类型参数，它可以被用在任何类型变量中."},
-   {"t":"Erasure natijasi","d":"编译后，T将会被它的边界 （如果没有边界则是 Object） 取代，并自动对调用点进行cast."},
-   {"t":"TypeVar(bound=...)","d":"Python: <code>T = TypeVar(\"T\", bound=Buyum)</code> — Java’dagi <code>T extends Buyum</code> muqobili (mypy tekshiradi)."}
+   {"t":"Generik metod","d":"拥有自己类型参数的方法：<code>static &lt;A, B&gt; Juftlik&lt;B, A&gt; teskari(Juftlik&lt;A, B&gt; j)</code>。它既可在泛型类中，也可在普通类中。"},
+   {"t":"上界（upper bound）","d":"<code>&lt;T extends Buyum&gt;</code> —— T 只能是 Buyum 或其子类。因此类内部可以调用 <code>t.narx()</code>。"},
+   {"t":"“not within bounds” 错误","d":"当传入的类型实参不满足边界时：<code>Xazina&lt;String&gt;</code> → “type argument String is not within bounds of type-variable T”。"},
+   {"t":"类型擦除的结果","d":"编译后，T 被其边界替换（无边界则为 Object），并在调用处自动插入类型转换。"},
+   {"t":"TypeVar(bound=...)","d":"Python：<code>T = TypeVar(\"T\", bound=Buyum)</code> 对应 Java 的 <code>T extends Buyum</code>（由 mypy 检查）。"}
   ]
   </script></div>
 </section>
@@ -728,10 +728,10 @@ code{color:var(--accent)}
     <tr><td><code>R</code></td><td>Result——结果类型</td><td><code>Function&lt;T, R&gt;</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"<code>class Sumka&lt;T&gt;</code> ichida <code>T[] massiv = new T[10];</code> yozish mumkin.","a":false,"e":"generic array creation错误：由于删除. 使用内部存储 <code>ArrayList&lt;T&gt;</code> 使用它."},
-   {"s":"<code>Sumka&lt;int&gt;</code> 不能写下来 <code>Sumka&lt;Integer&gt;</code> 我可以.","a":true,"e":"Tur argumenti faqat havola turi; autoboxing int ↔ Integer ni o‘zi bajaradi."},
-   {"s":"Generik metodning tur parametri qaytarish turidan keyin yoziladi: <code>static T &lt;T&gt; f()</code>.","a":false,"e":"Oldin: <code>static &lt;T&gt; T f()</code>."},
-   {"s":"<code>&lt;T extends Buyum&gt;</code> da 即使该对象是接口 <code>extends</code> 这样就好了.","a":true,"e":"Tur parametrlari chegarasida sinf ham, interfeys ham <code>extends</code> bilan yoziladi; bir nechtasi <code>&amp;</code> bilan: <code>&lt;T extends Buyum &amp; Comparable&lt;T&gt;&gt;</code>."}]
+  [{"s":"在 <code>class Sumka&lt;T&gt;</code> 中可以写 <code>T[] massiv = new T[10];</code>。","a":false,"e":"会因类型擦除产生 “generic array creation” 错误。内部存储请使用 <code>ArrayList&lt;T&gt;</code>。"},
+   {"s":"不能写 <code>Sumka&lt;int&gt;</code>，但可以写 <code>Sumka&lt;Integer&gt;</code>。","a":true,"e":"类型实参只能是引用类型；自动装箱会自行完成 int ↔ Integer 的转换。"},
+   {"s":"泛型方法的类型参数写在返回类型之后：<code>static T &lt;T&gt; f()</code>。","a":false,"e":"Oldin: <code>static &lt;T&gt; T f()</code>."},
+   {"s":"在 <code>&lt;T extends Buyum&gt;</code> 中，即使 Buyum 是接口也写 <code>extends</code>。","a":true,"e":"在类型参数边界中，类和接口都用 <code>extends</code>；多个边界用 <code>&amp;</code> 连接：<code>&lt;T extends Buyum &amp; Comparable&lt;T&gt;&gt;</code>。"}]
   </script></div>
 </section>
 
@@ -978,8 +978,8 @@ Sandiq: 145, eng qimmati: Kamon-qilich
       var ok=!bound || T==='Buyum' || SUB[T]==='Buyum';
       var R=er?(bound?'Buyum':'Object'):T, m=function(x){ return '<mark>'+x+'</mark>'; };
       var L=[];
-      L.push('class '+nom+(er?'':'&lt;'+m(T)+'&gt;')+' {   '+(er?'// T o‘chirildi → '+R:'// T = '+T));
-      L.push('    最后私人列表'+(er?'':'&lt;'+m(R)+'&gt;')+' ichi = new ArrayList'+(er?'':'&lt;&gt;')+'();');
+      L.push('class '+nom+(er?'':'&lt;'+m(T)+'&gt;')+' {   '+(er?'// T 已擦除 → '+R:'// T = '+T));
+      L.push('    private final List'+(er?'':'&lt;'+m(R)+'&gt;')+' ichi = new ArrayList'+(er?'':'&lt;&gt;')+'();');
       L.push('    void qosh('+m(R)+' narsa) { ichi.add(narsa); }');
       L.push('    '+m(R)+' ol(int i) { return ichi.get(i); }');
       if(bound) L.push('    int jami() { ... narsa.narx() ... }   // '+(er?'Buyum metodi':'T extends Buyum'));
@@ -988,20 +988,20 @@ Sandiq: 145, eng qimmati: Kamon-qilich
       L.push(nom+'&lt;'+esc(T)+'&gt; s = new '+nom+'&lt;&gt;();');
       q('.sb-code').innerHTML=L.join('\n');
       var box=q('.sb-ops'); box.innerHTML='';
-      if(!ok){ var e=document.createElement('div'); e.className='sb-err'; e.textContent='Main.java:8: error: type argument '+T+' is not within bounds of type-variable T\n        Xazina<'+T+'> s = new Xazina<>();\n               ^\n\n'+T+' Buyum emas — shuning uchun e’lonning o‘zi kompilyatsiya bo‘lmaydi. T = Buyum, Qilich yoki Eliksir tanlang.'; box.appendChild(e); return; }
+      if(!ok){ var e=document.createElement('div'); e.className='sb-err'; e.textContent='Main.java:8: error: type argument '+T+' is not within bounds of type-variable T\n        Xazina<'+T+'> s = new Xazina<>();\n               ^\n\n'+T+' 不是 Buyum —— 因此声明本身就无法编译。请选择 T = Buyum、Qilich 或 Eliksir。'; box.appendChild(e); return; }
       OPS.forEach(function(o){
         var good=o.k==='in'?asg(o.a,T):asg(T,o.a);
-        var msg=good?(o.k==='out'&&er?'bayt-kodda: ('+(o.a==='int'?'Integer':o.a)+') cast qo‘yiladi':'kompilyatsiya bo‘ladi'):('错误： 不兼容类型： '+(o.k==='in'?o.a:T)+' 不能转换为 '+(o.k==='in'?T:o.a));
+        var msg=good?(o.k==='out'&&er?'字节码中：（'+(o.a==='int'?'Integer':o.a)+') 插入类型转换':'可以编译'):('error: incompatible types: '+(o.k==='in'?o.a:T)+' cannot be converted to '+(o.k==='in'?T:o.a));
         var d=document.createElement('div'); d.className='sb-op';
         d.innerHTML='<div><code>'+esc(o.c)+'</code><div class="sb-msg"></div></div><div class="b"><button class="btn sm" type="button">✓</button><button class="btn sm" type="button">✗</button></div>';
         var bs=d.querySelectorAll('button');
         function ans(p){ if(d.dataset.done) return; d.dataset.done=1; tot++; var hit=(p===good); if(hit) right++;
-          d.className='sb-op '+(good?'ok':'no'); d.querySelector('.sb-msg').textContent=(hit?'Bashorat to‘g‘ri · ':'Bashorat xato · ')+msg; st(); }
+          d.className='sb-op '+(good?'ok':'no'); d.querySelector('.sb-msg').textContent=(hit?'预测正确 · ':'预测错误 · ')+msg; st(); }
         bs[0].addEventListener('click',function(){ ans(true); }); bs[1].addEventListener('click',function(){ ans(false); });
         box.appendChild(d);
       });
     }
-    function st(){ q('.sb-st').textContent='Bashoratlar: '+right+' / '+tot+' to‘g‘ri'+(tot>=10?(right>=8?'  ·  Ajoyib!':'  · 再练习'):'  ·至少做10个预测'); if(window.KG && tot>=10) window.KG.setScore('a11-sub',Math.min(right,10),10,'转种实验室'); }
+    function st(){ q('.sb-st').textContent='预测： '+right+' / '+tot+' 正确'+(tot>=10?(right>=8?'  ·  Ajoyib!':'  ·  请继续练习'):'  ·  请至少做 10 次预测'); if(window.KG && tot>=10) window.KG.setScore('a11-sub',Math.min(right,10),10,'类型替换实验室'); }
     ['.sb-cls','.sb-t','.sb-er'].forEach(function(s){ q(s).addEventListener('change',draw); });
     draw(); st();
   })();
@@ -1009,10 +1009,10 @@ Sandiq: 145, eng qimmati: Kamon-qilich
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"静态字段和通用字段","task":"<pre class=\"code\">class Hisob&lt;T&gt; { static int soni = 0; Hisob() { soni++; } }\n// main:\nnew Hisob&lt;String&gt;(); new Hisob&lt;Integer&gt;(); new Hisob&lt;Double&gt;();\nSystem.out.println(Hisob.soni);</pre>","predict":{"q":"Natija?","o":["1","3","单独为每种类型： 1 1 1","Kompilyatsiya xatosi"],"a":1},"result":"<code>3</code>","why":"删除所有帐户&lt;…&gt; 一个计算类，一个静态空间."},
-   {"t":"通用方法和推理","task":"<pre class=\"code\">static &lt;T&gt; T birinchi(T a, T b) { return a; }\n// main:\nvar x = birinchi(\"olma\", 5);\nSystem.out.println(x);</pre>","predict":{"q":"它们会被编译成什么呢？","o":["错误：字符串与整数不相同","Ha: olma","Ha: 5","Ha: null"],"a":1},"result":"<code>olma</code>","why":"编译器会为T生成一个与两个参数相符的通用类型 （对Object近似的切词）. 通用的方法非常灵活，有时过度."},
-   {"t":"类型警告","task":"<pre class=\"code\">Sumka s = new Sumka(3);     // &lt;&gt; yo'q!\ns.qosh(\"Qilich\");\ns.qosh(42);\nSystem.out.println(s.hajm());</pre>","predict":{"q":"Nima bo‘ladi?","o":["Kompilyatsiya xatosi","2 但是 javac 的警告是 unchecked","在运行中使用ClassCastException","0"],"a":1},"result":"<code>2</code> va «Note: Main.java uses unchecked or unsafe operations.»","why":"删除原始类型的通用：编译器放弃了类型控制，只会发出警告. 不要在新代码中使用原始类型."},
-   {"t":"边界和方法","task":"<pre class=\"code\">class Quti&lt;T&gt; {\n    T ichi;\n    int uzunlik() { return ichi.length(); }\n}</pre>","predict":{"q":"这是一个类编译吗？","o":["Ha","Yo‘q: T uchun length() metodi noma’lum","仅限盒子&lt;String&gt; 如果是","是的，但有警告"],"a":1},"result":"<b>error: cannot find symbol</b> (method length())","why":"对于无限T，编译器只知道Object的方法. <code>class Quti&lt;T extends CharSequence&gt;</code>."}]
+  [{"t":"静态字段与泛型","task":"<pre class=\"code\">class Hisob&lt;T&gt; { static int soni = 0; Hisob() { soni++; } }\n// main:\nnew Hisob&lt;String&gt;(); new Hisob&lt;Integer&gt;(); new Hisob&lt;Double&gt;();\nSystem.out.println(Hisob.soni);</pre>","predict":{"q":"Natija?","o":["1","3","每种类型各自独立：1 1 1","编译错误"],"a":1},"result":"<code>3</code>","why":"类型擦除：所有 Hisob&lt;…&gt; 在运行时都是同一个 Hisob 类，静态字段也只有一个。"},
+   {"t":"泛型方法与类型推断","task":"<pre class=\"code\">static &lt;T&gt; T birinchi(T a, T b) { return a; }\n// main:\nvar x = birinchi(\"olma\", 5);\nSystem.out.println(x);</pre>","predict":{"q":"能否编译，输出什么？","o":["错误：String 和 Integer 不是同一类型","Ha: olma","Ha: 5","Ha: null"],"a":1},"result":"<code>olma</code>","why":"编译器为 T 推断出适合两个实参的公共类型（接近 Object 的“交叉”类型）。泛型方法非常灵活 —— 有时甚至过于灵活。"},
+   {"t":"原始类型（raw type）警告","task":"<pre class=\"code\">Sumka s = new Sumka(3);     // 没有 &lt;&gt;！\ns.qosh(\"Qilich\");\ns.qosh(42);\nSystem.out.println(s.hajm());</pre>","predict":{"q":"会发生什么？","o":["编译错误","2 —— 但 javac 会发出 “unchecked” 警告","运行时出现 ClassCastException","0"],"a":1},"result":"<code>2</code> 以及 “Note: Main.java uses unchecked or unsafe operations.”","why":"原始（raw）类型会关闭泛型：编译器放弃类型检查，只给出警告。新代码中不要使用原始类型。"},
+   {"t":"边界与方法","task":"<pre class=\"code\">class Quti&lt;T&gt; {\n    T ichi;\n    int uzunlik() { return ichi.length(); }\n}</pre>","predict":{"q":"这个类能编译吗？","o":["Ha","不能：T 没有已知的 length() 方法","仅当是 Quti&lt;String&gt; 时","可以，但会有警告"],"a":1},"result":"<b>error: cannot find symbol</b> (method length())","why":"对于无边界的 T，编译器只知道 Object 的方法。解决办法：<code>class Quti&lt;T extends CharSequence&gt;</code>。"}]
   </script></div>
 </section>
 
@@ -1606,11 +1606,11 @@ for x in input().split():
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在通用类中存储元素的最佳选择？","o":["<code>private final List&lt;T&gt; ichi = new ArrayList&lt;&gt;();</code>","<code>private T[] ichi = new T[10];</code>","<code>private Object[] ichi;</code> va har joyda cast","<code>private List ichi;</code> (raw)"],"a":0,"e":"Generik massiv yaratib bo‘lmaydi; raw tur va Object[] tur xavfsizligini yo‘qotadi."},
-   {"q":"<code>class Xazina&lt;T extends Buyum&gt;</code> 哪个地方可以打电话？","o":["<code>t.narx()</code> (Buyum metodi)","<code>t.kuch</code> (faqat Qilich maydoni)","<code>new T()</code>","<code>T.class</code>"],"a":0,"e":"编译器只知道 T 的边界."},
-   {"q":"<code>record Juftlik&lt;K, V&gt;(K kalit, V qiymat)</code> uchun <code>new Juftlik&lt;&gt;(\"A\", 1).toString()</code>?","o":["Juftlik[kalit=A, qiymat=1]","(A, 1)","Juftlik@1b6d3586","A=1"],"a":0,"e":"Record’ning avtomatik toString formati: Nom[komponent=qiymat, ...]."},
-   {"q":"static 是一个通用的方法，它可以使用类的 T 值吗？","o":["没有  它会声明其类型参数","是，始终如此","只有当T被限制时","Faqat record’larda"],"a":0,"e":"Sinfning T si obyektga bog‘liq; static kontekstda u yo‘q."},
-   {"q":"在Python中 <code>T extends Buyum</code> 如何理解这个问题？","o":["<code>T = TypeVar(\"T\", bound=Buyum)</code>","<code>T = TypeVar(\"T\", Buyum)</code>","<code>class T(Buyum): ...</code>","<code>T: Buyum = TypeVar()</code>"],"a":0,"e":"bound= — yuqori chegara. TypeVar(\"T\", A, B) esa «faqat A yoki B» degan cheklov."}]
+  [{"q":"在泛型类内部存储元素，最合适的选择是什么？","o":["<code>private final List&lt;T&gt; ichi = new ArrayList&lt;&gt;();</code>","<code>private T[] ichi = new T[10];</code>","<code>private Object[] ichi;</code> 并处处强制转换","<code>private List ichi;</code> (raw)"],"a":0,"e":"无法创建泛型数组；原始类型和 Object[] 会丧失类型安全。"},
+   {"q":"在 <code>class Xazina&lt;T extends Buyum&gt;</code> 内部，哪个调用可行？","o":["<code>t.narx()</code> (Buyum metodi)","<code>t.kuch</code>（仅 Qilich 有的字段）","<code>new T()</code>","<code>T.class</code>"],"a":0,"e":"编译器对 T 只知道它的边界 —— Buyum。"},
+   {"q":"对于 <code>record Juftlik&lt;K, V&gt;(K kalit, V qiymat)</code>，<code>new Juftlik&lt;&gt;(\"A\", 1).toString()</code> 的结果是什么？","o":["Juftlik[kalit=A, qiymat=1]","(A, 1)","Juftlik@1b6d3586","A=1"],"a":0,"e":"record 自动生成的 toString 格式：名称[组件=值, ...]。"},
+   {"q":"静态泛型方法能使用类的 T 吗？","o":["不能 —— 它声明自己的类型参数","是，始终如此","仅当 T 有边界时","仅在 record 中"],"a":0,"e":"类的 T 依赖于对象；在静态上下文中它不存在。"},
+   {"q":"<code>T extends Buyum</code> 在 Python 中的对应是什么？","o":["<code>T = TypeVar(\"T\", bound=Buyum)</code>","<code>T = TypeVar(\"T\", Buyum)</code>","<code>class T(Buyum): ...</code>","<code>T: Buyum = TypeVar()</code>"],"a":0,"e":"bound= 表示上界。而 TypeVar(\"T\", A, B) 是“只能是 A 或 B”的约束。"}]
   </script></div>
 </section>
 
@@ -1632,18 +1632,18 @@ for x in input().split():
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“Generic Programming 练习”</b>（4 学时）。用 Java 从零编写你所分到题目的泛型类：至少一个类型参数要有上界，类中至少 4 个方法和一个泛型方法；在 <code>main</code> 中用两种不同的类型实参使用它，并展示类型实参错误时 javac 报什么错。用 Python 的 <code>TypeVar</code>/<code>Generic</code> 编写同样的类。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["<code>Inventar&lt;T extends Buyum&gt;</code>最重量，最重的物品，按类型进行过.",
-   "<code>Reyting&lt;T extends Comparable&lt;T&gt;&gt;</code>总和，顶数N，位置号码，底数.",
-   "<code>Statistika&lt;N extends Number&gt;</code>: o‘rtacha, mediana, min, max; Integer va Double bilan.",
+  ["<code>Inventar&lt;T extends Buyum&gt;</code>：最大重量、最重的物品、按类型筛选。",
+   "<code>Reyting&lt;T extends Comparable&lt;T&gt;&gt;</code>：添加、前 N 名、名次、最低值。",
+   "<code>Statistika&lt;N extends Number&gt;</code>：平均值、中位数、最小值、最大值；用于 Integer 和 Double。",
    "<code>UchlikRekord&lt;A, B, C&gt;</code> (record): birinchi, ikkinchi, uchinchi; generik <code>almashtir</code> metodlari.",
-   "<code>Navbat&lt;T&gt;</code> （带式缓冲区，容量）：加法，减法，整数，空值.",
-   "<code>Kesh&lt;K, V&gt;</code>： 容量 LRU，成功/失败的统计.",
-   "<code>Graf&lt;T&gt;</code>接下来我们将会看到一个比较简单的方法：加结，加边，邻居，BFS序列.",
-   "<code>Daraxt&lt;T extends Comparable&lt;T&gt;&gt;</code>搜索，顺序和高度.",
-   "<code>Hisoblagich&lt;T&gt;</code>元素的频率，最常见的一种，总数.",
-   "<code>Matritsa&lt;N extends Number&gt;</code>： 列/行和转位 （List&lt;一个列表&lt;N&gt;&gt;).",
-   "<code>Tarix&lt;T&gt;</code>： undo/redo （两个steck），当前状态",
-   "<code>Katalog&lt;T extends Mahsulot&gt;</code>按价格范围搜索，最便宜的价格，按类别分组."]
+   "<code>Navbat&lt;T&gt;</code>（有容量限制的环形缓冲区）：添加、取出、占用情况、是否为空。",
+   "<code>Kesh&lt;K, V&gt;</code>：有容量限制的 LRU、命中/未命中统计。",
+   "<code>Graf&lt;T&gt;</code>：添加节点、添加边、邻接点、BFS 顺序。",
+   "<code>Daraxt&lt;T extends Comparable&lt;T&gt;&gt;</code>：插入、查找、中序遍历、高度。",
+   "<code>Hisoblagich&lt;T&gt;</code>：元素频率、出现最多的元素、总数。",
+   "<code>Matritsa&lt;N extends Number&gt;</code>：行/列求和、转置（List&lt;List&lt;N&gt;&gt;）。",
+   "<code>Tarix&lt;T&gt;</code>：撤销/重做（两个栈）、当前状态。",
+   "<code>Katalog&lt;T extends Mahsulot&gt;</code>：按价格区间查找、最便宜的商品、按类别分组。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1840,7 +1840,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1854,7 +1854,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1986,7 +1986,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

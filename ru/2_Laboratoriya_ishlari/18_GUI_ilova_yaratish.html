@@ -703,14 +703,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"JFrame","d":"Sarlavha, ramka va yopish tugmasiga ega asosiy oyna. Ichidagi tarkib <code>getContentPane()</code> konteynerida."},
-   {"t":"JPanel","d":"Komponentlarni guruhlash uchun «ko‘rinmas» konteyner; o‘z joylashuv menejeriga ega bo‘ladi."},
-   {"t":"JTextField / JCheckBox","d":"Bir qatorli matn maydoni (<code>getText()</code>) va belgilash katagi (<code>isSelected()</code>)."},
-   {"t":"JOptionPane","d":"Диалоги готовые: <code>showMessageDialog</code> (сообщение), <code>showConfirmDialog</code> (да/нет), <code>showInputDialog</code> (ввод)."},
-   {"t":"JList + DefaultListModel","d":"Компонент списка и его наблюдаемая модель: когда элемент добавляется в модель, JList перерисует себя (Observer)."},
-   {"t":"MVC","d":"Model — ma’lumot va qoidalar; View — ko‘rinish; Controller — foydalanuvchi harakatini modelga yetkazuvchi qism. Swing’da View va Controller ko‘pincha bitta sinfda."},
-   {"t":"invokeLater","d":"<code>SwingUtilities.invokeLater(...)</code> — kodni EDT (UI oqimi)da bajarish. Oyna doim shu orqali yaratiladi."},
-   {"t":"tkinter","d":"Python’ning standart GUI kutubxonasi: <code>Tk</code> (oyna), <code>Label</code>, <code>Entry</code>, <code>Button(command=...)</code>, <code>grid()</code>/<code>pack()</code>."}
+   {"t":"JFrame","d":"Главное окно с заголовком, рамкой и кнопкой закрытия. Содержимое — в контейнере <code>getContentPane()</code>."},
+   {"t":"JPanel","d":"«Невидимый» контейнер для группировки компонентов; имеет собственный менеджер компоновки."},
+   {"t":"JTextField / JCheckBox","d":"Однострочное текстовое поле (<code>getText()</code>) и флажок (<code>isSelected()</code>)."},
+   {"t":"JOptionPane","d":"Готовые диалоговые окна: <code>showMessageDialog</code> (сообщение), <code>showConfirmDialog</code> (да/нет), <code>showInputDialog</code> (ввод)."},
+   {"t":"JList + DefaultListModel","d":"Компонент списка и его наблюдаемая модель: при добавлении элемента в модель JList сам перерисовывается (Observer)."},
+   {"t":"MVC","d":"Model — данные и правила; View — представление; Controller — часть, передающая действия пользователя модели. В Swing View и Controller часто в одном классе."},
+   {"t":"invokeLater","d":"<code>SwingUtilities.invokeLater(...)</code> — выполнение кода в EDT (UI-потоке). Окно всегда создают через него."},
+   {"t":"tkinter","d":"Стандартная GUI-библиотека Python: <code>Tk</code> (окно), <code>Label</code>, <code>Entry</code>, <code>Button(command=...)</code>, <code>grid()</code>/<code>pack()</code>."}
   ]
   </script></div>
 </section>
@@ -875,10 +875,10 @@ Xato: Ball 0..100 bo'lishi kerak</pre></div></div>
     function oyna(t,m,ogoh){ w.querySelector('.a18-dt').textContent=t; w.querySelector('.a18-dm').textContent=m; w.querySelector('.a18-di').className='ic a18-di'+(ogoh?' w':''); dlg.style.display='flex'; }
     function hisobla(){
       var bs=w.querySelector('.a18-b').value.trim(), zs=w.querySelector('.a18-z').value.trim();
-      if(!/^-?\d+$/.test(bs)||!/^-?\d+$/.test(zs)){ oyna('Ошибка','Введите только целое число!',false); return; }
+      if(!/^-?\d+$/.test(bs)||!/^-?\d+$/.test(zs)){ oyna('Ошибка','Вводите только целое число!',false); return; }
       var b=parseInt(bs,10), z=parseInt(zs,10), f=w.querySelector('.a18-f').checked;
-      if(b<0||b>100){ oyna('Предупреждение','Ball 0..100 bo\'lishi kerak',true); return; }
-      if(z<=0){ oyna('Предупреждение','Bazaviy summa musbat bo\'lishi kerak',true); return; }
+      if(b<0||b>100){ oyna('Предупреждение','Балл должен быть 0..100',true); return; }
+      if(z<=0){ oyna('Предупреждение','Базовая сумма должна быть положительной',true); return; }
       var s=0; if(b>=71){ s=z; if(b>=86) s+=Math.floor(z*20/100); if(f) s+=Math.floor(z*10/100); }
       w.querySelector('.a18-r').textContent = s===0?'Stipendiya tayinlanmaydi':'Stipendiya: '+s+' so\'m';
     }
@@ -937,7 +937,7 @@ Xato: Ball 0..100 bo'lishi kerak</pre></div></div>
   <script>
   (function(){
     var w=document.getElementById('a18-w2'); if(!w) return;
-    var model=['Java 17 o‘rnatish','Направление отчета на 16-й день'], sel=-1;
+    var model=['Установить Java 17','Отправить отчёт по лабораторной 16'], sel=-1;
     function chiz(){ var L=w.querySelector('.a18-l'); L.innerHTML=''; model.forEach(function(t,i){ var d=document.createElement('div'); d.textContent=t; if(i===sel) d.className='sel'; d.addEventListener('click',function(){ sel=i; chiz(); }); L.appendChild(d); }); }
     function qosh(){ var inp=w.querySelector('.a18-t'), t=inp.value.trim(); if(t){ model.push(t); inp.value=''; chiz(); } }
     w.querySelector('.a18-q').addEventListener('click',qosh);
@@ -973,7 +973,7 @@ Xato: Ball 0..100 bo'lishi kerak</pre></div></div>
   <script>
   (function(){
     var w=document.getElementById('a18-q'); if(!w) return;
-    var K=[{k:'JLabel',m:'Ism:'},{k:'JTextField',m:''},{k:'JLabel',m:'Telefon:'},{k:'JTextField',m:'+998'},{k:'JCheckBox',m:'Shartlarga roziman'},{k:'JButton',m:'Yuborish'}];
+    var K=[{k:'JLabel',m:'Имя:'},{k:'JTextField',m:''},{k:'JLabel',m:'Telefon:'},{k:'JTextField',m:'+998'},{k:'JCheckBox',m:'Shartlarga roziman'},{k:'JButton',m:'Отправить'}];
     function q(s){ return '"'+String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'; }
     function chiz(){
       var lay=w.querySelector('.a18-lay').value, sar=w.querySelector('.a18-sar').value||'Окно', pv=w.querySelector('.a18-pv');
@@ -998,7 +998,7 @@ Xato: Ball 0..100 bo'lishi kerak</pre></div></div>
         (L?'        panel.setLayout('+L+');\n':'        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));\n')+
         '        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));\n\n'+satr.join('\n')+'\n\n        oyna.setContentPane(panel);\n        oyna.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);\n        oyna.pack();\n        oyna.setLocationRelativeTo(null);\n        oyna.setVisible(true);\n    }\n}';
       w.querySelector('.a18-kod').textContent=kod;
-      w.querySelector('.a18-iz').textContent='Komponentlar: '+K.length+(lay==='grid'?' · GridLayout(0, 2): qatorlar soni avtomatik, har qatorda 2 ta katak — «yozuv + maydon» juftliklari uchun qulay.':lay==='flow'?' · FlowLayout: компоненты текут по ряду.':' · BoxLayout: один столбец.');
+      w.querySelector('.a18-iz').textContent='Компоненты: '+K.length+(lay==='grid'?' · GridLayout(0, 2): число строк автоматическое, по 2 ячейки в строке — удобно для пар «подпись + поле».':lay==='flow'?' · FlowLayout: компоненты располагаются потоком по строкам.':' · BoxLayout: один столбец.');
     }
     w.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click',function(){ var k=b.getAttribute('data-k');
       if(k==='del') K.pop(); else if(k==='clr') K=[]; else if(K.length<14) K.push({k:k,m:w.querySelector('.a18-mt').value});
@@ -1055,10 +1055,10 @@ oyna.mainloop()
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Catch tartibi","task":"<p><code>hisobla()</code> da catch bloklari almashtirildi: avval <code>catch (IllegalArgumentException ex)</code>, keyin <code>catch (NumberFormatException ex)</code>.</p>","predict":{"q":"Nima bo‘ladi?","o":["Все работает как обычно","Ошибка компиляции: второй catch недоступен","Только предупреждение, работает","Runtime’da xato"],"a":1},"result":"<code>error: exception NumberFormatException has already been caught</code>","why":"NumberFormatException — IllegalArgumentException’ning vorisi; birinchi catch uni ham ushlaydi, ikkinchisiga hech qachon navbat kelmaydi — Java buni xato deb hisoblaydi.","more":"Правило: блоки catch записываются от более конкретного (наследника) вида к общему."},
-   {"t":"Порядок заполнения GridLayout","task":"<p><code>new GridLayout(3, 2)</code> panelga 6 ta komponent qo‘shildi: L1, M1, L2, M2, C, B.</p>","predict":{"q":"Какой компонент в строке 1 из ряда 2?","o":["L2","M1","C","B"],"a":0},"result":"<b>L2</b>","why":"GridLayout заполняет ячейки рядами, слева направо: (L1 M1) (L2 M2) (C B).","more":"Для этого достаточно последовательно сложить пары письмо + поле."},
-   {"t":"pack() va setVisible()","task":"<p>Konstruktorda <code>oyna.pack()</code> o‘rniga hech narsa yozilmadi va o‘lcham ham berilmadi.</p>","predict":{"q":"Как выглядит зеркало?","o":["Normal","Очень маленький (практически только заголовок)","Butun ekranga","Umuman ko‘rinmaydi"],"a":1},"result":"Небольшое окно преобразования","why":"JFrame boshlang‘ich o‘lchami 0×0; o‘lcham <code>pack()</code> yoki <code>setSize()</code> bilan beriladi.","more":"<code>pack()</code> komponentlarning afzal o‘lchamini hisoblaydi — ko‘pincha eng yaxshi tanlov."},
-   {"t":"DefaultListModel","task":"<p>Vazifalar ilovasida <code>model.addElement(t)</code> dan keyin <code>royxat.repaint()</code> chaqirilmadi.</p>","predict":{"q":"Появится ли новая задача в списке?","o":["Нет, требуется перерисование","Да, модель автоматически уведомляет JList","Только при увеличении окна","Только при нажатии клавиши Enter"],"a":1},"result":"Да, сразу видно.","why":"DefaultListModel Subject, JList его слушатель (ListDataListener). наблюдатель работает автоматически.","more":"Если бы вы хранили свои данные в простом ArrayList, вам пришлось бы решать это самостоятельно."}]
+  [{"t":"Порядок catch","task":"<p><code>hisobla()</code> da catch bloklari almashtirildi: avval <code>catch (IllegalArgumentException ex)</code>, keyin <code>catch (NumberFormatException ex)</code>.</p>","predict":{"q":"Что произойдёт?","o":["Всё работает как прежде","Ошибка компиляции: второй catch недостижим","Появится только предупреждение, работает","Ошибка в runtime"],"a":1},"result":"<code>error: exception NumberFormatException has already been caught</code>","why":"NumberFormatException — наследник IllegalArgumentException; первый catch ловит и его, до второго очередь не дойдёт никогда — Java считает это ошибкой.","more":"Правило: блоки catch пишутся от более конкретного (наследника) типа к более общему."},
+   {"t":"Порядок заполнения GridLayout","task":"В панель <p><code>new GridLayout(3, 2)</code> добавили 6 компонентов: L1, M1, L2, M2, C, B.</p>","predict":{"q":"Какой компонент в 1-й ячейке 2-й строки?","o":["L2","M1","C","B"],"a":0},"result":"<b>L2</b>","why":"GridLayout заполняет ячейки построчно, слева направо: (L1 M1) (L2 M2) (C B).","more":"Поэтому достаточно добавлять пары «подпись + поле» по очереди."},
+   {"t":"pack() и setVisible()","task":"<p>В конструкторе вместо <code>oyna.pack()</code> ничего не написали и размер тоже не задали.</p>","predict":{"q":"Как будет выглядеть окно?","o":["Normal","Очень маленькое (почти один заголовок)","На весь экран","Вообще не видно"],"a":1},"result":"Крошечное окно-«полоска»","why":"Начальный размер JFrame — 0×0; размер задают через <code>pack()</code> или <code>setSize()</code>.","more":"<code>pack()</code> вычисляет предпочтительный размер компонентов — часто лучший выбор."},
+   {"t":"DefaultListModel","task":"<p>В приложении задач после <code>model.addElement(t)</code> не вызвали <code>royxat.repaint()</code>.</p>","predict":{"q":"Появится ли новая задача в списке?","o":["Нет, нужен repaint","Да, модель сама уведомит JList","Только при увеличении окна","Только при нажатии Enter"],"a":1},"result":"Да, появится сразу.","why":"DefaultListModel — Subject, JList — его слушатель (ListDataListener). Observer работает автоматически.","more":"Если бы вы хранили данные в обычном ArrayList, пришлось бы решать это самим."}]
   </script></div>
 </section>
 
@@ -1528,11 +1528,11 @@ oyna.mainloop()
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Где в приложении Swing должна быть логика вычислений?","o":["В отдельном классе модели","actionPerformed ichida","main() ichida","В конструкторе класса , унаследовавшего JFrame"],"a":0,"e":"Model oynasiz yoziladi va testlanadi; tinglovchi faqat uni chaqiradi."},
-   {"q":"<code>new GridLayout(0, 2)</code> nimani bildiradi?","o":["Количество столбцов 2 , число строк автоматически","0 ошибок в строках","2 строки, столбцы автоматически","Bitta katak"],"a":0,"e":"0 означает, что нужное количество."},
-   {"q":"Matn maydonidagi «abc» ni <code>Integer.parseInt</code> qilganda qaysi istisno chiqadi?","o":["NumberFormatException","NullPointerException","ArithmeticException","ClassCastException"],"a":0,"e":"Он будет задержан, и пользователь будет уведомлен JOptionPane."},
-   {"q":"Что используется для обновления элемента JList при добавлении в него?","o":["DefaultListModel","ArrayList","String[] massiv","JTextArea"],"a":0,"e":"DefaultListModel Наблюдаемая модель (Observer)."},
-   {"q":"правильно привязать функцию к кнопке на клавиатуре?","o":["<code>Button(oyna, text=\"OK\", command=bosildi)</code>","<code>Button(oyna, text=\"OK\", command=bosildi())</code>","<code>Button(oyna, bosildi)</code>","<code>Button.onclick = bosildi</code>"],"a":0,"e":"Функция без скобки сама по себе проходит, вызывается при нажатии."}]
+  [{"q":"Где в Swing-приложении должна быть логика расчётов?","o":["В отдельном классе модели","Внутри actionPerformed","main() ichida","В конструкторе класса, унаследованного от JFrame"],"a":0,"e":"Модель пишется и тестируется без окна; слушатель лишь вызывает её."},
+   {"q":"Что означает <code>new GridLayout(0, 2)</code>?","o":["2 столбца, число строк автоматическое","0 строк — ошибка","2 строки, столбцы автоматически","Одна ячейка"],"a":0,"e":"0 означает «сколько потребуется»."},
+   {"q":"Какое исключение возникнет при <code>Integer.parseInt</code> строки «abc» из текстового поля?","o":["NumberFormatException","NullPointerException","ArithmeticException","ClassCastException"],"a":0,"e":"Его перехватывают и сообщают пользователю через JOptionPane."},
+   {"q":"Что используют, чтобы JList сам обновлялся при добавлении элемента?","o":["DefaultListModel","ArrayList","String[] massiv","JTextArea"],"a":0,"e":"DefaultListModel — наблюдаемая модель (Observer)."},
+   {"q":"Как правильно привязать функцию к кнопке в tkinter?","o":["<code>Button(oyna, text=\"OK\", command=bosildi)</code>","<code>Button(oyna, text=\"OK\", command=bosildi())</code>","<code>Button(oyna, bosildi)</code>","<code>Button.onclick = bosildi</code>"],"a":0,"e":"Без скобок — передаётся сама функция, вызывается при нажатии."}]
   </script></div>
 </section>
 
@@ -1554,7 +1554,7 @@ oyna.mainloop()
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Архитектура MVC»</b> (4 часа). Создайте приложение своего варианта на Java Swing по MVC: <code>Model</code> (логика, без Swing, оповещает наблюдателей), <code>View</code> (окно, подписывается на модель и обновляется само), <code>Controller</code> (слушатели, проверяет ввод). К одной модели должно быть подключено не менее двух разных представлений (например, таблица и метка с суммой). Не менее 3 тестов JUnit для модели.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Xarajatlar daftari: xarajat qo‘shish (summa, toifa); ko‘rinishlar — ro‘yxat va oylik jami.","Talabalar davomati: ism va «keldi/kelmadi»; ko‘rinishlar — ro‘yxat va davomat foizi.","Kafe buyurtmasi: taom tanlash (JCheckBox); ko‘rinishlar — chek va umumiy summa.","Kutubxona: kitob qo‘shish/berish; ko‘rinishlar — katalog (JList) va «bandlar soni».","Qahramon yaratish: kuch/epchillik/aql nuqtalari (JSpinner); ko‘rinishlar — xususiyatlar va «qolgan nuqtalar».","Valyuta ayirboshlagich: summa va valyuta (JComboBox); ko‘rinishlar — natija va amallar tarixi.","To-do ro‘yxati muddatlar bilan; ko‘rinishlar — ro‘yxat va «bugun muddati tugaydiganlar».","Test-viktorina: savol va variantlar (JRadioButton); ko‘rinishlar — savol oynasi va ball paneli.","Mahsulot ombori: kirim/chiqim; ko‘rinishlar — qoldiqlar jadvali (JTable) va kam qolganlar ogohlantirishi.","Sport musobaqasi: natija kiritish; ko‘rinishlar — reyting jadvali va g‘olib yorlig‘i.","Telefon daftarchasi: kontakt qo‘shish/qidirish; ko‘rinishlar — ro‘yxat va topilganlar soni.","Kommunal to‘lov kalkulyatori: elektr, gaz, suv ko‘rsatkichlari; ko‘rinishlar — har biri va jami."]
+  ["Книга расходов: добавление расхода (сумма, категория); представления — список и итог за месяц.","Посещаемость студентов: имя и «был/не был»; представления — список и процент посещаемости.","Заказ в кафе: выбор блюд (JCheckBox); представления — чек и общая сумма.","Библиотека: добавление/выдача книги; представления — каталог (JList) и «число занятых».","Создание героя: очки силы/ловкости/интеллекта (JSpinner); представления — характеристики и «оставшиеся очки».","Конвертер валют: сумма и валюта (JComboBox); представления — результат и история операций.","Список дел со сроками; представления — список и «срок истекает сегодня».","Тест-викторина: вопрос и варианты (JRadioButton); представления — окно вопроса и панель баллов.","Склад товаров: приход/расход; представления — таблица остатков (JTable) и предупреждение о малом запасе.","Спортивное соревнование: ввод результата; представления — рейтинговая таблица и ярлык победителя.","Телефонная книга: добавление/поиск контакта; представления — список и число найденных.","Калькулятор коммунальных платежей: показания электричества, газа, воды; представления — каждый и общий итог."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1897,7 +1897,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

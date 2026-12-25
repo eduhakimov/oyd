@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"abstract class","d":"A class in which an object cannot be created. Fields can have constructor, ready-made and abstract methods."},
-   {"t":"Abstrakt metod","d":"Tanasiz metod: <code>abstract double yuza();</code>. Aniq voris uni albatta amalga oshiradi."},
-   {"t":"Class of concrete","d":"A class in which all abstract methods are implemented, and an object is created."},
-   {"t":"Intermediate abstract class","d":"A class that implemented some of its father's abstract methods, but remained abstract itself."},
-   {"t":"Template method","d":"Ota sinfdagi final metod algoritm qadamlari tartibini belgilaydi; qadamlarning o‘zi abstrakt — vorislar yozadi."},
-   {"t":"Hook method","d":"The silent method in the parent class: if the child wants to override it, he can do so; otherwise does not exist."},
+   {"t":"abstract class","d":"A class from which no objects are created. It may have fields, a constructor, concrete and abstract methods."},
+   {"t":"Abstrakt metod","d":"A method without a body: <code>abstract double yuza();</code>. A concrete subclass must implement it."},
+   {"t":"Concrete class","d":"A class with all abstract methods implemented, whose objects can be created."},
+   {"t":"Intermediate abstract class","d":"A class that implements some of its parent’s abstract methods but remains abstract itself."},
+   {"t":"Template Method","d":"A final method in the parent class fixes the order of the algorithm’s steps; the steps themselves are abstract and written by subclasses."},
+   {"t":"Hook method","d":"A method with a default implementation in the parent class: a subclass overrides it if it wishes, or does not."},
    {"t":"Anonim sinf","d":"Java: nomsiz voris sinfni joyida yaratish: <code>new Shakl() { double yuza() { … } }</code>."},
-   {"t":"ABC, @abstractmethod","d":"Abstract classes and methods in Python. If an abstract method creates a residual class object <code>TypeError</code>."}
+   {"t":"ABC, @abstractmethod","d":"Abstract classes and methods in Python. Creating an object of a class with unimplemented abstract methods gives <code>TypeError</code>."}
   ]
   </script></div>
 </section>
@@ -729,10 +729,10 @@ code{color:var(--accent)}
     <tr><td>Abstrakt getter: <code>abstract int getOyoq();</code></td><td><code>@property</code> + <code>@abstractmethod</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"A class that doesn't have an abstract method can also be declared abstract.","a":true,"e":"For example, a parent class that only holds the shared code but is itself meaningless."},
-   {"s":"The abstract method can be final.","a":false,"e":"The final override is forbidden, and the abstract override must."},
-   {"s":"The successor of an abstract class can also be abstract.","a":true,"e":"Then he might not write his father's abstract methods the responsibility would go to the next successor."},
-   {"s":"In Python, for @abstractmethod to work a class must inherit ABC (or ABCMeta).","a":true,"e":"Otherwise the decorator doesn't prohibit anything."}]
+  [{"s":"A class without abstract methods may also be declared abstract.","a":true,"e":"For example, a parent class that only holds shared code but is meaningless on its own."},
+   {"s":"An abstract method can be final.","a":false,"e":"final forbids overriding; abstract requires it. They contradict each other."},
+   {"s":"A subclass of an abstract class can also be abstract.","a":true,"e":"Then it need not write the parent’s abstract methods — the obligation passes to the next subclass."},
+   {"s":"For @abstractmethod to work in Python, the class must inherit from ABC (or use ABCMeta).","a":true,"e":"Otherwise the decorator forbids nothing."}]
   </script></div>
 </section>
 
@@ -926,26 +926,26 @@ for h in [DavomatHisoboti("KI-24", 25, 22), BaholarHisoboti("KI-24", 86, 71, 93,
       var j=w.querySelector('.a07-j'), p=w.querySelector('.a07-p');
       if(abs){
         j.className='a07-box a07-j bad';
-        j.textContent='✕ Main.java: error: Chiroq is abstract; cannot be instantiated\n\nSinf deklaratsiyasi xatosiz — abstrakt sinf metodlarni yozmasligi mumkin. Lekin endi Chiroq ning ham obyekti yaratilmaydi: majburiyat keyingi vorisga o‘tdi.';
+        j.textContent='✕ Main.java: error: Chiroq is abstract; cannot be instantiated\n\nThe class declaration has no errors — an abstract class may leave methods unwritten. But now no object of Chiroq can be created either: the obligation passed to the next subclass.';
       } else if(yoq.length){
         j.className='a07-box a07-j bad';
-        j.textContent='error: Light is not abstract and does not override abstract method '+yoq[0]+'() in Qurilma\n\n(javac bajarilmagan metodlardan birini nomlaydi; tuzatgach, navbatdagisini aytadi. Hammasi: '+yoq.map(function(m){return m+'()';}).join(', ')+')';
+        j.textContent='✕ error: Chiroq is not abstract and does not override abstract method '+yoq[0]+'() in Qurilma\n\n(javac names one of the unimplemented methods; once fixed, it reports the next one. In total: '+yoq.map(function(m){return m+'()';}).join(', ')+')';
       } else {
         j.className='a07-box a07-j ok';
         j.textContent='✓ Kompilyatsiya muvaffaqiyatli.\nnew Chiroq() — obyekt yaratildi, q.qayta() ishlaydi.';
       }
       if(abs){
         p.className='a07-box a07-p '+(yoq.length?'bad':'ok');
-        p.textContent=yoq.length?pyXato(yoq)+'\n\n(Python’da «abstract class» kalit so‘zi yo‘q: abstraktlik faqat bajarilmagan @abstractmethod’lar bilan aniqlanadi.)':'✓ Obyekt yaratildi.\nPython’da «abstract» belgisi yo‘q — hamma metod yozilgani uchun sinf aniq.';
+        p.textContent=yoq.length?pyXato(yoq)+'\n\n(Python has no “abstract class” keyword: abstractness is determined only by unimplemented @abstractmethods.)':'✓ Object created.\nPython has no “abstract” marker — since all methods are written, the class is concrete.';
       } else if(yoq.length){
-        p.className='a07-box a07-p bad'; p.textContent=pyXato(yoq)+'\n\nE’tibor: xato sinf e’lon qilinganda emas, obyekt yaratilayotganda chiqdi.';
+        p.className='a07-box a07-p bad'; p.textContent=pyXato(yoq)+'\n\nNote: the error appeared not when the class was declared, but when the object was being created.';
       } else {
         p.className='a07-box a07-p ok'; p.textContent='✓ Chiroq() — obyekt yaratildi.';
       }
     }
     function pyXato(yoq){
       var s=yoq.slice().sort();
-      return "TypeError: Can't instantiate abstract class Light without an implementation for abstract method"+(s.length>1?'s ':' ')+s.map(function(m){return "'"+m+"'";}).join(', ');
+      return "✕ TypeError: Can't instantiate abstract class Chiroq without an implementation for abstract method"+(s.length>1?'s ':' ')+s.map(function(m){return "'"+m+"'";}).join(', ');
     }
     w.querySelectorAll('input').forEach(function(c){ c.addEventListener('change',yangila); });
     yangila();
@@ -954,15 +954,15 @@ for h in [DavomatHisoboti("KI-24", 25, 22), BaholarHisoboti("KI-24", 86, 71, 93,
 
   <h3>Trial exercises: what will the compiler say?</h3>
   <div class="w-trials" data-title="Java: output or error?"><script type="application/json">
-  [{"t":"abstract + final","task":"<pre class=\"code\">abstract class Shakl {\n  abstract final double yuza();\n}</pre>","predict":{"q":"Natija?","o":["Kompilyatsiya xatosi","Muvaffaqiyatli","Faqat ogohlantirish","Error during runtime"],"a":0},"result":"<b>error: illegal combination of modifiers: abstract and final</b>","why":"abstract Let the heirs write it, final No one else can rewrite it.","more":"Similarly , abstract + private (does not inherit), abstract + static (does not override the static method)."},
-   {"t":"Anonim voris","task":"<pre class=\"code\">abstract class Shakl {\n  abstract double yuza();\n}\n// main:\nShakl s = new Shakl() {\n  @Override double yuza() { return 2.5; }\n};\nSystem.out.println(s.yuza());</pre>","predict":{"q":"Nima bo‘ladi?","o":["2.5 chiqadi","Compilation error: Form is abstract","0.0","Error during runtime"],"a":0},"result":"<code>2.5</code>","why":"Bu abstrakt sinf obyekti emas: <code>new Shakl() { … }</code> joyida nomsiz voris sinf yaratadi va uning obyektini qaytaradi.","more":"Bir martalik implementatsiyalar uchun qulay; Java 8+ da bitta abstrakt metodli interfeyslar uchun lambda yanada qisqa (13-laboratoriya)."},
-   {"t":"Konstruktordagi xabar","task":"<pre class=\"code\">abstract class Hisob {\n  Hisob() { System.out.print(\"H \"); }\n}\nclass Karta extends Hisob {\n  Karta() { System.out.print(\"K \"); }\n}\n// main:\nnew Karta();\nnew Karta();</pre>","predict":{"q":"What is shown on the screen?","o":["H K H K","K K","H H K K","Compilation error: abstract class does not have constructor"],"a":0},"result":"<code>H K H K </code>","why":"Abstrakt sinf konstruktori har bir voris obyekt yaratilganda super() orqali ishlaydi.","more":"An abstract class has no object, but it does have a constructor which is not contradictory."},
-   {"t":"Intermediate abstract class","task":"<pre class=\"code\">abstract class Transport {\n  abstract String nom();\n  abstract int narx(int km);\n}\nabstract class YerUsti extends Transport {\n  @Override int narx(int km) { return 2000; }\n}\nclass Avtobus extends YerUsti {\n  @Override String nom() { return \"Avtobus\"; }\n}\n// main:\nTransport t = new Avtobus();\nSystem.out.println(t.nom() + \" \" + t.narx(5));</pre>","predict":{"q":"Natija?","o":["Avtobus 2000","Kompilyatsiya xatosi: YerUsti nom() ni yozmagan","Kompilyatsiya xatosi: Avtobus narx() ni yozmagan","null 2000"],"a":0},"result":"<code>Avtobus 2000</code>","why":"YerUsti abstrakt — u nom() ni yozmasligi mumkin. Avtobus aniq sinf: nom() ni o‘zi yozdi, narx() esa YerUsti’dan meros. Barcha va’dalar bajarildi.","more":"These intermediate classes distribute the shared code in stages."}]
+  [{"t":"abstract + final","task":"<pre class=\"code\">abstract class Shakl {\n  abstract final double yuza();\n}</pre>","predict":{"q":"Natija?","o":["Compile error","Muvaffaqiyatli","Only a warning","An error at run time"],"a":0},"result":"<b>error: illegal combination of modifiers: abstract and final</b>","why":"abstract means “subclasses must write it”, final means “nobody may rewrite it”. The two together make no sense.","more":"Likewise: abstract + private (the subclass cannot see it), abstract + static (a static method is not overridden)."},
+   {"t":"Anonim voris","task":"<pre class=\"code\">abstract class Shakl {\n  abstract double yuza();\n}\n// main:\nShakl s = new Shakl() {\n  @Override double yuza() { return 2.5; }\n};\nSystem.out.println(s.yuza());</pre>","predict":{"q":"What happens?","o":["2.5 is printed","Compile error: Shakl is abstract","0.0","An error at run time"],"a":0},"result":"<code>2.5</code>","why":"Bu abstrakt sinf obyekti emas: <code>new Shakl() { … }</code> joyida nomsiz voris sinf yaratadi va uning obyektini qaytaradi.","more":"Handy for one-off implementations; since Java 8, a lambda is even shorter for interfaces with a single abstract method (Lab 13)."},
+   {"t":"Konstruktordagi xabar","task":"<pre class=\"code\">abstract class Hisob {\n  Hisob() { System.out.print(\"H \"); }\n}\nclass Karta extends Hisob {\n  Karta() { System.out.print(\"K \"); }\n}\n// main:\nnew Karta();\nnew Karta();</pre>","predict":{"q":"What is shown on the screen?","o":["H K H K","K K","H H K K","Compile error: an abstract class cannot have a constructor"],"a":0},"result":"<code>H K H K </code>","why":"The abstract class constructor runs via super() every time a subclass object is created.","more":"An abstract class has no objects but does have a constructor — this is not a contradiction."},
+   {"t":"Intermediate abstract class","task":"<pre class=\"code\">abstract class Transport {\n  abstract String nom();\n  abstract int narx(int km);\n}\nabstract class YerUsti extends Transport {\n  @Override int narx(int km) { return 2000; }\n}\nclass Avtobus extends YerUsti {\n  @Override String nom() { return \"Avtobus\"; }\n}\n// main:\nTransport t = new Avtobus();\nSystem.out.println(t.nom() + \" \" + t.narx(5));</pre>","predict":{"q":"Natija?","o":["Avtobus 2000","Kompilyatsiya xatosi: YerUsti nom() ni yozmagan","Kompilyatsiya xatosi: Avtobus narx() ni yozmagan","null 2000"],"a":0},"result":"<code>Avtobus 2000</code>","why":"YerUsti is abstract — it need not write nom(). Avtobus is a concrete class: it wrote nom() itself and inherits narx() from YerUsti. All promises are fulfilled.","more":"Such intermediate classes distribute shared code level by level."}]
   </script></div>
 
   <h3>Put the hierarchy in order</h3>
   <div class="w-order" data-title="Adding a new report type" data-desc="Steps for adding StipendiyaHisoboti to the system. Put them in the correct order."><script type="application/json">
-  ["class ScholarshipReport extends Declare as a report","Konstruktor yozing va birinchi qatorda super(guruh) ni chaqiring","Abstrakt nom() va tana() metodlarini @Override bilan amalga oshiring","Kerak bo‘lsa, imzo() ilmog‘ini override qiling","Compile: no errors if all abstract methods are written","Add a new object to the report[] array The cycle in Main remains unchanged"]
+  ["Declare class StipendiyaHisoboti extends Hisobot","Write a constructor and call super(guruh) on the first line","Implement the abstract nom() and tana() methods with @Override","If needed, override the imzo() hook","Compile: if all abstract methods are written, there are no errors","Add the new object to the Hisobot[] array — the loop in Main does not change"]
   </script></div>
 </section>
 
@@ -1665,11 +1665,11 @@ except TypeError:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"In the example Template Method, how is a template method usually declared in Java?","o":["public final","abstract","private static","protected abstract"],"a":0,"e":"final — vorislar algoritm tartibini buzolmasin; qadamlar esa abstrakt."},
-   {"q":"What is the hook method?","o":["Optionally overridden method, implemented on the shell","Method that must be overridden","private auxiliary method","Konstruktor"],"a":0,"e":"Masalan, imzo() → «Dekanat»; kerak bo‘lsa voris o‘zgartiradi."},
-   {"q":"<code>abstract class YerUsti extends Transport</code> otasining abstrakt <code>nom()</code> metodini yozmasa?","o":["No error liability passes to the next direct heir","Kompilyatsiya xatosi","nom() avtomatik null qaytaradi","Error during runtime"],"a":0,"e":"An abstract class doesn't have to deliver everything it promises."},
-   {"q":"How do you declare an abstract property in Python?","o":["Under the @ property , use the following:","@ property under the abstractmethod","faqat @abstractproperty (3.3+ da tavsiya etiladi)","@property(abstract=True)"],"a":0,"e":"@abstractproperty 3.3 dan eskirgan; to‘g‘ri tartib — avval @property, so‘ng @abstractmethod."},
-   {"q":"<code>new Shakl() { double yuza() { return 1; } }</code> (Shakl abstrakt) nima?","o":["An anonymous successor class object is a compilation","Kompilyatsiya xatosi","The shape object itself","Lambda ifoda"],"a":0,"e":"An unnamed heir apparent created in situ."}]
+  [{"q":"In the Template Method pattern, how is the template method usually declared in Java?","o":["public final","abstract","private static","protected abstract"],"a":0,"e":"final — so subclasses cannot break the algorithm’s order; the steps are abstract."},
+   {"q":"What is a hook method?","o":["A method with a default implementation that may optionally be overridden","A method that must be overridden","A private helper method","Konstruktor"],"a":0,"e":"For example, imzo() → “Dekanat”; a subclass changes it if needed."},
+   {"q":"What if <code>abstract class YerUsti extends Transport</code> does not write its parent’s abstract <code>nom()</code> method?","o":["No error — the obligation passes to the next concrete subclass","Compile error","nom() automatically returns null","An error at run time"],"a":0,"e":"An abstract class is not obliged to fulfil all promises."},
+   {"q":"How is an abstract property declared in Python?","o":["@abstractmethod under @property","@property under @abstractmethod","only @abstractproperty (recommended since 3.3)","@property(abstract=True)"],"a":0,"e":"@abstractproperty has been deprecated since 3.3; the correct order is @property first, then @abstractmethod."},
+   {"q":"<code>new Shakl() { double yuza() { return 1; } }</code> (Shakl abstrakt) nima?","o":["An anonymous subclass object — it compiles","Compile error","An object of Shakl itself","Lambda ifoda"],"a":0,"e":"A nameless concrete subclass created on the spot."}]
   </script></div>
 </section>
 
@@ -1691,7 +1691,7 @@ except TypeError:
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Examples of abstract classes”</b> (4 hours). Following your variant, write a small system in Java based on an abstract class. Requirements: (1) the abstract class has a constructor, at least 1 field, at least 2 abstract methods and 1 hook; (2) a <code>public final</code> template method (Template Method); (3) at least 3 concrete subclasses and 1 intermediate abstract class; (4) use through an array of the abstract type in <code>main</code>; (5) one anonymous subclass. Write the same system in Python with <code>ABC</code> and show the result of trying to create an object of the abstract class.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Hisobot generatori: abstract Hujjat (sarlavha/tana/imzo); Ariza, Buyruq, Malumotnoma; oraliq: RasmiyHujjat.","To‘lov: abstract Tolov (tekshir/bajar/chek shabloni); KartaTolov, NaqdTolov, QRTolov; oraliq: ElektronTolov.","O‘yin darajasi: abstract Daraja (yukla/oyna/yakunla); OrmonDarajasi, GorDarajasi, BossDarajasi; oraliq: OchiqDaraja.","Imtihon: abstract Imtihon (savollar/baholash/natija); Test, Yozma, Ogzaki; oraliq: KompyuterdaImtihon.","Buyurtma: abstract Buyurtma (yigish/qadoqlash/yetkazish); Pitsa, Kitob, Gul; oraliq: TezBuzuladigan.","Ma’lumot eksporti: abstract Eksport (sarlavha/qator/yakun); CSV, JSON, HTML; oraliq: MatnliEksport.","Bildirishnoma: abstract Xabarnoma (formatla/yubor/log); SMS, Email, Push; oraliq: InternetXabarnoma.","Transport safari: abstract Safar (chipta/yolga chiq/yetib kel); Poyezd, Avtobus, Samolyot; oraliq: YerUstiSafar.","Ovqat retsepti: abstract Retsept (tayyorlash/pishirish/suzish); Osh, Manti, Salat; oraliq: IssiqTaom.","Sport mashg‘uloti: abstract Mashgulot (isinish/asosiy/sovish); Yugurish, Suzish, Kurash; oraliq: KardioMashgulot.","Ma’lumotlar bazasi ulanishi: abstract Ulanish (och/sorov/yop); SQLite, PostgreSQL, MySQL; oraliq: TarmoqUlanishi.","Kutubxona xizmati: abstract Xizmat (royxat/berish/qaytarish); KitobBerish, ElektronKitob, Audiokitob; oraliq: FizikXizmat."]
+  ["Hisobot generatori: abstract Hujjat (sarlavha/tana/imzo); Ariza, Buyruq, Malumotnoma; oraliq: RasmiyHujjat.","Payment: abstract Tolov (check/execute/receipt template); KartaTolov, NaqdTolov, QRTolov; intermediate: ElektronTolov.","Game level: abstract Daraja (load/play/finish); OrmonDarajasi, GorDarajasi, BossDarajasi; intermediate: OchiqDaraja.","Exam: abstract Imtihon (questions/grading/result); Test, Yozma, Ogzaki; intermediate: KompyuterdaImtihon.","Order: abstract Buyurtma (assemble/pack/deliver); Pitsa, Kitob, Gul; intermediate: TezBuzuladigan.","Data export: abstract Eksport (header/row/footer); CSV, JSON, HTML; intermediate: MatnliEksport.","Bildirishnoma: abstract Xabarnoma (formatla/yubor/log); SMS, Email, Push; oraliq: InternetXabarnoma.","Transport safari: abstract Safar (chipta/yolga chiq/yetib kel); Poyezd, Avtobus, Samolyot; oraliq: YerUstiSafar.","Recipe: abstract Retsept (prepare/cook/serve); Osh, Manti, Salat; intermediate: IssiqTaom.","Sports training: abstract Mashgulot (warm-up/main part/cool-down); Yugurish, Suzish, Kurash; intermediate: KardioMashgulot.","Database connection: abstract Ulanish (open/query/close); SQLite, PostgreSQL, MySQL; intermediate: TarmoqUlanishi.","Library service: abstract Xizmat (register/issue/return); KitobBerish, ElektronKitob, Audiokitob; intermediate: FizikXizmat."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -2034,7 +2034,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

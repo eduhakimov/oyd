@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Vorislik (inheritance)","d":"Yangi sinf mavjud sinfning maydon va metodlarini o‘zlashtirib olishi. Java: <code>class B extends A</code>, Python: <code>class B(A)</code>."},
-   {"t":"The parent class (superclass, base class)","d":"In Java, it's called a superclass, and in C#, it's called base class. <code>Qahramon</code>."},
-   {"t":"Successor class (subclass, derived class)","d":"Inheriting class: <code>Jangchi extends Qahramon</code>. Everything in the parent class plus its additions."},
-   {"t":"Sinflar ierarxiyasi","d":"A tree made up of ota origin connections between classes. <code>Object</code>."},
-   {"t":"«is-a» munosabati","d":"Warrior is Hero . Inheritance only applies when that statement makes sense."},
-   {"t":"The relationship between has-a (composition)","d":"A character has an Inventory. One object stores another as a field, not inheritance."},
-   {"t":"Override (rewrite)","d":"Rewrite the parent method in a successor class with the same name and parameters."},
-   {"t":"@Override","d":"Java annotation: this method rewrites the parent method. If there is an error in the name, the compiler immediately returns an error."},
-   {"t":"super / base","d":"Ota sinfga murojaat: <code>super(...)</code> — ota konstruktori, <code>super.metod()</code> — ota metodi. C#’da <code>base</code>, Python’da <code>super()</code>."},
-   {"t":"Konstruktorlar zanjiri","d":"When a successor object is created, the topmost parent constructor runs first, and then down each succeeding constructor."}
+   {"t":"Inheritance","d":"A new class taking over the fields and methods of an existing class. Java: <code>class B extends A</code>, Python: <code>class B(A)</code>."},
+   {"t":"Superclass (base class)","d":"The class that passes on inheritance. It is called superclass in Java and base class in C#. For example, <code>Qahramon</code>."},
+   {"t":"Subclass (derived class)","d":"The class that inherits: <code>Jangchi extends Qahramon</code>. Everything in the superclass plus its own additions."},
+   {"t":"Class hierarchy","d":"A tree made of the “parent–child” links between classes. In Java its root is always <code>Object</code>."},
+   {"t":"«is-a» munosabati","d":"“A warrior is a Qahramon (hero)”. Inheritance is used only when this sentence is logically true."},
+   {"t":"“has-a” relationship (composition)","d":"“A hero has an Inventory”. One object keeps another as a field — this is not inheritance."},
+   {"t":"Override","d":"Writing a superclass method anew in a subclass with the same name and parameters. When it is called, the subclass version runs."},
+   {"t":"@Override","d":"A Java annotation: “this method overrides a superclass method”. If there is a mistake in the name, the compiler reports an error at once."},
+   {"t":"super / base","d":"Referring to the superclass: <code>super(...)</code> is the superclass constructor, <code>super.metod()</code> a superclass method. In C# it is <code>base</code>, in Python <code>super()</code>."},
+   {"t":"Constructor chain","d":"When a subclass object is created, the topmost superclass constructor runs first, then each subclass constructor going downward."}
   ]
   </script></div>
 </section>
@@ -905,37 +905,37 @@ print([k.__name__ for k in Jangchi.__mro__])
   (function(){
     var w=document.getElementById('m04-ier'); if(!w) return;
     var K={
-      Object:{ota:null,a:{"toString()":"Class name and hash: Hero@ 1b6d3586","equals(Object o)":"Are two links the same object?","hashCode()":"Obyektning xesh-kodi"}},
-      Qahramon:{ota:"Object",a:{"name, hp (space)":"Name and health of each character","yurish()":"«… oldinga yurdi»","holat()":"«Ism [HP: …]»","hujum()":"... simple shot","toString()":"«Qahramon(ism)»"}},
-      Jangchi:{ota:"Qahramon",a:{"kuch (maydon)":"Zarba kuchi","hujum()":"... struck him with a sword","qalqonKotarish()":"Himoyani oshiradi"}},
-      Sehrgar:{ota:"Qahramon",a:{"mana (maydon)":"Sehr energiyasi","hujum()":"«… olov sochdi»","olovSochish()":"Mana sarflaydi"}},
-      Kamonchi:{ota:"Qahramon",a:{"oqlar (maydon)":"O‘qlar soni","nishonOlish()":"Aniqlikni oshiradi"}},
-      Paladin:{ota:"Jangchi",a:{"hujum()":"super.hujum() + «muqaddas nur»","davolash()":"Restores the HP"}}
+      Object:{ota:null,a:{"toString()":"Class name and hash: Qahramon@1b6d3586","equals(Object o)":"Are the two references the same object?","hashCode()":"The object's hash code"}},
+      Qahramon:{ota:"Object",a:{"ism, hp (fields)":"Each hero's name and health","yurish()":"“… oldinga yurdi”","holat()":"«Ism [HP: …]»","hujum()":"“… dealt a simple blow”","toString()":"«Qahramon(ism)»"}},
+      Jangchi:{ota:"Qahramon",a:{"kuch (maydon)":"Attack power","hujum()":"“… struck with a sword”","qalqonKotarish()":"Raises the defense"}},
+      Sehrgar:{ota:"Qahramon",a:{"mana (maydon)":"Sehr energiyasi","hujum()":"«… olov sochdi»","olovSochish()":"Spends mana"}},
+      Kamonchi:{ota:"Qahramon",a:{"oqlar (field)":"The number of arrows","nishonOlish()":"Raises the accuracy"}},
+      Paladin:{ota:"Jangchi",a:{"hujum()":"super.hujum() + «muqaddas nur»","davolash()":"Restores HP"}}
     };
     var tugun=w.querySelectorAll('.m04-n');
     function zanjir(k){ var z=[]; while(k){ z.push(k); k=K[k].ota; } return z; }
     function tanla(k){
       var z=zanjir(k), qator=[], korildi={};
       tugun.forEach(function(g){ g.classList.toggle('tanlangan',g.getAttribute('data-k')===k); g.classList.toggle('zanjir',z.indexOf(g.getAttribute('data-k'))>0); });
-      w.querySelector('.m04-yol').textContent='Search path (MRO): '+z.join(' → ');
+      w.querySelector('.m04-yol').textContent='Lookup path (MRO): '+z.join(' → ');
       z.forEach(function(sinf,i){
         Object.keys(K[sinf].a).forEach(function(nom){
           if(korildi[nom]) return; korildi[nom]=1;
           var ajdodda=null; for(var j=i+1;j<z.length;j++){ if(K[z[j]].a[nom]){ ajdodda=z[j]; break; } }
           var holat;
           if(i===0 && ajdodda) holat='<span class="m04-b m04-over">override</span> asl: '+ajdodda;
-          else if(i===0) holat='<span class="m04-b m04-yangi">new one</span> in this class';
+          else if(i===0) holat='<span class="m04-b m04-yangi">new</span> in this class';
           else holat='<span class="m04-b m04-meros">meros</span> ← '+sinf;
           qator.push('<tr><td><code>'+nom+'</code></td><td>'+holat+'</td><td>'+sinf+': '+K[sinf].a[nom]+'</td></tr>');
         });
       });
       w.querySelector('.m04-tb').innerHTML=qator.join('');
       var iz='';
-      if(k==='Kamonchi') iz=':ik-info: Kamonchi hujum() ni qayta yozmagan — shuning uchun Qahramon.hujum() ishlaydi: «… oddiy zarba berdi». Meros qolgan metod — tayyor, lekin «umumiy» xatti-harakat.';
-      else if(k==='Paladin') iz=':ik-info: Paladin.hujum() Jangchi.hujum() ni qayta yozadi, lekin super.hujum() orqali uni ham chaqiradi: «… qilich bilan urdi + muqaddas nur». toString() esa ikki pog‘ona yuqoridan — Qahramon’dan keladi.';
-      else if(k==='Object') iz=':ik-info: Java’da extends yozilmagan har bir sinf avtomatik ravishda Object’dan meros oladi. Shuning uchun har qanday obyektda toString(), equals(), hashCode() bor.';
-      else if(k==='Qahramon') iz=':ik-info: Qahramon toString() ni qayta yozgan (Object’dagi «Qahramon@1b6d3586» o‘rniga chiroyli matn). equals() va hashCode() esa Object’dan meros.';
-      else iz=':ik-info: '+k+' — Qahramon’ning bevosita vorisi. hujum() ni o‘ziga moslab qayta yozgan, yurish() va holat() esa meros.';
+      if(k==='Kamonchi') iz=':ik-info: Kamonchi (the archer) has not overridden hujum(), so Qahramon.hujum() runs: “… dealt a simple blow”. An inherited method is ready-made but “generic” behavior.';
+      else if(k==='Paladin') iz=':ik-info: Paladin.hujum() overrides Jangchi.hujum() but also calls it through super.hujum(): “… struck with a sword + holy light”. toString(), however, comes from two levels up — from Qahramon.';
+      else if(k==='Object') iz=':ik-info: In Java every class without extends automatically inherits from Object. That is why every object has toString(), equals() and hashCode().';
+      else if(k==='Qahramon') iz=':ik-info: Qahramon has overridden toString() (a nice text instead of Object\'s “Qahramon@1b6d3586”). equals() and hashCode() are inherited from Object.';
+      else iz=':ik-info: '+k+' — a direct subclass of Qahramon. It has overridden hujum() in its own way, while yurish() and holat() are inherited.';
       w.querySelector('.m04-izoh').textContent=iz;
     }
     tugun.forEach(function(g){
@@ -1002,15 +1002,15 @@ Alpomish: +15 tilla, jami 45</pre></div>
   <div class="callout note"><span class="ct">A famous principle</span><p>Advice from the authors of the book “Design Patterns” (Gamma et al., 1994): <b>“Favor composition over inheritance”</b>. This does not mean inheritance is bad; it is only for a genuine “is-a” relationship.</p></div>
 
   <div class="w-match" data-title="is-a or has-a? Match them"><script type="application/json">
-  [["Talaba — Shaxs","heir: class Student extends Person"],["The Bus Has a Driver","composition: the driver ' s driving area"],["UzumKarta — BankKarta","the successor: class UzumKarta extends BankKarta"],["The phone has a battery","composition: Battery Area of the battery"],["Square and Circle Shape","succession: both extends Form"]]
+  [["Talaba — Shaxs","inheritance: class Talaba extends Shaxs"],["A bus has a Driver","composition: a Haydovchi haydovchi field"],["UzumKarta — BankKarta","inheritance: class UzumKarta extends BankKarta"],["A phone has a Battery","composition: a Batareya batareya field"],["A Square and a Circle are Shapes","inheritance: both extends Shakl"]]
   </script></div>
 
   <div class="w-tf" data-title="Quick check: Topic 4.1"><script type="application/json">
-  [{"s":"In Java , a class can have two classes at once <code>extends</code> He can do it.","a":false,"e":"In Java, there is only one parent per class."},
-   {"s":"<code>extends</code> unwritten Java class <code>Object</code> He inherits from Dan.","a":true,"e":"Shuning uchun har bir obyektda toString(), equals(), hashCode() bor."},
-   {"s":"Constructors, like other methods, are inherited.","a":false,"e":"Konstruktorlar meros qolmaydi; voris o‘z konstruktorini yozadi va super(...) bilan otanikini chaqiradi."},
-   {"s":"\"A car has wheels\" is a good example of inheritance.","a":false,"e":"It's the relationship composition. The wheel is not a machine."},
-   {"s":"Python’da <code>class C(A, B):</code> yozish mumkin.","a":true,"e":"Python ko‘p vorislikni qo‘llaydi; metod qidirish tartibi MRO bilan aniqlanadi."}]
+  [{"s":"In Java a class can <code>extends</code> two classes at the same time.","a":false,"e":"In Java a class can have only one superclass. Multiple types are provided through interfaces."},
+   {"s":"A Java class without <code>extends</code> also inherits from <code>Object</code>.","a":true,"e":"That is why every object has toString(), equals() and hashCode()."},
+   {"s":"Constructors are inherited just like other methods.","a":false,"e":"Constructors are not inherited; a subclass writes its own and calls the superclass one with super(...)."},
+   {"s":"“A car has a wheel” is a good example of inheritance.","a":false,"e":"This is a has-a relationship — composition. A wheel is not a car."},
+   {"s":"In Python you can write <code>class C(A, B):</code>.","a":true,"e":"Python supports multiple inheritance; the method lookup order is determined by the MRO."}]
   </script></div>
 </section>
 
@@ -1187,10 +1187,10 @@ print(p.hujum())
   </tbody></table></div>
 
   <div class="w-trials" data-title="Java: predict the output"><script type="application/json">
-  [{"t":"Method not overridden","task":"<pre class=\"code\">class A { String nom() { return \"A\"; } }\nclass B extends A { }\n// main:\nB b = new B();\nSystem.out.println(b.nom());</pre>","predict":{"q":"Nima chiqadi?","o":["A","B","Kompilyatsiya xatosi","null"],"a":0},"result":"<code>A</code>","why":"B da nom() yo‘q — qidiruv otaga ko‘tariladi va A.nom() ishlaydi.","more":"In Python, it's the same: The first method found on an MRO is called."},
-   {"t":"enlarge with super","task":"<pre class=\"code\">class A { String nom() { return \"A\"; } }\nclass B extends A {\n  @Override String nom() { return super.nom() + \"B\"; }\n}\nclass C extends B {\n  @Override String nom() { return \"C\" + super.nom(); }\n}\n// main:\nSystem.out.println(new C().nom());</pre>","predict":{"q":"Natija?","o":["CAB","ABC","CBA","C"],"a":0},"result":"<code>CAB</code>","why":"C.nom() = \"C\" + B.nom(); B.nom() = A.nom() + \"B\" = \"AB\". Jami: \"C\" + \"AB\" = \"CAB\".","more":"super.nom() har doim bir pog‘ona yuqoriga — B dan A ga, C dan B ga — qaraydi."},
-   {"t":"Konstruktorlar tartibi","task":"<pre class=\"code\">class A { A() { System.out.print(\"1\"); } }\nclass B extends A { B() { System.out.print(\"2\"); } }\nclass C extends B { C() { System.out.print(\"3\"); } }\n// main:\nnew C();</pre>","predict":{"q":"What is shown on the screen?","o":["123","321","3","13"],"a":0},"result":"<code>123</code>","why":"Har bir konstruktorga kompilyator yashirin super() qo‘shadi. Shuning uchun ota tanasi har doim voris tanasidan oldin bajariladi.","more":"Bu yashirin super() faqat otada argumentsiz konstruktor bo‘lsa ishlaydi."},
-   {"t":"Override not overload","task":"<pre class=\"code\">class A { String f(int x) { return \"A.int\"; } }\nclass B extends A { String f(double x) { return \"B.double\"; } }\n// main:\nB b = new B();\nSystem.out.println(b.f(5));</pre>","predict":{"q":"Nima chiqadi?","o":["A.int","B.double","Kompilyatsiya xatosi","5"],"a":0},"result":"<code>A.int</code>","why":"Parametr turlari har xil (int va double) — demak B.f override emas, balki yangi (overload) metod. B da ikkala f bor, 5 esa int — aniq mos keladigani A.f(int).","more":"Agar B.f ustiga @Override yozilganida, kompilyator xatoni darhol ko‘rsatgan bo‘lardi."}]
+  [{"t":"A method that is not overridden","task":"<pre class=\"code\">class A { String nom() { return \"A\"; } }\nclass B extends A { }\n// main:\nB b = new B();\nSystem.out.println(b.nom());</pre>","predict":{"q":"What will be output?","o":["A","B","Compile error","null"],"a":0},"result":"<code>A</code>","why":"B has no nom() — the search moves up to the superclass and A.nom() runs.","more":"It is the same in Python: the first method found along the MRO is called."},
+   {"t":"Extending with super","task":"<pre class=\"code\">class A { String nom() { return \"A\"; } }\nclass B extends A {\n  @Override String nom() { return super.nom() + \"B\"; }\n}\nclass C extends B {\n  @Override String nom() { return \"C\" + super.nom(); }\n}\n// main:\nSystem.out.println(new C().nom());</pre>","predict":{"q":"Natija?","o":["CAB","ABC","CBA","C"],"a":0},"result":"<code>CAB</code>","why":"C.nom() = \"C\" + B.nom(); B.nom() = A.nom() + \"B\" = \"AB\". Jami: \"C\" + \"AB\" = \"CAB\".","more":"super.nom() always looks one level up — from B to A, from C to B."},
+   {"t":"Order of constructors","task":"<pre class=\"code\">class A { A() { System.out.print(\"1\"); } }\nclass B extends A { B() { System.out.print(\"2\"); } }\nclass C extends B { C() { System.out.print(\"3\"); } }\n// main:\nnew C();</pre>","predict":{"q":"What is shown on the screen?","o":["123","321","3","13"],"a":0},"result":"<code>123</code>","why":"The compiler adds a hidden super() to every constructor. That is why the superclass body always runs before the subclass body.","more":"This hidden super() works only if the superclass has a constructor without arguments."},
+   {"t":"Not override but overload","task":"<pre class=\"code\">class A { String f(int x) { return \"A.int\"; } }\nclass B extends A { String f(double x) { return \"B.double\"; } }\n// main:\nB b = new B();\nSystem.out.println(b.f(5));</pre>","predict":{"q":"What will be output?","o":["A.int","B.double","Compile error","5"],"a":0},"result":"<code>A.int</code>","why":"The parameter types differ (int and double), so B.f is not an override but a new (overloaded) method. B has both f methods, and 5 is an int — the exact match is A.f(int).","more":"If @Override had been written above B.f, the compiler would have shown the error immediately."}]
   </script></div>
 
   <div class="boss">
@@ -1331,30 +1331,30 @@ print(KommunalTolov(summa, "AN-1207").chek())
     <div><span class="e">:ik-oyin:</span><b>Games</b>In Unity and Godot every game object inherits from a common base class and overrides its own update method.</div>
   </div>
   <div class="w-order" data-title="Execution order of new Paladin(...)" data-desc="Arrange the events in the order in which they happen."><script type="application/json">
-  ["Paladin konstruktori chaqiriladi va darhol super(ism) ga o‘tadi","Jangchi konstruktori super(ism) ga o‘tadi","Qahramon konstruktori (Object() dan keyin) ism ni o‘rnatadi va xabar chiqaradi","The rest of the fighter constructor body is done","The rest of the body of the Paladin constructor is done","new returns a link to the finished object"]
+  ["The Paladin constructor is called and goes straight to super(ism)","The Jangchi constructor goes to super(ism)","The Qahramon constructor (after Object()) sets ism and prints a message","The rest of the Jangchi constructor body runs","The rest of the Paladin constructor body runs","new returns a reference to the finished object"]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"<code>@Override</code> Java doesn't accept overrides at all.","a":false,"e":"Annotatsiya ixtiyoriy; u faqat xatolarni kompilyatsiya vaqtida ushlash uchun. Lekin uni har doim yozish — yaxshi odat."},
-   {"s":"Parent method in C# <code>virtual</code> if it is not <code>override</code> You can't do that.","a":true,"e":"C#’da metodlar sukut bo‘yicha virtual emas; Java’da esa aksincha."},
-   {"s":"<code>super.hujum()</code> ierarxiyaning eng yuqorisidagi hujum() ni chaqiradi.","a":false,"e":"Only the father directly searches from the classroom (one step up)."},
-   {"s":"Python’da <code>super().__init__()</code> unutilsa, ota sinf maydonlari yaratilmaydi.","a":true,"e":"Python doesn't automatically call parent __init__ you have to write it."},
-   {"s":"In Java <code>private</code> method can be overridden in the successor.","a":false,"e":"private metod vorisga ko‘rinmaydi; vorisdagi bir xil nomli metod — mutlaqo yangi metod."}]
+  [{"s":"If <code>@Override</code> is not written, Java does not accept the override at all.","a":false,"e":"The annotation is optional; it only serves to catch errors at compile time. But writing it always is a good habit."},
+   {"s":"In C#, if the base method is not <code>virtual</code>, you cannot <code>override</code> it.","a":true,"e":"In C# methods are not virtual by default; in Java it is the opposite."},
+   {"s":"<code>super.hujum()</code> calls the hujum() at the very top of the hierarchy.","a":false,"e":"It starts searching only from the direct superclass (one level up)."},
+   {"s":"If <code>super().__init__()</code> is forgotten in Python, the superclass fields are not created.","a":true,"e":"Python does not call the superclass __init__ automatically — you have to write it."},
+   {"s":"In Java a <code>private</code> method can be overridden in a subclass.","a":false,"e":"A private method is invisible to the subclass; a method with the same name in the subclass is a completely new method."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 4"><script type="application/json">
-  [{"q":"In Java, what keyword is used to declare the successor class?","o":["extends","implements","inherits","super"],"a":0,"e":"class B extends A. implements to interfaces (Lecture 6)."},
-   {"q":"Which pair corresponds to the inheritance (is-a)?","o":["Talaba — Shaxs","Kompyuter — Protsessor","Kutubxona — Kitob","Avtobus — Yo‘lovchi"],"a":0,"e":"Student is Person. All the others have a (has-a) relationship."},
-   {"q":"<code>class C extends A, B {}</code> Java’da nima beradi?","o":["Kompilyatsiya xatosi","C inherits from both fathers","Only inherits from A","Error during runtime"],"a":0,"e":"Java doesn't have a lot of class inheritance."},
-   {"q":"What condition is mandatory for an override?","o":["Name and list of parameters are the same","Only name is the same","@Override annotatsiyasi","Whether method is public"],"a":0,"e":"If the settings are different it's overloading. @Override is optional, but recommended."},
-   {"q":"<code>new C()</code> da A ← B ← C ierarxiyasining konstruktor tanalari qaysi tartibda bajariladi?","o":["A, B, C","C, B, A","Faqat C","B, A, C"],"a":0,"e":"Har bir konstruktor avval super() ni chaqiradi, shuning uchun eng yuqoridagi ota birinchi tugaydi."},
-   {"q":"C#’da Java’dagi <code>super.Hujum()</code> qanday yoziladi?","o":["base.Hujum()","parent.Hujum()","super().Hujum()","this.base.Hujum()"],"a":0,"e":"In C#, the reference to a parent class is base."},
-   {"q":"What's the correct way to call a parent constructor in Python?","o":["super().__init__(ism)","super.__init__(ism)","super(ism)","Qahramon(ism)"],"a":0,"e":"super() — proksi obyekt qaytaradi, so‘ng uning __init__ i chaqiriladi."},
-   {"q":"Successor <code>public</code> the method <code>private</code> What happens if it is overridden (Java)?","o":["Kompilyatsiya xatosi","Works, method is hidden","It works, but the alert is displayed","Error during runtime"],"a":0,"e":"It is forbidden to lower the entry level in Override."},
-   {"q":"<code>@Override</code> What's the main benefit of annotation?","o":["Catches name or parameter errors in compilation","Uses a method faster","Finalise the method","Requires an override"],"a":0,"e":"If the method doesn't override anything, the compiler returns method does not override...."},
-   {"q":"What is the principle of \"favor composition over inheritance\"?","o":["Inheritance only if the work is genuine, otherwise keeping the object as a square","Do not use inheritance at all","Always write an abstract class","Use composition only in Python"],"a":0,"e":"Kompozitsiya kuchsizroq bog‘lanish beradi; vorislik — faqat mantiqan to‘g‘ri «— bu» munosabati uchun."}]
+  [{"q":"With which keyword is a subclass declared in Java?","o":["extends","implements","inherits","super"],"a":0,"e":"class B extends A. implements is for interfaces (Lecture 6)."},
+   {"q":"Which pair fits inheritance (is-a)?","o":["Talaba — Shaxs","Computer — Processor","Library — Book","Bus — Passenger"],"a":0,"e":"“A student is a Person”. The others express “has a” relationships."},
+   {"q":"What does <code>class C extends A, B {}</code> give in Java?","o":["Compile error","C inherits from two parents","It inherits only from A","An error at run time"],"a":0,"e":"Java has no multiple inheritance of classes."},
+   {"q":"Which condition is mandatory for overriding?","o":["The same name and parameter list","Only the same name","@Override annotatsiyasi","The method being public"],"a":0,"e":"If the parameters differ, it is overloading. @Override is optional but recommended."},
+   {"q":"In what order do the constructor bodies of the hierarchy A ← B ← C run at <code>new C()</code>?","o":["A, B, C","C, B, A","C only","B, A, C"],"a":0,"e":"Each constructor calls super() first, so the topmost superclass finishes first."},
+   {"q":"How is Java's <code>super.Hujum()</code> written in C#?","o":["base.Hujum()","parent.Hujum()","super().Hujum()","this.base.Hujum()"],"a":0,"e":"In C# the superclass is referred to with base."},
+   {"q":"Which is the correct way to call the superclass constructor in Python?","o":["super().__init__(ism)","super.__init__(ism)","super(ism)","Qahramon(ism)"],"a":0,"e":"super() returns a proxy object, and then its __init__ is called."},
+   {"q":"What happens if a subclass overrides a <code>public</code> method as <code>private</code> (Java)?","o":["Compile error","It works, the method is hidden","It works, with a warning","An error at run time"],"a":0,"e":"Reducing the access level when overriding is forbidden."},
+   {"q":"What is the main benefit of the <code>@Override</code> annotation?","o":["It catches mistakes in the name or parameters at compile time","It makes the method run faster","It makes the method final","It makes overriding mandatory"],"a":0,"e":"If the method overrides nothing, the compiler reports the error “method does not override…”."},
+   {"q":"What does the principle “Favor composition over inheritance” mean?","o":["Inherit only for a real is-a, otherwise keep the object as a field","Not using inheritance at all","Always writing an abstract class","Using composition only in Python"],"a":0,"e":"Composition gives looser coupling; inheritance is only for a logically true “is a” relationship."}]
   </script></div>
 </section>
 
@@ -1728,7 +1728,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

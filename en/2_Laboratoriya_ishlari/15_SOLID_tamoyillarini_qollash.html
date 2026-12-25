@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Refaktoring","d":"Improving the internal structure of code without changing its external behavior (Martin Fowler definition)."},
-   {"t":"God class","d":"A huge class that takes on too much responsibility, knows everything and does it all -- a sign of SRP disorder."},
-   {"t":"Extract Class","d":"Transfer part of the class responsibilities to a new class (for SRP)."},
-   {"t":"Extract Interface","d":"The output of the class's overall behavior to an interface clients are connected to the interface (ISP, DIP)."},
-   {"t":"Replace Conditional with Polymorphism","d":"Replacing the if/switch chain by type with overriding methods in successor classes (OCP)."},
-   {"t":"Dependency Injection","d":"Object derives dependencies from outside via constructor (or setter) without creating them itself."},
-   {"t":"Test double (false object)","d":"A simple object that can be substituted for a real service (SMS, database) in tests."},
-   {"t":"Regressiya","d":"Tests before and after refactoring capture the regression."}
+   {"t":"Refaktoring","d":"Improving the internal structure of code without changing its external behaviour (Martin Fowler’s definition)."},
+   {"t":"God class","d":"A huge class that has taken on too many responsibilities, knowing and doing everything. A sign of an SRP violation."},
+   {"t":"Extract Class","d":"Moving part of a class’s responsibilities into a new class (for SRP)."},
+   {"t":"Extract Interface","d":"Pulling a class’s general behaviour out into an interface — clients depend on the interface (ISP, DIP)."},
+   {"t":"Replace Conditional with Polymorphism","d":"Replacing a chain of if/switch on type with overriding methods in subclasses (OCP)."},
+   {"t":"Dependency Injection","d":"An object receives its dependencies from outside, through the constructor (or a setter), instead of creating them itself (DIP)."},
+   {"t":"Test double (fake object)","d":"A simple object used in tests in place of a real service (SMS, database). DIP makes this possible."},
+   {"t":"Regressiya","d":"The breaking of a previously working function after a change. Tests before and after refactoring catch regressions."}
   ]
   </script></div>
 </section>
@@ -892,25 +892,25 @@ reja.txt ga yozildi: yangi qator</pre></div>
   (function(){
     var w=document.getElementById('a15-rw'); if(!w) return;
     function q(s){return w.querySelector(s);}
-    var K=[['O','TalabaOmbori','saqlash (baza)'],['H','BahoHisoblagich','hisob-kitob qoidalari'],['R','HisobotChiqaruvchi','ko‘rinish / eksport'],['X','Xabarchi','bildirishnoma']];
+    var K=[['O','TalabaOmbori','storage (database)'],['H','BahoHisoblagich','calculation rules'],['R','HisobotChiqaruvchi','presentation / export'],['X','Xabarchi','bildirishnoma']];
     var M=[
-      ['void saqla(Talaba t)','O','The function of storing data repository.'],
-      ['Talaba topIdBoyicha(int id)','O','Search is also part of the storage layer.'],
-      ['int stipendiyaHisobla(Talaba t)','H','This is the rule of decan, calculus.'],
+      ['void saqla(Talaba t)','O','Storing data is the job of a repository.'],
+      ['Talaba topIdBoyicha(int id)','O','Searching also belongs to the storage layer.'],
+      ['int stipendiyaHisobla(Talaba t)','H','This is the dean’s office rule, a calculation.'],
       ['void smsYubor(Talaba t, String matn)','X','The messaging channel is a separate responsibility.'],
-      ['String pdfHisobot(Talaba t)','R','Document format is a view layer.'],
-      ['double ortachaBall(Talaba t)','H','Score-based calculation to the rules class.'],
-      ['void ochir(int id)','O','Delete is the storage layer.'],
-      ['byte[] excelEksport(List<Talaba> r)','R','The export format is also a view.'],
-      ['void emailYubor(Talaba t, String matn)','X','Another messaging channel will be an implementation of the Messenger interface.'],
-      ['List<Talaba> reytingTuz(List<Talaba> r)','H','Rating Accounting based on evaluation rules.']
+      ['String pdfHisobot(Talaba t)','R','The document format is the presentation layer.'],
+      ['double ortachaBall(Talaba t)','H','Calculations on scores go to the rules class.'],
+      ['void ochir(int id)','O','Deletion is the storage layer.'],
+      ['byte[] excelEksport(List<Talaba> r)','R','The export format is also a matter of presentation (reporting).'],
+      ['void emailYubor(Talaba t, String matn)','X','Yet another message channel — it will be an implementation of the Xabarchi interface.'],
+      ['List<Talaba> reytingTuz(List<Talaba> r)','H','A rating is a calculation based on the grading rules.']
     ];
     var rows=q('.rw-rows');
     function build(){
       rows.innerHTML='';
       M.forEach(function(m,i){
         var tr=document.createElement('tr');
-        var opts='<option value="">— qaysi sinfga? —</option>'+K.map(function(k){return '<option value="'+k[0]+'">'+k[1]+' ('+k[2]+')</option>';}).join('');
+        var opts='<option value="">— into which class? —</option>'+K.map(function(k){return '<option value="'+k[0]+'">'+k[1]+' ('+k[2]+')</option>';}).join('');
         tr.innerHTML='<td><code></code><span class="rw-e"></span></td><td><select aria-label="Sinf">'+opts+'</select></td>';
         tr.querySelector('code').textContent=m[0]; rows.appendChild(tr);
       });
@@ -918,17 +918,17 @@ reja.txt ga yozildi: yangi qator</pre></div>
     }
     function javaKod(){
       function g(k){return M.filter(function(m){return m[1]===k;}).map(function(m){return m[0];});}
-      var L=['// Oldin: 1 ta sinf, 10 ta metod, 4 ta o‘zgarish sababi. Keyin:',''];
-      L.push('class TalabaOmbori {                // faqat saqlash');
+      var L=['// Before: 1 class, 10 methods, 4 reasons to change. After:',''];
+      L.push('class TalabaOmbori {                // storage only');
       g('O').forEach(function(s){L.push('    '+s+' { ... }');}); L.push('}','');
-      L.push('class BahoHisoblagich {             // faqat qoidalar');
+      L.push('class BahoHisoblagich {             // rules only');
       g('H').forEach(function(s){L.push('    '+s+' { ... }');}); L.push('}','');
-      L.push('class HisobotChiqaruvchi {          // faqat ko‘rinish');
+      L.push('class HisobotChiqaruvchi {          // presentation only');
       g('R').forEach(function(s){L.push('    '+s+' { ... }');}); L.push('}','');
       L.push('interface Xabarchi {                // DIP: kanal — abstraksiya','    void yubor(Talaba t, String matn);','}');
       L.push('class SmsXabarchi implements Xabarchi { public void yubor(Talaba t, String matn) { ... } }');
       L.push('class EmailXabarchi implements Xabarchi { public void yubor(Talaba t, String matn) { ... } }','');
-      L.push('class TalabaXizmati {               // endi faqat «dirijyor»','    private final TalabaOmbori ombor;','    private final BahoHisoblagich hisob;','    private final Xabarchi xabarchi;   // SMS yoki Email — tashqaridan beriladi',
+      L.push('class TalabaXizmati {               // now just the “conductor”','    private final TalabaOmbori ombor;','    private final BahoHisoblagich hisob;','    private final Xabarchi xabarchi;   // SMS or Email — supplied from outside',
         '    TalabaXizmati(TalabaOmbori o, BahoHisoblagich h, Xabarchi x) { ombor = o; hisob = h; xabarchi = x; }','    void stipendiyaniElon(int id) {',
         '        Talaba t = ombor.topIdBoyicha(id);','        xabarchi.yubor(t, "Stipendiya: " + hisob.stipendiyaHisobla(t));','    }','}');
       return L.join('\n');
@@ -938,14 +938,14 @@ reja.txt ga yozildi: yangi qator</pre></div>
       [].forEach.call(tr,function(r,i){var v=r.querySelector('select').value, e=r.querySelector('.rw-e');
         r.className=''; e.textContent='';
         if(!v){bos++;return;}
-        if(v===M[i][1]){ok++;r.className='ok';} else {r.className='no';e.textContent='Yo‘q: '+M[i][2];}
+        if(v===M[i][1]){ok++;r.className='ok';} else {r.className='no';e.textContent='No: '+M[i][2];}
       });
       var cnt={}; [].forEach.call(tr,function(r){var v=r.querySelector('select').value;if(v)cnt[v]=(cnt[v]||0)+1;});
-      q('.rw-bars').innerHTML=K.map(function(k){return '<div><b>'+k[1]+'</b>'+(cnt[k[0]]||0)+' ta metod</div>';}).join('');
+      q('.rw-bars').innerHTML=K.map(function(k){return '<div><b>'+k[1]+'</b>'+(cnt[k[0]]||0)+' method(s)</div>';}).join('');
       var s=q('.rw-sum');
-      if(ok===M.length){s.innerHTML=':ik-kubok: <b>10 / 10!</b> Xudo-sinf to‘rtta yuqori bog‘lanishli (high cohesion) sinfga bo‘lindi. Endi Excel hisobot so‘ralsa — faqat <code>HisobotChiqaruvchi</code>, Telegram kanali kerak bo‘lsa — faqat yangi <code>Xabarchi</code> realizatsiyasi. Pastda — yangi arxitektura.';
+      if(ok===M.length){s.innerHTML=':ik-kubok: <b>10 / 10!</b> The God class has been split into four high-cohesion classes. Now if an Excel report is requested — only <code>HisobotChiqaruvchi</code>; if a Telegram channel is needed — just a new <code>Xabarchi</code> implementation. Below is the new architecture.';
         var c=q('.rw-code'); c.textContent=javaKod(); c.classList.add('on');}
-      else s.innerHTML='To‘g‘ri: <b>'+ok+' / '+M.length+'</b>'+(bos?' · tanlanmagan: '+bos:'')+'. Qizil qatorlardagi izohni o‘qing. Savol bering: «bu metod <b>nima sababdan</b> o‘zgarishi mumkin?»';
+      else s.innerHTML='Correct: <b>'+ok+' / '+M.length+'</b>'+(bos?' · not selected: '+bos:'')+'. Read the notes on the red lines. Ask: “<b>for what reason</b> could this method change?”';
     });
     q('.rw-rs').addEventListener('click',build);
     build();
@@ -954,10 +954,10 @@ reja.txt ga yozildi: yangi qator</pre></div>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"O‘zgarish sabablari","task":"<pre class=\"code\">class Chek {\n    int jami() { ... }          // QQS qoidasi\n    String html() { ... }      // dizayn\n    void printerga() { ... }   // qurilma\n}</pre>","predict":{"q":"How many independent reasons are there to change this class?","o":["3","1","2","0"],"a":0},"result":"<b>3 units</b>It's all about tax policy, design and the printer model.","why":"Each cause is a class-specific candidate (SRP), and it's not the number of methods that matter, but the number of causes."},
-   {"t":"Cost of adding a new species","task":"<p>Model assignment to code keyin in 2 <b>Trapezoid</b> It's going up.</p>","predict":{"q":"Mavjud fayllardan nechtasi tahrirlanadi (List.of qatoridan tashqari)?","o":["0 only new records","1 Shape interface","2 Shape and Circle","Hammasi"],"a":0},"result":"<b>0 units</b> changes to an existing class.","why":"OCP: yangi xulq yangi sinf sifatida qo‘shiladi. «Oldin» variantda esa <code>yuza()</code> metodini tahrirlash shart edi."},
-   {"t":"Which mistake is better?","task":"<pre class=\"code\">// A loyiha (LSP buzilgan):\nFayl f = new FaqatOqishFayl(\"q.pdf\");\nf.yoz(\"x\");      // ?\n\n// B loyiha (ISP):\nYoziladigan y = new FaqatOqishFayl(\"q.pdf\");  // ?</pre>","predict":{"q":"When are errors visible?","o":["A during working hours (exception), B on compilation","Both in working hours","Both in the compilation","A at compilation, B while working"],"a":0},"result":"A: <b>UnsupportedOperationException</b> foydalanuvchi qo‘lida; B: kompilyator darhol to‘xtatadi.","why":"The sooner you catch a bug, the cheaper it is."},
-   {"t":"Soxta xabarchi","task":"<pre class=\"code\">class SoxtaXabarchi implements Xabarchi {\n    int soni = 0;\n    public void yubor(String k, String m) { soni++; }\n}\nSoxtaXabarchi s = new SoxtaXabarchi();\nBuyurtmaXizmati x = new BuyurtmaXizmati(new Narxlovchi(), new XotiraOmbor(), s);\nx.rasmiylashtir(\"A\", 100);\nx.rasmiylashtir(\"B\", 200);\nSystem.out.println(s.soni);</pre>","predict":{"q":"What will the last row output (except for store rows)?","o":["2","0","Nothing, an SMS is sent","Kompilyatsiya xatosi"],"a":0},"result":"<code>2</code>","why":"DIP replaced the actual channel with a test object The service doesn't detect this. No real SMS was sent, but behavior checked."}]
+  [{"t":"Reasons to change","task":"<pre class=\"code\">class Chek {\n    int jami() { ... }          // QQS qoidasi\n    String html() { ... }      // dizayn\n    void printerga() { ... }   // qurilma\n}</pre>","predict":{"q":"How many independent reasons are there to change this class?","o":["3","1","2","0"],"a":0},"result":"<b>3</b>: the tax rule, the design and the printer model.","why":"Each reason is a candidate for a separate class (SRP). What matters is the number of reasons, not the number of methods."},
+   {"t":"The cost of adding a new type","task":"<p><b>Trapetsiya</b> is being added to the “after” code of sample task 2.</p>","predict":{"q":"How many existing files get edited (apart from the List.of line)?","o":["0 — only a new record is written","1 — the Shakl interface","2 — Shakl and Doira","All of them"],"a":0},"result":"<b>0</b> existing classes change.","why":"OCP: new behaviour is added as a new class. In the “before” version you had to edit the <code>yuza()</code> method."},
+   {"t":"Which error is better?","task":"<pre class=\"code\">// Project A (LSP violated):\nFayl f = new FaqatOqishFayl(\"q.pdf\");\nf.yoz(\"x\");      // ?\n\n// Project B (ISP):\nYoziladigan y = new FaqatOqishFayl(\"q.pdf\");  // ?</pre>","predict":{"q":"When do the errors show up?","o":["A — at run time (exception), B — at compile time","Both at run time","Both at compile time","A — at compile time, B — at run time"],"a":0},"result":"A: <b>UnsupportedOperationException</b> in the user’s hands; B: the compiler stops you immediately.","why":"The earlier you catch an error, the cheaper it is. ISP moves the error to the compilation stage."},
+   {"t":"Fake notifier","task":"<pre class=\"code\">class SoxtaXabarchi implements Xabarchi {\n    int soni = 0;\n    public void yubor(String k, String m) { soni++; }\n}\nSoxtaXabarchi s = new SoxtaXabarchi();\nBuyurtmaXizmati x = new BuyurtmaXizmati(new Narxlovchi(), new XotiraOmbor(), s);\nx.rasmiylashtir(\"A\", 100);\nx.rasmiylashtir(\"B\", 200);\nSystem.out.println(s.soni);</pre>","predict":{"q":"What does the last line print (apart from the warehouse lines)?","o":["2","0","Nothing, an SMS is sent","Compile error"],"a":0},"result":"<code>2</code>","why":"Thanks to DIP, a test object replaced the real channel — the service does not notice. No real SMS was sent, but the behaviour was checked."}]
   </script></div>
 </section>
 
@@ -1413,11 +1413,11 @@ print("Yuborildi:", xizmat.soni)
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What's the main premise of refactoring?","o":["External behavior of the application will not change","Decreases the number of code lines","Adding a new function","All classes become interfaces"],"a":0,"e":"Refactoring is just improving the internal structure."},
-   {"q":"Which refactoring method loses the chain of switches by type?","o":["Replace Conditional with Polymorphism","Extract Method","Rename Variable","Inline Class"],"a":0,"e":"Each type is a successor class (OCP) with its own method ."},
-   {"q":"Xizmat ichidagi <code>new SmsYuboruvchi()</code> ni yo‘qotish uchun nima qilinadi?","o":["The interface is separated and the object is inserted through a constructor","Class is finalized","Method is static","SmsMoved to sender"],"a":0,"e":"The extract interface + dependency injection (DIP)"},
-   {"q":"<code>FaqatOqishFayl</code> <code>Yoziladigan</code> What is the principle behind not implementing an interface?","o":["The ISP (and the LSP)","SRP","OCP","Hech qaysi"],"a":0,"e":"A class only gets promises that it can deliver."},
-   {"q":"What are the criteria for grouping God-class methods?","o":["Methods that change for the same reason are assigned to the same class","Alifbo bo‘yicha","Each method is assigned to a separate class","By number of parameters"],"a":0,"e":"SRP criterion cause of change (high cohesion)"}]
+  [{"q":"What is the main condition of refactoring?","o":["The program’s external behaviour does not change","The number of lines of code decreases","A new feature is added","All classes become interfaces"],"a":0,"e":"Refactoring only improves the internal structure."},
+   {"q":"Which refactoring technique removes a chain of switch on type?","o":["Replace Conditional with Polymorphism","Extract Method","Rename Variable","Inline Class"],"a":0,"e":"Each type is a subclass with its own method (OCP)."},
+   {"q":"What is done to get rid of <code>new SmsYuboruvchi()</code> inside the service?","o":["An interface is extracted and the object is injected through the constructor","The class is made final","The method is made static","It is moved inside SmsYuboruvchi"],"a":0,"e":"Extract Interface + Dependency Injection (DIP)."},
+   {"q":"Which principle does it follow that <code>FaqatOqishFayl</code> does not implement the <code>Yoziladigan</code> interface?","o":["ISP (and LSP)","SRP","OCP","None of them"],"a":0,"e":"A class takes on only the promises it can keep."},
+   {"q":"By what criterion should God class methods be grouped?","o":["Methods that change for the same reason go into one class","Alphabetically","Each method into a separate class","By the number of parameters"],"a":0,"e":"The SRP criterion is the reason to change (high cohesion)."}]
   </script></div>
 </section>
 
@@ -1439,7 +1439,7 @@ print("Yuborildi:", xizmat.soni)
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Practical tasks on the SOLID principles”</b> (4 hours). Write the “god class” of your variant in Java (at least 8 methods, one <code>switch</code> on a type and a dependency created inside with <code>new</code>), then refactor it step by step. After each step, show that the output of <code>main</code> has not changed.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["LibraryManager: add books, search for them, rent them, calculate the fine (by type), send an SMS reminder and a PDF report.","Hotel Manager: booking, room rate (by type of room), payment, confirmation by e-mail, Excel report.","DoconManager: basket, discount (according to the type of customer), warehouse, printing a check, SMS.","TaxiManager: ordering, tariff calculation (by type of fare), selection of drivers, push-news and statistics.","PoliklinikaManager: the queue, the price of admission (according to the type of doctor), medical card, SMS reminder, report.","KinoteatrManager: session, ticket price (depending on the type of seats), payment, QR-code and e-mail.","FitnesManager: membership, subscription price (by type), schedule, Telegram message, monthly reporting is also available.","GameManager: creating a hero, calculating the damage (by weapon type), inventory, storage, reporting on achievements.","BankManager: opening an account, interest (by type of deposit), wire transfer, SMS, and withdrawal (PDF).","StudentManager: list, scholarship (by score), follow-up, SMS to the parents, Excel report.","DeliveryManager: order, price (by type of transport), selection of the courier, map route, message.","RestaurantManager: order, price (by type of dish), delivery to the kitchen, check, loyalty points."]
+  ["KutubxonaManager: adding a book, searching, lending, fine calculation (by type), SMS reminder, PDF report.","MehmonxonaManager: booking, room price (by room type), payment, e-mail confirmation, Excel report.","DokonManager: cart, discount (by customer type), warehouse, receipt printing, SMS.","TaksiManager: order, tariff calculation (by tariff type), driver selection, push notification, statistics.","PoliklinikaManager: queue, visit price (by doctor type), medical record, SMS reminder, report.","KinoteatrManager: screening, ticket price (by seat type), payment, QR code, e-mail.","FitnesManager: membership, subscription price (by type), schedule, Telegram message, monthly report.","OyinManager: hero creation, damage calculation (by weapon type), inventory, saving, achievement notifications.","BankManager: opening an account, interest (by deposit type), transfer, SMS, statement (PDF).","TalabaManager: list, scholarship (by score), attendance, SMS to parents, Excel report.","YetkazishManager: order, price (by transport type), courier selection, map route, message.","RestoranManager: order, price (by dish type), sending to the kitchen, receipt, loyalty points."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1671,7 +1671,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1782,7 +1782,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

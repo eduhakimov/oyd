@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/04_Inkapsulyatsiya_amaliyoti.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/04_Inkapsulyatsiya_amaliyoti.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/04_Inkapsulyatsiya_amaliyoti.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/04_Inkapsulyatsiya_amaliyoti.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/04_Inkapsulyatsiya_amaliyoti.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "oyd", "title": "封装实践", "lead": "在第3讲中你学习了封装理论：隐藏字段、getter和setter。今天是<b>动手实践</b>日。你将编写带PIN保护和锁定功能的银行卡，并把学生成绩、温度计、购物车和电话号码这些类做得“无法破坏”。你将阅读Java代码并说出结果、找出编译错误，而在Python中每个任务都会<b>自动检查</b>。", "duration": "2 个学时（80 分钟）", "goals": ["在 Java 中用 private 字段和 public getter/setter 封装类，并在 setter 中编写校验逻辑", "不借助表格说出各访问修饰符（private、包级、protected、public）的可见范围", "在Python中借助_和__命名约定以及@property / @x.setter实现同样的保护", "返回副本，避免可变的内部数据（列表、数组）向外“泄漏”", "创建不可变（immutable）类：Java 中用 final 字段和 record，Python 中用 frozen dataclass", "编写至少 6 个封装良好的类，并通过测试"], "plan": ["封装实践"], "file": "04_Inkapsulyatsiya_amaliyoti.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "oyd", "title": "封装实践", "lead": "在第3讲中你学习了封装理论：隐藏字段、getter和setter。今天是<b>动手实践</b>日。你将编写带PIN保护和锁定功能的银行卡，并把学生成绩、温度计、购物车和电话号码这些类做得“无法破坏”。你将阅读Java代码并说出结果、找出编译错误，而在Python中每个任务都会<b>自动检查</b>。", "duration": "2课时（80分钟）", "goals": ["在 Java 中用 private 字段和 public getter/setter 封装类，并在 setter 中编写校验逻辑", "不借助表格说出各访问修饰符（private、包级、protected、public）的可见范围", "在Python中借助_和__命名约定以及@property / @x.setter实现同样的保护", "返回副本，避免可变的内部数据（列表、数组）向外“泄漏”", "创建不可变（immutable）类：Java 中用 final 字段和 record，Python 中用 frozen dataclass", "编写至少 6 个封装良好的类，并通过测试"], "plan": ["封装实践"], "file": "04_Inkapsulyatsiya_amaliyoti.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Inkapsulyatsiya (encapsulation)","d":"将数据和处理方法集成到一个类中，并保护内部状态免受外部的直接影响."},
-   {"t":"访问修饰器","d":"设置用户可以查看的位置. Java： private， （没有包修改器）， protected， public."},
-   {"t":"Getter / setter","d":"读取 （getX） 和检查 （setX） 的闭域方法"},
-   {"t":"Invariant","d":"对象的条件必须始终是正确的： 平衡 ≥ 0， 价值在0100之间."},
-   {"t":"Validatsiya","d":"Qiymatni qabul qilishdan oldin tekshirish; noto‘g‘ri bo‘lsa — istisno (exception) tashlash."},
-   {"t":"@property (Python)","d":"Metodni atribut kabi o‘qish imkonini beradi; @x.setter bilan yozish ham tekshiruv orqali o‘tadi."},
-   {"t":"名称 （Python）","d":"<code>__balans</code> 在属性类中 <code>_Sinf__balans</code> 保护免受意外接触."},
-   {"t":"不变的对象","d":"Yaratilgandan keyin holati o‘zgarmaydigan obyekt: Java’da String, record; Python’da tuple, frozen dataclass."}
+   {"t":"Inkapsulyatsiya (encapsulation)","d":"将数据与操作数据的方法封装到一个类中，并防止外部直接修改其内部状态。"},
+   {"t":"访问修饰符","d":"决定成员在哪里可见。Java：private、（包级 — 不写修饰符）、protected、public。"},
+   {"t":"Getter / setter","d":"读取私有字段（getX）和经校验后修改它（setX）的方法。"},
+   {"t":"Invariant","d":"对象必须始终满足的条件：“余额 ≥ 0”“成绩在 0–100 之间”。"},
+   {"t":"确认","d":"在接收值之前先进行检查；如果无效，就抛出异常。"},
+   {"t":"@property (Python)","d":"使方法可以像属性一样读取；配合 @x.setter，写入也要经过校验。"},
+   {"t":"名称改写（Python）","d":"名为 <code>__balans</code> 的属性在类内部会被改写为 <code>_Sinf__balans</code> —— 以防意外访问。"},
+   {"t":"不可变对象","d":"创建后状态不再改变的对象：Java 中的 String、record；Python 中的 tuple、冻结的 dataclass。"}
   ]
   </script></div>
 </section>
@@ -726,10 +726,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">主要区别</span><p>在 Java 中 <code>private</code> 是<b>硬性规定</b>：从其他类访问无法通过编译。而 Python 奉行“我们都是成年人”的理念：<code>_x</code> 是表示“别碰”的<b>约定</b>，<code>__x</code> 通过改名增加误访问的难度，但并不完全禁止。两种语言中主要的防护都是<b>带校验的方法</b>（setter、property）。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"<code>protected</code> 这个字段可以从另一个包中的继承类中查看.","a":true,"e":"protected = paket + vorislar."},
-   {"s":"没有修饰符的字段可以从任何地方看到.","a":false,"e":"没有修改器的包级 （package-private）：仅在该包内."},
-   {"s":"Python’da <code>self.__x</code> ga tashqaridan umuman murojaat qilib bo‘lmaydi.","a":false,"e":"<code>obj._Sinf__x</code> orqali bo‘ladi. Name mangling — himoya emas, tasodifdan saqlash."},
-   {"s":"设置器只是输入值，而不是检查.","a":false,"e":"设置的基本含义是检查，否则它就像一个空白."}]
+  [{"s":"<code>protected</code> 字段对其他包中的子类可见。","a":true,"e":"protected = 包 + 子类。"},
+   {"s":"不写修饰符的字段在任何地方都可见。","a":false,"e":"不写修饰符即包级访问（package-private）：仅限本包内部。"},
+   {"s":"在 Python 中，从外部完全无法访问 <code>self.__x</code>。","a":false,"e":"可以通过 <code>obj._Sinf__x</code> 访问。名称改写不是安全防护，只是防止误用。"},
+   {"s":"setter 只负责写入值，校验不是它的任务。","a":false,"e":"setter 的主要意义正在于校验，否则它和公开字段没有区别。"}]
   </script></div>
 </section>
 
@@ -889,7 +889,7 @@ print([a for a in vars(k) if "balans" in a])
   <script>
   (function(){
     var w=document.getElementById('a04-mat'); if(!w) return;
-    var Q=[["private long balans;",[1,0,0,0]],["long limit;  // modifikatorsiz",[1,1,0,0]],["protected String egasi;",[1,1,1,0]],["public String getRaqam()",[1,1,1,1]]];
+    var Q=[["private long balans;",[1,0,0,0]],["long limit;  // 无修饰符",[1,1,0,0]],["protected String egasi;",[1,1,1,0]],["public String getRaqam()",[1,1,1,1]]];
     var tb=w.querySelector('.a04-tb'), res=w.querySelector('.a04-res');
     Q.forEach(function(q,i){
       var tr=document.createElement('tr'); var th=document.createElement('td'); th.innerHTML='<code></code>'; th.firstChild.textContent=q[0]; th.style.textAlign='left'; tr.appendChild(th);
@@ -904,11 +904,11 @@ print([a for a in vars(k) if "balans" in a])
       cells.forEach(function(td){ var i=+td.getAttribute('data-i'), j=+td.getAttribute('data-j'), h=td.getAttribute('data-h'), k=Q[i][1][j];
         if(h===''){ b++; td.classList.remove('togri','notogri'); return; }
         if(+h===k){ t++; td.classList.add('togri'); td.classList.remove('notogri'); } else { td.classList.add('notogri'); td.classList.remove('togri'); xato.push(Q[i][0].split(' ')[0]); } });
-      var s=t+' / 16 to‘g‘ri'+(b?' ('+b+' （每一个单元格为空）':'');
-      if(t===16) s=':ik-kubok: 16 / 16! Kirish darajalarini to‘liq o‘zlashtirdingiz.';
-      else if(xato.length) s+='\nQayta ko‘ring: '+xato.filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ')+'\nMaslahat: protected = paket + vorislar; modifikatorsiz = faqat paket.';
+      var s=t+' / 16 正确'+(b?' ('+b+' 个单元格为空）':'');
+      if(t===16) s=':ik-kubok: 16 / 16！您已完全掌握访问级别。';
+      else if(xato.length) s+='\n请再看一看： '+xato.filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ')+'\n提示：protected = 包 + 子类；无修饰符 = 仅限本包。';
       res.textContent=s;
-      if(window.KG && window.KG.setScore) try{ window.KG.setScore('a04-mat',t,16,'输入级别矩阵'); }catch(e){}
+      if(window.KG && window.KG.setScore) try{ window.KG.setScore('a04-mat',t,16,'访问级别矩阵'); }catch(e){}
     });
     w.querySelector('.a04-toz').addEventListener('click',function(){ cells.forEach(function(td){ td.setAttribute('data-h',''); td.textContent=''; td.className='a04-c'; }); res.textContent='点击单元格：空 → ✓ → ✕ → 空。'; });
   })();
@@ -916,10 +916,10 @@ print([a for a in vars(k) if "balans" in a])
 
   <h3>实战测验：试着骗过编译器</h3>
   <div class="w-trials" data-title="Java：有结果还是报错？"><script type="application/json">
-  [{"t":"在私有场外","task":"<pre class=\"code\">// Main.java, main ichida:\nBankKarta k = new BankKarta(\"8600123412345678\", \"Aziz\", \"1234\");\nk.balans = 1000000;</pre>","predict":{"q":"Nima bo‘ladi?","o":["Kompilyatsiya xatosi","Balans 1 000 000 bo‘ladi","运行过程中的错误","会出现警告，但可以运行"],"a":0},"result":"<b>error： 余额账户在 BankKarta 中具有私人访问权限</b>","why":"private 成员只能在该类内被访问. 编译器会检查这一点.","more":"Python’da esa <code>k.__balans = …</code> xato bermaydi — yangi atribut yaratadi (yuqoridagi misol)."},
-   {"t":"Konstruktordagi tekshiruv","task":"<pre class=\"code\">BankKarta k = new BankKarta(\"8600 1234\", \"Aziz\", \"1234\");\nSystem.out.println(\"Yaratildi\");</pre>","predict":{"q":"Nima chiqadi?","o":["Exception ... IllegalArgumentException： 卡号必须为 16 个数字","Yaratildi","Kompilyatsiya xatosi","null"],"a":0},"result":"<code>Exception in thread \"main\" java.lang.IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak</code>","why":"构造者排除了异常，没有创建对象和执行下一行.","more":"错误的对象根本就不会出现，这是最强有力的防御."},
-   {"t":"返回数组的getter","task":"<pre class=\"code\">class Jurnal {\n  private final int[] baholar = {5, 4, 5};\n  public int[] getBaholar() { return baholar; }\n}\n// main:\nJurnal j = new Jurnal();\nj.getBaholar()[0] = 2;\nSystem.out.println(j.getBaholar()[0]);</pre>","predict":{"q":"Nima chiqadi?","o":["2","5","编译错误： final","ArrayIndexOutOfBoundsException"],"a":0},"result":"<code>2</code>","why":"格特尔内部地带 <b>这样</b> 终端只禁止重定位链接，而不是在线圈内.","more":"To‘g‘risi: <code>return baholar.clone();</code> yoki <code>List.copyOf(...)</code>."},
-   {"t":"绕过设置","task":"<pre class=\"code\">class Talaba {\n  private int baho;\n  Talaba(int baho) { this.baho = baho; }\n  void setBaho(int b) {\n    if (b &lt; 0 || b &gt; 100) throw new IllegalArgumentException();\n    baho = b;\n  }\n  int getBaho() { return baho; }\n}\n// main:\nSystem.out.println(new Talaba(150).getBaho());</pre>","predict":{"q":"Nima chiqadi?","o":["150","Exception","0","100"],"a":0},"result":"<code>150</code>","why":"设计师直接写入字段，并且通过了设置器的检查.","more":"Konstruktorda ham <code>setBaho(baho)</code> ni chaqiring (yoki tekshiruvni alohida private metodga chiqaring)."}]
+  [{"t":"从外部访问 private 字段","task":"<pre class=\"code\">// Main.java, main ichida:\nBankKarta k = new BankKarta(\"8600123412345678\", \"Aziz\", \"1234\");\nk.balans = 1000000;</pre>","predict":{"q":"会发生什么？","o":["编译错误","余额变为 1 000 000","运行时出错","会出现警告，但可以运行"],"a":0},"result":"<b>error: balans has private access in BankKarta</b>","why":"private 成员只能在本类内部访问，编译器会对此进行检查。","more":"而在 Python 中，<code>k.__balans = …</code> 不会报错，而是创建一个新属性（见上例）。"},
+   {"t":"构造方法中的校验","task":"<pre class=\"code\">BankKarta k = new BankKarta(\"8600 1234\", \"Aziz\", \"1234\");\nSystem.out.println(\"Yaratildi\");</pre>","predict":{"q":"输出什么？","o":["Exception … IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak","Yaratildi","编译错误","null"],"a":0},"result":"<code>Exception in thread \"main\" java.lang.IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak</code>","why":"构造函数抛出了异常 —— 对象未被创建，下一行也没有执行。","more":"让无效对象根本无法诞生，是最强的保护。"},
+   {"t":"返回数组的 getter","task":"<pre class=\"code\">class Jurnal {\n  private final int[] baholar = {5, 4, 5};\n  public int[] getBaholar() { return baholar; }\n}\n// main:\nJurnal j = new Jurnal();\nj.getBaholar()[0] = 2;\nSystem.out.println(j.getBaholar()[0]);</pre>","predict":{"q":"输出什么？","o":["2","5","编译错误：final","ArrayIndexOutOfBoundsException"],"a":0},"result":"<code>2</code>","why":"getter 返回了内部数组<b>本身</b>（它的引用）。final 只禁止给引用重新赋值，并不禁止修改数组内容。封装“泄漏”了！","more":"正确做法：<code>return baholar.clone();</code> 或 <code>List.copyOf(...)</code>。"},
+   {"t":"绕过 setter","task":"<pre class=\"code\">class Talaba {\n  private int baho;\n  Talaba(int baho) { this.baho = baho; }\n  void setBaho(int b) {\n    if (b &lt; 0 || b &gt; 100) throw new IllegalArgumentException();\n    baho = b;\n  }\n  int getBaho() { return baho; }\n}\n// main:\nSystem.out.println(new Talaba(150).getBaho());</pre>","predict":{"q":"输出什么？","o":["150","Exception","0","100"],"a":0},"result":"<code>150</code>","why":"构造函数直接写入字段，绕过了 setter 中的校验。","more":"在构造函数中也调用 <code>setBaho(baho)</code>（或把校验提取到单独的 private 方法中）。"}]
   </script></div>
 
   <h3>不可变对象：最可靠的封装</h3>
@@ -1370,7 +1370,7 @@ for _ in range(n):
 
   <h3>翻译成 Java：还原顺序</h3>
   <div class="w-order" data-title="在 Java 中封装 Talaba 类" data-desc="用 Java 编写任务 1 中 Talaba 类的步骤。请按正确顺序排列。"><script type="application/json">
-  ["Maydonlarni private qiling: private String ism; private int baho;","setBaho(int b) metodida 0–100 tekshiruvini yozing va noto‘g‘ri bo‘lsa IllegalArgumentException tashlang","Konstruktorda baho maydoniga to‘g‘ridan-to‘g‘ri emas, setBaho(baho) orqali yozing","public int getBaho() getter’ini qo‘shing","在main中试用try/catch，然后输出错误的值"]
+  ["将字段设为 private：private String ism; private int baho;","在 setBaho(int b) 方法中编写 0–100 的校验，不合法时抛出 IllegalArgumentException","在构造函数中不要直接写 baho 字段，而是通过 setBaho(baho) 赋值","添加 getter：public int getBaho()","在 main 中用 try/catch 测试一个无效值，并输出提示信息"]
   </script></div>
 </section>
 
@@ -1549,11 +1549,11 @@ print([a for a in vars(k) if "pin" in a.lower()])
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在Java中，哪个修改符意味着\"只在这个包内\"？","o":["Modifikatorsiz (package-private)","protected","private","public"],"a":0,"e":"protected还可以访问其他包的继承者."},
-   {"q":"什么是平衡的正确设计？","o":["private balans + getBalans() + toldirish()/yechish() (tekshiruv bilan)","public balans","private balans + setBalans(long) tekshiruvsiz","protected balans"],"a":0,"e":"只有通过商业行为才能改变这种平衡."},
-   {"q":"在 Python 中没有 setter <code>@property</code> 我们可以把它看作是什么？","o":["AttributeError","Qiymat yoziladi","ValueError","什么都不会发生"],"a":0,"e":"禁止写入只能读的属性."},
-   {"q":"<code>private final List&lt;String&gt; r = new ArrayList&lt;&gt;();</code> va <code>getR() { return r; }</code> — muammo nimada?","o":["Tashqi kod getR().add(...) bilan ichki ro‘yxatni o‘zgartira oladi","由于 final 的原因无法加入列表","Kompilyatsiya xatosi","Muammo yo‘q"],"a":0,"e":"final — faqat havola uchun. Nusxa qaytaring: List.copyOf(r)."},
-   {"q":"<code>record Nuqta(int x, int y) {}</code> uchun avtomatik nima yaratiladi?","o":["private final maydonlar, x() va y() getterlari, equals, hashCode, toString","Setterlar ham","Faqat konstruktor","Hech narsa"],"a":0,"e":"record  是一个不变的数据类，没有 setter."}]
+  [{"q":"Java 中哪个修饰符表示“仅限本包内部”？","o":["不写修饰符（package-private）","protected","private","public"],"a":0,"e":"protected 还额外向其他包中的子类开放。"},
+   {"q":"对余额来说，哪种设计是正确的？","o":["private balans + getBalans() + toldirish()/yechish()（带校验）","public balans","private balans + setBalans(long)，不做校验","protected balans"],"a":0,"e":"余额只应通过业务操作来改变。"},
+   {"q":"在 Python 中，给没有 setter 的 <code>@property</code> 赋值会怎样？","o":["AttributeError","值会被写入","ValueError","什么都不会发生"],"a":0,"e":"只读属性 —— 禁止写入。"},
+   {"q":"<code>private final List&lt;String&gt; r = new ArrayList&lt;&gt;();</code> va <code>getR() { return r; }</code> — muammo nimada?","o":["外部代码可以通过 getR().add(...) 修改内部列表","由于 final，无法向列表中添加元素","编译错误","没有任何问题"],"a":0,"e":"final 只作用于引用。应返回副本：List.copyOf(r)。"},
+   {"q":"<code>record Nuqta(int x, int y) {}</code> uchun avtomatik nima yaratiladi?","o":["private final 字段、x() 和 y() 读取方法、equals、hashCode、toString","还有 setter","只有构造函数","什么都没有"],"a":0,"e":"record 是不可变的数据载体类，没有 setter。"}]
   </script></div>
 </section>
 
@@ -1575,7 +1575,7 @@ print([a for a in vars(k) if "pin" in a.lower()])
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“学习访问修饰符”</b>（4 学时）。<b>用 Java</b> 对你题目编号对应的类做完整封装：有依据地使用至少 2 种访问级别，通过 setter/方法保护至少 2 个不变式，以副本形式返回内部集合。把类分到两个包（<code>model</code> 和 <code>app</code>）中，用表格列出哪些访问能通过编译、哪些不能（附错误信息）。附加：用 Python 的 <code>@property</code> 编写同一个类。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Kitob (kutubxona): nusxalar soni ≥ 0, ISBN — 13 raqam; berilganlar ro‘yxati — nusxa bilan qaytsin.","Avtomobil (taksi parki): yurgan masofa faqat oshadi, yoqilg‘i 0–60 litr; safarlar tarixi.","Talaba (dekanat): GPA 0.0–4.0, kurs 1–4; fanlar ro‘yxati.","Mahsulot (Uzum ombori): narx > 0, qoldiq ≥ 0; narx o‘zgarishlari tarixi.","Mobil abonent: balans ≥ −5000 (kredit chegarasi), tarif nomi bo‘sh emas; qo‘ng‘iroqlar jurnali.","Xodim (HR): oylik ≥ eng kam ish haqi, lavozim bo‘sh emas; ta’tillar ro‘yxati.","Bank depoziti: foiz 0–30%, muddat 1–60 oy; to‘ldirishlar tarixi.","Futbol jamoasi: o‘yinchilar soni ≤ 25, ochko ≥ 0; o‘yin natijalari ro‘yxati.","Kvartira (ijara): xonalar 1–10, narx > 0; ijarachilar tarixi.","Poyezd chiptasi: vagon 1–20, o‘rin 1–54; sotuvdan qaytarish taqiqlangan holat.","Smart soat: qadamlar faqat oshadi, batareya 0–100%; puls o‘lchovlari ro‘yxati.","Onlayn kurs: talabalar ≤ sig‘im, narx ≥ 0; baholar jurnali."]
+  ["图书（图书馆）：副本数 ≥ 0，ISBN 为 13 位数字；借阅者列表返回副本。","汽车（出租车公司）：里程只增不减，油量 0–60 升；行程记录。","学生（系办公室）：GPA 0.0–4.0，年级 1–4；课程列表。","商品（Uzum 仓库）：价格 > 0，库存 ≥ 0；价格变动记录。","手机用户：余额 ≥ −5000（信用额度），套餐名称非空；通话记录。","员工（人力资源）：月薪 ≥ 最低工资，职位非空；休假列表。","银行存款：利率 0–30%，期限 1–60 个月；存入记录。","足球队：球员人数 ≤ 25，积分 ≥ 0；比赛结果列表。","公寓（出租）：房间数 1–10，价格 > 0；租户记录。","火车票：车厢 1–20，座位 1–54；设有禁止退票的状态。","智能手表：步数只增不减，电量 0–100%；心率测量列表。","在线课程：学生数 ≤ 容量，价格 ≥ 0；成绩记录册。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1772,7 +1772,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1786,7 +1786,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1918,7 +1918,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

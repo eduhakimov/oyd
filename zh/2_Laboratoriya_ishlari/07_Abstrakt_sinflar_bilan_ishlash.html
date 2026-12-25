@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/07_Abstrakt_sinflar_bilan_ishlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/07_Abstrakt_sinflar_bilan_ishlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/07_Abstrakt_sinflar_bilan_ishlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/07_Abstrakt_sinflar_bilan_ishlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/07_Abstrakt_sinflar_bilan_ishlash.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "laboratoriya", "num": 7, "prog": "oyd", "title": "使用抽象类", "lead": "在第6讲中你已经知道抽象类就是“半成品房子”。今天你要亲手建造这样的房子：报告生成器（<b>模板方法</b>）、员工工资系统、饮料自动售货机、密码规则和智能家居设备。在契约检查器中你会看到编译器如何发现哪些“承诺”没有兑现，而在Python中每个任务都用<code>abc.ABC</code>自动检查。", "duration": "2 个学时（80 分钟）", "goals": ["在 Java 中声明抽象类和抽象方法，并在具体子类中实现它们", "识别与 abstract 关键字有关的编译错误（与 final/private/static 组合使用、方法未实现）", "借助抽象类运用 Template Method 模式：final 模板方法 + 抽象步骤 + “钩子”方法", "在 Python 中使用 ABC、@abstractmethod、抽象 property 和工厂方法", "利用部分实现的（中间层）抽象类构建 3 层继承体系"], "plan": ["使用抽象类"], "file": "07_Abstrakt_sinflar_bilan_ishlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "laboratoriya", "num": 7, "prog": "oyd", "title": "使用抽象类", "lead": "在第6讲中你已经知道抽象类就是“半成品房子”。今天你要亲手建造这样的房子：报告生成器（<b>模板方法</b>）、员工工资系统、饮料自动售货机、密码规则和智能家居设备。在契约检查器中你会看到编译器如何发现哪些“承诺”没有兑现，而在Python中每个任务都用<code>abc.ABC</code>自动检查。", "duration": "2课时（80分钟）", "goals": ["在 Java 中声明抽象类和抽象方法，并在具体子类中实现它们", "识别与 abstract 关键字有关的编译错误（与 final/private/static 组合使用、方法未实现）", "借助抽象类运用 Template Method 模式：final 模板方法 + 抽象步骤 + “钩子”方法", "在 Python 中使用 ABC、@abstractmethod、抽象 property 和工厂方法", "利用部分实现的（中间层）抽象类构建 3 层继承体系"], "plan": ["使用抽象类"], "file": "07_Abstrakt_sinflar_bilan_ishlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"abstract class","d":"不能创建对象的类. 字段可以具有构造，预制和抽象方法."},
-   {"t":"Abstrakt metod","d":"Tanasiz metod: <code>abstract double yuza();</code>. Aniq voris uni albatta amalga oshiradi."},
-   {"t":"混凝土类","d":"一个类，其中所有抽象的方法都已经实现了."},
-   {"t":"中间抽象类","d":"虽然他们也实践了父亲的一些抽象方法，但仍然是抽象的."},
-   {"t":"模板方法","d":"Ota sinfdagi final metod algoritm qadamlari tartibini belgilaydi; qadamlarning o‘zi abstrakt — vorislar yozadi."},
-   {"t":"连接方法 （hook）","d":"父亲在课堂上默许执行的方法：如果继承人愿意，他会取消，否则没有."},
+   {"t":"abstract class","d":"不能创建对象的类。它可以拥有字段、构造函数、已实现的方法和抽象方法。"},
+   {"t":"Abstrakt metod","d":"没有方法体的方法：<code>abstract double yuza();</code>。具体子类必须实现它。"},
+   {"t":"具体（concrete）类","d":"已实现所有抽象方法、可以创建对象的类。"},
+   {"t":"中间抽象类","d":"实现了父类部分抽象方法、但自身仍是抽象的类。"},
+   {"t":"模板方法（Template Method）","d":"父类中的 final 方法规定算法步骤的顺序；步骤本身是抽象的，由子类编写。"},
+   {"t":"钩子方法（hook）","d":"父类中带默认实现的方法：子类愿意就重写，不愿意就不重写。"},
    {"t":"Anonim sinf","d":"Java: nomsiz voris sinfni joyida yaratish: <code>new Shakl() { double yuza() { … } }</code>."},
-   {"t":"ABC, @abstractmethod","d":"在Python中，抽象类和方法. 如果一个抽象方法创建了一个剩余的类对象 <code>TypeError</code>."}
+   {"t":"ABC, @abstractmethod","d":"Python 中的抽象类和抽象方法。若类中仍有未实现的抽象方法，创建其对象会引发 <code>TypeError</code>。"}
   ]
   </script></div>
 </section>
@@ -729,10 +729,10 @@ code{color:var(--accent)}
     <tr><td>Abstrakt getter: <code>abstract int getOyoq();</code></td><td><code>@property</code> + <code>@abstractmethod</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"一个没有抽象方法的类也可以被声明为 abstract.","a":true,"e":"例如，一个父类只能保存通用的代码，但它本身是无意义的."},
-   {"s":"抽象方法可以是最终的.","a":false,"e":"最后的被禁止覆盖，抽象的是必须覆盖的."},
-   {"s":"抽象类的继承者也可以是抽象类.","a":true,"e":"他可能不会写下他父亲的抽象方法， 责任将转移到后人身上."},
-   {"s":"在Python中，为了让 @abstractmethod 运行，一个类必须继承 ABC （或ABCMeta）.","a":true,"e":"否则，装饰师不会禁止任何东西."}]
+  [{"s":"没有抽象方法的类也可以声明为 abstract。","a":true,"e":"例如，只保存公共代码、本身却没有意义的父类。"},
+   {"s":"抽象方法可以是 final 的。","a":false,"e":"final 禁止重写，abstract 要求必须重写。两者相互矛盾。"},
+   {"s":"抽象类的子类也可以是抽象的。","a":true,"e":"这样它可以不编写父类的抽象方法 —— 这项义务转给下一级子类。"},
+   {"s":"在 Python 中，要让 @abstractmethod 生效，类必须继承 ABC（或使用 ABCMeta）。","a":true,"e":"否则该装饰器不会阻止任何事情。"}]
   </script></div>
 </section>
 
@@ -926,26 +926,26 @@ for h in [DavomatHisoboti("KI-24", 25, 22), BaholarHisoboti("KI-24", 86, 71, 93,
       var j=w.querySelector('.a07-j'), p=w.querySelector('.a07-p');
       if(abs){
         j.className='a07-box a07-j bad';
-        j.textContent='✕ Main.java: error: Chiroq is abstract; cannot be instantiated\n\nSinf deklaratsiyasi xatosiz — abstrakt sinf metodlarni yozmasligi mumkin. Lekin endi Chiroq ning ham obyekti yaratilmaydi: majburiyat keyingi vorisga o‘tdi.';
+        j.textContent='✕ Main.java: error: Chiroq is abstract; cannot be instantiated\n\n类声明没有错误 —— 抽象类可以不编写方法。但现在 Chiroq 也无法创建对象了：这项义务转给了下一级子类。';
       } else if(yoq.length){
         j.className='a07-box a07-j bad';
-        j.textContent='error： 这个光标不是抽象的 ， 并没有覆盖抽象方法 '+yoq[0]+'() in Qurilma\n\n(javac bajarilmagan metodlardan birini nomlaydi; tuzatgach, navbatdagisini aytadi. Hammasi: '+yoq.map(function(m){return m+'()';}).join(', ')+')';
+        j.textContent='✕ error: Chiroq is not abstract and does not override abstract method '+yoq[0]+'() in Qurilma\n\n（javac 只指出其中一个未实现的方法；修好后再提示下一个。总计： '+yoq.map(function(m){return m+'()';}).join(', ')+')';
       } else {
         j.className='a07-box a07-j ok';
         j.textContent='✓ Kompilyatsiya muvaffaqiyatli.\nnew Chiroq() — obyekt yaratildi, q.qayta() ishlaydi.';
       }
       if(abs){
         p.className='a07-box a07-p '+(yoq.length?'bad':'ok');
-        p.textContent=yoq.length?pyXato(yoq)+'\n\n(Python’da «abstract class» kalit so‘zi yo‘q: abstraktlik faqat bajarilmagan @abstractmethod’lar bilan aniqlanadi.)':'✓ Obyekt yaratildi.\nPython’da «abstract» belgisi yo‘q — hamma metod yozilgani uchun sinf aniq.';
+        p.textContent=yoq.length?pyXato(yoq)+'\n\n（Python 没有 “abstract class” 关键字：是否抽象只取决于是否有未实现的 @abstractmethod。）':'✓ 对象已创建。\nPython 没有 “abstract” 标记 —— 所有方法都已编写，所以该类是具体类。';
       } else if(yoq.length){
-        p.className='a07-box a07-p bad'; p.textContent=pyXato(yoq)+'\n\nE’tibor: xato sinf e’lon qilinganda emas, obyekt yaratilayotganda chiqdi.';
+        p.className='a07-box a07-p bad'; p.textContent=pyXato(yoq)+'\n\n注意：错误不是在声明类时出现的，而是在创建对象时出现的。';
       } else {
         p.className='a07-box a07-p ok'; p.textContent='✓ Chiroq() — obyekt yaratildi.';
       }
     }
     function pyXato(yoq){
       var s=yoq.slice().sort();
-      return "TypeError： Can't instantiate abstract class 在没有对抽象方法的实现的情况下"+(s.length>1?'s ':' ')+s.map(function(m){return "'"+m+"'";}).join(', ');
+      return "✕ TypeError: Can't instantiate abstract class Chiroq without an implementation for abstract method"+(s.length>1?'s ':' ')+s.map(function(m){return "'"+m+"'";}).join(', ');
     }
     w.querySelectorAll('input').forEach(function(c){ c.addEventListener('change',yangila); });
     yangila();
@@ -954,15 +954,15 @@ for h in [DavomatHisoboti("KI-24", 25, 22), BaholarHisoboti("KI-24", 86, 71, 93,
 
   <h3>试验题：编译器会怎么说？</h3>
   <div class="w-trials" data-title="Java：有结果还是报错？"><script type="application/json">
-  [{"t":"abstract + final","task":"<pre class=\"code\">abstract class Shakl {\n  abstract final double yuza();\n}</pre>","predict":{"q":"Natija?","o":["Kompilyatsiya xatosi","Muvaffaqiyatli","Faqat ogohlantirish","运行过程中的错误"],"a":0},"result":"<b>错误： 不合法组合的修改器： abstract and final</b>","why":"abstract  留给后人写下来， final  别有人重写. 这两种组合都毫无意义.","more":"同样： abstract + private （没有继承者）， abstract + static （不覆盖静态方法）."},
-   {"t":"Anonim voris","task":"<pre class=\"code\">abstract class Shakl {\n  abstract double yuza();\n}\n// main:\nShakl s = new Shakl() {\n  @Override double yuza() { return 2.5; }\n};\nSystem.out.println(s.yuza());</pre>","predict":{"q":"Nima bo‘ladi?","o":["2.5 chiqadi","编译错误： 表格是抽象的","0.0","运行过程中的错误"],"a":0},"result":"<code>2.5</code>","why":"Bu abstrakt sinf obyekti emas: <code>new Shakl() { … }</code> joyida nomsiz voris sinf yaratadi va uning obyektini qaytaradi.","more":"Bir martalik implementatsiyalar uchun qulay; Java 8+ da bitta abstrakt metodli interfeyslar uchun lambda yanada qisqa (13-laboratoriya)."},
-   {"t":"Konstruktordagi xabar","task":"<pre class=\"code\">abstract class Hisob {\n  Hisob() { System.out.print(\"H \"); }\n}\nclass Karta extends Hisob {\n  Karta() { System.out.print(\"K \"); }\n}\n// main:\nnew Karta();\nnew Karta();</pre>","predict":{"q":"屏幕上会显示什么？","o":["H K H K","K K","H H K K","编译错误：抽象类没有构造函数"],"a":0},"result":"<code>H K H K </code>","why":"Abstrakt sinf konstruktori har bir voris obyekt yaratilganda super() orqali ishlaydi.","more":"抽象类没有对象，但有构造者 - 这不是矛盾."},
-   {"t":"中间抽象类","task":"<pre class=\"code\">abstract class Transport {\n  abstract String nom();\n  abstract int narx(int km);\n}\nabstract class YerUsti extends Transport {\n  @Override int narx(int km) { return 2000; }\n}\nclass Avtobus extends YerUsti {\n  @Override String nom() { return \"Avtobus\"; }\n}\n// main:\nTransport t = new Avtobus();\nSystem.out.println(t.nom() + \" \" + t.narx(5));</pre>","predict":{"q":"Natija?","o":["Avtobus 2000","Kompilyatsiya xatosi: YerUsti nom() ni yozmagan","Kompilyatsiya xatosi: Avtobus narx() ni yozmagan","null 2000"],"a":0},"result":"<code>Avtobus 2000</code>","why":"YerUsti abstrakt — u nom() ni yozmasligi mumkin. Avtobus aniq sinf: nom() ni o‘zi yozdi, narx() esa YerUsti’dan meros. Barcha va’dalar bajarildi.","more":"这种类型的中间阶段会分发代码."}]
+  [{"t":"abstract + final","task":"<pre class=\"code\">abstract class Shakl {\n  abstract final double yuza();\n}</pre>","predict":{"q":"Natija?","o":["编译错误","Muvaffaqiyatli","只给出警告","运行时出错"],"a":0},"result":"<b>error: illegal combination of modifiers: abstract and final</b>","why":"abstract 是“由子类编写”，final 是“谁也不许改写”。两者同时出现毫无意义。","more":"同样：abstract + private（子类看不到）、abstract + static（static 方法不能被重写）。"},
+   {"t":"Anonim voris","task":"<pre class=\"code\">abstract class Shakl {\n  abstract double yuza();\n}\n// main:\nShakl s = new Shakl() {\n  @Override double yuza() { return 2.5; }\n};\nSystem.out.println(s.yuza());</pre>","predict":{"q":"会发生什么？","o":["输出 2.5","编译错误：Shakl is abstract","0.0","运行时出错"],"a":0},"result":"<code>2.5</code>","why":"Bu abstrakt sinf obyekti emas: <code>new Shakl() { … }</code> joyida nomsiz voris sinf yaratadi va uning obyektini qaytaradi.","more":"适合一次性实现；Java 8+ 中，对只有一个抽象方法的接口，lambda 写法更简短（实验 13）。"},
+   {"t":"Konstruktordagi xabar","task":"<pre class=\"code\">abstract class Hisob {\n  Hisob() { System.out.print(\"H \"); }\n}\nclass Karta extends Hisob {\n  Karta() { System.out.print(\"K \"); }\n}\n// main:\nnew Karta();\nnew Karta();</pre>","predict":{"q":"屏幕上会显示什么？","o":["H K H K","K K","H H K K","编译错误：抽象类没有构造函数"],"a":0},"result":"<code>H K H K </code>","why":"每次创建子类对象时，抽象类的构造函数都会通过 super() 执行。","more":"抽象类没有对象，却有构造函数 —— 这并不矛盾。"},
+   {"t":"中间抽象类","task":"<pre class=\"code\">abstract class Transport {\n  abstract String nom();\n  abstract int narx(int km);\n}\nabstract class YerUsti extends Transport {\n  @Override int narx(int km) { return 2000; }\n}\nclass Avtobus extends YerUsti {\n  @Override String nom() { return \"Avtobus\"; }\n}\n// main:\nTransport t = new Avtobus();\nSystem.out.println(t.nom() + \" \" + t.narx(5));</pre>","predict":{"q":"Natija?","o":["Avtobus 2000","Kompilyatsiya xatosi: YerUsti nom() ni yozmagan","Kompilyatsiya xatosi: Avtobus narx() ni yozmagan","null 2000"],"a":0},"result":"<code>Avtobus 2000</code>","why":"YerUsti 是抽象类 —— 可以不编写 nom()。Avtobus 是具体类：自己编写了 nom()，narx() 则继承自 YerUsti。所有承诺都已兑现。","more":"这类中间类把公共代码逐层分配。"}]
   </script></div>
 
   <h3>整理层次结构</h3>
   <div class="w-order" data-title="添加新的报表类型" data-desc="把 StipendiyaHisoboti 加入系统的步骤。请按正确顺序排列。"><script type="application/json">
-  ["class 奖学金报告 extends 将其声明为一份报告","Konstruktor yozing va birinchi qatorda super(guruh) ni chaqiring","Abstrakt nom() va tana() metodlarini @Override bilan amalga oshiring","Kerak bo‘lsa, imzo() ilmog‘ini override qiling","编译：如果所有抽象方法都已写入 ，则没有错误","添加一个新对象到 report[] 数组中"]
+  ["声明 class StipendiyaHisoboti extends Hisobot","编写构造函数，并在第一行调用 super(guruh)","用 @Override 实现抽象方法 nom() 和 tana()","如有需要，重写钩子方法 imzo()","编译：如果所有抽象方法都已编写，就不会报错","将新对象添加到 Hisobot[] 数组 —— Main 中的循环无需改动"]
   </script></div>
 </section>
 
@@ -1665,11 +1665,11 @@ except TypeError:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在Template Method中，Java通常如何声明模板方法？","o":["public final","abstract","private static","protected abstract"],"a":0,"e":"final — vorislar algoritm tartibini buzolmasin; qadamlar esa abstrakt."},
-   {"q":"什么是子方法？","o":["任意覆盖的方法，以静态方式执行","必须重写的方法","private 辅助方法","Konstruktor"],"a":0,"e":"Masalan, imzo() → «Dekanat»; kerak bo‘lsa voris o‘zgartiradi."},
-   {"q":"<code>abstract class YerUsti extends Transport</code> otasining abstrakt <code>nom()</code> metodini yozmasa?","o":["没有错误 责任转移到下一个明确的继承人","Kompilyatsiya xatosi","nom() avtomatik null qaytaradi","运行过程中的错误"],"a":0,"e":"抽象的类不一定能实现所有的承诺."},
-   {"q":"如何在Python中声明抽象属性？","o":["在 @ property 下面的 @ abstractmethod","在 @ abstractmethod 下面","faqat @abstractproperty (3.3+ da tavsiya etiladi)","@property(abstract=True)"],"a":0,"e":"@abstractproperty 3.3 dan eskirgan; to‘g‘ri tartib — avval @property, so‘ng @abstractmethod."},
-   {"q":"<code>new Shakl() { double yuza() { return 1; } }</code> (Shakl abstrakt) nima?","o":["匿名继承类对象是编译","Kompilyatsiya xatosi","形式对象本身","Lambda ifoda"],"a":0,"e":"一个在地创造的无名确定的继承人."}]
+  [{"q":"在模板方法模式中，Java 里的模板方法通常如何声明？","o":["public final","abstract","private static","protected abstract"],"a":0,"e":"final —— 使子类无法破坏算法顺序；步骤则是抽象的。"},
+   {"q":"什么是钩子（hook）方法？","o":["带默认实现、可选择性重写的方法","必须重写的方法","private 辅助方法","Konstruktor"],"a":0,"e":"例如 imzo() → “Dekanat”；需要时子类可以修改。"},
+   {"q":"如果 <code>abstract class YerUsti extends Transport</code> 不编写父类的抽象方法 <code>nom()</code>，会怎样？","o":["不报错 —— 义务转给下一个具体子类","编译错误","nom() 自动返回 null","运行时出错"],"a":0,"e":"抽象类不必兑现所有承诺。"},
+   {"q":"Python 中如何声明抽象属性？","o":["@property 下面写 @abstractmethod","@abstractmethod 下面写 @property","只用 @abstractproperty（3.3+ 推荐）","@property(abstract=True)"],"a":0,"e":"@abstractproperty 自 3.3 起已弃用；正确顺序是先写 @property，再写 @abstractmethod。"},
+   {"q":"<code>new Shakl() { double yuza() { return 1; } }</code> (Shakl abstrakt) nima?","o":["匿名子类对象 —— 可以编译","编译错误","Shakl 本身的对象","Lambda ifoda"],"a":0,"e":"就地创建的无名具体子类。"}]
   </script></div>
 </section>
 
@@ -1691,7 +1691,7 @@ except TypeError:
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“抽象类示例”</b>（4 学时）。按照分到的题目，用 Java 编写一个基于抽象类的小型系统。要求：(1) 抽象类包含构造器、至少 1 个字段、至少 2 个抽象方法和 1 个钩子方法；(2) 一个 <code>public final</code> 模板方法（Template Method）；(3) 至少 3 个具体子类和 1 个中间抽象类；(4) 在 <code>main</code> 中通过抽象类型数组使用它们；(5) 一个匿名子类。用 Python 的 <code>ABC</code> 编写同样的系统，并展示尝试创建抽象类对象的结果。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Hisobot generatori: abstract Hujjat (sarlavha/tana/imzo); Ariza, Buyruq, Malumotnoma; oraliq: RasmiyHujjat.","To‘lov: abstract Tolov (tekshir/bajar/chek shabloni); KartaTolov, NaqdTolov, QRTolov; oraliq: ElektronTolov.","O‘yin darajasi: abstract Daraja (yukla/oyna/yakunla); OrmonDarajasi, GorDarajasi, BossDarajasi; oraliq: OchiqDaraja.","Imtihon: abstract Imtihon (savollar/baholash/natija); Test, Yozma, Ogzaki; oraliq: KompyuterdaImtihon.","Buyurtma: abstract Buyurtma (yigish/qadoqlash/yetkazish); Pitsa, Kitob, Gul; oraliq: TezBuzuladigan.","Ma’lumot eksporti: abstract Eksport (sarlavha/qator/yakun); CSV, JSON, HTML; oraliq: MatnliEksport.","Bildirishnoma: abstract Xabarnoma (formatla/yubor/log); SMS, Email, Push; oraliq: InternetXabarnoma.","Transport safari: abstract Safar (chipta/yolga chiq/yetib kel); Poyezd, Avtobus, Samolyot; oraliq: YerUstiSafar.","Ovqat retsepti: abstract Retsept (tayyorlash/pishirish/suzish); Osh, Manti, Salat; oraliq: IssiqTaom.","Sport mashg‘uloti: abstract Mashgulot (isinish/asosiy/sovish); Yugurish, Suzish, Kurash; oraliq: KardioMashgulot.","Ma’lumotlar bazasi ulanishi: abstract Ulanish (och/sorov/yop); SQLite, PostgreSQL, MySQL; oraliq: TarmoqUlanishi.","Kutubxona xizmati: abstract Xizmat (royxat/berish/qaytarish); KitobBerish, ElektronKitob, Audiokitob; oraliq: FizikXizmat."]
+  ["Hisobot generatori: abstract Hujjat (sarlavha/tana/imzo); Ariza, Buyruq, Malumotnoma; oraliq: RasmiyHujjat.","支付：abstract Tolov（校验/执行/小票模板）；KartaTolov、NaqdTolov、QRTolov；中间类：ElektronTolov。","游戏关卡：abstract Daraja（加载/进行/结束）；OrmonDarajasi、GorDarajasi、BossDarajasi；中间类：OchiqDaraja。","考试：abstract Imtihon（题目/评分/成绩）；Test、Yozma、Ogzaki；中间类：KompyuterdaImtihon。","订单：abstract Buyurtma（备货/包装/配送）；Pitsa、Kitob、Gul；中间类：TezBuzuladigan。","数据导出：abstract Eksport（表头/行/结尾）；CSV、JSON、HTML；中间类：MatnliEksport。","Bildirishnoma: abstract Xabarnoma (formatla/yubor/log); SMS, Email, Push; oraliq: InternetXabarnoma.","Transport safari: abstract Safar (chipta/yolga chiq/yetib kel); Poyezd, Avtobus, Samolyot; oraliq: YerUstiSafar.","菜谱：abstract Retsept（备料/烹饪/盛盘）；Osh、Manti、Salat；中间类：IssiqTaom。","体育训练：abstract Mashgulot（热身/主体/放松）；Yugurish、Suzish、Kurash；中间类：KardioMashgulot。","数据库连接：abstract Ulanish（打开/查询/关闭）；SQLite、PostgreSQL、MySQL；中间类：TarmoqUlanishi。","图书馆服务：abstract Xizmat（登记/借出/归还）；KitobBerish、ElektronKitob、Audiokitob；中间类：FizikXizmat。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1888,7 +1888,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1902,7 +1902,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -2034,7 +2034,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

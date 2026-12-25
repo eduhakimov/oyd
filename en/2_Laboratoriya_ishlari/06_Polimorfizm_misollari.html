@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"toString() / __str__","d":"Obyektning odam o‘qiydigan matn ko‘rinishi. println(obj) va print(obj) aynan shuni chaqiradi."},
-   {"t":"__repr__","d":"Python: dasturchi uchun aniq ko‘rinish (ro‘yxat ichida, konsolda). Odatda obyektni qayta yaratish mumkin bo‘lgan shaklda: Nuqta(1, 2)."},
-   {"t":"equals() / __eq__","d":"Ikki obyekt «mazmunan teng»ligini tekshirish. Java’da == havolalarni, equals() mazmunni solishtiradi."},
-   {"t":"hashCode() / __hash__","d":"Object's hash code. Equal objects must have the same hash HashSet, dict relies on this"},
-   {"t":"Reload the operators","d":"Sinf uchun +, -, ==, &lt; kabi operatorlarning ma’nosini belgilash. Python va C#’da bor, Java’da yo‘q."},
-   {"t":"Dunder method","d":"In Python, there are two subroutine methods: __add__, __len__, __iter__... The language calls them via operators and internal functions."},
-   {"t":"Duck typing","d":"Walking like a duck Duck: It's not the type of object that matters, it's having the right methods."},
-   {"t":"Composite (kompozit)","d":"Tree structure: simple (leaf) and complex (brick) elements have the same interface client doesn't distinguish between them."}
+   {"t":"toString() / __str__","d":"The human-readable text representation of an object. println(obj) and print(obj) call exactly this."},
+   {"t":"__repr__","d":"Python: an exact representation for the programmer (inside a list, in the console). Usually in a form from which the object can be recreated: Nuqta(1, 2)."},
+   {"t":"equals() / __eq__","d":"Checking whether two objects are “equal in content”. In Java, == compares references and equals() compares content."},
+   {"t":"hashCode() / __hash__","d":"An object’s hash code. Equal objects must have equal hashes — HashSet and dict rely on this."},
+   {"t":"Operator overloading","d":"Defining the meaning of operators such as +, -, ==, &lt; for a class. Python and C# have it, Java does not."},
+   {"t":"Special (dunder) method","d":"Python methods with double underscores: __add__, __len__, __iter__… The language calls them through operators and built-in functions."},
+   {"t":"Duck typing","d":"“If it walks like a duck, it’s a duck”: what matters is not the object’s type but that it has the needed methods."},
+   {"t":"Composite (kompozit)","d":"A tree-like structure: simple (leaf) and composite (node) elements share the same interface — the client does not distinguish them."}
   ]
   </script></div>
 </section>
@@ -727,10 +727,10 @@ code{color:var(--accent)}
     <tr><td>Length / iteration</td><td><code>size()</code>, <code>Iterable</code></td><td><code>__len__</code>, <code>__iter__</code></td><td><code>len(x)</code>, <code>for … in x</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"Java’da <code>a == b</code> ikki String’ning matnini solishtiradi.","a":false,"e":"== havolalarni solishtiradi; matn uchun a.equals(b)."},
-   {"s":"Python’da <code>a + b</code> aslida <code>a.__add__(b)</code> chaqiruvi.","a":true,"e":"That's why + int, str, works differently for list."},
-   {"s":"equals() override qilinganda hashCode() ni ham override qilish kerak.","a":true,"e":"HashSet/HashMap works incorrectly if the equal objects don't have an equal hash."},
-   {"s":"In Java, you can override the + operator for a class.","a":false,"e":"In Java , operators cannot be reloaded (in C# and C++ this is possible)."}]
+  [{"s":"In Java, <code>a == b</code> compares the text of two Strings.","a":false,"e":"== compares references; for text use a.equals(b)."},
+   {"s":"In Python, <code>a + b</code> is actually a call to <code>a.__add__(b)</code>.","a":true,"e":"That is why + works differently for int, str and list."},
+   {"s":"When equals() is overridden, hashCode() must be overridden too.","a":true,"e":"If equal objects do not have equal hashes, HashSet/HashMap work incorrectly."},
+   {"s":"In Java the + operator can be overloaded for a class.","a":false,"e":"Operators cannot be overloaded in Java (they can in C# and C++)."}]
   </script></div>
 </section>
 
@@ -842,24 +842,24 @@ code{color:var(--accent)}
         c:function(x){var p=[],i,rr;for(i=0;i<10;i++){rr=i%2?14:34;p.push((x+rr*Math.sin(i*Math.PI/5))+','+(85-rr*Math.cos(i*Math.PI/5)));}var e=document.createElementNS(ns,'polygon');e.setAttribute('points',p.join(' '));e.setAttribute('fill','rgba(251,191,36,.35)');e.setAttribute('stroke','#FBBF24');e.setAttribute('stroke-width','2');return e;}}
     };
     function chizRoyxat(){
-      ls.textContent=R.length?R.map(function(o){return o.t;}).join(', '):'— bo‘sh —';
+      ls.textContent=R.length?R.map(function(o){return o.t;}).join(', '):'— empty —';
       while(g.firstChild) g.removeChild(g.firstChild);
       var qadam=680/(R.length+1);
       R.forEach(function(o,i){ var el=T[o.k].c(qadam*(i+1),o); el.setAttribute('class','a06-sh kut'); o.el=el; g.appendChild(el); });
     }
     w.querySelectorAll('[data-t]').forEach(function(b){ b.addEventListener('click',function(){
-      if(ish) return; if(R.length>=7){ log.textContent='The board is full (7 pieces).'; return; }
+      if(ish) return; if(R.length>=7){ log.textContent='The board is full (7 items). Clear it.'; return; }
       var k=b.getAttribute('data-t'), o=T[k].p(); n++; o.k=k; R.push(o); chizRoyxat();
-      log.textContent=o.t+' added. form reference → '+k+' obyekti (upcasting).';
+      log.textContent=o.t+' added. Shape reference → '+k+' object (upcasting).';
     }); });
     w.querySelector('.a06-toz').addEventListener('click',function(){ if(ish) return; R=[]; chizRoyxat(); log.textContent='Add a shape.'; });
     w.querySelector('.a06-go').addEventListener('click',function(){
-      if(ish||!R.length){ if(!R.length) log.textContent='Add at least one shape first.'; return; }
-      ish=true; var jami=0, s=['for (Form s: forms):'], i=0;
+      if(ish||!R.length){ if(!R.length) log.textContent='First add at least one shape.'; return; }
+      ish=true; var jami=0, s=['for (Shakl s : shakllar):'], i=0;
       R.forEach(function(o){ o.el.setAttribute('class','a06-sh kut'); });
       (function keyingi(){
         if(i>0) R[i-1].el.setAttribute('class','a06-sh');
-        if(i>=R.length){ s.push('','jami yuza = '+Math.round(jami*100)/100+'   ← bitta sikl, '+R.length+' ta chaqiruv, '+R.map(function(o){return o.k;}).filter(function(v,j,a){return a.indexOf(v)===j;}).length+' xil metod'); log.textContent=s.join('\n'); ish=false; return; }
+        if(i>=R.length){ s.push('','jami yuza = '+Math.round(jami*100)/100+'   ← one loop, '+R.length+' call(s), '+R.map(function(o){return o.k;}).filter(function(v,j,a){return a.indexOf(v)===j;}).length+' xil metod'); log.textContent=s.join('\n'); ish=false; return; }
         var o=R[i]; o.el.setAttribute('class','a06-sh faol');
         if(T[o.k].y){ var y=T[o.k].y(o); jami+=y; s.push('  s.chiz()  → '+o.k+'.chiz()','  s.yuza()  → '+o.k+'.yuza() = '+T[o.k].f+' = '+y); }
         else { s.push('  s.chiz()  → Yulduz.chiz()','  s.yuza()  → Yulduz override qilmagan → Shakl.yuza() = 0'); }
@@ -912,10 +912,10 @@ print(sum([a, b], Pul(0)))   # sum() ham __add__ ishlatadi
 
   <h3>Trial exercises: Java traps</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"equals: overload or override?","task":"<pre class=\"code\">class Nuqta {\n  int x, y;\n  Nuqta(int x, int y) { this.x = x; this.y = y; }\n  public boolean equals(Nuqta n) { return x == n.x &amp;&amp; y == n.y; }\n}\n// main:\nList&lt;Nuqta&gt; l = new ArrayList&lt;&gt;();\nl.add(new Nuqta(1, 2));\nSystem.out.println(new Nuqta(1, 2).equals(new Nuqta(1, 2)));\nSystem.out.println(l.contains(new Nuqta(1, 2)));</pre>","predict":{"q":"What is printed on the two lines?","o":["true, then false","true, then true","false, then false","Kompilyatsiya xatosi"],"a":0},"result":"<code>true</code><br><code>false</code>","why":"equals(Nuqta) — Object.equals(Object) ni override qilmaydi, balki overload qiladi. To‘g‘ridan-to‘g‘ri chaqiruvda kompilyator aniq mos equals(Nuqta) ni tanlaydi → true. List.contains esa ichida equals(Object) ni chaqiradi → Object’dagi havola taqqoslash → false.","more":"To‘g‘risi: <code>@Override public boolean equals(Object o)</code> + <code>hashCode()</code>. @Override yozilganida xato darhol ko‘rinardi."},
-   {"t":"overload with null","task":"<pre class=\"code\">static void f(Object o) { System.out.println(\"Object\"); }\nstatic void f(String s) { System.out.println(\"String\"); }\n// main:\nf(null);</pre>","predict":{"q":"Nima chiqadi?","o":["String","Object","Compilation error: ambiguous","NullPointerException"],"a":0},"result":"<code>String</code>","why":"null is both, but it's the successor to String Object, which is a more specific option.","more":"Agar f(String) va f(Integer) bo‘lganida — ikkalasi teng aniq, natija: «reference to f is ambiguous»."},
-   {"t":"char + int","task":"<pre class=\"code\">System.out.println('A' + 1);\nSystem.out.println(\"A\" + 1);\nSystem.out.println(1 + 2 + \"3\");</pre>","predict":{"q":"Uch qator?","o":["66 / A1 / 33","B / A1 / 123","66 / A1 / 123","A1 / A1 / 33"],"a":0},"result":"<code>66</code><br><code>A1</code><br><code>33</code>","why":"+ ham polimorf: char + int → int (A kodi 65 + 1); String + int → ulash; chapdan o‘ngga: (1 + 2) = 3, keyin 3 + \"3\" = \"33\".","more":"This is compile-time operator overloading ."},
-   {"t":"toString not override","task":"<pre class=\"code\">class Kitob { String nom = \"Alpomish\"; }\n// main:\nSystem.out.println(new Kitob());</pre>","predict":{"q":"Nima chiqadi?","o":["Book@ and the sixteenth digit (such as Book@ 1b6d3586)","Alpomish","null","Kompilyatsiya xatosi"],"a":0},"result":"<code>Kitob@1b6d3586</code> (number may be different each time)","why":"Object.toString(): sinf nomi + @ + hashCode() ning o‘n oltilik ko‘rinishi.","more":"<code>@Override public String toString() { return nom; }</code> yozilsa — «Alpomish»."}]
+  [{"t":"equals: overload or override?","task":"<pre class=\"code\">class Nuqta {\n  int x, y;\n  Nuqta(int x, int y) { this.x = x; this.y = y; }\n  public boolean equals(Nuqta n) { return x == n.x &amp;&amp; y == n.y; }\n}\n// main:\nList&lt;Nuqta&gt; l = new ArrayList&lt;&gt;();\nl.add(new Nuqta(1, 2));\nSystem.out.println(new Nuqta(1, 2).equals(new Nuqta(1, 2)));\nSystem.out.println(l.contains(new Nuqta(1, 2)));</pre>","predict":{"q":"What is printed on the two lines?","o":["true, then false","true, then true","false, then false","Compile error"],"a":0},"result":"<code>true</code><br><code>false</code>","why":"equals(Nuqta) does not override Object.equals(Object), it overloads it. In a direct call the compiler picks the exactly matching equals(Nuqta) → true. List.contains, however, calls equals(Object) internally → Object’s reference comparison → false.","more":"Correct: <code>@Override public boolean equals(Object o)</code> + <code>hashCode()</code>. With @Override written, the error would have shown up immediately."},
+   {"t":"Overloading with null","task":"<pre class=\"code\">static void f(Object o) { System.out.println(\"Object\"); }\nstatic void f(String s) { System.out.println(\"String\"); }\n// main:\nf(null);</pre>","predict":{"q":"What will be output?","o":["String","Object","Compile error: ambiguous","NullPointerException"],"a":0},"result":"<code>String</code>","why":"null matches both, but String is a subclass of Object, i.e. the more specific (most specific) option.","more":"If there were f(String) and f(Integer), both would be equally specific, giving: “reference to f is ambiguous”."},
+   {"t":"char + int","task":"<pre class=\"code\">System.out.println('A' + 1);\nSystem.out.println(\"A\" + 1);\nSystem.out.println(1 + 2 + \"3\");</pre>","predict":{"q":"Uch qator?","o":["66 / A1 / 33","B / A1 / 123","66 / A1 / 123","A1 / A1 / 33"],"a":0},"result":"<code>66</code><br><code>A1</code><br><code>33</code>","why":"+ is polymorphic too: char + int → int (the code of A, 65 + 1); String + int → concatenation; left to right: (1 + 2) = 3, then 3 + \"3\" = \"33\".","more":"This is operator overloading built into the language itself (compile-time)."},
+   {"t":"toString not overridden","task":"<pre class=\"code\">class Kitob { String nom = \"Alpomish\"; }\n// main:\nSystem.out.println(new Kitob());</pre>","predict":{"q":"What will be output?","o":["Kitob@ and a hexadecimal number (for example Kitob@1b6d3586)","Alpomish","null","Compile error"],"a":0},"result":"<code>Kitob@1b6d3586</code> (the number may differ every time)","why":"Object.toString(): class name + @ + the hexadecimal form of hashCode().","more":"<code>@Override public String toString() { return nom; }</code> yozilsa — «Alpomish»."}]
   </script></div>
 
   <h3>Correct equals + hashCode (Java)</h3>
@@ -1481,11 +1481,11 @@ print(isinstance(ifoda, Ifoda))
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"<code>List.contains()</code> sizning sinfingizda qaysi metodni chaqiradi?","o":["equals(Object o)","equals(Nuqta n)","==","compareTo()"],"a":0,"e":"Collections only recognize the signature inherited from an object."},
-   {"q":"In Python <code>3 * v</code> What method does v vector need to work?","o":["__rmul__","__mul__","__imul__","__matmul__"],"a":0,"e":"The left int doesn't know the vector, so Python tests for the __rmul__ of the right object."},
-   {"q":"<code>print([k])</code> (k — Kitob) qaysi metoddan foydalanadi?","o":["__repr__","__str__","toString","__format__"],"a":0,"e":"Ro‘yxat o‘z elementlarini repr() bilan ko‘rsatadi."},
-   {"q":"What would change if a new type of payment was added to the polymorphic design?","o":["Only write a new successor class","hisobot() funksiyasidagi if-zanjir","All existing classes","Ota sinf"],"a":0,"e":"The client code (account) only works with the parent type."},
-   {"q":"<code>f(Object)</code> va <code>f(String)</code> bor. <code>f(null)</code> qaysi birini chaqiradi?","o":["f(String) — aniqroq tur","f(Object)","Kompilyatsiya xatosi","NullPointerException"],"a":0,"e":"The compiler chooses the most specific option."}]
+  [{"q":"Which method of your class does <code>List.contains()</code> call?","o":["equals(Object o)","equals(Nuqta n)","==","compareTo()"],"a":0,"e":"Collections know only the signature inherited from Object."},
+   {"q":"In Python, which method is needed for <code>3 * v</code> (v is a Vektor) to work?","o":["__rmul__","__mul__","__imul__","__matmul__"],"a":0,"e":"The int on the left does not know Vektor, so Python tries __rmul__ of the object on the right."},
+   {"q":"Which method does <code>print([k])</code> (k is a Kitob) use?","o":["__repr__","__str__","toString","__format__"],"a":0,"e":"A list shows its elements using repr()."},
+   {"q":"In a polymorphic design, what changes when a new payment type is added?","o":["Only a new subclass is written","hisobot() funksiyasidagi if-zanjir","All existing classes","Ota sinf"],"a":0,"e":"Client code (the report) works only with the parent type."},
+   {"q":"There are <code>f(Object)</code> and <code>f(String)</code>. Which one does <code>f(null)</code> call?","o":["f(String) — aniqroq tur","f(Object)","Compile error","NullPointerException"],"a":0,"e":"The compiler chooses the most specific variant."}]
   </script></div>
 </section>
 
@@ -1507,7 +1507,7 @@ print(isinstance(ifoda, Ifoda))
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“OOP features of C#”</b> (4 hours). In this lab you complete it from the point of view of polymorphism: write the class from your variant in <b>C#</b> and compare it with its Java equivalent. Requirements: (1) a <code>virtual</code> method in the parent class and at least 2 subclasses with <code>override</code>; (2) hide one method with <code>new</code> and show the difference in results through a parent reference; (3) override <code>ToString()</code>, <code>Equals(object)</code> and <code>GetHashCode()</code>; (4) overload at least one operator (<code>public static T operator +(T a, T b)</code>) — in Java write a method instead. Attach the results of <code>dotnet new console</code> and <code>dotnet run</code>.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Pul (summa, valyuta): operator +, Equals; vorislar: Naqd, Karta; virtual Komissiya().","Vektor2D (x, y): operator + va *, ToString; vorislar: Tezlik, Kuch; virtual Tavsif().","Kasr (surat, maxraj): operator + va ==, qisqartirish; vorislar: OddiyKasr, AralashKasr; virtual Korinish().","Vaqt (soat, daqiqa): operator +, CompareTo; vorislar: DarsVaqti, TanaffusVaqti; virtual Davomiylik().","Matritsa 2×2: operator *, Equals; vorislar: Birlik, Diagonal; virtual Determinant().","Koordinata (kenglik, uzunlik): operator -, ToString; vorislar: Shahar, Bekat; virtual Nom().","Ball (qiymat): operator + va &gt;; vorislar: JoriyNazorat, YakuniyNazorat; virtual Vazn().","Mahsulot (nom, narx): operator + (savatga), Equals; vorislar: Kitob, Elektronika; virtual QQS().","Harorat (gradus): operator - va &lt;; vorislar: Selsiy, Farengeyt; virtual Konvert().","Masofa (metr): operator +, ToString; vorislar: Piyoda, Avto; virtual Vaqt().","Rang (r, g, b): operator + (aralashtirish), Equals; vorislar: Fon, Matn; virtual Hex().","Ochko (o‘yin): operator +, CompareTo; vorislar: Bonus, Jarima; virtual Koeffitsient()."]
+  ["Money (amount, currency): operator +, Equals; subclasses: Naqd, Karta; virtual Komissiya().","Vector2D (x, y): operators + and *, ToString; subclasses: Tezlik, Kuch; virtual Tavsif().","Fraction (numerator, denominator): operators + and ==, reduction; subclasses: OddiyKasr, AralashKasr; virtual Korinish().","Time (hour, minute): operator +, CompareTo; subclasses: DarsVaqti, TanaffusVaqti; virtual Davomiylik().","2×2 matrix: operator *, Equals; subclasses: Birlik, Diagonal; virtual Determinant().","Coordinate (latitude, longitude): operator -, ToString; subclasses: Shahar, Bekat; virtual Nom().","Score (value): operators + and &gt;; subclasses: JoriyNazorat, YakuniyNazorat; virtual Vazn().","Product (name, price): operator + (to the cart), Equals; subclasses: Kitob, Elektronika; virtual QQS().","Temperature (degrees): operators - and &lt;; subclasses: Selsiy, Farengeyt; virtual Konvert().","Distance (metres): operator +, ToString; subclasses: Piyoda, Avto; virtual Vaqt().","Colour (r, g, b): operator + (mixing), Equals; subclasses: Fon, Matn; virtual Hex().","Points (game): operator +, CompareTo; subclasses: Bonus, Jarima; virtual Koeffitsient()."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1739,7 +1739,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1850,7 +1850,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"PlantUML","d":"Diagrammalarni maxsus matn sintaksisida yozib, rasmga aylantiruvchi bepul vosita (plantuml.com). Fayl kengaytmasi: <code>.puml</code>."},
-   {"t":"@startuml / @enduml","d":"The beginning and end of the PlantUML diagram text."},
-   {"t":"Stereotip","d":"The label specifying the special type of element: <code>«interface»</code>, <code>«include»</code>, <code>«extend»</code>."},
-   {"t":"Ko‘plik (multiplicity)","d":"Number of objects at the endpoint: <code>1</code>, <code>0..1</code>, <code>*</code>, <code>1..*</code>."},
-   {"t":"Forward engineering","d":"Creating a code skeleton from diagrams."},
-   {"t":"Reverse engineering","d":"Restore a diagram from existing code."},
-   {"t":"Faollik (activation)","d":"A narrow rectangle showing the time a method is running in its sequence diagram. <code>activate</code> / <code>deactivate</code>."},
-   {"t":"Fragment (alt, opt and loop)","d":"The conditional, optional part and loop frames in the sequence diagram are coded as if/else, if and for."}
+   {"t":"PlantUML","d":"A free tool (plantuml.com) that turns diagrams written in a special text syntax into images. File extension: <code>.puml</code>."},
+   {"t":"@startuml / @enduml","d":"The start and end of the PlantUML diagram text."},
+   {"t":"Stereotip","d":"A label indicating a special kind of element: <code>«interface»</code>, <code>«include»</code>, <code>«extend»</code>."},
+   {"t":"Multiplicity","d":"The number of objects at the end of a relationship: <code>1</code>, <code>0..1</code>, <code>*</code>, <code>1..*</code>."},
+   {"t":"Forward engineering","d":"Generating a code skeleton from a diagram."},
+   {"t":"Reverse engineering","d":"Reconstructing a diagram from existing code."},
+   {"t":"Activation","d":"A thin rectangle in a sequence diagram showing the time a method is executing. In PlantUML — <code>activate</code> / <code>deactivate</code>."},
+   {"t":"Fragment (alt, opt, loop)","d":"Condition, optional part and loop frames in a sequence diagram — if/else, if and for in code."}
   ]
   </script></div>
 </section>
@@ -973,8 +973,8 @@ deactivate K
   function msg(t,c){var m=q('.ub-msg');m.className='ub-msg'+(c?' '+c:'');m.innerHTML=t;}
   function find(n){n=String(n).toLowerCase();for(var i=0;i<S.c.length;i++){if(S.c[i].n.toLowerCase()===n)return i;}return -1;}
   function addClass(n,k,x,y,f,m){
-    n=idn(n); if(!n){msg(':ik-ogoh: Sinf nomini lotin harflarida kiriting (masalan, <code>Talaba</code>).','bad');return -1;}
-    if(find(n)>=0){msg(':ik-ogoh: <b>'+esc(n)+'</b> There\'s already a class named that.','bad');return -1;}
+    n=idn(n); if(!n){msg(':ik-ogoh: Enter the class name in Latin letters (for example, <code>Talaba</code>).','bad');return -1;}
+    if(find(n)>=0){msg(':ik-ogoh: <b>'+esc(n)+'A class named </b> already exists.','bad');return -1;}
     if(!/^[A-Z]/.test(n)) n=n.charAt(0).toUpperCase()+n.slice(1);
     var i=S.c.length;
     if(x===undefined){x=20+(i%4)*220;y=20+Math.floor(i/4)*190;}
@@ -1033,7 +1033,7 @@ deactivate K
       c.m.forEach(function(s,j){var ab=/\{abstract\}/.test(s);o+='<text x="'+(c.x+10)+'" y="'+(y2+17+j*17)+'"'+(ab?' font-style="italic"':'')+'>'+esc(s.replace(/\s*\{abstract\}\s*/,' ').trim())+'</text>';});
       o+='</g>';
     });
-    if(!S.c.length) o+='<text x="20" y="40" class="ub-ml" style="font-size:14px">Empty board. Add a class or upload a sample.</text>';
+    if(!S.c.length) o+='<text x="20" y="40" class="ub-ml" style="font-size:14px">The board is empty. Add a class or load the example.</text>';
     svg.innerHTML=o;
     lists(); code();
   }
@@ -1044,7 +1044,7 @@ deactivate K
     var R=q('.ub-rels'); R.innerHTML='';
     S.r.forEach(function(r,i){
       var sp=document.createElement('span');
-      sp.innerHTML=esc(S.c[r.a].n)+' '+RS[r.t]+' '+esc(S.c[r.b].n)+(r.k?' ['+esc(r.k)+']':'')+' <button type="button" title="O‘chirish" data-r="'+i+'">×</button>';
+      sp.innerHTML=esc(S.c[r.a].n)+' '+RS[r.t]+' '+esc(S.c[r.b].n)+(r.k?' ['+esc(r.k)+']':'')+' <button type="button" title="Delete" data-r="'+i+'">×</button>';
       R.appendChild(sp);
     });
   }
@@ -1069,7 +1069,7 @@ deactivate K
     return out;
   }
   function java(){
-    if(!S.c.length) return '// Doska bo‘sh';
+    if(!S.c.length) return '// The board is empty';
     var list=false, parts=[];
     S.c.forEach(function(c,i){
       var ext=[],imp=[],fl=[];
@@ -1081,7 +1081,7 @@ deactivate K
           var many=/\*|\.\.\d*[2-9]|n$/.test(r.k||''), nm=lf(b.n)+(many?'lar':''), ty=many?'List<'+b.n+'>':b.n;
           if(many) list=true;
           var init=r.t==='comp'?(many?' = new ArrayList<>()':' = new '+b.n+'()'):(many?' = new ArrayList<>()':'');
-          var iz={assoc:'// assotsiatsiya: '+c.n+' '+b.n+'ni biladi',agg:'// agregatsiya: tashqaridan beriladi, '+c.n+'you live too',comp:'// kompozitsiya: '+c.n+' is born and dies with'}[r.t];
+          var iz={assoc:'// assotsiatsiya: '+c.n+' '+b.n+'is known to it',agg:'// aggregation: passed in from outside, even without '+c.n+'it lives on',comp:'// kompozitsiya: '+c.n+' — born and dies together with it'}[r.t];
           fl.push('    private '+(r.t==='comp'?'final ':'')+ty+' '+nm+init+';   '+iz);
         }
       });
@@ -1106,7 +1106,7 @@ deactivate K
       }
       L.push('}'); parts.push(L.join('\n'));
     });
-    return '// Har bir public sinf alohida faylga yoziladi: '+S.c.map(function(c){return c.n+'.java';}).join(', ')+'\n'+(list?'import java.util.ArrayList;\nimport java.util.List;\n':'')+'\n'+parts.join('\n\n');
+    return '// Each public class is written in a separate file: '+S.c.map(function(c){return c.n+'.java';}).join(', ')+'\n'+(list?'import java.util.ArrayList;\nimport java.util.List;\n':'')+'\n'+parts.join('\n\n');
   }
   function puml(){
     var L=['@startuml'];
@@ -1126,19 +1126,19 @@ deactivate K
   function ancestors(i,seen){seen=seen||{};S.r.forEach(function(r){if(r.a===i&&r.t==='inh'&&!seen[r.b]){seen[r.b]=1;ancestors(r.b,seen);}});return seen;}
   function addRel(a,t,b,k){
     var A=S.c[a],B2=S.c[b]; if(!A||!B2) return false;
-    if(a===b){msg(':ik-ogoh: Sinf o‘zi bilan bog‘lanmaydi (bu doskada).','bad');return false;}
-    if(t==='impl'&&B2.k!=='interface'){msg(':ik-xato: <b>implements</b> faqat interfeysga yo‘naltiriladi. '+esc(B2.n)+' is not an interface. Select inheritance to inherit from the class.','bad');return false;}
-    if(t==='impl'&&A.k==='interface'){msg(':ik-xato: Interfeys boshqa interfeysni <b>implements</b> qilmaydi, balki <b>extends</b> qiladi — «vorislik»ni tanlang.','bad');return false;}
+    if(a===b){msg(':ik-ogoh: A class cannot be linked to itself (on this board).','bad');return false;}
+    if(t==='impl'&&B2.k!=='interface'){msg(':ik-xato: <b>implements</b> can point only to an interface. '+esc(B2.n)+' is not an interface. To inherit from a class, choose “inheritance”.','bad');return false;}
+    if(t==='impl'&&A.k==='interface'){msg(':ik-xato: An interface does not <b>implements</b> another interface, it <b>extends</b> it — choose “inheritance”.','bad');return false;}
     if(t==='inh'){
-      if(A.k==='interface'&&B2.k!=='interface'){msg(':ik-xato: Interfeys sinfdan meros ololmaydi.','bad');return false;}
-      if(A.k!=='interface'&&B2.k==='interface'){msg(':ik-ogoh: Sinf interfeysni <b>implements</b> qiladi — men bog‘lanishni «realizatsiya»ga almashtirdim.','');t='impl';}
+      if(A.k==='interface'&&B2.k!=='interface'){msg(':ik-xato: An interface cannot inherit from a class.','bad');return false;}
+      if(A.k!=='interface'&&B2.k==='interface'){msg(':ik-ogoh: A class <b>implements</b> an interface — I changed the link to “realization”.','');t='impl';}
       else if(A.k!=='interface'){
         var has=S.r.some(function(r){return r.a===a&&r.t==='inh';});
-        if(has){msg(':ik-taqiq: Java’da sinf faqat <b>bitta</b> sinfdan meros oladi (<code>extends</code>). Bir nechta xulq kerak bo‘lsa — interfeyslardan foydalaning.','bad');return false;}
+        if(has){msg(':ik-taqiq: In Java a class inherits from only <b>one</b> class (<code>extends</code>). If you need several behaviors, use interfaces.','bad');return false;}
       }
-      if(ancestors(b)[a]){msg(':ik-taqiq: Bu bog‘lanish vorislikda sikl hosil qiladi (A → B → A). Bunday ierarxiya mumkin emas.','bad');return false;}
+      if(ancestors(b)[a]){msg(':ik-taqiq: This link creates a cycle in inheritance (A → B → A). Such a hierarchy is impossible.','bad');return false;}
     }
-    if(S.r.some(function(r){return r.a===a&&r.b===b&&r.t===t;})){msg('This connection already exists.','bad');return false;}
+    if(S.r.some(function(r){return r.a===a&&r.b===b&&r.t===t;})){msg('This link already exists.','bad');return false;}
     S.r.push({a:a,t:t,b:b,k:(t==='inh'||t==='impl')?'':(k||'')});
     return true;
   }
@@ -1165,19 +1165,19 @@ deactivate K
       addRel(0,'assoc',1,'0..*');addRel(1,'comp',2,'1..*');addRel(2,'assoc',3,'1');addRel(1,'assoc',4,'1');addRel(5,'impl',4);addRel(6,'impl',4);
     }
   };
-  function load(n){S.c=[];S.r=[];S.sel=-1;PRE[n]();draw();msg(n==='bosh'?':ik-info: Doska bo‘sh. Yuqoridagi maydonlar orqali sinflar, a’zolar va bog‘lanishlarni qo‘shing.':':ik-info: Namuna yuklandi. Sinflarni sichqoncha yoki barmoq bilan suring; pastda Java kodi avtomatik yangilanadi.','');}
+  function load(n){S.c=[];S.r=[];S.sel=-1;PRE[n]();draw();msg(n==='bosh'?':ik-info: The board is empty. Add classes, members and links using the fields above.':':ik-info: The example is loaded. Drag the classes with the mouse or a finger; the Java code below updates automatically.','');}
   /* ---------- hodisalar ---------- */
-  q('.ub-add').addEventListener('click',function(){var i=addClass(q('.ub-nom').value,q('.ub-tur').value);if(i>=0){S.sel=i;q('.ub-nom').value='';draw();msg(':ik-ok: <b>'+esc(S.c[i].n)+'</b> Now add fields and methods to it.','ok');}});
+  q('.ub-add').addEventListener('click',function(){var i=addClass(q('.ub-nom').value,q('.ub-tur').value);if(i>=0){S.sel=i;q('.ub-nom').value='';draw();msg(':ik-ok: <b>'+esc(S.c[i].n)+'</b> added. Now add fields and methods to it.','ok');}});
   q('.ub-madd').addEventListener('click',function(){
     var i=+q('.ub-cls').value, s=q('.ub-mem').value.trim(); if(!S.c[i]||!s) return;
     var isM=s.indexOf('(')>=0;
     if(isM&&!pm(s)){msg(':ik-ogoh: Metod formati: <code>+ nom(param: Tur): QaytishTuri</code>','bad');return;}
-    if(!isM&&!pf(s)){msg(':ik-ogoh: Maydon formati: <code>- nom: Tur</code> (belgilar: + public, - private, # protected, ~ paket)','bad');return;}
-    if(!isM&&S.c[i].k==='interface'){msg(':ik-ogoh: Interfeysga odatda maydon emas, metod qo‘shiladi (Java’da interfeys maydonlari avtomatik <code>public static final</code> konstanta bo‘ladi).','bad');return;}
-    (isM?S.c[i].m:S.c[i].f).push(s); q('.ub-mem').value=''; S.sel=i; draw(); msg(':ik-ok: '+(isM?'Metod':'Maydon')+' qo‘shildi.','ok');
+    if(!isM&&!pf(s)){msg(':ik-ogoh: Field format: <code>- nom: Tur</code> (symbols: + public, - private, # protected, ~ package)','bad');return;}
+    if(!isM&&S.c[i].k==='interface'){msg(':ik-ogoh: Usually methods, not fields, are added to an interface (in Java interface fields automatically become <code>public static final</code> constants).','bad');return;}
+    (isM?S.c[i].m:S.c[i].f).push(s); q('.ub-mem').value=''; S.sel=i; draw(); msg(':ik-ok: '+(isM?'Metod':'Maydon')+' added.','ok');
   });
-  q('.ub-radd').addEventListener('click',function(){var a=+q('.ub-a').value,b=+q('.ub-b').value,t=q('.ub-t').value;if(addRel(a,t,b,q('.ub-k').value)){draw();if(S.r[S.r.length-1].t===t)msg(':ik-ok: '+esc(S.c[a].n)+' '+RS[t]+' '+esc(S.c[b].n)+' — '+RN[t]+' qo‘shildi.','ok');}});
-  q('.ub-del').addEventListener('click',function(){var i=S.sel;if(i<0||!S.c[i])return;var n=S.c[i].n;S.c.splice(i,1);S.r=S.r.filter(function(r){return r.a!==i&&r.b!==i;}).map(function(r){return {a:r.a>i?r.a-1:r.a,t:r.t,b:r.b>i?r.b-1:r.b,k:r.k};});S.sel=-1;draw();msg('<b>'+esc(n)+'</b> And his connections were deleted.','');});
+  q('.ub-radd').addEventListener('click',function(){var a=+q('.ub-a').value,b=+q('.ub-b').value,t=q('.ub-t').value;if(addRel(a,t,b,q('.ub-k').value)){draw();if(S.r[S.r.length-1].t===t)msg(':ik-ok: '+esc(S.c[a].n)+' '+RS[t]+' '+esc(S.c[b].n)+' — '+RN[t]+' added.','ok');}});
+  q('.ub-del').addEventListener('click',function(){var i=S.sel;if(i<0||!S.c[i])return;var n=S.c[i].n;S.c.splice(i,1);S.r=S.r.filter(function(r){return r.a!==i&&r.b!==i;}).map(function(r){return {a:r.a>i?r.a-1:r.a,t:r.t,b:r.b>i?r.b-1:r.b,k:r.k};});S.sel=-1;draw();msg('<b>'+esc(n)+'</b> and its links have been removed.','');});
   q('.ub-clr').addEventListener('click',function(){S.c=[];S.r=[];S.sel=-1;draw();msg('Doska tozalandi.','');});
   q('.ub-p1').addEventListener('click',function(){load('rpg');});
   q('.ub-p2').addEventListener('click',function(){load('dokon');});
@@ -1200,21 +1200,21 @@ deactivate K
     var C=document.getElementById('a14-chk'), W=document.getElementById('a14-ub'); if(!C||!W||!W.__ub) return;
     var U=W.__ub;
     var T=[
-      {n:'Task 1 - The library (easy)',
+      {n:'Task 1. Library (easy)',
        t:'Sinflar: <b>Kutubxona</b>, <b>Kitob</b>, <b>Kitobxon</b>, <b>Ijara</b> (hammasi oddiy sinf). Kitobda kamida 2 ta maydon (masalan, <code>- nom: String</code>, <code>- muallif: String</code>), Ijarada kamida 1 ta metod (<code>+ qaytar(): void</code>). Bog‘lanishlar: Kutubxona kitoblarga va kitobxonlarga <b>ega</b>, lekin ular kutubxonasiz ham yashaydi (ko‘plik <code>0..*</code>); Ijara Kitob va Kitobxonni <b>biladi</b>.',
        c:[['Kutubxona','class'],['Kitob','class'],['Kitobxon','class'],['Ijara','class']],
        r:[['Kutubxona',['agg'],'Kitob',1],['Kutubxona',['agg'],'Kitobxon',1],['Ijara',['assoc'],'Kitob',0],['Ijara',['assoc'],'Kitobxon',0]],
        m:[['Kitob','f',2],['Ijara','m',1]]},
-      {n:'Task 2: Guild of Heroes (medium)',
-       t:'<b>Qahramon</b> — abstrakt sinf, unda abstrakt metod bor (<code>+ hujum(): void {abstract}</code>) va kamida 1 maydon. <b>Jangchi</b> va <b>Kamonchi</b> — Qahramonning vorislari. Har bir qahramonning o‘z <b>Inventar</b>i bor — qahramon o‘lsa, inventar ham yo‘qoladi (ko‘plik <code>1</code>). <b>Gildiya</b> qahramonlarni birlashtiradi, lekin qahramon gildiyadan chiqsa ham yashaydi (ko‘plik <code>1..*</code> yoki <code>0..*</code>).',
+      {n:'Task 2. Heroes’ guild (medium)',
+       t:'<b>Qahramon</b> is an abstract class with an abstract method (<code>+ hujum(): void {abstract}</code>) and at least 1 field. <b>Jangchi</b> and <b>Kamonchi</b> are subclasses of Qahramon. Every hero has its own <b>Inventar</b> — if the hero dies, the inventory disappears too (multiplicity <code>1</code>). <b>Gildiya</b> unites heroes, but a hero lives on after leaving the guild (multiplicity <code>1..*</code> or <code>0..*</code>).',
        c:[['Qahramon','abstract'],['Jangchi','class'],['Kamonchi','class'],['Inventar','class'],['Gildiya','class']],
        r:[['Jangchi',['inh'],'Qahramon',0],['Kamonchi',['inh'],'Qahramon',0],['Qahramon',['comp'],'Inventar',0],['Gildiya',['agg'],'Qahramon',1]],
        m:[['Qahramon','f',1]], ab:'Qahramon'},
-      {n:'Task 3: Notifications Observer (criticism) is the',
-       t:'<b>Kuzatuvchi</b> — interfeys, metodi <code>+ yangilan(xabar: String): void</code>. <b>SmsKuzatuvchi</b> va <b>EmailKuzatuvchi</b> uni amalga oshiradi. <b>Kanal</b> sinfida kamida 2 ta metod (<code>+ obunaBol(k: Kuzatuvchi): void</code>, <code>+ joyla(xabar: String): void</code>) va u <b>ko‘p</b> kuzatuvchilarni biladi (assotsiatsiya yoki agregatsiya, ko‘plik <code>0..*</code>). Kanal aniq SMS/Email sinflariga to‘g‘ridan-to‘g‘ri bog‘lanmasin (DIP!).',
-       c:[['Kuzatuvchi','interface'],['SmsKuzatuvchi','class'],['EmailKuzatuvchi','class'],['Kanal','class']],
-       r:[['SmsKuzatuvchi',['impl'],'Kuzatuvchi',0],['EmailKuzatuvchi',['impl'],'Kuzatuvchi',0],['Kanal',['assoc','agg'],'Kuzatuvchi',1]],
-       m:[['Kuzatuvchi','m',1],['Kanal','m',2]], dip:['Kanal',['SmsKuzatuvchi','EmailKuzatuvchi']]}
+      {n:'Task 3. Notifications — Observer (hard)',
+       t:'<b>Kuzatuvchi</b> is an interface with the method <code>+ yangilan(xabar: String): void</code>. <b>SmsKuzatuvchi</b> and <b>EmailKuzatuvchi</b> implement it. The <b>Kanal</b> class has at least 2 methods (<code>+ obunaBol(k: Kuzatuvchi): void</code>, <code>+ joyla(xabar: String): void</code>) and knows <b>many</b> observers (association or aggregation, multiplicity <code>0..*</code>). Kanal must not be linked directly to the concrete SMS/Email classes (DIP!).',
+       c:[['Kuzatuvchi','interface'],['SmsKuzatuvchi','class'],['EmailKuzatuvchi','class'],['Channel','class']],
+       r:[['SmsKuzatuvchi',['impl'],'Kuzatuvchi',0],['EmailKuzatuvchi',['impl'],'Kuzatuvchi',0],['Channel',['assoc','agg'],'Kuzatuvchi',1]],
+       m:[['Kuzatuvchi','m',1],['Channel','m',2]], dip:['Channel',['SmsKuzatuvchi','EmailKuzatuvchi']]}
     ];
     var NT={class:'ordinary class',abstract:'abstrakt sinf',interface:'interfeys'}, RT={assoc:'assotsiatsiya',agg:'agregatsiya',comp:'kompozitsiya',inh:'vorislik',impl:'realizatsiya'};
     var sel=C.querySelector('.ck-sel');
@@ -1227,24 +1227,24 @@ deactivate K
       function idx(nm){return U.find(nm);}
       function add(b,s){n++;if(b)ok++;L.push((b?'<span class="ck-ok">✓</span> ':'<span class="ck-no">✗</span> ')+s);}
       t.c.forEach(function(c){var i=idx(c[0]);
-        if(i<0) add(false,'<b>'+c[0]+'</b> sinfi topilmadi');
-        else add(S.c[i].k===c[1],'<b>'+c[0]+'</b> — '+NT[c[1]]+(S.c[i].k===c[1]?'':' should be (now: '+NT[S.c[i].k]+')'));});
+        if(i<0) add(false,'<b>'+c[0]+'</b> class not found');
+        else add(S.c[i].k===c[1],'<b>'+c[0]+'</b> — '+NT[c[1]]+(S.c[i].k===c[1]?'':' expected (currently: '+NT[S.c[i].k]+')'));});
       t.m.forEach(function(m){var i=idx(m[0]); var k=i<0?0:(m[1]==='f'?S.c[i].f.length:S.c[i].m.length);
-        add(k>=m[2],'<b>'+m[0]+'</b>: kamida '+m[2]+' ta '+(m[1]==='f'?'maydon':'metod')+' (hozir: '+k+')');});
+        add(k>=m[2],'<b>'+m[0]+'</b>: at least '+m[2]+' ta '+(m[1]==='f'?'maydon':'metod')+' (now: '+k+')');});
       if(t.ab){var i=idx(t.ab); var has=i>=0&&S.c[i].m.some(function(s){return /\{abstract\}/.test(s);}); add(has,'<b>'+t.ab+'</b>da <code>{abstract}</code> metod bor');}
       t.r.forEach(function(r){var a=idx(r[0]), b=idx(r[2]);
         var f=S.r.filter(function(x){return x.a===a&&x.b===b;});
         var good=f.filter(function(x){return r[1].indexOf(x.t)>=0;});
         var many=good.some(function(x){return /\*|\.\.\d*[2-9]/.test(x.k||'');});
-        var txt=r[0]+' → '+r[2]+': '+r[1].map(function(x){return RT[x];}).join(' yoki ')+(r[3]?' (ko‘p: 0..* yoki 1..*)':'');
+        var txt=r[0]+' → '+r[2]+': '+r[1].map(function(x){return RT[x];}).join(' yoki ')+(r[3]?' (many: 0..* or 1..*)':'');
         if(a<0||b<0) add(false,txt+' — sinf yetishmaydi');
-        else if(!good.length) add(false,txt+(f.length?' — hozir: '+RT[f[0].t]+'. Strelka yo‘nalishi va turini tekshiring':' — bog‘lanish yo‘q (yo‘nalish: A=«'+r[0]+'», B=«'+r[2]+'»)'));
-        else add(!r[3]||many,txt+(r[3]&&!many?' — ko‘plikni belgilang':''));
+        else if(!good.length) add(false,txt+(f.length?' — now: '+RT[f[0].t]+'. Check the arrow’s direction and type':' — no relationship (direction: A=“'+r[0]+'», B=«'+r[2]+'»)'));
+        else add(!r[3]||many,txt+(r[3]&&!many?' — set the multiplicity':''));
       });
       if(t.dip){var a=idx(t.dip[0]); var bad=t.dip[1].filter(function(nm){var b=idx(nm);return a>=0&&b>=0&&S.r.some(function(x){return x.a===a&&x.b===b;});});
-        add(a>=0&&!bad.length,'<b>'+t.dip[0]+'</b> not bound to specific classes'+(bad.length?' (bog‘langan: '+bad.join(', ')+')':''));}
+        add(a>=0&&!bad.length,'<b>'+t.dip[0]+'</b> is not linked to concrete classes'+(bad.length?' (linked: '+bad.join(', ')+')':''));}
       var r=C.querySelector('.ck-r'); r.classList.add('on');
-      r.innerHTML=L.join('\n')+'\n\n'+(ok===n?':ik-kubok: <b>'+ok+' / '+n+' Mission accomplished!</b> Add text from the PlantUML tag to your report.':'Natija: <b>'+ok+' / '+n+'</b>. Qizil qatorlarni tuzating va qayta tekshiring.');
+      r.innerHTML=L.join('\n')+'\n\n'+(ok===n?':ik-kubok: <b>'+ok+' / '+n+' — task completed!</b> Add the text from the “PlantUML” tab to your report.':'Result: <b>'+ok+' / '+n+'</b>. Fix the red lines and check again.');
     });
   })();
   </script>
@@ -1428,22 +1428,22 @@ print(ilova.buyurtma(manzil))
 
   <h3>From code to diagram (reverse engineering)</h3>
   <div class="w-quiz" data-title="6. Identify the relationship in the code"><script type="application/json">
-  [{"q":"<pre class=\"code\">class Telefon {\n    private final Batareya b = new Batareya();\n}</pre>UML’da qanday bog‘lanish?","o":["Phone ◆ Battery (composed)","Telephone ◇ Battery (aggregate)","Battery ▷ Telephone (inherited by the deceased)","Telefon - - -> Batareya (bog‘liqlik)"],"a":0,"e":"The part is created inside the whole and not given to the outside composition."},
-   {"q":"<pre class=\"code\">class Guruh {\n    private final List&lt;Talaba&gt; t;\n    Guruh(List&lt;Talaba&gt; t) { this.t = t; }\n}</pre>Qaysi bog‘lanish va ko‘plik?","o":["Guruh ◇—— 0..* Talaba","Guruh ◆—— 1 Talaba","Talaba ——▷ Guruh","Guruh ——> 1 Talaba"],"a":0,"e":"The students are given outside and they have a lot of aggregation, 0..*."},
-   {"q":"<pre class=\"code\">class Hisobot {\n    void chopEt(Printer p) { p.print(this); }\n}</pre>Hisobot va Printer orasida nima?","o":["Correlation (long arrow)","Kompozitsiya","Vorislik","Realizatsiya"],"a":0,"e":"The printer only method parameter is temporary."},
-   {"q":"<pre class=\"code\">class Mushuk extends Hayvon implements Erkalanuvchi { }</pre>Nechta va qanday strelka chiziladi?","o":["2 pieces: Cat ▷ Animal and Cat - ▷ Pets","1 of the following: Cat ▷ Animal","2 of them: Animal ▷ Cat and Manly ▷ Cat","No need for arrow"],"a":0,"e":"Vorislik — yaxlit, realizatsiya — uzuq; ikkala uchburchak ham ota-sinf/interfeysga qaraydi."}]
+  [{"q":"<pre class=\"code\">class Telefon {\n    private final Batareya b = new Batareya();\n}</pre>What relationship is this in UML?","o":["Telefon ◆—— Batareya (composition)","Telefon ◇—— Batareya (aggregation)","Batareya ——▷ Telefon (inheritance)","Telefon - - -> Batareya (dependency)"],"a":0,"e":"The part is created inside the whole and is not handed outside — composition."},
+   {"q":"<pre class=\"code\">class Guruh {\n    private final List&lt;Talaba&gt; t;\n    Guruh(List&lt;Talaba&gt; t) { this.t = t; }\n}</pre>Qaysi bog‘lanish va ko‘plik?","o":["Guruh ◇—— 0..* Talaba","Guruh ◆—— 1 Talaba","Talaba ——▷ Guruh","Guruh ——> 1 Talaba"],"a":0,"e":"The students are supplied from outside and there are many of them — aggregation, 0..*."},
+   {"q":"<pre class=\"code\">class Hisobot {\n    void chopEt(Printer p) { p.print(this); }\n}</pre>Hisobot va Printer orasida nima?","o":["Dependency (dashed arrow)","Kompozitsiya","Vorislik","Realizatsiya"],"a":0,"e":"Printer is only a method parameter — temporary use."},
+   {"q":"<pre class=\"code\">class Mushuk extends Hayvon implements Erkalanuvchi { }</pre>How many arrows are drawn, and of what kind?","o":["2: Mushuk ——▷ Hayvon and Mushuk - - ▷ Erkalanuvchi","1: Mushuk ——▷ Hayvon","2: Hayvon ——▷ Mushuk and Erkalanuvchi ——▷ Mushuk","No arrow is needed"],"a":0,"e":"Inheritance is solid, realization is dashed; both triangles point to the parent class/interface."}]
   </script></div>
 
   <div class="w-match" data-title="7. Match the sentence to a multiplicity"><script type="application/json">
-  [["Each student has exactly one student ID","1"],["Hero may or may not have a weapon","0..1"],["The order contains at least one product line","1..*"],["Your Telegram channel may have no subscribers at all or millions","0..* (yoki *)"],["Football team plays with 7 to 11 players","7..11"]]
+  [["Every student has exactly one student ID card","1"],["A hero may or may not have a weapon","0..1"],["An order contains at least one product line","1..*"],["A Telegram channel may have no subscribers at all or millions of them","0..* (or *)"],["A football team plays with 7 to 11 players on the pitch","7..11"]]
   </script></div>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Predict the diagram"><script type="application/json">
-  [{"t":"Two parent classes in the builder","task":"<p>Load the RPG template in Builder and <code>Jangchi</code> from <code>Sehrgar</code> and <b>inheritance</b> and add.</p>","predict":{"q":"Nima bo‘ladi?","o":["Developer rejected: There is only one extends in Java","Draw two arrows","Java code comes out with two extends","The magician disappears"],"a":0},"result":"There's a rejection and an explanation.","why":"In Java, a class inherits from only one other class. Interfaces (implementation) if you need multiple entities."},
-   {"t":"Interfeysga vorislik","task":"<p>From a simple class to an interface <b>inheritance</b> Add the strokes (for example, <code>Jangchi ——▷ Davolovchi</code>).</p>","predict":{"q":"What does the builder do?","o":["Replaces it with a sale","Gives errors and does nothing","Leaving as Legacy","Converts an interface to a class"],"a":0},"result":"The link is replaced by realization.","why":"The class interface <code>implements</code> shall be <code>extends</code> No, it is not."},
-   {"t":"Abstract method and successor","task":"<p>«RPG» namunasida <code>Davolovchi</code> interfeysiga <code>+ quvvat(): int</code> metodini qo‘shing va Java kodida <code>Sehrgar</code> ni toping.</p>","predict":{"q":"What happens in a wizarding class?","o":["@Override public int quvvat() { return 0; }","Hech narsa","Notes on compilation error","abstract int quvvat();"],"a":0},"result":"<code>@Override</code> the template is added automatically.","why":"An ordinary class must implement all the methods of an interface otherwise it should be abstract."},
-   {"t":"PlantUML strelkasi","task":"<pre class=\"code\">Buyurtma *-- \"1..*\" Qator</pre>","predict":{"q":"Which side of the rhombus is drawn?","o":["Buyurtma tomonida","Qator tomonida","Ikkala tomonda","Romb chizilmaydi"],"a":0},"result":"The Romb <b>The Order</b> On the side, 1..* on the side of the line.","why":"PlantUML’da belgi yozilgan tomonda chiziladi; butun — Buyurtma."}]
+  [{"t":"Two parent classes in the builder","task":"<p>In the builder, load the “RPG” sample and also add <b>inheritance</b> from <code>Jangchi</code> to <code>Sehrgar</code>.</p>","predict":{"q":"What happens?","o":["The builder refuses: Java allows only one extends","Two arrows are drawn","The Java code comes out with two extends","Sehrgar gets deleted"],"a":0},"result":"It is refused and an explanation appears.","why":"In Java a class inherits from only one class. If several “behaviours” are needed, use interfaces (realization)."},
+   {"t":"Inheritance to an interface","task":"<p>Add an <b>inheritance</b> arrow from an ordinary class to an interface (for example, <code>Jangchi ——▷ Davolovchi</code>).</p>","predict":{"q":"What does the builder do?","o":["Replaces it with realization","Gives an error and does nothing","Leaves it as inheritance","Turns the interface into a class"],"a":0},"result":"The relationship is replaced with “realization”.","why":"A class <code>implements</code> an interface, not <code>extends</code> it."},
+   {"t":"Abstract method and subclass","task":"<p>In the “RPG” sample, add the method <code>+ quvvat(): int</code> to the <code>Davolovchi</code> interface and find <code>Sehrgar</code> in the Java code.</p>","predict":{"q":"What appears in the Sehrgar class?","o":["@Override public int quvvat() { return 0; }","Nothing","A compile error comment","abstract int quvvat();"],"a":0},"result":"An <code>@Override</code> stub is added automatically.","why":"An ordinary class must implement all the methods of the interface — otherwise it must be abstract."},
+   {"t":"PlantUML strelkasi","task":"<pre class=\"code\">Buyurtma *-- \"1..*\" Qator</pre>","predict":{"q":"On which side is the diamond drawn?","o":["On the order side","On the line item side","On both sides","Romb chizilmaydi"],"a":0},"result":"The diamond is on the <b>Buyurtma</b> side, “1..*” on the Qator side.","why":"In PlantUML it is drawn on the side where the symbol is written; the whole is Buyurtma."}]
   </script></div>
 </section>
 
@@ -1574,11 +1574,11 @@ print(all(isinstance(t, Topshiriq) and isinstance(t, Baholanuvchi) for t in kurs
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"PlantUML’da <code>Hayvon &lt;|-- Mushuk</code> nimani bildiradi?","o":["The cat extends the animal","Animal extends Cat","The cat implements Animal","There ' s a Cat in the Animal"],"a":0,"e":"Triangle on the side of Animal he is a parent."},
-   {"q":"In the Use Case, which link connects always executed additional precedent?","o":["«include»","«extend»","vorislik","kompozitsiya"],"a":0,"e":"include is mandatory, extend is conditional."},
-   {"q":"Which link does the phrase \"there can't be a blueprint without books\" refer to?","o":["Kitob ◆—— Nusxa","Kitob ◇—— Nusxa","Nusxa ——▷ Kitob","Kitob - - ▷ Nusxa"],"a":0,"e":"The part lives and dies with the whole composition."},
-   {"q":"Sequence chart <code>loop</code> What does the Python code become?","o":["for or while cycle","if ga","try ga","class ga"],"a":0,"e":"loop repeated messages."},
-   {"q":"What's it like to create a diagram from existing code?","o":["Reverse engineering","Forward engineering","Refaktoring","Deploy"],"a":0,"e":"Kod → diagramma."}]
+  [{"q":"What does <code>Hayvon &lt;|-- Mushuk</code> mean in PlantUML?","o":["Mushuk extends Hayvon","Hayvon extends Mushuk","Mushuk implements Hayvon","Hayvon contains Mushuk"],"a":0,"e":"The triangle is on the Hayvon side — it is the parent class."},
+   {"q":"In a Use Case diagram, which relationship connects an additional use case that is “always performed”?","o":["«include»","«extend»","vorislik","kompozitsiya"],"a":0,"e":"include is mandatory, extend is conditional."},
+   {"q":"Which relationship does the sentence “A copy cannot exist without the book” express?","o":["Book ◆—— Copy","Book ◇—— Copy","Copy ——▷ Book","Book - - ▷ Copy"],"a":0,"e":"The part lives and dies with the whole — composition."},
+   {"q":"What does the <code>loop</code> fragment of a sequence diagram become in Python code?","o":["Into a for or while loop","if ga","try ga","class ga"],"a":0,"e":"loop — repeated messages."},
+   {"q":"What is creating a diagram from existing code called?","o":["Reverse engineering","Forward engineering","Refaktoring","Deploy"],"a":0,"e":"Code → diagram."}]
   </script></div>
 </section>
 
@@ -1600,7 +1600,7 @@ print(all(isinstance(t, Topshiriq) and isinstance(t, Baholanuvchi) for t in kurs
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Creating a UML Class Diagram”</b> (4 hours). For the system in your variant, create a Class diagram in PlantUML: at least <b>6 classes</b>, one interface, one abstract class, inheritance, realization, composition and aggregation (at least one of each), with multiplicity on all relationships. Then write a Java code skeleton from the diagram and try compiling it.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["The polyclinic: Patient, Doctor, Admission, Prescription, Medical card, Employee abstract class, and the interface of the tool.","Aeroport: Reys, Samolyot, Yo‘lovchi, Chipta, O‘rindiq, Bagaj; «Transport» abstrakt sinfi.","Mehmonxona: Mehmon, Xona, Bron, Hisob-faktura, Xizmat; «Bronlanadigan» interfeysi.","Onlayn do‘kon: Mijoz, Savatcha, Buyurtma, Mahsulot, Sharh, Yetkazish; «Tolov» interfeysi.","Avtosalon: Avtomobil, Dvigatel, Mijoz, Shartnoma, Menejer; «Transport» abstrakt sinfi.","Universitet: Fakultet, Kafedra, O‘qituvchi, Talaba, Fan, Dars jadvali; «Shaxs» abstrakt sinfi.","Kinoteatr: Zal, Seans, Film, Chipta, Tomoshabin, O‘rindiq; «Chegirma» interfeysi.","Fitnes markaz: A’zo, Abonement, Trener, Mashg‘ulot, Zal; «Shaxs» abstrakt sinfi.","RPG o‘yin: Qahramon, Jangchi, Sehrgar, Inventar, Narsa, Gildiya; «Hujumchi» interfeysi.","Logistika: Ombor, Yuk, Mashina, Haydovchi, Marshrut, Nuqta; «Transport» abstrakt sinfi.","Restoran: Stol, Buyurtma, Taom, Ingredient, Ofitsiant, Oshpaz; «Xodim» abstrakt sinfi.","Kutubxona (kengaytirilgan): Nashr, Kitob, Jurnal, Nusxa, Kitobxon, Karta, Ijara; «Ijaraga» interfeysi."]
+  ["Outpatient clinic: Bemor, Shifokor, Qabul, Retsept, medical record, the abstract class “Xodim”, the “Tolov” interface.","Airport: Reys, Samolyot, Yo‘lovchi, Chipta, O‘rindiq, Bagaj; the abstract class “Transport”.","Mehmonxona: Mehmon, Xona, Bron, Hisob-faktura, Xizmat; «Bronlanadigan» interfeysi.","Online shop: Mijoz, Savatcha, Buyurtma, Mahsulot, Sharh, Yetkazish; the “Tolov” interface.","Avtosalon: Avtomobil, Dvigatel, Mijoz, Shartnoma, Menejer; «Transport» abstrakt sinfi.","University: Fakultet, Kafedra, O‘qituvchi, Talaba, Fan, timetable; the abstract class “Shaxs”.","Cinema: Zal, Seans, Film, Chipta, Tomoshabin, O‘rindiq; the “Chegirma” interface.","Fitness centre: A’zo, Abonement, Trener, Mashg‘ulot, Zal; the abstract class “Shaxs”.","RPG game: Qahramon, Jangchi, Sehrgar, Inventar, Narsa, Gildiya; the “Hujumchi” interface.","Logistika: Ombor, Yuk, Mashina, Haydovchi, Marshrut, Nuqta; «Transport» abstrakt sinfi.","Restoran: Stol, Buyurtma, Taom, Ingredient, Ofitsiant, Oshpaz; «Xodim» abstrakt sinfi.","Library (extended): Nashr, Kitob, Jurnal, Nusxa, Kitobxon, Karta, Ijara; the “Ijaraga” interface."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1943,7 +1943,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

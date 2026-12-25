@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Lambda ifoda","d":"Функция без имени: <code>(parametrlar) -&gt; ifoda</code>Например, <code>x -&gt; x * x</code>. В Python: <code>lambda x: x * x</code>."},
-   {"t":"Funksional interfeys","d":"Единый интерфейс с абстрактным методом (<code>@FunctionalInterface</code>Именно такая реализация интерфейса появится в Lambda."},
-   {"t":"Ссылка на метод","d":"Tayyor metodga qisqa havola: <code>Talaba::ism</code>, <code>String::toUpperCase</code>, <code>System.out::println</code>."},
-   {"t":"Stream","d":"Ma’lumotlar oqimi ustida konveyer amallari ketma-ketligi. Kolleksiyani o‘zgartirmaydi; bir marta ishlatiladi."},
-   {"t":"Промежуточный (intermediate)","d":"Возвращает новый поток , и если он ленив: <code>filter</code>, <code>map</code>, <code>sorted</code>, <code>limit</code>, <code>distinct</code>."},
-   {"t":"Окончательное действие (терминал)","d":"Запускает конвейер и выдаёт результат: <code>toList</code>, <code>collect</code>, <code>count</code>, <code>sum</code>, <code>forEach</code>, <code>reduce</code>."},
-   {"t":"Collectors","d":"Natijani yig‘uvchi tayyor «kollektorlar»: <code>toList()</code>, <code>joining()</code>, <code>groupingBy()</code>, <code>counting()</code>."},
-   {"t":"Effectively final","d":"Значение внешней локальной переменной, используемой внутри lambda, не должно изменяться (хотя и не является окончательной, но фактически неизменяется)."}
+   {"t":"Lambda ifoda","d":"Безымянная функция: <code>(параметры) -&gt; выражение</code>. Например, <code>x -&gt; x * x</code>. В Python: <code>lambda x: x * x</code>."},
+   {"t":"Функциональный интерфейс","d":"Интерфейс с единственным абстрактным методом (<code>@FunctionalInterface</code>). Лямбда — это реализация именно такого интерфейса."},
+   {"t":"Ссылка на метод (method reference)","d":"Краткая ссылка на готовый метод: <code>Talaba::ism</code>, <code>String::toUpperCase</code>, <code>System.out::println</code>."},
+   {"t":"Stream","d":"Конвейер операций над потоком данных. Коллекцию не изменяет, используется один раз."},
+   {"t":"Промежуточная операция (intermediate)","d":"Возвращает новый stream и ленива (lazy): <code>filter</code>, <code>map</code>, <code>sorted</code>, <code>limit</code>, <code>distinct</code>."},
+   {"t":"Терминальная операция (terminal)","d":"Запускает конвейер и даёт результат: <code>toList</code>, <code>collect</code>, <code>count</code>, <code>sum</code>, <code>forEach</code>, <code>reduce</code>."},
+   {"t":"Collectors","d":"Готовые «коллекторы», собирающие результат: <code>toList()</code>, <code>joining()</code>, <code>groupingBy()</code>, <code>counting()</code>."},
+   {"t":"Effectively final","d":"Значение внешней локальной переменной, используемой в лямбде, не должно меняться (пусть не final, но фактически неизменное)."}
   ]
   </script></div>
 </section>
@@ -960,7 +960,7 @@ forEach B</pre></div>
       timers.forEach(clearTimeout); timers=[];
       var f=q('.sp-f').value, s=q('.sp-s').value, m=q('.sp-m').value, l=q('.sp-l').value, t=q('.sp-t').value;
       var typ=m?M[m][2]:'T', msg='';
-      if(t==='sum'&&typ==='S'){msg='sum() faqat sonlar uchun: String elementlarni qo‘shib bo‘lmaydi (Java’da mapToInt kerak, satrdan esa int olinmaydi). Boshqa map yoki yakuniy amal tanlang.';}
+      if(t==='sum'&&typ==='S'){msg='sum() только для чисел: элементы String сложить нельзя (в Java нужен mapToInt, а из строки int не получить). Выберите другой map или терминальную операцию.';}
       q('.sp-msg').textContent=msg;
       /* bosqichlar */
       var src=D.slice(), st=[{h:'manba ('+src.length+')',it:src.map(function(x){return {v:x,x:false};})}], cur=src, tr=[];
@@ -979,7 +979,7 @@ forEach B</pre></div>
       else res=fin.map(ts).join('\n');
       st.push({h:{list:'toList()',count:'count()',join:'joining',sum:'sum()',each:'forEach'}[t],it:(t==='count'||t==='sum')?[{v:res,x:false,r:1}]:fin.map(function(x){return {v:x,x:false,r:1};})});
       /* Java kodi */
-      var J=['List<Talaba> talabalar = ...;  // 8 ta talaba', (t==='count'?'long':t==='sum'?'int':t==='join'?'String':t==='each'?'':(typ==='T'?'List<Talaba>':typ==='S'?'List<String>':'List<Integer>'))];
+      var J=['List<Talaba> talabalar = ...;  // 8 студентов', (t==='count'?'long':t==='sum'?'int':t==='join'?'String':t==='each'?'':(typ==='T'?'List<Talaba>':typ==='S'?'List<String>':'List<Integer>'))];
       var lines=['talabalar.stream()'];
       if(f) lines.push('    .filter('+F[f][0]+')');
       if(s) lines.push('    .sorted('+SO[s][0]+')');
@@ -992,28 +992,28 @@ forEach B</pre></div>
       else lines.push('    .forEach(System.out::println);');
       var java=J[0]+'\n'+(t==='each'?lines.join('\n'):J[1]+' natija = '+lines.join('\n')+'\nSystem.out.println(natija);');
       /* Python */
-      var P=['s = talabalar                       # Talaba(ism, guruh, ball) ro‘yxati'];
+      var P=['s = talabalar                       # список Talaba(ism, guruh, ball)'];
       if(f) P.push('s = [t for t in s if '+F[f][1]+']');
       if(s) P.push('s = sorted(s, '+SO[s][1]+')');
       if(m) P.push('s = [' +M[m][1]+' for t in s]');
       if(l) P.push('s = s[:'+l+']');
-      if(t==='list') P.push('print(s)            # Python ro‘yxatni qo‘shtirnoqlar bilan chiqaradi');
+      if(t==='list') P.push('print(s)            # Python выводит список с кавычками');
       else if(t==='count') P.push('print(len(s))');
       else if(t==='join') P.push('print(", ".join(str(x) for x in s))');
       else if(t==='sum') P.push(typ==='T'?'print(sum(t.ball for t in s))':'print(sum(s))');
       else P.push('for x in s:\n    print(x)');
       q('.sp-pre').textContent=py?P.join('\n'):java;
       w.__java=java; w.__py=P.join('\n');
-      q('.sp-res').textContent=msg?'(kompilyatsiya xatosi)':res;
+      q('.sp-res').textContent=msg?'(ошибка компиляции)':res;
       /* element bo‘yicha kuzatuv */
       var lim=l?+l:1e9, got=0, T=[];
-      function down(x){ var y=m?M[m][3](x):x; if(m) T.push('   map: '+nm(x)+' -> '+nm(y)); got++; T.push('   '+(l?'limit ('+got+'/'+lim+')':'')+' -> yakuniy amalga: '+nm(y)); return got>=lim; }
+      function down(x){ var y=m?M[m][3](x):x; if(m) T.push('   map: '+nm(x)+' -> '+nm(y)); got++; T.push('   '+(l?'limit ('+got+'/'+lim+')':'')+' -> в терминальную операцию: '+nm(y)); return got>=lim; }
       if(!s){
-        for(var i=0;i<D.length;i++){ var x=D[i]; T.push(nm(x)+':'); if(f&&!F[f][2](x)){T.push('   filter: выпало');continue;} if(f) T.push('   filter: o‘tdi'); if(down(x)){ if(i<D.length-1) T.push('лимит заполнен остался '+(D.length-1-i)+' элемент вообще не зачитан!'); break; } }
+        for(var i=0;i<D.length;i++){ var x=D[i]; T.push(nm(x)+':'); if(f&&!F[f][2](x)){T.push('   filter: отсеян');continue;} if(f) T.push('   filter: прошёл'); if(down(x)){ if(i<D.length-1) T.push('limit заполнен — остальные '+(D.length-1-i)+' эл. вообще не читались!'); break; } }
       } else {
-        D.forEach(function(x){ T.push(nm(x)+': '+(f?(F[f][2](x)?'filter o‘tdi -> sorted buferiga':'filter: выпало'):'sorted buferiga')); });
-        T.push('sorted: '+cur.length+' элементы собраны и отсортированы (состоятельное действие ожидает всех)');
-        for(var k=0;k<cur.length;k++){ T.push(nm(cur[k])+':'); if(down(cur[k])){ if(k<cur.length-1) T.push('лимит заполнен остался '+(cur.length-1-k)+' выбранный элемент не опустился вниз'); break; } }
+        D.forEach(function(x){ T.push(nm(x)+': '+(f?(F[f][2](x)?'прошёл filter -> в буфер sorted':'filter: отсеян'):'sorted buferiga')); });
+        T.push('sorted: '+cur.length+' эл. собраны и отсортированы (операция с состоянием — ждёт все)');
+        for(var k=0;k<cur.length;k++){ T.push(nm(cur[k])+':'); if(down(cur[k])){ if(k<cur.length-1) T.push('limit заполнен — остальные '+(cur.length-1-k)+' отсорт. эл. не прошли дальше'); break; } }
       }
       q('.sp-trace').textContent='// Element bo‘yicha kuzatuv (Java stream ichida aynan shunday ishlaydi)\n'+T.join('\n');
       /* animatsiya */
@@ -1025,7 +1025,7 @@ forEach B</pre></div>
       });
     }
     q('.sp-run').addEventListener('click',run);
-    q('.sp-v').addEventListener('click',function(){py=!py;this.innerHTML=py?':ik-kod: Java kodi':':ik-kod: Python egizagi';q('.sp-pre').textContent=py?w.__py:w.__java;});
+    q('.sp-v').addEventListener('click',function(){py=!py;this.innerHTML=py?':ik-kod: Код на Java':':ik-kod: Python egizagi';q('.sp-pre').textContent=py?w.__py:w.__java;});
     [].forEach.call(w.querySelectorAll('select'),function(e){e.addEventListener('change',run);});
     run();
   })();
@@ -1033,11 +1033,11 @@ forEach B</pre></div>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Конечный недействительный конвейер","task":"<pre class=\"code\">Stream.of(1, 2, 3)\n      .map(x -&gt; { System.out.println(x); return x * 2; });</pre>","predict":{"q":"Что выведется на экран?","o":["Hech narsa","1 2 3","2 4 6","Ошибка"],"a":0},"result":"<i>ничего не выводится</i>","why":"В случае , если промежуточные действия являются: окончательными (<code>toList</code>, <code>forEach</code>, <code>count</code>...) конвейер не запускается."},
-   {"t":"Использовать поток дважды","task":"<pre class=\"code\">Stream&lt;String&gt; s = List.of(\"a\", \"b\").stream();\nSystem.out.println(s.count());\nSystem.out.println(s.count());</pre>","predict":{"q":"Nima bo‘ladi?","o":["2, so‘ng IllegalStateException","2 va 2","2 va 0","Kompilyatsiya xatosi"],"a":0},"result":"<code>2</code>, далее <b>НелегальноеStateException</b>: stream has already been operated upon or closed (поток уже запущен или закрыт)","why":"Stream bir martalik. Qayta kerak bo‘lsa, kolleksiyadan yangi <code>stream()</code> oling."},
-   {"t":"Ламбда и переменные","task":"<pre class=\"code\">int bonus = 5;\nbonus++;\nList.of(1, 2).forEach(x -&gt; System.out.println(x + bonus));</pre>","predict":{"q":"Natija?","o":["Kompilyatsiya xatosi","6 7","7 8","1 2"],"a":0},"result":"<b>Ошибка компиляции</b>: local variables referenced from a lambda expression must be final or effectively final: локальные переменные , ссылающиеся на выражение ламбды , должны быть окончательными или эффективно конечными","why":"<code>bonus++</code> Так как переменная не является неизменной в операции, Lambda копирует внешнюю локальную переменную, поэтому она должна оставаться неизменной.","more":"В Python нет такого ограничения: lambda будет читать переменную с ее значением в момент вызова."},
-   {"t":"ссылка на карту и метод","task":"<pre class=\"code\">System.out.println(Stream.of(\"a\", \"bb\", \"ccc\")\n    .map(String::length)\n    .toList());</pre>","predict":{"q":"Natija?","o":["[1, 2, 3]","[a, bb, ccc]","6","[3, 2, 1]"],"a":0},"result":"<code>[1, 2, 3]</code>","why":"<code>String::length</code> — <code>s -&gt; s.length()</code>; har bir satr uzunligiga aylandi."},
-   {"t":"count() ning turi","task":"<pre class=\"code\">int n = List.of(1, 2, 3).stream().count();</pre>","predict":{"q":"Kompilyatsiya bo‘ladimi?","o":["Yo‘q: count() long qaytaradi","Ha, n = 3","Ha, n = 3L","Yo‘q: count() mavjud emas"],"a":0},"result":"<b>Ошибка компиляции</b>: incompatible types: possible lossy conversion from long to int Несовместимые типы","why":"<code>count()</code> <code>long</code> qaytaradi. <code>long n = ...</code> yozing yoki ataylab <code>(int)</code> ga o‘giring."}]
+  [{"t":"Конвейер без терминальной операции","task":"<pre class=\"code\">Stream.of(1, 2, 3)\n      .map(x -&gt; { System.out.println(x); return x * 2; });</pre>","predict":{"q":"Что выведется на экран?","o":["Ничего","1 2 3","2 4 6","Ошибка"],"a":0},"result":"<i>ничего не выводится</i>","why":"Промежуточные операции ленивы: без терминальной (<code>toList</code>, <code>forEach</code>, <code>count</code>…) конвейер не запускается."},
+   {"t":"Использовать stream дважды","task":"<pre class=\"code\">Stream&lt;String&gt; s = List.of(\"a\", \"b\").stream();\nSystem.out.println(s.count());\nSystem.out.println(s.count());</pre>","predict":{"q":"Что произойдёт?","o":["2, затем IllegalStateException","2 и 2","2 и 0","Ошибка компиляции"],"a":0},"result":"<code>2</code>, затем <b>IllegalStateException</b>: stream has already been operated upon or closed","why":"Stream одноразовый. Если нужен снова, возьмите у коллекции новый <code>stream()</code>."},
+   {"t":"Лямбда и переменная","task":"<pre class=\"code\">int bonus = 5;\nbonus++;\nList.of(1, 2).forEach(x -&gt; System.out.println(x + bonus));</pre>","predict":{"q":"Natija?","o":["Ошибка компиляции","6 7","7 8","1 2"],"a":0},"result":"<b>Ошибка компиляции</b>: local variables referenced from a lambda expression must be final or effectively final","why":"Из-за <code>bonus++</code> переменная не является «фактически неизменной». Лямбда берёт копию внешней локальной переменной, поэтому та не должна меняться.","more":"В Python такого ограничения нет: лямбда читает значение переменной в момент вызова."},
+   {"t":"map и ссылка на метод","task":"<pre class=\"code\">System.out.println(Stream.of(\"a\", \"bb\", \"ccc\")\n    .map(String::length)\n    .toList());</pre>","predict":{"q":"Natija?","o":["[1, 2, 3]","[a, bb, ccc]","6","[3, 2, 1]"],"a":0},"result":"<code>[1, 2, 3]</code>","why":"<code>String::length</code> — это <code>s -&gt; s.length()</code>; каждая строка превратилась в свою длину."},
+   {"t":"Тип count()","task":"<pre class=\"code\">int n = List.of(1, 2, 3).stream().count();</pre>","predict":{"q":"Скомпилируется ли?","o":["Нет: count() возвращает long","Ha, n = 3","Ha, n = 3L","Нет: count() не существует"],"a":0},"result":"<b>Ошибка компиляции</b>: incompatible types: possible lossy conversion from long to int","why":"<code>count()</code> возвращает <code>long</code>. Напишите <code>long n = ...</code> или намеренно приведите к <code>(int)</code>."}]
   </script></div>
 </section>
 
@@ -1223,11 +1223,11 @@ print(f"Eng ko‘p sotilgan: {eng[0]} ({eng[3]})")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой интерфейс предназначен для shart (булевой возвращающей) ламбды?","o":["Predicate&lt;T&gt;","Supplier&lt;T&gt;","Consumer&lt;T&gt;","Function&lt;T,R&gt;"],"a":0,"e":"Predicate.test(T) → boolean."},
-   {"q":"<code>.map(Talaba::ism)</code> qaysi lambdaga teng?","o":["<code>t -&gt; t.ism()</code>","<code>t -&gt; Talaba.ism</code>","<code>() -&gt; t.ism()</code>","<code>Talaba -&gt; ism</code>"],"a":0,"e":"Ссылка метода вызывает метод объекта параметра."},
-   {"q":"Какая из следующих функций является терминальной?","o":["collect","filter","map","sorted"],"a":0,"e":"Все остальное - промежуточные действия."},
-   {"q":"Java’dagi <code>.sorted(Comparator.comparingInt(Talaba::ball).reversed())</code> ga Python’da nima mos?","o":["sorted(s, key=lambda t: t.ball, reverse=True)","sorted(s).reverse()","s.sort(t.ball)","reversed(s)"],"a":0,"e":"Ключ балл, порядок уменьшение."},
-   {"q":"<code>Stream.of(\"x\", \"y\").map(String::toUpperCase);</code> bajarilganda nima bo‘ladi?","o":["Ничто Нет окончательных действий","[X, Y] chiqadi","Ошибка","X Y chiqadi"],"a":0,"e":"Промежуточные занятия - это скучно."}]
+  [{"q":"Какой интерфейс предназначен для лямбды-«условия» (возвращающей boolean)?","o":["Predicate&lt;T&gt;","Supplier&lt;T&gt;","Consumer&lt;T&gt;","Function&lt;T,R&gt;"],"a":0,"e":"Predicate.test(T) → boolean."},
+   {"q":"Какой лямбде равен <code>.map(Talaba::ism)</code>?","o":["<code>t -&gt; t.ism()</code>","<code>t -&gt; Talaba.ism</code>","<code>() -&gt; t.ism()</code>","<code>Talaba -&gt; ism</code>"],"a":0,"e":"Ссылка на метод вызывает метод объекта-параметра."},
+   {"q":"Какая из следующих операций терминальная?","o":["collect","filter","map","sorted"],"a":0,"e":"Остальные — промежуточные операции."},
+   {"q":"Что в Python соответствует <code>.sorted(Comparator.comparingInt(Talaba::ball).reversed())</code> из Java?","o":["sorted(s, key=lambda t: t.ball, reverse=True)","sorted(s).reverse()","s.sort(t.ball)","reversed(s)"],"a":0,"e":"Ключ — ball, порядок — по убыванию."},
+   {"q":"Что произойдёт при выполнении <code>Stream.of(\"x\", \"y\").map(String::toUpperCase);</code>?","o":["Ничего — нет терминальной операции","[X, Y] chiqadi","Ошибка","Выведется X Y"],"a":0,"e":"Промежуточные операции ленивы."}]
   </script></div>
 </section>
 
@@ -1249,7 +1249,7 @@ print(f"Eng ko‘p sotilgan: {eng[0]} ({eng[3]})")
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Примеры Lambda Expression»</b> (4 часа). Для набора данных своего варианта создайте в Java <code>record</code>, введите не менее 8 объектов и напишите через <b>stream</b> следующие запросы: (1) фильтр + сортировка + limit, (2) map + joining, (3) groupingBy + counting или summing, (4) anyMatch/allMatch, (5) придуманный вами запрос. Напишите также Python-близнеца каждого запроса.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Книги (название, автор, жанр, год, страница): 3 самых толстых книги после 2000 года, количество по жанрам.","Футболисты (имя, команда, голы, возраст): 5 самых забитых голов, общее количество голов в команде.","Продукты (наименование, категория, цена, остаток): отходы, средняя стоимость по категории.","Студенты (имя, группа, предмет, балл): лучшие по предмету, средний по группам.","Фильмы (название, жанр, рейтинг, продолжительность): рейтинг выше 8, самый длинный фильм по жанру.","Поездки такси (водитель, расстояние, цена, время): самый прибыльный водитель, количество ночных поездок.","Погода (город, дата, температура, дождь): самые жаркие 3 дня, средняя температура по городам.","Банковские транзакции (карта, вид, сумма, дата): крупные транзакции, общая сумма по видам.","Герои РПГ (имя, класс, степень, сила): уровень выше 10, количество по классам.","Автомобили (марка, модель, год, цена): 3 самых дешевых, средняя стоимость по маркам.","Телеграм-каналы (название, тема, подписчик, пост): каналы с 10 000+ подписчиков, общая численность подписчиков по темам.","Экзамены (ученик, предмет, балл, попытка): количество повторных экзаменов, процент успеваемости по предметам."]
+  ["Книги (название, автор, жанр, год, страницы): 3 самые толстые книги после 2000 года, количество по жанрам.","Футболисты (имя, команда, голы, возраст): 5 лучших бомбардиров, сумма голов по командам.","Товары (название, категория, цена, остаток): закончившиеся, средняя цена по категориям.","Студенты (имя, группа, предмет, балл): отличники по предметам, средний балл по группам.","Фильмы (название, жанр, рейтинг, длительность): рейтинг выше 8, самый длинный фильм по жанрам.","Поездки такси (водитель, расстояние, цена, время): самый доходный водитель, число ночных поездок.","Погода (город, дата, температура, осадки): 3 самых жарких дня, средняя температура по городам.","Банковские транзакции (карта, тип, сумма, дата): крупные транзакции, сумма по типам.","Герои RPG (имя, класс, уровень, сила): уровень выше 10, количество по классам.","Автомобили (марка, модель, год, цена): 3 самых дешёвых, средняя цена по маркам.","Telegram-каналы (название, тема, подписчики, посты): каналы с 10 000+ подписчиков, всего подписчиков по темам.","Экзамены (студент, предмет, балл, попытка): пересдававшие, процент сдачи по предметам."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1482,7 +1482,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1593,7 +1593,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

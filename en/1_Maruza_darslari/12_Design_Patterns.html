@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Design pattern","d":"A named, reusable generic solution to a common design problem. Solution scheme rather than ready-made code"},
-   {"t":"Gang of Four (GoF)","d":"«To‘rtlik»: Gamma, Helm, Johnson, Vlissides. 1994-yilgi «Design Patterns» kitobi mualliflari; kitobda 23 ta namuna bor."},
-   {"t":"Creational templates","d":"It controls the process of creating an object: Singleton, Factory Method, Abstract Factory, Builder, Prototype."},
-   {"t":"Structural designs","d":"Assembles classes and objects into larger structures: Adapter, Decorator, Facade, Proxy, and so on."},
-   {"t":"Behavioural patterns","d":"Communication and distribution of responsibilities between objects: Observer, Strategy, Command, Iterator and so on."},
-   {"t":"Singleton","d":"This ensures that there is only one copy of the class and a global access point to it."},
-   {"t":"Factory (fabrika)","d":"The object assigns its creation to a particular method or class: the client doesn't know which specific class is being created."},
-   {"t":"Observer (kuzatuvchi)","d":"When the state of one object (subject) changes, all objects subscribed to it are automatically notified."},
-   {"t":"Strategy (strategiya)","d":"The algorithm divides the family into separate classes, allowing them to be swapped out at run time."},
-   {"t":"Anti-namuna (anti-pattern)","d":"A commonly used but ultimately damaging solution is the misuse of the god-class, Singleton as a global variable."}
+   {"t":"Design pattern","d":"A named, reusable general solution to a frequently occurring design problem. Not ready-made code but a solution scheme."},
+   {"t":"GoF (Gang of Four)","d":"The “Gang of Four”: Gamma, Helm, Johnson, Vlissides. Authors of the 1994 book “Design Patterns”, which contains 23 patterns."},
+   {"t":"Creational patterns","d":"They manage the process of creating objects: Singleton, Factory Method, Abstract Factory, Builder, Prototype."},
+   {"t":"Structural patterns","d":"They assemble classes and objects into larger structures: Adapter, Decorator, Facade, Proxy and others."},
+   {"t":"Behavioral patterns","d":"Communication between objects and distribution of responsibilities: Observer, Strategy, Command, Iterator and others."},
+   {"t":"Singleton","d":"Guarantees that a class has only one instance and provides a global access point to it."},
+   {"t":"Factory (fabrika)","d":"Hands object creation to a separate method or class: the client does not know which concrete class is created."},
+   {"t":"Observer (kuzatuvchi)","d":"When the state of one object (the subject) changes, all objects subscribed to it are notified automatically."},
+   {"t":"Strategy (strategiya)","d":"Puts a family of algorithms into separate classes so that they can be swapped at run time."},
+   {"t":"Anti-pattern","d":"A commonly used “solution” that ultimately does harm: the god class, abusing Singleton as a global variable."}
   ]
   </script></div>
 </section>
@@ -1052,7 +1052,7 @@ print(nav.yol(6))
     var objs=[],vars=[],inst=null,rang=['#FBBF24','#60A5FA','#34D399','#A78BFA','#FB7185','#F472B6','#22D3EE'];
     function hex(){return Math.floor(Math.random()*0xfffffff).toString(16);}
     function sdraw(){
-      q('.pl-scount').textContent='Xotirada: '+objs.length+' ta Object of settings';
+      q('.pl-scount').textContent='Xotirada: '+objs.length+' Sozlamalar object(s)';
       q('.pl-sobj').innerHTML=objs.map(function(o,i){return '<span class="pl-chip" style="border-color:'+rang[i%rang.length]+'">Sozlamalar@'+o+'</span>';}).join('');
       var L=vars.map(function(v,i){return 'Sozlamalar s'+(i+1)+' = '+v.how+';   // -> @'+v.id;});
       if(vars.length>1){var a=vars[vars.length-2],b=vars[vars.length-1];L.push('s'+(vars.length-1)+' == s'+vars.length+'  ->  '+(a.id===b.id));}
@@ -1074,14 +1074,14 @@ print(nav.yol(6))
     var subs=[{n:'Aziz',t:'Telegram'},{n:'malika@mail.uz',t:'Email'}], ol=[];
     function odraw(){
       var box=q('.pl-osubs'); box.innerHTML='';
-      if(!subs.length) box.innerHTML='<span class="pl-chip">Obunachilar yo‘q</span>';
+      if(!subs.length) box.innerHTML='<span class="pl-chip">No subscribers</span>';
       subs.forEach(function(s,i){var d=document.createElement('div');d.className='pl-sub';d.innerHTML='<button type="button" title="obunaniBekorQil()">×</button><b>'+esc(s.n)+'</b>'+esc(s.t)+'Obunachi<small>'+(s.last?esc(s.last):'—')+'</small>';
         d.querySelector('button').addEventListener('click',function(){ol.push('kanal.obunaniBekorQil('+s.n+');');subs.splice(i,1);odraw();olog();});box.appendChild(d);});
     }
     function olog(){q('.pl-olog').textContent=ol.slice(-6).join('\n');}
     q('.pl-oadd').addEventListener('click',function(){var n=q('.pl-oname').value.trim();if(!n)return;var t=q('.pl-otype').value;subs.push({n:n,t:t});ol.push('kanal.obunaBol(new '+t+'Obunachi("'+n+'"));');q('.pl-oname').value='';odraw();olog();});
     q('.pl-ogo').addEventListener('click',function(){
-      var x=q('.pl-opost').value.trim()||'(bo‘sh post)'; ol.push('kanal.joyla("'+x+'");  // '+subs.length+' ta yangilan() chaqiruvi');
+      var x=q('.pl-opost').value.trim()||'(empty post)'; ol.push('kanal.joyla("'+x+'");  // '+subs.length+' yangilan() call(s)');
       subs.forEach(function(s){s.last=x;}); odraw(); olog();
       [].forEach.call(w.querySelectorAll('.pl-sub'),function(d,i){setTimeout(function(){d.classList.add('flash');setTimeout(function(){d.classList.remove('flash');},500);},i*180);});
     });
@@ -1092,17 +1092,17 @@ print(nav.yol(6))
     ST.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.className='btn sm'+(i===0?' primary':'');b.textContent=s[0];
       b.addEventListener('click',function(){cur=i;[].forEach.call(tb.children,function(x,j){x.classList.toggle('primary',j===i);});tl.push('nav.setStrategiya(new '+s[0]+'());');tdraw();});tb.appendChild(b);});
     function tdraw(){var km=+q('.pl-trng').value;q('.pl-tkm').textContent=km;var s=ST[cur];q('.pl-tres').textContent=s[0]+': '+s[1](km)+' daqiqa';
-      var cmp=ST.map(function(x){return x[0]+'='+x[1](km);}).join(', ');q('.pl-tlog').textContent=tl.slice(-3).concat(['nav.yol('+km+')  ->  "'+s[0]+': '+s[1](km)+' daqiqa"','// solishtiring: '+cmp]).join('\n');}
+      var cmp=ST.map(function(x){return x[0]+'='+x[1](km);}).join(', ');q('.pl-tlog').textContent=tl.slice(-3).concat(['nav.yol('+km+')  ->  "'+s[0]+': '+s[1](km)+' daqiqa"','// compare: '+cmp]).join('\n');}
     q('.pl-trng').addEventListener('input',tdraw); tdraw();
   })();
   </script>
 
   <div class="w-tf" data-title="Quick check: Topic 12.1"><script type="application/json">
-  [{"s":"Constructor in Singleton <code>public</code> It should be.","a":false,"e":"The constructor <code>private</code> otherwise everyone <code>new</code> It's called a copy."},
-   {"s":"Factory relieves the customer of having to know the exact classes.","a":true,"e":"The client interacts with the interface, and the factory selects a specific class."},
-   {"s":"In an observer, the subject must know the exact type of each subscriber.","a":false,"e":"The subject only knows the common interface (or object being called)."},
-   {"s":"In a strategy, the algorithm can be replaced at runtime.","a":true,"e":"The context stores the strategy in the field and replaces it with a setter."},
-   {"s":"Singleton, Factory Method Patterns of behaviour.","a":false,"e":"These are the creative patterns, the Observer and Strategy behaviors."}]
+  [{"s":"In Singleton the constructor must be <code>public</code>.","a":false,"e":"The constructor is <code>private</code> — otherwise anyone could create a new instance with <code>new</code>."},
+   {"s":"A factory frees the client from knowing concrete classes.","a":true,"e":"The client works with the interface; the factory chooses the concrete class."},
+   {"s":"In Observer the subject must know the exact type of every subscriber.","a":false,"e":"The subject knows only a common interface (or a callable object)."},
+   {"s":"In Strategy the algorithm can be swapped at run time.","a":true,"e":"The context keeps the strategy in a field and replaces it through a setter."},
+   {"s":"Singleton and Factory Method are behavioral patterns.","a":false,"e":"They are creational patterns. Observer and Strategy are behavioral."}]
   </script></div>
 </section>
 
@@ -1195,7 +1195,7 @@ b.tolash("payme")
   <div class="callout warn"><span class="ct">Note: a pattern is medicine, not a vitamin</span><p>Cramming a newly learned pattern in everywhere is a classic beginner's mistake (“to a person with a hammer, everything looks like a nail”). Singleton is often mentioned as an <b>anti-pattern</b>: it turns into a hidden global variable, conceals the coupling between classes and makes unit testing harder. The rule: first the problem, then the pattern (KISS, YAGNI).</p></div>
 
   <div class="w-match" data-title="Match the situation with the pattern"><script type="application/json">
-  [["Notify all subscribers when a new video is uploaded to YouTube","Observer"],["The application must have a pool of database connections","Singleton"],["The user selects PDF, Excel or CSV and the corresponding export object is created","Factory"],["by price, by rating, new ones modes in the sorting","Strategy"],["Add a reaction to the button in Swing using addActionListener","Observer"],["Integer.valueOf(42) va List.of(1, 2, 3) statik metodlari","Factory"]]
+  [["All subscribers get a notification when a new video appears on a YouTube channel","Observer"],["An application needs a single database connection pool","Singleton"],["The user chooses “PDF”, “Excel” or “CSV” — the matching exporter object is created","Factory"],["Sorting modes “by price”, “by rating”, “newest”","Strategy"],["Attaching a reaction to a button in Swing via addActionListener","Observer"],["The static methods Integer.valueOf(42) and List.of(1, 2, 3)","Factory"]]
   </script></div>
 
   <div class="boss">
@@ -1298,27 +1298,27 @@ print("Jami:", ", ".join(f"{o.ism}={o.qabul}" for o in odamlar.values()))
     <div><span class="e">:ik-tanga:</span><b>Payment gateways</b>Creating the required object for the chosen method — Factory.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"Design pattern Ready-made code to be imported from the library.","a":false,"e":"Namuna — yechim g‘oyasi va tuzilishi; har bir tilda o‘zingiz amalga oshirasiz."},
-   {"s":"<code>enum</code> You can create a Singleton in Java.","a":true,"e":"<code>enum Sozlamalar { INSTANCE; }</code> — JVM bitta nusxani kafolatlaydi."},
-   {"s":"In Java <code>Comparator</code> Example of a strategy pattern.","a":true,"e":"The ranking algorithm doesn't change, but the comparison strategy does."},
-   {"s":"To add a new subscriber type in Observer, you need to change the subject class.","a":false,"e":"The new type implements a common interface the subject does not change (OCP)."},
-   {"s":"Singleton is always the best choice because it saves memory.","a":false,"e":"U global holat yaratadi va testlashni qiyinlashtiradi; faqat haqiqatan yagona resurs uchun."}]
+  [{"s":"A design pattern is ready-made code imported from a library.","a":false,"e":"A pattern is a solution idea and structure; you implement it yourself in each language."},
+   {"s":"In Java a Singleton can be created using an <code>enum</code>.","a":true,"e":"<code>enum Sozlamalar { INSTANCE; }</code> — the JVM guarantees a single instance."},
+   {"s":"Java's <code>Comparator</code> is an example of the Strategy pattern.","a":true,"e":"The sorting algorithm does not change; the comparison strategy is swapped."},
+   {"s":"In Observer the subject class must be changed to add a new subscriber type.","a":false,"e":"The new type implements the common interface — the subject does not change (OCP)."},
+   {"s":"Singleton is always the best choice because it saves memory.","a":false,"e":"It creates global state and makes testing harder; use it only for a truly unique resource."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 12"><script type="application/json">
-  [{"q":"How many design patterns are described in the GoF book?","o":["23","10","5","50"],"a":0,"e":"5 are creative, 7 are structural, and 11 are behavioral."},
-   {"q":"Which of these is the creative group?","o":["Singleton","Observer","Strategy","Iterator"],"a":0,"e":"Singleton controls the creation of an object."},
-   {"q":"What is the constructor of a singleton?","o":["private","public","protected","abstract"],"a":0,"e":"So it can't be newed from the outside."},
-   {"q":"<code>getInstance()</code> birinchi chaqirilganda obyekt yaratilishi nima deyiladi?","o":["Lazy initialization is created","Early creation (eager)","Klonlash","Serializatsiya"],"a":0,"e":"An object is only created when it's needed."},
-   {"q":"What's the main benefit of a Factory model?","o":["Client code cannot be bound to specific classes","Objects run faster","Xotira tejaladi","No need for inheritance"],"a":0,"e":"The decision of which class to create comes down to one place."},
-   {"q":"In the Observer sample, what does subject store?","o":["List of subscribers (viewers)","List all classes","Only one subscriber","Strategiyani"],"a":0,"e":"And it's going to tell them all when it happens."},
-   {"q":"Java Swing’dagi <code>button.addActionListener(...)</code> qaysi namunaga misol?","o":["Observer","Singleton","Factory","Strategy"],"a":0,"e":"The button is the subject, and the listener is the observer."},
-   {"q":"What does context do in a strategy example?","o":["Saves strategy and delegates work to it","Selects all algorithms with if","Create and destroy strategies","Notifies subscribers"],"a":0,"e":"Navigator strategiya maydoniga ega va yol() ni unga topshiradi."},
-   {"q":"<code>list.sort(Comparator.comparingInt(Talaba::ball))</code> da qaysi namuna ishlatilgan?","o":["Strategy","Observer","Singleton","Factory Method"],"a":0,"e":"Comparator is a comparison strategy."},
-   {"q":"Why is Singleton sometimes called the anti-sample?","o":["It creates a global state that hides the association and makes it harder to test.","U Java’da ishlamaydi","It has too much memory","It only exists in C++"],"a":0,"e":"That's why AI is often preferred."}]
+  [{"q":"How many design patterns does the GoF book describe?","o":["23","10","5","50"],"a":0,"e":"5 creational, 7 structural and 11 behavioral patterns."},
+   {"q":"Which pattern belongs to the creational group?","o":["Singleton","Observer","Strategy","Iterator"],"a":0,"e":"Singleton manages object creation."},
+   {"q":"What is the constructor of a Singleton like?","o":["private","public","protected","abstract"],"a":0,"e":"So that new cannot be called from outside."},
+   {"q":"What is it called when the object is created at the first call of <code>getInstance()</code>?","o":["Lazy initialization","Eager creation","Klonlash","Serializatsiya"],"a":0,"e":"The object is created only when it is needed."},
+   {"q":"What is the main benefit of the Factory pattern?","o":["Client code is not tied to concrete classes","Objects run faster","Memory is saved","Inheritance becomes unnecessary"],"a":0,"e":"The decision about which class to create is gathered in one place."},
+   {"q":"What does the “subject” keep in the Observer pattern?","o":["The list of subscribers (observers)","A list of all classes","Only one subscriber","Strategiyani"],"a":0,"e":"And when an event happens it notifies all of them."},
+   {"q":"Which pattern is <code>button.addActionListener(...)</code> in Java Swing an example of?","o":["Observer","Singleton","Factory","Strategy"],"a":0,"e":"The button is the subject, the listener is the observer."},
+   {"q":"What does the “context” do in the Strategy pattern?","o":["Keeps the strategy and delegates the work to it","Chooses among all algorithms with if","Creates and destroys strategies","Notifies the subscribers"],"a":0,"e":"The navigator has a strategy field and delegates yol() to it."},
+   {"q":"Which pattern is used in <code>list.sort(Comparator.comparingInt(Talaba::ball))</code>?","o":["Strategy","Observer","Singleton","Factory Method"],"a":0,"e":"Comparator is the comparison strategy."},
+   {"q":"Why is Singleton sometimes called an anti-pattern?","o":["It creates global state, hides dependencies and makes testing harder","It does not work in Java","It takes a great deal of memory","It exists only in C++"],"a":0,"e":"That is why DI is often preferred."}]
   </script></div>
 </section>
 
@@ -1347,7 +1347,7 @@ print("Jami:", ", ".join(f"{o.ism}={o.qabul}" for o in odamlar.values()))
     <li>Bonus: add one Strategy to the system (for example, a pricing or sorting method).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Library: Configuration (Singleton), Publishing factory book/journal/e-book (Factory), message to readers when a new book is received (Observer).","Online cinema: Settings, Content Factory film/series/multfilm, notify subscribers when a new episode is released.","Weather stations: Datchick Registry, the Datchick Factory, where displays are updated when temperatures change.","University portal: Connection to the database, User Factory (student/teacher/admin), informs the student when an assessment is made.","Restaurant: Kitchen configuration, Food Factory, notification to waiter and customer when order is ready.","RPG game: the game world (Singleton), the enemy factory (ork, goblin, dragon), a message to the achievement system when the hero level increases.","Currency rates: Source rate, currency factory, notification to app widgets when the rate changes.","Fitness app: User profile, Exercise factory (running, swimming, cycling), message when the goal is reached.","Logistics: Route service, Transport factory (truck, van, drone), notification to the customer when the cargo state changes.","Smart home: central control (Singleton), device factory, light and alarm when motion detector is working.","Online test system: Exam settings, Question Factory (testing, open, customize), message to all students when the time is up.","Marketplace: A basket service, a delivery factory that notifies the owners of products it's tracking when prices fall."]
+  ["Library: Configuration (Singleton), Publication factory — book/journal/e-book (Factory), notifying readers when a new book arrives (Observer).","Online cinema: Settings, Content factory — film/series/cartoon, notifying subscribers when a new episode comes out.","Weather station: Sensor registry, Sensor factory, updating displays when the temperature changes.","University portal: Database connection, User factory (student/teacher/admin), notifying a student when a grade is entered.","Restaurant: Kitchen configuration, Dish factory, notifying the waiter and the customer when an order is ready.","RPG game: Game world (Singleton), Enemy factory (orc, goblin, dragon), notifying the achievement system when the hero levels up.","Exchange rates: Rate source, Currency factory, notifying app widgets when a rate changes.","Fitness app: User profile, Workout factory (running, swimming, cycling), a notification when the goal is reached.","Logistics: Route service, Vehicle factory (truck, van, drone), notifying the customer when the cargo status changes.","Smart home: Central control (Singleton), Device factory, notifying the lights and the alarm when the motion sensor triggers.","Online testing system: Exam settings, Question factory (multiple choice, open, matching), notifying all students when time is up.","Marketplace: Cart service, Delivery factory, notifying those “watching” a product when its price drops."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1691,7 +1691,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Объявление класса","d":"<code>class Telefon { … }</code> — yangi tur yaratadi. public sinf o‘z nomidagi faylda: <code>Telefon.java</code>."},
-   {"t":"Maydon (field)","d":"Sinf ichida, metodlardan tashqarida e’lon qilingan o‘zgaruvchi: <code>int batareya;</code>. Har bir obyektda o‘z nusxasi."},
+   {"t":"Объявление класса","d":"<code>class Telefon { … }</code> — создаёт новый тип. public-класс — в файле со своим именем: <code>Telefon.java</code>."},
+   {"t":"Поле (field)","d":"Переменная, объявленная внутри класса вне методов: <code>int batareya;</code>. У каждого объекта своя копия."},
    {"t":"Metod","d":"Obyekt bajaradigan amal: <code>void zaryadla(int foiz) { … }</code>. Maydonlarga to‘g‘ridan-to‘g‘ri murojaat qila oladi."},
-   {"t":"Nuqta operatori","d":"Obyekt a’zosiga murojaat: <code>t.model</code>, <code>t.zaryadla(20)</code>."},
-   {"t":"Standart qiymat","d":"Yangi obyekt maydonlari: 0, 0.0, false, null — konstruktor yoki tayinlashgacha shunday turadi."},
-   {"t":"Kompozitsiya","d":"Bir sinf obyekti boshqa sinfning maydoni bo‘lishi: qahramonning <code>Qurol qurol;</code> maydoni. «Has-a» munosabati."},
-   {"t":"Obyektlar massivi","d":"<code>Qahramon[] jamoa = new Qahramon[3];</code> — 3 ta <b>havola</b> uchun joy, hammasi null. Obyektlarni alohida <code>new</code> bilan yaratish kerak."},
-   {"t":"toString()","d":"Obyektning matn ko‘rinishini qaytaruvchi metod. Qayta yozilmasa <code>Qahramon@1b6d3586</code> kabi chiqadi. Python’dagi mosi — <code>__str__</code>."}
+   {"t":"Оператор «точка»","d":"Обращение к члену объекта: <code>t.model</code>, <code>t.zaryadla(20)</code>."},
+   {"t":"Значение по умолчанию","d":"Поля нового объекта: 0, 0.0, false, null — такими они остаются до конструктора или присваивания."},
+   {"t":"Kompozitsiya","d":"Объект одного класса как поле другого: поле героя <code>Qurol qurol;</code> (оружие). Отношение «has-a»."},
+   {"t":"Массив объектов","d":"<code>Qahramon[] jamoa = new Qahramon[3];</code> — место для 3 <b>ссылок</b>, все null. Объекты нужно создавать отдельно через <code>new</code>."},
+   {"t":"toString()","d":"Метод, возвращающий текстовое представление объекта. Без переопределения выводится вроде <code>Qahramon@1b6d3586</code>. Аналог в Python — <code>__str__</code>."}
   ]
   </script></div>
 </section>
@@ -719,10 +719,10 @@ code{color:var(--accent)}
     <tr><td>«Пустая» ссылка</td><td><code>null</code></td><td><code>None</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Java’da sinfning maydoni e’lon qilinganda turi albatta yoziladi.","a":true,"e":"Java statik tiplangan til: <code>int hp;</code>, <code>String ism;</code>."},
-   {"s":"<code>new Qahramon[3]</code> uchta Qahramon obyektini yaratadi.","a":false,"e":"Faqat 3 ta havola uchun joy yaratadi — hammasi null."},
-   {"s":"Bir sinfning maydoni boshqa sinf turida bo‘lishi mumkin.","a":true,"e":"Bu kompozitsiya: <code>Qurol qurol;</code>."},
-   {"s":"Python’da metod ichida <code>self</code> yozmasdan maydonga murojaat qilish mumkin.","a":false,"e":"Python’da doim <code>self.maydon</code>. Java’da esa <code>this</code> ixtiyoriy."}]
+  [{"s":"В Java при объявлении поля класса тип указывается обязательно.","a":true,"e":"Java statik tiplangan til: <code>int hp;</code>, <code>String ism;</code>."},
+   {"s":"<code>new Qahramon[3]</code> создаёт три объекта Qahramon.","a":false,"e":"Создаётся лишь место для 3 ссылок — все null."},
+   {"s":"Поле одного класса может иметь тип другого класса.","a":true,"e":"Bu kompozitsiya: <code>Qurol qurol;</code>."},
+   {"s":"В Python внутри метода можно обращаться к полю без <code>self</code>.","a":false,"e":"В Python всегда <code>self.maydon</code>. А в Java <code>this</code> необязателен."}]
   </script></div>
 </section>
 
@@ -797,13 +797,13 @@ code{color:var(--accent)}
       var cn=w.querySelector('.a02-cn').value.trim(), xs=[], ws=[], seen={};
       w.querySelector('.a02-cn').classList.toggle('bad',!idOk(cn));
       if(!idOk(cn)) xs.push(cn+'.java:1: error: <identifier> expected   // sinf nomi noto‘g‘ri: «'+cn+'»');
-      else if(!/^[A-Z]/.test(cn)) ws.push('kelishuv: sinf nomi katta harf bilan boshlansin (PascalCase): '+cn.charAt(0).toUpperCase()+cn.slice(1));
+      else if(!/^[A-Z]/.test(cn)) ws.push('соглашение: имя класса начинается с заглавной буквы (PascalCase): '+cn.charAt(0).toUpperCase()+cn.slice(1));
       var fi=w.querySelectorAll('.a02-f input');
       F.forEach(function(r,i){
         var n=r[0].trim(), bad=!idOk(n); if(fi[i]) fi[i].classList.toggle('bad',bad||!!seen[n]);
-        if(bad) xs.push('error: <identifier> expected   // maydon nomi: «'+n+'»'+(KW.indexOf(n)>=0?' — kalit so‘z':''));
+        if(bad) xs.push('error: <identifier> expected   // maydon nomi: «'+n+'»'+(KW.indexOf(n)>=0?' — ключевое слово':''));
         else if(seen[n]) xs.push('error: variable '+n+' is already defined in class '+cn);
-        else if(/^[A-Z]/.test(n)) ws.push('kelishuv: maydon nomi kichik harf bilan (camelCase): '+n);
+        else if(/^[A-Z]/.test(n)) ws.push('соглашение: имя поля со строчной буквы (camelCase): '+n);
         seen[n]=1;
       });
       var mi=w.querySelectorAll('.a02-m input'), ms={};
@@ -830,13 +830,13 @@ code{color:var(--accent)}
         M.forEach(function(r){ out+='\n    def '+r[0]+'(self):\n        '+(r[1]==='void'?'pass':'return '+(r[1]==='String'?'""':PYD[r[1]]))+'\n'; });
       } else {
         var v=cn.charAt(0).toLowerCase()+cn.slice(1);
-        out=cn+' '+v+' = new '+cn+'();\n\n// obyekt maydonlarining standart qiymatlari:\n';
+        out=cn+' '+v+' = new '+cn+'();\n\n// значения полей объекта по умолчанию:\n';
         F.forEach(function(r){ out+=v+'.'+r[0]+'  →  '+DEF[r[1]]+'\n'; });
-        out+='\nSystem.out.println('+v+');\n→ '+cn+'@1b6d3586   (toString() qayta yozilmagan; hash har safar boshqacha)';
+        out+='\nSystem.out.println('+v+');\n→ '+cn+'@1b6d3586   (toString() не переопределён; hash каждый раз разный)';
       }
       w.querySelector('.a02-out').textContent=out;
       var mh=t.xs.map(function(x){return '<span class="er">'+e(x)+'</span>';}).concat(t.ws.map(function(x){return '<span class="wr">'+e(x)+'</span>';}));
-      w.querySelector('.a02-msg').innerHTML=mh.length?mh.join('\n'):'<span class="ok">javac: xatosiz kompilyatsiya qilinadi ✓</span>';
+      w.querySelector('.a02-msg').innerHTML=mh.length?mh.join('\n'):'<span class="ok">javac: компилируется без ошибок ✓</span>';
     }
     w.querySelector('.a02-cn').addEventListener('input',yig);
     w.querySelector('.a02-af').addEventListener('click',function(){ F.push(['yangiMaydon','int']); satr(w.querySelector('.a02-f'),F,TUR); yig(); });
@@ -844,12 +844,12 @@ code{color:var(--accent)}
     w.querySelectorAll('.a02-tabs button').forEach(function(b){ b.addEventListener('click',function(){ tab=b.getAttribute('data-t'); w.querySelectorAll('.a02-tabs button').forEach(function(x){x.classList.toggle('on',x===b);}); yig(); }); });
     w.querySelector('.a02-chk').addEventListener('click',function(){
       var t=tekshir(), need=[['matn','String'],['yuboruvchi','String'],['oqildi','boolean'],['vaqt','int']], ok=0, izoh=[];
-      if(t.cn==='Xabar') ok++; else izoh.push('sinf nomi «Xabar» bo‘lsin');
+      if(t.cn==='Xabar') ok++; else izoh.push('имя класса пусть будет «Xabar»');
       need.forEach(function(n){ var f=F.filter(function(r){return r[0].trim()===n[0];})[0]; if(f&&f[1]===n[1]) ok++; else izoh.push('maydon: '+n[1]+' '+n[0]); });
       [['oqi','void'],['qisqaMatn','String']].forEach(function(n){ var m=M.filter(function(r){return r[0].trim()===n[0];})[0]; if(m&&m[1]===n[1]) ok++; else izoh.push('metod: '+n[1]+' '+n[0]+'()'); });
-      if(t.xs.length) izoh.push('kompilyatsiya xatolarini tuzating');
+      if(t.xs.length) izoh.push('исправьте ошибки компиляции');
       var hammasi=ok===7&&!t.xs.length;
-      w.querySelector('.a02-msg').innerHTML=(hammasi?'<span class="ok">:ik-kubok: Vazifa bajarildi: 7 / 7. Xabar sinfi tayyor — uni IntelliJ’da ham yozing!</span>':'<span class="wr">Bajarildi: '+ok+' / 7. Yetishmayapti: '+e(izoh.join('; '))+'</span>');
+      w.querySelector('.a02-msg').innerHTML=(hammasi?'<span class="ok">:ik-kubok: Задание выполнено: 7 / 7. Класс Xabar готов — напишите его и в IntelliJ!</span>':'<span class="wr">Выполнено: '+ok+' / 7. Yetishmayapti: '+e(izoh.join('; '))+'</span>');
     });
     satr(w.querySelector('.a02-f'),F,TUR); satr(w.querySelector('.a02-m'),M,QT); yig();
   })();
@@ -997,10 +997,10 @@ print("Jamoa kuchi:", sum(q.hujum_kuchi() for q in jamoa))
 
   <h3>Эксперименты</h3>
   <div class="w-trials" data-title="Сначала спрогнозируйте, потом проверьте в IDE"><script type="application/json">
-  [{"t":"Bo‘sh massiv elementi","task":"<pre class=\"code\">Qahramon[] jamoa = new Qahramon[3];\njamoa[0].ism = \"Aziz\";</pre>","predict":{"q":"Nima bo‘ladi?","o":["jamoa[0] ning ismi Aziz bo‘ladi","Kompilyatsiya xatosi","Ishlash vaqtida NullPointerException","Massiv avtomatik to‘ladi"],"a":2},"result":"<code>Exception in thread \"main\" java.lang.NullPointerException: Cannot assign field \"ism\" because \"jamoa[0]\" is null</code>","why":"Massiv katagi null — u hech qanday obyektga ko‘rsatmaydi, maydonga yozib bo‘lmaydi.","more":"Avval <code>jamoa[0] = new Qahramon();</code>. (Kod -g siz kompilyatsiya qilinsa, xabarda o‘zgaruvchi nomi o‘rniga <code>&lt;local1&gt;</code> kabi yozuv chiqadi.)"},
-   {"t":"Qurolsiz qahramonning quroli","task":"<pre class=\"code\">Qahramon b = new Qahramon();\nb.ism = \"Bobur\";\nSystem.out.println(b.qurol);\nSystem.out.println(b.hujumKuchi());</pre>","predict":{"q":"Natija?","o":["null<br>0","Qurol@… <br>0","NullPointerException","0<br>0"],"a":0},"result":"<pre class=\"code\">null\n0</pre>","why":"qurol maydoni null (standart qiymat), kuch — 0. hujumKuchi() null ni tekshirgani uchun yiqilmaydi.","more":"Agar tekshiruv bo‘lmasa, <code>qurol.zarar</code> NullPointerException berardi."},
-   {"t":"Metodga obyekt uzatish","task":"<pre class=\"code\">static void davola(Qahramon q) { q.kuch = 100; }\nstatic void almashtir(Qahramon q) { q = new Qahramon(); q.kuch = 1; }\n// main:\nQahramon a = new Qahramon();\na.kuch = 10;\ndavola(a);\nalmashtir(a);\nSystem.out.println(a.kuch);</pre>","predict":{"q":"Nima chiqadi?","o":["10","100","1","0"],"a":1},"result":"<code>100</code>","why":"Java metodga <b>havolaning nusxasini</b> uzatadi. davola() o‘sha obyektni o‘zgartirdi. almashtir() esa faqat o‘zining lokal nusxasini yangi obyektga burdi — a ga ta’sir qilmadi.","more":"Python’da ham aynan shunday ishlaydi."},
-   {"t":"Satr + obyekt","task":"<pre class=\"code\">// toString() qayta yozilgan (yuqoridagidek)\nQahramon m = new Qahramon();\nm.ism = \"Malika\";\nm.kuch = 20;\nSystem.out.println(\"Sardor: \" + m);</pre>","predict":{"q":"Natija?","o":["Sardor: Qahramon{ism='Malika', kuch=20}","Sardor: m","Sardor: Qahramon@…","Kompilyatsiya xatosi"],"a":0},"result":"<code>Sardor: Qahramon{ism='Malika', kuch=20}</code>","why":"Satrga obyekt ulanganda Java avtomatik <code>toString()</code> ni chaqiradi.","more":"Python’da <code>f\"Sardor: {m}\"</code> yoki <code>\"Sardor: \" + str(m)</code> — <code>__str__</code> chaqiriladi."}]
+  [{"t":"Пустой элемент массива","task":"<pre class=\"code\">Qahramon[] jamoa = new Qahramon[3];\njamoa[0].ism = \"Aziz\";</pre>","predict":{"q":"Что произойдёт?","o":["У jamoa[0] имя станет Aziz","Ошибка компиляции","NullPointerException во время выполнения","Массив заполняется сам"],"a":2},"result":"<code>Exception in thread \"main\" java.lang.NullPointerException: Cannot assign field \"ism\" because \"jamoa[0]\" is null</code>","why":"Ячейка массива — null: она не указывает ни на какой объект, записать в поле нельзя.","more":"Сначала <code>jamoa[0] = new Qahramon();</code>. (Если код скомпилирован без -g, в сообщении вместо имени переменной будет что-то вроде <code>&lt;local1&gt;</code>.)"},
+   {"t":"Оружие героя без оружия","task":"<pre class=\"code\">Qahramon b = new Qahramon();\nb.ism = \"Bobur\";\nSystem.out.println(b.qurol);\nSystem.out.println(b.hujumKuchi());</pre>","predict":{"q":"Natija?","o":["null<br>0","Qurol@… <br>0","NullPointerException","0<br>0"],"a":0},"result":"<pre class=\"code\">null\n0</pre>","why":"Поле qurol — null (значение по умолчанию), сила — 0. hujumKuchi() не падает, так как проверяет на null.","more":"Без проверки <code>qurol.zarar</code> дал бы NullPointerException."},
+   {"t":"Передача объекта в метод","task":"<pre class=\"code\">static void davola(Qahramon q) { q.kuch = 100; }\nstatic void almashtir(Qahramon q) { q = new Qahramon(); q.kuch = 1; }\n// main:\nQahramon a = new Qahramon();\na.kuch = 10;\ndavola(a);\nalmashtir(a);\nSystem.out.println(a.kuch);</pre>","predict":{"q":"Что выведет?","o":["10","100","1","0"],"a":1},"result":"<code>100</code>","why":"Java передаёт в метод <b>копию ссылки</b>. davola() изменил тот самый объект. А almashtir() лишь направил свою локальную копию на новый объект — на a это не повлияло.","more":"В Python работает точно так же."},
+   {"t":"Строка + объект","task":"<pre class=\"code\">// toString() переопределён (как выше)\nQahramon m = new Qahramon();\nm.ism = \"Malika\";\nm.kuch = 20;\nSystem.out.println(\"Sardor: \" + m);</pre>","predict":{"q":"Natija?","o":["Sardor: Qahramon{ism='Malika', kuch=20}","Sardor: m","Sardor: Qahramon@…","Ошибка компиляции"],"a":0},"result":"<code>Sardor: Qahramon{ism='Malika', kuch=20}</code>","why":"При сцеплении объекта со строкой Java автоматически вызывает <code>toString()</code>.","more":"В Python <code>f\"Sardor: {m}\"</code> или <code>\"Sardor: \" + str(m)</code> вызывают <code>__str__</code>."}]
   </script></div>
 </section>
 
@@ -1008,8 +1008,8 @@ print("Jamoa kuchi:", sum(q.hujum_kuchi() for q in jamoa))
   <h2>Самостоятельные задания</h2>
   <p class="lead-p">1–3: упражнения на знание Java. 4–8: пишете классы на Python и проходите автотест (попробуйте написать и Java-вариант каждого в IntelliJ).</p>
 
-  <div class="w-match" data-title="1. Tavsifdan sinf elementiga" data-desc="Сопоставьте слова из описания товара Uzum Market с соответствующим элементом класса."><script type="application/json">
-  [["«Mahsulot»","Sinf nomi: <code>Mahsulot</code>"],["«narxi 189 000 so‘m»","Maydon: <code>int narx;</code>"],["«omborda bormi»","Maydon: <code>boolean mavjud;</code>"],["«savatga qo‘shish»","Metod: <code>void savatgaQosh()</code>"],["«chegirma bilan narxini hisoblash»","Qiymat qaytaruvchi metod: <code>int chegirmaliNarx(int foiz)</code>"],["«Quloqchin JBL»","Obyekt: <code>new Mahsulot()</code> ning aniq nusxasi"]]
+  <div class="w-match" data-title="1. От описания к элементу класса" data-desc="Сопоставьте слова из описания товара Uzum Market с соответствующим элементом класса."><script type="application/json">
+  [["«Mahsulot»","Sinf nomi: <code>Mahsulot</code>"],["«стоит 189 000 сумов»","Maydon: <code>int narx;</code>"],["«есть ли на складе»","Maydon: <code>boolean mavjud;</code>"],["«добавить в корзину»","Metod: <code>void savatgaQosh()</code>"],["«посчитать цену со скидкой»","Qiymat qaytaruvchi metod: <code>int chegirmaliNarx(int foiz)</code>"],["«Quloqchin JBL»","Объект: конкретный экземпляр <code>new Mahsulot()</code>"]]
   </script></div>
 
   <div class="w-order" data-title="2. Порядок работы с объектом" data-desc="Расположите строки метода Main так, чтобы программа работала без ошибок и вывела «Aziz | Kamon | hujum: 30»."><script type="application/json">
@@ -1017,10 +1017,10 @@ print("Jamoa kuchi:", sum(q.hujum_kuchi() for q in jamoa))
   </script></div>
 
   <div class="w-quiz" data-title="3. Найдите ошибку компиляции"><script type="application/json">
-  [{"q":"<pre class=\"code\">Qahramon q = new Qahramon();\nq.kuch = \"20\";</pre>","o":["error: incompatible types: String cannot be converted to int","Xatosiz: \"20\" avtomatik songa aylanadi","NumberFormatException","error: cannot find symbol"],"a":0,"e":"Java tur xavfsizligi: int maydonga satr yozib bo‘lmaydi. Kerak bo‘lsa — <code>Integer.parseInt(\"20\")</code>."},
-   {"q":"<pre class=\"code\">Qahramon q = Qahramon();</pre>","o":["error: cannot find symbol (method Qahramon())","Xatosiz — Python’dagidek","NullPointerException","warning"],"a":0,"e":"Java’da obyekt <code>new</code> bilan yaratiladi; usiz javac Qahramon() ni metod deb qidiradi."},
-   {"q":"<pre class=\"code\">Qahramon q = new Qahramon();\nq.malumot;</pre>","o":["error: not a statement","Metod chaqiriladi","error: ';' expected","Xatosiz, hech narsa qilmaydi"],"a":0,"e":"Metod qavslar bilan chaqiriladi: <code>q.malumot();</code>. Qavssiz u maydon nomidek qaraladi va ifoda «buyruq» emas."},
-   {"q":"<pre class=\"code\">Qahramon q = new Qahramon();\nq.daraja = 2;</pre>Qahramon sinfida <code>daraja</code> maydoni yo‘q.","o":["error: cannot find symbol (symbol: variable daraja)","Maydon avtomatik yaratiladi","Ishlash vaqtida xato","Xatosiz"],"a":0,"e":"Java’da maydonlarni sinfda oldindan e’lon qilish shart. Python’da esa <code>q.daraja = 2</code> yangi atribut yaratib yuboradi — qulay, lekin xavfli."}]
+  [{"q":"<pre class=\"code\">Qahramon q = new Qahramon();\nq.kuch = \"20\";</pre>","o":["error: incompatible types: String cannot be converted to int","Без ошибки: \"20\" само станет числом","NumberFormatException","error: cannot find symbol"],"a":0,"e":"Типобезопасность Java: в int-поле нельзя записать строку. Если нужно — <code>Integer.parseInt(\"20\")</code>."},
+   {"q":"<pre class=\"code\">Qahramon q = Qahramon();</pre>","o":["error: cannot find symbol (method Qahramon())","Без ошибки, как в Python","NullPointerException","warning"],"a":0,"e":"В Java объект создаётся через <code>new</code>; без него javac ищет Qahramon() как метод."},
+   {"q":"<pre class=\"code\">Qahramon q = new Qahramon();\nq.malumot;</pre>","o":["error: not a statement","Метод вызывается","error: ';' expected","Без ошибки, ничего не делает"],"a":0,"e":"Метод вызывают со скобками: <code>q.malumot();</code>. Без скобок это читается как имя поля, и выражение не является «инструкцией»."},
+   {"q":"В классе Qahramon нет поля <code>daraja</code>. <pre class=\"code\">Qahramon q = new Qahramon();\nq.daraja = 2;</pre>","o":["error: cannot find symbol (symbol: variable daraja)","Поле создастся само","Ошибка во время выполнения","Без ошибок"],"a":0,"e":"В Java поля нужно заранее объявить в классе. А в Python <code>q.daraja = 2</code> создаст новый атрибут — удобно, но опасно."}]
   </script></div>
 
   <div class="w-py" id="py-2" data-title="4. Батарея телефона" data-desc="Класс Telefon(model, batareya): zaryadla(n) — не больше 100, ishlat(n) — не меньше 0, holat() — возвращает строку «MODEL: X%». Ввод: model, batareya, k, затем k команд «+ n» или «- n». После каждой команды выводится состояние; если батарея упала до 0, дополнительно «MODEL o‘chdi»." data-stdin="Redmi\n40\n3\n+ 50\n- 30\n+ 80">
@@ -1336,11 +1336,11 @@ print(f"{bus.raqam}-avtobus: jami {bus.tashildi} yo‘lovchi tashidi")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"«Kitobning nomi, muallifi bor; uni o‘qish va baholash mumkin» tavsifida metodlar qaysilar?","o":["o‘qish, baholash","nom, muallif","Kitob","nom, o‘qish"],"a":0,"e":"Fe’llar → metodlar, otlar → maydonlar."},
-   {"q":"<code>new Telefon[5]</code> dan keyin <code>t[2]</code> ning qiymati qanday?","o":["null","Telefon@…","0","Kompilyatsiya xatosi"],"a":0,"e":"Havola turidagi massiv elementlari null bilan boshlanadi."},
-   {"q":"<code>System.out.println(obj)</code> qaysi metodni chaqiradi?","o":["obj.toString()","obj.print()","obj.hashCode() faqat","obj.__str__()"],"a":0,"e":"println obyektning matn ko‘rinishi uchun toString() dan foydalanadi."},
-   {"q":"Qahramon sinfidagi <code>Qurol qurol;</code> maydoni qanday munosabatni ifodalaydi?","o":["Kompozitsiya (has-a)","Vorislik (is-a)","Polimorfizm","Inkapsulyatsiya buzilishi"],"a":0,"e":"«Qahramonda quroli bor»."},
-   {"q":"Java’da metodga obyekt uzatilsa, nima nusxalanadi?","o":["Havola (obyekt o‘zi emas)","Obyektning to‘liq nusxasi","Hech narsa","Faqat birinchi maydon"],"a":0,"e":"Shuning uchun metod obyekt holatini o‘zgartira oladi, lekin chaqiruvchining o‘zgaruvchisini boshqa obyektga bura olmaydi."}]
+  [{"q":"Какие здесь методы в описании «У книги есть название и автор; её можно читать и оценивать»?","o":["читать, оценивать","название, автор","Kitob","название, читать"],"a":0,"e":"Глаголы → методы, существительные → поля."},
+   {"q":"Каково значение <code>t[2]</code> после <code>new Telefon[5]</code>?","o":["null","Telefon@…","0","Ошибка компиляции"],"a":0,"e":"Элементы массива ссылочного типа изначально null."},
+   {"q":"Какой метод вызывает <code>System.out.println(obj)</code>?","o":["obj.toString()","obj.print()","только obj.hashCode()","obj.__str__()"],"a":0,"e":"println использует toString() для текстового представления объекта."},
+   {"q":"Qahramon sinfidagi <code>Qurol qurol;</code> maydoni qanday munosabatni ifodalaydi?","o":["Kompozitsiya (has-a)","Наследование (is-a)","Polimorfizm","Inkapsulyatsiya buzilishi"],"a":0,"e":"«Qahramonda quroli bor»."},
+   {"q":"Что копируется, когда в Java объект передают в метод?","o":["Ссылка (а не сам объект)","Полная копия объекта","Ничего","Только первое поле"],"a":0,"e":"Поэтому метод может изменить состояние объекта, но не может направить переменную вызывающего на другой объект."}]
   </script></div>
 </section>
 
@@ -1367,7 +1367,7 @@ print(f"{bus.raqam}-avtobus: jami {bus.tashildi} yo‘lovchi tashidi")
     <li>Составьте сравнительную таблицу Java и C# (не менее 8 строк): класс, поле/свойство, создание объекта, toString/ToString, null, массив/List, стиль именования, запуск.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Telefon + Batareya: zaryadla(), ishlat(), toString().","Talaba + Guruh: guruhga talaba qo‘shish, o‘rtacha ball.","Avtobus + Haydovchi: yo‘lovchi chiqish/tushish, haydovchi ma’lumoti.","Kitob + Muallif: muallifning kitoblari ro‘yxati, eng qalin kitob.","Buyurtma + Mahsulot (Uzum): savatdagi mahsulotlar va jami summa.","Futbol jamoasi + Futbolchi: tarkib, eng ko‘p gol urgan.","Kurs + O‘qituvchi: kurs ma’lumoti, o‘qituvchi yuklamasi.","Kvartira + Xona: umumiy maydon, eng katta xona.","Restoran + Taom: menyu, eng arzon taom.","Kinoteatr zali + Seans: bo‘sh joylar, chipta sotish.","Qahramon + Qurol: hujum kuchi, qurol almashtirish.","Telegram kanal + Post: postlar ro‘yxati, eng ko‘p ko‘rilgan post."]
+  ["Telefon + Batareya: zaryadla(), ishlat(), toString().","Студент + Группа: добавление студента в группу, средний балл.","Автобус + Водитель: посадка и высадка пассажиров, сведения о водителе.","Книга + Автор: список книг автора, самая толстая книга.","Заказ + Товар (Uzum): товары в корзине и общая сумма.","Футбольная команда + Футболист: состав, лучший бомбардир.","Курс + Преподаватель: сведения о курсе, нагрузка преподавателя.","Квартира + Комната: общая площадь, самая большая комната.","Ресторан + Блюдо: меню, самое дешёвое блюдо.","Кинозал + Сеанс: свободные места, продажа билетов.","Герой + Оружие: сила атаки, смена оружия.","Telegram-канал + Пост: список постов, самый просматриваемый пост."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1729,7 +1729,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

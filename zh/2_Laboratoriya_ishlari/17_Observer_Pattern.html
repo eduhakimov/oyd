@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/17_Observer_Pattern.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/17_Observer_Pattern.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/17_Observer_Pattern.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/17_Observer_Pattern.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/17_Observer_Pattern.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "oyd", "title": "Observer Pattern", "lead": "中央银行公布了美元汇率——瞬间，银行应用、Telegram机器人和短信服务都显示出新数字。中央银行并不单独“认识”它们每一个：它们只是<b>订阅</b>了而已。本次实验课中你将用Java手写以及借助标准的<code>PropertyChangeSupport</code>实现<b>Observer</b>（观察者）模式，在动画中比较push和pull模型，然后在Python中完成7个任务和一个足球现场直播Boss项目。", "duration": "2 个学时（80 分钟）", "goals": ["解释 Subject 和 Observer 的角色以及 attach/detach/notify 操作", "在Java中通过接口以及java.beans.PropertyChangeSupport实现Observer模式", "说明 push 与 pull 模型的区别，以及经典 Observer 与发布/订阅（event bus）的区别", "解决通知过程中取消订阅、重复订阅和“值未改变”等陷阱", "编写按主题（topic）订阅的事件总线", "用 Python 编写 Observer，并通过自动测试"], "plan": ["Observer Pattern"], "file": "17_Observer_Pattern.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "oyd", "title": "Observer Pattern", "lead": "中央银行公布了美元汇率——瞬间，银行应用、Telegram机器人和短信服务都显示出新数字。中央银行并不单独“认识”它们每一个：它们只是<b>订阅</b>了而已。本次实验课中你将用Java手写以及借助标准的<code>PropertyChangeSupport</code>实现<b>Observer</b>（观察者）模式，在动画中比较push和pull模型，然后在Python中完成7个任务和一个足球现场直播Boss项目。", "duration": "2课时（80分钟）", "goals": ["解释 Subject 和 Observer 的角色以及 attach/detach/notify 操作", "在Java中通过接口以及java.beans.PropertyChangeSupport实现Observer模式", "说明 push 与 pull 模型的区别，以及经典 Observer 与发布/订阅（event bus）的区别", "解决通知过程中取消订阅、重复订阅和“值未改变”等陷阱", "编写按主题（topic）订阅的事件总线", "用 Python 编写 Observer，并通过自动测试"], "plan": ["Observer Pattern"], "file": "17_Observer_Pattern.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -687,14 +687,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"观察者样本","d":"对象间的多重联系：当一个对象 （Subject） 的状态发生变化时，所有与它相关的对象都会被自动通知 （GoF，行为模式）."},
-   {"t":"主题 （发布者，可观察）","d":"被观察到的对象： 存储观测者列表，添加/删除和报告."},
-   {"t":"观察者 （用户，听众）","d":"Xabar oluvchi obyekt: umumiy interfeysni (masalan, <code>yangilandi(...)</code>) amalga oshiradi."},
-   {"t":"附加 / 分离 / 通知","d":"订阅，取消订阅，通知所有订阅者. <code>addXxxListener</code>, <code>removeXxxListener</code>, <code>fireXxx</code>."},
-   {"t":"Push modeli","d":"Subject o‘zgargan ma’lumotni xabar bilan birga yuboradi: <code>yangilandi(\"USD\", 12930)</code>."},
-   {"t":"Pull modeli","d":"Subject faqat «o‘zgardim» deydi, kuzatuvchi kerakli ma’lumotni o‘zi so‘rab oladi: <code>yangilandi(subject)</code> → <code>subject.getUsd()</code>."},
-   {"t":"发布/订阅 （事件列）","d":"Nashr qiluvchi va obunachilar orasida vositachi (event bus, broker) bo‘ladi; obuna mavzu (topic) bo‘yicha. Ular bir-birini umuman bilmaydi."},
-   {"t":"宽松的连接","d":"Subject 不知道观察者的确切类别 添加新的观察者不会改变Subject 的代码 （Open/Closed）."}
+   {"t":"观察者（Observer）模式","d":"对象间的“一对多”关系：当一个对象（Subject）状态改变时，所有依赖它的对象会自动收到通知（GoF 行为型模式）。"},
+   {"t":"Subject（Publisher、Observable）","d":"被观察对象：维护观察者列表，添加/移除观察者并发出通知。"},
+   {"t":"Observer（Subscriber、Listener）","d":"接收通知的对象：实现公共接口（例如 <code>yangilandi(...)</code>）。"},
+   {"t":"attach / detach / notify","d":"订阅、退订、通知所有订阅者。Java 中通常为 <code>addXxxListener</code>、<code>removeXxxListener</code>、<code>fireXxx</code>。"},
+   {"t":"推模型（push）","d":"Subject 在通知中一并发送变化的数据：<code>yangilandi(\"USD\", 12930)</code>。"},
+   {"t":"拉模型（pull）","d":"Subject 只说“我变了”，观察者自己索取所需数据：<code>yangilandi(subject)</code> → <code>subject.getUsd()</code>。"},
+   {"t":"发布/订阅（事件总线）","d":"发布者与订阅者之间有中介（事件总线、broker）；按主题订阅。双方完全互不认识。"},
+   {"t":"松耦合（loose coupling）","d":"Subject 不知道观察者的具体类 —— 新增观察者无需修改 Subject 代码（开闭原则）。"}
   ]
   </script></div>
 </section>
@@ -863,29 +863,29 @@ code{color:var(--accent)}
       var g=el('g',{}); el('circle',{cx:S.x,cy:S.y,r:52,fill:'rgba(251,191,36,.15)',stroke:'#FBBF24','stroke-width':2},g);
       var t1=el('text',{x:S.x,y:S.y-6,'text-anchor':'middle'},g); t1.textContent='Markaziy bank';
       var t2=el('text',{x:S.x,y:S.y+12,'text-anchor':'middle','class':'sm'},g); t2.textContent='USD = '+(qiymat===null?'—':qiymat);
-      var t3=el('text',{x:S.x,y:S.y+28,'text-anchor':'middle','class':'sm'},g); t3.textContent='obunachilar: '+obs.length;
+      var t3=el('text',{x:S.x,y:S.y+28,'text-anchor':'middle','class':'sm'},g); t3.textContent='订阅者： '+obs.length;
       obs.forEach(function(o,i){ var p=poz(i); var gg=el('g',{'class':'ob'}); el('rect',{x:p.x-60,y:p.y-20,width:120,height:40,rx:9},gg);
-        var a=el('text',{x:p.x,y:p.y-3,'text-anchor':'middle'},gg); a.textContent=o.t; var b=el('text',{x:p.x,y:p.y+13,'text-anchor':'middle','class':'sm'},gg); b.textContent=o.v===null?'没有消息':'oldi: '+o.v;
-        var tt=el('title',{},gg); tt.textContent='点击  取消订阅';
-        gg.addEventListener('click',function(){ if(band) return; obs.splice(obs.indexOf(o),1); log('detach: '+o.t+' 取消了订阅'); chiz(); }); });
-      if(!obs.length){ var e=el('text',{x:470,y:150,'text-anchor':'middle','class':'sm'}); e.textContent='没有订阅者  从上面添加'; }
+        var a=el('text',{x:p.x,y:p.y-3,'text-anchor':'middle'},gg); a.textContent=o.t; var b=el('text',{x:p.x,y:p.y+13,'text-anchor':'middle','class':'sm'},gg); b.textContent=o.v===null?'暂无通知':'收到： '+o.v;
+        var tt=el('title',{},gg); tt.textContent='点击取消订阅';
+        gg.addEventListener('click',function(){ if(band) return; obs.splice(obs.indexOf(o),1); log('detach: '+o.t+' 已取消订阅'); chiz(); }); });
+      if(!obs.length){ var e=el('text',{x:470,y:150,'text-anchor':'middle','class':'sm'}); e.textContent='还没有订阅者 —— 请在上方添加'; }
     }
     function uch(x1,y1,x2,y2,rang,dt,tugadi){ var c=el('circle',{cx:x1,cy:y1,r:7,fill:rang}); var t0=Date.now();
       var tm=setInterval(function(){ var k=Math.min(1,(Date.now()-t0)/dt); c.setAttribute('cx',x1+(x2-x1)*k); c.setAttribute('cy',y1+(y2-y1)*k); if(k>=1){ clearInterval(tm); c.remove(); tugadi&&tugadi(); } },16); }
     w.querySelectorAll('.a17-add').forEach(function(b){ b.addEventListener('click',function(){ if(band) return; var t=b.getAttribute('data-t');
-      if(obs.some(function(o){return o.t===t;})){ log('attach: '+t+' 已订阅 （重新订阅被拒绝）'); return; }
-      if(obs.length>=5) return; obs.push({t:t,v:null}); log('attach: '+t+' obuna bo‘ldi'); chiz(); }); });
+      if(obs.some(function(o){return o.t===t;})){ log('attach: '+t+' 已经订阅过（重复订阅被拒绝）'); return; }
+      if(obs.length>=5) return; obs.push({t:t,v:null}); log('attach: '+t+' 已订阅'); chiz(); }); });
     w.querySelector('.a17-pub').addEventListener('click',function(){
       if(band) return; var k=parseInt(w.querySelector('.a17-k').value,10); if(isNaN(k)) return;
-      if(k===qiymat){ log('没有 notify： 课程未更改 （'+k+')'); return; }
+      if(k===qiymat){ log('未 notify：汇率没有变化（'+k+')'); return; }
       qiymat=k; chiz(); var m=w.querySelector('input[name=a17-m]:checked').value; band=true; var qoldi=obs.length, strel=0;
-      if(!qoldi){ log('notify： 没有订阅者 消息未发送给任何用户'); band=false; return; }
-      log('notify('+m+'): '+qoldi+' ta obunachiga');
+      if(!qoldi){ log('notify：没有订阅者 —— 消息没有发给任何人'); band=false; return; }
+      log('notify('+m+'): '+qoldi+' 个订阅者');
       obs.forEach(function(o,i){ var p=poz(i); setTimeout(function(){
         if(m==='push'){ strel++; uch(S.x+55,S.y,p.x-60,p.y,'#FBBF24',700,function(){ o.v=k; log('  '+o.t+'.yangilandi("USD", '+k+')'); fin(); }); }
         else { strel+=3; uch(S.x+55,S.y,p.x-60,p.y,'#A78BFA',600,function(){ uch(p.x-60,p.y,S.x+55,S.y,'#60A5FA',600,function(){ uch(S.x+55,S.y,p.x-60,p.y,'#FBBF24',600,function(){ o.v=k; log('  '+o.t+'.yangilandi(subject) → subject.getUsd() = '+k); fin(); }); }); }); }
       }, i*150); });
-      function fin(){ qoldi--; if(qoldi===0){ band=false; xabarlar+=strel; chiz(); log('结束了 . 这一公告中的条目 （箭头）： '+strel+(m==='pull'?' pull更多，但观察者只会问需要的东西':'')); } }
+      function fin(){ qoldi--; if(qoldi===0){ band=false; xabarlar+=strel; chiz(); log('完成。本次公告中的消息（箭头）数： '+strel+(m==='pull'?' —— pull 的更多，但观察者只索取需要的内容':'')); } }
     });
     obs=[{t:'银行应用',v:null},{t:'Telegram机器人',v:null},{t:'短信服务',v:null}]; chiz();
   })();
@@ -971,10 +971,10 @@ q.hp -= 10
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"订阅两次","task":"<p><code>markaziyBank.obunaBol(bank)</code> ikki marta chaqirildi (ro‘yxat — <code>ArrayList</code>), so‘ng <code>setUsd(12850)</code>.</p>","predict":{"q":"[银行]出现在几行？","o":["1","2","0","错误"],"a":1},"result":"2 marta","why":"ArrayList允许重复  在行列表中的两次.","more":"Yechim: <code>if (!kuzatuvchilar.contains(k)) add(k)</code> yoki <code>LinkedHashSet</code>. Bir marta <code>remove(k)</code> faqat bitta nusxani o‘chiradi!"},
-   {"t":"在消息中取消订阅","task":"<p>Kuzatuvchi <code>yangilandi()</code> ichida <code>subject.obunaniBekorQil(this)</code> chaqiradi. Subject esa <code>for (K k : kuzatuvchilar)</code> bilan aylanmoqda.</p>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi joyida","ConcurrentModificationException","监视者收到两次消息","Kompilyatsiya xatosi"],"a":1},"result":"<b>ConcurrentModificationException</b>","why":"列表在代过程中被修改.","more":"解决方案： 在副本上旋转 （<code>new ArrayList&lt;&gt;(kuzatuvchilar)</code>） 或根据 <code>CopyOnWriteArrayList</code>在Python中不会出现错误，但是下一个观察者 <b>在下载</b> ，这更危险了！"},
-   {"t":"取消Lambda的使用","task":"<pre class=\"code\">s.obunaBol((v, k) -&gt; log(k));\ns.obunaniBekorQil((v, k) -&gt; log(k));</pre>","predict":{"q":"订阅可以取消吗？","o":["Ha","没有 这两个对象不同","Kompilyatsiya xatosi","仅在 Java 21 中"],"a":1},"result":"没有，lambda会留在列表中.","why":"Har bir lambda ifodasi alohida obyekt; <code>remove()</code> uni <code>equals</code> bilan topa olmaydi.","more":"在变量中保存 lambda，然后取消它."},
-   {"t":"Tartib","task":"<p>三个观察者被添加到 A，B 和 C 序列中. B 中出现了一个异常，Subject 不能抓住它.</p>","predict":{"q":"C xabar oladimi?","o":["Ha","Yo‘q","只有在Push模式下","Tasodifiy"],"a":1},"result":"没有  异常 <code>for</code> 这样一来，我们就会停止循环.","why":"一个\"邪恶的观察者\"会让其他观众感到困惑.","more":"值得信赖的 Subject 在每次调用时都会 <code>try/catch</code> 记录错误的时间."}]
+  [{"t":"重复订阅两次","task":"<p><code>markaziyBank.obunaBol(bank)</code> 被调用了两次（列表是 <code>ArrayList</code>），然后执行 <code>setUsd(12850)</code>。</p>","predict":{"q":"“[Bank]” 这一行会输出几次？","o":["1","2","0","错误"],"a":1},"result":"2 marta","why":"ArrayList 允许重复 —— bank 在列表中出现了两次。","more":"解决办法：<code>if (!kuzatuvchilar.contains(k)) add(k)</code> 或 <code>LinkedHashSet</code>。一次 <code>remove(k)</code> 只删除一个副本！"},
+   {"t":"在通知过程中退订","task":"<p>观察者在 <code>yangilandi()</code> 中调用 <code>subject.obunaniBekorQil(this)</code>，而此时 Subject 正在用 <code>for (K k : kuzatuvchilar)</code> 遍历。</p>","predict":{"q":"会发生什么？","o":["一切正常","ConcurrentModificationException","观察者会收到两次通知","编译错误"],"a":1},"result":"<b>ConcurrentModificationException</b>","why":"列表在遍历（迭代）过程中被修改了。","more":"解决办法：遍历副本（<code>new ArrayList&lt;&gt;(kuzatuvchilar)</code>）或用 <code>CopyOnWriteArrayList</code>。Python 不报错，但下一个观察者会被<b>漏掉</b> —— 这更危险！"},
+   {"t":"取消 lambda 订阅","task":"<pre class=\"code\">s.obunaBol((v, k) -&gt; log(k));\ns.obunaniBekorQil((v, k) -&gt; log(k));</pre>","predict":{"q":"订阅会被取消吗？","o":["Ha","不会 —— 这是两个不同的对象","编译错误","只有 Java 21 可以"],"a":1},"result":"不会，lambda 仍留在列表中。","why":"每个 lambda 表达式都是独立对象；<code>remove()</code> 无法通过 <code>equals</code> 找到它。","more":"把 lambda 保存到变量中，并退订同一个对象。"},
+   {"t":"操作步骤","task":"<p>按 A、B、C 的顺序添加了三个观察者。B 内部抛出异常，而 Subject 没有捕获它。</p>","predict":{"q":"C 会收到通知吗？","o":["Ha","否","仅在 push 模型中","Tasodifiy"],"a":1},"result":"不会 —— 异常会中断 <code>for</code> 循环。","why":"一个“坏”观察者会让其余观察者收不到通知。","more":"可靠的 Subject 会把每次调用放在 <code>try/catch</code> 中，并记录错误日志。"}]
   </script></div>
 </section>
 
@@ -1505,11 +1505,11 @@ for _ in range(int(input())):
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在观察者样本中，主体对观察者的了解有哪些？","o":["仅使用它们的通用界面","它们的确切类别","列表也没有存储任何内容","它们的内部面积"],"a":0,"e":"空链接：新的观察者不会修改 Subject 代码."},
-   {"q":"在普尔模型中，观察者如何获取信息？","o":["自动请求主体 （通过getter）","附带一个消息","Global o‘zgaruvchidan","Fayldan"],"a":0,"e":"主体只会说\"修改了\"，然后给自己一个链接."},
-   {"q":"在Java中 <code>for</code> 报告观察员时 ，其中一个可以自动 <code>remove</code> 如果他这样做？","o":["ConcurrentModificationException","什么都不会发生","Kompilyatsiya xatosi","关闭所有监控器"],"a":0,"e":"解决方案是在副本上旋转或CopyOnWriteArrayList."},
-   {"q":"PropertyChangeSupport.firePropertyChange(\"hp\", 0, 0) chaqirilsa?","o":["没有消息发送","邀请所有听众","Istisno tashlanadi","只有第一位听众被调用"],"a":0,"e":"旧值和新值等于 （并且不是零） 事件不会被传送."},
-   {"q":"发布/订阅与经典的观察员有什么主要区别？","o":["在中间有一个经纪人，他们会按主题订阅","没有Pub/Sub观察员","观察器只能在GUI中运行","Farqi yo‘q"],"a":0,"e":"在Pub/Sub中，双方完全不认识对方."}]
+  [{"q":"在 Observer 模式中，Subject 对观察者了解什么？","o":["只知道它们的公共接口","它们的具体类","一无所知 —— 连列表都不保存","它们的内部字段"],"a":0,"e":"松耦合：新增观察者无需修改 Subject 代码。"},
+   {"q":"在 pull 模型中，观察者如何获取数据？","o":["自己向 Subject 索取（通过 getter）","随通知一起到达","从全局变量获取","Fayldan"],"a":0,"e":"Subject 只说“我变了”，并给出自身的引用。"},
+   {"q":"在 Java 中，若用 <code>for</code> 循环通知观察者时，某个观察者把自己 <code>remove</code> 了会怎样？","o":["ConcurrentModificationException","什么都不会发生","编译错误","所有观察者都被移除"],"a":0,"e":"解决办法是遍历副本或使用 CopyOnWriteArrayList。"},
+   {"q":"PropertyChangeSupport.firePropertyChange(\"hp\", 0, 0) chaqirilsa?","o":["没有人收到通知","所有监听器都被调用","抛出异常","只调用第一个监听器"],"a":0,"e":"新旧值相等（且非 null）—— 不发送事件。"},
+   {"q":"Publish/Subscribe 与经典 Observer 的主要区别是什么？","o":["中间有中介（总线/broker），按主题订阅","Pub/Sub 中没有观察者","Observer 只在 GUI 中有效","没有区别"],"a":0,"e":"在 Pub/Sub 中，双方完全互不认识。"}]
   </script></div>
 </section>
 
@@ -1531,7 +1531,7 @@ for _ in range(int(input())):
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“应用 Observer 模式”</b>（4 学时）。按你的题号用 Java 创建一个 Subject 和至少 3 个不同的观察者（其中一个用 lambda 实现）。要求：防止重复订阅；通知过程中取消订阅不出错；值未改变时不发通知；某个观察者的异常不影响其他观察者。加分项：用 <code>PropertyChangeSupport</code> 重写同一任务。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["汇率：银行应用程序，换点表，短信在急剧变化时.","天气站：当前显示，每日统计数据，预期降雨警告.","Onlayn auksion: lot narxi; ishtirokchilar, raqobatchi oshirganda bildirishnoma, auksion tarixi jurnali.","学生评价 （HEMIS）：在给学生，家长和院长的评估时发出通知 （低估分别）.","交付：订单的状态 （收到，在路上，交付） 客户，快递员，运营商.","足球即时比分：积分榜，统计数据，推送通知服务.","智能家居：温度感应器，空调，供暖和移动应用.","股票：当股价过限时的警告，图表，投资组合价值.","游戏：英雄的HP健康，声音效果，完结窗口.","图书馆：一本被退回的书，下一个读者，目录和统计.","公交车追踪：公交车接近站点 站点表，应用程序，调度员.","YouTube频道：新视频 订阅者，推系统，分析"]
+  ["汇率：银行应用、兑换点显示屏、剧烈波动时发短信。","气象站：当前数据屏、每日统计、“即将下雨”预警。","在线拍卖：拍品价格；竞拍者、被超价时的通知、拍卖历史日志。","学生成绩（HEMIS）：录入成绩时通知学生、家长和系办公室（低分单独处理）。","配送：订单状态（已接单、配送中、已送达）—— 客户、快递员、客服。","足球实时比分：记分牌、统计、推送通知服务。","智能家居：温度传感器 —— 空调、暖气、手机应用。","交易所：股价 —— 越过阈值时预警、走势图、投资组合市值。","游戏：英雄 HP —— 生命条、音效、“游戏结束”窗口。","图书馆：图书归还 —— 排队中的下一位读者、目录、统计。","公交追踪：公交车接近车站 —— 站台显示屏、应用、调度员。","YouTube 频道：发布新视频 —— 订阅者、推荐系统、数据分析。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1728,7 +1728,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1742,7 +1742,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1763,7 +1763,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1874,7 +1874,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

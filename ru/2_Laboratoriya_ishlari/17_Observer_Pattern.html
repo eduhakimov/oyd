@@ -687,14 +687,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Образец наблюдателя","d":"Взаимодействие между объектами: когда изменяется состояние одного объекта (Subject), все связанные с ним объекты получают автоматическое уведомление (GoF, образец поведения)."},
-   {"t":"Subject (Publisher, Observable)","d":"Наблюдаемый объект: сохраняет список наблюдателей, добавляет/устраняет их и сообщает."},
-   {"t":"Наблюдатель (Subscriber, Listener)","d":"Xabar oluvchi obyekt: umumiy interfeysni (masalan, <code>yangilandi(...)</code>) amalga oshiradi."},
-   {"t":"прикрепить / отделить / уведомить","d":"Подписываться, отключаться и сообщать всем подписчикам. <code>addXxxListener</code>, <code>removeXxxListener</code>, <code>fireXxx</code>."},
-   {"t":"Push modeli","d":"Subject o‘zgargan ma’lumotni xabar bilan birga yuboradi: <code>yangilandi(\"USD\", 12930)</code>."},
-   {"t":"Pull modeli","d":"Subject faqat «o‘zgardim» deydi, kuzatuvchi kerakli ma’lumotni o‘zi so‘rab oladi: <code>yangilandi(subject)</code> → <code>subject.getUsd()</code>."},
-   {"t":"Публиковать / Подписываться (начало событий)","d":"Nashr qiluvchi va obunachilar orasida vositachi (event bus, broker) bo‘ladi; obuna mavzu (topic) bo‘yicha. Ular bir-birini umuman bilmaydi."},
-   {"t":"Свободное соединение","d":"Subject не знает точных классов наблюдателей Добавление нового наблюдателя не изменит код Subject (Open/Closed)."}
+   {"t":"Паттерн Observer (наблюдатель)","d":"Связь «один ко многим» между объектами: при изменении состояния одного (Subject) все зависящие от него объекты уведомляются автоматически (поведенческий паттерн GoF)."},
+   {"t":"Subject (Publisher, Observable)","d":"Наблюдаемый объект: хранит список наблюдателей, добавляет/удаляет их и уведомляет."},
+   {"t":"Observer (Subscriber, Listener)","d":"Объект-получатель: реализует общий интерфейс (например, <code>yangilandi(...)</code>)."},
+   {"t":"attach / detach / notify","d":"Подписка, отписка, уведомление всех подписчиков. В Java обычно <code>addXxxListener</code>, <code>removeXxxListener</code>, <code>fireXxx</code>."},
+   {"t":"Модель push","d":"Subject передаёт изменённые данные вместе с уведомлением: <code>yangilandi(\"USD\", 12930)</code>."},
+   {"t":"Модель pull","d":"Subject лишь говорит «я изменился», а наблюдатель сам запрашивает нужные данные: <code>yangilandi(subject)</code> → <code>subject.getUsd()</code>."},
+   {"t":"Publish/Subscribe (шина событий)","d":"Между издателем и подписчиками есть посредник (event bus, брокер); подписка — по темам. Они вообще не знают друг о друге."},
+   {"t":"Слабая связанность (loose coupling)","d":"Subject не знает конкретных классов наблюдателей — добавление нового наблюдателя не меняет код Subject (Open/Closed)."}
   ]
   </script></div>
 </section>
@@ -863,29 +863,29 @@ code{color:var(--accent)}
       var g=el('g',{}); el('circle',{cx:S.x,cy:S.y,r:52,fill:'rgba(251,191,36,.15)',stroke:'#FBBF24','stroke-width':2},g);
       var t1=el('text',{x:S.x,y:S.y-6,'text-anchor':'middle'},g); t1.textContent='Markaziy bank';
       var t2=el('text',{x:S.x,y:S.y+12,'text-anchor':'middle','class':'sm'},g); t2.textContent='USD = '+(qiymat===null?'—':qiymat);
-      var t3=el('text',{x:S.x,y:S.y+28,'text-anchor':'middle','class':'sm'},g); t3.textContent='obunachilar: '+obs.length;
+      var t3=el('text',{x:S.x,y:S.y+28,'text-anchor':'middle','class':'sm'},g); t3.textContent='подписчики: '+obs.length;
       obs.forEach(function(o,i){ var p=poz(i); var gg=el('g',{'class':'ob'}); el('rect',{x:p.x-60,y:p.y-20,width:120,height:40,rx:9},gg);
-        var a=el('text',{x:p.x,y:p.y-3,'text-anchor':'middle'},gg); a.textContent=o.t; var b=el('text',{x:p.x,y:p.y+13,'text-anchor':'middle','class':'sm'},gg); b.textContent=o.v===null?'еще нет сообщений':'oldi: '+o.v;
-        var tt=el('title',{},gg); tt.textContent='Нажмите Отменить подписку';
-        gg.addEventListener('click',function(){ if(band) return; obs.splice(obs.indexOf(o),1); log('detach: '+o.t+' отменил подписку'); chiz(); }); });
-      if(!obs.length){ var e=el('text',{x:470,y:150,'text-anchor':'middle','class':'sm'}); e.textContent='Пока нет подписчиков Добавить сверху'; }
+        var a=el('text',{x:p.x,y:p.y-3,'text-anchor':'middle'},gg); a.textContent=o.t; var b=el('text',{x:p.x,y:p.y+13,'text-anchor':'middle','class':'sm'},gg); b.textContent=o.v===null?'уведомлений пока нет':'получил: '+o.v;
+        var tt=el('title',{},gg); tt.textContent='Нажмите, чтобы отписаться';
+        gg.addEventListener('click',function(){ if(band) return; obs.splice(obs.indexOf(o),1); log('detach: '+o.t+' отменил(а) подписку'); chiz(); }); });
+      if(!obs.length){ var e=el('text',{x:470,y:150,'text-anchor':'middle','class':'sm'}); e.textContent='Подписчиков пока нет — добавьте сверху'; }
     }
     function uch(x1,y1,x2,y2,rang,dt,tugadi){ var c=el('circle',{cx:x1,cy:y1,r:7,fill:rang}); var t0=Date.now();
       var tm=setInterval(function(){ var k=Math.min(1,(Date.now()-t0)/dt); c.setAttribute('cx',x1+(x2-x1)*k); c.setAttribute('cy',y1+(y2-y1)*k); if(k>=1){ clearInterval(tm); c.remove(); tugadi&&tugadi(); } },16); }
     w.querySelectorAll('.a17-add').forEach(function(b){ b.addEventListener('click',function(){ if(band) return; var t=b.getAttribute('data-t');
-      if(obs.some(function(o){return o.t===t;})){ log('attach: '+t+' уже подписана (повторная подписка отклонена)'); return; }
-      if(obs.length>=5) return; obs.push({t:t,v:null}); log('attach: '+t+' obuna bo‘ldi'); chiz(); }); });
+      if(obs.some(function(o){return o.t===t;})){ log('attach: '+t+' уже подписан(а) (повторная подписка отклонена)'); return; }
+      if(obs.length>=5) return; obs.push({t:t,v:null}); log('attach: '+t+' подписался(ась)'); chiz(); }); });
     w.querySelector('.a17-pub').addEventListener('click',function(){
       if(band) return; var k=parseInt(w.querySelector('.a17-k').value,10); if(isNaN(k)) return;
-      if(k===qiymat){ log('notify отсутствует: курс не изменен ('+k+')'); return; }
+      if(k===qiymat){ log('notify нет: курс не изменился ('+k+')'); return; }
       qiymat=k; chiz(); var m=w.querySelector('input[name=a17-m]:checked').value; band=true; var qoldi=obs.length, strel=0;
-      if(!qoldi){ log('notify: нет подписчиков сообщение не отправлено'); band=false; return; }
-      log('notify('+m+'): '+qoldi+' ta obunachiga');
+      if(!qoldi){ log('notify: подписчиков нет — сообщение никому не ушло'); band=false; return; }
+      log('notify('+m+'): '+qoldi+' подписч.');
       obs.forEach(function(o,i){ var p=poz(i); setTimeout(function(){
         if(m==='push'){ strel++; uch(S.x+55,S.y,p.x-60,p.y,'#FBBF24',700,function(){ o.v=k; log('  '+o.t+'.yangilandi("USD", '+k+')'); fin(); }); }
         else { strel+=3; uch(S.x+55,S.y,p.x-60,p.y,'#A78BFA',600,function(){ uch(p.x-60,p.y,S.x+55,S.y,'#60A5FA',600,function(){ uch(S.x+55,S.y,p.x-60,p.y,'#FBBF24',600,function(){ o.v=k; log('  '+o.t+'.yangilandi(subject) → subject.getUsd() = '+k); fin(); }); }); }); }
       }, i*150); });
-      function fin(){ qoldi--; if(qoldi===0){ band=false; xabarlar+=strel; chiz(); log('Завершено . Сообщения (стрелки) в этом объявлении: '+strel+(m==='pull'?' pull больше, но наблюдатель спрашивает только то, что нужно':'')); } }
+      function fin(){ qoldi--; if(qoldi===0){ band=false; xabarlar+=strel; chiz(); log('Готово. Сообщений (стрелок) в этом объявлении: '+strel+(m==='pull'?' — в pull больше, но наблюдатель запрашивает только нужное':'')); } }
     });
     obs=[{t:'Банковское приложение',v:null},{t:'Telegram-бот',v:null},{t:'SMS-служба',v:null}]; chiz();
   })();
@@ -971,10 +971,10 @@ q.hp -= 10
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Подписаться дважды","task":"<p><code>markaziyBank.obunaBol(bank)</code> ikki marta chaqirildi (ro‘yxat — <code>ArrayList</code>), so‘ng <code>setUsd(12850)</code>.</p>","predict":{"q":"Сколько раз выходит строка [Bank]?","o":["1","2","0","Ошибка"],"a":1},"result":"2 marta","why":"ArrayList позволяет повторяться два раза в банке.","more":"Yechim: <code>if (!kuzatuvchilar.contains(k)) add(k)</code> yoki <code>LinkedHashSet</code>. Bir marta <code>remove(k)</code> faqat bitta nusxani o‘chiradi!"},
-   {"t":"Отменить подписку во время отправки сообщения","task":"<p>Kuzatuvchi <code>yangilandi()</code> ichida <code>subject.obunaniBekorQil(this)</code> chaqiradi. Subject esa <code>for (K k : kuzatuvchilar)</code> bilan aylanmoqda.</p>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi joyida","ConcurrentModificationException","Получение двух сообщений от наблюдателя","Kompilyatsiya xatosi"],"a":1},"result":"<b>ConcurrentModificationException</b>","why":"Список был изменен во время итерации.","more":"Решение: вращение над копией (<code>new ArrayList&lt;&gt;(kuzatuvchilar)</code>) или <code>CopyOnWriteArrayList</code>В Python нет ошибок, но следующий наблюдатель <b>падает</b> это ещё опаснее!"},
-   {"t":"Отменить lambda","task":"<pre class=\"code\">s.obunaBol((v, k) -&gt; log(k));\ns.obunaniBekorQil((v, k) -&gt; log(k));</pre>","predict":{"q":"Отменить подписку?","o":["Ha","Нет это два разных объекта","Kompilyatsiya xatosi","Только в Java 21"],"a":1},"result":"Нет, lambda останется в списке.","why":"Har bir lambda ifodasi alohida obyekt; <code>remove()</code> uni <code>equals</code> bilan topa olmaydi.","more":"Сохраните ламбду в переменной и отмените её."},
-   {"t":"Tartib","task":"<p>Три наблюдателя были добавлены в последовательности A, B и C. Внутри B появилось исключение, которое Subject не смог обнаружить.</p>","predict":{"q":"C xabar oladimi?","o":["Ha","Yo‘q","Только в стиле push","Tasodifiy"],"a":1},"result":"Нет исключение <code>for</code> и прекращает цикл.","why":"Один \"плохой\" наблюдатель оставляет остальных без вести.","more":"Вызов доверенного субъекта <code>try/catch</code> и записывает ошибку."}]
+  [{"t":"Двойная подписка","task":"<p><code>markaziyBank.obunaBol(bank)</code> вызван дважды (список — <code>ArrayList</code>), затем <code>setUsd(12850)</code>.</p>","predict":{"q":"Сколько раз выведется строка «[Bank]»?","o":["1","2","0","Ошибка"],"a":1},"result":"2 marta","why":"ArrayList допускает повторы — bank в списке дважды.","more":"Решение: <code>if (!kuzatuvchilar.contains(k)) add(k)</code> или <code>LinkedHashSet</code>. Один <code>remove(k)</code> удалит лишь одну копию!"},
+   {"t":"Отписка во время уведомления","task":"<p>Наблюдатель внутри <code>yangilandi()</code> вызывает <code>subject.obunaniBekorQil(this)</code>, а Subject в это время обходит список через <code>for (K k : kuzatuvchilar)</code>.</p>","predict":{"q":"Что произойдёт?","o":["Всё в порядке","ConcurrentModificationException","Наблюдатель получит уведомление дважды","Ошибка компиляции"],"a":1},"result":"<b>ConcurrentModificationException</b>","why":"Список изменён во время обхода (итерации).","more":"Решение: обходить копию (<code>new ArrayList&lt;&gt;(kuzatuvchilar)</code>) или <code>CopyOnWriteArrayList</code>. В Python ошибки нет, но следующий наблюдатель <b>пропускается</b> — это ещё опаснее!"},
+   {"t":"Отмена подписки лямбды","task":"<pre class=\"code\">s.obunaBol((v, k) -&gt; log(k));\ns.obunaniBekorQil((v, k) -&gt; log(k));</pre>","predict":{"q":"Отменится ли подписка?","o":["Ha","Нет — это два разных объекта","Ошибка компиляции","Только в Java 21"],"a":1},"result":"Нет, лямбда останется в списке.","why":"Каждое лямбда-выражение — отдельный объект; <code>remove()</code> не найдёт его через <code>equals</code>.","more":"Сохраните лямбду в переменной и отписывайте именно её."},
+   {"t":"Порядок выполнения","task":"<p>Три наблюдателя добавлены в порядке A, B, C. Внутри B возникло исключение, Subject его не перехватывает.</p>","predict":{"q":"Получит ли C уведомление?","o":["Ha","Нет","Только в push-модели","Tasodifiy"],"a":1},"result":"Нет — исключение прерывает цикл <code>for</code>.","why":"Один «плохой» наблюдатель оставляет остальных без уведомления.","more":"Надёжный Subject выполняет каждый вызов внутри <code>try/catch</code> и логирует ошибку."}]
   </script></div>
 </section>
 
@@ -1505,11 +1505,11 @@ for _ in range(int(input())):
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"В примере наблюдателя, что субъект знает о своих наблюдателях?","o":["Только их общий интерфейс","Их конкретные классы","Ничего не сохраняется в списке","Их внутренние площади"],"a":0,"e":"Пустая ссылка: новый наблюдатель не будет изменять код Subject ."},
-   {"q":"Как наблюдатель получает информацию в модели Пулла?","o":["Просит Subject (с помощью getter)","Появится с сообщением","Global o‘zgaruvchidan","Fayldan"],"a":0,"e":"Субъект просто говорит \"изменил\" и дает себе ссылку."},
-   {"q":"В Java <code>for</code> циклично сообщают наблюдателям , один из них должен <code>remove</code> Что он делает?","o":["ConcurrentModificationException","Ничего не произойдёт","Kompilyatsiya xatosi","Отключить все мониторы"],"a":0,"e":"Решение вращать над копией или CopyOnWriteArrayList."},
-   {"q":"PropertyChangeSupport.firePropertyChange(\"hp\", 0, 0) chaqirilsa?","o":["Не отправлять сообщения","Приглашаются все слушатели","Istisno tashlanadi","Вызывается только первый слушатель"],"a":0,"e":"Событие не передается, если новый и старый значения равны (и не нулевые)."},
-   {"q":"Какова основная разница между Publish/Subscribe и классическим Observer?","o":["Есть брокер, который подписывается по теме","В Pub/Sub нет наблюдателей","Observer работает только в графическом интерфейсе","Farqi yo‘q"],"a":0,"e":"Pub/Sub, стороны вообще не знают друг друга."}]
+  [{"q":"Что Subject в паттерне Observer знает о наблюдателях?","o":["Только их общий интерфейс","Их конкретные классы","Ничего — даже список не хранит","Их внутренние поля"],"a":0,"e":"Слабая связанность: новый наблюдатель не меняет код Subject."},
+   {"q":"Как наблюдатель получает данные в pull-модели?","o":["Сам запрашивает у Subject (через геттер)","Приходят вместе с уведомлением","Из глобальной переменной","Fayldan"],"a":0,"e":"Subject лишь говорит «я изменился» и передаёт ссылку на себя."},
+   {"q":"Что будет в Java, если во время уведомления в цикле <code>for</code> один наблюдатель сделает себе <code>remove</code>?","o":["ConcurrentModificationException","Ничего не произойдёт","Ошибка компиляции","Удалятся все наблюдатели"],"a":0,"e":"Решение — обходить копию или использовать CopyOnWriteArrayList."},
+   {"q":"PropertyChangeSupport.firePropertyChange(\"hp\", 0, 0) chaqirilsa?","o":["Никому не отправляется уведомление","Вызываются все слушатели","Выбрасывается исключение","Вызывается только первый слушатель"],"a":0,"e":"Старое и новое значения равны (и не null) — событие не отправляется."},
+   {"q":"Главное отличие Publish/Subscribe от классического Observer?","o":["Есть посредник (шина/брокер), подписка — по темам","В Pub/Sub нет наблюдателей","Observer работает только в GUI","Нет разницы"],"a":0,"e":"В Pub/Sub стороны вообще не знают друг о друге."}]
   </script></div>
 </section>
 
@@ -1531,7 +1531,7 @@ for _ in range(int(input())):
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Применение паттерна Observer»</b> (4 часа). По своему варианту создайте на Java Subject и не менее 3 разных наблюдателей (один из них — лямбда). Требования: защита от повторной подписки, отписка во время оповещения без ошибок, отсутствие уведомления при неизменном значении, исключение в наблюдателе не должно влиять на остальных. Бонус: перепишите ту же задачу с <code>PropertyChangeSupport</code>.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Курсы валют: банковское приложение, таблица обменных пунктов, SMS при резких изменениях.","Станция погоды: текущий экран, ежедневная статистика, предупреждение о \"ожидается дождь\".","Onlayn auksion: lot narxi; ishtirokchilar, raqobatchi oshirganda bildirishnoma, auksion tarixi jurnali.","Студенческие оценки (HEMIS): уведомление студента, родителей и деканата при оценке (отдельно для низких оценок).","Доставка: состояние заказа (принят, в пути, доставлен) клиент, курьер, оператор.","Футбол в прямом эфире: таблица, статистика, служба push-уведомлений.","Умный дом: датчик температуры кондиционер, отопление, мобильное приложение.","Биржа: предупреждение, когда цена акции пересекает границу, график, стоимость портфеля.","Игра: герой HP панель здоровья, звуковые эффекты, окно \"Игра окончена\".","Библиотека: книга возвращена очередной читатель, каталог, статистика.","Автобусная слежка: автобус приближается к остановке таблица остановок, приложение, диспетчер.","YouTube-канал: новое видео подписчики, система рекомендаций, аналитика."]
+  ["Курсы валют: банковское приложение, табло обменного пункта, SMS при резком изменении.","Метеостанция: экран текущих данных, суточная статистика, предупреждение «ожидается дождь».","Онлайн-аукцион: цена лота; участники, уведомление при перебивании ставки, журнал истории аукциона.","Оценки студента (HEMIS): при выставлении оценки — сообщение студенту, родителям и деканату (для низкой оценки отдельно).","Доставка: статус заказа (принят, в пути, доставлен) — клиент, курьер, оператор.","Футбол в прямом эфире: табло, статистика, сервис push-уведомлений.","Умный дом: датчик температуры — кондиционер, отопление, мобильное приложение.","Биржа: цена акции — предупреждение при пересечении порога, график, стоимость портфеля.","Игра: HP героя — полоса здоровья, звуковой эффект, окно «игра окончена».","Библиотека: книга возвращена — следующий читатель в очереди, каталог, статистика.","Слежение за автобусом: автобус подъезжает к остановке — табло остановки, приложение, диспетчер.","YouTube-канал: новое видео — подписчики, система рекомендаций, аналитика."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1763,7 +1763,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1874,7 +1874,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

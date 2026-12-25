@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/15_Kop_qatlamli_obyektga_yonaltirilgan_ilovalar.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/15_Kop_qatlamli_obyektga_yonaltirilgan_ilovalar.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/15_Kop_qatlamli_obyektga_yonaltirilgan_ilovalar.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/15_Kop_qatlamli_obyektga_yonaltirilgan_ilovalar.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/15_Kop_qatlamli_obyektga_yonaltirilgan_ilovalar.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M15", "kind": "maruza", "num": 15, "prog": "oyd", "title": "多层面向对象应用程序", "lead": "当你在Uzum点击“下单”时，请求至少要经过三个“楼层”：界面（Presentation）、业务规则（Business）和数据存储（Data）。本课中我们以Java为例逐步搭建多层架构——每一层负责什么、层与层如何连接、为什么下层不应知道上层——然后看看现代企业应用（Spring Boot、Jakarta EE）依赖哪些原则。", "duration": "2 个学时（80 分钟）", "goals": ["区分表示层（Presentation）、业务层（Business/Service）和数据层（Data/Repository）的职责", "解释层间依赖规则以及“layer”与“tier”的区别", "用 Java 编写通过接口连接的 Controller → Service → Repository 调用链", "跟踪请求和异常在各层之间的流转，并确定错误在何处被捕获", "运用依赖注入、事务、DTO 和集中式错误处理等原则", "比较分层架构、六边形架构和微服务架构"], "plan": ["讲解由表示层、业务层和数据层组成的架构", "阐述构建现代企业级应用的原则"], "file": "15_Kop_qatlamli_obyektga_yonaltirilgan_ilovalar.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M15", "kind": "maruza", "num": 15, "prog": "oyd", "title": "多层面向对象应用程序", "lead": "当你在Uzum点击“下单”时，请求至少要经过三个“楼层”：界面（Presentation）、业务规则（Business）和数据存储（Data）。本课中我们以Java为例逐步搭建多层架构——每一层负责什么、层与层如何连接、为什么下层不应知道上层——然后看看现代企业应用（Spring Boot、Jakarta EE）依赖哪些原则。", "duration": "2课时（80分钟）", "goals": ["区分表示层（Presentation）、业务层（Business/Service）和数据层（Data/Repository）的职责", "解释层间依赖规则以及“layer”与“tier”的区别", "用 Java 编写通过接口连接的 Controller → Service → Repository 调用链", "跟踪请求和异常在各层之间的流转，并确定错误在何处被捕获", "运用依赖注入、事务、DTO 和集中式错误处理等原则", "比较分层架构、六边形架构和微服务架构"], "plan": ["讲解由表示层、业务层和数据层组成的架构", "阐述构建现代企业级应用的原则"], "file": "15_Kop_qatlamli_obyektga_yonaltirilgan_ilovalar.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -690,16 +690,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Qatlam (layer)","d":"逻辑部位，它包含了同样的责任：演示，商业逻辑和数据访问."},
-   {"t":"Presentation qatlami","d":"用户交互：窗口，网页，REST控制器. 接收输入，格式化，显示结果."},
-   {"t":"业务 （服务）","d":"域名规则：球0..100，不重复ID，86+提升奖学金.交易由此进行管理."},
-   {"t":"数据 （仓库/DAO） 层","d":"存储和读取数据：SQL，ORM （JPA/Hibernate），文件. 将对象返回顶部，隐藏 SQL."},
-   {"t":"Repository namunasi","d":"像对象集这样的接口 （<code>saqla</code>, <code>top</code>, <code>hammasi</code>） 隐藏一个数据库."},
-   {"t":"数据传输对象 （DTO）","d":"一个简单的对象 ，用于在层或系统之间传输数据 （Java中通常称为 <code>record</code>)."},
-   {"t":"依赖注入 （DI）","d":"在Spring中，IoC容器会执行这些任务."},
-   {"t":"Tranzaksiya (transaction)","d":"通过ACID执行多个操作 . 在 Spring 中 <code>@Transactional</code>."},
-   {"t":"层和层","d":"Layer — kod ichidagi mantiqiy ajratish; tier — fizik ajratish (mijoz, ilova serveri, baza serveri alohida kompyuterlarda)."},
-   {"t":"六边形 （Ports） &amp; 适配器）","d":"域名位于中心，外部世界 （UI，数据库，消息队列） 是通过端口接口连接到它的架构."}
+   {"t":"层（layer）","d":"把同类职责归并在一起的逻辑部分：表示、业务逻辑、数据访问。"},
+   {"t":"Presentation qatlami","d":"与用户交互：窗口、网页、REST controller。接收输入、格式化、显示结果。"},
+   {"t":"业务层（Business / Service）","d":"领域规则：“分数 0..100”“ID 不得重复”“86 分以上为高额奖学金”。事务也在这里管理。"},
+   {"t":"数据层（Data / Repository / DAO）","d":"存取数据：SQL、ORM（JPA/Hibernate）、文件。向上层返回对象，隐藏 SQL。"},
+   {"t":"Repository 模式","d":"通过类似对象集合的接口（<code>saqla</code>、<code>top</code>、<code>hammasi</code>）隐藏数据存储。"},
+   {"t":"DTO（Data Transfer Object）","d":"在各层或系统之间传递数据的简单对象（Java 中常用 <code>record</code>）。"},
+   {"t":"Dependency Injection（DI）","d":"对象不自己创建依赖——依赖由外部（通过构造方法）提供。Spring 中由 IoC 容器完成。"},
+   {"t":"Tranzaksiya (transaction)","d":"按“要么全部成功、要么全部不做”的原则执行多个操作（ACID）。Spring 中用 <code>@Transactional</code>。"},
+   {"t":"Layer 与 tier","d":"Layer 是代码内部的逻辑划分；tier 是物理划分（客户端、应用服务器、数据库服务器位于不同计算机）。"},
+   {"t":"六边形架构（Ports &amp; Adapters）","d":"以领域为中心，外部世界（UI、数据库、消息队列）通过“端口”接口用“适配器”接入的架构。"}
   ]
   </script></div>
 </section>
@@ -857,13 +857,13 @@ Xato: son kutilgan</pre></div>
   (function(){
     var w=document.getElementById('m15-oqim'); if(!w) return;
     var S={
-      ok:[[0,'d','"add 4 马利卡 88"被列入'],[1,'d','buyruq(): split → parseInt(4), parseInt(88)'],[2,'d','royxatgaOl(4, "Malika", 88): ball 0..100 ✓'],[3,'d','top(4) → ID bandmi?'],[4,'d','baza.get(4) → null'],[3,'u','Optional.empty() qaytdi'],[2,'d','ID bo‘sh ✓ → new Talaba(4, "Malika", 88)'],[3,'d','saqla(t)'],[4,'d','baza.put(4, t)'],[2,'u','返回的学生对象'],[1,'u','"OK: Talaba[id=4, ism=Malika, ball=88]" formatlandi'],[0,'u','Ekranda: OK: Talaba[id=4, ism=Malika, ball=88]']],
-      val:[[0,'d','"add 3 Sardor 120" 已被添加'],[1,'d','buyruq(): parseInt(3), parseInt(120) ✓'],[2,'x','royxatgaOl(): 120 > 100 → throw IllegalArgumentException'],[1,'x','catch （RuntimeException e）  在此处抓住了异常'],[0,'u','Ekranda: Xato: Ball 0..100 oralig\'ida bo\'lishi kerak']],
-      nf:[[0,'d','"stip 9" kiritildi'],[1,'d','buyruq(): parseInt(9)'],[2,'d','stipendiya(9)'],[3,'d','top(9)'],[4,'d','baza.get(9) → null'],[3,'u','Optional.empty()'],[2,'x','orElseThrow → NoSuchElementException'],[1,'x','catch (RuntimeException e)'],[0,'u','屏幕上： 错误： 没有找到学生：9']],
-      fmt:[[0,'d','"add x Olim 80" 已加入'],[1,'x','parseInt("x") → NumberFormatException; Service umuman chaqirilmadi!'],[0,'u','屏幕上：错误：预期数量']]
+      ok:[[0,'d','输入了 "add 4 Malika 88"'],[1,'d','buyruq(): split → parseInt(4), parseInt(88)'],[2,'d','royxatgaOl(4, "Malika", 88): ball 0..100 ✓'],[3,'d','top(4) → ID bandmi?'],[4,'d','baza.get(4) → null'],[3,'u','Optional.empty() qaytdi'],[2,'d','ID 未被占用 ✓ → new Talaba(4, "Malika", 88)'],[3,'d','saqla(t)'],[4,'d','baza.put(4, t)'],[2,'u','返回了 Talaba（学生）对象'],[1,'u','"OK: Talaba[id=4, ism=Malika, ball=88]" formatlandi'],[0,'u','Ekranda: OK: Talaba[id=4, ism=Malika, ball=88]']],
+      val:[[0,'d','输入了 "add 3 Sardor 120"'],[1,'d','buyruq(): parseInt(3), parseInt(120) ✓'],[2,'x','royxatgaOl(): 120 > 100 → throw IllegalArgumentException'],[1,'x','catch (RuntimeException e)——异常在这里被捕获'],[0,'u','屏幕显示：Xato: Ball 0..100 oralig\'ida bo\'lishi kerak']],
+      nf:[[0,'d','"stip 9" kiritildi'],[1,'d','buyruq(): parseInt(9)'],[2,'d','stipendiya(9)'],[3,'d','top(9)'],[4,'d','baza.get(9) → null'],[3,'u','Optional.empty()'],[2,'x','orElseThrow → NoSuchElementException'],[1,'x','catch (RuntimeException e)'],[0,'u','屏幕显示：Xato: Talaba topilmadi: 9']],
+      fmt:[[0,'d','输入了 "add x Olim 80"'],[1,'x','parseInt("x") → NumberFormatException；Service 根本没有被调用！'],[0,'u','屏幕显示：Xato: son kutilgan']]
     };
     var sel=w.querySelector('.m15-s'), i=0, tm=null;
-    function tozala(){ i=0; if(tm){clearInterval(tm);tm=null;} w.querySelectorAll('.q').forEach(function(q){q.className='q';q.querySelector('.msg').textContent='';}); w.querySelector('.m15-log').innerHTML='<span style="color:var(--muted)">点击下一步...</span>'; }
+    function tozala(){ i=0; if(tm){clearInterval(tm);tm=null;} w.querySelectorAll('.q').forEach(function(q){q.className='q';q.querySelector('.msg').textContent='';}); w.querySelector('.m15-log').innerHTML='<span style="color:var(--muted)">请点击“下一步”……</span>'; }
     function qadam(){
       var s=S[sel.value]; if(i>=s.length){ if(tm){clearInterval(tm);tm=null;} return; }
       if(i===0) w.querySelector('.m15-log').innerHTML='';
@@ -871,7 +871,7 @@ Xato: son kutilgan</pre></div>
       var q=w.querySelector('.q[data-q="'+st[0]+'"]'); q.className='q '+(st[1]==='x'?'xato':'on'); q.querySelector('.msg').textContent=st[2];
       var nom=q.querySelector('b').textContent, ok=st[1]==='d'?'↓':st[1]==='u'?'↑':'✗';
       w.querySelector('.m15-log').innerHTML+='<span class="'+st[1]+'">'+ok+' '+nom+': '+st[2].replace(/</g,'&lt;')+'</span>\n';
-      i++; if(i>=s.length){ w.querySelector('.m15-log').innerHTML+='\n<b>Qadamlar: '+s.length+'.</b> '+(sel.value==='fmt'?'顶层抓住了格式错误下层没有处理.':sel.value==='ok'?'结果回升了.':'异常已从底部移至顶部，并转换为用户在 Presentation 中的语言.'); }
+      i++; if(i>=s.length){ w.querySelector('.m15-log').innerHTML+='\n<b>步骤： '+s.length+'.</b> '+(sel.value==='fmt'?'格式错误由最上层捕获——下层没有被“打扰”。':sel.value==='ok'?'请求向下传递，结果向上返回。':'异常从下层向上“抛出”，在 Presentation 层被转换成用户能懂的语言。'); }
     }
     w.querySelector('.m15-q1').addEventListener('click',qadam);
     w.querySelector('.m15-auto').addEventListener('click',function(){ tozala(); tm=setInterval(qadam,900); });
@@ -1025,7 +1025,7 @@ for _ in range(int(input())):
   </script></div>
 
   <div class="w-match" data-title="这项工作属于哪一层？"><script type="application/json">
-  [["<code>INSERT INTO talaba ...</code> 执行请求","Data (Repository)"],["Ball 0..100规则的验证","Business (Service)"],["在文本框中使用 88 <code>int</code> 将其转换为","Presentation (Controller)"],["将结果显示为表格或 JSON","Presentation (View)"],["长期存储数据的磁盘位置","数据库 （DBMS）"]]
+  [["执行 <code>INSERT INTO talaba ...</code> 查询","Data (Repository)"],["检查“分数 0..100”规则","Business (Service)"],["把文本框中的“88”转换为 <code>int</code>","Presentation (Controller)"],["以表格或 JSON 形式显示结果","Presentation (View)"],["数据在磁盘上长期保存的地方","数据库（DBMS）"]]
   </script></div>
 </section>
 
@@ -1177,7 +1177,7 @@ for i, t in enumerate(service.reyting(), 1):
   <div class="callout tip"><span class="ct">实用建议</span><p>许多成功的系统都是从<b>分层良好的模块化单体</b>起步的。如果层与层、模块与模块之间的边界清晰，日后很容易把某个模块拆成微服务。如果边界混乱，微服务只会造出“分布式的乱麻”（distributed monolith）。</p></div>
 
   <div class="w-order" data-title="REST 请求的处理路径" data-desc="POST /api/talabalar 请求在 Spring Boot 应用中按什么顺序处理？"><script type="application/json">
-  ["收到一个 HTTP 请求， Spring JSON <code>TalabaDto</code> 将其转换为","<code>TalabaController.qosh()</code> chaqiriladi (Presentation)","<code>TalabaService.royxatgaOl()</code> — tranzaksiya ochiladi, qoidalar tekshiriladi (Business)","<code>repo.save()</code> — JPA SQL INSERT bajaradi (Data)","完成交易 （commit），DTO返回顶部","控制器 <code>201 Created</code> 返回一个JSON"]
+  ["HTTP 请求到达，Spring 把 JSON 转换为 <code>TalabaDto</code>","调用 <code>TalabaController.qosh()</code>（Presentation）","<code>TalabaService.royxatgaOl()</code>——开启事务并检查规则（Business）","<code>repo.save()</code>——JPA 执行 SQL INSERT（Data）","事务提交（commit），DTO 返回上层","Controller 返回 <code>201 Created</code> 和 JSON 响应"]
   </script></div>
 
   <div class="boss">
@@ -1287,27 +1287,27 @@ for _ in range(int(input())):
     <div><span class="e">:ik-savat:</span><b>Uzum Market</b>订单事务：扣减库存、支付、订单记录——要么全部完成，要么全部不做。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"库层需要检查奖学金规则.","a":false,"e":"这就是Service的业务规则：仓库只能存储和搜索."},
-   {"s":"这三层应用程序实际上运行在三个不同的服务器上.","a":false,"e":"这里是关于层. 层的逻辑分离，可以在一个过程中发生."},
-   {"s":"通过界面了解 Service Repository，可以轻松地更改数据库.","a":true,"e":"只有新实现和构成根中的一行会改变."},
-   {"s":"<code>@Transactional</code> 如果在方法中出现了异常，数据库的变化就会被倒退.","a":true,"e":"在 RuntimeException 中，按静态进行回滚."},
-   {"s":"微服务总是比单一的更好.","a":false,"e":"Ular tarmoq va izchillik murakkabligini qo‘shadi; kichik jamoa uchun modulli monolit ko‘pincha yaxshiroq."}]
+  [{"s":"Repository 层应当检查奖学金规则。","a":false,"e":"这是业务规则——Service 的工作。Repository 只负责保存和查找。"},
+   {"s":"三层应用一定运行在三台独立的服务器上。","a":false,"e":"那说的是 tier。layer 是逻辑划分，可以位于同一进程中。"},
+   {"s":"如果 Service 通过接口认识 Repository，更换数据存储就很容易。","a":true,"e":"只需新增一个实现，并改动组合根中的一行。"},
+   {"s":"<code>@Transactional</code> 方法中抛出异常时，数据库修改会回滚。","a":true,"e":"默认情况下遇到 RuntimeException 会回滚。"},
+   {"s":"微服务总是比单体应用好。","a":false,"e":"它们带来网络和一致性方面的复杂度；对小团队来说模块化单体往往更好。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 15 结业测试"><script type="application/json">
-  [{"q":"商业规则 （比如，球0..100） 在哪个层面？","o":["Business (Service)","Presentation","Data","在数据库触发器中"],"a":0,"e":"所有的规则都在一个地方，即Service."},
-   {"q":"在一个层次架构中，关联的方向是什么？","o":["从上到下： Presentation → 业务 → 数据","Pastdan yuqoriga","Ikki tomonlama","所有的层都知道所有"],"a":0,"e":"下面的层不知道上面的是什么."},
-   {"q":"层和层的区别？","o":["层逻辑，层物理分离","Ular sinonim","层是逻辑的，层是物理的","只有在 Web 应用程序中使用"],"a":0,"e":"三个层可以在一个服务器上运行."},
-   {"q":"Service ichida <code>new XotiraRepository()</code> yozish nega yomon?","o":["无法更换存储器和测试假象","返回编译错误","Xotira tugaydi","存储库必须是静态的"],"a":0,"e":"关系必须通过构造器以接口 （DI） 的形式呈现 ."},
-   {"q":"在Spring中，Service的类是用什么标注来表示的？","o":["@Service","@Repository","@Entity","@RequestMapping"],"a":0,"e":"@ Repository  数据， @ RestController  演示文稿."},
-   {"q":"<code>@Transactional</code> 如何帮助我们？","o":["方法中的基本操作全部或没有执行","让方法更快地运行","确保方法只能被调用一次","JSON formatlashni"],"a":0,"e":"在错误时进行回滚."},
-   {"q":"为什么不直接返回 Entity 作为 API 回复？","o":["隐私字段可能会被打破 ，并与 API 数据库结构相关","不能将实体转换为 JSON","这在Java中是禁止的","实体只存在于一个层"],"a":0,"e":"它们使用DTO."},
-   {"q":"<code>parseInt(\"x\")</code> dan kelgan NumberFormatException qaysi qatlamda ushlanishi to‘g‘ri?","o":["Presentation","Business","Data","数据库"],"a":0,"e":"将文本转换为数字是接收输入的过程."},
-   {"q":"域名在中心，数据库和UI是接口的插件连接到端口？","o":["六边形 （Ports） &amp; 适配器）","Mikroservis","Monolit","MVC"],"a":0,"e":"相关性是向域内的."},
-   {"q":"在 Spring Boot 3 中， JPA 标注从哪个包中导入？","o":["jakarta.persistence","javax.persistence","java.sql","org.hibernate.jpa"],"a":0,"e":"春季引导3雅加达已经进入了EE 9+命名空间."}]
+  [{"q":"业务规则（例如“分数 0..100”）应放在哪一层？","o":["Business (Service)","Presentation","Data","数据库触发器中"],"a":0,"e":"规则集中放在一处——Service 中。"},
+   {"q":"分层架构中的依赖方向是怎样的？","o":["自上而下：Presentation → Business → Data","自下而上","双向","各层彼此都认识"],"a":0,"e":"下层不知道上层的存在。"},
+   {"q":"“layer”和“tier”有什么区别？","o":["layer 是逻辑划分，tier 是物理划分","它们是同义词","tier 是逻辑划分，layer 是物理划分","layer 只存在于 Web 应用中"],"a":0,"e":"三层也可以运行在同一台服务器上。"},
+   {"q":"为什么在 Service 中写 <code>new XotiraRepository()</code> 不好？","o":["无法再更换存储，也无法在测试中放入假对象","产生编译错误","内存耗尽","Repository 只能是静态的"],"a":0,"e":"依赖应以接口类型通过构造方法传入（DI）。"},
+   {"q":"Spring 中用哪个注解标记 Service 类？","o":["@Service","@Repository","@Entity","@RequestMapping"],"a":0,"e":"@Repository 对应 Data，@RestController 对应 Presentation。"},
+   {"q":"<code>@Transactional</code> 保证什么？","o":["方法中的数据库操作“要么全部执行，要么全部不执行”","方法运行得更快","方法只被调用一次","JSON formatlashni"],"a":0,"e":"出错时会回滚。"},
+   {"q":"为什么不应把 Entity 直接作为 API 响应返回？","o":["机密字段可能泄露，API 也会与数据库结构绑定","Entity 无法转换为 JSON","Java 中禁止这样做","Entity 只存在于一个层中"],"a":0,"e":"为此应使用 DTO。"},
+   {"q":"<code>parseInt(\"x\")</code> 抛出的 NumberFormatException 应在哪一层捕获？","o":["Presentation","Business","Data","数据库"],"a":0,"e":"把文本转换为数字属于接收输入的工作。"},
+   {"q":"领域居中、数据库和 UI 作为接到端口接口上的适配器，这是哪种架构？","o":["六边形架构（Ports &amp; Adapters）","Mikroservis","Monolit","MVC"],"a":0,"e":"依赖方向向内指向领域。"},
+   {"q":"Spring Boot 3 中 JPA 注解从哪个包导入？","o":["jakarta.persistence","javax.persistence","java.sql","org.hibernate.jpa"],"a":0,"e":"Spring Boot 3 已迁移到 Jakarta EE 9+ 命名空间。"}]
   </script></div>
 </section>
 
@@ -1330,7 +1330,7 @@ for _ in range(int(input())):
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“基于面向对象开发迷你信息系统”</b>（4 学时）。按照你的题目编号，用 Java 构建三层迷你信息系统：领域类（<code>record</code> 或普通类）、<code>Repository</code> 接口及至少两种实现（内存和文件/SQLite）、含至少 3 条业务规则的 <code>Service</code>、控制台或 Swing 版 <code>Controller</code>。为 Service 编写至少 4 个 JUnit 测试（使用假的 repository）。报告中应包含分层示意图。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Kutubxona: kitob berish/qaytarish; qoidalar — bir talabada 3 tadan ko‘p kitob bo‘lmaydi, muddati o‘tsa jarima.","Yotoqxona: xonaga joylashtirish; qoidalar — xona sig‘imi, jinsi bo‘yicha qavat, qarzdorlar joylashtirilmaydi.","Poliklinika navbati: shifokorga yozilish; qoidalar — bir vaqtga bitta bemor, ish vaqti 8:00–17:00.","Avtoturargoh: kirish/chiqish; qoidalar — joylar soni, tarif, abonement egalari bepul.","Sport zali: abonement sotish; qoidalar — muddat, mehmon tashriflari soni, muzlatish.","Kino kassasi: chipta bron qilish; qoidalar — joy band bo‘lmasin, talabaga chegirma, seans boshlangach sotilmaydi.","Ombor: mahsulot kirim/chiqim; qoidalar — qoldiq manfiy bo‘lmaydi, minimal zaxira ogohlantirishi.","O‘quv markazi: guruhga yozilish; qoidalar — guruh sig‘imi, daraja testi, to‘lov.","Taksi buyurtmasi: haydovchi tayinlash; qoidalar — eng yaqin bo‘sh haydovchi, tungi tarif.","Imtihon jadvali: auditoriya band qilish; qoidalar — bir vaqtda bitta guruh, sig‘im.","Ijara (velosiped/samokat): olish va qaytarish; qoidalar — depozit, daqiqalik tarif, maksimal muddat.","O‘yin qahramonlari reyestri: qahramon yaratish va darajasini oshirish; qoidalar — noyob nom, XP chegaralari, sinf cheklovlari."]
+  ["图书馆：借书/还书；规则——每个学生最多 3 本，逾期罚款。","宿舍：分配房间；规则——房间容量、按性别分楼层、欠费者不安排入住。","门诊排队：预约医生；规则——同一时间只接一位病人，工作时间 8:00–17:00。","停车场：进出；规则——车位数量、费率、月卡用户免费。","健身房：销售会员卡；规则——有效期、访客次数、冻结。","影院售票处：订票；规则——座位不能已被占用、学生优惠、开场后停止售票。","仓库：货物入库/出库；规则——库存不能为负、最低库存预警。","培训中心：报名入班；规则——班级容量、水平测试、缴费。","出租车订单：指派司机；规则——最近的空闲司机、夜间费率。","考试安排：预订教室；规则——同一时间一个班、容量限制。","租赁（自行车/滑板车）：取车和还车；规则——押金、按分钟计费、最长时限。","游戏角色登记册：创建角色和升级；规则——名称唯一、XP 上下限、职业限制。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1528,7 +1528,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1542,7 +1542,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1674,7 +1674,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

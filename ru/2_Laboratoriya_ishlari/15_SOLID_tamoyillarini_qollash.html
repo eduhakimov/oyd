@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Refaktoring","d":"Улучшение внутренней структуры кода без изменения его внешнего поведения (определение Мартина Фаулера)."},
-   {"t":"Бог-класс (God class)","d":"Огромный класс, который берет на себя слишком много ответственности, знает все и делает всё."},
-   {"t":"Extract Class","d":"Перевод части обязанностей класса в новый класс (для SRP)."},
-   {"t":"Extract Interface","d":"Вывод общего поведения класса на интерфейс клиенты подключаются к интерфейсу (ISP, DIP)."},
-   {"t":"Replace Conditional with Polymorphism","d":"Замена if/switch цепочки по типу методами переоценки (OCP) в следующих классах."},
-   {"t":"Dependency Injection","d":"Объект получает зависимости извне через конструктор (или setter), не создавая их сам (DIP)."},
-   {"t":"Test double (поддельный объект)","d":"Простой объект, который может быть заменен на реальную услугу (SMS, базу данных) в тестах."},
-   {"t":"Regressiya","d":"Тесты до и после рефакторинга фиксируют регрессию."}
+   {"t":"Refaktoring","d":"Улучшение внутренней структуры кода без изменения внешнего поведения (определение Мартина Фаулера)."},
+   {"t":"Бог-класс (God class)","d":"Огромный класс, взявший на себя слишком много обязанностей, всё знающий и всё делающий. Признак нарушения SRP."},
+   {"t":"Extract Class","d":"Перенос части обязанностей класса в новый класс (ради SRP)."},
+   {"t":"Extract Interface","d":"Вынесение общего поведения класса в интерфейс — клиенты зависят от интерфейса (ISP, DIP)."},
+   {"t":"Replace Conditional with Polymorphism","d":"Замена цепочки if/switch по типу переопределёнными методами в подклассах (OCP)."},
+   {"t":"Dependency Injection","d":"Объект не создаёт зависимости сам, а получает их извне через конструктор (или сеттер) (DIP)."},
+   {"t":"Тестовый двойник (test double)","d":"Простой объект, подставляемый в тестах вместо настоящего сервиса (SMS, база). Возможен благодаря DIP."},
+   {"t":"Regressiya","d":"Поломка ранее работавшей функции после изменения. Тесты до и после рефакторинга ловят регрессию."}
   ]
   </script></div>
 </section>
@@ -892,25 +892,25 @@ reja.txt ga yozildi: yangi qator</pre></div>
   (function(){
     var w=document.getElementById('a15-rw'); if(!w) return;
     function q(s){return w.querySelector(s);}
-    var K=[['O','TalabaOmbori','saqlash (baza)'],['H','BahoHisoblagich','hisob-kitob qoidalari'],['R','HisobotChiqaruvchi','ko‘rinish / eksport'],['X','Xabarchi','bildirishnoma']];
+    var K=[['O','TalabaOmbori','хранение (база данных)'],['H','BahoHisoblagich','правила расчётов'],['R','HisobotChiqaruvchi','представление / экспорт'],['X','Xabarchi','bildirishnoma']];
     var M=[
-      ['void saqla(Talaba t)','O','Функция хранилища данных .'],
-      ['Talaba topIdBoyicha(int id)','O','Поиск также относится к уровню хранения.'],
-      ['int stipendiyaHisobla(Talaba t)','H','Это правило деканата, расчет.'],
-      ['void smsYubor(Talaba t, String matn)','X','Канал отправки сообщений отдельная ответственность.'],
-      ['String pdfHisobot(Talaba t)','R','Формат документа слой внешнего вида.'],
-      ['double ortachaBall(Talaba t)','H','Расчет по баллам к классу правил.'],
-      ['void ochir(int id)','O','Удалить слой хранения.'],
-      ['byte[] excelEksport(List<Talaba> r)','R','Формат экспорта - это тоже вид (отчет).'],
-      ['void emailYubor(Talaba t, String matn)','X','Еще один канал сообщений будет реализацией интерфейса Messenger.'],
-      ['List<Talaba> reytingTuz(List<Talaba> r)','H','Рейтинг Расчет по оценочным правилам.']
+      ['void saqla(Talaba t)','O','Хранение данных — задача репозитория.'],
+      ['Talaba topIdBoyicha(int id)','O','Поиск тоже относится к слою хранения.'],
+      ['int stipendiyaHisobla(Talaba t)','H','Это правило деканата, расчёт.'],
+      ['void smsYubor(Talaba t, String matn)','X','Канал отправки сообщений — отдельная обязанность.'],
+      ['String pdfHisobot(Talaba t)','R','Формат документа — слой представления.'],
+      ['double ortachaBall(Talaba t)','H','Расчёты по баллам — в класс правил.'],
+      ['void ochir(int id)','O','Удаление — слой хранения.'],
+      ['byte[] excelEksport(List<Talaba> r)','R','Формат экспорта — тоже дело представления (отчёта).'],
+      ['void emailYubor(Talaba t, String matn)','X','Ещё один канал сообщений — это будет реализация интерфейса Xabarchi.'],
+      ['List<Talaba> reytingTuz(List<Talaba> r)','H','Рейтинг — расчёт по правилам оценивания.']
     ];
     var rows=q('.rw-rows');
     function build(){
       rows.innerHTML='';
       M.forEach(function(m,i){
         var tr=document.createElement('tr');
-        var opts='<option value="">— qaysi sinfga? —</option>'+K.map(function(k){return '<option value="'+k[0]+'">'+k[1]+' ('+k[2]+')</option>';}).join('');
+        var opts='<option value="">— в какой класс? —</option>'+K.map(function(k){return '<option value="'+k[0]+'">'+k[1]+' ('+k[2]+')</option>';}).join('');
         tr.innerHTML='<td><code></code><span class="rw-e"></span></td><td><select aria-label="Sinf">'+opts+'</select></td>';
         tr.querySelector('code').textContent=m[0]; rows.appendChild(tr);
       });
@@ -918,17 +918,17 @@ reja.txt ga yozildi: yangi qator</pre></div>
     }
     function javaKod(){
       function g(k){return M.filter(function(m){return m[1]===k;}).map(function(m){return m[0];});}
-      var L=['// Oldin: 1 ta sinf, 10 ta metod, 4 ta o‘zgarish sababi. Keyin:',''];
-      L.push('class TalabaOmbori {                // faqat saqlash');
+      var L=['// До: 1 класс, 10 методов, 4 причины для изменения. После:',''];
+      L.push('class TalabaOmbori {                // только хранение');
       g('O').forEach(function(s){L.push('    '+s+' { ... }');}); L.push('}','');
-      L.push('class BahoHisoblagich {             // faqat qoidalar');
+      L.push('class BahoHisoblagich {             // только правила');
       g('H').forEach(function(s){L.push('    '+s+' { ... }');}); L.push('}','');
-      L.push('class HisobotChiqaruvchi {          // faqat ko‘rinish');
+      L.push('class HisobotChiqaruvchi {          // только представление');
       g('R').forEach(function(s){L.push('    '+s+' { ... }');}); L.push('}','');
       L.push('interface Xabarchi {                // DIP: kanal — abstraksiya','    void yubor(Talaba t, String matn);','}');
       L.push('class SmsXabarchi implements Xabarchi { public void yubor(Talaba t, String matn) { ... } }');
       L.push('class EmailXabarchi implements Xabarchi { public void yubor(Talaba t, String matn) { ... } }','');
-      L.push('class TalabaXizmati {               // endi faqat «dirijyor»','    private final TalabaOmbori ombor;','    private final BahoHisoblagich hisob;','    private final Xabarchi xabarchi;   // SMS yoki Email — tashqaridan beriladi',
+      L.push('class TalabaXizmati {               // теперь лишь «дирижёр»','    private final TalabaOmbori ombor;','    private final BahoHisoblagich hisob;','    private final Xabarchi xabarchi;   // SMS или Email — передаётся извне',
         '    TalabaXizmati(TalabaOmbori o, BahoHisoblagich h, Xabarchi x) { ombor = o; hisob = h; xabarchi = x; }','    void stipendiyaniElon(int id) {',
         '        Talaba t = ombor.topIdBoyicha(id);','        xabarchi.yubor(t, "Stipendiya: " + hisob.stipendiyaHisobla(t));','    }','}');
       return L.join('\n');
@@ -938,14 +938,14 @@ reja.txt ga yozildi: yangi qator</pre></div>
       [].forEach.call(tr,function(r,i){var v=r.querySelector('select').value, e=r.querySelector('.rw-e');
         r.className=''; e.textContent='';
         if(!v){bos++;return;}
-        if(v===M[i][1]){ok++;r.className='ok';} else {r.className='no';e.textContent='Yo‘q: '+M[i][2];}
+        if(v===M[i][1]){ok++;r.className='ok';} else {r.className='no';e.textContent='Нет: '+M[i][2];}
       });
       var cnt={}; [].forEach.call(tr,function(r){var v=r.querySelector('select').value;if(v)cnt[v]=(cnt[v]||0)+1;});
-      q('.rw-bars').innerHTML=K.map(function(k){return '<div><b>'+k[1]+'</b>'+(cnt[k[0]]||0)+' ta metod</div>';}).join('');
+      q('.rw-bars').innerHTML=K.map(function(k){return '<div><b>'+k[1]+'</b>'+(cnt[k[0]]||0)+' мет.</div>';}).join('');
       var s=q('.rw-sum');
-      if(ok===M.length){s.innerHTML=':ik-kubok: <b>10 / 10!</b> Xudo-sinf to‘rtta yuqori bog‘lanishli (high cohesion) sinfga bo‘lindi. Endi Excel hisobot so‘ralsa — faqat <code>HisobotChiqaruvchi</code>, Telegram kanali kerak bo‘lsa — faqat yangi <code>Xabarchi</code> realizatsiyasi. Pastda — yangi arxitektura.';
+      if(ok===M.length){s.innerHTML=':ik-kubok: <b>10 / 10!</b> Божественный класс разделён на четыре класса с высокой связностью (high cohesion). Теперь, если попросят отчёт в Excel, — меняется только <code>HisobotChiqaruvchi</code>, нужен канал Telegram — лишь новая реализация <code>Xabarchi</code>. Ниже — новая архитектура.';
         var c=q('.rw-code'); c.textContent=javaKod(); c.classList.add('on');}
-      else s.innerHTML='To‘g‘ri: <b>'+ok+' / '+M.length+'</b>'+(bos?' · tanlanmagan: '+bos:'')+'. Qizil qatorlardagi izohni o‘qing. Savol bering: «bu metod <b>nima sababdan</b> o‘zgarishi mumkin?»';
+      else s.innerHTML='Верно: <b>'+ok+' / '+M.length+'</b>'+(bos?' · не выбрано: '+bos:'')+'. Прочитайте пояснения в красных строках. Задайте вопрос: «<b>по какой причине</b> этот метод может измениться?»';
     });
     q('.rw-rs').addEventListener('click',build);
     build();
@@ -954,10 +954,10 @@ reja.txt ga yozildi: yangi qator</pre></div>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"O‘zgarish sabablari","task":"<pre class=\"code\">class Chek {\n    int jami() { ... }          // QQS qoidasi\n    String html() { ... }      // dizayn\n    void printerga() { ... }   // qurilma\n}</pre>","predict":{"q":"Сколько независимых причин изменить этот класс?","o":["3","1","2","0"],"a":0},"result":"<b>3 единицы</b>Налог, дизайн и модель принтера.","why":"Каждая причина - отдельный классный кандидат (SRP)."},
-   {"t":"Стоимость добавления нового вида","task":"<p>Типовое задание по коду keyin от 2 <b>Трапеция</b> вводится.</p>","predict":{"q":"Mavjud fayllardan nechtasi tahrirlanadi (List.of qatoridan tashqari)?","o":["0 записей только новые записи","1 Интерфейс формы","2 Форма и Круг","Hammasi"],"a":0},"result":"<b>0 единиц</b> изменяет существующий класс.","why":"OCP: yangi xulq yangi sinf sifatida qo‘shiladi. «Oldin» variantda esa <code>yuza()</code> metodini tahrirlash shart edi."},
-   {"t":"Какая ошибка лучше?","task":"<pre class=\"code\">// A loyiha (LSP buzilgan):\nFayl f = new FaqatOqishFayl(\"q.pdf\");\nf.yoz(\"x\");      // ?\n\n// B loyiha (ISP):\nYoziladigan y = new FaqatOqishFayl(\"q.pdf\");  // ?</pre>","predict":{"q":"Когда ошибки появляются?","o":["А в рабочее время (исключение), Б на компиляции","Оба в рабочее время","Оба в компиляции","A на компиляции, B во время работы"],"a":0},"result":"A: <b>UnsupportedOperationException</b> foydalanuvchi qo‘lida; B: kompilyator darhol to‘xtatadi.","why":"Чем раньше вы обнаружите ошибку, тем дешевле."},
-   {"t":"Soxta xabarchi","task":"<pre class=\"code\">class SoxtaXabarchi implements Xabarchi {\n    int soni = 0;\n    public void yubor(String k, String m) { soni++; }\n}\nSoxtaXabarchi s = new SoxtaXabarchi();\nBuyurtmaXizmati x = new BuyurtmaXizmati(new Narxlovchi(), new XotiraOmbor(), s);\nx.rasmiylashtir(\"A\", 100);\nx.rasmiylashtir(\"B\", 200);\nSystem.out.println(s.soni);</pre>","predict":{"q":"Что будет выводить последний строка (кроме строк кладовки)?","o":["2","0","Ничего, отправка SMS","Kompilyatsiya xatosi"],"a":0},"result":"<code>2</code>","why":"В результате DIP был заменен испытуемый объектом на реальный канал Служба этого не замечает. Подлинное сообщение не было отправлено, но поведение проверено."}]
+  [{"t":"Причины для изменения","task":"<pre class=\"code\">class Chek {\n    int jami() { ... }          // QQS qoidasi\n    String html() { ... }      // dizayn\n    void printerga() { ... }   // qurilma\n}</pre>","predict":{"q":"Сколько независимых причин есть для изменения этого класса?","o":["3","1","2","0"],"a":0},"result":"<b>3</b>: налоговое правило, дизайн и модель принтера.","why":"Каждая причина — кандидат на отдельный класс (SRP). Важно число причин, а не число методов."},
+   {"t":"Цена добавления нового типа","task":"<p>В код «после» из примерного задания 2 добавляется <b>Trapetsiya</b>.</p>","predict":{"q":"Сколько существующих файлов придётся править (кроме строки List.of)?","o":["0 — пишется только новый record","1 — интерфейс Shakl","2 — Shakl и Doira","Все"],"a":0},"result":"Меняется <b>0</b> существующих классов.","why":"OCP: новое поведение добавляется новым классом. А в варианте «до» пришлось бы править метод <code>yuza()</code>."},
+   {"t":"Какая ошибка лучше?","task":"<pre class=\"code\">// Проект A (LSP нарушен):\nFayl f = new FaqatOqishFayl(\"q.pdf\");\nf.yoz(\"x\");      // ?\n\n// Проект B (ISP):\nYoziladigan y = new FaqatOqishFayl(\"q.pdf\");  // ?</pre>","predict":{"q":"Когда проявляются ошибки?","o":["A — во время выполнения (исключение), B — при компиляции","Обе во время выполнения","Обе при компиляции","A — при компиляции, B — во время выполнения"],"a":0},"result":"A: <b>UnsupportedOperationException</b> уже у пользователя; B: компилятор останавливает сразу.","why":"Чем раньше поймаете ошибку, тем она дешевле. ISP переносит ошибку на этап компиляции."},
+   {"t":"Фиктивный отправитель сообщений","task":"<pre class=\"code\">class SoxtaXabarchi implements Xabarchi {\n    int soni = 0;\n    public void yubor(String k, String m) { soni++; }\n}\nSoxtaXabarchi s = new SoxtaXabarchi();\nBuyurtmaXizmati x = new BuyurtmaXizmati(new Narxlovchi(), new XotiraOmbor(), s);\nx.rasmiylashtir(\"A\", 100);\nx.rasmiylashtir(\"B\", 200);\nSystem.out.println(s.soni);</pre>","predict":{"q":"Что выведет последняя строка (кроме строк склада)?","o":["2","0","Ничего, отправляется SMS","Ошибка компиляции"],"a":0},"result":"<code>2</code>","why":"Благодаря DIP вместо настоящего канала подставлен тестовый объект — сервис этого не замечает. Настоящее SMS не отправлено, но поведение проверено."}]
   </script></div>
 </section>
 
@@ -1413,11 +1413,11 @@ print("Yuborildi:", xizmat.soni)
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Что является основным условием рефакторинга?","o":["Внешнее поведение приложения не изменится","Количество строк кода уменьшается","Добавить новую функцию","Все классы становятся интерфейсами"],"a":0,"e":"Рефакторинг - это просто улучшение внутренней структуры."},
-   {"q":"Какой рефакторный метод теряет цепочку переключателей по типу?","o":["Replace Conditional with Polymorphism","Extract Method","Rename Variable","Inline Class"],"a":0,"e":"Каждый тип является наследником класса с собственным методом (OCP)."},
-   {"q":"Xizmat ichidagi <code>new SmsYuboruvchi()</code> ni yo‘qotish uchun nima qilinadi?","o":["Выделяется интерфейс и вводится объект через конструктор","Окончание класса","Метод стабилизируется","Вставить в отправитель"],"a":0,"e":"Интерфейс экстракции + инъекция зависимостей (DIP)"},
-   {"q":"<code>FaqatOqishFayl</code> <code>Yoziladigan</code> Какой принцип подразумевает, что пользовательский интерфейс не будет реализован?","o":["ISP (и LSP)","SRP","OCP","Hech qaysi"],"a":0,"e":"Класс принимает только обещания, которые он может выполнить."},
-   {"q":"По каким критериям можно классифицировать методы бога-класса?","o":["Методы , изменяющиеся по одной причине , относятся к одному классу","Alifbo bo‘yicha","Каждый метод в отдельном классе","По количеству параметров"],"a":0,"e":"Критерий SRP Причина изменения (высокая сплоченность)."}]
+  [{"q":"Какое главное условие рефакторинга?","o":["Внешнее поведение программы не меняется","Число строк кода уменьшается","Добавляется новая функция","Все классы превращаются в интерфейсы"],"a":0,"e":"Рефакторинг — это только улучшение внутренней структуры."},
+   {"q":"Какой приём рефакторинга устраняет цепочку switch по типу?","o":["Replace Conditional with Polymorphism","Extract Method","Rename Variable","Inline Class"],"a":0,"e":"Каждый тип — подкласс со своим методом (OCP)."},
+   {"q":"Что делают, чтобы убрать <code>new SmsYuboruvchi()</code> внутри сервиса?","o":["Выделяется интерфейс, объект передаётся через конструктор","Класс делают final","Метод делают static","Переносят внутрь SmsYuboruvchi"],"a":0,"e":"Extract Interface + Dependency Injection (DIP)."},
+   {"q":"Какому принципу соответствует то, что <code>FaqatOqishFayl</code> не реализует интерфейс <code>Yoziladigan</code>?","o":["ISP (и LSP)","SRP","OCP","Ни один"],"a":0,"e":"Класс берёт на себя только те обещания, которые может выполнить."},
+   {"q":"По какому критерию группировать методы божественного класса?","o":["Методы, меняющиеся по одной причине, — в один класс","По алфавиту","Каждый метод в отдельный класс","По числу параметров"],"a":0,"e":"Критерий SRP — причина изменения (высокая связность)."}]
   </script></div>
 </section>
 
@@ -1439,7 +1439,7 @@ print("Yuborildi:", xizmat.soni)
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Практические задания по принципам SOLID»</b> (4 часа). Напишите на Java «божественный класс» из своего варианта (не менее 8 методов, один <code>switch</code> по типу и зависимость, создаваемая внутри через <code>new</code>), затем проведите его рефакторинг шаг за шагом. После каждого шага покажите, что результат <code>main</code> не изменился.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["LibraryManager: добавление книг, поиск, аренда, расчет штрафов (по видам), SMS-уведомления, отчет в формате PDF.","HotelManager: бронирование, стоимость номера (по типу), оплата, подтверждение по электронной почте, отчет Excel.","DokonManager: корзина, скидка (по типу клиента), склад, печать чека, SMS.","ТаксиМенеджер: заказы, расчет тарифов (по видам тарифов), подбор водителей, push-сообщения, статистика.","ПоликлиникаМенеджер: очередь, стоимость приема (по типу врача), медицинская карта, SMS-напомнение, отчет.","КинотеатрManager: сеанс, цена билета (по типу сидения), оплата, QR-код, e-mail.","FitnesManager: членство, стоимость абонемента (по типу), расписание, Telegram сообщение, ежемесячный отчет.","GameManager: создание героя, учет убытков (по типу оружия), инвентарь, хранение, сообщение о достижениях.","BankManager: открытие счета, процент (по типу вклада), перевод, SMS, переводы (PDF).","StudentManager: список, стипендия (по баллам), приглашение, SMS родителям, отчет Excel.","ДоставкаМенеджер: заказ, цена (по виду транспорта), выбор курьера, карта маршрута, сообщение.","RestaurantManager: заказ, цена (по типу блюда), отправка в столовую, чек, баллы лояльности."]
+  ["KutubxonaManager: добавление книги, поиск, выдача, расчёт штрафа (по типу), SMS-напоминание, PDF-отчёт.","MehmonxonaManager: бронирование, цена номера (по типу номера), оплата, подтверждение по e-mail, отчёт в Excel.","DokonManager: корзина, скидка (по типу клиента), склад, печать чека, SMS.","TaksiManager: заказ, расчёт тарифа (по типу тарифа), выбор водителя, push-сообщение, статистика.","PoliklinikaManager: очередь, цена приёма (по типу врача), медкарта, SMS-напоминание, отчёт.","KinoteatrManager: сеанс, цена билета (по типу места), оплата, QR-код, e-mail.","FitnesManager: членство, цена абонемента (по типу), расписание, сообщение в Telegram, месячный отчёт.","OyinManager: создание героя, расчёт урона (по типу оружия), инвентарь, сохранение, сообщения о достижениях.","BankManager: открытие счёта, проценты (по типу вклада), перевод, SMS, выписка (PDF).","TalabaManager: список, стипендия (по баллу), посещаемость, SMS родителям, отчёт в Excel.","YetkazishManager: заказ, цена (по типу транспорта), выбор курьера, маршрут на карте, сообщение.","RestoranManager: заказ, цена (по типу блюда), отправка на кухню, чек, баллы лояльности."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1671,7 +1671,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1782,7 +1782,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

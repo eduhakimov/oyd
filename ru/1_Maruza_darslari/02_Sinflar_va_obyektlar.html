@@ -669,16 +669,16 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Sinf (class)","d":"Obyektlarning umumiy tavsifi: qanday atributlar va metodlar bo‘lishini belgilovchi shablon. Java’da <code>class Qahramon { … }</code>."},
-   {"t":"Объект (object, instance)","d":"Это конкретный экземпляр класса, каждый из атрибутов которого имеет значение."},
-   {"t":"Атрибут (поле)","d":"Obyekt holatini saqlovchi o‘zgaruvchi: <code>String ism; int hp;</code>. Python’da — <code>self.ism</code>."},
-   {"t":"Metod (method)","d":"Sinf ichida e’lon qilingan funksiya — obyektning xatti-harakati: <code>void davolan(int m)</code>."},
-   {"t":"new operatori","d":"Создает новый объект в Java: выделяет память, присваивает исходные значения полям, вызывает конструктор и возвращает ссылку."},
-   {"t":"Havola (reference)","d":"Переменная сохраняет ссылку на местоположение объекта в памяти, а не сам объект."},
-   {"t":"Стек и куча (stack, heap)","d":"Stek — metodlarning lokal o‘zgaruvchilari (havolalar ham) uchun; uyum — <code>new</code> bilan yaratilgan obyektlar uchun xotira."},
-   {"t":"null","d":"Значение специальной ссылки, которая указывает на Никаких объектов. mosi в Python <code>None</code>."},
-   {"t":"Сборщик мусора (Garbage Collector, GC)","d":"Часть JVM, которая автоматически находит и высвобождает память для объектов без указания ссылок (недоступных)."},
-   {"t":"static a’zo","d":"Obyektga emas, sinfning o‘ziga tegishli atribut yoki metod. Barcha obyektlar uchun bitta nusxa: <code>static int soni;</code>."}
+   {"t":"Sinf (class)","d":"Общее описание объектов: шаблон, определяющий, какие будут атрибуты и методы. В Java — <code>class Qahramon { … }</code>."},
+   {"t":"Объект (object, instance)","d":"Конкретный экземпляр класса. У атрибутов каждого — свои значения."},
+   {"t":"Атрибут (field, поле)","d":"Переменная, хранящая состояние объекта: <code>String ism; int hp;</code>. В Python — <code>self.ism</code>."},
+   {"t":"Metod (method)","d":"Функция, объявленная внутри класса, — поведение объекта: <code>void davolan(int m)</code>."},
+   {"t":"new operatori","d":"В Java создаёт новый объект: выделяет память, инициализирует поля, вызывает конструктор и возвращает ссылку."},
+   {"t":"Ссылка (reference)","d":"«Указатель» на место объекта в памяти. В переменной хранится не сам объект, а ссылка на него."},
+   {"t":"Стек и куча (stack, heap)","d":"Стек — для локальных переменных методов (в том числе ссылок); куча — память для объектов, созданных через <code>new</code>."},
+   {"t":"null","d":"Особое значение ссылки «не указывает ни на какой объект». Аналог в Python — <code>None</code>."},
+   {"t":"Сборщик мусора (Garbage Collector, GC)","d":"Часть JVM, которая автоматически находит объекты, на которые не осталось ссылок (недостижимые), и освобождает память."},
+   {"t":"статический член (static)","d":"Атрибут или метод, принадлежащий не объекту, а самому классу. Одна копия на все объекты: <code>static int soni;</code>."}
   ]
   </script></div>
 </section>
@@ -853,13 +853,13 @@ print(q1.tirikmi())       # Python'da True katta harf bilan, Java'da true
           chiz(t);
         });
         var db=d.querySelector('.d');
-        if(db) db.addEventListener('click',function(){ o.hp+=10; yoz(o.v+'.davolan(10);   // faqat '+o.v+' o‘zgardi', o.v+'.davolan(10)'); chiz(o); });
+        if(db) db.addEventListener('click',function(){ o.hp+=10; yoz(o.v+'.davolan(10);   // faqat '+o.v+' изменено', o.v+'.davolan(10)'); chiz(o); });
         box.appendChild(d);
       });
     }
     w.querySelector('.m02-new').addEventListener('click',function(){
-      if(objs.length>=6){ yoz('// 6 tadan ortiq obyekt — namoyish uchun yetarli','# (cheklov)'); return; }
-      var ism=(w.querySelector('.m02-ism').value||'Nomsiz').replace(/[^A-Za-z0-9‘’ʻ\- ]/g,'').trim()||'Nomsiz';
+      if(objs.length>=6){ yoz('// больше 6 объектов — для демонстрации достаточно','# (cheklov)'); return; }
+      var ism=(w.querySelector('.m02-ism').value||'Без имени').replace(/[^A-Za-z0-9‘’ʻ\- ]/g,'').trim()||'Без имени';
       var tur=w.querySelector('.m02-tur').value, hp=Math.max(1,Math.min(300,parseInt(w.querySelector('.m02-hp').value,10)||100));
       n++; var v='q'+n, o={v:v,ism:ism,tur:tur,hp:hp,max:hp,daraja:1}; objs.push(o);
       yoz('Qahramon '+v+' = new Qahramon(); '+v+'.ism = "'+ism+'"; '+v+'.tur = "'+tur+'"; '+v+'.hp = '+hp+';', v+' = Qahramon("'+ism+'", "'+tur+'", '+hp+')');
@@ -899,9 +899,9 @@ print(Qahramon.soni)       # 2</pre></div>
   <div class="callout warn"><span class="ct">Внимание</span><p>Если в Python увеличить атрибут класса через <code>self.soni += 1</code>, будет создан <b>новый атрибут в объекте</b>, а не изменён атрибут класса, и счётчик не вырастет. Всегда изменяйте атрибут класса через имя класса: <code>Qahramon.soni += 1</code>.</p></div>
 
   <div class="w-quiz" data-title="Предскажите результат (Java)"><script type="application/json">
-  [{"q":"<pre class=\"code\">Qahramon a = new Qahramon();\na.hp = 50;\nQahramon b = new Qahramon();\nb.hp = 80;\na.davolan(20);\nSystem.out.println(a.hp + \" \" + b.hp);</pre><code>davolan(m)</code> — <code>hp += m</code>.","o":["70 80","70 100","50 100","70 70"],"a":0,"e":"Метод изменяет только объект , к которому он вызывает. <code>70 80</code>."},
-   {"q":"<pre class=\"code\">Qahramon q = new Qahramon();\nq.hp = 0;\nSystem.out.println(q.tirikmi());</pre><code>tirikmi()</code> — <code>return hp &gt; 0;</code>","o":["false","true","0","False"],"a":0,"e":"0 &gt; 0 false. Логические значения в Java выражаются как маленькие: <code>false</code>."},
-   {"q":"В Java <code>static int soni</code> Сколько копий будет в памяти, когда будут созданы три объекта?","o":["1 ta","3 ta","4 ta","0 ta"],"a":0,"e":"static член класса один для всех объектов."}]
+  [{"q":"<pre class=\"code\">Qahramon a = new Qahramon();\na.hp = 50;\nQahramon b = new Qahramon();\nb.hp = 80;\na.davolan(20);\nSystem.out.println(a.hp + \" \" + b.hp);</pre><code>davolan(m)</code> — <code>hp += m</code>.","o":["70 80","70 100","50 100","70 70"],"a":0,"e":"Метод меняет только тот объект, у которого вызван (a). Соединено пробелом: <code>70 80</code>."},
+   {"q":"<pre class=\"code\">Qahramon q = new Qahramon();\nq.hp = 0;\nSystem.out.println(q.tirikmi());</pre><code>tirikmi()</code> — <code>return hp &gt; 0;</code>","o":["false","true","0","False"],"a":0,"e":"0 &gt; 0 — ложь. В Java логические значения выводятся строчными буквами: <code>false</code>."},
+   {"q":"В Java сколько копий <code>static int soni</code> будет в памяти, если создано три объекта?","o":["1 ta","3 ta","4 ta","0 ta"],"a":0,"e":"Статический член принадлежит классу — он один на все объекты."}]
   </script></div>
 </section>
 
@@ -951,7 +951,7 @@ print(Qahramon.soni)       # 2</pre></div>
     <div class="m02-g">
       <pre class="code m02-code"></pre>
       <div class="m02-col"><h5>Стек (main)</h5><div class="m02-st"></div></div>
-      <div class="m02-col"><h5>Uyum (heap)</h5><div class="m02-hp"></div></div>
+      <div class="m02-col"><h5>Куча (heap)</h5><div class="m02-hp"></div></div>
     </div>
     <div class="m02-out"></div>
     <div class="m02-izoh">Нажмите кнопку «Следующий шаг».</div>
@@ -961,16 +961,16 @@ print(Qahramon.soni)       # 2</pre></div>
   (function(){
     var w=document.getElementById('m02-heap'); if(!w) return;
     var CL={1:'#FBBF24',2:'#60A5FA',3:'#F472B6'};
-    var KOD=['Qahramon a = new Qahramon("Aziz", 100);','Qahramon b = new Qahramon("Ork", 60);','Qahramon c = a;','c.hp = 70;','System.out.println(a.hp);','a = null;','b = new Qahramon("Dev", 200);','// ... GC ishga tushdi'];
+    var KOD=['Qahramon a = new Qahramon("Aziz", 100);','Qahramon b = new Qahramon("Ork", 60);','Qahramon c = a;','c.hp = 70;','System.out.println(a.hp);','a = null;','b = new Qahramon("Dev", 200);','// ... запустился GC'];
     var S=[
-      {v:{a:1},h:{1:['Aziz',100]},o:'',z:'<code>new</code> uyumda @1 obyektini yaratdi (ism="Aziz", hp=100) va uning havolasini stekdagi <code>a</code> ga yozdi.'},
-      {v:{a:1,b:2},h:{1:['Aziz',100],2:['Ork',60]},o:'',z:'Второй объект @2.Два объекта два разных места памяти, каждому свое <code>hp</code> Си.'},
-      {v:{a:1,b:2,c:1},h:{1:['Aziz',100],2:['Ork',60]},o:'',z:'<code>c = a</code> <b>yangi obyekt yaratmadi!</b> Faqat havola nusxalandi: endi <code>a</code> va <code>c</code> bitta @1 obyektga ko‘rsatadi (aliasing).'},
-      {v:{a:1,b:2,c:1},h:{1:['Aziz',70],2:['Ork',60]},o:'',z:'<code>c</code> @ 1 изменил ход по умолчанию . <code>a</code> смотрит на тот же объект...'},
-      {v:{a:1,b:2,c:1},h:{1:['Aziz',70],2:['Ork',60]},o:'70',z:'…shuning uchun <code>a.hp</code> — 70! Bu «sirli» xatolarning eng ko‘p uchraydigan manbai.'},
-      {v:{a:0,b:2,c:1},h:{1:['Aziz',70],2:['Ork',60]},o:'70',z:'<code>a = null</code> — <code>a</code> endi hech narsaga ko‘rsatmaydi. Lekin @1 tirik: unga hali <code>c</code> ko‘rsatib turibdi.'},
-      {v:{a:0,b:3,c:1},h:{1:['Aziz',70],2:['Ork',60,'gc'],3:['Dev',200]},o:'70',z:'<code>b</code> указал на новый объект @ 3 . <b>никаких ссылок</b> Он стал "недоступным" и был номинирован на GC.'},
-      {v:{a:0,b:3,c:1},h:{1:['Aziz',70],2:['Ork',60,'gone'],3:['Dev',200]},o:'70',z:'Axlat yig‘uvchi @2 ni topib, xotirasini bo‘shatdi. Java’da obyektni qo‘lda o‘chirib bo‘lmaydi — GC buni qachon qilishini JVM o‘zi hal qiladi. :ik-kubok: Siz obyektning to‘liq hayot siklini kuzatdingiz!'}
+      {v:{a:1},h:{1:['Aziz',100]},o:'',z:'<code>new</code> создал в куче объект @1 (ism="Aziz", hp=100) и записал ссылку на него в <code>a</code> в стеке.'},
+      {v:{a:1,b:2},h:{1:['Aziz',100],2:['Ork',60]},o:'',z:'Второй объект — @2. Два объекта — два разных участка памяти, у каждого свой <code>hp</code>.'},
+      {v:{a:1,b:2,c:1},h:{1:['Aziz',100],2:['Ork',60]},o:'',z:'<code>c = a</code> <b>не создал нового объекта!</b> Скопирована лишь ссылка: теперь <code>a</code> и <code>c</code> указывают на один объект @1 (aliasing).'},
+      {v:{a:1,b:2,c:1},h:{1:['Aziz',70],2:['Ork',60]},o:'',z:'Через <code>c</code> изменилось hp объекта @1. <code>a</code> смотрит на тот же самый объект…'},
+      {v:{a:1,b:2,c:1},h:{1:['Aziz',70],2:['Ork',60]},o:'70',z:'…поэтому <code>a.hp</code> равно 70! Это самый частый источник «загадочных» ошибок.'},
+      {v:{a:0,b:2,c:1},h:{1:['Aziz',70],2:['Ork',60]},o:'70',z:'<code>a = null</code> — <code>a</code> больше ни на что не указывает. Но @1 жив: на него всё ещё указывает <code>c</code>.'},
+      {v:{a:0,b:3,c:1},h:{1:['Aziz',70],2:['Ork',60,'gc'],3:['Dev',200]},o:'70',z:'<code>b</code> теперь указывает на новый объект @3. На @2 (Ork) больше <b>нет ни одной ссылки</b> — он стал недостижимым (unreachable) и кандидатом на сборку GC.'},
+      {v:{a:0,b:3,c:1},h:{1:['Aziz',70],2:['Ork',60,'gone'],3:['Dev',200]},o:'70',z:'Сборщик мусора нашёл @2 и освободил его память. В Java нельзя удалить объект вручную — когда GC это сделает, решает сама JVM. :ik-kubok: Вы проследили полный жизненный цикл объекта!'}
     ];
     var i=-1;
     function chiz(){
@@ -980,7 +980,7 @@ print(Qahramon.soni)       # 2</pre></div>
       if(i<0){ st.innerHTML=''; hp.innerHTML=''; w.querySelector('.m02-out').textContent=''; w.querySelector('.m02-izoh').textContent='Нажмите кнопку «Следующий шаг».'; return; }
       var s=S[i];
       st.innerHTML=['a','b','c'].filter(function(k){return k in s.v;}).map(function(k){ var r=s.v[k]; return '<div class="m02-v"><span>'+k+'</span>'+(r?'<span class="m02-ref" style="background:'+CL[r]+'">@'+r+'</span>':'<span style="color:var(--muted)">null</span>')+'</div>'; }).join('');
-      hp.innerHTML=Object.keys(s.h).map(function(k){ var o=s.h[k]; return '<div class="m02-ob '+(o[2]||'')+'" style="border-color:'+CL[k]+'"><b style="color:'+CL[k]+'">@'+k+' : Qahramon</b><br>ism = "'+o[0]+'"<br>hp = '+o[1]+(o[2]==='gc'?'<br><span style="color:var(--bad)">ссылка отсутствует → Кандидат GC</span>':'')+(o[2]==='gone'?'<br>o‘chirildi':'')+'</div>'; }).join('');
+      hp.innerHTML=Object.keys(s.h).map(function(k){ var o=s.h[k]; return '<div class="m02-ob '+(o[2]||'')+'" style="border-color:'+CL[k]+'"><b style="color:'+CL[k]+'">@'+k+' : Qahramon</b><br>ism = "'+o[0]+'"<br>hp = '+o[1]+(o[2]==='gc'?'<br><span style="color:var(--bad)">нет ссылки → кандидат GC</span>':'')+(o[2]==='gone'?'<br>удалён':'')+'</div>'; }).join('');
       w.querySelector('.m02-out').textContent=s.o?'konsol: '+s.o:'konsol:';
       w.querySelector('.m02-izoh').innerHTML=s.z;
     }
@@ -1031,10 +1031,10 @@ print("Dastur oxiri")
 
   <h3>Испытания: «ловушки» со ссылками</h3>
   <div class="w-trials" data-title="Сначала предположение, потом проверка"><script type="application/json">
-  [{"t":"Две переменные один объект","task":"<pre class=\"code\">Qahramon a = new Qahramon();\na.hp = 100;\nQahramon b = a;\nb.hp = 40;\nSystem.out.println(a.hp);</pre>","predict":{"q":"Что выведется в консоли?","o":["100","40","140","Kompilyatsiya xatosi"],"a":1},"result":"<code>40</code>","why":"<code>b = a</code> havolani nusxaladi. a va b bitta obyektga ko‘rsatadi, shuning uchun b orqali o‘zgarish a orqali ham ko‘rinadi.","more":"Python’da ham xuddi shunday: <code>b = a</code> — nusxa emas. Haqiqiy nusxa uchun yangi obyekt yaratish kerak (7-ma’ruzada «nusxa konstruktori»)."},
-   {"t":"Значения по умолчанию","task":"<pre class=\"code\">class Qahramon { String ism; int hp; boolean uchadi; }\n// main:\nQahramon q = new Qahramon();\nSystem.out.println(q.ism + \" \" + q.hp + \" \" + q.uchadi);</pre>","predict":{"q":"Natija?","o":["null 0 false","  0 false","Ошибка компиляции: значение не указано","undefined 0 false"],"a":0},"result":"<code>null 0 false</code>","why":"Поля <code>new</code> Если вы используете строку, то получаете стандартное значение: string → null, int → 0, boolean → false.","more":"Это невозможно сделать с локальной переменной компилятор выдаст ошибку."},
-   {"t":"== obyektlarni qanday taqqoslaydi?","task":"<pre class=\"code\">Qahramon x = new Qahramon();\nx.ism = \"Aziz\";\nQahramon y = new Qahramon();\ny.ism = \"Aziz\";\nSystem.out.println(x == y);</pre>","predict":{"q":"Natija?","o":["true","false","Aziz","Ошибка"],"a":1},"result":"<code>false</code>","why":"Havola turlarida <code>==</code> «bitta obyektmi?» deb so‘raydi. x va y — ikki alohida obyekt (ichidagi ism bir xil bo‘lsa ham).","more":"Mazmun bo‘yicha taqqoslash uchun <code>equals()</code> metodi yoziladi. Python’da <code>is</code> — havola, <code>==</code> — mazmun (<code>__eq__</code>)."},
-   {"t":"обращение к нулю","task":"<pre class=\"code\">Qahramon q = null;\nSystem.out.println(q.hp);</pre>","predict":{"q":"Nima bo‘ladi?","o":["0","null","Kompilyatsiya xatosi","Во время выполнения задачи NullPointerException"],"a":3},"result":"<code>Exception in thread \"main\" java.lang.NullPointerException: Cannot read field \"hp\" because \"q\" is null</code>","why":"Код компилируется, но при запуске q не указывает на какой-либо объект нет hp для чтения.","more":"Bu batafsil xabar «Helpful NullPointerExceptions» imkoniyati: u Java 14 da paydo bo‘lgan, Java 15 dan boshlab sukut bo‘yicha yoqilgan. Kod <code>-g</code> (debug ma’lumoti) bilan kompilyatsiya qilinmagan bo‘lsa, o‘zgaruvchi nomi o‘rnida <code>\"&lt;local1&gt;\"</code> ko‘rinadi; IntelliJ odatda nomni ko‘rsatadi."}]
+  [{"t":"Две переменные — один объект","task":"<pre class=\"code\">Qahramon a = new Qahramon();\na.hp = 100;\nQahramon b = a;\nb.hp = 40;\nSystem.out.println(a.hp);</pre>","predict":{"q":"Что выведется в консоли?","o":["100","40","140","Ошибка компиляции"],"a":1},"result":"<code>40</code>","why":"<code>b = a</code> копирует ссылку. a и b указывают на один объект, поэтому изменение через b видно и через a.","more":"В Python так же: <code>b = a</code> — не копия. Для настоящей копии нужно создать новый объект («конструктор копирования» в лекции 7)."},
+   {"t":"Значения по умолчанию","task":"<pre class=\"code\">class Qahramon { String ism; int hp; boolean uchadi; }\n// main:\nQahramon q = new Qahramon();\nSystem.out.println(q.ism + \" \" + q.hp + \" \" + q.uchadi);</pre>","predict":{"q":"Natija?","o":["null 0 false","  0 false","Ошибка компиляции: значение не присвоено","undefined 0 false"],"a":0},"result":"<code>null 0 false</code>","why":"При <code>new</code> поля получают значения по умолчанию: String → null, int → 0, boolean → false. При склейке строк null выводится как слово.","more":"С локальной переменной так нельзя — компилятор выдаст ошибку."},
+   {"t":"== obyektlarni qanday taqqoslaydi?","task":"<pre class=\"code\">Qahramon x = new Qahramon();\nx.ism = \"Aziz\";\nQahramon y = new Qahramon();\ny.ism = \"Aziz\";\nSystem.out.println(x == y);</pre>","predict":{"q":"Natija?","o":["true","false","Aziz","Ошибка"],"a":1},"result":"<code>false</code>","why":"Для ссылочных типов <code>==</code> спрашивает «это один объект?». x и y — два разных объекта (хотя имя внутри одинаковое).","more":"Для сравнения по содержимому пишут метод <code>equals()</code>. В Python <code>is</code> — ссылка, <code>==</code> — содержимое (<code>__eq__</code>)."},
+   {"t":"обращение к null","task":"<pre class=\"code\">Qahramon q = null;\nSystem.out.println(q.hp);</pre>","predict":{"q":"Что произойдёт?","o":["0","null","Ошибка компиляции","NullPointerException во время выполнения"],"a":3},"result":"<code>Exception in thread \"main\" java.lang.NullPointerException: Cannot read field \"hp\" because \"q\" is null</code>","why":"Код компилируется, но при выполнении q не указывает ни на какой объект — читать hp неоткуда.","more":"Это подробное сообщение — возможность «Helpful NullPointerExceptions»: она появилась в Java 14 и с Java 15 включена по умолчанию. Если код скомпилирован без <code>-g</code> (отладочной информации), вместо имени переменной будет <code>\"&lt;local1&gt;\"</code>; IntelliJ обычно показывает имя."}]
   </script></div>
 </section>
 
@@ -1101,11 +1101,11 @@ q.holat()
     <div><span class="e">:ik-oyin:</span><b>Память игры</b>Если на объект убитого врага не остаётся ссылок, GC его удаляет — иначе игра начинает тормозить из-за «утечки памяти».</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"<code>Qahramon b = a;</code> yangi Qahramon obyektini yaratadi.","a":false,"e":"Faqat havola nusxalanadi; obyekt bitta."},
-   {"s":"В Java <code>int</code> стандартное значение площади типа 0.","a":true,"e":"Количественные поля 0, булевое false, ссылки null."},
-   {"s":"Java’da obyektni <code>delete q;</code> bilan qo‘lda o‘chirish mumkin.","a":false,"e":"В Java нет оператора delete , память управляется GC."},
-   {"s":"Первый параметр метода в Python обычно <code>self</code> Это будет текущий объект.","a":true,"e":"В Java <code>this</code> масса."},
-   {"s":"статическая область имеет отдельную копию на каждом объекте.","a":false,"e":"static относится к классу и сохраняется в одной копии."}]
+  [{"s":"<code>Qahramon b = a;</code> создаёт новый объект Qahramon.","a":false,"e":"Копируется только ссылка; объект один."},
+   {"s":"В Java значение по умолчанию для поля типа <code>int</code> равно 0.","a":true,"e":"Числовые поля — 0, boolean — false, ссылки — null."},
+   {"s":"В Java объект можно удалить вручную через <code>delete q;</code>.","a":false,"e":"В Java нет оператора delete — памятью управляет GC."},
+   {"s":"В Python первый параметр метода обычно <code>self</code>, и он обозначает текущий объект.","a":true,"e":"Аналог <code>this</code> в Java."},
+   {"s":"У static-поля в каждом объекте отдельная копия.","a":false,"e":"static-поле принадлежит классу и хранится в одной копии."}]
   </script></div>
 </section>
 
@@ -1305,16 +1305,16 @@ print(f"Yuk: {inv.yuk()}/{inv.sigim}")
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 2"><script type="application/json">
-  [{"q":"Какой ответ является правильным отношением между классом и объектом?","o":["Класс шаблон, объект его точная копия","Объект шаблон, класс экземпляр","Это одно и то же","Класс может иметь только один объект"],"a":0,"e":"Вы можете создать любые объекты из одного класса."},
-   {"q":"Каким оператором создается новый объект в Java?","o":["new","create","make","class"],"a":0,"e":"<code>new Qahramon()</code>."},
-   {"q":"<code>String ism;</code> maydonining standart qiymati qanday?","o":["null","\"\" (bo‘sh satr)","0","undefined"],"a":0,"e":"Все типы ссылок, включая String, начинаются с нуля."},
-   {"q":"<pre class=\"code\">Qahramon a = new Qahramon(); a.hp = 10;\nQahramon b = a; b.hp = b.hp * 3;\nSystem.out.println(a.hp);</pre>","o":["30","10","13","Ошибка"],"a":0,"e":"a va b bitta obyekt: 10 × 3 = 30."},
-   {"q":"В какой части памяти объекты находятся в Java?","o":["Uyum (heap)","Faqat stekda","Protsessor registrlarida","Diskda"],"a":0,"e":"<code>new</code> Объекты, созданные с помощью RGB, находятся в куче, а ссылки на них - в локальных переменных стека."},
-   {"q":"Когда Java-объект может быть удален GC?","o":["Когда уже не будет никакой возможности &amp; # 91; достичь Его &amp; # 93;","После каждого вызова метода","При написании программы delete","Через 1 минуту после создания объекта"],"a":0,"e":"GC faqat erishib bo‘lmaydigan obyektlarni yig‘adi; aniq vaqtini JVM belgilaydi."},
-   {"q":"<code>static</code> правильное представление о площади:","o":["Один экземпляр для всех объектов, относящихся к классу","На каждом объекте отдельно","O‘zgartirib bo‘lmaydi","Доступно только в Python"],"a":0,"e":"Например, для подсчета количества созданных объектов."},
-   {"q":"В Python <code>a is b</code> что он исследует?","o":["относятся ли a и b к одному объекту","Qiymatlari tengmi","Одинаковые виды","b a ning merosxo‘rimi"],"a":0,"e":"<code>is</code> — havola (identiklik), <code>==</code> — mazmun bo‘yicha taqqoslash."},
-   {"q":"Java’da <code>Qahramon.davolan(10);</code> (davolan static emas) qanday natija beradi?","o":["Ошибка компиляции: non-static method ... cannot be referenced from a static context","Все герои будут излечены","NullPointerException","10 qaytaradi"],"a":0,"e":"Oddiy metod aniq obyektga chaqiriladi: <code>q.davolan(10)</code>."},
-   {"q":"Какой специальный метод вызывается в Python перед удалением объекта?","o":["__del__","__init__","__str__","finalize"],"a":0,"e":"В Python __del__ вызывается, когда количество ссылок опускается до 0."}]
+  [{"q":"В каком ответе верно описана связь класса и объекта?","o":["Класс — шаблон, объект — его конкретный экземпляр","Объект — шаблон, класс — экземпляр","Это одно и то же","У класса может быть только один объект"],"a":0,"e":"Из одного класса можно создать сколько угодно объектов."},
+   {"q":"Каким оператором создаётся новый объект в Java?","o":["new","create","make","class"],"a":0,"e":"<code>new Qahramon()</code>."},
+   {"q":"Какое значение по умолчанию у поля <code>String ism;</code>?","o":["null","\"\" (пустая строка)","0","undefined"],"a":0,"e":"Все ссылочные типы, в том числе String, изначально равны null."},
+   {"q":"<pre class=\"code\">Qahramon a = new Qahramon(); a.hp = 10;\nQahramon b = a; b.hp = b.hp * 3;\nSystem.out.println(a.hp);</pre>","o":["30","10","13","Ошибка"],"a":0,"e":"a и b — один объект: 10 × 3 = 30."},
+   {"q":"В какой части памяти размещаются объекты в Java?","o":["Куча (heap)","Только в стеке","В регистрах процессора","На диске"],"a":0,"e":"Объекты, созданные через <code>new</code>, лежат в куче, а ссылки на них — в локальных переменных в стеке."},
+   {"q":"Когда объект Java может быть удалён сборщиком мусора?","o":["Когда на него не осталось ссылок (он стал недостижимым)","После каждого вызова метода","Когда программист пишет delete","Через 1 минуту после создания объекта"],"a":0,"e":"GC собирает только недостижимые объекты; точный момент определяет JVM."},
+   {"q":"Верное утверждение о поле <code>static</code>:","o":["Принадлежит классу, одна копия на все объекты","Своё в каждом объекте","Его нельзя изменить","Есть только в Python"],"a":0,"e":"Например, для подсчёта числа созданных объектов."},
+   {"q":"Что проверяет <code>a is b</code> в Python?","o":["Указывают ли a и b на один объект","Равны ли их значения","Одинаковы ли их типы","Является ли b наследником a"],"a":0,"e":"<code>is</code> — сравнение ссылок (идентичность), <code>==</code> — по содержимому."},
+   {"q":"Какой результат даст <code>Qahramon.davolan(10);</code> в Java (davolan не static)?","o":["Ошибка компиляции: non-static method … cannot be referenced from a static context","Все герои лечатся","NullPointerException","Возвращает 10"],"a":0,"e":"Обычный метод вызывается у конкретного объекта: <code>q.davolan(10)</code>."},
+   {"q":"Какой специальный метод вызывается в Python перед удалением объекта?","o":["__del__","__init__","__str__","finalize"],"a":0,"e":"В CPython метод __del__ вызывается, когда счётчик ссылок падает до 0."}]
   </script></div>
 </section>
 
@@ -1343,7 +1343,7 @@ print(f"Yuk: {inv.yuk()}/{inv.sigim}")
     <li>Напишите тот же класс на Java (на своём компьютере или в онлайн-компиляторе) и составьте таблицу сравнения с Python: объявление атрибутов, self/this, конструктор, типы, static.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Telegram: Xabar (matn, yuboruvchi, vaqt, o‘qildimi) — tahrirla(), oqildi(), qisqa_korinish().","Uzum: Mahsulot (nom, narx, ombordagi_soni, reyting) — chegirma(foiz), sotish(n), mavjudmi().","Kutubxona: Kitob (nom, muallif, yil, berilganmi) — berish(), qaytarish(), yoshi().","Andijon avtobusi: Avtobus (raqam, yonalish, joylar, yolovchilar) — chiqish(n), tushish(n), bosh_joy().","Futbol: Futbolchi (ism, raqam, pozitsiya, gollar) — gol_ur(), tanishtir(), samaradorlik(oyinlar).","Kontaktlar: Kontakt (ism, telefon, email, sevimlimi) — tahrirla(), sevimli_qil(), vizitka().","Bank: Karta (egasi, raqam, balans, bloklanganmi) — toldir(), tola(), bloklash().","Dekanat: Talaba (ism, guruh, ballar, kurs) — baho_qosh(), ortacha(), stipendiyami().","Kinoteatr: Film (nom, janr, davomiylik, reyting) — baholash(), tavsif(), uzunmi().","Kafe: Taom (nom, narx, kaloriya, mavjudmi) — narx_ozgartir(), tugadi(), menyu_qatori().","Metro: Bekat (nom, liniya, yolovchilar, ochiqmi) — kirish(), chiqish(), holat().","Smartfon: Telefon (model, batareya, xotira, yoqilganmi) — zaryadla(), ilova_ornat(hajm), holat()."]
+  ["Telegram: Xabar (matn, yuboruvchi, vaqt, o‘qildimi) — tahrirla(), oqildi(), qisqa_korinish().","Uzum: Mahsulot (nom, narx, ombordagi_soni, reyting) — chegirma(foiz), sotish(n), mavjudmi().","Библиотека: Kitob (nom, muallif, yil, berilganmi) — berish(), qaytarish(), yoshi().","Андижанский автобус: Avtobus (raqam, yonalish, joylar, yolovchilar) — chiqish(n), tushish(n), bosh_joy().","Футбол: Futbolchi (ism, raqam, pozitsiya, gollar) — gol_ur(), tanishtir(), samaradorlik(oyinlar).","Контакты: Kontakt (ism, telefon, email, sevimlimi) — tahrirla(), sevimli_qil(), vizitka().","Bank: Karta (egasi, raqam, balans, bloklanganmi) — toldir(), tola(), bloklash().","Деканат: Talaba (ism, guruh, ballar, kurs) — baho_qosh(), ortacha(), stipendiyami().","Кинотеатр: Film (nom, janr, davomiylik, reyting) — baholash(), tavsif(), uzunmi().","Кафе: Taom (nom, narx, kaloriya, mavjudmi) — narx_ozgartir(), tugadi(), menyu_qatori().","Метро: Bekat (nom, liniya, yolovchilar, ochiqmi) — kirish(), chiqish(), holat().","Smartfon: Telefon (model, batareya, xotira, yoqilganmi) — zaryadla(), ilova_ornat(hajm), holat()."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1706,7 +1706,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

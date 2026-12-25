@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/13_GUI_dasturlash_asoslari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/13_GUI_dasturlash_asoslari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/13_GUI_dasturlash_asoslari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/13_GUI_dasturlash_asoslari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/13_GUI_dasturlash_asoslari.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "oyd", "title": "GUI 编程基础", "lead": "控制台程序从上到下执行然后结束。而Telegram、Payme或游戏窗口则在<b>等待</b>：你不按按钮，它什么也不做。本课中你将通过Java Swing/JavaFX示例学习图形界面（GUI）如何由<b>对象树</b>构成，以及<b>事件驱动</b>的编程模型——事件源、事件对象、监听器和事件循环——如何工作，然后在浏览器中用Python尝试同样的思想。", "duration": "2 个学时（80 分钟）", "goals": ["将 GUI 应用解释为由组件和容器组成的对象树", "区分Swing和JavaFX的主要类（JFrame、JPanel、JButton；Stage、Scene、Node）", "使用布局管理器（BorderLayout、FlowLayout、GridLayout）设计窗口", "解释“事件源 → 事件对象 → 监听器”链条及其与 Observer 模式的联系", "分别用匿名类、lambda 和方法引用编写 ActionListener", "阐明事件循环和 EDT 规则（不在 UI 线程中执行耗时任务）的依据", "用 Python 独立编写监听器注册表并进行测试"], "plan": ["讲解创建面向对象界面的原则", "学习事件驱动编程模型"], "file": "13_GUI_dasturlash_asoslari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "oyd", "title": "GUI 编程基础", "lead": "控制台程序从上到下执行然后结束。而Telegram、Payme或游戏窗口则在<b>等待</b>：你不按按钮，它什么也不做。本课中你将通过Java Swing/JavaFX示例学习图形界面（GUI）如何由<b>对象树</b>构成，以及<b>事件驱动</b>的编程模型——事件源、事件对象、监听器和事件循环——如何工作，然后在浏览器中用Python尝试同样的思想。", "duration": "2课时（80分钟）", "goals": ["将 GUI 应用解释为由组件和容器组成的对象树", "区分Swing和JavaFX的主要类（JFrame、JPanel、JButton；Stage、Scene、Node）", "使用布局管理器（BorderLayout、FlowLayout、GridLayout）设计窗口", "解释“事件源 → 事件对象 → 监听器”链条及其与 Observer 模式的联系", "分别用匿名类、lambda 和方法引用编写 ActionListener", "阐明事件循环和 EDT 规则（不在 UI 线程中执行耗时任务）的依据", "用 Python 独立编写监听器注册表并进行测试"], "plan": ["讲解创建面向对象界面的原则", "学习事件驱动编程模型"], "file": "13_GUI_dasturlash_asoslari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -715,16 +715,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"GUI（Graphical User Interface，图形用户界面）","d":"图形用户界面：通过窗口，按，菜单和文本字段与应用程序进行交互."},
-   {"t":"组件 （component， widget）","d":"一个接口元素对象： <code>JButton</code>, <code>JLabel</code>, <code>JTextField</code>. 每一个都是类的副本."},
-   {"t":"Konteyner (container)","d":"Ichiga boshqa komponentlarni joylaydigan komponent: <code>JFrame</code>, <code>JPanel</code>; JavaFX’da <code>VBox</code>, <code>HBox</code>, <code>GridPane</code>."},
-   {"t":"配置管理器","d":"自动计算容器内组件尺寸和位置的对象： <code>BorderLayout</code>, <code>FlowLayout</code>, <code>GridLayout</code>."},
-   {"t":"Hodisa (event)","d":"用户或系统操作的消息对象：按，键盘点击，窗口关闭. 在Java中 <code>ActionEvent</code>, <code>MouseEvent</code>, <code>KeyEvent</code>."},
-   {"t":"事件源","d":"Hodisani yuzaga keltiradigan obyekt — masalan, bosilgan <code>JButton</code>. <code>e.getSource()</code> uni qaytaradi."},
-   {"t":"听众 （收听者，处理器）","d":"Hodisaga javob beruvchi obyekt. Maxsus interfeysni amalga oshiradi: <code>ActionListener</code> → <code>actionPerformed(ActionEvent e)</code>."},
-   {"t":"事件循环","d":"无限循环，一个接一个的事件发生，然后呼唤相关听众.在Swing中，这是EDT所做的."},
-   {"t":"事件发送线程","d":"Swing 的唯一 UI 流是所有画作和听众都在这个流中运行.如果你让它工作太长时间，窗口就会消失."},
-   {"t":"MVC (Model–View–Controller)","d":"这是一个架构模式，它将数据与逻辑 （Model），视图 （View） 和用户操作控制器分开."}
+   {"t":"GUI（Graphical User Interface）","d":"图形用户界面：通过窗口、按钮、菜单、文本框与程序交互。"},
+   {"t":"组件（component、widget）","d":"界面中的单个元素对象：<code>JButton</code>、<code>JLabel</code>、<code>JTextField</code>。每个都是某个类的实例。"},
+   {"t":"Konteyner (container)","d":"可以容纳其他组件的组件：<code>JFrame</code>、<code>JPanel</code>；JavaFX 中是 <code>VBox</code>、<code>HBox</code>、<code>GridPane</code>。"},
+   {"t":"布局管理器（layout manager）","d":"自动计算容器内组件大小和位置的对象：<code>BorderLayout</code>、<code>FlowLayout</code>、<code>GridLayout</code>。"},
+   {"t":"事件（event）","d":"表示用户或系统操作的消息对象：按钮被点击、按键被按下、窗口被关闭。Java 中有 <code>ActionEvent</code>、<code>MouseEvent</code>、<code>KeyEvent</code>。"},
+   {"t":"事件源（event source）","d":"产生事件的对象，例如被点击的 <code>JButton</code>。<code>e.getSource()</code> 返回它。"},
+   {"t":"监听器（listener、handler）","d":"响应事件的对象。它实现专门的接口：<code>ActionListener</code> → <code>actionPerformed(ActionEvent e)</code>。"},
+   {"t":"事件循环（event loop）","d":"从事件队列中逐个取出事件并调用相应监听器的无限循环。Swing 中由 EDT 执行。"},
+   {"t":"EDT（Event Dispatch Thread）","d":"Swing 唯一的 UI 线程：所有绘制和监听器都在这里运行。若用耗时任务占住它，窗口就会“卡死”。"},
+   {"t":"MVC (Model–View–Controller)","d":"把数据与逻辑（Model）、显示（View）和用户操作控制者（Controller）分开的架构模式。"}
   ]
   </script></div>
 </section>
@@ -829,7 +829,7 @@ C:\oyd&gt; java QahramonOynasi
   (function(){
     var w=document.getElementById('m13-w1'); if(!w) return;
     var inp=w.querySelector('.m13-in'), out=w.querySelector('.m13-out'), t=document.querySelector('.m13-term');
-    function bos(){ var s=inp.value.trim(); out.textContent = s ? 'Salom, '+s+'! Daraja: 1' : 'Ism bo‘sh!'; t.textContent += 'Tugma bosildi: '+s+'\n'; }
+    function bos(){ var s=inp.value.trim(); out.textContent = s ? 'Salom, '+s+'! Daraja: 1' : '姓名为空！'; t.textContent += '按下的按钮： '+s+'\n'; }
     w.querySelector('.m13-go').addEventListener('click', bos);
   })();
   </script>
@@ -862,8 +862,8 @@ C:\oyd&gt; java QahramonOynasi
   (function(){
     var w=document.getElementById('m13-lay'); if(!w) return;
     var st=w.querySelector('.m13-st'), sel=w.querySelector('.m13-ls'), rg=w.querySelector('.m13-lw');
-    var nom=['Menyu','Inventar','Xarita','Chat','O‘yin maydoni'], hud=['n','w','e','s','c'], hj=['NORTH','WEST','EAST','SOUTH','CENTER'];
-    var izoh={border:'CENTER qolgan barcha joyni egallaydi; kenglikni o‘zgartirsangiz faqat markaz kengayadi.',flow:'如果太空了，按会移到下一行. 尝试将宽度降低200px.',grid:'Barcha kataklar bir xil o‘lchamda; oyna kengaysa hammasi teng cho‘ziladi.',box:'每个组件都在一个列上，每个组件都有其特有的尺寸.'};
+    var nom=['菜单','Inventar','路线图','Chat','游戏区域'], hud=['n','w','e','s','c'], hj=['NORTH','WEST','EAST','SOUTH','CENTER'];
+    var izoh={border:'CENTER 占据剩余的全部空间；改变宽度时只有中间部分扩展。',flow:'空间不够时，按钮会“流”到下一行——试着把宽度缩小到 200 px。',grid:'所有格子大小相同；窗口变宽时它们均匀拉伸。',box:'组件排成一列，各自保持“首选”大小。'};
     function chiz(){
       var v=sel.value; st.className='m13-stage m13-st '+v; st.style.width=rg.value+'px'; w.querySelector('.m13-lwv').textContent=rg.value+' px';
       st.innerHTML=''; nom.forEach(function(n,i){ var d=document.createElement('div'); d.className='b'; d.textContent=n; if(v==='border'){ d.style.gridArea=hud[i]; if(i===4){d.style.display='flex';d.style.alignItems='center';d.style.justifyContent='center';} } st.appendChild(d); });
@@ -994,11 +994,11 @@ oyna.mainloop()                    # hodisa sikli shu yerda boshlanadi
   </script></div>
 
   <div class="w-tf" data-title="快速检测：主题 13.1"><script type="application/json">
-  [{"s":"<code>JPanel</code> 没有其他 <code>JPanel</code> 现在我们可以把它放到","a":true,"e":"容器也是一个组件，所以它可以被放置在内部."},
-   {"s":"<code>setVisible(true)</code> chaqirilmasa ham oyna ekranda ko‘rinadi.","a":false,"e":"默认创建一个 JFrame 的隐形模式."},
-   {"s":"替换位置管理器 策略示例.","a":true,"e":"容器是不变的，而配置算法则是一个可更换的对象."},
-   {"s":"在JavaFX中打开窗口 <code>Scene</code>，其内含量为 <code>Stage</code> 这里是我的家.","a":false,"e":"相反，Stage是窗口，Scene是内容，Node是每个元素."},
-   {"s":"<code>JButton</code> <code>setEnabled()</code> metodini ota-sinfdan meros oladi.","a":true,"e":"U <code>java.awt.Component</code> da e’lon qilingan va <code>JComponent</code> da qayta yozilgan."}]
+  [{"s":"可以在 <code>JPanel</code> 中放入另一个 <code>JPanel</code>。","a":true,"e":"容器本身也是组件（Composite 模式），因此可以嵌套。"},
+   {"s":"即使不调用 <code>setVisible(true)</code>，窗口也会显示在屏幕上。","a":false,"e":"JFrame 默认创建为不可见状态。"},
+   {"s":"更换布局管理器是 Strategy 模式的一个例子。","a":true,"e":"容器不变，布局算法则是可替换的对象。"},
+   {"s":"在 JavaFX 中窗口叫 <code>Scene</code>，其中的内容叫 <code>Stage</code>。","a":false,"e":"恰好相反：Stage 是窗口，Scene 是内容，Node 是每个元素。"},
+   {"s":"<code>JButton</code> 从父类继承 <code>setEnabled()</code> 方法。","a":true,"e":"它在 <code>java.awt.Component</code> 中声明，并在 <code>JComponent</code> 中重写。"}]
   </script></div>
 </section>
 
@@ -1158,7 +1158,7 @@ q.xp_qosh(250)
         </div>
       </div>
       <div class="col"><h5>事件队列</h5><div class="m13-q"></div><h5 style="margin-top:10px">后台线程</h5><div class="m13-bg" style="font:12px var(--f-mono);color:var(--text-2)">空</div></div>
-      <div class="col"><h5>EDT</h5><div class="edt m13-cur">kutmoqda…</div><div class="bar"><i class="m13-pr"></i></div>
+      <div class="col"><h5>EDT</h5><div class="edt m13-cur">等待中……</div><div class="bar"><i class="m13-pr"></i></div>
         <div class="ui"><div class="spin m13-spin"></div><span class="m13-fps">窗口正在绘制：0 帧</span></div>
         <h5 style="margin-top:10px">监听器日志</h5><div class="log m13-log"></div></div>
     </div>
@@ -1168,25 +1168,25 @@ q.xp_qosh(250)
   (function(){
     var w=document.getElementById('m13-loop'); if(!w) return;
     var q=[], cur=null, ang=0, kadr=0, fon=null, sw=w.querySelector('.m13-sw');
-    var D={click:{n:'ActionEvent(Hujum)',t:500,l:'HujumListener.actionPerformed → HP: dushman −15'},key:{n:'KeyEvent(ENTER)',t:400,l:'KeyAdapter.keyPressed → chat xabari yuborildi'},timer:{n:'ActionEvent(Timer)',t:300,l:'定时器 → 在此+5恢复'},og:{n:'ActionEvent(Yuklash)',t:3000,l:'上传Listener → 读取文件的3秒 （EDT是忙！）'},done:{n:'done()',t:300,l:'SwingWorker.done() → «Yuklandi» yozuvi ko‘rsatildi'},paint:{n:'PaintEvent',t:60,l:''}};
+    var D={click:{n:'ActionEvent(Hujum)',t:500,l:'HujumListener.actionPerformed → HP: dushman −15'},key:{n:'KeyEvent(ENTER)',t:400,l:'KeyAdapter.keyPressed → chat xabari yuborildi'},timer:{n:'ActionEvent(Timer)',t:300,l:'Timer → 法力值恢复 +5'},og:{n:'ActionEvent(Yuklash)',t:3000,l:'YuklashListener → 读取文件 3 秒（EDT 被占用了！）'},done:{n:'done()',t:300,l:'SwingWorker.done() → 显示了“已加载”标签'},paint:{n:'PaintEvent',t:60,l:''}};
     function log(s){ var L=w.querySelector('.m13-log'); L.textContent=s+'\n'+L.textContent; }
-    function qChiz(){ w.querySelector('.m13-q').innerHTML = q.length? q.map(function(e){return '<span class="ev'+(e==='og'?' og':e==='done'?' fon':'')+'">'+D[e].n+'</span>';}).join('') : '<span style="color:var(--muted);font-size:.85rem">bo‘sh</span>'; }
+    function qChiz(){ w.querySelector('.m13-q').innerHTML = q.length? q.map(function(e){return '<span class="ev'+(e==='og'?' og':e==='done'?' fon':'')+'">'+D[e].n+'</span>';}).join('') : '<span style="color:var(--muted);font-size:.85rem">空</span>'; }
     w.querySelectorAll('[data-e]').forEach(function(b){ b.addEventListener('click',function(){
       var e=b.getAttribute('data-e');
       if(e==='tozala'){ q=[]; w.querySelector('.m13-log').textContent=''; kadr=0; qChiz(); return; }
-      if(e==='og' && sw.checked){ q.push('click_sw'); D.click_sw={n:'ActionEvent(Yuklash)',t:150,l:'YuklashListener → SwingWorker.execute() (EDT darhol bo‘shadi)'}; }
+      if(e==='og' && sw.checked){ q.push('click_sw'); D.click_sw={n:'ActionEvent(Yuklash)',t:150,l:'YuklashListener → SwingWorker.execute()（EDT 立即空闲）'}; }
       else q.push(e);
       qChiz();
     });});
     setInterval(function(){
       if(cur){ cur.qoldi-=100; w.querySelector('.m13-pr').style.width=Math.min(100,100*(1-cur.qoldi/cur.t))+'%';
-        if(cur.qoldi<=0){ log(D[cur.e].l); if(cur.e==='click_sw'){ fon=3000; } cur=null; w.querySelector('.m13-cur').textContent='kutmoqda…'; w.querySelector('.m13-pr').style.width='0'; }
-      } else if(q.length){ var e=q.shift(); cur={e:e,t:D[e].t,qoldi:D[e].t}; w.querySelector('.m13-cur').textContent='bajarilmoqda: '+D[e].n; qChiz(); }
+        if(cur.qoldi<=0){ log(D[cur.e].l); if(cur.e==='click_sw'){ fon=3000; } cur=null; w.querySelector('.m13-cur').textContent='等待中……'; w.querySelector('.m13-pr').style.width='0'; }
+      } else if(q.length){ var e=q.shift(); cur={e:e,t:D[e].t,qoldi:D[e].t}; w.querySelector('.m13-cur').textContent='正在执行： '+D[e].n; qChiz(); }
       if(fon!==null){ fon-=100; w.querySelector('.m13-bg').textContent='doInBackground(): '+Math.max(0,(fon/1000)).toFixed(1)+' s qoldi'; if(fon<=0){ fon=null; w.querySelector('.m13-bg').textContent='空'; q.push('done'); qChiz(); } }
       var band = cur && cur.t>=3000;
       var sp=w.querySelector('.m13-spin');
-      if(!band){ ang=(ang+36)%360; kadr++; sp.className='spin m13-spin'; w.querySelector('.m13-fps').textContent='Oyna chizilmoqda: '+kadr+' kadr'; }
-      else { sp.className='旋转m13-旋转冷'; w.querySelector('.m13-fps').textContent='窗口没有响应'; }
+      if(!band){ ang=(ang+36)%360; kadr++; sp.className='spin m13-spin'; w.querySelector('.m13-fps').textContent='窗口正在绘制： '+kadr+' kadr'; }
+      else { sp.className='spin m13-spin frozen'; w.querySelector('.m13-fps').textContent='窗口无响应（Not responding）'; }
       sp.style.transform='rotate('+ang+'deg)';
     },100);
     qChiz();
@@ -1359,7 +1359,7 @@ sikl.run()
   </div>
 
   <div class="w-match" data-title="事件与它的监听器"><script type="application/json">
-  [["Tugma bosildi","<code>ActionListener.actionPerformed</code>"],["鼠标移动到面板上","<code>MouseListener.mouseEntered</code>"],["Klavish bosildi","<code>KeyListener.keyPressed</code>"],["Oyna yopilmoqda","<code>WindowListener.windowClosing</code>"],["已更改了选框符号","<code>ItemListener.itemStateChanged</code>"]]
+  [["按钮被按下","<code>ActionListener.actionPerformed</code>"],["鼠标移入面板","<code>MouseListener.mouseEntered</code>"],["按下了按键","<code>KeyListener.keyPressed</code>"],["窗口正在关闭","<code>WindowListener.windowClosing</code>"],["复选框状态已改变","<code>ItemListener.itemStateChanged</code>"]]
   </script></div>
 </section>
 
@@ -1439,27 +1439,27 @@ print("Jami:", jami)
     <div><span class="e">:ik-oyin:</span><b>游戏</b>游戏循环也是事件循环：每一帧读取输入事件、更新状态、绘制屏幕。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"GUI dasturda <code>main()</code> metodi tugashi bilan dastur ham tugaydi.","a":false,"e":"<code>main()</code> oynani ko‘rsatib tugaydi, dastur esa EDT hodisa siklida yashashda davom etadi."},
-   {"s":"一个按多个 <code>ActionListener</code> 我们可以加上.","a":true,"e":"源保存了听众列表并调用了所有人."},
-   {"s":"<code>MouseAdapter</code> 是使用空体实践所有MouseListener方法的类.","a":true,"e":"所以它继承了这个方法，只会覆盖你想要的方法."},
-   {"s":"在听者面前，十秒钟的计算不会影响镜头.","a":false,"e":"听者在电脑上工作：窗户没有画出来，也没有回应10秒."},
-   {"s":"事件模型是观察者样本的实用版本.","a":true,"e":"来源  主题，听众 观察者 <code>addActionListener</code> 附上"}]
+  [{"s":"GUI 程序中，<code>main()</code> 方法一结束程序就结束。","a":false,"e":"<code>main()</code> 显示窗口后结束，程序则在 EDT 事件循环中继续运行。"},
+   {"s":"一个按钮可以添加多个 <code>ActionListener</code>。","a":true,"e":"事件源保存监听器列表并逐一调用。"},
+   {"s":"<code>MouseAdapter</code> 是用空方法体实现了 MouseListener 全部方法的类。","a":true,"e":"因此只需继承它，重写需要的方法即可。"},
+   {"s":"在监听器中做 10 秒的计算不会影响窗口。","a":false,"e":"监听器在 EDT 上运行：这 10 秒内窗口不重绘也不响应。"},
+   {"s":"事件模型是 Observer 模式的实际应用。","a":true,"e":"事件源是 Subject，监听器是 Observer，<code>addActionListener</code> 就是 attach。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 13 结业测试"><script type="application/json">
-  [{"q":"创建和更改所有在swing中的组件需要在哪个流中进行？","o":["事件发送线程 （EDT）","main oqimida","在任意背景流中","在 Garbage Collector 流中"],"a":0,"e":"不安全的Swing流  UI仅在EDT中进行更改."},
-   {"q":"<code>ActionListener</code> 接口上有多少抽象方法？","o":["1 ta — actionPerformed","2 ta","5 ta","没有"],"a":0,"e":"所以它是用函数式接口和lambda编写的."},
-   {"q":"在BorderLayout中，当窗口扩展时，哪个区域会占据额外的空间？","o":["CENTER","NORTH","EAST","Hammasi teng"],"a":0,"e":"边缘地区保持优势规模，而CENTER则占据了剩下的空间."},
-   {"q":"组件的内部布局 （面板中的面板） 是根据哪个设计模式？","o":["Composite","Singleton","Factory Method","Adapter"],"a":0,"e":"容器也是一个组件部分整个树."},
-   {"q":"在JavaFX中，窗口的类是什么？","o":["Stage","Scene","Node","Pane"],"a":0,"e":"阶段是窗口，场景是内容，节点是元素."},
-   {"q":"<code>e.getSource()</code> nimani qaytaradi?","o":["导致事件的对象","Tinglovchi obyektni","Hodisa vaqtini","Oynani"],"a":0,"e":"例如，JButton可以让一个听众使用多个按."},
-   {"q":"听众需要上传一个5秒长的文件.","o":["SwingWorker.doInBackground() da yuklash","Thread.sleep(5000) qo‘shish","在 actionPerformed 中留下上传","关闭并重新打开窗口"],"a":0,"e":"Og‘ir ish fon oqimida, natija done() orqali EDT’ga qaytariladi."},
-   {"q":"在摇摆中 <code>MouseListener</code>只有在 <code>mouseClicked</code> 如果需要，最便捷的方法是什么？","o":["仅重置 mouseClicked，继承了 MouseAdapter","不需要将所有 5 个方法写成空白，界面本身是空的","ActionListener ishlatish","KeyAdapter ishlatish"],"a":0,"e":"这就是为什么我们有自适应式课堂."},
-   {"q":"<code>setDefaultCloseOperation</code> 如果窗户关闭了，会发生什么？","o":["隐藏窗口，保持 JVM 的运行","应用程序错误关闭","Oyna yopilmaydi","计算机会重启"],"a":0,"e":"静默的时间是什么？"},
-   {"q":"在MVC中，它可以接受按的点击并改变模型？","o":["Controller","View","Model","Repository"],"a":0,"e":"控制器接收输入，模型保存状态，显示视图."}]
+  [{"q":"所有 Swing 组件应在哪个线程上创建和修改？","o":["Event Dispatch Thread（EDT）","main oqimida","任意后台线程","Garbage Collector 线程"],"a":0,"e":"Swing 不是线程安全的——UI 只能在 EDT 上修改。"},
+   {"q":"<code>ActionListener</code> 接口有几个抽象方法？","o":["1 个——actionPerformed","2 ta","5 ta","一个也没有"],"a":0,"e":"因此它是函数式接口，可以用 lambda 编写。"},
+   {"q":"窗口变宽时，BorderLayout 的哪个区域占据多出的空间？","o":["CENTER","NORTH","EAST","全部相同"],"a":0,"e":"边缘区域保持首选大小，CENTER 占据其余空间。"},
+   {"q":"组件的嵌套（面板套面板）符合哪种设计模式？","o":["Composite","Singleton","Factory Method","Adapter"],"a":0,"e":"容器本身也是组件——即部分与整体构成的树。"},
+   {"q":"JavaFX 中窗口本身由哪个类表示？","o":["Stage","Scene","Node","Pane"],"a":0,"e":"Stage 是窗口，Scene 是内容，Node 是元素。"},
+   {"q":"<code>e.getSource()</code> 返回什么？","o":["产生事件的对象","监听器对象","事件时间","窗口"],"a":0,"e":"例如被点击的 JButton——这样一个监听器就能服务多个按钮。"},
+   {"q":"监听器中需要加载文件 5 秒。正确的做法是什么？","o":["SwingWorker.doInBackground() da yuklash","添加 Thread.sleep(5000)","把加载留在 actionPerformed 里","关闭窗口再重新打开"],"a":0,"e":"耗时工作放在后台线程，结果通过 done() 返回 EDT。"},
+   {"q":"在 Swing 中，如果只需要 <code>MouseListener</code> 的 <code>mouseClicked</code> 方法，最方便的做法是什么？","o":["继承 MouseAdapter，只重写 mouseClicked","不必把 5 个方法都写成空的——接口本身就是空的","使用 ActionListener","使用 KeyAdapter"],"a":0,"e":"适配器类正是为此而存在的。"},
+   {"q":"如果没有调用 <code>setDefaultCloseOperation</code>，关闭窗口时会怎样？","o":["窗口被隐藏，JVM 继续运行","程序出错终止","窗口无法关闭","计算机会重启"],"a":0,"e":"默认值是 HIDE_ON_CLOSE。"},
+   {"q":"MVC 中接收按钮点击并修改模型的是哪一部分？","o":["Controller","View","模型","Repository"],"a":0,"e":"Controller 接收输入，Model 保存状态，View 负责显示。"}]
   </script></div>
 </section>
 
@@ -1483,7 +1483,7 @@ print("Jami:", jami)
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“GUI 编程项目”</b>（4 学时）。按照你的题目编号，用 Java Swing（或 JavaFX）制作一个小型窗口应用。要求：至少 2 个容器和 1 个布局管理器，至少 3 个监听器（其中一个用 lambda，一个用方法引用），逻辑放在单独的模型类中，对输入进行校验（值为空或错误时用 <code>JOptionPane</code> 弹出提示）。报告中应包含：窗口截图、组件树示意图和代码。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["奖学金计算器：输入平均成绩和每月的奖学金，并计算额外费用.","货币换器：金额，货币 （JComboBox：美元，欧元，卢布） 和结果标签.","创建英雄的形式：名字，类 （战士/魔术师/弓箭手JRadioButton），力量/能力点的分配.","咖啡订单：自动更新餐点清单 （JCheckBox） 和总价格","Taymer-pomodoro: 25 daqiqalik hisoblagich (javax.swing.Timer), Start/Pauza/Qayta.","学生的过程：输入名字并添加到JList，删除选项","BMI计算器：身高和体重，结果类别以彩色标签显示.","移动收费选择器：GB，分钟和短信滑块 （JSlider） 月价.","词汇训练：显示英语单词，输入翻译，计算分数.","停车场的计时器：入出时间，收费.","地铁票价：乘客类型和次数，每月的费用.","游戏XO： 3×3 GridLayout，确定一个赢家."]
+  ["奖学金计算器：输入平均成绩和月奖学金，计算附加百分比。","货币兑换器：金额、币种（JComboBox：USD、EUR、RUB）和结果标签。","角色创建表单：名字、职业（战士/法师/弓箭手——JRadioButton）、分配力量/敏捷点数。","咖啡馆点单：菜品列表（JCheckBox），总价自动更新。","番茄钟：25 分钟计时器（javax.swing.Timer），开始/暂停/重置。","学生考勤：输入姓名添加到列表（JList），删除选中项。","BMI 计算器：身高和体重，结果分类用彩色标签显示。","手机套餐选择器：流量、分钟和短信滑块（JSlider）——显示月费。","单词训练器：显示英语单词，输入翻译，计算得分。","停车计费器：入场和出场时间、应付金额。","地铁车费：乘客类型和乘车次数，每月支出。","井字棋游戏：3×3 GridLayout，判断胜者。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1681,7 +1681,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1695,7 +1695,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1827,7 +1827,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

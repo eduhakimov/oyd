@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Interfeys (interface)","d":"Sinf bajarishi kerak bo‘lgan metodlar ro‘yxati — shartnoma. <code>interface Uchuvchi { void uch(); }</code>. Undan obyekt yaratib bo‘lmaydi."},
-   {"t":"implements","d":"A class represents the implementation of an interface: <code>class Ajdar implements Uchuvchi, Suzuvchi</code>. Multiple interfaces with a comma."},
-   {"t":"Abstrakt metod","d":"A method without a body. silent in the interface <code>public abstract</code>. The class that implements it <code>public</code> I have to write it down."},
-   {"t":"default metod","d":"Java 8+: a physical method in the interface that is inherited or overridden by implementing classes."},
-   {"t":"static metod","d":"Java 8+: interfeysga tegishli yordamchi metod, interfeys nomi orqali chaqiriladi: <code>TolovTizimi.tanla(\"naqd\")</code>."},
-   {"t":"Interfeys konstantasi","d":"Interfeysdagi maydon har doim <code>public static final</code>: <code>int MAX_BALANDLIK = 10_000;</code>"},
-   {"t":"Comparable&lt;T&gt;","d":"Standart interfeys: <code>int compareTo(T b)</code> — manfiy, 0 yoki musbat. Uni amalga oshirgan sinf obyektlari <code>Collections.sort</code> bilan saralanadi."},
-   {"t":"ABC (Python)","d":"<code>abc.ABC</code> va <code>@abstractmethod</code> — Python’dagi interfeys muqobili. Abstrakt metodi qolgan sinfdan obyekt yaratilsa — TypeError."}
+   {"t":"Interfeys (interface)","d":"A list of methods a class must implement — a contract. <code>interface Uchuvchi { void uch(); }</code>. No object can be created from it."},
+   {"t":"implements","d":"Indicates that a class implements an interface: <code>class Ajdar implements Uchuvchi, Suzuvchi</code>. Several interfaces are separated by commas."},
+   {"t":"Abstrakt metod","d":"A method without a body. In an interface it is <code>public abstract</code> by default. The implementing class must write it as <code>public</code>."},
+   {"t":"default metod","d":"Java 8+: a method with a body in an interface. Implementing classes inherit it or rewrite (override) it."},
+   {"t":"static metod","d":"Java 8+: a helper method belonging to the interface, called through the interface name: <code>TolovTizimi.tanla(\"naqd\")</code>."},
+   {"t":"Interface constant","d":"A field in an interface is always <code>public static final</code>: <code>int MAX_BALANDLIK = 10_000;</code>"},
+   {"t":"Comparable&lt;T&gt;","d":"A standard interface: <code>int compareTo(T b)</code> — negative, 0 or positive. Objects of a class implementing it can be sorted with <code>Collections.sort</code>."},
+   {"t":"ABC (Python)","d":"<code>abc.ABC</code> and <code>@abstractmethod</code> are Python’s alternative to interfaces. Creating an object of a class with unimplemented abstract methods raises TypeError."}
   ]
   </script></div>
 </section>
@@ -733,10 +733,10 @@ code{color:var(--accent)}
     <tr><td>Meaning</td><td>“What it can do” — a capability</td><td>“What it is” — a common ancestor</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"Interfeysdagi <code>void uch();</code> sukut bo‘yicha <code>public abstract</code>.","a":true,"e":"Shuning uchun sinfda uni <code>public void uch()</code> deb yozish shart."},
-   {"s":"<code>new Uchuvchi()</code> bilan interfeys obyektini yaratish mumkin.","a":false,"e":"Interfeys abstrakt: «Uchuvchi is abstract; cannot be instantiated». (Anonim sinf yoki lambda esa mumkin.)"},
-   {"s":"No class <code>extends</code>, as well as several <code>implements</code> He can do it.","a":true,"e":"For example: <code>class Ajdar extends Mavjudot implements Uchuvchi, Suzuvchi</code>."},
-   {"s":"Interfeysdagi <code>int MAX = 5;</code> maydonini sinfda o‘zgartirish mumkin.","a":false,"e":"It is <code>public static final</code> is a constant."}]
+  [{"s":"In an interface, <code>void uch();</code> is <code>public abstract</code> by default.","a":true,"e":"Therefore in the class it must be written as <code>public void uch()</code>."},
+   {"s":"An interface object can be created with <code>new Uchuvchi()</code>.","a":false,"e":"An interface is abstract: “Uchuvchi is abstract; cannot be instantiated”. (An anonymous class or a lambda, however, is possible.)"},
+   {"s":"A single class can both <code>extends</code> and use several <code>implements</code>.","a":true,"e":"For example: <code>class Ajdar extends Mavjudot implements Uchuvchi, Suzuvchi</code>."},
+   {"s":"An interface field <code>int MAX = 5;</code> can be changed in a class.","a":false,"e":"It is <code>public static final</code> — a constant."}]
   </script></div>
 </section>
 
@@ -988,10 +988,10 @@ true</pre></div>
     var IM={Uchuvchi:'uch',Suzuvchi:'suz',Jangchi:'hujum'}, SIG={uch:'void uch()',suz:'void suz()',hujum:'int hujum()'};
     var BODY={uch:'System.out.println("Uchdim!");',suz:'System.out.println("Suzdim!");',hujum:'return 25;'};
     var MIS=[
-      {cls:'Ajdar',need:['Uchuvchi','Suzuvchi'],t:'Ajdar uchsin va suzsin: Uchuvchi u = new Ajdar(); va Suzuvchi s = new Ajdar(); ikkalasi ham kompilyatsiya bo‘lsin.'},
-      {cls:'Burgut',need:['Uchuvchi'],t:'Let the eagle just fly. DO NOT write it to a floating variable.'},
-      {cls:'Robot',need:['Jangchi'],t:'Let the robot fight, but not fly or swim.'},
-      {cls:'Ajdar',need:['Uchuvchi','Suzuvchi','Jangchi'],t:'The legendary Dragon: pilot, swimmer and warrior.'}
+      {cls:'Ajdar',need:['Uchuvchi','Suzuvchi'],t:'Let Ajdar fly and swim: Uchuvchi u = new Ajdar(); and Suzuvchi s = new Ajdar(); must both compile.'},
+      {cls:'Burgut',need:['Uchuvchi'],t:'Let Burgut only fly. It must NOT be assignable to a Suzuvchi variable.'},
+      {cls:'Robot',need:['Jangchi'],t:'Let Robot fight, but neither fly nor swim.'},
+      {cls:'Ajdar',need:['Uchuvchi','Suzuvchi','Jangchi'],t:'The legendary Ajdar: flier, swimmer and warrior.'}
     ];
     var mi=0, done={};
     function q(s){ return w.querySelector(s); }
@@ -1011,17 +1011,17 @@ true</pre></div>
     function run(){
       var s=st(), out=q('.if-out'); out.innerHTML='';
       var miss=null; s.I.forEach(function(i){ if(!miss && s.M.indexOf(IM[i])<0) miss=i; });
-      if(miss){ line('Main.java:1: error: '+s.c+' is not abstract and does not override abstract method '+IM[miss]+'() in '+miss,'e'); line('1 error','e'); line('Yechim: '+IM[miss]+'() metodini yozing yoki '+miss+' remove it from the list of implements.'); return; }
+      if(miss){ line('Main.java:1: error: '+s.c+' is not abstract and does not override abstract method '+IM[miss]+'() in '+miss,'e'); line('1 error','e'); line('Solution: '+IM[miss]+'() — write this method, or remove '+miss+' from the implements list.'); return; }
       var weak=null; if(!s.acc) s.I.forEach(function(i){ if(!weak) weak=i; });
-      if(weak){ var m=IM[weak]; line('Main.java:'+(2+3*s.M.indexOf(m))+': error: '+m+'() in '+s.c+' cannot implement '+m+'() in '+weak,'e'); line('  attempting to assign weaker access privileges; was public','e'); line('1 error','e'); line('Solution: Write public in the class interface methods.'); return; }
+      if(weak){ var m=IM[weak]; line('Main.java:'+(2+3*s.M.indexOf(m))+': error: '+m+'() in '+s.c+' cannot implement '+m+'() in '+weak,'e'); line('  attempting to assign weaker access privileges; was public','e'); line('1 error','e'); line('Solution: interface methods are public — write public in the class too.'); return; }
       line('Kompilyatsiya muvaffaqiyatli ✓','o');
       ['Uchuvchi','Suzuvchi','Jangchi'].forEach(function(i){
         if(s.I.indexOf(i)>=0) line(i+' x = new '+s.c+'();   ✓','o');
         else line(i+' x = new '+s.c+'();   ✗ incompatible types: '+s.c+' cannot be converted to '+i,'e');
       });
       var m=MIS[mi], ok=(s.c===m.cls && m.need.length===s.I.length && m.need.every(function(x){return s.I.indexOf(x)>=0;}));
-      if(ok){ done[mi]=true; line(':ik-kubok: Missiya bajarildi!','o'); mis(); var n=Object.keys(done).length; if(window.KG) window.KG.setScore('a08-ifc',n,MIS.length,'Shartnoma ustaxonasi'); }
-      else line('The code is correct, but the mission condition has not yet been fulfilled.');
+      if(ok){ done[mi]=true; line(':ik-kubok: Mission accomplished!','o'); mis(); var n=Object.keys(done).length; if(window.KG) window.KG.setScore('a08-ifc',n,MIS.length,'Contract workshop'); }
+      else line('The code is correct, but the mission condition is not yet met.');
     }
     Array.prototype.forEach.call(w.querySelectorAll('input,select'),function(e){ e.addEventListener('change',code); });
     q('.if-run').addEventListener('click',run);
@@ -1033,10 +1033,10 @@ true</pre></div>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Overwrite the default method","task":"<pre class=\"code\">interface Salom { default String ayt() { return \"Salom\"; } }\nclass Bot implements Salom {\n    public String ayt() { return Salom.super.ayt() + \", men botman\"; }\n}\n// main: System.out.println(new Bot().ayt());</pre>","predict":{"q":"Nima chiqadi?","o":["Salom","Hi, this is bot.",", men botman","Kompilyatsiya xatosi"],"a":1},"result":"<code>Salom, men botman</code>","why":"<code>Salom.super.ayt()</code> — interfeysning default realizatsiyasini chaqirish sintaksisi."},
-   {"t":"What is the name of a static method?","task":"<pre class=\"code\">interface Matn { static String katta(String s) { return s.toUpperCase(); } }\nclass Xabar implements Matn { }\n// main:\nSystem.out.println(Matn.katta(\"olov\"));\n// System.out.println(new Xabar().katta(\"olov\"));  ?</pre>","predict":{"q":"Will the row in the annotation be a compilation?","o":["Yes, there is an OLOV","No static interface method is not inherited","Yeah, the fire's coming out","Only if the message is also static"],"a":1},"result":"Birinchi qator <code>OLOV</code>; izohdagisi — kompilyatsiya xatosi","why":"Sinflarning static metodlaridan farqli ravishda, interfeysning static metodlari amalga oshiruvchi sinflarga meros o‘tmaydi — faqat <code>Matn.katta(...)</code>."},
-   {"t":"Variable of type interface","task":"<pre class=\"code\">Uchuvchi u = new Ajdar();   // Ajdar implements Uchuvchi, Suzuvchi\nu.suz();</pre>","predict":{"q":"Nima bo‘ladi?","o":["Ajdar is swimming in the lake","Kompilyatsiya xatosi: Uchuvchi turida suz() yo‘q","ClassCastException","Hech narsa"],"a":1},"result":"<b>error: cannot find symbol</b> (symbol: method suz())","why":"Kompilyator o‘zgaruvchi <b>turiga</b> qaraydi: Uchuvchi shartnomasida suz() yo‘q. Kerak bo‘lsa: <code>if (u instanceof Suzuvchi s) s.suz();</code> (Java 16+ pattern matching)."},
-   {"t":"compareTo natijasi","task":"<pre class=\"code\">System.out.println(\"Olma\".compareTo(\"Nok\") &gt; 0);\nSystem.out.println(Integer.compare(5, 9));</pre>","predict":{"q":"The sum of the two rows?","o":["true / -1","false / -1","true / 1","false / 4"],"a":0},"result":"<code>true</code> va <code>-1</code>","why":"«O» (79) «N» (78) dan keyin keladi — musbat. Integer.compare 5 &lt; 9 uchun -1 qaytaradi."}]
+  [{"t":"Overriding a default method","task":"<pre class=\"code\">interface Salom { default String ayt() { return \"Salom\"; } }\nclass Bot implements Salom {\n    public String ayt() { return Salom.super.ayt() + \", men botman\"; }\n}\n// main: System.out.println(new Bot().ayt());</pre>","predict":{"q":"What will be output?","o":["Salom","Hello, I am a bot",", men botman","Compile error"],"a":1},"result":"<code>Salom, men botman</code>","why":"<code>Salom.super.ayt()</code> is the syntax for calling the interface’s default implementation."},
+   {"t":"How is a static method called?","task":"<pre class=\"code\">interface Matn { static String katta(String s) { return s.toUpperCase(); } }\nclass Xabar implements Matn { }\n// main:\nSystem.out.println(Matn.katta(\"olov\"));\n// System.out.println(new Xabar().katta(\"olov\"));  ?</pre>","predict":{"q":"Does the line in the comment compile?","o":["Yes, OLOV is printed","No — an interface’s static method is not inherited","Yes, olov is printed","Only if Xabar is also static"],"a":1},"result":"Birinchi qator <code>OLOV</code>; izohdagisi — kompilyatsiya xatosi","why":"Unlike static methods of classes, static methods of an interface are not inherited by implementing classes — only <code>Matn.katta(...)</code>."},
+   {"t":"A variable of interface type","task":"<pre class=\"code\">Uchuvchi u = new Ajdar();   // Ajdar implements Uchuvchi, Suzuvchi\nu.suz();</pre>","predict":{"q":"What happens?","o":["Ajdar is swimming in the lake","Compile error: the Uchuvchi type has no suz()","ClassCastException","Nothing"],"a":1},"result":"<b>error: cannot find symbol</b> (symbol: method suz())","why":"The compiler looks at the <b>type</b> of the variable: the Uchuvchi contract has no suz(). If needed: <code>if (u instanceof Suzuvchi s) s.suz();</code> (Java 16+ pattern matching)."},
+   {"t":"compareTo result","task":"<pre class=\"code\">System.out.println(\"Olma\".compareTo(\"Nok\") &gt; 0);\nSystem.out.println(Integer.compare(5, 9));</pre>","predict":{"q":"The result of the two lines?","o":["true / -1","false / -1","true / 1","false / 4"],"a":0},"result":"<code>true</code> and <code>-1</code>","why":"“O” (79) comes after “N” (78) — positive. For 5 &lt; 9, Integer.compare returns -1."}]
   </script></div>
 </section>
 
@@ -1479,11 +1479,11 @@ while True:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Interfeysdagi <code>double foiz();</code> metodini sinfda qanday yozish kerak?","o":["<code>public double foiz() { ... }</code>","<code>double foiz() { ... }</code>","<code>protected double foiz() { ... }</code>","<code>static double foiz() { ... }</code>"],"a":0,"e":"Interfeys metodlari public; amalga oshirishda kirish huquqini toraytirib bo‘lmaydi."},
-   {"q":"What methods can be embedded in an interface starting with Java 8?","o":["default and static (both private since Java 9)","Faqat abstract","Faqat final","Konstruktorlar"],"a":0,"e":"The interface never has a constructor."},
-   {"q":"<code>class Ajdar extends Mavjudot implements Uchuvchi, Suzuvchi</code> What is this?","o":["True: one extends, any number of implements","Error: there is only one implement","Error: extends and implements cannot be combined","Error: the order should be reverse"],"a":0,"e":"extends is always written before implements."},
-   {"q":"<code>Uchuvchi u = new Ajdar(); u.suz();</code> (Ajdar ikkala interfeysni bajaradi) natijasi?","o":["Kompilyatsiya xatosi","Ajdar suzadi","ClassCastException","Hech narsa"],"a":0,"e":"Kompilyator o‘zgaruvchi turini ko‘radi: Uchuvchi’da suz() yo‘q."},
-   {"q":"What is the nearest equivalent of a Java interface in Python?","o":["<code>abc.ABC</code> + <code>@abstractmethod</code>","<code>@staticmethod</code>","<code>dataclass</code>","<code>interface</code> the keyword"],"a":0,"e":"Python’da interface kalit so‘zi yo‘q; ABC yoki typing.Protocol ishlatiladi."}]
+  [{"q":"How should the interface method <code>double foiz();</code> be written in a class?","o":["<code>public double foiz() { ... }</code>","<code>double foiz() { ... }</code>","<code>protected double foiz() { ... }</code>","<code>static double foiz() { ... }</code>"],"a":0,"e":"Interface methods are public; access cannot be narrowed when implementing them."},
+   {"q":"Which methods with a body can an interface have since Java 8?","o":["default and static (private too since Java 9)","Only abstract","Only final","Konstruktorlar"],"a":0,"e":"An interface never has a constructor."},
+   {"q":"<code>class Ajdar extends Mavjudot implements Uchuvchi, Suzuvchi</code> What is this?","o":["Correct: one extends, any number of implements","Error: only one implements","Error: extends and implements cannot be combined","Error: the order must be reversed"],"a":0,"e":"extends is always written before implements."},
+   {"q":"The result of <code>Uchuvchi u = new Ajdar(); u.suz();</code> (Ajdar implements both interfaces)?","o":["Compile error","Ajdar swims","ClassCastException","Nothing"],"a":0,"e":"The compiler sees the variable’s type: Uchuvchi has no suz()."},
+   {"q":"Which is the closest Python alternative to a Java interface?","o":["<code>abc.ABC</code> + <code>@abstractmethod</code>","<code>@staticmethod</code>","<code>dataclass</code>","The <code>interface</code> keyword"],"a":0,"e":"Python has no interface keyword; ABC or typing.Protocol is used."}]
   </script></div>
 </section>
 
@@ -1505,18 +1505,18 @@ while True:
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Working with interfaces”</b> (4 hours). Following your variant, write in Java at least <b>2 interfaces</b> (one of them with a default method), <b>3 classes</b> implementing them in different combinations and a <code>main</code> that works with a list of the interface type; one of the classes should also implement <code>Comparable</code>. Repeat the same model in Python with ABC.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Transport: Haydaluvchi, Uchuvchi; Avtomobil, Samolyot, Amfibiya (ikkalasi). Saralash — maksimal tezlik bo‘yicha.",
+  ["Transport: Haydaluvchi, Uchuvchi; Avtomobil, Samolyot, Amfibiya (both). Sorting — by maximum speed.",
    "Smartfon ilovalari: Bildirishnoma yuboruvchi, Fon rejimida ishlovchi; Telegram, Kalkulyator, Musiqa pleyeri.",
-   "Bank: Hisob (balans), Kredit beruvchi; Jamg‘arma hisobi, Kredit karta, Debet karta. Saralash — balans bo‘yicha.",
-   "Universitet: O‘qituvchi, Tadqiqotchi; Assistent, Professor, Laborant. Saralash — ish staji bo‘yicha.",
-   "RPG: Sehrgar, Jangchi; Paladin (ikkalasi), Mag, Ritsar. Saralash — daraja bo‘yicha.",
-   "Aqlli uy: Yoqiluvchi, Sozlanuvchi (harorat/yorug‘lik); Lampa, Konditsioner, Televizor.",
-   "Onlayn do‘kon: Chegirmali, Yetkaziladigan; Kitob, Elektron kitob, Muzlatgich. Saralash — narx bo‘yicha.",
-   "Hayvonot bog‘i: Yuguruvchi, Suzuvchi, Uchuvchi; Pingvin, Burgut, Gepard. Saralash — vazn bo‘yicha.",
-   "Fayllar: O‘qiluvchi, Yoziluvchi; Matn fayli, Faqat o‘qish uchun PDF, Log fayli. Saralash — hajm bo‘yicha.",
+   "Bank: Hisob (balance), Kredit beruvchi; savings account, credit card, debit card. Sorting — by balance.",
+   "University: O‘qituvchi, Tadqiqotchi; Assistent, Professor, Laborant. Sorting — by length of service.",
+   "RPG: Sehrgar, Jangchi; Paladin (both), Mag, Ritsar. Sorting — by level.",
+   "Smart home: Yoqiluvchi, Sozlanuvchi (temperature/brightness); Lampa, Konditsioner, Televizor.",
+   "Online shop: Chegirmali, Yetkaziladigan; book, e-book, refrigerator. Sorting — by price.",
+   "Zoo: Yuguruvchi, Suzuvchi, Uchuvchi; Pingvin, Burgut, Gepard. Sorting — by weight.",
+   "Files: O‘qiluvchi, Yoziluvchi; text file, read-only PDF, log file. Sorting — by size.",
    "Sport: Jamoaviy, Olimpiya sporti; Futbol, Shaxmat, Basketbol.",
-   "Shakllar: Yuzali, Chiziladigan; Doira, Kvadrat, Uchburchak. Saralash — yuza bo‘yicha.",
-   "Xodimlar: Maosh oluvchi, Bonus oluvchi; Dasturchi, Menejer, Stajyor. Saralash — maosh bo‘yicha."]
+   "Shapes: Yuzali, Chiziladigan; Doira, Kvadrat, Uchburchak. Sorting — by area.",
+   "Employees: Maosh oluvchi, Bonus oluvchi; Dasturchi, Menejer, Stajyor. Sorting — by salary."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1859,7 +1859,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Inkapsulyatsiya (encapsulation)","d":"Consolidating data and methods into a single class, protecting internal state from direct external change."},
-   {"t":"The access modifier","d":"Specifies where the member is visible. Java: private, (package without modifier), protected, public."},
-   {"t":"Getter / setter","d":"Read (getX) and check (setX) methods for changing a closed field."},
-   {"t":"Invariant","d":"The condition that must always be true for the object is: balance ≥ 0, value between 0100."},
-   {"t":"Validatsiya","d":"Qiymatni qabul qilishdan oldin tekshirish; noto‘g‘ri bo‘lsa — istisno (exception) tashlash."},
-   {"t":"@property (Python)","d":"Metodni atribut kabi o‘qish imkonini beradi; @x.setter bilan yozish ham tekshiruv orqali o‘tadi."},
-   {"t":"name mangling (Python)","d":"<code>__balans</code> within the named attribute class <code>_Sinf__balans</code> protection against accidental contact."},
-   {"t":"The constant object (immutable)","d":"Yaratilgandan keyin holati o‘zgarmaydigan obyekt: Java’da String, record; Python’da tuple, frozen dataclass."}
+   {"t":"Inkapsulyatsiya (encapsulation)","d":"Combining data and the methods that work with it into one class, and protecting the internal state from being changed directly from outside."},
+   {"t":"Access modifier","d":"Determines where a member is visible from. Java: private, (package — no modifier), protected, public."},
+   {"t":"Getter / setter","d":"Methods that read a private field (getX) and change it with validation (setX)."},
+   {"t":"Invariant","d":"A condition that must always hold for an object: “balance ≥ 0”, “grade within 0–100”."},
+   {"t":"Validation","d":"Checking a value before accepting it; if it is invalid, throw an exception."},
+   {"t":"@property (Python)","d":"Lets a method be read like an attribute; with @x.setter, writing also goes through validation."},
+   {"t":"Name mangling (Python)","d":"An attribute named <code>__balans</code> is turned into <code>_Sinf__balans</code> inside the class — protection against accidental access."},
+   {"t":"Immutable object","d":"An object whose state does not change after creation: String and record in Java; tuple and frozen dataclass in Python."}
   ]
   </script></div>
 </section>
@@ -726,10 +726,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">The main difference</span><p>In Java <code>private</code> is a <b>strict rule</b>: access from another class will not compile. Python follows the “we are all adults here” philosophy: <code>_x</code> is a <b>convention</b> saying “do not touch”, <code>__x</code> changes the name to make accidental access harder but does not forbid it completely. In both languages the main protection is <b>validating methods</b> (setter, property).</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"<code>protected</code> the field appears from a successor class in another packet.","a":true,"e":"protected = paket + vorislar."},
-   {"s":"The field without the modifier is visible from everywhere.","a":false,"e":"Without modifier package-private: only within this package."},
-   {"s":"Python’da <code>self.__x</code> ga tashqaridan umuman murojaat qilib bo‘lmaydi.","a":false,"e":"<code>obj._Sinf__x</code> orqali bo‘ladi. Name mangling — himoya emas, tasodifdan saqlash."},
-   {"s":"A setter only writes the value, it's not their job to check.","a":false,"e":"The basic meaning of setter is that check otherwise it's the same as open space."}]
+  [{"s":"A <code>protected</code> field is visible to a subclass in another package.","a":true,"e":"protected = package + subclasses."},
+   {"s":"A field with no modifier is visible from everywhere.","a":false,"e":"No modifier means package level (package-private): only within this package."},
+   {"s":"In Python, <code>self.__x</code> cannot be accessed from outside at all.","a":false,"e":"It can, via <code>obj._Sinf__x</code>. Name mangling is not protection, it only guards against accidents."},
+   {"s":"A setter only writes the value; checking it is not its job.","a":false,"e":"The main point of a setter is precisely the validation — otherwise it is no different from a public field."}]
   </script></div>
 </section>
 
@@ -889,7 +889,7 @@ print([a for a in vars(k) if "balans" in a])
   <script>
   (function(){
     var w=document.getElementById('a04-mat'); if(!w) return;
-    var Q=[["private long balans;",[1,0,0,0]],["long limit;  // modifikatorsiz",[1,1,0,0]],["protected String egasi;",[1,1,1,0]],["public String getRaqam()",[1,1,1,1]]];
+    var Q=[["private long balans;",[1,0,0,0]],["long limit;  // no modifier",[1,1,0,0]],["protected String egasi;",[1,1,1,0]],["public String getRaqam()",[1,1,1,1]]];
     var tb=w.querySelector('.a04-tb'), res=w.querySelector('.a04-res');
     Q.forEach(function(q,i){
       var tr=document.createElement('tr'); var th=document.createElement('td'); th.innerHTML='<code></code>'; th.firstChild.textContent=q[0]; th.style.textAlign='left'; tr.appendChild(th);
@@ -904,11 +904,11 @@ print([a for a in vars(k) if "balans" in a])
       cells.forEach(function(td){ var i=+td.getAttribute('data-i'), j=+td.getAttribute('data-j'), h=td.getAttribute('data-h'), k=Q[i][1][j];
         if(h===''){ b++; td.classList.remove('togri','notogri'); return; }
         if(+h===k){ t++; td.classList.add('togri'); td.classList.remove('notogri'); } else { td.classList.add('notogri'); td.classList.remove('togri'); xato.push(Q[i][0].split(' ')[0]); } });
-      var s=t+' / 16 to‘g‘ri'+(b?' ('+b+' (each cell is empty)':'');
-      if(t===16) s=':ik-kubok: 16 / 16! Kirish darajalarini to‘liq o‘zlashtirdingiz.';
-      else if(xato.length) s+='\nQayta ko‘ring: '+xato.filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ')+'\nMaslahat: protected = paket + vorislar; modifikatorsiz = faqat paket.';
+      var s=t+' / 16 correct'+(b?' ('+b+' cell(s) empty)':'');
+      if(t===16) s=':ik-kubok: 16 / 16! You have fully mastered the access levels.';
+      else if(xato.length) s+='\nTake another look: '+xato.filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ')+'\nTip: protected = package + subclasses; no modifier = package only.';
       res.textContent=s;
-      if(window.KG && window.KG.setScore) try{ window.KG.setScore('a04-mat',t,16,'Matrix of entry levels'); }catch(e){}
+      if(window.KG && window.KG.setScore) try{ window.KG.setScore('a04-mat',t,16,'Access level matrix'); }catch(e){}
     });
     w.querySelector('.a04-toz').addEventListener('click',function(){ cells.forEach(function(td){ td.setAttribute('data-h',''); td.textContent=''; td.className='a04-c'; }); res.textContent='Click the cells: empty → ✓ → ✕ → empty.'; });
   })();
@@ -916,10 +916,10 @@ print([a for a in vars(k) if "balans" in a])
 
   <h3>Practice trials: try to fool the compiler</h3>
   <div class="w-trials" data-title="Java: output or error?"><script type="application/json">
-  [{"t":"from outside the private field","task":"<pre class=\"code\">// Main.java, main ichida:\nBankKarta k = new BankKarta(\"8600123412345678\", \"Aziz\", \"1234\");\nk.balans = 1000000;</pre>","predict":{"q":"Nima bo‘ladi?","o":["Kompilyatsiya xatosi","Balans 1 000 000 bo‘ladi","Error during runtime","A warning appears, but it works"],"a":0},"result":"<b>error: balance has private access in BankKarta</b>","why":"private member is accessed only from within its class the compiler checks this.","more":"Python’da esa <code>k.__balans = …</code> xato bermaydi — yangi atribut yaratadi (yuqoridagi misol)."},
-   {"t":"Konstruktordagi tekshiruv","task":"<pre class=\"code\">BankKarta k = new BankKarta(\"8600 1234\", \"Aziz\", \"1234\");\nSystem.out.println(\"Yaratildi\");</pre>","predict":{"q":"Nima chiqadi?","o":["Exception ... IllegalArgumentException: The card number must be 16 digits long","Yaratildi","Kompilyatsiya xatosi","null"],"a":0},"result":"<code>Exception in thread \"main\" java.lang.IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak</code>","why":"The constructor threw an exception object was not created and the next row did not run.","more":"The strongest defense is that the wrong object will not be born at all."},
-   {"t":"Getter that returns the array","task":"<pre class=\"code\">class Jurnal {\n  private final int[] baholar = {5, 4, 5};\n  public int[] getBaholar() { return baholar; }\n}\n// main:\nJurnal j = new Jurnal();\nj.getBaholar()[0] = 2;\nSystem.out.println(j.getBaholar()[0]);</pre>","predict":{"q":"Nima chiqadi?","o":["2","5","Compilation error: final","ArrayIndexOutOfBoundsException"],"a":0},"result":"<code>2</code>","why":"of the Getter inner mass <b>self-report</b> The final only forbids re-assigning the link, not within the array.","more":"To‘g‘risi: <code>return baholar.clone();</code> yoki <code>List.copyOf(...)</code>."},
-   {"t":"Bypass the setting","task":"<pre class=\"code\">class Talaba {\n  private int baho;\n  Talaba(int baho) { this.baho = baho; }\n  void setBaho(int b) {\n    if (b &lt; 0 || b &gt; 100) throw new IllegalArgumentException();\n    baho = b;\n  }\n  int getBaho() { return baho; }\n}\n// main:\nSystem.out.println(new Talaba(150).getBaho());</pre>","predict":{"q":"Nima chiqadi?","o":["150","Exception","0","100"],"a":0},"result":"<code>150</code>","why":"The constructor writes directly to the square and bypasses the check on the setter.","more":"Konstruktorda ham <code>setBaho(baho)</code> ni chaqiring (yoki tekshiruvni alohida private metodga chiqaring)."}]
+  [{"t":"Accessing a private field from outside","task":"<pre class=\"code\">// Main.java, main ichida:\nBankKarta k = new BankKarta(\"8600123412345678\", \"Aziz\", \"1234\");\nk.balans = 1000000;</pre>","predict":{"q":"What happens?","o":["Compile error","The balance becomes 1 000 000","An error at run time","A warning appears, but it works"],"a":0},"result":"<b>error: balans has private access in BankKarta</b>","why":"A private member can be accessed only inside its own class — the compiler checks this.","more":"In Python, however, <code>k.__balans = …</code> raises no error — it creates a new attribute (the example above)."},
+   {"t":"Validation in the constructor","task":"<pre class=\"code\">BankKarta k = new BankKarta(\"8600 1234\", \"Aziz\", \"1234\");\nSystem.out.println(\"Yaratildi\");</pre>","predict":{"q":"What will be output?","o":["Exception … IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak","Yaratildi","Compile error","null"],"a":0},"result":"<code>Exception in thread \"main\" java.lang.IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak</code>","why":"The constructor threw an exception — the object was not created and the next line did not run.","more":"An invalid object never being born at all is the strongest protection."},
+   {"t":"Getter that returns an array","task":"<pre class=\"code\">class Jurnal {\n  private final int[] baholar = {5, 4, 5};\n  public int[] getBaholar() { return baholar; }\n}\n// main:\nJurnal j = new Jurnal();\nj.getBaholar()[0] = 2;\nSystem.out.println(j.getBaholar()[0]);</pre>","predict":{"q":"What will be output?","o":["2","5","Compile error: final","ArrayIndexOutOfBoundsException"],"a":0},"result":"<code>2</code>","why":"The getter returned the internal array <b>itself</b> (its reference). final only forbids reassigning the reference, not changing the array contents. Encapsulation has “leaked”!","more":"Correct: <code>return baholar.clone();</code> or <code>List.copyOf(...)</code>."},
+   {"t":"Bypassing the setter","task":"<pre class=\"code\">class Talaba {\n  private int baho;\n  Talaba(int baho) { this.baho = baho; }\n  void setBaho(int b) {\n    if (b &lt; 0 || b &gt; 100) throw new IllegalArgumentException();\n    baho = b;\n  }\n  int getBaho() { return baho; }\n}\n// main:\nSystem.out.println(new Talaba(150).getBaho());</pre>","predict":{"q":"What will be output?","o":["150","Exception","0","100"],"a":0},"result":"<code>150</code>","why":"The constructor wrote directly to the field and bypassed the validation in the setter.","more":"Call <code>setBaho(baho)</code> in the constructor too (or move the check into a separate private method)."}]
   </script></div>
 
   <h3>Immutable objects: the most reliable encapsulation</h3>
@@ -1370,7 +1370,7 @@ for _ in range(n):
 
   <h3>Translation into Java: restore the order</h3>
   <div class="w-order" data-title="Encapsulating the Talaba class in Java" data-desc="The steps of writing the Talaba from task 1 in Java. Put them in the correct order."><script type="application/json">
-  ["Maydonlarni private qiling: private String ism; private int baho;","setBaho(int b) metodida 0–100 tekshiruvini yozing va noto‘g‘ri bo‘lsa IllegalArgumentException tashlang","Konstruktorda baho maydoniga to‘g‘ridan-to‘g‘ri emas, setBaho(baho) orqali yozing","public int getBaho() getter’ini qo‘shing","try/catch the value that is not valid in main, and print the message"]
+  ["Make the fields private: private String ism; private int baho;","In the setBaho(int b) method, write the 0–100 check and throw IllegalArgumentException if it is invalid","In the constructor, set the baho field through setBaho(baho), not directly","Add the public int getBaho() getter","In main, test an invalid value with try/catch and print the message"]
   </script></div>
 </section>
 
@@ -1549,11 +1549,11 @@ print([a for a in vars(k) if "pin" in a.lower()])
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which modifier in Java means \"just inside this package\"?","o":["Modifikatorsiz (package-private)","protected","private","public"],"a":0,"e":"In addition, protected is open to successors from other packages."},
-   {"q":"Which design is right for balance?","o":["private balans + getBalans() + toldirish()/yechish() (tekshiruv bilan)","public balans","private balans + setBalans(long) tekshiruvsiz","protected balans"],"a":0,"e":"The balance needs to be changed only by business actions."},
-   {"q":"Python without setters <code>@property</code> What is the value of g?","o":["AttributeError","Qiymat yoziladi","ValueError","Nothing will happen"],"a":0,"e":"Writing the read-only property is prohibited."},
-   {"q":"<code>private final List&lt;String&gt; r = new ArrayList&lt;&gt;();</code> va <code>getR() { return r; }</code> — muammo nimada?","o":["Tashqi kod getR().add(...) bilan ichki ro‘yxatni o‘zgartira oladi","cannot be added to the list because of final","Kompilyatsiya xatosi","Muammo yo‘q"],"a":0,"e":"final — faqat havola uchun. Nusxa qaytaring: List.copyOf(r)."},
-   {"q":"<code>record Nuqta(int x, int y) {}</code> uchun avtomatik nima yaratiladi?","o":["private final maydonlar, x() va y() getterlari, equals, hashCode, toString","Setterlar ham","Faqat konstruktor","Hech narsa"],"a":0,"e":"record is a static data carrier class, no setter."}]
+  [{"q":"Which modifier in Java means “only within this package”?","o":["No modifier (package-private)","protected","private","public"],"a":0,"e":"protected is additionally open to subclasses in other packages."},
+   {"q":"Which design is right for a balance?","o":["private balans + getBalans() + toldirish()/yechish() (with validation)","public balans","private balans + setBalans(long) without validation","protected balans"],"a":0,"e":"The balance should change only through business operations."},
+   {"q":"In Python, what if we assign a value to a <code>@property</code> without a setter?","o":["AttributeError","The value is written","ValueError","Nothing will happen"],"a":0,"e":"A read-only property — writing is forbidden."},
+   {"q":"<code>private final List&lt;String&gt; r = new ArrayList&lt;&gt;();</code> va <code>getR() { return r; }</code> — muammo nimada?","o":["External code can change the internal list via getR().add(...)","Because of final, nothing can be added to the list","Compile error","There is no problem"],"a":0,"e":"final applies only to the reference. Return a copy: List.copyOf(r)."},
+   {"q":"<code>record Nuqta(int x, int y) {}</code> uchun avtomatik nima yaratiladi?","o":["private final fields, the x() and y() getters, equals, hashCode, toString","Setters as well","Only the constructor","Nothing"],"a":0,"e":"A record is an immutable data-carrier class; it has no setters."}]
   </script></div>
 </section>
 
@@ -1575,7 +1575,7 @@ print([a for a in vars(k) if "pin" in a.lower()])
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Studying access modifiers”</b> (4 hours). Fully encapsulate the class of your variant <b>in Java</b>: use at least 2 different access levels with justification, protect at least 2 invariants through setters/methods, return the internal collection as a copy. Split the classes into two packages (<code>model</code> and <code>app</code>) and show in a table which accesses compile and which do not (with the error text). Additionally, write the same class in Python with <code>@property</code>.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Kitob (kutubxona): nusxalar soni ≥ 0, ISBN — 13 raqam; berilganlar ro‘yxati — nusxa bilan qaytsin.","Avtomobil (taksi parki): yurgan masofa faqat oshadi, yoqilg‘i 0–60 litr; safarlar tarixi.","Talaba (dekanat): GPA 0.0–4.0, kurs 1–4; fanlar ro‘yxati.","Mahsulot (Uzum ombori): narx > 0, qoldiq ≥ 0; narx o‘zgarishlari tarixi.","Mobil abonent: balans ≥ −5000 (kredit chegarasi), tarif nomi bo‘sh emas; qo‘ng‘iroqlar jurnali.","Xodim (HR): oylik ≥ eng kam ish haqi, lavozim bo‘sh emas; ta’tillar ro‘yxati.","Bank depoziti: foiz 0–30%, muddat 1–60 oy; to‘ldirishlar tarixi.","Futbol jamoasi: o‘yinchilar soni ≤ 25, ochko ≥ 0; o‘yin natijalari ro‘yxati.","Kvartira (ijara): xonalar 1–10, narx > 0; ijarachilar tarixi.","Poyezd chiptasi: vagon 1–20, o‘rin 1–54; sotuvdan qaytarish taqiqlangan holat.","Smart soat: qadamlar faqat oshadi, batareya 0–100%; puls o‘lchovlari ro‘yxati.","Onlayn kurs: talabalar ≤ sig‘im, narx ≥ 0; baholar jurnali."]
+  ["Book (library): number of copies ≥ 0, ISBN — 13 digits; the list of borrowers is returned as a copy.","Car (taxi fleet): mileage only increases, fuel 0–60 litres; trip history.","Student (dean’s office): GPA 0.0–4.0, year 1–4; list of subjects.","Product (Uzum warehouse): price > 0, stock ≥ 0; price change history.","Mobile subscriber: balance ≥ −5000 (credit limit), tariff name not empty; call log.","Employee (HR): salary ≥ minimum wage, position not empty; list of vacations.","Bank deposit: interest 0–30%, term 1–60 months; top-up history.","Football team: number of players ≤ 25, points ≥ 0; list of match results.","Apartment (rental): rooms 1–10, price > 0; tenant history.","Train ticket: car 1–20, seat 1–54; a state in which refunding a sale is forbidden.","Smart watch: steps only increase, battery 0–100%; list of pulse measurements.","Online course: students ≤ capacity, price ≥ 0; gradebook."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1918,7 +1918,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/14_Unit_Testing_va_refaktoring.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/14_Unit_Testing_va_refaktoring.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/14_Unit_Testing_va_refaktoring.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/14_Unit_Testing_va_refaktoring.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/14_Unit_Testing_va_refaktoring.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "oyd", "title": "单元测试与重构", "lead": "昨天程序员把一行代码改得“漂亮”了——今天早上钱包应用里取款时余额反而<b>增加</b>了。在用户之前抓住这类错误的“卫士”就是<b>单元测试</b>。本课中你将学习用JUnit 5测试OOP类、先写测试后写代码（TDD）的循环、在不改变行为的前提下整理代码——<b>重构</b>——以及用数字评估代码质量的标准。所有思想你都将在浏览器中用Python unittest进行验证。", "duration": "2 个学时（80 分钟）", "goals": ["区分测试金字塔的各个层级（单元测试、集成测试、E2E）", "在 JUnit 5 中使用 @Test、@BeforeEach、assertEquals、assertThrows 编写测试及参数化测试，并读懂测试结果", "按 Arrange–Act–Assert 结构编写测试，并解释测试替身（fake、stub、mock）的作用", "逐步完成 TDD 的“红—绿—重构”循环", "识别代码“坏味道”（code smells），并运用 Extract Method、Rename、Replace Magic Number、Replace Conditional with Polymorphism 等手法", "依据 ISO/IEC 25010 质量特性和可量化指标（覆盖率、圈复杂度、重复度）评估代码质量"], "plan": ["介绍 OOP 程序的测试与重构方法", "学习代码质量的评价标准"], "file": "14_Unit_Testing_va_refaktoring.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "oyd", "title": "单元测试与重构", "lead": "昨天程序员把一行代码改得“漂亮”了——今天早上钱包应用里取款时余额反而<b>增加</b>了。在用户之前抓住这类错误的“卫士”就是<b>单元测试</b>。本课中你将学习用JUnit 5测试OOP类、先写测试后写代码（TDD）的循环、在不改变行为的前提下整理代码——<b>重构</b>——以及用数字评估代码质量的标准。所有思想你都将在浏览器中用Python unittest进行验证。", "duration": "2课时（80分钟）", "goals": ["区分测试金字塔的各个层级（单元测试、集成测试、E2E）", "在 JUnit 5 中使用 @Test、@BeforeEach、assertEquals、assertThrows 编写测试及参数化测试，并读懂测试结果", "按 Arrange–Act–Assert 结构编写测试，并解释测试替身（fake、stub、mock）的作用", "逐步完成 TDD 的“红—绿—重构”循环", "识别代码“坏味道”（code smells），并运用 Extract Method、Rename、Replace Magic Number、Replace Conditional with Polymorphism 等手法", "依据 ISO/IEC 25010 质量特性和可量化指标（覆盖率、圈复杂度、重复度）评估代码质量"], "plan": ["介绍 OOP 程序的测试与重构方法", "学习代码质量的评价标准"], "file": "14_Unit_Testing_va_refaktoring.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -690,16 +690,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"单元测试 （模块测试）","d":"一个程序的最小部分，就是一个自动测试，它可以检查 某一类或方法，而不是其他部分."},
-   {"t":"Tasdiq (assertion)","d":"Kutilgan va haqiqiy natijani solishtiruvchi buyruq: <code>assertEquals(70000, h.getBalans())</code>. Mos kelmasa — test yiqiladi."},
-   {"t":"AAA （调整 动作）","d":"测试结构：准备 （创建对象） →动作 （调用方法） →检查 （断言）."},
-   {"t":"JUnit 5 (Jupiter)","d":"Java’ning eng mashhur test freymvorki: <code>@Test</code>, <code>@BeforeEach</code>, <code>Assertions</code>. 2026-yil holatiga ko‘ra JUnit 6 ham chiqqan (Java 17+); bu darsdagi annotatsiya va tasdiqlar ikkalasida bir xil. C# da muqobili — NUnit, xUnit; Python’da — unittest, pytest."},
-   {"t":"Regressiya (regression)","d":"一个新变异导致了原有的功能被破坏. 测试很快就会发现它."},
-   {"t":"测试翻译 （test double）","d":"伪造的对象被用来代替真实的联系：fake， stub，mock，spy. 例如注册者SMS作为真正的短信."},
-   {"t":"测试驱动开发 （TDD）","d":"首先写下一个崩测试 （红色），然后输入最小代码 （绿色），然后把代码清理掉 （反射）."},
-   {"t":"Refaktoring (refactoring)","d":"改进代码的内部结构 ，而不改变其外部行为 （M. Fowler定义）."},
-   {"t":"代码嗅觉 （code smell）","d":"暗示着更深层次的问题：长方法，大类，重复的代码和\"魔术数字\"."},
-   {"t":"测试覆盖 （代码覆盖）","d":"Testlar bajarilganda kodning qancha qatori/tarmog‘i ishga tushgani, foizda. Java’da JaCoCo, Python’da coverage.py o‘lchaydi."}
+   {"t":"单元测试（unit test）","d":"把程序最小单元（单个类或方法）与其他部分隔离开来进行检查的自动化测试。"},
+   {"t":"Tasdiq (assertion)","d":"比较预期结果与实际结果的语句：<code>assertEquals(70000, h.getBalans())</code>。不一致则测试失败。"},
+   {"t":"AAA（Arrange–Act–Assert）","d":"测试结构：准备（创建对象）→ 执行（调用方法）→ 断言（assert）。"},
+   {"t":"JUnit 5 (Jupiter)","d":"Java 最流行的测试框架：<code>@Test</code>、<code>@BeforeEach</code>、<code>Assertions</code>。截至 2026 年 JUnit 6 也已发布（Java 17+）；本课中的注解和断言在两者中相同。对应框架：C# 中是 NUnit、xUnit；Python 中是 unittest、pytest。"},
+   {"t":"Regressiya (regression)","d":"原本正常的功能因新改动而出错。测试能立即发现。"},
+   {"t":"测试替身（test double）","d":"代替真实依赖的假对象：fake、stub、mock、spy。例如用写入列表的“短信”代替真正的短信。"},
+   {"t":"TDD（Test-Driven Development）","d":"先写一个失败的测试（红），再写能让它通过的最少代码（绿），然后整理代码（重构）。"},
+   {"t":"Refaktoring (refactoring)","d":"在不改变代码外部行为的前提下改进其内部结构（M. Fowler 的定义）。"},
+   {"t":"代码异味（code smell）","d":"暗示更深层问题的迹象：过长方法、过大类、重复代码、“魔法”数字。"},
+   {"t":"代码覆盖率（code coverage）","d":"运行测试时被执行到的代码行/分支所占百分比。Java 用 JaCoCo 测量，Python 用 coverage.py。"}
   ]
   </script></div>
 </section>
@@ -968,17 +968,17 @@ unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(suite)
         f2=function(b){ return b>=86?5:4; },
         f3=function(b){ return b>=86?5:b>=71?4:b>=55?3:2; },
         f4=function(b){ if(b<0||b>100) V(); return f3(b); };
-    var T=[['baho(90) == 5',function(f){return f(90)===5;}],['baho(75) == 4',function(f){return f(75)===4;}],['baho(60) == 3',function(f){return f(60)===3;}],['baho(40) == 2',function(f){return f(40)===2;}],['baho(86) == 5 va baho(85) == 4',function(f){return f(86)===5&&f(85)===4;}],['baho(101) → ValueError',function(f){try{f(101);return false;}catch(e){return true;}}]];
+    var T=[['baho(90) == 5',function(f){return f(90)===5;}],['baho(75) == 4',function(f){return f(75)===4;}],['baho(60) == 3',function(f){return f(60)===3;}],['baho(40) == 2',function(f){return f(40)===2;}],['baho(86) == 5 且 baho(85) == 4',function(f){return f(86)===5&&f(85)===4;}],['baho(101) → ValueError',function(f){try{f(101);return false;}catch(e){return true;}}]];
     var Q=[
-      {fz:'r',n:1,f:f0,k:'def baho(ball):\n    pass',iz:'<b>红色的</b> 没有代码，只是写了第一个测试.'},
-      {fz:'g',n:1,f:f1,k:'def baho(ball):\n    return 5',iz:'<b>绿色的</b> 最简单的代码是：只要我们返回5. 听起来很有趣，但这是TDD规则 - 不要写太多代码.'},
-      {fz:'r',n:2,f:f1,k:'def baho(ball):\n    return 5',iz:'<b>红色的</b> 增加了第二个测试：75分→4.旧代码已经不够.'},
-      {fz:'g',n:2,f:f2,k:'def baho(ball):\n    if ball >= 86:\n        return 5\n    return 4',iz:'<b>绿色的</b> 另外一个条件是他必须通过这两项测试.'},
-      {fz:'r',n:5,f:f2,k:'def baho(ball):\n    if ball >= 86:\n        return 5\n    return 4',iz:'<b>红色的</b> 三个新的测试： 3 和 2 评分和边界值 （86/85）.'},
-      {fz:'g',n:5,f:f3,k:'def baho(ball):\n    if ball >= 86:\n        return 5\n    elif ball >= 71:\n        return 4\n    elif ball >= 55:\n        return 3\n    return 2',iz:'<b>绿色的</b> 一个完整的条件链.'},
-      {fz:'r',n:6,f:f3,k:'def baho(ball):\n    if ball >= 86:\n        return 5\n    elif ball >= 71:\n        return 4\n    elif ball >= 55:\n        return 3\n    return 2',iz:'<b>红色的</b> 验证测试：没有101分，正在等待ValueError.'},
-      {fz:'g',n:6,f:f4,k:'def baho(ball):\n    if ball < 0 or ball > 100:\n        raise ValueError("0..100")\n    if ball >= 86:\n        return 5\n    elif ball >= 71:\n        return 4\n    elif ball >= 55:\n        return 3\n    return 2',iz:'<b>绿色的</b> 添加了一个验证.'},
-      {fz:'f',n:6,f:f4,k:'CHEGARALAR = [(86, 5), (71, 4), (55, 3)]\n\ndef baho(ball):\n    if not 0 <= ball <= 100:\n        raise ValueError("0..100")\n    for chegara, natija in CHEGARALAR:\n        if ball >= chegara:\n            return natija\n    return 2',iz:'<b>让我们看一下.</b> 魔术数字被出，条件链被循环所替换.行为不应该改变.测试必须保持绿色状态.'}
+      {fz:'r',n:1,f:f0,k:'def baho(ball):\n    pass',iz:'<b>红。</b>还没有代码，只写了第一个测试。函数返回 None。'},
+      {fz:'g',n:1,f:f1,k:'def baho(ball):\n    return 5',iz:'<b>绿。</b>最简单的代码：直接返回 5。看似“作弊”，但这是 TDD 的规则——不写多余代码。'},
+      {fz:'r',n:2,f:f1,k:'def baho(ball):\n    return 5',iz:'<b>红。</b>添加第二个测试：75 分 → 4。原来的代码不够用了。'},
+      {fz:'g',n:2,f:f2,k:'def baho(ball):\n    if ball >= 86:\n        return 5\n    return 4',iz:'<b>绿。</b>添加一个条件——两个测试都应通过。'},
+      {fz:'r',n:5,f:f2,k:'def baho(ball):\n    if ball >= 86:\n        return 5\n    return 4',iz:'<b>红。</b>三个新测试：成绩 3 和 2 以及边界值（86/85）。'},
+      {fz:'g',n:5,f:f3,k:'def baho(ball):\n    if ball >= 86:\n        return 5\n    elif ball >= 71:\n        return 4\n    elif ball >= 55:\n        return 3\n    return 2',iz:'<b>绿。</b>完整的条件链。'},
+      {fz:'r',n:6,f:f3,k:'def baho(ball):\n    if ball >= 86:\n        return 5\n    elif ball >= 71:\n        return 4\n    elif ball >= 55:\n        return 3\n    return 2',iz:'<b>红。</b>校验测试：不存在 101 分，应抛出 ValueError。'},
+      {fz:'g',n:6,f:f4,k:'def baho(ball):\n    if ball < 0 or ball > 100:\n        raise ValueError("0..100")\n    if ball >= 86:\n        return 5\n    elif ball >= 71:\n        return 4\n    elif ball >= 55:\n        return 3\n    return 2',iz:'<b>绿。</b>已添加检查。'},
+      {fz:'f',n:6,f:f4,k:'CHEGARALAR = [(86, 5), (71, 4), (55, 3)]\n\ndef baho(ball):\n    if not 0 <= ball <= 100:\n        raise ValueError("0..100")\n    for chegara, natija in CHEGARALAR:\n        if ball >= chegara:\n            return natija\n    return 2',iz:'<b>重构。</b>“魔法数字”提取到表中，条件链改为循环。行为不应改变——测试必须保持绿色。'}
     ];
     var i=0, bash=null, ball=0, jami=0, tugadi=false;
     function chiz(natija){
@@ -997,9 +997,9 @@ unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(suite)
       chiz(r); var hammasi=(ok===q.n), bar=w.querySelector('.m14-bar');
       bar.style.width='100%'; bar.style.background=hammasi?'var(--ok)':'var(--bad)';
       jami++; if((bash==='g')===hammasi) ball++;
-      w.querySelector('.m14-ball').textContent=ok+'/'+q.n+' o‘tdi · bashorat: '+ball+'/'+jami;
+      w.querySelector('.m14-ball').textContent=ok+'/'+q.n+' 通过 · 预测： '+ball+'/'+jami;
       w.querySelector('.m14-run').disabled=true; w.querySelector('.m14-next').disabled=(i===Q.length-1);
-      if(i===Q.length-1){ tugadi=true; bash=null; holat(); } if(i===Q.length-1) w.querySelector('.m14-iz').innerHTML+='<br>:ik-kubok: Sikl tugadi! Funksiya to‘liq testlar bilan himoyalangan va toza.';
+      if(i===Q.length-1){ tugadi=true; bash=null; holat(); } if(i===Q.length-1) w.querySelector('.m14-iz').innerHTML+='<br>:ik-kubok: 循环完成！函数已受到测试的完整保护，代码也很干净。';
     });
     w.querySelector('.m14-next').addEventListener('click',function(){ i++; bash=null; w.querySelector('.m14-bar').style.width='0'; w.querySelector('.m14-next').disabled=true; chiz(null); holat(); });
     chiz(null); holat();
@@ -1077,10 +1077,10 @@ unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(suite)
   <p>请注意：新版本中根本不存在“未知类型 → −1”的情况——借助 <code>enum</code>，错误的类型在<b>编译时</b>就会被拒绝。现在添加一个新等级（例如 PLATINA）只需一行代码。在 IntelliJ IDEA 中，这些手法大多已自动化：<b>Ctrl+Alt+M</b>（Extract Method）、<b>Ctrl+Alt+C</b>（Introduce Constant）、<b>Ctrl+Alt+V</b>（Introduce Variable）、<b>Shift+F6</b>（Rename）——Windows/Linux 快捷键方案。</p>
 
   <div class="w-trials" data-title="预测一下：测试与重构"><script type="application/json">
-  [{"t":"预期和实际","task":"<p>JUnit’da <code>assertEquals(h.getBalans(), 70_000)</code> yozildi (argumentlar almashgan), balans esa 130000.</p>","predict":{"q":"现在的消息是什么？","o":["expected: &lt;70000&gt; but was: &lt;130000&gt;","expected: &lt;130000&gt; but was: &lt;70000&gt;","Test o‘tadi","Kompilyatsiya xatosi"],"a":1},"result":"<code>expected: &lt;130000&gt; but was: &lt;70000&gt;</code>","why":"JUnit将第一个参数视为预期的. 测试仍然失败了，但它会误导消息.","more":"Qoida: <code>assertEquals(kutilgan, haqiqiy)</code>. Python unittest’da tartib majburiy emas, lekin xabar «first != second» ko‘rinishida chiqadi."},
-   {"t":"@BeforeEach为什么？","task":"<p>测试是一个共同的 <code>Hamyon</code> 标签： 一个<code>@BeforeAll</code> 第一个测试增加了5万个.</p>","predict":{"q":"如果第二个测试预计余额为100，000？","o":["总是通过","根据测试的顺序，他有时会成功，有时会失败.","总是编译错误","JUnit 禁止使用"],"a":1},"result":"测试将会相互关联.","why":"JUnit 不能保证测试方法的顺序.共享状态是片式测试的主要原因.","more":"Har testga yangi obyekt: <code>@BeforeEach</code> yoki Python’da <code>setUp()</code>."},
-   {"t":"是否可以重构？","task":"<p>Dasturchi <code>s - s * 5 / 100</code> ni «qisqaroq» <code>s * 95 / 100</code> ga almashtirdi (long turida). s = 1001.</p>","predict":{"q":"结果是否相同？","o":["在数学上，它们是相同的.","Yo‘q: 951 va 950","没有：编译错误","Ha, 950 va 950"],"a":1},"result":"1001 − 50 = <b>951</b>, lekin 95095 / 100 = <b>950</b>","why":"这是一个整数，所以我们抛弃了分数. 圆的位置已经改变了. 这不再是因子变化，而是行为变化！","more":"因此，检测必须在临界值 （如1001） 之后进行."},
-   {"t":"Test qoplami 100%","task":"<p>Testlar <code>baho()</code> funksiyasining barcha qatorlarini bajardi: qoplam 100%.</p>","predict":{"q":"这意味着这个函数是正确的吗？","o":["Ha, kafolat","没有，覆盖只显示行被执行了，而不是结果正确检查","是的，如果 JUnit 为 5","不可能是100%"],"a":1},"result":"覆盖面是必要的，但不够.","why":"无主张的测试也会覆盖行.边界值 （85/86） 可能没有被测试.","more":"这就是为什么有诸如突变测试 （PIT） 之类的方法：故意破坏代码，然后检查测试是否会发现."}]
+  [{"t":"预期值与实际值","task":"<p>在 JUnit 中写了 <code>assertEquals(h.getBalans(), 70_000)</code>（参数顺序颠倒），而余额是 130000。</p>","predict":{"q":"会出现什么提示信息？","o":["expected: &lt;70000&gt; but was: &lt;130000&gt;","expected: &lt;130000&gt; but was: &lt;70000&gt;","测试通过","编译错误"],"a":1},"result":"<code>expected: &lt;130000&gt; but was: &lt;70000&gt;</code>","why":"JUnit 把第一个参数当作“预期值”。测试仍会失败，但提示信息会误导人。","more":"规则：<code>assertEquals(kutilgan, haqiqiy)</code>（预期值、实际值）。Python unittest 中顺序不是强制的，但提示信息以“first != second”形式显示。"},
+   {"t":"@BeforeEach 有什么用？","task":"<p>各测试共用一个 <code>Hamyon</code>（钱包）对象（在 <code>@BeforeAll</code> 中创建一次）。第一个测试加入 50 000。</p>","predict":{"q":"如果第二个测试预期余额为 100 000 呢？","o":["总是通过","视测试顺序时过时不过","总是编译错误","JUnit 禁止这样做"],"a":1},"result":"测试之间产生了相互依赖。","why":"JUnit 不保证测试方法的执行顺序。共享状态（shared state）是测试“时好时坏”（flaky）的主要原因。","more":"每个测试用新对象：<code>@BeforeEach</code>，或 Python 中的 <code>setUp()</code>。"},
+   {"t":"是不是重构？","task":"<p>Dasturchi <code>s - s * 5 / 100</code> ni «qisqaroq» <code>s * 95 / 100</code> ga almashtirdi (long turida). s = 1001.</p>","predict":{"q":"结果是否相同？","o":["是，数学上完全相同","否：951 和 950","不是：编译错误","是，950 和 950"],"a":1},"result":"1001 − 50 = <b>951</b>，但 95095 / 100 = <b>950</b>","why":"整数除法会舍去小数部分——取整的位置变了。这已经不是重构，而是行为改变！","more":"因此重构后必须测试——尤其要用边界值（如 1001）。"},
+   {"t":"Test qoplami 100%","task":"<p>测试执行了 <code>baho()</code> 函数的所有代码行：覆盖率 100%。</p>","predict":{"q":"那么函数就没有错误了吗？","o":["Ha, kafolat","不，覆盖率只说明代码行被执行过，不代表结果得到了正确检查","是的，只要用 JUnit 5","覆盖率不可能达到 100%"],"a":1},"result":"覆盖率是必要条件，但不是充分条件。","why":"没有断言的测试同样能“覆盖”代码行。边界值（85/86）可能并未被测到。","more":"因此还有变异测试（PIT）等方法：故意改坏代码，看测试能否发现。"}]
   </script></div>
 
   <h3>实验 1：自己编写测试</h3>
@@ -1468,23 +1468,23 @@ print("Quality gate:", "OTDI" if hammasi_yaxshi else "OTMADI")
     <div><span class="e">:ik-oyin:</span><b>游戏平衡</b>英雄伤害、XP、等级公式都在测试中——平衡一旦改变立刻就能发现。</div>
   </div>
   <div class="w-match" data-title="代码异味与重构手法"><script type="application/json">
-  [["三个相同的10行","Extract Method"],["<code>if (s &gt;= 500000)</code>","用常数替换魔术数字"],["<code>if (tur == \"oltin\") … else if …</code> ko‘p joyda","Replace Conditional with Polymorphism"],["这种方法会使用其他类的域","Move Method"],["7个参数构造器","引入参数对象"]]
+  [["同样的 10 行代码出现在三处","Extract Method"],["<code>if (s &gt;= 500000)</code>","Replace Magic Number with Constant"],["多处出现 <code>if (tur == \"oltin\") … else if …</code>","Replace Conditional with Polymorphism"],["方法大量使用另一个类的字段","Move Method"],["有 7 个参数的构造方法","Introduce Parameter Object"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 14 结业测试"><script type="application/json">
-  [{"q":"重构的基本条件是什么？","o":["外部行为不变","Kod qisqarishi","添加一个新函数","Tezlik oshishi"],"a":0,"e":"勒的定义是：保持可观察行为并改善内部结构."},
-   {"q":"在 JUnit 5 中，在每个测试前执行的方法以什么注释来标记？","o":["@BeforeEach","@BeforeAll","@Test","@Setup"],"a":0,"e":"@ BeforeAll  在所有测试之前 （静态）."},
-   {"q":"<code>assertEquals</code> 它们的参数顺序是什么？","o":["(kutilgan, haqiqiy)","(haqiqiy, kutilgan)","没有区别，消息是相同的","(xabar, kutilgan)"],"a":0,"e":"如果不排序，错误信息将会分散注意力."},
-   {"q":"这就是DDT循环的正确顺序？","o":["红色 → 绿色 → 重构","绿色 → 红色 → 重构","代码 → 测试 → 文档","重构 → 红 → 绿"],"a":0,"e":"首先是崩的测试，然后是最小代码，然后是清理."},
-   {"q":"而不是真正的SMS门，它可以记录电话并检查\"是否有过一次通话\"？","o":["Mock","Dummy","Stub","Fake baza"],"a":0,"e":"Mock o‘zaro ta’sirni (interaction) tekshiradi: <code>verify(sms, times(1))</code>."},
-   {"q":"<code>if (a &gt; 0 &amp;&amp; b &gt; 0) {...} else if (c) {...}</code> va bitta <code>for</code> bor metodning siklomatik murakkabligi?","o":["5","3","4","2"],"a":0,"e":"Qarorlar: if, &amp;&amp;, else if, for = 4; M = 4 + 1 = 5."},
-   {"q":"测试覆盖率为100%，这意味着什么？","o":["所有行都在测试中执行，但不保证无错误","没有代码错误","不需要重构","测试了所有边界状态"],"a":0,"e":"覆盖是必要的，但不够."},
-   {"q":"魔术号码的密码是什么？","o":["用命名常数替换","Izoh yozish","随机赋值一个变量","Metodni uzaytirish"],"a":0,"e":"用符号常数替换魔术数字"},
-   {"q":"在ISO/IEC 25010中，什么特征是重构的主要目的？","o":["Qo‘llab-quvvatlanuvchanlik (maintainability)","Moslik","Foydalanish qulayligi","Ko‘chiriluvchanlik"],"a":0,"e":"通过重构，更容易修改和测试代码."},
-   {"q":"在 Maven 结果中 <b>错误： 1</b> 这意味着什么？","o":["测试发生意外异常","Assert bajarilmadi","错过了测试","Kompilyatsiya xatosi"],"a":0,"e":"Failures — assert yiqildi; Errors — kutilmagan istisno (masalan, NullPointerException)."}]
+  [{"q":"重构的首要条件是什么？","o":["外部行为保持不变","Kod qisqarishi","添加了新功能","速度得到提升"],"a":0,"e":"Fowler 的定义：在保持可观察行为不变的前提下改进内部结构。"},
+   {"q":"JUnit 5 中用哪个注解标记在每个测试之前执行的方法？","o":["@BeforeEach","@BeforeAll","@Test","@Setup"],"a":0,"e":"@BeforeAll 在所有测试之前执行一次（static）。"},
+   {"q":"<code>assertEquals</code> 的参数顺序是什么？","o":["（预期值，实际值）","（实际值，预期值）","没有区别，提示也相同","（提示信息，预期值）"],"a":0,"e":"顺序颠倒会使错误提示误导人。"},
+   {"q":"TDD 循环的正确顺序是？","o":["红 → 绿 → 重构","绿 → 红 → 重构","代码 → 测试 → 文档","重构 → 红 → 绿"],"a":0,"e":"先写失败的测试，再写最少代码，最后整理。"},
+   {"q":"哪种替身代替真实短信网关、记录调用并检查“是否只调用了一次”？","o":["Mock","Dummy","Stub","Fake baza"],"a":0,"e":"Mock 检查交互（interaction）：<code>verify(sms, times(1))</code>。"},
+   {"q":"<code>if (a &gt; 0 &amp;&amp; b &gt; 0) {...} else if (c) {...}</code> va bitta <code>for</code> bor metodning siklomatik murakkabligi?","o":["5","3","4","2"],"a":0,"e":"判定点：if、&amp;&amp;、else if、for = 4；M = 4 + 1 = 5。"},
+   {"q":"测试覆盖率为 100% 意味着什么？","o":["所有代码行在测试中都执行过，但不保证没有错误","代码中没有错误","不需要重构","所有边界情况都已测试"],"a":0,"e":"覆盖率是必要的，但并不充分。"},
+   {"q":"“魔法数字”代码异味如何消除？","o":["用命名常量替换","写一条注释","用 random 把数字赋给变量","把方法写得更长"],"a":0,"e":"Replace Magic Number with Symbolic Constant。"},
+   {"q":"ISO/IEC 25010 中哪个特性被视为重构的主要目标？","o":["可维护性（maintainability）","匹配","易用性","可移植性"],"a":0,"e":"重构使代码更易于修改和测试。"},
+   {"q":"Maven 输出中的 <b>Errors: 1</b> 表示什么？","o":["测试中发生了意外异常","断言未通过","有测试被跳过","编译错误"],"a":0,"e":"Failures — assert yiqildi; Errors — kutilmagan istisno (masalan, NullPointerException)."}]
   </script></div>
 </section>
 
@@ -1508,7 +1508,7 @@ print("Quality gate:", "OTDI" if hammasi_yaxshi else "OTMADI")
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“学习重构手法”</b>（4 学时）。用 Java 写出你题目编号对应的“糟糕”代码（或使用现成的），先为它编写 JUnit 5 测试（至少 5 个，其中一个为参数化测试），再应用至少 3 种不同的重构手法。报告内容：“重构前/后”代码、所用手法名称、测试结果（<code>mvn test</code> 输出）、重构前后的圈复杂度。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["一个单一的60行计算方法：平均成绩，社会状况和活动指数.","租车的配方：白天/夜间，城市/郊外法完全使用魔术数字.","图书馆：提供/退还/罚款 一个\"上帝\"课程 （Extract Class）.","移动收费： 3种不同收费的重复计算代码 （Extract Method / 多态）.","英雄的打击：按类型切换 （战士/魔术师/弓箭手）  Replace Conditional with Polymorphism.","学生注册： 8 个参数的构造器 （Introduce Parameter Object / Builder）.","电费，天然气和水的检查在三个地方都是相同的.","汇率：汇率是硬写在代码中 （常数和Map）.","考试成绩：分数 → 成绩，百分比和评级在一个方法 （Extract Method） 中.","网上购物价格：折扣规则和交付费用的混合方法.","停车场： 在GUI听器中计算时间和支付逻辑 （将逻辑传输到模型）.","足球比赛表：分数，进球差异和排名都以一个80线的方法进行."]
+  ["计算奖学金的单个 60 行方法：按 GPA、社会状况和活跃度的 if 链。","出租车计费：白天/夜间、市内/市外——充满魔法数字的方法。","图书馆：借书/还书/罚款——一个“上帝”类（Extract Class）。","手机套餐：3 种套餐的重复计算代码（Extract Method / 多态）。","角色攻击：按职业类型 switch（战士/法师/弓箭手）——Replace Conditional with Polymorphism。","学生注册：8 个参数的构造方法（Introduce Parameter Object / Builder）。","水电燃气缴费：电、气、水的相同检查写在三处。","货币兑换：汇率“硬编码”在代码中（常量和 Map）。","考试结果：分数 → 成绩、百分比、排名都在一个方法里（Extract Method）。","网店购物车：折扣规则与配送费混在一起的方法。","停车场：时间计算和收费逻辑写在 GUI 监听器里（把逻辑移到模型中）。","足球联赛积分表：积分、净胜球、排序都在一个 80 行的方法里。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1706,7 +1706,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1720,7 +1720,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1741,7 +1741,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1852,7 +1852,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

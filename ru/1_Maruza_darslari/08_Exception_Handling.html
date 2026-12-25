@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Istisno (exception)","d":"Объект , который представляет собой нестандартное состояние при выполнении программы. <code>Throwable</code> наследует от класса и содержит информацию о ошибке (тип, сообщение, стек)."},
-   {"t":"throw","d":"Istisno obyektini «otish» operatori: <code>throw new IllegalArgumentException(\"...\")</code>. Shu zahoti joriy kod bajarilishi to‘xtaydi."},
-   {"t":"try / catch","d":"<code>try</code> — xato chiqishi mumkin bo‘lgan kod; <code>catch (Tur e)</code> — shu turdagi istisno ushlanganda bajariladigan kod."},
-   {"t":"finally","d":"try blokidan qanday chiqilishidan qat’i nazar (oddiy, return, istisno) bajariladigan blok. Odatda resurslarni bo‘shatish uchun."},
-   {"t":"throws","d":"Metod sarlavhasidagi e’lon: «bu metod shu checked istisnoni o‘zi ushlamaydi, chaqiruvchiga uzatadi». <code>void oqi() throws IOException</code>"},
-   {"t":"Стек вызовов (call stack)","d":"Цепочка методов, выполняемых в данный момент: main → orderBer → unbanQil. Если исключение не будет удержано, то оно распространится по стеку вниз к призывающим."},
-   {"t":"Stack trace","d":"Отчет, выходящий в случае невыполнения исключения: тип исключения, сообщение и список методов его выполнения с порядковыми номерами."},
-   {"t":"Checked istisno","d":"<code>Exception</code> наследовал от <code>RuntimeException</code> Компилятор требует, чтобы они были объявлены с помощью хвата или throws."},
-   {"t":"Unchecked istisno","d":"<code>RuntimeException</code> и его наследники (NullPointerException, ArithmeticException...) и <code>Error</code>. Компилятор их не принуждает обычно ошибка программиста."},
-   {"t":"Исключение по умолчанию","d":"Класс исключения , созданный программистом: <code>class MablagYetarliEmasException extends Exception</code>. Для точного обозначения ошибки области и предоставления дополнительной информации."}
+   {"t":"Istisno (exception)","d":"Объект, представляющий нештатную ситуацию при выполнении программы. В Java он наследуется от класса <code>Throwable</code> и несёт сведения об ошибке (тип, сообщение, стек)."},
+   {"t":"throw","d":"Оператор, «бросающий» объект исключения: <code>throw new IllegalArgumentException(\"...\")</code>. Выполнение текущего кода сразу прекращается."},
+   {"t":"try / catch","d":"<code>try</code> — код, где может возникнуть ошибка; <code>catch (Tur e)</code> — код, выполняемый при перехвате исключения этого типа."},
+   {"t":"finally","d":"Блок, выполняющийся независимо от того, как вышли из try (обычно, по return, по исключению). Как правило, для освобождения ресурсов."},
+   {"t":"throws","d":"Объявление в заголовке метода: «метод сам не перехватывает это checked-исключение, а передаёт вызывающему». <code>void oqi() throws IOException</code>"},
+   {"t":"Стек вызовов (call stack)","d":"Цепочка выполняющихся сейчас методов: main → buyurtmaBer → tolovQil. Если исключение не перехвачено, оно распространяется по стеку вниз — к вызывающим."},
+   {"t":"Stack trace","d":"Отчёт при неперехваченном исключении: тип исключения, сообщение и список пройденных методов с номерами строк."},
+   {"t":"Проверяемое (checked) исключение","d":"Наследуется от <code>Exception</code>, но не от <code>RuntimeException</code> (IOException, SQLException). Компилятор требует перехватить их или объявить через throws."},
+   {"t":"Непроверяемое (unchecked) исключение","d":"<code>RuntimeException</code> и его наследники (NullPointerException, ArithmeticException…), а также <code>Error</code>. Компилятор не заставляет их обрабатывать — обычно это ошибка программиста."},
+   {"t":"Пользовательское исключение (custom exception)","d":"Класс исключения, созданный программистом: <code>class MablagYetarliEmasException extends Exception</code>. Чтобы точно назвать ошибку предметной области и передать доп. сведения."}
   ]
   </script></div>
 </section>
@@ -839,7 +839,7 @@ Dastur davom etmoqda</pre></div>
     var cards=[], busy=false, runs=0, good=0;
     for(var i=3;i>=0;i--){
       var d=document.createElement('div'); d.className='st-fr';
-      d.innerHTML='<b>'+F[i]+'()</b>'+(i===3?' <small>здесь <code>throw</code></small>':(i===0?' <small>— stek tubi</small>':''))+
+      d.innerHTML='<b>'+F[i]+'()</b>'+(i===3?' <small>— здесь <code>throw</code></small>':(i===0?' <small>— дно стека</small>':''))+
         '<div class="st-row"><span>catch (</span><select class="c"></select><span>e)</span><label><input type="checkbox" class="f"> finally</label></div>';
       var sel=d.querySelector('select'); CT.forEach(function(c){ var o=document.createElement('option'); o.textContent=c; sel.appendChild(o); });
       box.appendChild(d); cards[i]=d;
@@ -856,30 +856,30 @@ Dastur davom etmoqda</pre></div>
       for(i=3;i>=0;i--){
         var c=cfg(i);
         if(c.c!=='—' && isA(ex,c.c)){ ev.push({i:i,k:'catch',s:F[i]+': catch ('+c.c+' e) — ushlandi!',c:'c'}); if(c.f) ev.push({i:i,k:'catch',s:F[i]+': finally',c:'f'}); h=i; break; }
-        if(c.f) ev.push({i:i,k:'hit',s:F[i]+': finally (istisno yo‘lda)',c:'f'});
-        ev.push({i:i,k:'gone',s:F[i]+'() favqulodda tugadi ↓',c:'e'});
+        if(c.f) ev.push({i:i,k:'hit',s:F[i]+': finally (исключение в пути)',c:'f'});
+        ev.push({i:i,k:'gone',s:F[i]+'() завершился аварийно ↓',c:'e'});
       }
       if(h>=0){
-        ev.push({i:h,k:'catch',s:F[h]+'() ishini davom ettirdi va normal tugadi'});
-        for(j=h-1;j>=0;j--){ if(cfg(j).f) ev.push({i:j,k:'act',s:F[j]+': finally (normal yo‘l)',c:'f'}); ev.push({i:j,k:'act',s:F[j]+'() normal tugadi'}); }
+        ev.push({i:h,k:'catch',s:F[h]+'() продолжил работу и завершился нормально'});
+        for(j=h-1;j>=0;j--){ if(cfg(j).f) ev.push({i:j,k:'act',s:F[j]+': finally (обычный путь)',c:'f'}); ev.push({i:j,k:'act',s:F[j]+'() завершился нормально'}); }
       } else {
-        ev.push({i:0,k:'gone',s:'Исключение в потоке " main " '+FQ[ex]+'\n\tat Main.kartaniTekshir(...)\n\tat Main.tolovQil(...)\n\tat Main.buyurtmaBer(...)\n\tat Main.main(...)',c:'e'});
+        ev.push({i:0,k:'gone',s:'Exception in thread "main" '+FQ[ex]+'\n\tat Main.kartaniTekshir(...)\n\tat Main.tolovQil(...)\n\tat Main.buyurtmaBer(...)\n\tat Main.main(...)',c:'e'});
       }
       var ans=h>=0?F[h]:'никто (программа падает)', g=w.querySelector('.st-guess').value;
       var n=0; (function step(){
         if(n<ev.length){ var e=ev[n++]; cards[e.i].className='st-fr '+e.k; line(e.s,e.c); setTimeout(step,520); return; }
         runs++; if(g===ans) good++;
-        var izoh=(g===ans?':ik-ok: Bashorat to‘g‘ri! ':':ik-xato: Bashorat noto‘g‘ri. ')+'Ushladi: <b>'+ans+'</b>. Hisob: '+good+' / '+runs+'.';
-        if(ex==='MablagYetarliEmasException') izoh+=' <br>Примечание: это <b>checked (проверено)</b> исключение в заголовок каждого метода , который его не содержит <code>throws MablagYetarliEmasException</code> должна быть написана, иначе не будет никакой компиляции.';
+        var izoh=(g===ans?':ik-ok: Прогноз верный! ':':ik-xato: Прогноз неверный. ')+'Перехватил: <b>'+ans+'</b>. Hisob: '+good+' / '+runs+'.';
+        if(ex==='MablagYetarliEmasException') izoh+=' <br>Заметьте: это <b>checked</b>-исключение — в заголовке каждого не перехватывающего его метода должно быть <code>throws MablagYetarliEmasException</code>, иначе программа даже не скомпилируется.';
         res.innerHTML=izoh; busy=false;
-        if(window.KG) window.KG.setScore('m08-st',Math.min(good,5),5,'Исключительное путешествие (5 правильных предсказаний)');
+        if(window.KG) window.KG.setScore('m08-st',Math.min(good,5),5,'Путешествие исключения (5 верных прогнозов)');
       })();
     }
     function rnd(){
       if(busy) return;
       w.querySelector('.st-ex').selectedIndex=Math.floor(Math.random()*3);
       cards.forEach(function(c){ var s=c.querySelector('select'); s.selectedIndex=Math.random()<0.45?0:Math.floor(Math.random()*CT.length); c.querySelector('.f').checked=Math.random()<0.4; c.className='st-fr'; });
-      con.textContent='Новый сценарий. Прогнозируйте и запустите.'; res.textContent='Выберите из списка выше.';
+      con.textContent='Новый сценарий. Сделайте прогноз и запустите.'; res.textContent='Кто перехватит? Выберите из списка выше.';
     }
     w.querySelector('.st-run').addEventListener('click',run);
     w.querySelector('.st-rnd').addEventListener('click',rnd);
@@ -944,10 +944,10 @@ finally:
   </script></div>
 
   <div class="w-trials" data-title="Сделайте прогноз: поток управления в Java"><script type="application/json">
-  [{"t":"Какие строки будут выполнены?","task":"<pre class=\"code\">try {\n    System.out.println(\"A\");\n    int x = 5 / 0;\n    System.out.println(\"B\");\n} catch (ArithmeticException e) {\n    System.out.println(\"C\");\n}\nSystem.out.println(\"D\");</pre>","predict":{"q":"Что выведется в консоли?","o":["A B C D","A C D","A C","C D"],"a":1},"result":"<code>A</code>, <code>C</code>, <code>D</code> (каждый в новой строке)","why":"Как только исключение выполняется, оставшаяся часть try (B) отбрасывается, catch запускается, а затем программа продолжает после trycatch."},
-   {"t":"Новое исключение в catch","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"1\");\n} catch (RuntimeException e) {\n    System.out.println(\"catch-1\");\n    throw new IllegalStateException(\"2\");\n} catch (Exception e) {\n    System.out.println(\"catch-2\");\n} finally {\n    System.out.println(\"finally\");\n}</pre>","predict":{"q":"Nima bo‘ladi?","o":["catch-1, catch-2, finally (наконец)","catch-1, finally, затем IllegalStateException выходит наверх","catch-1, catch-2","Kompilyatsiya xatosi"],"a":1},"result":"<code>catch-1</code>, <code>finally</code>, затем распространяется на вызывающего исключение","why":"Только catch одного try <b>Блок попытки</b>Исключение в catch не попадает на соседний catch' finally, а выходит наверх."},
-   {"t":"Massiv chegarasi","task":"<pre class=\"code\">int[] hp = new int[3];\ntry {\n    hp[3] = 100;\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.println(e.getMessage());\n}</pre>","predict":{"q":"getMessage() nima qaytaradi (Java 17)?","o":["Index 3 out of bounds for length 3 (индекс 3 вне пределов для длины 3)","3","null","Индекс массива вне диапазона"],"a":0},"result":"<code>Index 3 out of bounds for length 3</code>","why":"Индексы 3-элементного массива 0, 1, 2. С Java 11 сообщение указывает индекс и длину точно."},
-   {"t":"return va finally","task":"<pre class=\"code\">static int test() {\n    try {\n        System.out.println(\"try\");\n        return 1;\n    } finally {\n        System.out.println(\"finally\");\n    }\n}\n// main:\nSystem.out.println(\"natija: \" + test());</pre>","predict":{"q":"Natija?","o":["try / natija: 1","try / finally / результат: 1","try / результат: 1 / finally","finally / try / результат: 1"],"a":1},"result":"<code>try</code>, <code>finally</code>, <code>natija: 1</code>","why":"return qiymati (1) tayyorlanadi, lekin metoddan chiqishdan oldin finally bajariladi. «natija: » + test() — avval test() to‘liq bajariladi, so‘ng satr chiqadi."}]
+  [{"t":"Какие строки выполнятся?","task":"<pre class=\"code\">try {\n    System.out.println(\"A\");\n    int x = 5 / 0;\n    System.out.println(\"B\");\n} catch (ArithmeticException e) {\n    System.out.println(\"C\");\n}\nSystem.out.println(\"D\");</pre>","predict":{"q":"Что выведется в консоли?","o":["A B C D","A C D","A C","C D"],"a":1},"result":"<code>A</code>, <code>C</code>, <code>D</code> (каждая с новой строки)","why":"Как только брошено исключение, остаток try (B) пропускается, срабатывает catch, и программа продолжается после try–catch."},
+   {"t":"Новое исключение внутри catch","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"1\");\n} catch (RuntimeException e) {\n    System.out.println(\"catch-1\");\n    throw new IllegalStateException(\"2\");\n} catch (Exception e) {\n    System.out.println(\"catch-2\");\n} finally {\n    System.out.println(\"finally\");\n}</pre>","predict":{"q":"Что произойдёт?","o":["catch-1, catch-2, finally","catch-1, finally, затем IllegalStateException уходит вверх","catch-1, catch-2","Ошибка компиляции"],"a":1},"result":"<code>catch-1</code>, <code>finally</code>, затем исключение уходит вызывающему","why":"Блоки catch одного try перехватывают только исключения из <b>блока try</b>. Исключение, брошенное в catch, не попадает в соседний catch — выполняется finally, и оно уходит вверх."},
+   {"t":"Граница массива","task":"<pre class=\"code\">int[] hp = new int[3];\ntry {\n    hp[3] = 100;\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.println(e.getMessage());\n}</pre>","predict":{"q":"Что вернёт getMessage() (Java 17)?","o":["Index 3 out of bounds for length 3","3","null","Array index out of range"],"a":0},"result":"<code>Index 3 out of bounds for length 3</code>","why":"Индексы массива из 3 элементов: 0, 1, 2. Начиная с Java 11 сообщение точно показывает индекс и длину."},
+   {"t":"return и finally","task":"<pre class=\"code\">static int test() {\n    try {\n        System.out.println(\"try\");\n        return 1;\n    } finally {\n        System.out.println(\"finally\");\n    }\n}\n// main:\nSystem.out.println(\"natija: \" + test());</pre>","predict":{"q":"Natija?","o":["try / natija: 1","try / finally / natija: 1","try / natija: 1 / finally","finally / try / natija: 1"],"a":1},"result":"<code>try</code>, <code>finally</code>, <code>natija: 1</code>","why":"Значение для return (1) подготовлено, но до выхода из метода выполняется finally. «natija: » + test() — сначала полностью выполняется test(), затем выводится строка."}]
   </script></div>
 </section>
 
@@ -1062,22 +1062,22 @@ finally:
   (function(){
     var w=document.getElementById('m08-ce'); if(!w) return;
     var D=[
-      {t:"Порядок блоков catch. В каком ряду ошибка?",
+      {t:"Порядок блоков catch. В какой строке ошибка?",
        c:["import java.io.*;","public class Main {","    public static void main(String[] args) {","        try {","            FileReader r = new FileReader(\"save.txt\");","            r.close();","        } catch (IOException e) {","            System.out.println(\"Kiritish/chiqarish xatosi\");","        } catch (FileNotFoundException e) {","            System.out.println(\"Fayl topilmadi\");","        }","    }","}"],x:9,
        m:"Main.java:9: error: exception FileNotFoundException has already been caught\n        } catch (FileNotFoundException e) {\n          ^\n1 error",
-       w:"FileNotFoundException является преемником IOException. Общий catch вверху уже поддерживает его, поэтому вы не можете получить доступ к следующему catch ниже. Запишите сначала конкретный вид."},
-      {t:"Что не нравится компилятору?",
+       w:"FileNotFoundException — наследник IOException. Общий catch выше уже перехватывает его, поэтому до нижнего catch не добраться. Конкретный тип пишите первым."},
+      {t:"Ожидание сообщения о поражении. Чем недоволен компилятор?",
        c:["public class Main {","    static void kut() {","        System.out.println(\"Raund tugadi...\");","        Thread.sleep(1000);","    }","    public static void main(String[] args) {","        kut();","    }","}"],x:4,
        m:"Main.java:4: error: unreported exception InterruptedException; must be caught or declared to be thrown\n        Thread.sleep(1000);\n                    ^\n1 error",
-       w:"Thread.sleep checked InterruptedException otishi mumkin. Yo try–catch bilan o‘rang, yo kut() sarlavhasiga throws InterruptedException yozing (unda main ham buni hal qilishi kerak bo‘ladi)."},
-      {t:"Это метод, который выкидывает свои исключения.",
+       w:"Thread.sleep может бросить checked InterruptedException. Либо оберните в try–catch, либо напишите throws InterruptedException в заголовке kut() (тогда это придётся решать и в main)."},
+      {t:"Метод, бросающий собственное исключение. Где ошибка?",
        c:["public class Main {","    static void sehr(int mana) {","        if (mana < 10) {","            throw new Exception(\"Mana yetarli emas\");","        }","        System.out.println(\"Olov shari!\");","    }","    public static void main(String[] args) {","        sehr(5);","    }","}"],x:4,
        m:"Main.java:4: error: unreported exception Exception; must be caught or declared to be thrown\n            throw new Exception(\"Mana yetarli emas\");\n            ^\n1 error",
-       w:"Exception — checked. Metod sarlavhasiga throws Exception qo‘shing yoki unchecked turni oting: throw new IllegalStateException(...)."},
-      {t:"Почему этот код не компилируется?",
+       w:"Exception — checked. Добавьте throws Exception в заголовок метода или бросайте unchecked-тип: throw new IllegalStateException(...)."},
+      {t:"Излишняя осторожность. Почему этот код не компилируется?",
        c:["import java.io.IOException;","public class Main {","    public static void main(String[] args) {","        try {","            int hp = 100 - 30;","            System.out.println(hp);","        } catch (IOException e) {","            System.out.println(\"Xato\");","        }","    }","}"],x:7,
        m:"Main.java:7: error: exception IOException is never thrown in body of corresponding try statement\n        } catch (IOException e) {\n          ^\n1 error",
-       w:"Вы можете поймать исключение checked только в том случае, если оно действительно может быть удалено в try. (catch (Exception e) разрешается , потому что она включает и unchecked.)"}
+       w:"Checked-исключение можно перехватывать, только если внутри try оно действительно может быть брошено. (А catch (Exception e) разрешён — он охватывает и unchecked.)"}
     ];
     var i=0, sol={};
     var code=w.querySelector('.ce-code'), msg=w.querySelector('.ce-msg'), why=w.querySelector('.ce-why');
@@ -1094,7 +1094,7 @@ finally:
           l.classList.add(ok?'ok':'no');
           if(!ok) code.children[d.x-1].classList.add('ok');
           msg.textContent=d.m; msg.style.display='block';
-          why.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: To‘g‘ri topdingiz!</b> ':'<b style="color:var(--bad)">:ik-xato: Bu qator emas.</b> ')+d.w;
+          why.innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: Вы нашли правильно!</b> ':'<b style="color:var(--bad)">:ik-xato: Не эта строка.</b> ')+d.w;
           upd();
         });
         code.appendChild(l);
@@ -1197,7 +1197,7 @@ Sehr kitobi yopildi</pre></div>
   <h3>Мостик Java → Python: иерархия исключений и пользовательское исключение</h3>
   <p>В Python исключения тоже образуют иерархию классов: <code>BaseException → Exception → ArithmeticError → ZeroDivisionError</code>, <code>Exception → LookupError → IndexError / KeyError</code>, <code>Exception → OSError → FileNotFoundError</code>. Разница в том, что в Python <b>нет проверяемых (checked) исключений</b>: никакого <code>throws</code> не требуется. Пользовательское исключение, как и в Java, наследуется от <code>Exception</code>.</p>
   <div class="w-match" data-title="Исключение Java и его аналог в Python"><script type="application/json">
-  [["ArithmeticException (/ by zero)","ZeroDivisionError"],["NumberFormatException","ValueError"],["ArrayIndexOutOfBoundsException","IndexError"],["NullPointerException","AttributeError (принадлежность отсутствует)"],["FileNotFoundException / NoSuchFileException","FileNotFoundError"],["ClassCastException","TypeError"]]
+  [["ArithmeticException (/ by zero)","ZeroDivisionError"],["NumberFormatException","ValueError"],["ArrayIndexOutOfBoundsException","IndexError"],["NullPointerException","AttributeError (атрибут у None)"],["FileNotFoundException / NoSuchFileException","FileNotFoundError"],["ClassCastException","TypeError"]]
   </script></div>
   <div class="w-py" id="py-3" data-title="Задание: кошелёк и пользовательское исключение" data-desc="В первой строке — начальный баланс, во второй — число платежей n, в следующих n строках — суммы платежей. Напишите класс MablagYetarliEmas(Exception): его конструктор получает недостающую сумму и задаёт сообщение «Mablag‘ yetarli emas, yana X so‘m kerak». Если денег не хватает, Hamyon.tola() должен бросить это исключение; иначе он выводит «S so‘m to‘landi, qoldiq: Q». Основной код должен перехватить исключение и вывести «Rad etildi: xabar»." data-stdin="80000\n3\n30000\n70000\n50000">
   <script type="text/plain" class="kod">
@@ -1249,9 +1249,9 @@ for _ in range(n):
   </script></div>
 
   <div class="w-quiz" data-title="Быстрая проверка: иерархия"><script type="application/json">
-  [{"q":"Какие исключения <b>checked (проверено)</b>?","o":["IOException","NullPointerException","ArithmeticException","IllegalStateException"],"a":0,"e":"IOException наследует Exception, но не RuntimeException компилятор требует его решения catch или throws."},
-   {"q":"<code>catch (RuntimeException e)</code> Какие исключения?","o":["FileNotFoundException","NumberFormatException","ArrayIndexOutOfBoundsException","NullPointerException"],"a":0,"e":"FileNotFoundException из семейства IOException (checked), а не преемник RuntimeException."},
-   {"q":"Когда специальное исключение <code>extends RuntimeException</code> Что вы делаете?","o":["Если он сообщает об ошибке программиста и не требует принуждения вызова","Всегда checked исключения устаревшие","Только при работе с файлами","Hech qachon"],"a":0,"e":"Tiklanishi mumkin bo‘lgan tashqi holatlar — checked; noto‘g‘ri argument, noto‘g‘ri holat — unchecked."}]
+  [{"q":"Какое исключение является <b>checked</b>?","o":["IOException","NullPointerException","ArithmeticException","IllegalStateException"],"a":0,"e":"IOException наследуется от Exception, но не от RuntimeException — компилятор требует обработать его через catch или throws."},
+   {"q":"Какое исключение не перехватит <code>catch (RuntimeException e)</code>?","o":["FileNotFoundException","NumberFormatException","ArrayIndexOutOfBoundsException","NullPointerException"],"a":0,"e":"FileNotFoundException — из семейства IOException (checked), а не наследник RuntimeException."},
+   {"q":"Когда пользовательское исключение объявляют с <code>extends RuntimeException</code>?","o":["Когда оно сообщает об ошибке программиста и вызывающего принуждать не нужно","Всегда — checked-исключения устарели","Только при работе с файлами","Никогда"],"a":0,"e":"Внешние ситуации, из которых можно восстановиться, — checked; неверный аргумент или неверное состояние — unchecked."}]
   </script></div>
 </section>
 
@@ -1320,28 +1320,28 @@ else:
     <div><span class="e">:ik-oyin:</span><b>Игры</b>Если файл сохранения повреждён, игра предлагает «Начать новую игру» — IOException перехвачено и выбран запасной путь.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"Если исключение в блоке try будет удалено, то все остальные строки try будут выполнены.","a":false,"e":"Как только исключение отключено, управление переходит вверх (или выше)."},
-   {"s":"NullPointerException не проверенное исключение","a":true,"e":"U RuntimeException vorisi; kompilyator uni ushlashni talab qilmaydi."},
-   {"s":"Вы можете написать несколько catch для одного try.","a":true,"e":"Они проверяются сверху вниз, первая масса работает."},
-   {"s":"finally выполняется только в исключительных случаях.","a":false,"e":"finally всегда выполняется, независимо от того, является ли это исключением или нет."},
-   {"s":"В Python вы должны объявить, какие исключения будут сброшены в заголовке метода.","a":false,"e":"В Python нет понятия checked exception."},
-   {"s":"<code>throws</code> Ключевое слово набирает объект исключения в корпусе метода.","a":false,"e":"Стрелец throw (в теле). throws объявление в заголовке."}]
+  [{"s":"Если в try брошено исключение, остальные строки try тоже выполняются.","a":false,"e":"Как только брошено исключение, управление переходит в catch (или выше)."},
+   {"s":"NullPointerException — unchecked-исключение.","a":true,"e":"U RuntimeException vorisi; kompilyator uni ushlashni talab qilmaydi."},
+   {"s":"Для одного try можно написать несколько catch.","a":true,"e":"Они проверяются сверху вниз, срабатывает первый подходящий."},
+   {"s":"Блок finally выполняется только при возникновении исключения.","a":false,"e":"finally выполняется всегда — и при исключении, и без него."},
+   {"s":"В Python в заголовке метода обязательно объявлять, какие исключения он бросает.","a":false,"e":"В Python нет понятия checked-исключений."},
+   {"s":"Ключевое слово <code>throws</code> бросает объект исключения в теле метода.","a":false,"e":"Бросает throw (в теле). throws — объявление в заголовке."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 8"><script type="application/json">
-  [{"q":"Какой общий родительский класс для всех исключений и ошибок в Java?","o":["Throwable","Exception","Error","RuntimeException"],"a":0,"e":"Ошибка и исключение выходят из Throwable."},
-   {"q":"Какой из этих исключений является проверенным?","o":["FileNotFoundException","ArithmeticException","NumberFormatException","ClassCastException"],"a":0,"e":"FileNotFoundException → IOException → Exception (не RuntimeException) - это исключение , которое не может быть выполнено ."},
-   {"q":"<code>Integer.parseInt(\"12a\")</code> qaysi istisnoni otadi?","o":["NumberFormatException","ArithmeticException","IllegalStateException","IOException"],"a":0,"e":"Xabari: For input string: \"12a\"."},
-   {"q":"Каков правильный порядок блоков catch?","o":["FileNotFoundException → IOException → Исключение","Исключение → IOException → FileNotFoundException","IOException → Исключение → FileNotFoundException","Tartib ahamiyatsiz"],"a":0,"e":"Обратный порядок приводит к ошибке компиляции."},
-   {"q":"Что нужно написать, чтобы метод передал вызвавшему исключение checked без его задержки?","o":["В заголовке <code>throws TurNomi</code>","В ячейке <code>throw TurNomi</code>","<code>finally</code> bloki","<code>catch (TurNomi e) { }</code>"],"a":0,"e":"Часть declare правила Catch or declare."},
-   {"q":"<code>try { return 1; } finally { System.out.print(\"F\"); }</code> bajarilganda nima bo‘ladi?","o":["Выходит F, затем метод возвращает 1","Метод возвращает 1, не выпускает F","F не выходит, ошибка компиляции","Выходит F, метод возвращает 0."],"a":0,"e":"finally return’dan oldin bajariladi."},
-   {"q":"Что происходит, когда исключения не существуют?","o":["Выйти из стековой трассы и остановить поток","Игнорировать JVM","Kompilyator ogohlantiradi","блоки finally не выполняются"],"a":0,"e":"«Exception in thread \"main\" …» va metodlar ro‘yxati chiqadi."},
-   {"q":"Как объявить специальный класс исключений checked?","o":["<code>class XatoMeniki extends Exception</code>","<code>class XatoMeniki extends RuntimeException</code>","<code>class XatoMeniki implements Throwable</code>","<code>interface XatoMeniki extends Exception</code>"],"a":0,"e":"Класс, унаследовавший исключение (а не RuntimeException), будет checked. Throwable - это класс, а не интерфейс."},
-   {"q":"Python’da Java’dagi <code>throw new X(\"m\")</code> qanday yoziladi?","o":["<code>raise X(\"m\")</code>","<code>throw X(\"m\")</code>","<code>raise new X(\"m\")</code>","<code>except X(\"m\")</code>"],"a":0,"e":"Вызывание конструктора raise и new в Python."},
-   {"q":"В Python <code>else</code> когда будет выполнен блок (try ... except ... else)?","o":["если нет исключений в блоке try","Istisno ushlanganda","Всегда","Istisno ushlanmaganda"],"a":0,"e":"else — «muvaffaqiyatli yo‘l» davomi; Java’da bevosita muqobili yo‘q."}]
+  [{"q":"Какой общий суперкласс у всех исключений и ошибок в Java?","o":["Throwable","Exception","Error","RuntimeException"],"a":0,"e":"От Throwable ответвляются Error и Exception."},
+   {"q":"Что из этого — checked-исключение?","o":["FileNotFoundException","ArithmeticException","NumberFormatException","ClassCastException"],"a":0,"e":"FileNotFoundException → IOException → Exception (не RuntimeException)."},
+   {"q":"Какое исключение бросит <code>Integer.parseInt(\"12a\")</code>?","o":["NumberFormatException","ArithmeticException","IllegalStateException","IOException"],"a":0,"e":"Xabari: For input string: \"12a\"."},
+   {"q":"Какой порядок блоков catch правильный?","o":["FileNotFoundException → IOException → Exception","Exception → IOException → FileNotFoundException","IOException → Exception → FileNotFoundException","Порядок не важен"],"a":0,"e":"От конкретного к общему. Обратный порядок даёт ошибку компиляции."},
+   {"q":"Что пишут, чтобы метод не перехватывал checked-исключение сам, а передал вызывающему?","o":["<code>throws TurNomi</code> в заголовке","В ячейке <code>throw TurNomi</code>","Блок <code>finally</code>","<code>catch (TurNomi e) { }</code>"],"a":0,"e":"Это часть «declare» правила «catch or declare»."},
+   {"q":"Что произойдёт при выполнении <code>try { return 1; } finally { System.out.print(\"F\"); }</code>?","o":["Выводится F, затем метод возвращает 1","Метод возвращает 1, F не выводится","F не выводится, ошибка компиляции","Выводится F, метод возвращает 0"],"a":0,"e":"finally выполняется перед return."},
+   {"q":"Что произойдёт, если исключение нигде не перехвачено?","o":["Выводится stack trace, и программа (поток) останавливается","JVM игнорирует его","Компилятор выдаст предупреждение","Блоки finally не выполняются"],"a":0,"e":"Выводится «Exception in thread \"main\" …» и список методов."},
+   {"q":"Как объявляется пользовательский класс checked-исключения?","o":["<code>class XatoMeniki extends Exception</code>","<code>class XatoMeniki extends RuntimeException</code>","<code>class XatoMeniki implements Throwable</code>","<code>interface XatoMeniki extends Exception</code>"],"a":0,"e":"Класс, наследующий Exception (а не RuntimeException), будет checked. Throwable — класс, а не интерфейс."},
+   {"q":"Как в Python записывается Java-конструкция <code>throw new X(\"m\")</code>?","o":["<code>raise X(\"m\")</code>","<code>throw X(\"m\")</code>","<code>raise new X(\"m\")</code>","<code>except X(\"m\")</code>"],"a":0,"e":"В Python — raise и вызов конструктора без new."},
+   {"q":"Когда выполняется блок <code>else</code> в Python (try … except … else)?","o":["Когда в блоке try не было исключения","Когда исключение перехвачено","Всегда","Когда исключение не перехвачено"],"a":0,"e":"else — продолжение «успешного пути»; прямого аналога в Java нет."}]
   </script></div>
 </section>
 
@@ -1371,18 +1371,18 @@ else:
     <li>Напишите ту же логику на Python (raise, try/except/else/finally) и опишите различия в 5–7 предложениях.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Банковский перевод: ДостаточноДеньгиException (checked), НеправильноРазмер картыException (unchecked, не 16-значный).",
-   "Система экзаменов: BallЗа пределамиException (кроме 0100), PermanentEnoughEmasException (checked).",
-   "RPG боевые действия: HereEnoughEmasException (checked), DeadHeroException (unchecked, если герой с HP ≤ 0 атакует).",
-   "Билет метро: БалансДостаточноЭмаException, БилетПросроченОтмена.",
-   "Интернет- магазин (Объем): На складеНетException (checked), НеправильноеКоличествоException (0 или отрицательная величина).",
-   "Библиотека: КнигаBandException (checked), КнигаНе найденаException (unchecked).",
-   "Стоянка: МестоНеException (checked), НеправильноВремяException (до ввода времени выезда).",
-   "Заказ на такси: Водителя не найденоException (checked), Неправильное местоположениеException (empty address).",
-   "Телеграм- бот: Запрещенный пользователемException (checked), СообщениеОченьДлинноеException (более 4096 символов).",
-   "Спальня: КомнатаПодъемException (checked), НеправильныйНомеркомнатыException.",
-   "Elektron navbat (my.gov.uz): NavbatYopiqException (checked), NotogriJShShIRException (14 xonali emas).",
-   "Спортивное соревнование: РоялЗакрытоException (checked), ВозрастОграничениеException (unchecked)."]
+  ["Банковский перевод: MablagYetarliEmasException (checked), NotogriKartaRaqamiException (unchecked, не 16 цифр).",
+   "Экзаменационная система: BallChegaradanTashqariException (вне 0–100), DavomatYetarliEmasException (checked).",
+   "Бой в RPG: ManaYetarliEmasException (checked), OlikQahramonException (unchecked, если атакует герой с HP ≤ 0).",
+   "Билет метро: BalansYetarliEmasException, ChiptaMuddatiOtganException.",
+   "Интернет-магазин (Uzum): OmbordaYoqException (checked), NotogriMiqdorException (количество 0 или отрицательное).",
+   "Библиотека: KitobBandException (checked), KitobTopilmadiException (unchecked).",
+   "Автостоянка: JoyYoqException (checked), NotogriVaqtException (время выезда раньше въезда).",
+   "Заказ такси: HaydovchiTopilmadiException (checked), NotogriManzilException (пустой адрес).",
+   "Telegram-бот: FoydalanuvchiBloklaganException (checked), XabarJudaUzunException (больше 4096 символов).",
+   "Общежитие: XonaToliqException (checked), NotogriXonaRaqamiException.",
+   "Электронная очередь (my.gov.uz): NavbatYopiqException (checked), NotogriJShShIRException (не 14 цифр).",
+   "Спортивное соревнование: RoyxatYopilganException (checked), YoshChegarasiException (unchecked)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1726,7 +1726,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

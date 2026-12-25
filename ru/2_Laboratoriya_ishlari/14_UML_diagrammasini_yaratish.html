@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"PlantUML","d":"Diagrammalarni maxsus matn sintaksisida yozib, rasmga aylantiruvchi bepul vosita (plantuml.com). Fayl kengaytmasi: <code>.puml</code>."},
+   {"t":"PlantUML","d":"Бесплатный инструмент (plantuml.com): превращает диаграммы, описанные особым текстовым синтаксисом, в картинки. Расширение файла: <code>.puml</code>."},
    {"t":"@startuml / @enduml","d":"Начало и конец текста диаграммы PlantUML."},
-   {"t":"Stereotip","d":"Этикетка , указывающая специальный вид элемента: <code>«interface»</code>, <code>«include»</code>, <code>«extend»</code>."},
-   {"t":"Ko‘plik (multiplicity)","d":"Количество объектов в конце соединения: <code>1</code>, <code>0..1</code>, <code>*</code>, <code>1..*</code>."},
-   {"t":"Forward engineering","d":"Создание скелета кода из диаграммы."},
-   {"t":"Reverse engineering","d":"Реконструкция диаграммы из существующего кода."},
-   {"t":"Faollik (activation)","d":"На диаграмме последовательности - узкий прямоугольник, показывающий время выполнения метода. <code>activate</code> / <code>deactivate</code>."},
-   {"t":"Фрагмент (alt, opt, loop)","d":"Рамки для условий, произвольной части и цикла на диаграмме последовательности обозначаются как if/else, if и for."}
+   {"t":"Stereotip","d":"Метка особого вида элемента: <code>«interface»</code>, <code>«include»</code>, <code>«extend»</code>."},
+   {"t":"Кратность (multiplicity)","d":"Число объектов на конце связи: <code>1</code>, <code>0..1</code>, <code>*</code>, <code>1..*</code>."},
+   {"t":"Forward engineering","d":"Создание каркаса кода по диаграмме."},
+   {"t":"Reverse engineering","d":"Восстановление диаграммы по готовому коду."},
+   {"t":"Активация (activation)","d":"Тонкий прямоугольник на диаграмме последовательности, показывающий время выполнения метода. В PlantUML — <code>activate</code> / <code>deactivate</code>."},
+   {"t":"Фрагмент (alt, opt, loop)","d":"Рамки условия, необязательной части и цикла на диаграмме последовательности — в коде if/else, if и for."}
   ]
   </script></div>
 </section>
@@ -973,8 +973,8 @@ deactivate K
   function msg(t,c){var m=q('.ub-msg');m.className='ub-msg'+(c?' '+c:'');m.innerHTML=t;}
   function find(n){n=String(n).toLowerCase();for(var i=0;i<S.c.length;i++){if(S.c[i].n.toLowerCase()===n)return i;}return -1;}
   function addClass(n,k,x,y,f,m){
-    n=idn(n); if(!n){msg(':ik-ogoh: Sinf nomini lotin harflarida kiriting (masalan, <code>Talaba</code>).','bad');return -1;}
-    if(find(n)>=0){msg(':ik-ogoh: <b>'+esc(n)+'</b> У нас уже есть класс с таким названием.','bad');return -1;}
+    n=idn(n); if(!n){msg(':ik-ogoh: Введите имя класса латинскими буквами (например, <code>Talaba</code>).','bad');return -1;}
+    if(find(n)>=0){msg(':ik-ogoh: <b>'+esc(n)+'Класс с именем </b> уже есть.','bad');return -1;}
     if(!/^[A-Z]/.test(n)) n=n.charAt(0).toUpperCase()+n.slice(1);
     var i=S.c.length;
     if(x===undefined){x=20+(i%4)*220;y=20+Math.floor(i/4)*190;}
@@ -1033,7 +1033,7 @@ deactivate K
       c.m.forEach(function(s,j){var ab=/\{abstract\}/.test(s);o+='<text x="'+(c.x+10)+'" y="'+(y2+17+j*17)+'"'+(ab?' font-style="italic"':'')+'>'+esc(s.replace(/\s*\{abstract\}\s*/,' ').trim())+'</text>';});
       o+='</g>';
     });
-    if(!S.c.length) o+='<text x="20" y="40" class="ub-ml" style="font-size:14px">Пустая доска. Добавить класс или загрузить шаблон</text>';
+    if(!S.c.length) o+='<text x="20" y="40" class="ub-ml" style="font-size:14px">Доска пуста. Добавьте класс или загрузите пример.</text>';
     svg.innerHTML=o;
     lists(); code();
   }
@@ -1044,7 +1044,7 @@ deactivate K
     var R=q('.ub-rels'); R.innerHTML='';
     S.r.forEach(function(r,i){
       var sp=document.createElement('span');
-      sp.innerHTML=esc(S.c[r.a].n)+' '+RS[r.t]+' '+esc(S.c[r.b].n)+(r.k?' ['+esc(r.k)+']':'')+' <button type="button" title="O‘chirish" data-r="'+i+'">×</button>';
+      sp.innerHTML=esc(S.c[r.a].n)+' '+RS[r.t]+' '+esc(S.c[r.b].n)+(r.k?' ['+esc(r.k)+']':'')+' <button type="button" title="Удалить" data-r="'+i+'">×</button>';
       R.appendChild(sp);
     });
   }
@@ -1069,7 +1069,7 @@ deactivate K
     return out;
   }
   function java(){
-    if(!S.c.length) return '// Doska bo‘sh';
+    if(!S.c.length) return '// Доска пуста';
     var list=false, parts=[];
     S.c.forEach(function(c,i){
       var ext=[],imp=[],fl=[];
@@ -1081,7 +1081,7 @@ deactivate K
           var many=/\*|\.\.\d*[2-9]|n$/.test(r.k||''), nm=lf(b.n)+(many?'lar':''), ty=many?'List<'+b.n+'>':b.n;
           if(many) list=true;
           var init=r.t==='comp'?(many?' = new ArrayList<>()':' = new '+b.n+'()'):(many?' = new ArrayList<>()':'');
-          var iz={assoc:'// assotsiatsiya: '+c.n+' '+b.n+'ni biladi',agg:'// agregatsiya: tashqaridan beriladi, '+c.n+'вы тоже живете',comp:'// kompozitsiya: '+c.n+' рождается и умирает'}[r.t];
+          var iz={assoc:'// assotsiatsiya: '+c.n+' '+b.n+'— известен ему',agg:'// агрегация: передаётся извне, и без '+c.n+'продолжает жить',comp:'// kompozitsiya: '+c.n+' — рождается и умирает вместе с ним'}[r.t];
           fl.push('    private '+(r.t==='comp'?'final ':'')+ty+' '+nm+init+';   '+iz);
         }
       });
@@ -1106,7 +1106,7 @@ deactivate K
       }
       L.push('}'); parts.push(L.join('\n'));
     });
-    return '// Har bir public sinf alohida faylga yoziladi: '+S.c.map(function(c){return c.n+'.java';}).join(', ')+'\n'+(list?'import java.util.ArrayList;\nimport java.util.List;\n':'')+'\n'+parts.join('\n\n');
+    return '// Каждый public-класс записывается в отдельный файл: '+S.c.map(function(c){return c.n+'.java';}).join(', ')+'\n'+(list?'import java.util.ArrayList;\nimport java.util.List;\n':'')+'\n'+parts.join('\n\n');
   }
   function puml(){
     var L=['@startuml'];
@@ -1126,19 +1126,19 @@ deactivate K
   function ancestors(i,seen){seen=seen||{};S.r.forEach(function(r){if(r.a===i&&r.t==='inh'&&!seen[r.b]){seen[r.b]=1;ancestors(r.b,seen);}});return seen;}
   function addRel(a,t,b,k){
     var A=S.c[a],B2=S.c[b]; if(!A||!B2) return false;
-    if(a===b){msg(':ik-ogoh: Sinf o‘zi bilan bog‘lanmaydi (bu doskada).','bad');return false;}
-    if(t==='impl'&&B2.k!=='interface'){msg(':ik-xato: <b>implements</b> faqat interfeysga yo‘naltiriladi. '+esc(B2.n)+' Выберите наследие, чтобы унаследовать класс.','bad');return false;}
-    if(t==='impl'&&A.k==='interface'){msg(':ik-xato: Interfeys boshqa interfeysni <b>implements</b> qilmaydi, balki <b>extends</b> qiladi — «vorislik»ni tanlang.','bad');return false;}
+    if(a===b){msg(':ik-ogoh: Класс нельзя связать с самим собой (на этой доске).','bad');return false;}
+    if(t==='impl'&&B2.k!=='interface'){msg(':ik-xato: <b>implements</b> направляется только на интерфейс. '+esc(B2.n)+' — не интерфейс. Чтобы наследоваться от класса, выберите «наследование».','bad');return false;}
+    if(t==='impl'&&A.k==='interface'){msg(':ik-xato: Интерфейс не делает <b>implements</b> другого интерфейса, а делает <b>extends</b> — выберите «наследование».','bad');return false;}
     if(t==='inh'){
-      if(A.k==='interface'&&B2.k!=='interface'){msg(':ik-xato: Interfeys sinfdan meros ololmaydi.','bad');return false;}
-      if(A.k!=='interface'&&B2.k==='interface'){msg(':ik-ogoh: Sinf interfeysni <b>implements</b> qiladi — men bog‘lanishni «realizatsiya»ga almashtirdim.','');t='impl';}
+      if(A.k==='interface'&&B2.k!=='interface'){msg(':ik-xato: Интерфейс не может наследоваться от класса.','bad');return false;}
+      if(A.k!=='interface'&&B2.k==='interface'){msg(':ik-ogoh: Класс делает <b>implements</b> интерфейса — я заменил связь на «реализацию».','');t='impl';}
       else if(A.k!=='interface'){
         var has=S.r.some(function(r){return r.a===a&&r.t==='inh';});
-        if(has){msg(':ik-taqiq: Java’da sinf faqat <b>bitta</b> sinfdan meros oladi (<code>extends</code>). Bir nechta xulq kerak bo‘lsa — interfeyslardan foydalaning.','bad');return false;}
+        if(has){msg(':ik-taqiq: В Java класс наследуется только от <b>одного</b> класса (<code>extends</code>). Нужно несколько видов поведения — используйте интерфейсы.','bad');return false;}
       }
-      if(ancestors(b)[a]){msg(':ik-taqiq: Bu bog‘lanish vorislikda sikl hosil qiladi (A → B → A). Bunday ierarxiya mumkin emas.','bad');return false;}
+      if(ancestors(b)[a]){msg(':ik-taqiq: Эта связь образует цикл в наследовании (A → B → A). Такая иерархия невозможна.','bad');return false;}
     }
-    if(S.r.some(function(r){return r.a===a&&r.b===b&&r.t===t;})){msg('Эта связь уже существует.','bad');return false;}
+    if(S.r.some(function(r){return r.a===a&&r.b===b&&r.t===t;})){msg('Такая связь уже есть.','bad');return false;}
     S.r.push({a:a,t:t,b:b,k:(t==='inh'||t==='impl')?'':(k||'')});
     return true;
   }
@@ -1165,19 +1165,19 @@ deactivate K
       addRel(0,'assoc',1,'0..*');addRel(1,'comp',2,'1..*');addRel(2,'assoc',3,'1');addRel(1,'assoc',4,'1');addRel(5,'impl',4);addRel(6,'impl',4);
     }
   };
-  function load(n){S.c=[];S.r=[];S.sel=-1;PRE[n]();draw();msg(n==='bosh'?':ik-info: Doska bo‘sh. Yuqoridagi maydonlar orqali sinflar, a’zolar va bog‘lanishlarni qo‘shing.':':ik-info: Namuna yuklandi. Sinflarni sichqoncha yoki barmoq bilan suring; pastda Java kodi avtomatik yangilanadi.','');}
+  function load(n){S.c=[];S.r=[];S.sel=-1;PRE[n]();draw();msg(n==='bosh'?':ik-info: Доска пуста. Добавьте классы, члены и связи через поля выше.':':ik-info: Пример загружен. Перетаскивайте классы мышью или пальцем; Java-код внизу обновляется автоматически.','');}
   /* ---------- hodisalar ---------- */
-  q('.ub-add').addEventListener('click',function(){var i=addClass(q('.ub-nom').value,q('.ub-tur').value);if(i>=0){S.sel=i;q('.ub-nom').value='';draw();msg(':ik-ok: <b>'+esc(S.c[i].n)+'</b> Теперь добавьте в него поля и методы.','ok');}});
+  q('.ub-add').addEventListener('click',function(){var i=addClass(q('.ub-nom').value,q('.ub-tur').value);if(i>=0){S.sel=i;q('.ub-nom').value='';draw();msg(':ik-ok: <b>'+esc(S.c[i].n)+'</b> добавлен. Теперь добавьте ему поля и методы.','ok');}});
   q('.ub-madd').addEventListener('click',function(){
     var i=+q('.ub-cls').value, s=q('.ub-mem').value.trim(); if(!S.c[i]||!s) return;
     var isM=s.indexOf('(')>=0;
     if(isM&&!pm(s)){msg(':ik-ogoh: Metod formati: <code>+ nom(param: Tur): QaytishTuri</code>','bad');return;}
-    if(!isM&&!pf(s)){msg(':ik-ogoh: Maydon formati: <code>- nom: Tur</code> (belgilar: + public, - private, # protected, ~ paket)','bad');return;}
-    if(!isM&&S.c[i].k==='interface'){msg(':ik-ogoh: Interfeysga odatda maydon emas, metod qo‘shiladi (Java’da interfeys maydonlari avtomatik <code>public static final</code> konstanta bo‘ladi).','bad');return;}
-    (isM?S.c[i].m:S.c[i].f).push(s); q('.ub-mem').value=''; S.sel=i; draw(); msg(':ik-ok: '+(isM?'Metod':'Maydon')+' qo‘shildi.','ok');
+    if(!isM&&!pf(s)){msg(':ik-ogoh: Формат поля: <code>- nom: Tur</code> (знаки: + public, - private, # protected, ~ пакет)','bad');return;}
+    if(!isM&&S.c[i].k==='interface'){msg(':ik-ogoh: В интерфейс обычно добавляют не поля, а методы (в Java поля интерфейса автоматически становятся константами <code>public static final</code>).','bad');return;}
+    (isM?S.c[i].m:S.c[i].f).push(s); q('.ub-mem').value=''; S.sel=i; draw(); msg(':ik-ok: '+(isM?'Metod':'Maydon')+' добавлено.','ok');
   });
-  q('.ub-radd').addEventListener('click',function(){var a=+q('.ub-a').value,b=+q('.ub-b').value,t=q('.ub-t').value;if(addRel(a,t,b,q('.ub-k').value)){draw();if(S.r[S.r.length-1].t===t)msg(':ik-ok: '+esc(S.c[a].n)+' '+RS[t]+' '+esc(S.c[b].n)+' — '+RN[t]+' qo‘shildi.','ok');}});
-  q('.ub-del').addEventListener('click',function(){var i=S.sel;if(i<0||!S.c[i])return;var n=S.c[i].n;S.c.splice(i,1);S.r=S.r.filter(function(r){return r.a!==i&&r.b!==i;}).map(function(r){return {a:r.a>i?r.a-1:r.a,t:r.t,b:r.b>i?r.b-1:r.b,k:r.k};});S.sel=-1;draw();msg('<b>'+esc(n)+'</b> И его связи были стерты.','');});
+  q('.ub-radd').addEventListener('click',function(){var a=+q('.ub-a').value,b=+q('.ub-b').value,t=q('.ub-t').value;if(addRel(a,t,b,q('.ub-k').value)){draw();if(S.r[S.r.length-1].t===t)msg(':ik-ok: '+esc(S.c[a].n)+' '+RS[t]+' '+esc(S.c[b].n)+' — '+RN[t]+' добавлено.','ok');}});
+  q('.ub-del').addEventListener('click',function(){var i=S.sel;if(i<0||!S.c[i])return;var n=S.c[i].n;S.c.splice(i,1);S.r=S.r.filter(function(r){return r.a!==i&&r.b!==i;}).map(function(r){return {a:r.a>i?r.a-1:r.a,t:r.t,b:r.b>i?r.b-1:r.b,k:r.k};});S.sel=-1;draw();msg('<b>'+esc(n)+'</b> и его связи удалены.','');});
   q('.ub-clr').addEventListener('click',function(){S.c=[];S.r=[];S.sel=-1;draw();msg('Doska tozalandi.','');});
   q('.ub-p1').addEventListener('click',function(){load('rpg');});
   q('.ub-p2').addEventListener('click',function(){load('dokon');});
@@ -1200,21 +1200,21 @@ deactivate K
     var C=document.getElementById('a14-chk'), W=document.getElementById('a14-ub'); if(!C||!W||!W.__ub) return;
     var U=W.__ub;
     var T=[
-      {n:'Задача No 1 . Библиотека (простая)',
+      {n:'Задание 1. Библиотека (лёгкое)',
        t:'Sinflar: <b>Kutubxona</b>, <b>Kitob</b>, <b>Kitobxon</b>, <b>Ijara</b> (hammasi oddiy sinf). Kitobda kamida 2 ta maydon (masalan, <code>- nom: String</code>, <code>- muallif: String</code>), Ijarada kamida 1 ta metod (<code>+ qaytar(): void</code>). Bog‘lanishlar: Kutubxona kitoblarga va kitobxonlarga <b>ega</b>, lekin ular kutubxonasiz ham yashaydi (ko‘plik <code>0..*</code>); Ijara Kitob va Kitobxonni <b>biladi</b>.',
        c:[['Kutubxona','class'],['Kitob','class'],['Kitobxon','class'],['Ijara','class']],
        r:[['Kutubxona',['agg'],'Kitob',1],['Kutubxona',['agg'],'Kitobxon',1],['Ijara',['assoc'],'Kitob',0],['Ijara',['assoc'],'Kitobxon',0]],
        m:[['Kitob','f',2],['Ijara','m',1]]},
-      {n:'Задание 2 . Гильдия героев (среднее)',
-       t:'<b>Qahramon</b> — abstrakt sinf, unda abstrakt metod bor (<code>+ hujum(): void {abstract}</code>) va kamida 1 maydon. <b>Jangchi</b> va <b>Kamonchi</b> — Qahramonning vorislari. Har bir qahramonning o‘z <b>Inventar</b>i bor — qahramon o‘lsa, inventar ham yo‘qoladi (ko‘plik <code>1</code>). <b>Gildiya</b> qahramonlarni birlashtiradi, lekin qahramon gildiyadan chiqsa ham yashaydi (ko‘plik <code>1..*</code> yoki <code>0..*</code>).',
+      {n:'Задание 2. Гильдия героев (среднее)',
+       t:'<b>Qahramon</b> — абстрактный класс с абстрактным методом (<code>+ hujum(): void {abstract}</code>) и минимум 1 полем. <b>Jangchi</b> и <b>Kamonchi</b> — наследники Qahramon. У каждого героя свой <b>Inventar</b> — если герой погибает, инвентарь тоже исчезает (кратность <code>1</code>). <b>Gildiya</b> объединяет героев, но герой живёт и после выхода из гильдии (кратность <code>1..*</code> или <code>0..*</code>).',
        c:[['Qahramon','abstract'],['Jangchi','class'],['Kamonchi','class'],['Inventar','class'],['Gildiya','class']],
        r:[['Jangchi',['inh'],'Qahramon',0],['Kamonchi',['inh'],'Qahramon',0],['Qahramon',['comp'],'Inventar',0],['Gildiya',['agg'],'Qahramon',1]],
        m:[['Qahramon','f',1]], ab:'Qahramon'},
-      {n:'Задание 3 . Уведомления Observer (критика)',
-       t:'<b>Kuzatuvchi</b> — interfeys, metodi <code>+ yangilan(xabar: String): void</code>. <b>SmsKuzatuvchi</b> va <b>EmailKuzatuvchi</b> uni amalga oshiradi. <b>Kanal</b> sinfida kamida 2 ta metod (<code>+ obunaBol(k: Kuzatuvchi): void</code>, <code>+ joyla(xabar: String): void</code>) va u <b>ko‘p</b> kuzatuvchilarni biladi (assotsiatsiya yoki agregatsiya, ko‘plik <code>0..*</code>). Kanal aniq SMS/Email sinflariga to‘g‘ridan-to‘g‘ri bog‘lanmasin (DIP!).',
-       c:[['Kuzatuvchi','interface'],['SmsKuzatuvchi','class'],['EmailKuzatuvchi','class'],['Kanal','class']],
-       r:[['SmsKuzatuvchi',['impl'],'Kuzatuvchi',0],['EmailKuzatuvchi',['impl'],'Kuzatuvchi',0],['Kanal',['assoc','agg'],'Kuzatuvchi',1]],
-       m:[['Kuzatuvchi','m',1],['Kanal','m',2]], dip:['Kanal',['SmsKuzatuvchi','EmailKuzatuvchi']]}
+      {n:'Задание 3. Уведомления — Observer (сложное)',
+       t:'<b>Kuzatuvchi</b> — интерфейс с методом <code>+ yangilan(xabar: String): void</code>. <b>SmsKuzatuvchi</b> и <b>EmailKuzatuvchi</b> реализуют его. В классе <b>Kanal</b> минимум 2 метода (<code>+ obunaBol(k: Kuzatuvchi): void</code>, <code>+ joyla(xabar: String): void</code>), и он знает <b>многих</b> наблюдателей (ассоциация или агрегация, кратность <code>0..*</code>). Kanal не должен напрямую связываться с конкретными классами SMS/Email (DIP!).',
+       c:[['Kuzatuvchi','interface'],['SmsKuzatuvchi','class'],['EmailKuzatuvchi','class'],['Канал','class']],
+       r:[['SmsKuzatuvchi',['impl'],'Kuzatuvchi',0],['EmailKuzatuvchi',['impl'],'Kuzatuvchi',0],['Канал',['assoc','agg'],'Kuzatuvchi',1]],
+       m:[['Kuzatuvchi','m',1],['Канал','m',2]], dip:['Канал',['SmsKuzatuvchi','EmailKuzatuvchi']]}
     ];
     var NT={class:'обычный класс',abstract:'abstrakt sinf',interface:'interfeys'}, RT={assoc:'assotsiatsiya',agg:'agregatsiya',comp:'kompozitsiya',inh:'vorislik',impl:'realizatsiya'};
     var sel=C.querySelector('.ck-sel');
@@ -1227,24 +1227,24 @@ deactivate K
       function idx(nm){return U.find(nm);}
       function add(b,s){n++;if(b)ok++;L.push((b?'<span class="ck-ok">✓</span> ':'<span class="ck-no">✗</span> ')+s);}
       t.c.forEach(function(c){var i=idx(c[0]);
-        if(i<0) add(false,'<b>'+c[0]+'</b> sinfi topilmadi');
-        else add(S.c[i].k===c[1],'<b>'+c[0]+'</b> — '+NT[c[1]]+(S.c[i].k===c[1]?'':' должно быть (сейчас: '+NT[S.c[i].k]+')'));});
+        if(i<0) add(false,'<b>'+c[0]+'</b> — класс не найден');
+        else add(S.c[i].k===c[1],'<b>'+c[0]+'</b> — '+NT[c[1]]+(S.c[i].k===c[1]?'':' — требуется (сейчас: '+NT[S.c[i].k]+')'));});
       t.m.forEach(function(m){var i=idx(m[0]); var k=i<0?0:(m[1]==='f'?S.c[i].f.length:S.c[i].m.length);
-        add(k>=m[2],'<b>'+m[0]+'</b>: kamida '+m[2]+' ta '+(m[1]==='f'?'maydon':'metod')+' (hozir: '+k+')');});
+        add(k>=m[2],'<b>'+m[0]+'</b>: минимум '+m[2]+' ta '+(m[1]==='f'?'maydon':'metod')+' (сейчас: '+k+')');});
       if(t.ab){var i=idx(t.ab); var has=i>=0&&S.c[i].m.some(function(s){return /\{abstract\}/.test(s);}); add(has,'<b>'+t.ab+'</b>da <code>{abstract}</code> metod bor');}
       t.r.forEach(function(r){var a=idx(r[0]), b=idx(r[2]);
         var f=S.r.filter(function(x){return x.a===a&&x.b===b;});
         var good=f.filter(function(x){return r[1].indexOf(x.t)>=0;});
         var many=good.some(function(x){return /\*|\.\.\d*[2-9]/.test(x.k||'');});
-        var txt=r[0]+' → '+r[2]+': '+r[1].map(function(x){return RT[x];}).join(' yoki ')+(r[3]?' (ko‘p: 0..* yoki 1..*)':'');
+        var txt=r[0]+' → '+r[2]+': '+r[1].map(function(x){return RT[x];}).join(' yoki ')+(r[3]?' (много: 0..* или 1..*)':'');
         if(a<0||b<0) add(false,txt+' — sinf yetishmaydi');
-        else if(!good.length) add(false,txt+(f.length?' — hozir: '+RT[f[0].t]+'. Strelka yo‘nalishi va turini tekshiring':' — bog‘lanish yo‘q (yo‘nalish: A=«'+r[0]+'», B=«'+r[2]+'»)'));
-        else add(!r[3]||many,txt+(r[3]&&!many?' — ko‘plikni belgilang':''));
+        else if(!good.length) add(false,txt+(f.length?' — сейчас: '+RT[f[0].t]+'. Проверьте направление и тип стрелки':' — связи нет (направление: A=«'+r[0]+'», B=«'+r[2]+'»)'));
+        else add(!r[3]||many,txt+(r[3]&&!many?' — укажите кратность':''));
       });
       if(t.dip){var a=idx(t.dip[0]); var bad=t.dip[1].filter(function(nm){var b=idx(nm);return a>=0&&b>=0&&S.r.some(function(x){return x.a===a&&x.b===b;});});
-        add(a>=0&&!bad.length,'<b>'+t.dip[0]+'</b> не привязан к определенным классам'+(bad.length?' (bog‘langan: '+bad.join(', ')+')':''));}
+        add(a>=0&&!bad.length,'<b>'+t.dip[0]+'</b> не связан с конкретными классами'+(bad.length?' (связан: '+bad.join(', ')+')':''));}
       var r=C.querySelector('.ck-r'); r.classList.add('on');
-      r.innerHTML=L.join('\n')+'\n\n'+(ok===n?':ik-kubok: <b>'+ok+' / '+n+' Задание выполнено!</b> Добавить текст с тега PlantUML в отчет.':'Natija: <b>'+ok+' / '+n+'</b>. Qizil qatorlarni tuzating va qayta tekshiring.');
+      r.innerHTML=L.join('\n')+'\n\n'+(ok===n?':ik-kubok: <b>'+ok+' / '+n+' — задание выполнено!</b> Добавьте в отчёт текст с вкладки «PlantUML».':'Результат: <b>'+ok+' / '+n+'</b>. Исправьте красные строки и проверьте снова.');
     });
   })();
   </script>
@@ -1428,22 +1428,22 @@ print(ilova.buyurtma(manzil))
 
   <h3>От кода к диаграмме (reverse engineering)</h3>
   <div class="w-quiz" data-title="6. Определите связь в коде"><script type="application/json">
-  [{"q":"<pre class=\"code\">class Telefon {\n    private final Batareya b = new Batareya();\n}</pre>UML’da qanday bog‘lanish?","o":["Телефон ◆ Батарея (композиция)","Телефон ◇ Батарея (агрегация)","Аккумулятор ▷ Телефон (наследование)","Telefon - - -> Batareya (bog‘liqlik)"],"a":0,"e":"Часть создается внутри целого и не выделяется наружу композиция."},
-   {"q":"<pre class=\"code\">class Guruh {\n    private final List&lt;Talaba&gt; t;\n    Guruh(List&lt;Talaba&gt; t) { this.t = t; }\n}</pre>Qaysi bog‘lanish va ko‘plik?","o":["Guruh ◇—— 0..* Talaba","Guruh ◆—— 1 Talaba","Talaba ——▷ Guruh","Guruh ——> 1 Talaba"],"a":0,"e":"Студенты берутся извне, и их много агрегации, 0..*."},
-   {"q":"<pre class=\"code\">class Hisobot {\n    void chopEt(Printer p) { p.print(this); }\n}</pre>Hisobot va Printer orasida nima?","o":["Отношение (длинная стрелка)","Kompozitsiya","Vorislik","Realizatsiya"],"a":0,"e":"Принтер использует только временный параметр метода ."},
-   {"q":"<pre class=\"code\">class Mushuk extends Hayvon implements Erkalanuvchi { }</pre>Nechta va qanday strelka chiziladi?","o":["2 штуки: Кошка ▷ Животное и кошка - ▷ Эскалатор","1 штука: Кошка ▷ Животное","2 штуки: Животное ▷ Кошка и Мужчина ▷ Кошка","Стрелка не нужна"],"a":0,"e":"Vorislik — yaxlit, realizatsiya — uzuq; ikkala uchburchak ham ota-sinf/interfeysga qaraydi."}]
+  [{"q":"<pre class=\"code\">class Telefon {\n    private final Batareya b = new Batareya();\n}</pre>Какая это связь в UML?","o":["Telefon ◆—— Batareya (композиция)","Telefon ◇—— Batareya (агрегация)","Batareya ——▷ Telefon (наследование)","Telefon - - -> Batareya (зависимость)"],"a":0,"e":"Часть создаётся внутри целого и не отдаётся наружу — композиция."},
+   {"q":"<pre class=\"code\">class Guruh {\n    private final List&lt;Talaba&gt; t;\n    Guruh(List&lt;Talaba&gt; t) { this.t = t; }\n}</pre>Qaysi bog‘lanish va ko‘plik?","o":["Guruh ◇—— 0..* Talaba","Guruh ◆—— 1 Talaba","Talaba ——▷ Guruh","Guruh ——> 1 Talaba"],"a":0,"e":"Студенты передаются извне и их много — агрегация, 0..*."},
+   {"q":"<pre class=\"code\">class Hisobot {\n    void chopEt(Printer p) { p.print(this); }\n}</pre>Hisobot va Printer orasida nima?","o":["Зависимость (пунктирная стрелка)","Kompozitsiya","Vorislik","Realizatsiya"],"a":0,"e":"Printer — только параметр метода: временное использование."},
+   {"q":"<pre class=\"code\">class Mushuk extends Hayvon implements Erkalanuvchi { }</pre>Сколько и каких стрелок рисуется?","o":["2: Mushuk ——▷ Hayvon и Mushuk - - ▷ Erkalanuvchi","1: Mushuk ——▷ Hayvon","2: Hayvon ——▷ Mushuk и Erkalanuvchi ——▷ Mushuk","Стрелка не нужна"],"a":0,"e":"Наследование — сплошная, реализация — пунктирная; оба треугольника направлены к родительскому классу/интерфейсу."}]
   </script></div>
 
   <div class="w-match" data-title="7. Сопоставьте предложение с кратностью"><script type="application/json">
-  [["Каждый студент имеет только одно удостоверение студента","1"],["У героя может быть оружие, а может и нет","0..1"],["Заказ содержит не менее одного ряда продукции","1..*"],["Подписчиков на Telegram-канале может быть нет или их могут быть миллионы","0..* (yoki *)"],["Футбольная команда сыграет на поле с 7 до 11 игроками","7..11"]]
+  [["У каждого студента ровно один студенческий билет","1"],["У героя оружие может быть, а может и не быть","0..1"],["В заказе есть хотя бы одна товарная позиция","1..*"],["У Telegram-канала может не быть подписчиков вовсе или быть миллионы","0..* (или *)"],["Футбольная команда играет на поле с 7–11 игроками","7..11"]]
   </script></div>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите диаграмму"><script type="application/json">
-  [{"t":"Два родительских класса в строительстве","task":"<p>Загрузить шаблон RPG в конструкторе и <code>Jangchi</code> от 1 <code>Sehrgar</code> в том числе <b>наследственность</b> Добавьте.</p>","predict":{"q":"Nima bo‘ladi?","o":["Разработчик отказал: только один extends","Нарисует две стрелки","Код Java выходит с двумя extends","Волшебник исчезает"],"a":0},"result":"Отвержение и объяснение.","why":"В Java класс наследует только один класс. Если вам нужно несколько созданий, то это будут интерфейсы (реализация)."},
-   {"t":"Interfeysga vorislik","task":"<p>Из обычного класса в интерфейс <b>наследственность</b> Добавьте стрелку (например, <code>Jangchi ——▷ Davolovchi</code>).</p>","predict":{"q":"Что делает строитель?","o":["Заменяет его на реализацию","Дает ошибки и ничего не делает","Оставляет в наследство","Преобразует интерфейс в класс"],"a":0},"result":"Связь будет заменена на реализация.","why":"Интерфейс класса <code>implements</code> вносит <code>extends</code> нет."},
-   {"t":"Абстрактный метод и преемник","task":"<p>«RPG» namunasida <code>Davolovchi</code> interfeysiga <code>+ quvvat(): int</code> metodini qo‘shing va Java kodida <code>Sehrgar</code> ni toping.</p>","predict":{"q":"Что происходит в классе волшебника?","o":["@Override public int quvvat() { return 0; }","Hech narsa","Примечание об ошибке компиляции","abstract int quvvat();"],"a":0},"result":"<code>@Override</code> и автоматически добавляется.","why":"Обычный класс должен реализовывать все методы интерфейса иначе он должен быть абстрактным."},
-   {"t":"PlantUML strelkasi","task":"<pre class=\"code\">Buyurtma *-- \"1..*\" Qator</pre>","predict":{"q":"На какой стороне будет нарисован ромб?","o":["Buyurtma tomonida","Qator tomonida","Ikkala tomonda","Romb chizilmaydi"],"a":0},"result":"Ромб <b>Заявка</b> 1..* на стороне строки.","why":"PlantUML’da belgi yozilgan tomonda chiziladi; butun — Buyurtma."}]
+  [{"t":"Два родителя в конструкторе","task":"<p>В конструкторе загрузите образец «RPG» и добавьте ещё и <b>наследование</b> от <code>Jangchi</code> к <code>Sehrgar</code>.</p>","predict":{"q":"Что произойдёт?","o":["Конструктор отклонит: в Java только один extends","Нарисуются две стрелки","Java-код получится с двумя extends","Sehrgar удалится"],"a":0},"result":"Будет отклонено и появится объяснение.","why":"В Java класс наследуется только от одного класса. Если нужно несколько «поведений» — интерфейсы (реализация)."},
+   {"t":"Наследование от интерфейса","task":"<p>Добавьте стрелку <b>наследования</b> от обычного класса к интерфейсу (например, <code>Jangchi ——▷ Davolovchi</code>).</p>","predict":{"q":"Что сделает конструктор?","o":["Заменит его на реализацию","Выдаст ошибку и ничего не сделает","Оставит как наследование","Превратит интерфейс в класс"],"a":0},"result":"Связь заменяется на «реализацию».","why":"Класс делает интерфейсу <code>implements</code>, а не <code>extends</code>."},
+   {"t":"Абстрактный метод и наследник","task":"<p>В образце «RPG» добавьте в интерфейс <code>Davolovchi</code> метод <code>+ quvvat(): int</code> и найдите <code>Sehrgar</code> в Java-коде.</p>","predict":{"q":"Что появится в классе Sehrgar?","o":["@Override public int quvvat() { return 0; }","Ничего","Комментарий об ошибке компиляции","abstract int quvvat();"],"a":0},"result":"Шаблон с <code>@Override</code> добавляется автоматически.","why":"Обычный класс обязан реализовать все методы интерфейса — иначе он должен быть абстрактным."},
+   {"t":"PlantUML strelkasi","task":"<pre class=\"code\">Buyurtma *-- \"1..*\" Qator</pre>","predict":{"q":"С какой стороны рисуется ромб?","o":["На стороне заказа","На стороне строки заказа","С обеих сторон","Romb chizilmaydi"],"a":0},"result":"Ромб — со стороны <b>Buyurtma</b>, «1..*» — со стороны Qator.","why":"В PlantUML рисуется со стороны, где записан значок; целое — Buyurtma."}]
   </script></div>
 </section>
 
@@ -1574,11 +1574,11 @@ print(all(isinstance(t, Topshiriq) and isinstance(t, Baholanuvchi) for t in kurs
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"PlantUML’da <code>Hayvon &lt;|-- Mushuk</code> nimani bildiradi?","o":["Кошка extends Животное","Животное extends Кошка","Кошачьи инструменты Животные","Животное с котом внутри"],"a":0,"e":"Треугольник на стороне животного это родительский класс."},
-   {"q":"С каким соединением связывается дополнительный прецедент, который всегда выполняется в Use Case?","o":["«include»","«extend»","vorislik","kompozitsiya"],"a":0,"e":"include обязательно, extend условно."},
-   {"q":"Какую связь подразумевает фраза \"без книги не может быть ни одной копии\"?","o":["Kitob ◆—— Nusxa","Kitob ◇—— Nusxa","Nusxa ——▷ Kitob","Kitob - - ▷ Nusxa"],"a":0,"e":"Часть живет и умирает вместе с целым композиция."},
-   {"q":"Диаграмма последовательности <code>loop</code> что будет в коде Python?","o":["цикл for или while","if ga","try ga","class ga"],"a":0,"e":"loop повторяющиеся сообщения."},
-   {"q":"Как создать диаграмму из существующего кода?","o":["Reverse engineering","Forward engineering","Refaktoring","Deploy"],"a":0,"e":"Kod → diagramma."}]
+  [{"q":"Что означает <code>Hayvon &lt;|-- Mushuk</code> в PlantUML?","o":["Mushuk extends Hayvon","Hayvon extends Mushuk","Mushuk implements Hayvon","Внутри Hayvon есть Mushuk"],"a":0,"e":"Треугольник со стороны Hayvon — это родительский класс."},
+   {"q":"Какой связью в Use Case подключается дополнительный прецедент, выполняющийся «всегда»?","o":["«include»","«extend»","vorislik","kompozitsiya"],"a":0,"e":"include — обязательно, extend — по условию."},
+   {"q":"Какую связь выражает фраза «Экземпляр не может существовать без книги»?","o":["Книга ◆—— Экземпляр","Книга ◇—— Экземпляр","Экземпляр ——▷ Книга","Книга - - ▷ Экземпляр"],"a":0,"e":"Часть живёт и умирает вместе с целым — композиция."},
+   {"q":"Во что превращается фрагмент <code>loop</code> диаграммы последовательности в коде на Python?","o":["В цикл for или while","if ga","try ga","class ga"],"a":0,"e":"loop — повторяющиеся сообщения."},
+   {"q":"Как называется построение диаграммы по готовому коду?","o":["Reverse engineering","Forward engineering","Refaktoring","Deploy"],"a":0,"e":"Код → диаграмма."}]
   </script></div>
 </section>
 
@@ -1600,7 +1600,7 @@ print(all(isinstance(t, Topshiriq) and isinstance(t, Baholanuvchi) for t in kurs
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Создание UML Class Diagram»</b> (4 часа). Для системы из своего варианта постройте на PlantUML диаграмму классов: не менее <b>6 классов</b>, один интерфейс, один абстрактный класс, наследование, реализация, композиция и агрегация (каждого не менее одного раза), кратности на всех связях. Затем напишите по диаграмме каркас кода на Java и попробуйте его скомпилировать.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Поликлиника: Пациент, Врач, Прием, Рецепт, Медицинская карта, Абстрактный класс работника, интерфейс обучения.","Aeroport: Reys, Samolyot, Yo‘lovchi, Chipta, O‘rindiq, Bagaj; «Transport» abstrakt sinfi.","Mehmonxona: Mehmon, Xona, Bron, Hisob-faktura, Xizmat; «Bronlanadigan» interfeysi.","Onlayn do‘kon: Mijoz, Savatcha, Buyurtma, Mahsulot, Sharh, Yetkazish; «Tolov» interfeysi.","Avtosalon: Avtomobil, Dvigatel, Mijoz, Shartnoma, Menejer; «Transport» abstrakt sinfi.","Universitet: Fakultet, Kafedra, O‘qituvchi, Talaba, Fan, Dars jadvali; «Shaxs» abstrakt sinfi.","Kinoteatr: Zal, Seans, Film, Chipta, Tomoshabin, O‘rindiq; «Chegirma» interfeysi.","Fitnes markaz: A’zo, Abonement, Trener, Mashg‘ulot, Zal; «Shaxs» abstrakt sinfi.","RPG o‘yin: Qahramon, Jangchi, Sehrgar, Inventar, Narsa, Gildiya; «Hujumchi» interfeysi.","Logistika: Ombor, Yuk, Mashina, Haydovchi, Marshrut, Nuqta; «Transport» abstrakt sinfi.","Restoran: Stol, Buyurtma, Taom, Ingredient, Ofitsiant, Oshpaz; «Xodim» abstrakt sinfi.","Kutubxona (kengaytirilgan): Nashr, Kitob, Jurnal, Nusxa, Kitobxon, Karta, Ijara; «Ijaraga» interfeysi."]
+  ["Поликлиника: Bemor, Shifokor, Qabul, Retsept, медицинская карта, абстрактный класс «Xodim», интерфейс «Tolov».","Аэропорт: Reys, Samolyot, Yo‘lovchi, Chipta, O‘rindiq, Bagaj; абстрактный класс «Transport».","Mehmonxona: Mehmon, Xona, Bron, Hisob-faktura, Xizmat; «Bronlanadigan» interfeysi.","Интернет-магазин: Mijoz, Savatcha, Buyurtma, Mahsulot, Sharh, Yetkazish; интерфейс «Tolov».","Avtosalon: Avtomobil, Dvigatel, Mijoz, Shartnoma, Menejer; «Transport» abstrakt sinfi.","Университет: Fakultet, Kafedra, O‘qituvchi, Talaba, Fan, расписание занятий; абстрактный класс «Shaxs».","Кинотеатр: Zal, Seans, Film, Chipta, Tomoshabin, O‘rindiq; интерфейс «Chegirma».","Фитнес-центр: A’zo, Abonement, Trener, Mashg‘ulot, Zal; абстрактный класс «Shaxs».","RPG-игра: Qahramon, Jangchi, Sehrgar, Inventar, Narsa, Gildiya; интерфейс «Hujumchi».","Logistika: Ombor, Yuk, Mashina, Haydovchi, Marshrut, Nuqta; «Transport» abstrakt sinfi.","Restoran: Stol, Buyurtma, Taom, Ingredient, Ofitsiant, Oshpaz; «Xodim» abstrakt sinfi.","Библиотека (расширенная): Nashr, Kitob, Jurnal, Nusxa, Kitobxon, Karta, Ijara; интерфейс «Ijaraga»."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1943,7 +1943,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

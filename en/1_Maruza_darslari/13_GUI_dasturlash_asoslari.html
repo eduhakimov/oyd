@@ -715,16 +715,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"GUI (Graphical User Interface)","d":"The graphical user interface: interaction with the application through a window, button, menu, text field."},
-   {"t":"The component (component, widget)","d":"A single interface element object is: <code>JButton</code>, <code>JLabel</code>, <code>JTextField</code>. Each is a copy of the class ."},
-   {"t":"Konteyner (container)","d":"Ichiga boshqa komponentlarni joylaydigan komponent: <code>JFrame</code>, <code>JPanel</code>; JavaFX’da <code>VBox</code>, <code>HBox</code>, <code>GridPane</code>."},
-   {"t":"Layout manager","d":"An object that automatically calculates the size and position of components inside a container: <code>BorderLayout</code>, <code>FlowLayout</code>, <code>GridLayout</code>."},
-   {"t":"Hodisa (event)","d":"A message object about user or system action: button clicked, keyboard pressed, window closed. <code>ActionEvent</code>, <code>MouseEvent</code>, <code>KeyEvent</code>."},
-   {"t":"Source of the event","d":"Hodisani yuzaga keltiradigan obyekt — masalan, bosilgan <code>JButton</code>. <code>e.getSource()</code> uni qaytaradi."},
-   {"t":"The listener, the handler","d":"Hodisaga javob beruvchi obyekt. Maxsus interfeysni amalga oshiradi: <code>ActionListener</code> → <code>actionPerformed(ActionEvent e)</code>."},
-   {"t":"Loop of events","d":"It's an infinite loop, taking events in sequence and calling out the right listeners, which is what EDT does at Swing."},
-   {"t":"EDT (Event Dispatch Thread) is used","d":"Swing's single UI stream: all the artists and listeners work in this stream, so if you keep it busy for too long, the window goes down."},
-   {"t":"MVC (Model–View–Controller)","d":"An architectural pattern that separates data and logic (Model), view, and user action controller (Controller)."}
+   {"t":"GUI (Graphical User Interface)","d":"Graphical user interface: communicating with a program through windows, buttons, menus and text fields."},
+   {"t":"Component (widget)","d":"A single interface element-object: <code>JButton</code>, <code>JLabel</code>, <code>JTextField</code>. Each is an instance of a class."},
+   {"t":"Konteyner (container)","d":"A component that holds other components: <code>JFrame</code>, <code>JPanel</code>; in JavaFX <code>VBox</code>, <code>HBox</code>, <code>GridPane</code>."},
+   {"t":"Layout manager","d":"An object that automatically computes the size and position of components inside a container: <code>BorderLayout</code>, <code>FlowLayout</code>, <code>GridLayout</code>."},
+   {"t":"Event","d":"A message object about a user or system action: a button clicked, a key pressed, a window closed. In Java, <code>ActionEvent</code>, <code>MouseEvent</code>, <code>KeyEvent</code>."},
+   {"t":"Event source","d":"The object that produces the event — for example, the clicked <code>JButton</code>. <code>e.getSource()</code> returns it."},
+   {"t":"Listener (handler)","d":"An object that responds to an event. It implements a special interface: <code>ActionListener</code> → <code>actionPerformed(ActionEvent e)</code>."},
+   {"t":"Event loop","d":"An endless loop that takes events one by one from the event queue and calls the matching listeners. In Swing it is run by the EDT."},
+   {"t":"EDT (Event Dispatch Thread)","d":"Swing's single UI thread: all drawing and listeners run in it. If you keep it busy with long work, the window “freezes”."},
+   {"t":"MVC (Model–View–Controller)","d":"An architectural pattern that separates data and logic (Model), presentation (View) and the handler of user actions (Controller)."}
   ]
   </script></div>
 </section>
@@ -829,7 +829,7 @@ C:\oyd&gt; java QahramonOynasi
   (function(){
     var w=document.getElementById('m13-w1'); if(!w) return;
     var inp=w.querySelector('.m13-in'), out=w.querySelector('.m13-out'), t=document.querySelector('.m13-term');
-    function bos(){ var s=inp.value.trim(); out.textContent = s ? 'Salom, '+s+'! Daraja: 1' : 'Ism bo‘sh!'; t.textContent += 'Tugma bosildi: '+s+'\n'; }
+    function bos(){ var s=inp.value.trim(); out.textContent = s ? 'Salom, '+s+'! Daraja: 1' : 'The name is empty!'; t.textContent += 'Button pressed: '+s+'\n'; }
     w.querySelector('.m13-go').addEventListener('click', bos);
   })();
   </script>
@@ -862,8 +862,8 @@ C:\oyd&gt; java QahramonOynasi
   (function(){
     var w=document.getElementById('m13-lay'); if(!w) return;
     var st=w.querySelector('.m13-st'), sel=w.querySelector('.m13-ls'), rg=w.querySelector('.m13-lw');
-    var nom=['Menyu','Inventar','Xarita','Chat','O‘yin maydoni'], hud=['n','w','e','s','c'], hj=['NORTH','WEST','EAST','SOUTH','CENTER'];
-    var izoh={border:'CENTER qolgan barcha joyni egallaydi; kenglikni o‘zgartirsangiz faqat markaz kengayadi.',flow:'If you run out of space, the buttons will move to the next row Try lowering the width by 200px.',grid:'Barcha kataklar bir xil o‘lchamda; oyna kengaysa hammasi teng cho‘ziladi.',box:'The components are in a single column, each with its own preferred size.'};
+    var nom=['Menu','Inventar','Map','Chat','Game field'], hud=['n','w','e','s','c'], hj=['NORTH','WEST','EAST','SOUTH','CENTER'];
+    var izoh={border:'CENTER takes all the remaining space; if you change the width, only the center grows.',flow:'When there is not enough room, the buttons “flow” to the next line — try reducing the width to 200 px.',grid:'All cells are the same size; when the window grows, they all stretch equally.',box:'Components in one column, each at its own “preferred” size.'};
     function chiz(){
       var v=sel.value; st.className='m13-stage m13-st '+v; st.style.width=rg.value+'px'; w.querySelector('.m13-lwv').textContent=rg.value+' px';
       st.innerHTML=''; nom.forEach(function(n,i){ var d=document.createElement('div'); d.className='b'; d.textContent=n; if(v==='border'){ d.style.gridArea=hud[i]; if(i===4){d.style.display='flex';d.style.alignItems='center';d.style.justifyContent='center';} } st.appendChild(d); });
@@ -994,11 +994,11 @@ oyna.mainloop()                    # hodisa sikli shu yerda boshlanadi
   </script></div>
 
   <div class="w-tf" data-title="Quick check: Topic 13.1"><script type="application/json">
-  [{"s":"<code>JPanel</code> other <code>JPanel</code> You can put it in a box.","a":true,"e":"A container is also a component (a composite pattern), so it can be placed inside."},
-   {"s":"<code>setVisible(true)</code> chaqirilmasa ham oyna ekranda ko‘rinadi.","a":false,"e":"JFrame is created invisibly by default."},
-   {"s":"Replacing the location manager Example of a Strategy pattern.","a":true,"e":"The container remains unchanged, but the placement algorithm is a replaceable object."},
-   {"s":"A window in JavaFX <code>Scene</code>and its contents <code>Stage</code> It says,","a":false,"e":"Instead: Stage window, Scene content, Node each element."},
-   {"s":"<code>JButton</code> <code>setEnabled()</code> metodini ota-sinfdan meros oladi.","a":true,"e":"U <code>java.awt.Component</code> da e’lon qilingan va <code>JComponent</code> da qayta yozilgan."}]
+  [{"s":"A <code>JPanel</code> can have another <code>JPanel</code> placed inside it.","a":true,"e":"A container is also a component (the Composite pattern), so it can be nested."},
+   {"s":"The window appears on screen even if <code>setVisible(true)</code> is not called.","a":false,"e":"A JFrame is created invisible by default."},
+   {"s":"Swapping the layout manager is an example of the Strategy pattern.","a":true,"e":"The container does not change; the layout algorithm is a replaceable object."},
+   {"s":"In JavaFX the window is called <code>Scene</code> and its content <code>Stage</code>.","a":false,"e":"The other way round: Stage is the window, Scene is the content, Node is each element."},
+   {"s":"<code>JButton</code> inherits the <code>setEnabled()</code> method from a superclass.","a":true,"e":"It is declared in <code>java.awt.Component</code> and overridden in <code>JComponent</code>."}]
   </script></div>
 </section>
 
@@ -1158,7 +1158,7 @@ q.xp_qosh(250)
         </div>
       </div>
       <div class="col"><h5>Event queue</h5><div class="m13-q"></div><h5 style="margin-top:10px">Background thread</h5><div class="m13-bg" style="font:12px var(--f-mono);color:var(--text-2)">empty</div></div>
-      <div class="col"><h5>EDT</h5><div class="edt m13-cur">kutmoqda…</div><div class="bar"><i class="m13-pr"></i></div>
+      <div class="col"><h5>EDT</h5><div class="edt m13-cur">waiting…</div><div class="bar"><i class="m13-pr"></i></div>
         <div class="ui"><div class="spin m13-spin"></div><span class="m13-fps">Window painting: 0 frames</span></div>
         <h5 style="margin-top:10px">Listener log</h5><div class="log m13-log"></div></div>
     </div>
@@ -1168,25 +1168,25 @@ q.xp_qosh(250)
   (function(){
     var w=document.getElementById('m13-loop'); if(!w) return;
     var q=[], cur=null, ang=0, kadr=0, fon=null, sw=w.querySelector('.m13-sw');
-    var D={click:{n:'ActionEvent(Hujum)',t:500,l:'HujumListener.actionPerformed → HP: dushman −15'},key:{n:'KeyEvent(ENTER)',t:400,l:'KeyAdapter.keyPressed → chat xabari yuborildi'},timer:{n:'ActionEvent(Timer)',t:300,l:'Timer → restored to +5'},og:{n:'ActionEvent(Yuklash)',t:3000,l:'UploadListener → 3 seconds read file (EDT was busy!)'},done:{n:'done()',t:300,l:'SwingWorker.done() → «Yuklandi» yozuvi ko‘rsatildi'},paint:{n:'PaintEvent',t:60,l:''}};
+    var D={click:{n:'ActionEvent(Hujum)',t:500,l:'HujumListener.actionPerformed → HP: dushman −15'},key:{n:'KeyEvent(ENTER)',t:400,l:'KeyAdapter.keyPressed → chat xabari yuborildi'},timer:{n:'ActionEvent(Timer)',t:300,l:'Timer → mana restored by +5'},og:{n:'ActionEvent(Yuklash)',t:3000,l:'YuklashListener → read the file for 3 s (the EDT was busy!)'},done:{n:'done()',t:300,l:'SwingWorker.done() → the “Loaded” label was shown'},paint:{n:'PaintEvent',t:60,l:''}};
     function log(s){ var L=w.querySelector('.m13-log'); L.textContent=s+'\n'+L.textContent; }
-    function qChiz(){ w.querySelector('.m13-q').innerHTML = q.length? q.map(function(e){return '<span class="ev'+(e==='og'?' og':e==='done'?' fon':'')+'">'+D[e].n+'</span>';}).join('') : '<span style="color:var(--muted);font-size:.85rem">bo‘sh</span>'; }
+    function qChiz(){ w.querySelector('.m13-q').innerHTML = q.length? q.map(function(e){return '<span class="ev'+(e==='og'?' og':e==='done'?' fon':'')+'">'+D[e].n+'</span>';}).join('') : '<span style="color:var(--muted);font-size:.85rem">empty</span>'; }
     w.querySelectorAll('[data-e]').forEach(function(b){ b.addEventListener('click',function(){
       var e=b.getAttribute('data-e');
       if(e==='tozala'){ q=[]; w.querySelector('.m13-log').textContent=''; kadr=0; qChiz(); return; }
-      if(e==='og' && sw.checked){ q.push('click_sw'); D.click_sw={n:'ActionEvent(Yuklash)',t:150,l:'YuklashListener → SwingWorker.execute() (EDT darhol bo‘shadi)'}; }
+      if(e==='og' && sw.checked){ q.push('click_sw'); D.click_sw={n:'ActionEvent(Yuklash)',t:150,l:'YuklashListener → SwingWorker.execute() (the EDT was freed at once)'}; }
       else q.push(e);
       qChiz();
     });});
     setInterval(function(){
       if(cur){ cur.qoldi-=100; w.querySelector('.m13-pr').style.width=Math.min(100,100*(1-cur.qoldi/cur.t))+'%';
-        if(cur.qoldi<=0){ log(D[cur.e].l); if(cur.e==='click_sw'){ fon=3000; } cur=null; w.querySelector('.m13-cur').textContent='kutmoqda…'; w.querySelector('.m13-pr').style.width='0'; }
-      } else if(q.length){ var e=q.shift(); cur={e:e,t:D[e].t,qoldi:D[e].t}; w.querySelector('.m13-cur').textContent='bajarilmoqda: '+D[e].n; qChiz(); }
+        if(cur.qoldi<=0){ log(D[cur.e].l); if(cur.e==='click_sw'){ fon=3000; } cur=null; w.querySelector('.m13-cur').textContent='waiting…'; w.querySelector('.m13-pr').style.width='0'; }
+      } else if(q.length){ var e=q.shift(); cur={e:e,t:D[e].t,qoldi:D[e].t}; w.querySelector('.m13-cur').textContent='running: '+D[e].n; qChiz(); }
       if(fon!==null){ fon-=100; w.querySelector('.m13-bg').textContent='doInBackground(): '+Math.max(0,(fon/1000)).toFixed(1)+' s qoldi'; if(fon<=0){ fon=null; w.querySelector('.m13-bg').textContent='empty'; q.push('done'); qChiz(); } }
       var band = cur && cur.t>=3000;
       var sp=w.querySelector('.m13-spin');
-      if(!band){ ang=(ang+36)%360; kadr++; sp.className='spin m13-spin'; w.querySelector('.m13-fps').textContent='Oyna chizilmoqda: '+kadr+' kadr'; }
-      else { sp.className='spin m13-spin frozen'; w.querySelector('.m13-fps').textContent='The window is not responding'; }
+      if(!band){ ang=(ang+36)%360; kadr++; sp.className='spin m13-spin'; w.querySelector('.m13-fps').textContent='Drawing the window: '+kadr+' kadr'; }
+      else { sp.className='spin m13-spin frozen'; w.querySelector('.m13-fps').textContent='THE WINDOW IS NOT RESPONDING (Not responding)'; }
       sp.style.transform='rotate('+ang+'deg)';
     },100);
     qChiz();
@@ -1359,7 +1359,7 @@ sikl.run()
   </div>
 
   <div class="w-match" data-title="An event and its listener"><script type="application/json">
-  [["Tugma bosildi","<code>ActionListener.actionPerformed</code>"],["The mouse moved over the panel","<code>MouseListener.mouseEntered</code>"],["Klavish bosildi","<code>KeyListener.keyPressed</code>"],["Oyna yopilmoqda","<code>WindowListener.windowClosing</code>"],["The checkbox has been changed","<code>ItemListener.itemStateChanged</code>"]]
+  [["A button was pressed","<code>ActionListener.actionPerformed</code>"],["The mouse entered the panel","<code>MouseListener.mouseEntered</code>"],["A key was pressed","<code>KeyListener.keyPressed</code>"],["The window is closing","<code>WindowListener.windowClosing</code>"],["The checkbox state changed","<code>ItemListener.itemStateChanged</code>"]]
   </script></div>
 </section>
 
@@ -1439,27 +1439,27 @@ print("Jami:", jami)
     <div><span class="e">:ik-oyin:</span><b>Games</b>The game loop is also an event loop: in every frame input events are read, the state is updated, and the screen is drawn.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"GUI dasturda <code>main()</code> metodi tugashi bilan dastur ham tugaydi.","a":false,"e":"<code>main()</code> oynani ko‘rsatib tugaydi, dastur esa EDT hodisa siklida yashashda davom etadi."},
-   {"s":"Multiple on one button <code>ActionListener</code> You can add it.","a":true,"e":"The source saves the list of listeners and calls them all."},
-   {"s":"<code>MouseAdapter</code> The class that executed all of MouseListener's methods with a blank body.","a":true,"e":"So it inherits from that and only overrides the desired method."},
-   {"s":"A 10-second count inside the listener doesn't affect the mirror.","a":false,"e":"The listener works on EDT: window does not draw or respond for 10 seconds."},
-   {"s":"Event model The practical appearance of the Observer sample.","a":true,"e":"Source Subject, listener Observer, and then the <code>addActionListener</code> attach"}]
+  [{"s":"In a GUI program, the program ends as soon as the <code>main()</code> method ends.","a":false,"e":"<code>main()</code> shows the window and ends, while the program goes on living in the EDT event loop."},
+   {"s":"Several <code>ActionListener</code> can be added to one button.","a":true,"e":"The source keeps a list of listeners and calls all of them."},
+   {"s":"<code>MouseAdapter</code> is a class that implements all MouseListener methods with empty bodies.","a":true,"e":"So you inherit from it and override only the method you need."},
+   {"s":"A 10-second calculation inside a listener does not affect the window.","a":false,"e":"The listener runs on the EDT: for 10 seconds the window is not repainted and does not respond."},
+   {"s":"The event model is the Observer pattern in practice.","a":true,"e":"The source is the Subject, the listener is the Observer, <code>addActionListener</code> is attach."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 13"><script type="application/json">
-  [{"q":"In which flow should all the components in a swing be created and changed?","o":["The event dispatch thread (EDT)","main oqimida","On any background stream","In the Garbage Collector stream"],"a":0,"e":"Swing is not safe for streaming The UI will only be changed in EDT."},
-   {"q":"<code>ActionListener</code> How many abstract methods are there on the interface?","o":["1 ta — actionPerformed","2 ta","5 ta","Not at all"],"a":0,"e":"So it's written in a functional interface and lambda."},
-   {"q":"In BorderLayout, which region will take up extra space when the window is enlarged?","o":["CENTER","NORTH","EAST","Hammasi teng"],"a":0,"e":"The peripheral regions remain the preferred size, and CENTER takes the rest."},
-   {"q":"Which design pattern does the internal arrangement of components (panel within panel) follow?","o":["Composite","Singleton","Factory Method","Adapter"],"a":0,"e":"A container is also a component part whole tree."},
-   {"q":"In JavaFX, what class represents the window itself?","o":["Stage","Scene","Node","Pane"],"a":0,"e":"Stage is the window, Scene is the content, Node is the element."},
-   {"q":"<code>e.getSource()</code> nimani qaytaradi?","o":["The object that caused the event","Tinglovchi obyektni","Hodisa vaqtini","Oynani"],"a":0,"e":"For example, the JButton button can be used by a single listener to serve multiple buttons."},
-   {"q":"I need to upload a five-second file to my listener.","o":["SwingWorker.doInBackground() da yuklash","Thread.sleep(5000) qo‘shish","Leave the upload in actionPerformed","Close the window and reopen it"],"a":0,"e":"Og‘ir ish fon oqimida, natija done() orqali EDT’ga qaytariladi."},
-   {"q":"In Swing <code>MouseListener</code>only the <code>mouseClicked</code> What's the most convenient way to do it?","o":["Inherit from MouseAdapter and override mouseClicked only","You don ' t have to write all 5 methods empty the interface itself is empty","ActionListener ishlatish","KeyAdapter ishlatish"],"a":0,"e":"That's what adaptive classrooms are for."},
-   {"q":"<code>setDefaultCloseOperation</code> What happens when the window is closed if it isn't called?","o":["Window will be hidden, JVM will continue to run","Application is terminated by error","Oyna yopilmaydi","The computer restarts"],"a":0,"e":"Silent HIDE_ON_CLOSE"},
-   {"q":"The part in MVC that accepts a button press and changes the model?","o":["Controller","View","Model","Repository"],"a":0,"e":"The controller receives the input, saves the model state, and displays the View."}]
+  [{"q":"On which thread must all Swing components be created and modified?","o":["Event Dispatch Thread (EDT)","main oqimida","Any background thread","The Garbage Collector thread"],"a":0,"e":"Swing is not thread-safe — the UI is changed only on the EDT."},
+   {"q":"How many abstract methods does the <code>ActionListener</code> interface have?","o":["1 — actionPerformed","2 ta","5 ta","None at all"],"a":0,"e":"That is why it is a functional interface and is written with a lambda."},
+   {"q":"Which region of BorderLayout takes the extra space when the window is widened?","o":["CENTER","NORTH","EAST","All are equal"],"a":0,"e":"The edge regions keep their preferred size, and CENTER takes the rest."},
+   {"q":"Which design pattern does the nesting of components (a panel inside a panel) match?","o":["Composite","Singleton","Factory Method","Adapter"],"a":0,"e":"A container is also a component — a part–whole tree."},
+   {"q":"Which class represents the window itself in JavaFX?","o":["Stage","Scene","Node","Pane"],"a":0,"e":"Stage is the window, Scene is the content, Node is an element."},
+   {"q":"What does <code>e.getSource()</code> return?","o":["The object that produced the event","The listener object","The time of the event","The window"],"a":0,"e":"For example, the clicked JButton — this lets one listener serve several buttons."},
+   {"q":"A listener needs to load a file for 5 seconds. What is the right solution?","o":["SwingWorker.doInBackground() da yuklash","Adding Thread.sleep(5000)","Leaving the loading inside actionPerformed","Closing and reopening the window"],"a":0,"e":"Heavy work goes on a background thread, and the result returns to the EDT through done()."},
+   {"q":"In Swing, if you need only the <code>mouseClicked</code> method of <code>MouseListener</code>, what is the most convenient way?","o":["Inherit from MouseAdapter and override only mouseClicked","No need to write all 5 methods empty — the interface is empty itself","Using ActionListener","Using KeyAdapter"],"a":0,"e":"Adapter classes exist exactly for this."},
+   {"q":"What happens when the window is closed if <code>setDefaultCloseOperation</code> is not called?","o":["The window is hidden, the JVM keeps running","The program stops with an error","The window does not close","The computer restarts"],"a":0,"e":"The default is HIDE_ON_CLOSE."},
+   {"q":"In MVC, which part receives the button click and changes the model?","o":["Controller","View","Model","Repository"],"a":0,"e":"The Controller receives input, the Model keeps state, the View displays it."}]
   </script></div>
 </section>
 
@@ -1483,7 +1483,7 @@ print("Jami:", jami)
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“A GUI programming project”</b> (4 hours). Following your variant, create a small windowed application in Java Swing (or JavaFX). Requirements: at least 2 containers and 1 layout manager, at least 3 listeners (one of them a lambda, one a method reference), the logic in a separate model class, input validation (an empty or wrong value shows a <code>JOptionPane</code> message). In the report include a screenshot of the window, a diagram of the component tree and the code.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Scholarship Calculator: Enter the average grade and monthly stipend, calculating a percentage of the bonus.","Currency converter: the amount, currency (JComboBox: USD, EUR, RUB) and the result label.","The form of creating a hero: name, class (warrior/magician/archer JRadioButton), distribution of strength/efficiency points.","Order a coffee: the menu (JCheckBox) and total price are automatically updated.","Taymer-pomodoro: 25 daqiqalik hisoblagich (javax.swing.Timer), Start/Pauza/Qayta.","Student continuity: add to JList by entering a name, delete the selected one.","BMI calculator: height and weight, the result category is colored.","Mobile rate selector: GB, minute and SMS sliders (JSlider) monthly fee.","Vocabulary trainer: shows the English word, provides a translation, and scores.","Parking meter: time of entry and exit, amount of payment.","Metro fares: type of passenger and number of trips, monthly cost.","XO game: 3×3 GridLayout, to determine the winner."]
+  ["Scholarship calculator: the average grade and monthly scholarship are entered, and the bonus percentage is calculated.","Currency converter: amount, currency (JComboBox: USD, EUR, RUB) and a result label.","Hero creation form: name, class (warrior/wizard/archer — JRadioButton), distributing strength/agility points.","Café order: a list of dishes (JCheckBox) and a total price that updates automatically.","Pomodoro timer: a 25-minute countdown (javax.swing.Timer), Start/Pause/Reset.","Student attendance: add a typed name to a list (JList), delete the selected one.","BMI calculator: height and weight, the result category shown in a colored label.","Mobile plan selector: sliders (JSlider) for GB, minutes and SMS — the monthly price.","Vocabulary trainer: an English word is shown, a translation is entered, the score is counted.","Car park meter: entry and exit time, amount to pay.","Metro fare: passenger type and number of trips, monthly expense.","Tic-tac-toe game: a 3×3 GridLayout, determining the winner."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1827,7 +1827,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

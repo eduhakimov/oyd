@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"JDK (Java development kit)","d":"Software package: compiler <code>javac</code>, launching <code>java</code>, standard libraries and other tools . <b>write</b> And that's exactly what the JDK is for."},
-   {"t":"Java runtime environment (JRE)","d":"Runtime only: JVM + standard libraries. In modern Java, the JRE is not distributed separately It comes within the JDK."},
-   {"t":"JVM (Java Virtual Machine) is used to","d":"A virtual machine that executes bytecode, the commonly used bits in a JIT compiler to be converted into machine code."},
-   {"t":"javac","d":"Java kompilyatori: <code>Salom.java</code> manba faylini <code>Salom.class</code> bayt-kod fayliga aylantiradi va sintaksis xatolarini topadi."},
-   {"t":"Bayt-kod (.class)","d":"It's an intermediate code for the JVM. Write once, run anywhere"},
-   {"t":"PATH va JAVA_HOME","d":"Muhit o‘zgaruvchilari. PATH — buyruqlar qidiriladigan papkalar ro‘yxati (unga <code>…\\jdk\\bin</code> qo‘shiladi); JAVA_HOME — JDK o‘rnatilgan papka."},
-   {"t":"IDE","d":"The integrated development environment is the editor + compiler + runtime + debugging. for Java: IntelliJ IDEA, Eclipse, VS Code (with expansion)."},
-   {"t":"main metodi","d":"Dasturning kirish nuqtasi: <code>public static void main(String[] args)</code>. JVM dasturni aynan shu metoddan boshlaydi."}
+   {"t":"JDK (Java Development Kit)","d":"The developer's kit: the <code>javac</code> compiler, the <code>java</code> launcher, the standard libraries and other tools. To <b>write</b> programs you need the JDK."},
+   {"t":"JRE (Java Runtime Environment)","d":"Only the runtime environment: JVM + standard libraries. In modern Java there is no separate JRE distribution — it comes inside the JDK."},
+   {"t":"JVM (Java Virtual Machine)","d":"The virtual machine that executes bytecode. The JIT compiler turns frequently executed parts into machine code."},
+   {"t":"javac","d":"The Java compiler: turns the <code>Salom.java</code> source file into the <code>Salom.class</code> bytecode file and finds syntax errors."},
+   {"t":"Bytecode (.class)","d":"Intermediate code for the JVM. It does not depend on the processor — “Write once, run anywhere”."},
+   {"t":"PATH va JAVA_HOME","d":"Environment variables. PATH is the list of folders where commands are searched for (<code>…\\jdk\\bin</code> is added to it); JAVA_HOME is the folder where the JDK is installed."},
+   {"t":"IDE","d":"Integrated development environment: editor + compiler + running + error display. For Java: IntelliJ IDEA, Eclipse, VS Code (with an extension)."},
+   {"t":"main metodi","d":"The program's entry point: <code>public static void main(String[] args)</code>. The JVM starts the program from exactly this method."}
   ]
   </script></div>
 </section>
@@ -736,7 +736,7 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">This is how it is in Java — and this is how it is in Python</span><p>In Python <code>python fayl.py</code> is a single command: the interpreter itself turns the code into bytecode (<code>.pyc</code>) internally, runs it immediately and checks types at run time. In Java the compiler finds type errors <b>before the program even starts</b> — very valuable in large projects. Since Java 11 a single-file program can also be run as <code>java Salom.java</code> (compilation happens in memory).</p></div>
   <div class="w-order" data-title="Put the chain in order" data-desc="Arrange in the correct order the stages from writing a Java program to getting the output."><script type="application/json">
-  ["Muharrirda <code>Salom.java</code> faylini yozish","<code>javac Salom.java</code> — kompilyator sintaksis va turlarni tekshiradi","<code>Salom.class</code> bayt-kod fayli hosil bo‘ladi","<code>java Salom</code> Launches JVM and loads class","JVM <code>main</code> finds and executes method","Results displayed on console"]
+  ["Writing the <code>Salom.java</code> file in an editor","<code>javac Salom.java</code> — the compiler checks syntax and types","The <code>Salom.class</code> bytecode file is produced","<code>java Salom</code> — the JVM starts and loads the class","The JVM finds and runs the <code>main</code> method","The result appears in the console"]
   </script></div>
 </section>
 
@@ -840,7 +840,7 @@ C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot\</pre></div>
       args.forEach(function(a){ if(a==='*.java') files=files.concat(Object.keys(SRC)); else files.push(a); });
       for(var i=0;i<files.length;i++){
         var f=files[i], real=Object.keys(SRC).filter(function(k){return k.toLowerCase()===f.toLowerCase();})[0];
-        if(!real){ out('error: file not found '+f+'\nUsage: javac <options> <source files>\nuse --help for a list of possible options','er'); return; }
+        if(!real){ out('error: file not found: '+f+'\nUsage: javac <options> <source files>\nuse --help for a list of possible options','er'); return; }
         if(real!==f){ out(f+':1: error: class '+real.slice(0,-5)+' is public, should be declared in a file named '+real+'\npublic class '+real.slice(0,-5)+' {\n       ^\n1 error','er'); return; }
       }
       var need={}; files.forEach(function(f){ need[f]=1; if(f==='Main.java') need['Qahramon.java']=1; });
@@ -875,7 +875,7 @@ C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot\</pre></div>
       if(c==='cls'){ scr.innerHTML=''; return; }
       if(c==='cd'){ out('C:\\oop\\lab1'); return; }
       if(c==='dir'){ dir(); return; }
-      if(c==='type'){ var f=Object.keys(SRC).filter(function(k){return k.toLowerCase()===(args[0]||'').toLowerCase();})[0]; if(f){ var s=SRC[f]; if(f==='Salom.java'&&st.bug) s=s.replace('Java!");','Java!")'); out(s); } else if(args[0]&&/\.class$/i.test(args[0])&&st.cls[args[0].slice(0,-6)]){ out('CAFEBABE ... (byte code is for JVM, not text)','nt'); } else out('The system cannot find the file specified.','er'); return; }
+      if(c==='type'){ var f=Object.keys(SRC).filter(function(k){return k.toLowerCase()===(args[0]||'').toLowerCase();})[0]; if(f){ var s=SRC[f]; if(f==='Salom.java'&&st.bug) s=s.replace('Java!");','Java!")'); out(s); } else if(args[0]&&/\.class$/i.test(args[0])&&st.cls[args[0].slice(0,-6)]){ out('CAFEBABE ... (bytecode — not text, meant for the JVM)','nt'); } else out('The system cannot find the file specified.','er'); return; }
       if(c==='echo'){ var t=args.join(' '); if(/%JAVA_HOME%/i.test(t)) out(st.path?JDK+'\\':'%JAVA_HOME%'); else if(/%PATH%/i.test(t)) out((st.path?JDK+'\\bin;':'')+'C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem'); else out(t); return; }
       if(c==='set'){ var t2=args.join(' '); if(/^path=/i.test(t2) && /jdk/i.test(t2) && /\\bin/i.test(t2)){ st.path=true; out('[simulyator] PATH faqat SHU oyna uchun o‘zgardi. Doimiy sozlash: sysdm.cpl → Environment Variables.','nt'); } else if(/^path=/i.test(t2)){ out('[simulyator] PATH ga JDK ning bin papkasini qo‘shing: set PATH='+JDK+'\\bin;%PATH%','nt'); } else out(''); return; }
       if(c==='java'||c==='javac'||c==='java.exe'||c==='javac.exe'){
@@ -891,7 +891,7 @@ C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot\</pre></div>
       else if(ev.key==='ArrowDown'){ if(hi<hist.length-1){ hi++; inp.value=hist[hi]; } else { hi=hist.length; inp.value=''; } ev.preventDefault(); }
     });
     scr.addEventListener('click',function(){ inp.focus(); });
-    w.querySelector('.a01-path').addEventListener('click',function(){ st.path=true; out('[simulyator] JAVA_HOME='+JDK+'\\\n[simulyator] PATH ga %JAVA_HOME%\\bin qo‘shildi. (Haqiqiy kompyuterda yangi cmd oynasini ochish kerak!)','ok'); });
+    w.querySelector('.a01-path').addEventListener('click',function(){ st.path=true; out('[simulyator] JAVA_HOME='+JDK+'\\\n[simulator] %JAVA_HOME%\\bin was added to PATH. (On a real computer you need to open a new cmd window!)','ok'); });
     w.querySelector('.a01-bug').addEventListener('change',function(){ st.bug=this.checked; out(st.bug?'[simulyator] Salom.java: 3-qatordagi «;» o‘chirildi. Endi kompilyatsiya qilib ko‘ring. (Eski Salom.class hali papkada!)':'[simulyator] Salom.java tuzatildi.','nt'); });
     w.querySelector('.a01-rs').addEventListener('click',reset);
     reset();
@@ -963,18 +963,18 @@ C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot\</pre></div>
       w.querySelector('.a01-res').classList.remove('on');
       if(!name){ nm.classList.add('bad'); msg.textContent='Project name should not be empty'; return; }
       if(/[\\\/:*?"<>|]/.test(name)){ nm.classList.add('bad'); msg.textContent='Name contains illegal characters'; return; }
-      if(jdk.value===''){ jdk.classList.add('bad'); msg.textContent='JDK not selected: Java code cannot be compiled without a JDK'; return; }
+      if(jdk.value===''){ jdk.classList.add('bad'); msg.textContent='No JDK selected: Java code cannot be compiled without a JDK'; return; }
       if(jdk.value==='dl'){ jdk.classList.add('bad'); msg.textContent='[simulyator] Yuklab olish oynasi ochiladi — bu yerda o‘rnatilgan 21-versiyani tanlang'; return; }
       if(sel.lang!=='Java'){ msg.textContent='[simulyator] Bu laboratoriya ishida Language: Java bo‘lishi kerak'; return; }
       var ogoh=[];
-      if(jdk.value==='8') ogoh.push('// Diqqat: JDK 1.8 juda eski — var, record, text block kabi imkoniyatlar ishlamaydi. 21 ni tanlang.');
-      if(/\s/.test(name)) ogoh.push('// Maslahat: loyiha nomida bo‘sh joy ishlatmang (lab1, oop-lab1).');
-      if(sel.build!=='IntelliJ') ogoh.push('// '+sel.build+' selected: the project structure is src/main/java (further in laboratories).');
+      if(jdk.value==='8') ogoh.push('// Warning: JDK 1.8 is very old — features such as var, record and text block do not work. Choose 21.');
+      if(/\s/.test(name)) ogoh.push('// Tip: do not use spaces in the project name (lab1, oop-lab1).');
+      if(sel.build!=='IntelliJ') ogoh.push('// '+sel.build+' selected: the project structure will be src/main/java (in later lab works).');
       var mv=sel.build!=='IntelliJ', sample=w.querySelector('.a01-sample').checked;
       var src=mv?'src/main/java':'src';
       w.querySelector('.a01-tree').textContent=name+'  ~\\IdeaProjects\\'+name+'\n├─ .idea\n'+(mv?'├─ src\n│  └─ main\n│     └─ java\n'+(sample?'│        └─ org.example\n│           └─ Main\n':''):'├─ src\n'+(sample?'│  └─ Main\n':''))+(sel.build==='Maven'?'├─ pom.xml\n':(sel.build==='Gradle'?'├─ build.gradle.kts\n':''))+(sel.build==='IntelliJ'?'├─ '+name+'.iml\n':'')+'└─ External Libraries\n   └─ < '+(jdk.value==='21'?'21':'1.8')+' >';
-      w.querySelector('.a01-ed').textContent=(ogoh.length?ogoh.join('\n')+'\n\n':'')+(sample?(mv?'package org.example;\n\n':'')+'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello world!");\n    }\n}\n\n// IDE versiyasiga qarab namunaviy kod biroz farq qilishi mumkin':'// src papkasi bo‘sh: New → Java Class → Main');
-      w.querySelector('.a01-run').textContent=sample?'Run: Main\n"C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.5.11-hotspot\\bin\\java.exe" ... '+(mv?'org.example.':'')+'Main\nHello world!\n\nProcess finished with exit code 0':'Run: (there is no class to run)';
+      w.querySelector('.a01-ed').textContent=(ogoh.length?ogoh.join('\n')+'\n\n':'')+(sample?(mv?'package org.example;\n\n':'')+'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello world!");\n    }\n}\n\n// IDE versiyasiga qarab namunaviy kod biroz farq qilishi mumkin':'// The src folder is empty: New → Java Class → Main');
+      w.querySelector('.a01-run').textContent=sample?'Run: Main\n"C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.5.11-hotspot\\bin\\java.exe" ... '+(mv?'org.example.':'')+'Main\nHello world!\n\nProcess finished with exit code 0':'Run: (no class to run)';
       w.querySelector('.a01-res').classList.add('on');
       msg.style.color='#5FB865'; msg.textContent='Loyiha yaratildi ✓';
     });
@@ -1031,11 +1031,11 @@ d.salomlash()
 
   <h3>Practice trials: what do javac and java say?</h3>
   <div class="w-trials" data-title="Predict first, then check"><script type="application/json">
-  [{"t":"Nuqta-vergul unutildi","task":"<pre class=\"code\">public class Salom {\n    public static void main(String[] args) {\n        System.out.println(\"Salom, Java!\")\n    }\n}</pre><p><code>javac Salom.java</code></p>","predict":{"q":"What does the compiler say?","o":["Salom.java:3: error: ';' expected","Salom.java:4: error: missing semicolon","Nothing Java works without commas","Exception in thread \"main\""],"a":0},"result":"<pre class=\"code\">Salom.java:3: error: ';' expected\n        System.out.println(\"Salom, Java!\")\n                                          ^\n1 error</pre>","why":"The error is in line 3, where the ^ represents exactly where the vertex should be.","more":"Python’dan farqli: Java’da har bir ifoda <code>;</code> bilan tugaydi."},
-   {"t":"File name ≠ class name","task":"<p><code>public class Salom</code> yozilgan kod <code>Birinchi.java</code> faylida saqlandi: <code>javac Birinchi.java</code></p>","predict":{"q":"Natija?","o":["Birinchi.class hosil bo‘ladi","Salom.class hosil bo‘ladi","error: class Salom is public, should be declared in a file named Salom.java","The program works, but a warning appears"],"a":2},"result":"<code>Birinchi.java:1: error: class Salom is public, should be declared in a file named Salom.java</code>","why":"A public class must be in its own file name.","more":"Faylni <code>Salom.java</code> deb qayta nomlang (yoki sinfni <code>Birinchi</code> deb)."},
-   {"t":".class bilan ishga tushirish","task":"<p>Kompilyatsiyadan keyin: <code>java Salom.class</code></p>","predict":{"q":"Nima bo‘ladi?","o":["Salom, Java!","Error: Could not find or load main class Salom.class","javac will restart","Fayl o‘chiriladi"],"a":1},"result":"<pre class=\"code\">Error: Could not find or load main class Salom.class\nCaused by: java.lang.ClassNotFoundException: Salom.class</pre>","why":"<code>java</code> not a file, <b>class name</b> is issued: <code>java Salom</code>.","more":"Ammo <code>java Salom.java</code> (manba fayl) Java 11+ da ishlaydi — u faylni xotirada kompilyatsiya qiladi."},
-   {"t":"Lowercase system","task":"<pre class=\"code\">system.out.println(\"Salom\");</pre>","predict":{"q":"What does javac say?","o":["error: package system does not exist","Nothing, it works","error: ';' expected","error: class System is public"],"a":0},"result":"<code>error: package system does not exist</code>","why":"Java katta-kichik harfga sezgir. <code>System</code> — sinf; <code>system</code> esa javac uchun noma’lum paket nomidek ko‘rinadi.","more":"The same <code>string</code> write: <code>error: cannot find symbol</code> … <code>symbol: class string</code>."},
-   {"t":"run a non-default class","task":"<p><code>javac Main.java</code> dan keyin: <code>java Qahramon</code></p>","predict":{"q":"Natija?","o":["I have zero, HP: 0","Error: Main method not found in class Hero, ...","Nothing is output","Qahramon yaratildi"],"a":1},"result":"<pre class=\"code\">Error: Main method not found in class Qahramon, please define the main method as:\n   public static void main(String[] args)\nor a JavaFX application class must extend javafx.application.Application</pre>","why":"JVM application can only be <code>main</code> The hero is the template, he has no reputation.","more":"Access point Main class: <code>java Main</code>."}]
+  [{"t":"Missing semicolon","task":"<pre class=\"code\">public class Salom {\n    public static void main(String[] args) {\n        System.out.println(\"Salom, Java!\")\n    }\n}</pre><p><code>javac Salom.java</code></p>","predict":{"q":"What does the compiler say?","o":["Salom.java:3: error: ';' expected","Salom.java:4: error: missing semicolon","Nothing — Java also works without a semicolon","Exception in thread \"main\""],"a":0},"result":"<pre class=\"code\">Salom.java:3: error: ';' expected\n        System.out.println(\"Salom, Java!\")\n                                          ^\n1 error</pre>","why":"The error is on line 3; the ^ sign points exactly to where the semicolon should be.","more":"Unlike Python, in Java every statement ends with <code>;</code>."},
+   {"t":"File name ≠ class name","task":"Code containing <p><code>public class Salom</code> was saved in the file <code>Birinchi.java</code>: <code>javac Birinchi.java</code></p>","predict":{"q":"Natija?","o":["Birinchi.class is produced","Salom.class is produced","error: class Salom is public, should be declared in a file named Salom.java","The program works but a warning appears"],"a":2},"result":"<code>Birinchi.java:1: error: class Salom is public, should be declared in a file named Salom.java</code>","why":"A public class must be in a file with its own name.","more":"Rename the file to <code>Salom.java</code> (or the class to <code>Birinchi</code>)."},
+   {"t":".class bilan ishga tushirish","task":"<p>After compilation: <code>java Salom.class</code></p>","predict":{"q":"What happens?","o":["Salom, Java!","Error: Could not find or load main class Salom.class","javac runs again","The file is deleted"],"a":1},"result":"<pre class=\"code\">Error: Could not find or load main class Salom.class\nCaused by: java.lang.ClassNotFoundException: Salom.class</pre>","why":"The <code>java</code> command takes a <b>class name</b>, not a file: <code>java Salom</code>.","more":"However, <code>java Salom.java</code> (a source file) works in Java 11+ — it compiles the file in memory."},
+   {"t":"Lowercase system","task":"<pre class=\"code\">system.out.println(\"Salom\");</pre>","predict":{"q":"What does javac say?","o":["error: package system does not exist","Nothing, it works","error: ';' expected","error: class System is public"],"a":0},"result":"<code>error: package system does not exist</code>","why":"Java is case-sensitive. <code>System</code> is a class; <code>system</code> looks to javac like an unknown package name.","more":"Likewise, if you write <code>string</code>: <code>error: cannot find symbol</code> … <code>symbol: class string</code>."},
+   {"t":"Running a class without main","task":"After <p><code>javac Main.java</code>: <code>java Qahramon</code></p>","predict":{"q":"Natija?","o":["Men null, HP: 0","Error: Main method not found in class Qahramon, ...","Nothing is output","Qahramon yaratildi"],"a":1},"result":"<pre class=\"code\">Error: Main method not found in class Qahramon, please define the main method as:\n   public static void main(String[] args)\nor a JavaFX application class must extend javafx.application.Application</pre>","why":"The JVM can start a program only from a <code>main</code> method. Qahramon (hero) is a template and has no main.","more":"The entry point is the Main class: <code>java Main</code>."}]
   </script></div>
 </section>
 
@@ -1044,24 +1044,24 @@ d.salomlash()
   <p class="lead-p">8 tasks: first on the Java environment and syntax (ordering, matching, finding errors, predicting output), then you write the OOP idea in Python and pass an automatic test.</p>
 
   <div class="w-order" data-title="1. The order of terminal commands" data-desc="Restore the order of steps for running a two-file program (Qahramon.java, Main.java) in the D:\oop folder on a new computer."><script type="application/json">
-  ["Enable and install Add to PATH in the JDK installer","Open a new cmd window and <code>java -version</code> with the","<code>cd /d D:\\oop</code> — fayllar papkasiga o‘tish","<code>javac Main.java</code> — ikkala sinfni kompilyatsiya qilish","<code>dir</code> — Main.class va Qahramon.class paydo bo‘lganini ko‘rish","<code>java Main</code> Run the program"]
+  ["Installing with “Add to PATH” enabled in the JDK installer","Opening a new cmd window and checking with <code>java -version</code>","<code>cd /d D:\\oop</code> — go to the folder with the files","<code>javac Main.java</code> — compile both classes","<code>dir</code> — see that Main.class and Qahramon.class have appeared","<code>java Main</code> — run the program"]
   </script></div>
 
   <div class="w-match" data-title="2. Command and its purpose"><script type="application/json">
-  [["<code>javac Salom.java</code>","Compiles the source file to bytecode"],["<code>java Salom</code>","The main method of the hello class is executed in JVM"],["<code>java Salom.java</code>","Compiles a single-file application into memory and runs it immediately (Java 11+)"],["<code>java -version</code>","Indicates the version of Java installed"],["<code>javac -d out *.java</code>","Compiles all .java files and writes the .class to an out folder"],["<code>echo %JAVA_HOME%</code>","Displays the folder where JDK is installed (Windows cmd)"]]
+  [["<code>javac Salom.java</code>","Compiles the source file into bytecode"],["<code>java Salom</code>","Runs the main method of the Salom class in the JVM"],["<code>java Salom.java</code>","Compiles a single-file program in memory and runs it at once (Java 11+)"],["<code>java -version</code>","Shows the installed Java version"],["<code>javac -d out *.java</code>","Compiles all .java files and writes the .class files to the out folder"],["<code>echo %JAVA_HOME%</code>","Shows the folder where the JDK is installed (Windows cmd)"]]
   </script></div>
 
   <div class="w-quiz" data-title="3. Find the compilation error"><script type="application/json">
-  [{"q":"Qaysi kod <b>xatosiz</b> kompilyatsiya qilinadi (fayl nomi Salom.java)?","o":["<pre class=\"code\">public class Salom {\n  public static void main(String[] args) {\n    System.out.println(\"Hi\");\n  }\n}</pre>","<pre class=\"code\">public class salom {\n  public static void main(String[] args) {\n    System.out.println(\"Hi\");\n  }\n}</pre>","<pre class=\"code\">public class Salom {\n  public static void main(string[] args) {\n    System.out.println(\"Hi\");\n  }\n}</pre>","<pre class=\"code\">public class Salom {\n  public static void main(String[] args) {\n    System.out.println('Hi');\n  }\n}</pre>"],"a":0,"e":"Option 2: The class name does not match the file name. <code>string</code> cannot find symbol . <code>'Hi'</code> In Java, a single string is used for only one character: unclosed character literal."},
-   {"q":"<pre class=\"code\">public class Main {\n    public static void main(String[] args) {\n        Qahramon q = new Qahramon(\"Aziz\", 100)\n        q.salomlash();\n    }\n}</pre>javac qaysi qatorni ko‘rsatadi?","o":["3-qator: ';' expected","Line 4: cannot find symbol","2-qator: missing return","Xato yo‘q"],"a":0,"e":"Line 3 doesn't have a vertex at the end."},
-   {"q":"<pre class=\"code\">Qahramon q = new Qahramon(\"Aziz\");</pre>Qahramon’da faqat <code>Qahramon(String ism, int hp)</code> konstruktori bo‘lsa?","o":["error: constructor Qahramon in class Qahramon cannot be applied to given types;","hp is automatically set to 0","NullPointerException while running","Xato yo‘q"],"a":0,"e":"The number of arguments does not match the constructor (details in Lab 3)."},
-   {"q":"<pre class=\"code\">Qahramon q = new Qahramon(\"Aziz\", 100);\nq.Salomlash();</pre>Metod nomi <code>salomlash</code> bo‘lsa?","o":["error: cannot find symbol (symbol: method Salomlash())","Method is still called","Running error","warning: deprecated"],"a":0,"e":"Java is case sensitive: Greeting ≠ greetings."}]
+  [{"q":"Which code compiles <b>without errors</b> (the file name is Salom.java)?","o":["<pre class=\"code\">public class Salom {\n  public static void main(String[] args) {\n    System.out.println(\"Hi\");\n  }\n}</pre>","<pre class=\"code\">public class salom {\n  public static void main(String[] args) {\n    System.out.println(\"Hi\");\n  }\n}</pre>","<pre class=\"code\">public class Salom {\n  public static void main(string[] args) {\n    System.out.println(\"Hi\");\n  }\n}</pre>","<pre class=\"code\">public class Salom {\n  public static void main(String[] args) {\n    System.out.println('Hi');\n  }\n}</pre>"],"a":0,"e":"Option 2: the class name does not match the file name. Option 3: <code>string</code> — cannot find symbol. Option 4: <code>'Hi'</code> — in Java single quotes are only for one character (char): unclosed character literal."},
+   {"q":"<pre class=\"code\">public class Main {\n    public static void main(String[] args) {\n        Qahramon q = new Qahramon(\"Aziz\", 100)\n        q.salomlash();\n    }\n}</pre>javac qaysi qatorni ko‘rsatadi?","o":["3-qator: ';' expected","Line 4: cannot find symbol","2-qator: missing return","There is no error"],"a":0,"e":"There is no semicolon at the end of line 3."},
+   {"q":"What if Qahramon has only the <code>Qahramon(String ism, int hp)</code> constructor? <pre class=\"code\">Qahramon q = new Qahramon(\"Aziz\");</pre>","o":["error: constructor Qahramon in class Qahramon cannot be applied to given types;","hp automatically becomes 0","NullPointerException at run time","There is no error"],"a":0,"e":"The number of arguments does not match the constructor (details in Lab work 3)."},
+   {"q":"What if the method is named <code>salomlash</code>? <pre class=\"code\">Qahramon q = new Qahramon(\"Aziz\", 100);\nq.Salomlash();</pre>","o":["error: cannot find symbol (symbol: method Salomlash())","The method is called anyway","A runtime error","warning: deprecated"],"a":0,"e":"Java is case-sensitive: Salomlash ≠ salomlash."}]
   </script></div>
 
   <div class="w-quiz" data-title="4. Predict the output"><script type="application/json">
-  [{"q":"<pre class=\"code\">Qahramon a = new Qahramon(\"Ali\", 80);\nQahramon b = new Qahramon(\"Vali\", 120);\nb.salomlash();\na.salomlash();</pre>","o":["This is Wali, HP: 120<br>This is Ali, HP: 80.","This is Ali, HP: 80.<br>This is Wali, HP: 120","This is Wali, HP: 80.<br>This is Ali. HP: 120","Error"],"a":0,"e":"Methods are executed in the order they are called: first b, then a."},
-   {"q":"<pre class=\"code\">System.out.println(\"HP: \" + 50 + 50);</pre>","o":["HP: 5050","HP: 100","HP: 50 50","Error"],"a":0,"e":"Satrga son ulanganda u ham satrga aylanadi, chapdan o‘ngga: \"HP: 50\" + 50 → \"HP: 5050\". To‘g‘risi: <code>\"HP: \" + (50 + 50)</code>."},
-   {"q":"<pre class=\"code\">System.out.print(\"A\");\nSystem.out.println(\"B\");\nSystem.out.print(\"C\");</pre>","o":["AB<br>C","A<br>B<br>C","ABC","A B C"],"a":0,"e":"print without a new line, println moves to the new line after the text."}]
+  [{"q":"<pre class=\"code\">Qahramon a = new Qahramon(\"Ali\", 80);\nQahramon b = new Qahramon(\"Vali\", 120);\nb.salomlash();\na.salomlash();</pre>","o":["Men Vali, HP: 120<br>Men Ali, HP: 80","Men Ali, HP: 80<br>Men Vali, HP: 120","Men Vali, HP: 80<br>Men Ali, HP: 120","Error"],"a":0,"e":"The methods run in the order they are called: first b, then a."},
+   {"q":"<pre class=\"code\">System.out.println(\"HP: \" + 50 + 50);</pre>","o":["HP: 5050","HP: 100","HP: 50 50","Error"],"a":0,"e":"When a number is joined to a string it becomes a string too, left to right: \"HP: 50\" + 50 → \"HP: 5050\". The correct form: <code>\"HP: \" + (50 + 50)</code>."},
+   {"q":"<pre class=\"code\">System.out.print(\"A\");\nSystem.out.println(\"B\");\nSystem.out.print(\"C\");</pre>","o":["AB<br>C","A<br>B<br>C","ABC","A B C"],"a":0,"e":"print stays on the same line, println moves to a new line after the text."}]
   </script></div>
 
   <div class="w-py" id="py-2" data-title="5. The hero says hello (Python)" data-desc="Write the Java Qahramon class in Python: __init__(ism, hp) and salomlash(), which prints “Men ISM, HP: N”. Input: ism and hp." data-stdin="Aziz\n100">
@@ -1274,11 +1274,11 @@ h.chiqar()
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"The Java program <b>writing and compiling</b> What is required to be installed on a computer for the application?","o":["JDK","Faqat JRE","Faqat brauzer","Python"],"a":0,"e":"The java compiler is part of the JDK."},
-   {"q":"<code>javac Salom.java</code> muvaffaqiyatli bajarilsa, nima hosil bo‘ladi?","o":["Salom.class","Salom.exe","Salom.py","Salom.jar"],"a":0,"e":"The bytecode file is .class."},
-   {"q":"Which command will correctly start the Hello program?","o":["java Salom","java Salom.class","javac Salom","run Salom.java"],"a":0,"e":"The class name is given in Java without the extension."},
-   {"q":"Even after changing the PATH <code>javac</code> What's the first thing you do when not recognized?","o":["Opens a new cmd window and checks again","Deleting the JDK","Kompyuter formatlanadi","write Python instead of Java"],"a":0,"e":"The current window works with the old PATH."},
-   {"q":"Which line indicates that the IntelliJ program is error-free?","o":["Process finished with exit code 0","Build failed","Exception in thread \"main\"","exit code 1"],"a":0,"e":"0 successful termination code."}]
+  [{"q":"What must be installed on a computer to <b>write and compile</b> a Java program?","o":["JDK","Only the JRE","Only a browser","Python"],"a":0,"e":"The javac compiler is part of the JDK."},
+   {"q":"If <code>javac Salom.java</code> succeeds, what is produced?","o":["Salom.class","Salom.exe","Salom.py","Salom.jar"],"a":0,"e":"A bytecode file — .class."},
+   {"q":"Which command runs the Salom program correctly?","o":["java Salom","java Salom.class","javac Salom","run Salom.java"],"a":0,"e":"java takes the class name without an extension."},
+   {"q":"If <code>javac</code> is still “not recognized” after changing PATH, what should be done first?","o":["Open a new cmd window and check again","Uninstall the JDK","Format the computer","Type python instead of java"],"a":0,"e":"An already open window works with the old PATH."},
+   {"q":"Which line shows in IntelliJ that the program finished without errors?","o":["Process finished with exit code 0","Build failed","Exception in thread \"main\"","exit code 1"],"a":0,"e":"0 is the successful exit code."}]
   </script></div>
 </section>
 
@@ -1305,7 +1305,7 @@ h.chiqar()
     <li>Deliberately introduce 3 different errors (syntax, name, type) and write down the javac messages with explanations. Write the same class in Python too and make a table of syntax differences (at least 8 rows).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Qahramon (ism, sinf, hp) — salomlash(), zararOl(n).","Telefon (model, narx, xotira) — malumot(), chegirma(foiz).","Kitob (nom, muallif, sahifalar) — tavsif(), oqishVaqti(sahifaDaqiqa).","Avtomobil (marka, yil, tezlik) — tezlash(n), malumot().","Talaba (ism, guruh, ball) — tanishtir(), bahoHisobla().","Taom (nom, narx, kaloriya) — menyuQatori(), porsiya(n).","Film (nom, yil, reyting) — tavsif(), tavsiyami().","Futbolchi (ism, raqam, gollar) — golUr(), statistika().","Shahar (nom, aholi, maydon) — zichlik(), malumot().","Smartfon ilovasi (nom, hajm, reyting) — ornat(), yangila(versiya).","Mahsulot (nom, narx, soni) — jami(), sotish(n).","Mashq (nom, takrorlar, yondirilganKaloriya) — bajar(), hisobot()."]
+  ["Qahramon (ism, sinf, hp) — salomlash(), zararOl(n).","Telefon (model, narx, xotira) — malumot(), chegirma(foiz).","Book (title, author, pages) — tavsif(), oqishVaqti(sahifaDaqiqa).","Car (make, year, speed) — tezlash(n), malumot().","Talaba (ism, guruh, ball) — tanishtir(), bahoHisobla().","Taom (nom, narx, kaloriya) — menyuQatori(), porsiya(n).","Film (nom, yil, reyting) — tavsif(), tavsiyami().","Footballer (name, number, goals) — golUr(), statistika().","City (name, population, area) — zichlik(), malumot().","Smartfon ilovasi (nom, hajm, reyting) — ornat(), yangila(versiya).","Product (name, price, quantity) — jami(), sotish(n).","Exercise (name, reps, calories burned) — bajar(), hisobot()."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1557,7 +1557,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1668,7 +1668,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

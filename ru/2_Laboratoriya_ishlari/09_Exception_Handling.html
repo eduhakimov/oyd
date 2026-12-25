@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Validatsiya (validation)","d":"Проверьте данные перед использованием: формат, диапазон, обязательность. Если ошибка понятна - сообщение и повторный запрос."},
-   {"t":"Istisnolar ierarxiyasi","d":"Одно общее исключение (<code>DokonException</code>) и конкретных детей (<code>OltinYetarliEmasException</code>Вызывающий может выбрать общую форму, а также конкретную."},
-   {"t":"Окружить исключение (exception chaining)","d":"Past darajadagi xatoni yuqori darajadagisiga sabab qilib berish: <code>throw new BuyurtmaException(\"...\", e)</code>; keyin <code>getCause()</code>."},
-   {"t":"Возвратить","d":"catch ichida qisman ishlov berib (masalan, log yozib), istisnoni yana yuqoriga uzatish: <code>throw e;</code>"},
-   {"t":"Подавленное исключение","d":"try-with-resources’da asosiy xato bo‘lgan paytda <code>close()</code> ham xato bersa, ikkinchisi yo‘qolmaydi — <code>e.getSuppressed()</code> massiviga qo‘shiladi."},
-   {"t":"Multi-catch","d":"<code>catch (NumberFormatException | ArithmeticException e)</code> — bir nechta turga bitta blok. Bunda <code>e</code> o‘zgaruvchisi yashirin final."},
-   {"t":"Fail fast","d":"Принцип \"быстрого падения\": как только вы обнаружите ошибку, сразу же сделайте исключение и не скрывайте ее."},
-   {"t":"raise ... from (Python)","d":"Java’dagi cause’ning Python muqobili: <code>raise BuyurtmaXatosi(\"...\") from e</code>; sabab <code>__cause__</code> atributida."}
+   {"t":"Валидация (validation)","d":"Проверка введённых данных перед использованием: формат, диапазон, обязательность. При ошибке — понятное сообщение и повторный запрос."},
+   {"t":"Иерархия исключений","d":"Одно общее родительское исключение (<code>DokonException</code>) и конкретные дочерние (<code>OltinYetarliEmasException</code>…). Вызывающий ловит общее или конкретное по желанию."},
+   {"t":"Оборачивание исключений (exception chaining)","d":"Передача низкоуровневой ошибки как причины высокоуровневой: <code>throw new BuyurtmaException(\"...\", e)</code>; затем <code>getCause()</code>."},
+   {"t":"Повторный выброс (rethrow)","d":"Частично обработать в catch (например, записать лог) и передать исключение дальше вверх: <code>throw e;</code>"},
+   {"t":"Подавленное исключение (suppressed)","d":"Если в try-with-resources во время основной ошибки <code>close()</code> тоже даёт ошибку, вторая не теряется — она добавляется в массив <code>e.getSuppressed()</code>."},
+   {"t":"Multi-catch","d":"<code>catch (NumberFormatException | ArithmeticException e)</code> — один блок на несколько типов. Переменная <code>e</code> здесь неявно final."},
+   {"t":"Fail fast","d":"Принцип «падай быстро»: выбрасывать исключение сразу при обнаружении неверного состояния, не пряча ошибку вглубь."},
+   {"t":"raise … from (Python)","d":"Аналог cause из Java в Python: <code>raise BuyurtmaXatosi(\"...\") from e</code>; причина — в атрибуте <code>__cause__</code>."}
   ]
   </script></div>
 </section>
@@ -967,28 +967,28 @@ Bostirilgan: yopishda xato</pre></div>
   (function(){
     var w=document.getElementById('a09-sort'); if(!w) return;
     var D=[
-      ['IOException','java.io','C','Наследует исключение, а не RuntimeException является прародителем ошибок файлов/сети.'],
-      ['FileNotFoundException','java.io','C','Преемник IOException checked.'],
-      ['NoSuchFileException','java.nio.file','C','FileSystemException → Наследник IOException checked.'],
-      ['SQLException','java.sql','C','Ошибки базы данных checked.'],
-      ['InterruptedException','java.lang','C','Oqim kutish paytida to‘xtatilsa — checked (Thread.sleep uchun majburiy).'],
+      ['IOException','java.io','C','Наследуется от Exception, а не RuntimeException — родитель ошибок файлов и сети.'],
+      ['FileNotFoundException','java.io','C','Наследник IOException — checked.'],
+      ['NoSuchFileException','java.nio.file','C','FileSystemException → наследник IOException — checked.'],
+      ['SQLException','java.sql','C','Ошибки базы данных — checked.'],
+      ['InterruptedException','java.lang','C','Если поток прерван во время ожидания — checked (обязательно для Thread.sleep).'],
       ['ClassNotFoundException','java.lang','C','Class.forName sinfni topmasa — checked (ReflectiveOperationException vorisi).'],
-      ['ParseException','java.text','C','Если старый SimpleDateFormat не может прочитать дату checked.'],
-      ['NullPointerException','java.lang','U','null вызов метода через ссылку ошибка разработчика, unchecked.'],
-      ['ArithmeticException','java.lang','U','Разделение целого на ноль unchecked.'],
-      ['ArrayIndexOutOfBoundsException','java.lang','U','IndexOutOfBoundsException → RuntimeException не отмечен'],
-      ['NumberFormatException','java.lang','U','IllegalArgumentException → RuntimeException не отмечен.'],
-      ['IllegalStateException','java.lang','U','Объект в неправильном состоянии unchecked.'],
-      ['ClassCastException','java.lang','U','Неверное изменение типа unchecked.'],
+      ['ParseException','java.text','C','Когда старый SimpleDateFormat не может разобрать дату — checked.'],
+      ['NullPointerException','java.lang','U','Вызов метода через null-ссылку — ошибка программиста, unchecked.'],
+      ['ArithmeticException','java.lang','U','Деление целого на ноль — unchecked.'],
+      ['ArrayIndexOutOfBoundsException','java.lang','U','IndexOutOfBoundsException → RuntimeException — unchecked.'],
+      ['NumberFormatException','java.lang','U','IllegalArgumentException → RuntimeException — unchecked.'],
+      ['IllegalStateException','java.lang','U','Объект в неверном состоянии — unchecked.'],
+      ['ClassCastException','java.lang','U','Неверное приведение типа — unchecked.'],
       ['UnsupportedOperationException','java.lang','U','Masalan, List.of(...).add() — unchecked.'],
-      ['ConcurrentModificationException','java.util','U','Изменение коллекции при for-each unchecked.'],
+      ['ConcurrentModificationException','java.util','U','Изменение коллекции во время for-each — unchecked.'],
       ['InputMismatchException','java.util','U','Scanner.nextInt() son topmasa — NoSuchElementException → RuntimeException, unchecked.'],
-      ['DateTimeParseException','java.time.format','U','DateTimeException → RuntimeException: yangi java.time API unchecked istisnolardan foydalanadi.'],
-      ['UncheckedIOException','java.io','U','Как следует из названия , IOException используется в потоках RuntimeException .'],
-      ['StackOverflowError','java.lang','E','Бесконечная рекурсия стек заполнена. Семейство ошибок'],
-      ['OutOfMemoryError','java.lang','E','Не хватает места в куче Error.'],
-      ['AssertionError','java.lang','E','Не выполнено условие assert Наследник ошибки.'],
-      ['ExceptionInInitializerError','java.lang','E','исключение в блоке static LinkageError → Error.']
+      ['DateTimeParseException','java.time.format','U','DateTimeException → RuntimeException: новый API java.time использует unchecked-исключения.'],
+      ['UncheckedIOException','java.io','U','Видно из названия: RuntimeException, оборачивающий IOException (используется в stream).'],
+      ['StackOverflowError','java.lang','E','Бесконечная рекурсия — стек переполнен. Семейство Error.'],
+      ['OutOfMemoryError','java.lang','E','В куче (heap) не осталось места — Error.'],
+      ['AssertionError','java.lang','E','Условие assert не выполнено — наследник Error.'],
+      ['ExceptionInInitializerError','java.lang','E','Исключение в static-блоке — LinkageError → Error.']
     ];
     var NM={C:'Checked',U:'Unchecked',E:'Error'};
     var ord,i,sc;
@@ -998,9 +998,9 @@ Bostirilgan: yopishda xato</pre></div>
       Array.prototype.forEach.call(w.querySelectorAll('.so-bin .it'),function(e){ e.remove(); });
       q('.so-fb').textContent='К какому семейству относится исключение? Нажмите соответствующую кнопку.'; show(); }
     function show(){
-      q('.so-st').textContent='Savol: '+Math.min(i+1,ord.length)+' / '+ord.length+'   ·   To‘g‘ri: '+sc;
-      if(i>=ord.length){ q('.so-card').innerHTML='Tugadi: '+sc+' / '+ord.length+(sc>=14?'<small>:ik-kubok: Siz kompilyator kabi fikrlaysiz!</small>':'<small>Попробуйте еще раз менее чем за 14.</small>');
-        if(window.KG) window.KG.setScore('a09-sort',sc,ord.length,'Istisnolar saralagichi'); return; }
+      q('.so-st').textContent='Вопрос: '+Math.min(i+1,ord.length)+' / '+ord.length+'   ·   Верно: '+sc;
+      if(i>=ord.length){ q('.so-card').innerHTML='Готово: '+sc+' / '+ord.length+(sc>=14?'<small>:ik-kubok: Вы мыслите как компилятор!</small>':'<small>Меньше 14 — попробуйте ещё раз.</small>');
+        if(window.KG) window.KG.setScore('a09-sort',sc,ord.length,'Сортировщик исключений'); return; }
       var d=ord[i]; q('.so-card').innerHTML=d[0]+'<small>'+d[1]+'</small>';
     }
     Array.prototype.forEach.call(w.querySelectorAll('.so-bin'),function(b){
@@ -1009,7 +1009,7 @@ Bostirilgan: yopishda xato</pre></div>
         if(ok) sc++;
         var t=document.createElement('span'); t.className='it'+(ok?'':' no'); t.textContent=d[0].replace('Exception','Ex.'); b.appendChild(t);
         if(!ok){ var t2=document.createElement('span'); t2.className='it'; t2.textContent=d[0].replace('Exception','Ex.'); w.querySelector('.so-bin[data-k="'+d[2]+'"]').appendChild(t2); }
-        q('.so-fb').innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: To‘g‘ri.</b> ':'<b style="color:var(--bad)">:ik-xato: Yo‘q, bu — '+NM[d[2]]+'.</b> ')+d[3];
+        q('.so-fb').innerHTML=(ok?'<b style="color:var(--ok)">:ik-ok: Верно.</b> ':'<b style="color:var(--bad)">:ik-xato: Нет, это — '+NM[d[2]]+'.</b> ')+d[3];
         i++; show();
       });
     });
@@ -1021,9 +1021,9 @@ Bostirilgan: yopishda xato</pre></div>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Ichma-ich try","task":"<pre class=\"code\">try {\n    try {\n        throw new IllegalStateException(\"A\");\n    } finally {\n        System.out.print(\"1 \");\n    }\n} catch (RuntimeException e) {\n    System.out.print(\"2 \");\n} finally {\n    System.out.print(\"3\");\n}</pre>","predict":{"q":"Natija?","o":["1 2 3","2 1 3","1 3","2 3"],"a":0},"result":"<code>1 2 3</code>","why":"Внутренний трид не имеет catch: внутренний finally (1) выполняется, исключение попадает на внешний catch (2), затем внешний finally (3)."},
-   {"t":"finally’dagi istisno","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"birinchi\");\n} finally {\n    throw new RuntimeException(\"ikkinchi\");\n}\n// chaqiruvchida: catch (RuntimeException e) { print(e.getMessage()); }</pre>","predict":{"q":"Какое сообщение увидит звонивший?","o":["birinchi","ikkinchi","ikkalasini","hech qaysini"],"a":1},"result":"<code>ikkinchi</code>","why":"Новое исключение finally полностью заменяет первое первое и не будет подавлено."},
-   {"t":"Multi-catch parametri","task":"<pre class=\"code\">try { ... }\ncatch (NumberFormatException | ArithmeticException e) {\n    e = new ArithmeticException(\"yangi\");\n}</pre>","predict":{"q":"Будет ли этот код компиляцией?","o":["Ha","Нет скрыть параметр multi-catch final","Да, но с предупреждением.","Нет эти виды являются наследниками друг друга"],"a":1},"result":"<b>error: multi-catch parameter e не может быть назначен</b>","why":"В мульти- каче <code>e</code> скрыть <code>final</code>: не может быть присвоено значение."},
+  [{"t":"Вложенный try","task":"<pre class=\"code\">try {\n    try {\n        throw new IllegalStateException(\"A\");\n    } finally {\n        System.out.print(\"1 \");\n    }\n} catch (RuntimeException e) {\n    System.out.print(\"2 \");\n} finally {\n    System.out.print(\"3\");\n}</pre>","predict":{"q":"Natija?","o":["1 2 3","2 1 3","1 3","2 3"],"a":0},"result":"<code>1 2 3</code>","why":"Во внутреннем try нет catch: выполняется внутренний finally (1), исключение попадает во внешний catch (2), затем внешний finally (3)."},
+   {"t":"Исключение в finally","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"birinchi\");\n} finally {\n    throw new RuntimeException(\"ikkinchi\");\n}\n// chaqiruvchida: catch (RuntimeException e) { print(e.getMessage()); }</pre>","predict":{"q":"Какое сообщение увидит вызывающий?","o":["birinchi","ikkinchi","ikkalasini","ни один из них"],"a":1},"result":"<code>второй</code>","why":"Новое исключение в finally полностью заменяет первое — «первое» теряется (даже не попадает в suppressed!). Поэтому в finally не следует выбрасывать исключения."},
+   {"t":"Multi-catch parametri","task":"<pre class=\"code\">try { ... }\ncatch (NumberFormatException | ArithmeticException e) {\n    e = new ArithmeticException(\"yangi\");\n}</pre>","predict":{"q":"Скомпилируется ли этот код?","o":["Ha","Нет — параметр multi-catch неявно final","Да, но с предупреждением","Нет — эти типы наследуют друг друга"],"a":1},"result":"<b>error: multi-catch parameter e may not be assigned</b>","why":"В multi-catch переменная <code>e</code> неявно <code>final</code>: присвоить ей значение нельзя."},
    {"t":"getCause() zanjiri","task":"<pre class=\"code\">Exception a = new java.io.IOException(\"disk\");\nException b = new RuntimeException(\"xizmat\", a);\nException c = new Exception(\"ilova\", b);\nSystem.out.println(c.getCause().getCause().getMessage());</pre>","predict":{"q":"Natija?","o":["ilova","xizmat","disk","null"],"a":2},"result":"<code>disk</code>","why":"c → sababi b → sababi a. Ikki marta getCause() — eng pastki IOException."}]
   </script></div>
 </section>
@@ -1403,11 +1403,11 @@ for nom in sorted(sanoq):
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой правильный способ завернуть исключение?","o":["<code>throw new XizmatException(\"...\", e);</code>","<code>throw new XizmatException(e.getMessage());</code>","<code>return new XizmatException(e);</code>","<code>catch (e) { }</code>"],"a":0,"e":"Ikkinchi argument — sabab: asl stack trace saqlanadi va getCause() bilan olinadi."},
-   {"q":"try-with-resources’da try bloki va close() ikkalasi ham istisno otsa, catch qaysi istisnoni oladi?","o":["try blokidagisini; close() dagisi getSuppressed() da","close() dagisini","Оба в отдельных слогах","Hech qaysini"],"a":0,"e":"Основная ошибка сохраняется, ошибка закрытия прикрепляется как покрыто."},
-   {"q":"Какие исключения <b>не отмечен</b>?","o":["InputMismatchException","InterruptedException","SQLException","FileNotFoundException"],"a":0,"e":"InputMismatchException → NoSuchElementException → RuntimeException. По умолчанию это не соответствует действительности"},
-   {"q":"<code>catch (DokonException e)</code> какие исключения?","o":["ДоконException и все его преемники","Использовать только DoConException","Faqat vorislarini","Barcha Exception’larni"],"a":0,"e":"catch проверяет соотношение is-a по типу."},
-   {"q":"Python’da Java’dagi <code>new X(\"m\", e)</code> (cause) ning muqobili?","o":["<code>raise X(\"m\") from e</code>","<code>raise X(\"m\", e)</code> — har doim bir xil","<code>raise e from X</code>","<code>except X from e</code>"],"a":0,"e":"from e записывает причину в __cause__."}]
+  [{"q":"Как правильно обернуть исключение и выбросить его снова?","o":["<code>throw new XizmatException(\"...\", e);</code>","<code>throw new XizmatException(e.getMessage());</code>","<code>return new XizmatException(e);</code>","<code>catch (e) { }</code>"],"a":0,"e":"Второй аргумент — причина: исходный stack trace сохраняется и доступен через getCause()."},
+   {"q":"Если в try-with-resources исключение бросают и блок try, и close(), какое получит catch?","o":["try blokidagisini; close() dagisi getSuppressed() da","close() dagisini","Оба, в отдельных catch","Ни на какой из них"],"a":0,"e":"Основная ошибка сохраняется, а ошибка закрытия прикрепляется как «подавленная»."},
+   {"q":"Какое исключение <b>unchecked</b>?","o":["InputMismatchException","InterruptedException","SQLException","FileNotFoundException"],"a":0,"e":"InputMismatchException → NoSuchElementException → RuntimeException."},
+   {"q":"Какие исключения ловит <code>catch (DokonException e)</code>?","o":["DokonException и всех его наследников","Только сам DokonException","Только его наследников","Все Exception"],"a":0,"e":"catch проверяет по типу отношение «is-a»."},
+   {"q":"Какой аналог в Python у <code>new X(\"m\", e)</code> (cause) из Java?","o":["<code>raise X(\"m\") from e</code>","<code>raise X(\"m\", e)</code> — всегда то же самое","<code>raise e from X</code>","<code>except X from e</code>"],"a":0,"e":"from e записывает причину в __cause__."}]
   </script></div>
 </section>
 
@@ -1429,18 +1429,18 @@ for nom in sorted(sanoq):
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Упражнения по Exception Handling»</b> (4 часа). В отличие от варианта из лекции 8, на этот раз вы пишете <b>полную небольшую программу</b>: цикл проверки ввода, иерархию не менее чем из 3 исключений, оборачивание исключения (cause) и класс ресурса, работающий с try-with-resources.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Onlayn imtihon: javoblarni qabul qilish (VaqtTugadi, NotogriJavobFormati, SavolTopilmadi); resurs — «ImtihonSessiyasi».",
-   "Kinoteatr: chipta bron qilish (JoyBand, SeansTopilmadi, YoshCheklovi); resurs — «KassaUlanishi».",
-   "Yetkazib berish: buyurtma (ManzilNotogri, KuryerYoq, OgirlikLimiti); resurs — «XaritaAPI».",
-   "Kutubxona: kitob berish (KitobBand, AzolikMuddatiOtgan, LimitOshdi); resurs — «KatalogBazasi».",
-   "Mobil operator: tarif almashtirish (BalansYetarliEmas, TarifTopilmadi, OyigaBirMarta); resurs — «BillingSessiya».",
-   "RPG jangi: hujum (ManaYetarliEmas, NishonTopilmadi, QahramonYiqilgan); resurs — «JangLogi».",
-   "Yotoqxona: joylashtirish (XonaToliq, TalabaRoyxatdaYoq, ToLovQarzi); resurs — «KalitlarJurnali».",
-   "Taksi: buyurtma (HaydovchiYoq, MasofaJudaUzoq, KartaRadEtildi); resurs — «GPSUlanish».",
-   "Uzum do‘koni: savat (OmbordaYoq, PromokodEskirgan, MinimalSumma); resurs — «ToLovShlyuzi».",
+  ["Онлайн-экзамен: приём ответов (VaqtTugadi, NotogriJavobFormati, SavolTopilmadi); ресурс — «ImtihonSessiyasi».",
+   "Кинотеатр: бронирование билета (JoyBand, SeansTopilmadi, YoshCheklovi); ресурс — «KassaUlanishi».",
+   "Доставка: заказ (ManzilNotogri, KuryerYoq, OgirlikLimiti); ресурс — «XaritaAPI».",
+   "Библиотека: выдача книги (KitobBand, AzolikMuddatiOtgan, LimitOshdi); ресурс — «KatalogBazasi».",
+   "Мобильный оператор: смена тарифа (BalansYetarliEmas, TarifTopilmadi, OyigaBirMarta); ресурс — «BillingSessiya».",
+   "Бой в RPG: атака (ManaYetarliEmas, NishonTopilmadi, QahramonYiqilgan); ресурс — «JangLogi».",
+   "Общежитие: заселение (XonaToliq, TalabaRoyxatdaYoq, ToLovQarzi); ресурс — «KalitlarJurnali».",
+   "Такси: заказ (HaydovchiYoq, MasofaJudaUzoq, KartaRadEtildi); ресурс — «GPSUlanish».",
+   "Магазин Uzum: корзина (OmbordaYoq, PromokodEskirgan, MinimalSumma); ресурс — «ToLovShlyuzi».",
    "Sport zali: abonement (MuddatTugagan, ZalToliq, YoshYetmaydi); resurs — «TurniketUlanishi».",
-   "Elektron navbat: qabulga yozilish (VaqtBand, HujjatYetishmaydi, NotogriJShShIR); resurs — «NavbatServeri».",
-   "Bank krediti: ariza (DaromadYetarliEmas, KreditTarixiYomon, SummaLimitdan); resurs — «SkoringXizmati»."]
+   "Электронная очередь: запись на приём (VaqtBand, HujjatYetishmaydi, NotogriJShShIR); ресурс — «NavbatServeri».",
+   "Банковский кредит: заявка (DaromadYetarliEmas, KreditTarixiYomon, SummaLimitdan); ресурс — «SkoringXizmati»."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1783,7 +1783,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

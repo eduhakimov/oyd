@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/15_SOLID_tamoyillarini_qollash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/2_Laboratoriya_ishlari/15_SOLID_tamoyillarini_qollash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/2_Laboratoriya_ishlari/15_SOLID_tamoyillarini_qollash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/2_Laboratoriya_ishlari/15_SOLID_tamoyillarini_qollash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/2_Laboratoriya_ishlari/15_SOLID_tamoyillarini_qollash.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "oyd", "title": "应用 SOLID 原则", "lead": "在第11讲中我们认识了SOLID原则并“捕捉”了违规之处。今天是工坊日：你将把“上帝类”按职责拆分、用多态替换<code>switch</code>、修正错误的继承、拆分“臃肿”的接口并从外部注入依赖。每一项重构都用Java展示，并用Python自动测试检查。", "duration": "2 个学时（80 分钟）", "goals": ["找出代码中违反 SOLID 之处，并确定应采用哪种重构手法加以修正", "运用 Extract Class、Extract Interface、Replace Conditional with Polymorphism 和 Dependency Injection 等手法", "将“上帝类”的方法按职责分配到不同的类中", "设计符合 LSP 和 ISP 要求的继承体系和接口", "用测试证实重构后程序行为保持不变"], "plan": ["应用 SOLID 原则"], "file": "15_SOLID_tamoyillarini_qollash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "oyd", "title": "应用 SOLID 原则", "lead": "在第11讲中我们认识了SOLID原则并“捕捉”了违规之处。今天是工坊日：你将把“上帝类”按职责拆分、用多态替换<code>switch</code>、修正错误的继承、拆分“臃肿”的接口并从外部注入依赖。每一项重构都用Java展示，并用Python自动测试检查。", "duration": "2课时（80分钟）", "goals": ["找出代码中违反 SOLID 之处，并确定应采用哪种重构手法加以修正", "运用 Extract Class、Extract Interface、Replace Conditional with Polymorphism 和 Dependency Injection 等手法", "将“上帝类”的方法按职责分配到不同的类中", "设计符合 LSP 和 ISP 要求的继承体系和接口", "用测试证实重构后程序行为保持不变"], "plan": ["应用 SOLID 原则"], "file": "15_SOLID_tamoyillarini_qollash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Refaktoring","d":"改进代码的内部结构 ，而不改变其外部行为 （Martin Fowler定义）."},
-   {"t":"上帝类（God class）","d":"这是一个巨大的阶级，他们承担了太多的责任，知道一切并做到了."},
-   {"t":"Extract Class","d":"将部分类责任转移到新的类 （SRP）."},
-   {"t":"Extract Interface","d":"将类的整体行为输入接口 客户端连接到接口 （ISP，DIP）."},
-   {"t":"Replace Conditional with Polymorphism","d":"用继承类的重置方法 （OCP） 替换类别if/switch链."},
-   {"t":"Dependency Injection","d":"通过构造器 （或 setter） 来获取对象的关系，而不是自己创建."},
-   {"t":"测试双重 （假对象）","d":"在测试中，一个简单的对象可以替代真实服务 （SMS，数据库）."},
-   {"t":"Regressiya","d":"变化后的功能失调. 在重构前和之后的测试中，回归率被检测到."}
+   {"t":"Refaktoring","d":"在不改变外部行为的前提下改善代码内部结构（Martin Fowler 的定义）。"},
+   {"t":"上帝类（God class）","d":"承担了过多职责、无所不知无所不做的庞大类。是违反 SRP 的标志。"},
+   {"t":"Extract Class","d":"把类的一部分职责移到新类中（为了 SRP）。"},
+   {"t":"Extract Interface","d":"将类的通用行为提取为接口 —— 客户端依赖接口（ISP、DIP）。"},
+   {"t":"Replace Conditional with Polymorphism","d":"用子类中的重写方法替换按类型分支的 if/switch 链（OCP）。"},
+   {"t":"Dependency Injection","d":"对象不自己创建依赖，而是通过构造函数（或 setter）从外部接收（DIP）。"},
+   {"t":"测试替身（test double）","d":"在测试中代替真实服务（短信、数据库）的简单对象。DIP 使之成为可能。"},
+   {"t":"Regressiya","d":"改动后原本正常的功能被破坏。重构前后的测试可以发现回归问题。"}
   ]
   </script></div>
 </section>
@@ -892,25 +892,25 @@ reja.txt ga yozildi: yangi qator</pre></div>
   (function(){
     var w=document.getElementById('a15-rw'); if(!w) return;
     function q(s){return w.querySelector(s);}
-    var K=[['O','TalabaOmbori','saqlash (baza)'],['H','BahoHisoblagich','hisob-kitob qoidalari'],['R','HisobotChiqaruvchi','ko‘rinish / eksport'],['X','Xabarchi','bildirishnoma']];
+    var K=[['O','TalabaOmbori','存储（数据库）'],['H','BahoHisoblagich','计算规则'],['R','HisobotChiqaruvchi','展示 / 导出'],['X','Xabarchi','bildirishnoma']];
     var M=[
-      ['void saqla(Talaba t)','O','数据存储的功能仓库.'],
-      ['Talaba topIdBoyicha(int id)','O','搜索也属于存储层.'],
-      ['int stipendiyaHisobla(Talaba t)','H','这就是数法则，计算.'],
-      ['void smsYubor(Talaba t, String matn)','X','消息传递道是一个特殊的责任.'],
-      ['String pdfHisobot(Talaba t)','R','文档格式是视觉层.'],
-      ['double ortachaBall(Talaba t)','H','在规则类中计算分数.'],
-      ['void ochir(int id)','O','删除是存储层.'],
-      ['byte[] excelEksport(List<Talaba> r)','R','导出格式也是一个视图.'],
-      ['void emailYubor(Talaba t, String matn)','X','另一个消息通道将是邮件界面的实现.'],
-      ['List<Talaba> reytingTuz(List<Talaba> r)','H','根据评级规则进行计算.']
+      ['void saqla(Talaba t)','O','保存数据是仓储（repository）的职责。'],
+      ['Talaba topIdBoyicha(int id)','O','查找也属于存储层。'],
+      ['int stipendiyaHisobla(Talaba t)','H','这是系办公室的规则，属于计算。'],
+      ['void smsYubor(Talaba t, String matn)','X','消息发送渠道是一项独立职责。'],
+      ['String pdfHisobot(Talaba t)','R','文档格式属于展示层。'],
+      ['double ortachaBall(Talaba t)','H','分数计算应放到规则类中。'],
+      ['void ochir(int id)','O','删除属于存储层。'],
+      ['byte[] excelEksport(List<Talaba> r)','R','导出格式也属于展示（报表）的工作。'],
+      ['void emailYubor(Talaba t, String matn)','X','又一种消息渠道 —— 它将是 Xabarchi 接口的实现。'],
+      ['List<Talaba> reytingTuz(List<Talaba> r)','H','排名是依据评分规则进行的计算。']
     ];
     var rows=q('.rw-rows');
     function build(){
       rows.innerHTML='';
       M.forEach(function(m,i){
         var tr=document.createElement('tr');
-        var opts='<option value="">— qaysi sinfga? —</option>'+K.map(function(k){return '<option value="'+k[0]+'">'+k[1]+' ('+k[2]+')</option>';}).join('');
+        var opts='<option value="">— 归到哪个类？—</option>'+K.map(function(k){return '<option value="'+k[0]+'">'+k[1]+' ('+k[2]+')</option>';}).join('');
         tr.innerHTML='<td><code></code><span class="rw-e"></span></td><td><select aria-label="Sinf">'+opts+'</select></td>';
         tr.querySelector('code').textContent=m[0]; rows.appendChild(tr);
       });
@@ -918,17 +918,17 @@ reja.txt ga yozildi: yangi qator</pre></div>
     }
     function javaKod(){
       function g(k){return M.filter(function(m){return m[1]===k;}).map(function(m){return m[0];});}
-      var L=['// Oldin: 1 ta sinf, 10 ta metod, 4 ta o‘zgarish sababi. Keyin:',''];
-      L.push('class TalabaOmbori {                // faqat saqlash');
+      var L=['// 之前：1 个类、10 个方法、4 个变更原因。之后：',''];
+      L.push('class TalabaOmbori {                // 仅存储');
       g('O').forEach(function(s){L.push('    '+s+' { ... }');}); L.push('}','');
-      L.push('class BahoHisoblagich {             // faqat qoidalar');
+      L.push('class BahoHisoblagich {             // 仅规则');
       g('H').forEach(function(s){L.push('    '+s+' { ... }');}); L.push('}','');
-      L.push('class HisobotChiqaruvchi {          // faqat ko‘rinish');
+      L.push('class HisobotChiqaruvchi {          // 仅展示');
       g('R').forEach(function(s){L.push('    '+s+' { ... }');}); L.push('}','');
       L.push('interface Xabarchi {                // DIP: kanal — abstraksiya','    void yubor(Talaba t, String matn);','}');
       L.push('class SmsXabarchi implements Xabarchi { public void yubor(Talaba t, String matn) { ... } }');
       L.push('class EmailXabarchi implements Xabarchi { public void yubor(Talaba t, String matn) { ... } }','');
-      L.push('class TalabaXizmati {               // endi faqat «dirijyor»','    private final TalabaOmbori ombor;','    private final BahoHisoblagich hisob;','    private final Xabarchi xabarchi;   // SMS yoki Email — tashqaridan beriladi',
+      L.push('class TalabaXizmati {               // 现在只是“指挥”','    private final TalabaOmbori ombor;','    private final BahoHisoblagich hisob;','    private final Xabarchi xabarchi;   // SMS 或 Email —— 从外部传入',
         '    TalabaXizmati(TalabaOmbori o, BahoHisoblagich h, Xabarchi x) { ombor = o; hisob = h; xabarchi = x; }','    void stipendiyaniElon(int id) {',
         '        Talaba t = ombor.topIdBoyicha(id);','        xabarchi.yubor(t, "Stipendiya: " + hisob.stipendiyaHisobla(t));','    }','}');
       return L.join('\n');
@@ -938,14 +938,14 @@ reja.txt ga yozildi: yangi qator</pre></div>
       [].forEach.call(tr,function(r,i){var v=r.querySelector('select').value, e=r.querySelector('.rw-e');
         r.className=''; e.textContent='';
         if(!v){bos++;return;}
-        if(v===M[i][1]){ok++;r.className='ok';} else {r.className='no';e.textContent='Yo‘q: '+M[i][2];}
+        if(v===M[i][1]){ok++;r.className='ok';} else {r.className='no';e.textContent='否： '+M[i][2];}
       });
       var cnt={}; [].forEach.call(tr,function(r){var v=r.querySelector('select').value;if(v)cnt[v]=(cnt[v]||0)+1;});
-      q('.rw-bars').innerHTML=K.map(function(k){return '<div><b>'+k[1]+'</b>'+(cnt[k[0]]||0)+' ta metod</div>';}).join('');
+      q('.rw-bars').innerHTML=K.map(function(k){return '<div><b>'+k[1]+'</b>'+(cnt[k[0]]||0)+' 个方法</div>';}).join('');
       var s=q('.rw-sum');
-      if(ok===M.length){s.innerHTML=':ik-kubok: <b>10 / 10!</b> Xudo-sinf to‘rtta yuqori bog‘lanishli (high cohesion) sinfga bo‘lindi. Endi Excel hisobot so‘ralsa — faqat <code>HisobotChiqaruvchi</code>, Telegram kanali kerak bo‘lsa — faqat yangi <code>Xabarchi</code> realizatsiyasi. Pastda — yangi arxitektura.';
+      if(ok===M.length){s.innerHTML=':ik-kubok: <b>10 / 10！</b>“上帝类”已拆分为四个高内聚的类。现在如果要 Excel 报表，只需改 <code>HisobotChiqaruvchi</code>；需要 Telegram 渠道，只需新增一个 <code>Xabarchi</code> 实现。下面是新架构。';
         var c=q('.rw-code'); c.textContent=javaKod(); c.classList.add('on');}
-      else s.innerHTML='To‘g‘ri: <b>'+ok+' / '+M.length+'</b>'+(bos?' · tanlanmagan: '+bos:'')+'. Qizil qatorlardagi izohni o‘qing. Savol bering: «bu metod <b>nima sababdan</b> o‘zgarishi mumkin?»';
+      else s.innerHTML='正确：<b>'+ok+' / '+M.length+'</b>'+(bos?' · 未选择： '+bos:'')+'。请阅读红色行中的说明。问一问：“这个方法会<b>因为什么原因</b>而改变？”';
     });
     q('.rw-rs').addEventListener('click',build);
     build();
@@ -954,10 +954,10 @@ reja.txt ga yozildi: yangi qator</pre></div>
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"O‘zgarish sabablari","task":"<pre class=\"code\">class Chek {\n    int jami() { ... }          // QQS qoidasi\n    String html() { ... }      // dizayn\n    void printerga() { ... }   // qurilma\n}</pre>","predict":{"q":"改变这个类有多少个独立的原因？","o":["3","1","2","0"],"a":0},"result":"<b>3个</b>现在，我们可以从以下几个方面进行分析：税收政策，设计和打印机模型.","why":"每个原因都是一个单独的类候选人 （SRP）."},
-   {"t":"添加新品种的成本","task":"<p>模范任务 2 的代码为 <b>一个形</b> qo‘shilmoqda.</p>","predict":{"q":"Mavjud fayllardan nechtasi tahrirlanadi (List.of qatoridan tashqari)?","o":["只有0个新记录","1 个表格接口","2 形状和圆圈","Hammasi"],"a":0},"result":"<b>0个</b> 改变一个现有类.","why":"OCP: yangi xulq yangi sinf sifatida qo‘shiladi. «Oldin» variantda esa <code>yuza()</code> metodini tahrirlash shart edi."},
-   {"t":"哪一个错误更好？","task":"<pre class=\"code\">// A loyiha (LSP buzilgan):\nFayl f = new FaqatOqishFayl(\"q.pdf\");\nf.yoz(\"x\");      // ?\n\n// B loyiha (ISP):\nYoziladigan y = new FaqatOqishFayl(\"q.pdf\");  // ?</pre>","predict":{"q":"什么时候会出现错误？","o":["A  在工作时间 （例外）， B  在编译","两者均在工作时间","两者都在编译中","A  在编译中，B  在工作中"],"a":0},"result":"A: <b>UnsupportedOperationException</b> foydalanuvchi qo‘lida; B: kompilyator darhol to‘xtatadi.","why":"越早发现错误，成本就会降低. ISP将错误转移到编译阶段."},
-   {"t":"Soxta xabarchi","task":"<pre class=\"code\">class SoxtaXabarchi implements Xabarchi {\n    int soni = 0;\n    public void yubor(String k, String m) { soni++; }\n}\nSoxtaXabarchi s = new SoxtaXabarchi();\nBuyurtmaXizmati x = new BuyurtmaXizmati(new Narxlovchi(), new XotiraOmbor(), s);\nx.rasmiylashtir(\"A\", 100);\nx.rasmiylashtir(\"B\", 200);\nSystem.out.println(s.soni);</pre>","predict":{"q":"最后一行会输出什么 （除了存储列）？","o":["2","0","没有，发短信","Kompilyatsiya xatosi"],"a":0},"result":"<code>2</code>","why":"由于DIP导致实频道被替换为测试对象，服务无法识别它.没有发送真正的短信，但检查了行为."}]
+  [{"t":"变更原因","task":"<pre class=\"code\">class Chek {\n    int jami() { ... }          // QQS qoidasi\n    String html() { ... }      // dizayn\n    void printerga() { ... }   // qurilma\n}</pre>","predict":{"q":"修改这个类有多少个相互独立的原因？","o":["3","1","2","0"],"a":0},"result":"<b>3 个</b>：税务规则、版式设计和打印机型号。","why":"每个原因都应考虑单独建一个类（SRP）。重要的是原因数量，而不是方法数量。"},
+   {"t":"新增类型的代价","task":"<p>向示例任务 2 的“之后”代码中添加 <b>Trapetsiya</b>。</p>","predict":{"q":"需要修改多少个现有文件（List.of 那一行除外）？","o":["0 个 —— 只需编写一个新 record","1 个 —— Shakl 接口","2 个 —— Shakl 和 Doira","全部"],"a":0},"result":"现有类的改动数为 <b>0</b>。","why":"OCP：新行为以新类的形式添加。而在“之前”的版本中，必须修改 <code>yuza()</code> 方法。"},
+   {"t":"哪种错误更好？","task":"<pre class=\"code\">// 项目 A（违反 LSP）：\nFayl f = new FaqatOqishFayl(\"q.pdf\");\nf.yoz(\"x\");      // ?\n\n// 项目 B（ISP）：\nYoziladigan y = new FaqatOqishFayl(\"q.pdf\");  // ?</pre>","predict":{"q":"错误什么时候显现？","o":["A —— 运行时（异常），B —— 编译时","两者都在运行时","两者都在编译时","A —— 编译时，B —— 运行时"],"a":0},"result":"A：<b>UnsupportedOperationException</b> 出现在用户手中；B：编译器立即拦住。","why":"错误发现得越早，代价越小。ISP 把错误提前到编译阶段。"},
+   {"t":"伪通知器","task":"<pre class=\"code\">class SoxtaXabarchi implements Xabarchi {\n    int soni = 0;\n    public void yubor(String k, String m) { soni++; }\n}\nSoxtaXabarchi s = new SoxtaXabarchi();\nBuyurtmaXizmati x = new BuyurtmaXizmati(new Narxlovchi(), new XotiraOmbor(), s);\nx.rasmiylashtir(\"A\", 100);\nx.rasmiylashtir(\"B\", 200);\nSystem.out.println(s.soni);</pre>","predict":{"q":"最后一行会输出什么（仓库的那些行除外）？","o":["2","0","什么也不输出，发送短信","编译错误"],"a":0},"result":"<code>2</code>","why":"借助 DIP，用测试对象替换了真实渠道 —— 服务毫无察觉。没有发送真实短信，但行为已得到检验。"}]
   </script></div>
 </section>
 
@@ -1413,11 +1413,11 @@ print("Yuborildi:", xizmat.soni)
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"重构的基本条件是什么？","o":["应用程序的外部行为不会改变","减少代码行数","添加一个新函数","所有的类都会变成接口"],"a":0,"e":"整改只是为了改善内部结构."},
-   {"q":"哪个反器的方法会丢失一个类型切换链？","o":["Replace Conditional with Polymorphism","Extract Method","Rename Variable","Inline Class"],"a":0,"e":"每种类型都有自己的方法的继承类 （OCP）."},
-   {"q":"Xizmat ichidagi <code>new SmsYuboruvchi()</code> ni yo‘qotish uchun nima qilinadi?","o":["将接口分开并通过构造器输入对象","完成类","将方法静态化","将移动到发送者"],"a":0,"e":"提取接口 + 依赖注入 （DIP）"},
-   {"q":"<code>FaqatOqishFayl</code> <code>Yoziladigan</code> 什么原则使得它不能实现？","o":["提供商 （和LSP）","SRP","OCP","Hech qaysi"],"a":0,"e":"课堂只能提供他们可以现的承诺."},
-   {"q":"什么标准来分类神级方法？","o":["由于相同原因而改变的方法将被归类到同一类","Alifbo bo‘yicha","将每个方法分为单独的类","按参数的数量"],"a":0,"e":"SRP标准变化的原因 （高凝聚力）."}]
+  [{"q":"重构的首要条件是什么？","o":["程序的外部行为不变","代码行数减少","添加了新功能","所有类都变成接口"],"a":0,"e":"重构仅仅是改善内部结构。"},
+   {"q":"哪种重构手法可以消除按类型分支的 switch 链？","o":["Replace Conditional with Polymorphism","Extract Method","Rename Variable","Inline Class"],"a":0,"e":"每种类型是一个拥有自己方法的子类（OCP）。"},
+   {"q":"如何去掉服务内部的 <code>new SmsYuboruvchi()</code>？","o":["提取接口，并通过构造函数注入对象","将类声明为 final","将方法声明为 static","将其移到 SmsYuboruvchi 内部"],"a":0,"e":"Extract Interface + Dependency Injection（DIP）。"},
+   {"q":"<code>FaqatOqishFayl</code> 不实现 <code>Yoziladigan</code> 接口，这符合哪条原则？","o":["ISP（以及 LSP）","SRP","OCP","都不是"],"a":0,"e":"类只承担自己能兑现的承诺。"},
+   {"q":"应按什么标准对“上帝类”的方法分组？","o":["因同一原因而变化的方法放在同一个类中","按字母顺序","每个方法单独一个类","按参数个数"],"a":0,"e":"SRP 的标准是变更原因（高内聚）。"}]
   </script></div>
 </section>
 
@@ -1439,7 +1439,7 @@ print("Yuborildi:", xizmat.soni)
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“SOLID 原则实践任务”</b>（4 学时）。用 Java 写出你题号对应的“上帝类”（至少 8 个方法、一个按类型判断的 <code>switch</code>，以及一个在内部用 <code>new</code> 创建的依赖），然后逐步对其重构。每一步之后都要证明 <code>main</code> 的输出没有改变。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["图书馆管理员：添加书籍，搜索，租，计算罚款 （按类型），短信提醒，PDF报告.","酒店经理：预订，房间价格 （根据房间类型），付款，电子邮件确认，Excel报告.","库存管理器：篮子，折扣 （根据客户类型），仓储，印支票，短信.","出租车经理：订单，票价计算 （按票价类型），司机选择，推送消息，统计.","诊所经理：队列，接待费用 （根据医生类型），医疗卡，短信提醒，报告.","电影院管理员：演出，门票价格 （根据座位类型），付款，QR码，电子邮件.","健身管理器：会员，订阅价格 （按类型），时间表，电报消息，月度报告.","游戏管理器：创建英雄，计算损失 （根据武器类型），库存，储存，获胜信息.","BankManager：开户，利率 （按存款类型），转账，短信，提款 （PDF）.","学生管理员：名单，奖学金 （按分数），通知书，给家长发短信，Excel报告.","运输经理：订单，价格 （根据运输类型），选择快递员，地图路线，消息.","餐厅经理：订单，价格 （按菜类型），送到厨房，支票，忠诚度积分"]
+  ["KutubxonaManager：添加图书、查找、借阅、罚款计算（按类型）、短信提醒、PDF 报告。","MehmonxonaManager：预订、房价（按房型）、支付、邮件确认、Excel 报表。","DokonManager：购物车、折扣（按客户类型）、仓库、打印小票、短信。","TaksiManager：订单、费用计算（按资费类型）、选择司机、推送消息、统计。","PoliklinikaManager：排队、就诊费用（按医生类型）、病历卡、短信提醒、报告。","KinoteatrManager：场次、票价（按座位类型）、支付、二维码、电子邮件。","FitnesManager：会员资格、会员卡价格（按类型）、课程表、Telegram 消息、月度报告。","OyinManager：创建英雄、伤害计算（按武器类型）、背包、存档、成就通知。","BankManager：开户、利息（按存款类型）、转账、短信、对账单（PDF）。","TalabaManager：名单、奖学金（按分数）、考勤、给家长发短信、Excel 报表。","YetkazishManager：订单、价格（按运输类型）、选择快递员、地图路线、消息。","RestoranManager：点单、价格（按菜品类型）、发送到厨房、小票、会员积分。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1636,7 +1636,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1650,7 +1650,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1671,7 +1671,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1782,7 +1782,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
