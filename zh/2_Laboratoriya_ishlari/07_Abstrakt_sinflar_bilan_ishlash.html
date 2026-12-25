@@ -670,12 +670,12 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"abstract class","d":"不能创建对象的类。它可以拥有字段、构造函数、已实现的方法和抽象方法。"},
-   {"t":"Abstrakt metod","d":"没有方法体的方法：<code>abstract double yuza();</code>。具体子类必须实现它。"},
+   {"t":"抽象方法","d":"没有方法体的方法：<code>abstract double yuza();</code>。具体子类必须实现它。"},
    {"t":"具体（concrete）类","d":"已实现所有抽象方法、可以创建对象的类。"},
    {"t":"中间抽象类","d":"实现了父类部分抽象方法、但自身仍是抽象的类。"},
    {"t":"模板方法（Template Method）","d":"父类中的 final 方法规定算法步骤的顺序；步骤本身是抽象的，由子类编写。"},
    {"t":"钩子方法（hook）","d":"父类中带默认实现的方法：子类愿意就重写，不愿意就不重写。"},
-   {"t":"Anonim sinf","d":"Java: nomsiz voris sinfni joyida yaratish: <code>new Shakl() { double yuza() { … } }</code>."},
+   {"t":"匿名类","d":"Java：就地创建匿名子类：<code>new Shakl() { double yuza() { … } }</code>。"},
    {"t":"ABC, @abstractmethod","d":"Python 中的抽象类和抽象方法。若类中仍有未实现的抽象方法，创建其对象会引发 <code>TypeError</code>。"}
   ]
   </script></div>
@@ -940,7 +940,7 @@ for h in [DavomatHisoboti("KI-24", 25, 22), BaholarHisoboti("KI-24", 86, 71, 93,
       } else if(yoq.length){
         p.className='a07-box a07-p bad'; p.textContent=pyXato(yoq)+'\n\n注意：错误不是在声明类时出现的，而是在创建对象时出现的。';
       } else {
-        p.className='a07-box a07-p ok'; p.textContent='✓ Chiroq() — obyekt yaratildi.';
+        p.className='a07-box a07-p ok'; p.textContent='✓ Chiroq()——对象已创建。';
       }
     }
     function pyXato(yoq){
@@ -954,10 +954,10 @@ for h in [DavomatHisoboti("KI-24", 25, 22), BaholarHisoboti("KI-24", 86, 71, 93,
 
   <h3>试验题：编译器会怎么说？</h3>
   <div class="w-trials" data-title="Java：有结果还是报错？"><script type="application/json">
-  [{"t":"abstract + final","task":"<pre class=\"code\">abstract class Shakl {\n  abstract final double yuza();\n}</pre>","predict":{"q":"Natija?","o":["编译错误","Muvaffaqiyatli","只给出警告","运行时出错"],"a":0},"result":"<b>error: illegal combination of modifiers: abstract and final</b>","why":"abstract 是“由子类编写”，final 是“谁也不许改写”。两者同时出现毫无意义。","more":"同样：abstract + private（子类看不到）、abstract + static（static 方法不能被重写）。"},
-   {"t":"Anonim voris","task":"<pre class=\"code\">abstract class Shakl {\n  abstract double yuza();\n}\n// main:\nShakl s = new Shakl() {\n  @Override double yuza() { return 2.5; }\n};\nSystem.out.println(s.yuza());</pre>","predict":{"q":"会发生什么？","o":["输出 2.5","编译错误：Shakl is abstract","0.0","运行时出错"],"a":0},"result":"<code>2.5</code>","why":"Bu abstrakt sinf obyekti emas: <code>new Shakl() { … }</code> joyida nomsiz voris sinf yaratadi va uning obyektini qaytaradi.","more":"适合一次性实现；Java 8+ 中，对只有一个抽象方法的接口，lambda 写法更简短（实验 13）。"},
-   {"t":"Konstruktordagi xabar","task":"<pre class=\"code\">abstract class Hisob {\n  Hisob() { System.out.print(\"H \"); }\n}\nclass Karta extends Hisob {\n  Karta() { System.out.print(\"K \"); }\n}\n// main:\nnew Karta();\nnew Karta();</pre>","predict":{"q":"屏幕上会显示什么？","o":["H K H K","K K","H H K K","编译错误：抽象类没有构造函数"],"a":0},"result":"<code>H K H K </code>","why":"每次创建子类对象时，抽象类的构造函数都会通过 super() 执行。","more":"抽象类没有对象，却有构造函数 —— 这并不矛盾。"},
-   {"t":"中间抽象类","task":"<pre class=\"code\">abstract class Transport {\n  abstract String nom();\n  abstract int narx(int km);\n}\nabstract class YerUsti extends Transport {\n  @Override int narx(int km) { return 2000; }\n}\nclass Avtobus extends YerUsti {\n  @Override String nom() { return \"Avtobus\"; }\n}\n// main:\nTransport t = new Avtobus();\nSystem.out.println(t.nom() + \" \" + t.narx(5));</pre>","predict":{"q":"Natija?","o":["Avtobus 2000","Kompilyatsiya xatosi: YerUsti nom() ni yozmagan","Kompilyatsiya xatosi: Avtobus narx() ni yozmagan","null 2000"],"a":0},"result":"<code>Avtobus 2000</code>","why":"YerUsti 是抽象类 —— 可以不编写 nom()。Avtobus 是具体类：自己编写了 nom()，narx() 则继承自 YerUsti。所有承诺都已兑现。","more":"这类中间类把公共代码逐层分配。"}]
+  [{"t":"abstract + final","task":"<pre class=\"code\">abstract class Shakl {\n  abstract final double yuza();\n}</pre>","predict":{"q":"结果是什么？","o":["编译错误","成功","只给出警告","运行时出错"],"a":0},"result":"<b>error: illegal combination of modifiers: abstract and final</b>","why":"abstract 是“由子类编写”，final 是“谁也不许改写”。两者同时出现毫无意义。","more":"同样：abstract + private（子类看不到）、abstract + static（static 方法不能被重写）。"},
+   {"t":"匿名子类","task":"<pre class=\"code\">abstract class Shakl {\n  abstract double yuza();\n}\n// main:\nShakl s = new Shakl() {\n  @Override double yuza() { return 2.5; }\n};\nSystem.out.println(s.yuza());</pre>","predict":{"q":"会发生什么？","o":["输出 2.5","编译错误：Shakl is abstract","0.0","运行时出错"],"a":0},"result":"<code>2.5</code>","why":"这并不是抽象类的对象：<code>new Shakl() { … }</code> 就地创建一个匿名子类，并返回该子类的对象。","more":"适合一次性实现；Java 8+ 中，对只有一个抽象方法的接口，lambda 写法更简短（实验 13）。"},
+   {"t":"构造方法中的消息","task":"<pre class=\"code\">abstract class Hisob {\n  Hisob() { System.out.print(\"H \"); }\n}\nclass Karta extends Hisob {\n  Karta() { System.out.print(\"K \"); }\n}\n// main:\nnew Karta();\nnew Karta();</pre>","predict":{"q":"屏幕上会显示什么？","o":["H K H K","K K","H H K K","编译错误：抽象类没有构造函数"],"a":0},"result":"<code>H K H K </code>","why":"每次创建子类对象时，抽象类的构造函数都会通过 super() 执行。","more":"抽象类没有对象，却有构造函数 —— 这并不矛盾。"},
+   {"t":"中间抽象类","task":"<pre class=\"code\">abstract class Transport {\n  abstract String nom();\n  abstract int narx(int km);\n}\nabstract class YerUsti extends Transport {\n  @Override int narx(int km) { return 2000; }\n}\nclass Avtobus extends YerUsti {\n  @Override String nom() { return \"Avtobus\"; }\n}\n// main:\nTransport t = new Avtobus();\nSystem.out.println(t.nom() + \" \" + t.narx(5));</pre>","predict":{"q":"结果是什么？","o":["Avtobus 2000","编译错误：YerUsti 没有实现 nom()","编译错误：Avtobus 没有实现 narx()","null 2000"],"a":0},"result":"<code>Avtobus 2000</code>","why":"YerUsti 是抽象类 —— 可以不编写 nom()。Avtobus 是具体类：自己编写了 nom()，narx() 则继承自 YerUsti。所有承诺都已兑现。","more":"这类中间类把公共代码逐层分配。"}]
   </script></div>
 
   <h3>整理层次结构</h3>
@@ -1063,7 +1063,7 @@ for x in xodimlar:
     print(x)
 print("Fond:", sum(x.oylik() for x in xodimlar))
   </script>
-  <script type="application/json" class="testlar">[{"in": "3\nshtat Aziz 7000000\nsoatbay Malika 170 40000\nstajyor Bobur", "out": "Aziz: 7000000\nMalika: 7000000\nBobur: 2000000\nFond: 16000000"}, {"in": "2\nsoatbay Sardor 160 50000\nsoatbay Nodira 100 45000", "out": "Sardor: 8000000\nNodira: 4500000\nFond: 12500000", "nom": "aynan 160 soat"}]</script>
+  <script type="application/json" class="testlar">[{"in": "3\nshtat Aziz 7000000\nsoatbay Malika 170 40000\nstajyor Bobur", "out": "Aziz: 7000000\nMalika: 7000000\nBobur: 2000000\nFond: 16000000"}, {"in": "2\nsoatbay Sardor 160 50000\nsoatbay Nodira 100 45000", "out": "Sardor: 8000000\nNodira: 4500000\nFond: 12500000", "nom": "恰好 160 小时"}]</script>
   <script type="text/plain" class="yechim">
 from abc import ABC, abstractmethod
 
@@ -1582,7 +1582,7 @@ try:
 except TypeError:
     print("Qurilma - abstrakt")
     </script>
-    <script type="application/json" class="testlar">[{"in": "7\nchiroq sozla 70\nchiroq yoq 0\nchiroq sozla 70\nkonditsioner yoq 0\nkonditsioner sozla 35\neshik yoq 0\neshik sozla 1", "out": "Chiroq: avval yoqing\nChiroq: yoqildi\nChiroq: yorqinlik 70%\nKonditsioner: yoqildi\nKonditsioner: xato - harorat 16-30\nEshik: qulflandi\nEshik: xato - sozlanmaydi\nQurilma - abstrakt"}, {"in": "6\nkonditsioner yoq 0\nkonditsioner sozla 16\nkonditsioner ochir 0\nkonditsioner sozla 20\nchiroq yoq 0\nchiroq sozla 101", "out": "Konditsioner: yoqildi\nKonditsioner: harorat 16C\nKonditsioner: o'chirildi\nKonditsioner: avval yoqing\nChiroq: yoqildi\nChiroq: xato - yorqinlik 0-100\nQurilma - abstrakt", "nom": "chegaralar va o‘chirilgan qurilma"}, {"in": "3\neshik ochir 0\neshik yoq 0\nchiroq ochir 0", "out": "Eshik: qulf ochildi\nEshik: qulflandi\nChiroq: o'chirildi\nQurilma - abstrakt"}]</script>
+    <script type="application/json" class="testlar">[{"in": "7\nchiroq sozla 70\nchiroq yoq 0\nchiroq sozla 70\nkonditsioner yoq 0\nkonditsioner sozla 35\neshik yoq 0\neshik sozla 1", "out": "Chiroq: avval yoqing\nChiroq: yoqildi\nChiroq: yorqinlik 70%\nKonditsioner: yoqildi\nKonditsioner: xato - harorat 16-30\nEshik: qulflandi\nEshik: xato - sozlanmaydi\nQurilma - abstrakt"}, {"in": "6\nkonditsioner yoq 0\nkonditsioner sozla 16\nkonditsioner ochir 0\nkonditsioner sozla 20\nchiroq yoq 0\nchiroq sozla 101", "out": "Konditsioner: yoqildi\nKonditsioner: harorat 16C\nKonditsioner: o'chirildi\nKonditsioner: avval yoqing\nChiroq: yoqildi\nChiroq: xato - yorqinlik 0-100\nQurilma - abstrakt", "nom": "边界值与已关闭的设备"}, {"in": "3\neshik ochir 0\neshik yoq 0\nchiroq ochir 0", "out": "Eshik: qulf ochildi\nEshik: qulflandi\nChiroq: o'chirildi\nQurilma - abstrakt"}]</script>
     <script type="text/plain" class="yechim">
 from abc import ABC, abstractmethod
 
@@ -1666,10 +1666,10 @@ except TypeError:
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"在模板方法模式中，Java 里的模板方法通常如何声明？","o":["public final","abstract","private static","protected abstract"],"a":0,"e":"final —— 使子类无法破坏算法顺序；步骤则是抽象的。"},
-   {"q":"什么是钩子（hook）方法？","o":["带默认实现、可选择性重写的方法","必须重写的方法","private 辅助方法","Konstruktor"],"a":0,"e":"例如 imzo() → “Dekanat”；需要时子类可以修改。"},
+   {"q":"什么是钩子（hook）方法？","o":["带默认实现、可选择性重写的方法","必须重写的方法","private 辅助方法","构造方法"],"a":0,"e":"例如 imzo() → “Dekanat”；需要时子类可以修改。"},
    {"q":"如果 <code>abstract class YerUsti extends Transport</code> 不编写父类的抽象方法 <code>nom()</code>，会怎样？","o":["不报错 —— 义务转给下一个具体子类","编译错误","nom() 自动返回 null","运行时出错"],"a":0,"e":"抽象类不必兑现所有承诺。"},
    {"q":"Python 中如何声明抽象属性？","o":["@property 下面写 @abstractmethod","@abstractmethod 下面写 @property","只用 @abstractproperty（3.3+ 推荐）","@property(abstract=True)"],"a":0,"e":"@abstractproperty 自 3.3 起已弃用；正确顺序是先写 @property，再写 @abstractmethod。"},
-   {"q":"<code>new Shakl() { double yuza() { return 1; } }</code> (Shakl abstrakt) nima?","o":["匿名子类对象 —— 可以编译","编译错误","Shakl 本身的对象","Lambda ifoda"],"a":0,"e":"就地创建的无名具体子类。"}]
+   {"q":"<code>new Shakl() { double yuza() { return 1; } }</code>（Shakl 是抽象类）是什么？","o":["匿名子类对象 —— 可以编译","编译错误","Shakl 本身的对象","Lambda 表达式"],"a":0,"e":"就地创建的无名具体子类。"}]
   </script></div>
 </section>
 
@@ -1691,7 +1691,7 @@ except TypeError:
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“抽象类示例”</b>（4 学时）。按照分到的题目，用 Java 编写一个基于抽象类的小型系统。要求：(1) 抽象类包含构造器、至少 1 个字段、至少 2 个抽象方法和 1 个钩子方法；(2) 一个 <code>public final</code> 模板方法（Template Method）；(3) 至少 3 个具体子类和 1 个中间抽象类；(4) 在 <code>main</code> 中通过抽象类型数组使用它们；(5) 一个匿名子类。用 Python 的 <code>ABC</code> 编写同样的系统，并展示尝试创建抽象类对象的结果。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Hisobot generatori: abstract Hujjat (sarlavha/tana/imzo); Ariza, Buyruq, Malumotnoma; oraliq: RasmiyHujjat.","支付：abstract Tolov（校验/执行/小票模板）；KartaTolov、NaqdTolov、QRTolov；中间类：ElektronTolov。","游戏关卡：abstract Daraja（加载/进行/结束）；OrmonDarajasi、GorDarajasi、BossDarajasi；中间类：OchiqDaraja。","考试：abstract Imtihon（题目/评分/成绩）；Test、Yozma、Ogzaki；中间类：KompyuterdaImtihon。","订单：abstract Buyurtma（备货/包装/配送）；Pitsa、Kitob、Gul；中间类：TezBuzuladigan。","数据导出：abstract Eksport（表头/行/结尾）；CSV、JSON、HTML；中间类：MatnliEksport。","Bildirishnoma: abstract Xabarnoma (formatla/yubor/log); SMS, Email, Push; oraliq: InternetXabarnoma.","Transport safari: abstract Safar (chipta/yolga chiq/yetib kel); Poyezd, Avtobus, Samolyot; oraliq: YerUstiSafar.","菜谱：abstract Retsept（备料/烹饪/盛盘）；Osh、Manti、Salat；中间类：IssiqTaom。","体育训练：abstract Mashgulot（热身/主体/放松）；Yugurish、Suzish、Kurash；中间类：KardioMashgulot。","数据库连接：abstract Ulanish（打开/查询/关闭）；SQLite、PostgreSQL、MySQL；中间类：TarmoqUlanishi。","图书馆服务：abstract Xizmat（登记/借出/归还）；KitobBerish、ElektronKitob、Audiokitob；中间类：FizikXizmat。"]
+  ["报告生成器：abstract Hujjat（sarlavha/tana/imzo）；Ariza、Buyruq、Malumotnoma；中间类：RasmiyHujjat。","支付：abstract Tolov（校验/执行/小票模板）；KartaTolov、NaqdTolov、QRTolov；中间类：ElektronTolov。","游戏关卡：abstract Daraja（加载/进行/结束）；OrmonDarajasi、GorDarajasi、BossDarajasi；中间类：OchiqDaraja。","考试：abstract Imtihon（题目/评分/成绩）；Test、Yozma、Ogzaki；中间类：KompyuterdaImtihon。","订单：abstract Buyurtma（备货/包装/配送）；Pitsa、Kitob、Gul；中间类：TezBuzuladigan。","数据导出：abstract Eksport（表头/行/结尾）；CSV、JSON、HTML；中间类：MatnliEksport。","通知：abstract Xabarnoma（formatla/yubor/log）；SMS、Email、Push；中间类：InternetXabarnoma。","交通出行：abstract Safar（chipta/yolga chiq/yetib kel）；Poyezd、Avtobus、Samolyot；中间类：YerUstiSafar。","菜谱：abstract Retsept（备料/烹饪/盛盘）；Osh、Manti、Salat；中间类：IssiqTaom。","体育训练：abstract Mashgulot（热身/主体/放松）；Yugurish、Suzish、Kurash；中间类：KardioMashgulot。","数据库连接：abstract Ulanish（打开/查询/关闭）；SQLite、PostgreSQL、MySQL；中间类：TarmoqUlanishi。","图书馆服务：abstract Xizmat（登记/借出/归还）；KitobBerish、ElektronKitob、Audiokitob；中间类：FizikXizmat。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1911,7 +1911,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -670,13 +670,13 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="10 терминов"><script type="application/json">
   [
    {"t":"Git","d":"Распределённая система контроля версий (VCS). Создана Линусом Торвальдсом в 2005 году для ядра Linux. У каждого участника полная копия истории."},
-   {"t":"Repository (ombor)","d":"Файлы проекта и вся их история. Локальный репозиторий — папка <code>.git</code> на вашем компьютере; remote-репозиторий — например, копия на GitHub."},
-   {"t":"Commit","d":"«Снимок» (snapshot) проекта в определённый момент: состояние файлов + автор + время + сообщение + родительские commit. Определяется хешем SHA-1, например <code>4b1d2e7</code>."},
+   {"t":"Репозиторий (repository)","d":"Файлы проекта и вся их история. Локальный репозиторий — папка <code>.git</code> на вашем компьютере; remote-репозиторий — например, копия на GitHub."},
+   {"t":"Коммит (Commit)","d":"«Снимок» (snapshot) проекта в определённый момент: состояние файлов + автор + время + сообщение + родительские commit. Определяется хешем SHA-1, например <code>4b1d2e7</code>."},
    {"t":"Staging area (index)","d":"«Область подготовки» изменений для следующего commit. <code>git add</code> помещает файл сюда."},
-   {"t":"Branch (tarmoq)","d":"Подвижное имя (метка), указывающее на commit. При новом commit текущая ветка сдвигается на него. Создавать очень дёшево — файл в 41 байт."},
+   {"t":"Ветка (branch)","d":"Подвижное имя (метка), указывающее на commit. При новом commit текущая ветка сдвигается на него. Создавать очень дёшево — файл в 41 байт."},
    {"t":"HEAD","d":"Указатель «где вы сейчас»: обычно указывает на текущую ветку (<code>HEAD -&gt; main</code>)."},
    {"t":"Merge (слияние)","d":"Добавление изменений другой ветки в текущую. Fast-forward — сдвиг метки вперёд; 3-way — новый merge-commit с двумя родителями."},
-   {"t":"Merge conflict","d":"Одно и то же место файла по-разному изменено в двух ветках — Git не знает, что взять, и ставит маркеры <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> / <code>=======</code> / <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>."},
+   {"t":"Конфликт слияния (Merge conflict)","d":"Одно и то же место файла по-разному изменено в двух ветках — Git не знает, что взять, и ставит маркеры <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> / <code>=======</code> / <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>."},
    {"t":"Remote, push, pull","d":"Remote — репозиторий в сети (обычно <code>origin</code>). push — отправка локальных commit, pull — получение и слияние (fetch + merge)."},
    {"t":"Pull request (PR)","d":"Запрос на GitHub «добавьте мою ветку в main»: место для просмотра изменений, автоматических проверок (CI), ревью кода и обсуждения."}
   ]
@@ -1300,10 +1300,10 @@ jobs:
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Что говорит Git?"><script type="application/json">
   [{"t":"commit без add","task":"<pre class=\"code\">$ echo \"int mana = 50;\" &gt;&gt; Qahramon.java\n$ git commit -m \"feat: mana\"</pre>","predict":{"q":"Что произойдёт?","o":["Commit создастся","Commit не создастся: изменения нет в staging","Файл удалится","Ошибка: нет сообщения"],"a":1},"result":"<code>no changes added to commit (use \"git add\" and/or \"git commit -a\")</code>","why":"Commit берёт только состояние из staging; файл изменён, но не добавлен через add.","more":"<code>git add Qahramon.java</code> или для отслеживаемых файлов <code>git commit -am \"…\"</code>."},
-   {"t":"Fast-forward","task":"<pre class=\"code\">main:     A---B\n                \\\nfeature:         C---D\n\n$ git switch main\n$ git merge feature</pre>","predict":{"q":"Сколько новых commit появится в main?","o":["0 — метка main сдвинется на D","1 — merge-commit","2 — копии C и D","Konflikt"],"a":0},"result":"<code>Fast-forward</code>: main → D, нового commit нет","why":"В ветке main после B ничего не происходило — Git просто сдвигает метку вперёд.","more":"Если всегда нужен merge-commit: <code>git merge --no-ff feature</code>."},
-   {"t":"Отклонённый push","task":"<pre class=\"code\">(Dilnoza сделала push в main)\n$ git commit -m \"fix: testlar\"\n$ git push</pre>","predict":{"q":"Natija?","o":["Push muvaffaqiyatli","! [rejected] main -&gt; main (fetch first)","Commit Dilnoza будет удалён","Появятся маркеры конфликта"],"a":1},"result":"<code>! [rejected]        main -&gt; main (fetch first)</code>","why":"В remote есть commit, которого у вас нет. Git не перезапишет чужую работу.","more":"<code>git pull</code> (слияние), затем <code>git push</code>. <code>git push --force</code> — в общей ветке почти никогда!"},
+   {"t":"Fast-forward","task":"<pre class=\"code\">main:     A---B\n                \\\nfeature:         C---D\n\n$ git switch main\n$ git merge feature</pre>","predict":{"q":"Сколько новых commit появится в main?","o":["0 — метка main сдвинется на D","1 — merge-commit","2 — копии C и D","Конфликт"],"a":0},"result":"<code>Fast-forward</code>: main → D, нового commit нет","why":"В ветке main после B ничего не происходило — Git просто сдвигает метку вперёд.","more":"Если всегда нужен merge-commit: <code>git merge --no-ff feature</code>."},
+   {"t":"Отклонённый push","task":"<pre class=\"code\">(Dilnoza сделала push в main)\n$ git commit -m \"fix: testlar\"\n$ git push</pre>","predict":{"q":"Результат?","o":["Push выполнен успешно","! [rejected] main -&gt; main (fetch first)","Commit Dilnoza будет удалён","Появятся маркеры конфликта"],"a":1},"result":"<code>! [rejected]        main -&gt; main (fetch first)</code>","why":"В remote есть commit, которого у вас нет. Git не перезапишет чужую работу.","more":"<code>git pull</code> (слияние), затем <code>git push</code>. <code>git push --force</code> — в общей ветке почти никогда!"},
    {"t":"Удаление ветки","task":"<pre class=\"code\">$ git switch main\n$ git branch -d feature/inventar   # ещё не слита (merge)</pre>","predict":{"q":"Что произойдёт?","o":["Удалится","error: the branch 'feature/inventar' is not fully merged","Commit добавятся в main","Удалятся все ветки"],"a":1},"result":"<code>error: the branch 'feature/inventar' is not fully merged.</code>","why":"-d удаляет только слитую ветку — чтобы работа не пропала.","more":"Принудительно: <code>git branch -D</code> (большая D). Только если уверены."},
-   {"t":"После конфликта","task":"<pre class=\"code\">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD\n    private int maxHp = 120;\n=======\n    private int maxHp = 150;\n&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/hp</pre>","predict":{"q":"Студент сделал git add + git commit, не изменив файл. Результат?","o":["Git откажет","Commit пройдёт, и маркеры останутся в коде — проект не скомпилируется","Git сам выберет 150","Файл удалится"],"a":1},"result":"Commit создастся, но строки <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> останутся в Java-коде — <code>mvn test</code> выдаст ошибку компиляции","why":"git add — «men hal qildim» degan belgi; Git fayl ichini tekshirmaydi.","more":"Перед commit смотрите <code>git diff --check</code> или красные пометки в IDE; CI сразу «покраснит» такой commit."}]
+   {"t":"После конфликта","task":"<pre class=\"code\">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD\n    private int maxHp = 120;\n=======\n    private int maxHp = 150;\n&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/hp</pre>","predict":{"q":"Студент сделал git add + git commit, не изменив файл. Результат?","o":["Git откажет","Commit пройдёт, и маркеры останутся в коде — проект не скомпилируется","Git сам выберет 150","Файл удалится"],"a":1},"result":"Commit создастся, но строки <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> останутся в Java-коде — <code>mvn test</code> выдаст ошибку компиляции","why":"git add — отметка «я разрешил конфликт»; Git не проверяет содержимое файла.","more":"Перед commit смотрите <code>git diff --check</code> или красные пометки в IDE; CI сразу «покраснит» такой commit."}]
   </script></div>
   <div class="w-order" data-title="Восстановите порядок GitHub flow" data-desc="Правильная последовательность работы над новой функцией (issue #7)."><script type="application/json">
   ["git switch main && git pull — получить самое свежее состояние","git switch -c feature/7-inventar — ветка для задачи","Писать код + тесты, небольшие commit","git push -u origin feature/7-inventar","Открыть pull request на GitHub («Closes #7»)","Дождаться зелёного CI, исправить замечания ревью","Approve → Squash and merge","Удалить ветку и обновить локальный main"]
@@ -1323,7 +1323,7 @@ for _ in range(n):
     xabar = input()
     # TODO
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nfeat(qahramon): davolanish qo‘shildi\nupdate\nfix: HP manfiy bo‘lishi tuzatildi.\ntest: chegaraviy testlar","out":"OK\nXATO: format\nXATO: nuqta\nOK"},{"in":"3\nFeat: katta harf\nrefactor(core-2): Inventar sinfini ikki qismga ajratish va nomlash\nchore:bo‘sh joysiz","out":"XATO: format\nXATO: uzun\nXATO: format","nom":"tur katta harf, uzun, probelsiz"},{"in":"3\ndocs: README\nstyle(ui): .\nfeat(): bo‘sh soha","out":"OK\nXATO: nuqta\nXATO: format"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nfeat(qahramon): davolanish qo‘shildi\nupdate\nfix: HP manfiy bo‘lishi tuzatildi.\ntest: chegaraviy testlar","out":"OK\nXATO: format\nXATO: nuqta\nOK"},{"in":"3\nFeat: katta harf\nrefactor(core-2): Inventar sinfini ikki qismga ajratish va nomlash\nchore:bo‘sh joysiz","out":"XATO: format\nXATO: uzun\nXATO: format","nom":"тип с заглавной, слишком длинно, без пробела"},{"in":"3\ndocs: README\nstyle(ui): .\nfeat(): bo‘sh soha","out":"OK\nXATO: nuqta\nXATO: format"}]</script>
   <script type="text/plain" class="yechim">
 import re
 
@@ -1349,7 +1349,7 @@ for _ in range(n):
     holat, fayl = q[:2], q[3:]
     # TODO
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nM  Qahramon.java\n M README.md\nMM Inventar.java\n?? Qurol.java\nA  Jang.java\nUU pom.xml","out":"Staged: 3\nO‘zgargan: 2\nKuzatilmagan: 1\nKonflikt: 1"},{"in":"3\n?? a.txt\n?? b.txt\n D eski.java","out":"Staged: 0\nO‘zgargan: 1\nKuzatilmagan: 2\nKonflikt: 0"},{"in":"0","out":"Staged: 0\nO‘zgargan: 0\nKuzatilmagan: 0\nKonflikt: 0","nom":"toza ishchi papka"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nM  Qahramon.java\n M README.md\nMM Inventar.java\n?? Qurol.java\nA  Jang.java\nUU pom.xml","out":"Staged: 3\nO‘zgargan: 2\nKuzatilmagan: 1\nKonflikt: 1"},{"in":"3\n?? a.txt\n?? b.txt\n D eski.java","out":"Staged: 0\nO‘zgargan: 1\nKuzatilmagan: 2\nKonflikt: 0"},{"in":"0","out":"Staged: 0\nO‘zgargan: 0\nKuzatilmagan: 0\nKonflikt: 0","nom":"чистая рабочая папка"}]</script>
   <script type="text/plain" class="yechim">
 staged = ozgargan = kuzatilmagan = konflikt = 0
 n = int(input())
@@ -1378,7 +1378,7 @@ import hashlib
 matn = input()
 # TODO
   </script>
-  <script type="application/json" class="testlar">[{"in":"hello","out":"ce013625030ba8dba906f756967f9e9ca394464a"},{"in":"Salom, GitHub!","out":"2fd49d6ef187141e0a33a8c54583c9f5ba5bfb67"},{"in":"","out":"8b137891791fe96927ad78e64b0aad7bded08bdc","nom":"bo‘sh qator (faqat \\n)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"hello","out":"ce013625030ba8dba906f756967f9e9ca394464a"},{"in":"Salom, GitHub!","out":"2fd49d6ef187141e0a33a8c54583c9f5ba5bfb67"},{"in":"","out":"8b137891791fe96927ad78e64b0aad7bded08bdc","nom":"пустая строка (только \\n)"}]</script>
   <script type="text/plain" class="yechim">
 import hashlib
 
@@ -1398,7 +1398,7 @@ for _ in range(n):
 a, b = input().split()
 # TODO
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nA\nB A\nC B\nD B\nE D\nF C\nF E","out":"B"},{"in":"5\nA\nB A\nC A\nM B C\nD C\nM D","out":"C","nom":"merge commit bor"},{"in":"3\nA\nB A\nC B\nA C","out":"A","nom":"biri ikkinchisining ajdodi"},{"in":"4\nA\nB A\nC B\nD B\nD D","out":"D","nom":"bir xil commit"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nA\nB A\nC B\nD B\nE D\nF C\nF E","out":"B"},{"in":"5\nA\nB A\nC A\nM B C\nD C\nM D","out":"C","nom":"есть merge commit"},{"in":"3\nA\nB A\nC B\nA C","out":"A","nom":"один — предок другого"},{"in":"4\nA\nB A\nC B\nD B\nD D","out":"D","nom":"один и тот же коммит"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 ota = {}
@@ -1430,7 +1430,7 @@ for _ in range(n):
     ota[q[0]] = q[1:]
 # TODO
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nA\nB A\nC B\nD B\nE D\n3\nB E\nE C\nC B","out":"Fast-forward\n3-way merge (base: B)\nAlready up to date."},{"in":"4\nA\nB A\nC A\nM B C\n2\nB M\nM C","out":"Fast-forward\nAlready up to date.","nom":"merge commit"},{"in":"2\nA\nB A\n1\nB B","out":"Already up to date.","nom":"o‘zi bilan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nA\nB A\nC B\nD B\nE D\n3\nB E\nE C\nC B","out":"Fast-forward\n3-way merge (base: B)\nAlready up to date."},{"in":"4\nA\nB A\nC A\nM B C\n2\nB M\nM C","out":"Fast-forward\nAlready up to date.","nom":"merge commit"},{"in":"2\nA\nB A\n1\nB B","out":"Already up to date.","nom":"с самим собой"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 ota = {}
@@ -1466,7 +1466,7 @@ ours = input().split("|")
 theirs = input().split("|")
 # TODO
   </script>
-  <script type="application/json" class="testlar">[{"in":"class Qahramon {|int hp = 100;|int mana = 50;|}\nclass Qahramon {|int hp = 120;|int mana = 50;|}\nclass Qahramon {|int hp = 100;|int mana = 80;|}","out":"class Qahramon {\nint hp = 120;\nint mana = 80;\n}\nKonfliktlar: 0","nom":"turli qatorlar — konfliktsiz"},{"in":"a|hp = 100|c\na|hp = 120|c\na|hp = 150|c","out":"a\n<<<<<<< HEAD\nhp = 120\n=======\nhp = 150\n>>>>>>> feature\nc\nKonfliktlar: 1","nom":"bitta konflikt"},{"in":"x|y\nx2|y\nx2|y3","out":"x2\ny3\nKonfliktlar: 0","nom":"ikkalasi bir xil o‘zgartirgan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"class Qahramon {|int hp = 100;|int mana = 50;|}\nclass Qahramon {|int hp = 120;|int mana = 50;|}\nclass Qahramon {|int hp = 100;|int mana = 80;|}","out":"class Qahramon {\nint hp = 120;\nint mana = 80;\n}\nKonfliktlar: 0","nom":"разные строки — без конфликта"},{"in":"a|hp = 100|c\na|hp = 120|c\na|hp = 150|c","out":"a\n<<<<<<< HEAD\nhp = 120\n=======\nhp = 150\n>>>>>>> feature\nc\nKonfliktlar: 1","nom":"один конфликт"},{"in":"x|y\nx2|y\nx2|y3","out":"x2\ny3\nKonfliktlar: 0","nom":"оба изменили одинаково"}]</script>
   <script type="text/plain" class="yechim">
 base = input().split("|")
 ours = input().split("|")
@@ -1501,7 +1501,7 @@ while True:
     qoidalar.append(q)
 # TODO: qolgan qatorlar — yo‘llar (EOFError gacha o‘qing)
   </script>
-  <script type="application/json" class="testlar">[{"in":"target/\n*.class\n!Muhim.class\n.env\n---\nsrc/Qahramon.java\ntarget/classes/Qahramon.class\nlib/Muhim.class\nbuild/Eski.class\n.env\nconfig/.env","out":"src/Qahramon.java: tracked\ntarget/classes/Qahramon.class: ignored\nlib/Muhim.class: tracked\nbuild/Eski.class: ignored\n.env: ignored\nconfig/.env: ignored"},{"in":"*.log\n!muhim.log\nlogs/\n---\na.log\nmuhim.log\nlogs/muhim.log\nsrc/logs.txt","out":"a.log: ignored\nmuhim.log: tracked\nlogs/muhim.log: ignored\nsrc/logs.txt: tracked","nom":"tartib muhim: oxirgi qoida hal qiladi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"target/\n*.class\n!Muhim.class\n.env\n---\nsrc/Qahramon.java\ntarget/classes/Qahramon.class\nlib/Muhim.class\nbuild/Eski.class\n.env\nconfig/.env","out":"src/Qahramon.java: tracked\ntarget/classes/Qahramon.class: ignored\nlib/Muhim.class: tracked\nbuild/Eski.class: ignored\n.env: ignored\nconfig/.env: ignored"},{"in":"*.log\n!muhim.log\nlogs/\n---\na.log\nmuhim.log\nlogs/muhim.log\nsrc/logs.txt","out":"a.log: ignored\nmuhim.log: tracked\nlogs/muhim.log: ignored\nsrc/logs.txt: tracked","nom":"порядок важен: решает последнее правило"}]</script>
   <script type="text/plain" class="yechim">
 from fnmatch import fnmatch
 
@@ -1556,7 +1556,7 @@ while True:
     <h3>Boss level: ваш собственный мини-Git</h3>
     <p>Сердце Git — граф коммитов и метки веток. Напишите <code>MiniGit</code>, выполняющий последовательность команд. Начальное состояние: ветка <code>main</code> с одним коммитом <code>c0</code> («init»); новые коммиты нумеруются <code>c1</code>, <code>c2</code>, … (merge-коммиты тоже). <span class="xp">+70 XP</span></p>
     <div class="table-wrap"><table><thead><tr><th>Команда</th><th>Действие и вывод</th></tr></thead><tbody>
-      <tr><td><code>commit XABAR</code></td><td>новый commit в текущей ветке (родитель — текущая вершина); вывод: <code>[tarmoq cN] XABAR</code></td></tr>
+      <tr><td><code>commit СООБЩЕНИЕ</code></td><td>новый commit в текущей ветке (родитель — текущая вершина); вывод: <code>[tarmoq cN] XABAR</code></td></tr>
       <tr><td><code>branch NOM</code></td><td>новая ветка на текущем коммите; если она уже есть — <code>fatal: a branch named 'NOM' already exists</code>; иначе вывода нет</td></tr>
       <tr><td><code>checkout NOM</code> / <code>checkout -b NOM</code></td><td><code>Switched to branch 'NOM'</code> / <code>Switched to a new branch 'NOM'</code>; если ветки нет — <code>error: pathspec 'NOM' did not match</code></td></tr>
       <tr><td><code>merge NOM</code></td><td>вершина NOM — предок текущей вершины (или она сама) — <code>Already up to date.</code>; текущая вершина — предок NOM — передвиньте метку, <code>Fast-forward</code>; иначе commit с двумя родителями <code>Merge branch 'NOM'</code>, вывод <code>Merge made by the 'ort' strategy.</code></td></tr>
@@ -1582,7 +1582,7 @@ while True:
         break
     # TODO: buyruqni ajratib, mos metodni chaqiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"commit Qahramon sinfi\ncheckout -b feature\ncommit Qurol sinfi\ncheckout main\ncommit README\nmerge feature\nlog","out":"[main c1] Qahramon sinfi\nSwitched to a new branch 'feature'\n[feature c2] Qurol sinfi\nSwitched to branch 'main'\n[main c3] README\nMerge made by the 'ort' strategy.\nc4 Merge branch 'feature'\nc3 README\nc1 Qahramon sinfi\nc0 init","nom":"3-way merge"},{"in":"branch dev\ncheckout dev\ncommit A\ncommit B\ncheckout main\nmerge dev\nmerge dev\nlog","out":"Switched to branch 'dev'\n[dev c1] A\n[dev c2] B\nSwitched to branch 'main'\nFast-forward\nAlready up to date.\nc2 B\nc1 A\nc0 init","nom":"fast-forward va qayta merge"},{"in":"branch main\ncheckout yoq\ncheckout -b x\ncommit bir\ncheckout main\nmerge main\nbranch x","out":"fatal: a branch named 'main' already exists\nerror: pathspec 'yoq' did not match\nSwitched to a new branch 'x'\n[x c1] bir\nSwitched to branch 'main'\nAlready up to date.\nfatal: a branch named 'x' already exists","nom":"xatolar"},{"in":"commit a\ncheckout -b f\ncheckout main\nmerge f\ncheckout f\nmerge main\nlog","out":"[main c1] a\nSwitched to a new branch 'f'\nSwitched to branch 'main'\nAlready up to date.\nSwitched to branch 'f'\nAlready up to date.\nc1 a\nc0 init","nom":"bir xil uch"}]</script>
+    <script type="application/json" class="testlar">[{"in":"commit Qahramon sinfi\ncheckout -b feature\ncommit Qurol sinfi\ncheckout main\ncommit README\nmerge feature\nlog","out":"[main c1] Qahramon sinfi\nSwitched to a new branch 'feature'\n[feature c2] Qurol sinfi\nSwitched to branch 'main'\n[main c3] README\nMerge made by the 'ort' strategy.\nc4 Merge branch 'feature'\nc3 README\nc1 Qahramon sinfi\nc0 init","nom":"3-way merge"},{"in":"branch dev\ncheckout dev\ncommit A\ncommit B\ncheckout main\nmerge dev\nmerge dev\nlog","out":"Switched to branch 'dev'\n[dev c1] A\n[dev c2] B\nSwitched to branch 'main'\nFast-forward\nAlready up to date.\nc2 B\nc1 A\nc0 init","nom":"fast-forward и повторный merge"},{"in":"branch main\ncheckout yoq\ncheckout -b x\ncommit bir\ncheckout main\nmerge main\nbranch x","out":"fatal: a branch named 'main' already exists\nerror: pathspec 'yoq' did not match\nSwitched to a new branch 'x'\n[x c1] bir\nSwitched to branch 'main'\nAlready up to date.\nfatal: a branch named 'x' already exists","nom":"ошибки"},{"in":"commit a\ncheckout -b f\ncheckout main\nmerge f\ncheckout f\nmerge main\nlog","out":"[main c1] a\nSwitched to a new branch 'f'\nSwitched to branch 'main'\nAlready up to date.\nSwitched to branch 'f'\nAlready up to date.\nc1 a\nc0 init","nom":"одинаковая вершина"}]</script>
     <script type="text/plain" class="yechim">
 class MiniGit:
     def __init__(self):
@@ -1692,8 +1692,8 @@ while True:
     <div><span class="e">:ik-odamlar:</span><b>Командный проект</b>Дальше — в итоговой лабораторной — ваш проект будет жить на GitHub: каждый участник в своей ветке, через PR.</div>
   </div>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Вы изменили файл и написали <code>git commit -m \"…\"</code>, но вышло «no changes added to commit». Причина?","o":["Изменение не добавлено через <code>git add</code>","Сообщение commit короткое","Remote ulanmagan","Нет ветки"],"a":0,"e":"Commit берёт только изменения из staging."},
-   {"q":"В main — A–B, в feature после B — C–D. Что даст <code>git merge feature</code> в main?","o":["Fast-forward: main сдвинется на D","Создастся merge-commit","Konflikt","feature удалится"],"a":0,"e":"main не менялся с B — достаточно сдвинуть метку вперёд."},
+  [{"q":"Вы изменили файл и написали <code>git commit -m \"…\"</code>, но вышло «no changes added to commit». Причина?","o":["Изменение не добавлено через <code>git add</code>","Сообщение commit короткое","Remote не подключён","Нет ветки"],"a":0,"e":"Commit берёт только изменения из staging."},
+   {"q":"В main — A–B, в feature после B — C–D. Что даст <code>git merge feature</code> в main?","o":["Fast-forward: main сдвинется на D","Создастся merge-commit","Конфликт","feature удалится"],"a":0,"e":"main не менялся с B — достаточно сдвинуть метку вперёд."},
    {"q":"<code>git push</code> отклонён с «[rejected] (fetch first)». Что правильно сделать?","o":["<code>git pull</code>, при необходимости разрешить конфликт и снова <code>git push</code>","<code>git push --force</code>","Удалить репозиторий и создать заново","<code>git init</code>"],"a":0,"e":"Сначала нужно слить новые commit из remote; force уничтожит работу напарника."},
    {"q":"Что в проекте Java/Maven не записывают в .gitignore?","o":["<code>pom.xml</code>","<code>target/</code>","<code>*.class</code>","<code>.idea/</code>"],"a":0,"e":"pom.xml — исходное описание проекта, он обязан быть в репозитории."},
    {"q":"Что делает «Closes #12» в описании PR?","o":["Автоматически закрывает issue 12 при merge PR","Закрывает PR через 12 часов","Удаляет 12-й commit","Добавляет 12 ревьюеров"],"a":0,"e":"Ключевые слова GitHub (closes, fixes, resolves) связывают PR и issue."}]
@@ -1729,8 +1729,8 @@ while True:
   ["Библиотека: классы Kitob, Azo, Ijara; поиск и контроль сроков выдачи.",
    "Корзина интернет-магазина: Mahsulot, Savat, Buyurtma; промокоды.",
    "Посещаемость студентов: Guruh, Talaba, Dars; отчёт о проценте посещаемости.",
-   "RPG jang tizimi: Qahramon, Dushman, Qurol; navbatli jang.",
-   "Avtoturargoh: Joy, Avtomobil, Chipta; tarif hisoblash.",
+   "Боевая система RPG: Qahramon, Dushman, Qurol; пошаговый бой.",
+   "Автостоянка: Joy, Avtomobil, Chipta; расчёт тарифа.",
    "Система бронирования кинотеатра: Seans, Zal, O‘rindiq, Chipta.",
    "Личные финансы: Hisob, Tranzaksiya, Kategoriya; месячный отчёт.",
    "Очередь в поликлинике: Bemor, Shifokor, Navbat; приоритет.",
@@ -1958,7 +1958,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -676,9 +676,9 @@ code{color:var(--accent)}
    {"t":"结构型模式（structural）","d":"把类和对象组装成更大的结构：Adapter、Decorator、Facade、Proxy 等。"},
    {"t":"行为型模式（behavioral）","d":"对象间的通信与职责分配：Observer、Strategy、Command、Iterator 等。"},
    {"t":"Singleton","d":"保证类只有一个实例，并提供访问它的全局入口。"},
-   {"t":"Factory (fabrika)","d":"把对象创建交给单独的方法或类：客户端不知道创建的是哪个具体类。"},
-   {"t":"Observer (kuzatuvchi)","d":"当一个对象（主题）的状态改变时，所有订阅它的对象会自动收到通知。"},
-   {"t":"Strategy (strategiya)","d":"把一族算法分别封装到独立的类中，使它们可以在运行时互换。"},
+   {"t":"工厂模式（Factory）","d":"把对象创建交给单独的方法或类：客户端不知道创建的是哪个具体类。"},
+   {"t":"观察者模式（Observer）","d":"当一个对象（主题）的状态改变时，所有订阅它的对象会自动收到通知。"},
+   {"t":"策略模式（Strategy）","d":"把一族算法分别封装到独立的类中，使它们可以在运行时互换。"},
    {"t":"反模式（anti-pattern）","d":"常被使用但最终有害的“解决方案”：上帝类、把 Singleton 滥用为全局变量。"}
   ]
   </script></div>
@@ -853,8 +853,8 @@ except ValueError as e:
   <p><b>问题：</b>订单状态改变时，需要给客户发短信、给仓库发消息、给分析系统写记录。如果由 <code>Buyurtma</code> 类亲自调用这一切，就违反了 SRP 和 OCP：每增加一个新的“监听者”，都得修改 <code>Buyurtma</code>。<b>思路：</b>主题对象（频道）只保存 <b>订阅者列表</b>，事件发生时调用所有订阅者的共同方法。主题对象并不知道订阅者是谁。</p>
   <div class="table-wrap"><div class="cap">表12.2 Observer 的参与角色</div>
   <table><thead><tr><th>角色</th><th>作用</th><th>在本例中</th></tr></thead><tbody>
-    <tr><td>Subject（主题，被观察者）</td><td>订阅者列表；<code>obunaBol</code>、<code>obunaniBekorQil</code>、<code>xabarBer</code></td><td><code>Kanal</code></td></tr>
-    <tr><td>Observer（观察者）接口</td><td>公共方法 <code>yangilan(...)</code></td><td><code>Obunachi</code></td></tr>
+    <tr><td>Subject（主题，被观察者）</td><td>订阅者列表；<code>obunaBol</code>、<code>obunaniBekorQil</code>、<code>xabarBer</code></td><td><code>频道</code></td></tr>
+    <tr><td>Observer（观察者）接口</td><td>公共方法 <code>yangilan(...)</code></td><td><code>订阅者</code></td></tr>
     <tr><td>具体观察者</td><td>各自以自己的方式响应消息</td><td><code>TelegramObunachi</code>, <code>EmailObunachi</code></td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
@@ -1052,7 +1052,7 @@ print(nav.yol(6))
     var objs=[],vars=[],inst=null,rang=['#FBBF24','#60A5FA','#34D399','#A78BFA','#FB7185','#F472B6','#22D3EE'];
     function hex(){return Math.floor(Math.random()*0xfffffff).toString(16);}
     function sdraw(){
-      q('.pl-scount').textContent='Xotirada: '+objs.length+' 个 Sozlamalar 对象';
+      q('.pl-scount').textContent='内存中： '+objs.length+' 个 Sozlamalar 对象';
       q('.pl-sobj').innerHTML=objs.map(function(o,i){return '<span class="pl-chip" style="border-color:'+rang[i%rang.length]+'">Sozlamalar@'+o+'</span>';}).join('');
       var L=vars.map(function(v,i){return 'Sozlamalar s'+(i+1)+' = '+v.how+';   // -> @'+v.id;});
       if(vars.length>1){var a=vars[vars.length-2],b=vars[vars.length-1];L.push('s'+(vars.length-1)+' == s'+vars.length+'  ->  '+(a.id===b.id));}
@@ -1075,7 +1075,7 @@ print(nav.yol(6))
     function odraw(){
       var box=q('.pl-osubs'); box.innerHTML='';
       if(!subs.length) box.innerHTML='<span class="pl-chip">没有订阅者</span>';
-      subs.forEach(function(s,i){var d=document.createElement('div');d.className='pl-sub';d.innerHTML='<button type="button" title="obunaniBekorQil()">×</button><b>'+esc(s.n)+'</b>'+esc(s.t)+'Obunachi<small>'+(s.last?esc(s.last):'—')+'</small>';
+      subs.forEach(function(s,i){var d=document.createElement('div');d.className='pl-sub';d.innerHTML='<button type="button" title="obunaniBekorQil()">×</button><b>'+esc(s.n)+'</b>'+esc(s.t)+'订阅者<small>'+(s.last?esc(s.last):'—')+'</small>';
         d.querySelector('button').addEventListener('click',function(){ol.push('kanal.obunaniBekorQil('+s.n+');');subs.splice(i,1);odraw();olog();});box.appendChild(d);});
     }
     function olog(){q('.pl-olog').textContent=ol.slice(-6).join('\n');}
@@ -1091,8 +1091,8 @@ print(nav.yol(6))
     var tb=q('.pl-tbtn');
     ST.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.className='btn sm'+(i===0?' primary':'');b.textContent=s[0];
       b.addEventListener('click',function(){cur=i;[].forEach.call(tb.children,function(x,j){x.classList.toggle('primary',j===i);});tl.push('nav.setStrategiya(new '+s[0]+'());');tdraw();});tb.appendChild(b);});
-    function tdraw(){var km=+q('.pl-trng').value;q('.pl-tkm').textContent=km;var s=ST[cur];q('.pl-tres').textContent=s[0]+': '+s[1](km)+' daqiqa';
-      var cmp=ST.map(function(x){return x[0]+'='+x[1](km);}).join(', ');q('.pl-tlog').textContent=tl.slice(-3).concat(['nav.yol('+km+')  ->  "'+s[0]+': '+s[1](km)+' daqiqa"','// 对比： '+cmp]).join('\n');}
+    function tdraw(){var km=+q('.pl-trng').value;q('.pl-tkm').textContent=km;var s=ST[cur];q('.pl-tres').textContent=s[0]+': '+s[1](km)+' 分钟';
+      var cmp=ST.map(function(x){return x[0]+'='+x[1](km);}).join(', ');q('.pl-tlog').textContent=tl.slice(-3).concat(['nav.yol('+km+')  ->  "'+s[0]+': '+s[1](km)+' 分钟"','// 对比： '+cmp]).join('\n');}
     q('.pl-trng').addEventListener('input',tdraw); tdraw();
   })();
   </script>
@@ -1229,7 +1229,7 @@ for _ in range(int(input())):
         print(f"-- {n} ta obunachiga yetkazildi")
 print("Jami:", ", ".join(f"{o.ism}={o.qabul}" for o in odamlar.values()))
     </script>
-    <script type="application/json" class="testlar">[{"in":"5\nOBUNA Aziz\nOBUNA Malika\nPOST Yangi dars chiqdi\nBEKOR Aziz\nPOST Test ertaga","out":"Aziz <- Yangi dars chiqdi\nMalika <- Yangi dars chiqdi\n-- 2 ta obunachiga yetkazildi\nMalika <- Test ertaga\n-- 1 ta obunachiga yetkazildi\nJami: Aziz=1, Malika=2","nom":"obuna va bekor"},{"in":"3\nPOST Salom\nOBUNA Bobur\nBEKOR Sardor","out":"-- 0 ta obunachiga yetkazildi\nJami: Bobur=0","nom":"bo‘sh kanal, yo‘q odamni bekor qilish"},{"in":"5\nOBUNA Ali\nOBUNA Vali\nOBUNA G‘ani\nBEKOR Vali\nPOST Ma’ruza 12","out":"Ali <- Ma’ruza 12\nG‘ani <- Ma’ruza 12\n-- 2 ta obunachiga yetkazildi\nJami: Ali=1, Vali=0, G‘ani=1","nom":"o‘rtadagini o‘chirish"}]</script>
+    <script type="application/json" class="testlar">[{"in":"5\nOBUNA Aziz\nOBUNA Malika\nPOST Yangi dars chiqdi\nBEKOR Aziz\nPOST Test ertaga","out":"Aziz <- Yangi dars chiqdi\nMalika <- Yangi dars chiqdi\n-- 2 ta obunachiga yetkazildi\nMalika <- Test ertaga\n-- 1 ta obunachiga yetkazildi\nJami: Aziz=1, Malika=2","nom":"订阅与取消"},{"in":"3\nPOST Salom\nOBUNA Bobur\nBEKOR Sardor","out":"-- 0 ta obunachiga yetkazildi\nJami: Bobur=0","nom":"空频道，取消不存在的人"},{"in":"5\nOBUNA Ali\nOBUNA Vali\nOBUNA G‘ani\nBEKOR Vali\nPOST Ma’ruza 12","out":"Ali <- Ma’ruza 12\nG‘ani <- Ma’ruza 12\n-- 2 ta obunachiga yetkazildi\nJami: Ali=1, Vali=0, G‘ani=1","nom":"删除中间的元素"}]</script>
     <script type="text/plain" class="yechim">
 class Obunachi:
     def __init__(self, ism):
@@ -1312,9 +1312,9 @@ print("Jami:", ", ".join(f"{o.ism}={o.qabul}" for o in odamlar.values()))
   [{"q":"GoF 一书描述了多少种设计模式？","o":["23","10","5","50"],"a":0,"e":"5 种创建型、7 种结构型、11 种行为型模式。"},
    {"q":"哪种模式属于创建型（creational）？","o":["Singleton","Observer","Strategy","Iterator"],"a":0,"e":"Singleton 控制对象的创建。"},
    {"q":"Singleton 的构造方法是什么样的？","o":["private","public","protected","abstract"],"a":0,"e":"为了防止外部用 new 创建。"},
-   {"q":"在第一次调用 <code>getInstance()</code> 时才创建对象叫什么？","o":["延迟创建（lazy initialization）","提前创建（eager）","Klonlash","Serializatsiya"],"a":0,"e":"只有在需要时才创建对象。"},
+   {"q":"在第一次调用 <code>getInstance()</code> 时才创建对象叫什么？","o":["延迟创建（lazy initialization）","提前创建（eager）","克隆","序列化"],"a":0,"e":"只有在需要时才创建对象。"},
    {"q":"Factory 模式的主要好处是什么？","o":["客户端代码不依赖具体类","对象运行得更快","节省内存","不再需要继承"],"a":0,"e":"创建哪个类的决定集中在一处。"},
-   {"q":"Observer 模式中的“主题”保存什么？","o":["订阅者（观察者）列表","所有类的列表","只保存一个订阅者","Strategiyani"],"a":0,"e":"事件发生时通知所有订阅者。"},
+   {"q":"Observer 模式中的“主题”保存什么？","o":["订阅者（观察者）列表","所有类的列表","只保存一个订阅者","策略"],"a":0,"e":"事件发生时通知所有订阅者。"},
    {"q":"Java Swing 中的 <code>button.addActionListener(...)</code> 是哪种模式的例子？","o":["Observer","Singleton","Factory","Strategy"],"a":0,"e":"按钮是主题，监听器是观察者。"},
    {"q":"Strategy 模式中的“上下文”做什么？","o":["保存策略并把工作交给它","用 if 选择所有算法","创建并销毁策略","通知订阅者"],"a":0,"e":"导航器有一个策略字段，并把 yol() 交给它处理。"},
    {"q":"<code>list.sort(Comparator.comparingInt(Talaba::ball))</code> 中用了哪种模式？","o":["Strategy","Observer","Singleton","Factory Method"],"a":0,"e":"Comparator 是比较策略。"},
@@ -1568,7 +1568,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

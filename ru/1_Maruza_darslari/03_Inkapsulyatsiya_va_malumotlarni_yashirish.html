@@ -669,16 +669,16 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Inkapsulyatsiya (encapsulation)","d":"Объединение данных и обрабатывающих их методов в одном классе и сокрытие внутреннего устройства извне."},
+   {"t":"Инкапсуляция (encapsulation)","d":"Объединение данных и обрабатывающих их методов в одном классе и сокрытие внутреннего устройства извне."},
    {"t":"Сокрытие данных (data hiding)","d":"Запретить прямой доступ к полям и заставить работать только через разрешённые методы."},
-   {"t":"Access modifier","d":"Ключевое слово, определяющее, откуда виден класс, поле или метод: <code>private</code>, <code>protected</code>, <code>public</code> (и без модификатора — default)."},
+   {"t":"Модификатор доступа (Access modifier)","d":"Ключевое слово, определяющее, откуда виден класс, поле или метод: <code>private</code>, <code>protected</code>, <code>public</code> (и без модификатора — default)."},
    {"t":"private","d":"Виден только внутри этого класса. Самый правильный выбор для полей."},
    {"t":"default (package-private)","d":"Если модификатор не указан, видят только классы этого же пакета."},
    {"t":"protected","d":"Тот же пакет плюс классы-наследники из других пакетов (лекция 4: наследование)."},
    {"t":"public","d":"Виден отовсюду. «Внешний интерфейс» класса."},
    {"t":"Геттер и сеттер","d":"Методы для чтения поля (<code>getHp()</code>) и его изменения с проверкой (<code>setHp(int)</code>)."},
    {"t":"Свойство (property)","d":"Член, который снаружи выглядит как поле, а внутри работает геттер/сеттер: в C# — <code>Hp { get; set; }</code>, в Python — <code>@property</code>."},
-   {"t":"Invariant","d":"Условие, которое для объекта должно быть всегда истинным: <code>0 ≤ hp ≤ maxHp</code>, <code>balans ≥ 0</code>. Инкапсуляция его защищает."}
+   {"t":"Инвариант (Invariant)","d":"Условие, которое для объекта должно быть всегда истинным: <code>0 ≤ hp ≤ maxHp</code>, <code>balans ≥ 0</code>. Инкапсуляция его защищает."}
   ]
   </script></div>
 </section>
@@ -821,7 +821,7 @@ true
   <div class="num-list-wrap"><ol class="num-list">
     <li><b>Поля — private.</b> Состояние меняется только через собственные методы класса.</li>
     <li><b>Минимум прав (least privilege).</b> Давайте каждому члену самый узкий модификатор, достаточный для его работы; public — только если он действительно нужен снаружи.</li>
-    <li><b>Защищайте инвариант.</b> Каждый изменяющий метод обязан оставлять объект в корректном состоянии: <code>balans ≥ 0</code>.</li>
+    <li><b>Защищайте инвариант.</b> Каждый изменяющий метод обязан оставлять объект в корректном состоянии: <code>баланс ≥ 0</code>.</li>
     <li><b>«Не спрашивай — приказывай» (Tell, don’t ask).</b> Вместо <code>h.setBalans(h.getBalans() - 5000)</code> пишите <code>h.tola(5000)</code> — правило остаётся внутри класса.</li>
     <li><b>Свобода менять внутреннее устройство.</b> Даже если завтра вы станете хранить баланс в <code>BigDecimal</code> вместо <code>long</code>, внешний код (<code>tola</code>, <code>getBalans</code>) не изменится.</li>
   </ol></div>
@@ -851,9 +851,9 @@ print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
   </script></div>
 
   <div class="w-quiz" data-title="Найдите ошибку компиляции"><script type="application/json">
-  [{"q":"<pre class=\"code\">class Qahramon {\n    private int hp = 100;\n}\npublic class Main {\n    public static void main(String[] args) {\n        Qahramon q = new Qahramon();\n        q.hp = 50;\n    }\n}</pre>Natija qanday?","o":["error: hp has private access in Qahramon","Без ошибок, hp = 50","NullPointerException","error: cannot find symbol"],"a":0,"e":"Поле private видно только внутри Qahramon. Main — другой класс."},
-   {"q":"<pre class=\"code\">private class Qahramon {\n    int hp;\n}</pre>Bu fayl (Qahramon.java) kompilyatsiya qilinadimi?","o":["Нет: modifier private not allowed here","Ha","Да, но с предупреждением","Только в Java 21"],"a":0,"e":"Класс верхнего уровня может быть только public или default."},
-   {"q":"<pre class=\"code\">private String ism;\npublic int getIsm() {\n    return ism;\n}</pre>Qaysi xato chiqadi?","o":["error: incompatible types: String cannot be converted to int","error: ism has private access","Без ошибок","error: missing return statement"],"a":0,"e":"Тип возвращаемого значения геттера должен соответствовать типу поля: <code>public String getIsm()</code>."},
+  [{"q":"<pre class=\"code\">class Qahramon {\n    private int hp = 100;\n}\npublic class Main {\n    public static void main(String[] args) {\n        Qahramon q = new Qahramon();\n        q.hp = 50;\n    }\n}</pre>Каков результат?","o":["error: hp has private access in Qahramon","Без ошибок, hp = 50","NullPointerException","error: cannot find symbol"],"a":0,"e":"Поле private видно только внутри Qahramon. Main — другой класс."},
+   {"q":"<pre class=\"code\">private class Qahramon {\n    int hp;\n}</pre>Скомпилируется ли этот файл (Qahramon.java)?","o":["Нет: modifier private not allowed here","Ha","Да, но с предупреждением","Только в Java 21"],"a":0,"e":"Класс верхнего уровня может быть только public или default."},
+   {"q":"<pre class=\"code\">private String ism;\npublic int getIsm() {\n    return ism;\n}</pre>Какая ошибка появится?","o":["error: incompatible types: String cannot be converted to int","error: ism has private access","Без ошибок","error: missing return statement"],"a":0,"e":"Тип возвращаемого значения геттера должен соответствовать типу поля: <code>public String getIsm()</code>."},
    {"q":"Если у поля класса в Java не указан модификатор, откуда оно видно?","o":["Только изнутри этого пакета","Отовсюду","Только из этого класса","Только из классов-наследников"],"a":0,"e":"Это уровень default (package-private). А в C# член без модификатора является private."}]
   </script></div>
 </section>
@@ -1055,19 +1055,19 @@ except AttributeError as e:
     print("AttributeError:", e)
   </script></div>
   <div class="table-wrap"><div class="cap">Таблица 3.3. Одна идея — три языка</div>
-  <table><thead><tr><th></th><th>Java</th><th>С#</th><th>Python</th></tr></thead><tbody>
+  <table><thead><tr><th></th><th>Java</th><th>C#</th><th>Python</th></tr></thead><tbody>
     <tr><td>Скрытое поле</td><td><code>private int hp;</code></td><td><code>private int hp;</code></td><td><code>self._hp</code> (соглашение)</td></tr>
     <tr><td>Чтение</td><td><code>q.getHp()</code></td><td><code>q.Hp</code></td><td><code>q.hp</code></td></tr>
     <tr><td>Запись</td><td><code>q.setHp(80)</code></td><td><code>q.Hp = 80</code></td><td><code>q.hp = 80</code></td></tr>
     <tr><td>Только для чтения</td><td>только геттер / <code>final</code></td><td><code>{ get; }</code> либо <code>private set</code></td><td><code>@property</code> без сеттера</td></tr>
-    <tr><td>Кто обеспечивает защиту?</td><td>kompilyator</td><td>kompilyator</td><td>соглашение + property</td></tr>
+    <tr><td>Кто обеспечивает защиту?</td><td>компилятор</td><td>компилятор</td><td>соглашение + property</td></tr>
   </tbody></table></div>
   <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Начиная с Java 16 есть <b>record</b>: <code>record Nuqta(int x, int y) {}</code> — компилятор сам создаёт поля private final, конструктор и методы чтения <code>x()</code>, <code>y()</code>. Сеттеров нет: record — это неизменяемый (immutable) носитель данных. Неизменяемые объекты — самая сильная форма инкапсуляции: то, что нельзя сломать, не сломать.</p></div>
 
   <h3>Эксперименты</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
   [{"t":"В сеттере забыли «this»","task":"<pre class=\"code\">private int hp = 100;\npublic void setHp(int hp) {\n    hp = hp;          // this yo‘q!\n}\n// main:\nq.setHp(30);\nSystem.out.println(q.getHp());</pre>","predict":{"q":"Что выведет?","o":["30","100","0","Ошибка компиляции"],"a":1},"result":"<code>100</code>","why":"Внутри метода <code>hp</code> — это параметр (он «заслоняет» поле). <code>hp = hp</code> присваивает параметр самому себе, поле не меняется. Компилятор не выдаёт ошибку!","more":"Правильно: <code>this.hp = hp;</code>. IntelliJ подсвечивает такую строку жёлтым предупреждением."},
-   {"t":"Если геттер возвращает список","task":"<pre class=\"code\">private List&lt;String&gt; buyumlar = new ArrayList&lt;&gt;();\npublic List&lt;String&gt; getBuyumlar() { return buyumlar; }\n// main:\nq.getBuyumlar().add(\"Ajdar qilichi\");\nSystem.out.println(q.getBuyumlar().size());</pre>","predict":{"q":"Natija?","o":["0","1","Ошибка компиляции: private","UnsupportedOperationException"],"a":1},"result":"<code>1</code>","why":"Геттер вернул <b>ссылку</b> на список — внешний код свободно изменил private-список. Инкапсуляция «пробита».","more":"Yechim: <code>return List.copyOf(buyumlar);</code> (o‘zgarmas nusxa, Java 10+) yoki <code>Collections.unmodifiableList(buyumlar)</code>."},
+   {"t":"Если геттер возвращает список","task":"<pre class=\"code\">private List&lt;String&gt; buyumlar = new ArrayList&lt;&gt;();\npublic List&lt;String&gt; getBuyumlar() { return buyumlar; }\n// main:\nq.getBuyumlar().add(\"Ajdar qilichi\");\nSystem.out.println(q.getBuyumlar().size());</pre>","predict":{"q":"Результат?","o":["0","1","Ошибка компиляции: private","UnsupportedOperationException"],"a":1},"result":"<code>1</code>","why":"Геттер вернул <b>ссылку</b> на список — внешний код свободно изменил private-список. Инкапсуляция «пробита».","more":"Решение: <code>return List.copyOf(buyumlar);</code> (неизменяемая копия, Java 10+) или <code>Collections.unmodifiableList(buyumlar)</code>."},
    {"t":"Python: обращение к себе внутри сеттера","task":"<pre class=\"code\">class Q:\n    @property\n    def hp(self): return self.hp\n\nprint(Q().hp)</pre>","predict":{"q":"Что произойдёт?","o":["None","0","RecursionError","AttributeError"],"a":2},"result":"<code>RecursionError: maximum recursion depth exceeded</code>","why":"<code>self.hp</code> снова вызывает тот же геттер property — бесконечная рекурсия.","more":"Значение хранится в атрибуте с другим именем: <code>self._hp</code>."}]
   </script></div>
 </section>
@@ -1106,7 +1106,7 @@ h = Hisob(1000)
 print(h.yech(1500), h.balans)
 print(h.yech(400), h.balans)
   </script>
-  <script type="application/json" class="testlar">[{"in":"","out":"manfiy balans rad etildi\nFalse 1000\nTrue 600","nom":"barcha tekshiruvlar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","out":"manfiy balans rad etildi\nFalse 1000\nTrue 600","nom":"все проверки"}]</script>
   <script type="text/plain" class="yechim">
 class Hisob:
     def __init__(self, balans):
@@ -1180,7 +1180,7 @@ try:
 except AttributeError:
     print("Balansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi")
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n+ 50000\n- 70000\n- 20000","out":"OK\nRad etildi\nOK\nBalans: 30000\nBalansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi"},{"in":"2\n+ -500\n- 0","out":"Rad etildi\nRad etildi\nBalans: 0\nBalansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi","nom":"manfiy va nol summa"},{"in":"2\n+ 1000\n- 1000","out":"OK\nOK\nBalans: 0\nBalansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi","nom":"aynan butun balans"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n+ 50000\n- 70000\n- 20000","out":"OK\nRad etildi\nOK\nBalans: 30000\nBalansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi"},{"in":"2\n+ -500\n- 0","out":"Rad etildi\nRad etildi\nBalans: 0\nBalansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi","nom":"отрицательная и нулевая сумма"},{"in":"2\n+ 1000\n- 1000","out":"OK\nOK\nBalans: 0\nBalansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi","nom":"ровно весь баланс"}]</script>
   <script type="text/plain" class="yechim">
 class Hamyon:
     def __init__(self):
@@ -1236,7 +1236,7 @@ for _ in range(int(input())):
         print("Xato:", e)
 print("Yakuniy:", t.ball)
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n87\n105\n-3","out":"ball = 87\nXato: ball 0..100 oralig‘ida bo‘lishi kerak\nXato: ball 0..100 oralig‘ida bo‘lishi kerak\nYakuniy: 87"},{"in":"2\n0\n100","out":"ball = 0\nball = 100\nYakuniy: 100","nom":"chegaralar 0 va 100"},{"in":"1\n101","out":"Xato: ball 0..100 oralig‘ida bo‘lishi kerak\nYakuniy: 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n87\n105\n-3","out":"ball = 87\nXato: ball 0..100 oralig‘ida bo‘lishi kerak\nXato: ball 0..100 oralig‘ida bo‘lishi kerak\nYakuniy: 87"},{"in":"2\n0\n100","out":"ball = 0\nball = 100\nYakuniy: 100","nom":"границы 0 и 100"},{"in":"1\n101","out":"Xato: ball 0..100 oralig‘ida bo‘lishi kerak\nYakuniy: 0"}]</script>
   <script type="text/plain" class="yechim">
 class Talaba:
     def __init__(self, ism):
@@ -1348,7 +1348,7 @@ except AttributeError:
 q.hp = 10 ** 6
 print("hp:", q.hp)
     </script>
-    <script type="application/json" class="testlar">[{"in":"5\nzarar 30\nholat\nxp 150\nzarar 200\nholat","out":"Aziz: 1-daraja, HP 70/100, XP 0\nAziz: 2-daraja, HP 0/120, XP 50\ndaraja faqat o‘qiladi\nhp: 120"},{"in":"4\nzarar 50\ndavola 80\nxp 250\nholat","out":"Aziz: 3-daraja, HP 140/140, XP 50\ndaraja faqat o‘qiladi\nhp: 140","nom":"ikki daraja birdan"},{"in":"3\nxp 99\ndavola 5\nholat","out":"Aziz: 1-daraja, HP 100/100, XP 99\ndaraja faqat o‘qiladi\nhp: 100","nom":"99 XP — hali daraja yo‘q"}]</script>
+    <script type="application/json" class="testlar">[{"in":"5\nzarar 30\nholat\nxp 150\nzarar 200\nholat","out":"Aziz: 1-daraja, HP 70/100, XP 0\nAziz: 2-daraja, HP 0/120, XP 50\ndaraja faqat o‘qiladi\nhp: 120"},{"in":"4\nzarar 50\ndavola 80\nxp 250\nholat","out":"Aziz: 3-daraja, HP 140/140, XP 50\ndaraja faqat o‘qiladi\nhp: 140","nom":"сразу два уровня"},{"in":"3\nxp 99\ndavola 5\nholat","out":"Aziz: 1-daraja, HP 100/100, XP 99\ndaraja faqat o‘qiladi\nhp: 100","nom":"99 XP — уровня ещё нет"}]</script>
     <script type="text/plain" class="yechim">
 class Qahramon:
     def __init__(self, ism):
@@ -1418,11 +1418,11 @@ print("hp:", q.hp)
    {"q":"Какой модификатор виден наследнику из другого пакета, но не виден постороннему классу из другого пакета?","o":["protected","private","default","public"],"a":0,"e":"protected = пакет + классы-наследники."},
    {"q":"Что скажет javac при обращении к полю без модификатора из другого пакета?","o":["error: hp is not public in Qahramon; cannot be accessed from outside package","error: hp has private access in Qahramon","Без ошибок","warning: unchecked"],"a":0,"e":"Уровень default — только внутри пакета."},
    {"q":"Как по соглашению JavaBeans называется геттер для <code>private boolean tirik;</code>?","o":["isTirik()","getTirik()","tirik()","readTirik()"],"a":0,"e":"Для boolean-полей используется префикс «is»."},
-   {"q":"<pre class=\"code\">public void setHp(int hp) { hp = hp; }</pre>Bu setter haqida to‘g‘ri fikr:","o":["Компилируется, но поле не меняется","Выдаёт ошибку компиляции","Правильно изменяет поле","Выдаёт NullPointerException"],"a":0,"e":"Параметр заслонил поле; нужно <code>this.hp = hp</code>."},
+   {"q":"<pre class=\"code\">public void setHp(int hp) { hp = hp; }</pre>Какое утверждение об этом сеттере верно?","o":["Компилируется, но поле не меняется","Выдаёт ошибку компиляции","Правильно изменяет поле","Выдаёт NullPointerException"],"a":0,"e":"Параметр заслонил поле; нужно <code>this.hp = hp</code>."},
    {"q":"Что означает <code>public int Daraja { get; private set; }</code> в C#?","o":["Снаружи только читается, изменяется лишь внутри класса","Можно изменять отовсюду","Только записывается, не читается","Это не поле, а метод"],"a":0,"e":"get — public, set — private."},
    {"q":"Под каким именем атрибут <code>self.__hp</code> существует снаружи в Python?","o":["_Qahramon__hp","__hp","hp","private_hp"],"a":0,"e":"Name mangling: добавляется имя класса."},
    {"q":"Чем опасно, если геттер напрямую возвращает ссылку на внутренний <code>ArrayList</code>?","o":["Внешний код может изменить private-список","Ошибка компиляции","Список копируется автоматически","Никакой опасности нет"],"a":0,"e":"Нужно возвращать копию или неизменяемое представление."},
-   {"q":"Что понимают под инвариантом?","o":["Условие, всегда истинное для объекта (например, баланс ≥ 0)","Переменная, которая не меняется","Private metod","Имя класса"],"a":0,"e":"Инкапсуляция нужна для защиты инвариантов."}]
+   {"q":"Что понимают под инвариантом?","o":["Условие, всегда истинное для объекта (например, баланс ≥ 0)","Переменная, которая не меняется","Приватный метод","Имя класса"],"a":0,"e":"Инкапсуляция нужна для защиты инвариантов."}]
   </script></div>
 </section>
 
@@ -1690,7 +1690,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

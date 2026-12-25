@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Konstruktor (constructor)","d":"创建对象（<code>new</code>）时自动调用的特殊代码块。名称与类名相同，没有返回类型。作用是把对象置于初始状态。"},
+   {"t":"构造方法（constructor）","d":"创建对象（<code>new</code>）时自动调用的特殊代码块。名称与类名相同，没有返回类型。作用是把对象置于初始状态。"},
    {"t":"默认构造方法（default constructor）","d":"如果类中没有任何构造方法，编译器会自动添加的无参空构造方法。只要你写了一个，它就消失。"},
-   {"t":"Parametrli konstruktor","d":"以参数形式接收值的构造方法：<code>new Qahramon(\"Alpomish\", 100)</code>。"},
+   {"t":"带参构造方法","d":"以参数形式接收值的构造方法：<code>new Qahramon(\"Alpomish\", 100)</code>。"},
    {"t":"构造方法重载（overloading）","d":"同一个类中参数个数或类型不同的多个构造方法。"},
-   {"t":"this(...) zanjiri","d":"在构造方法内部调用本类的另一个构造方法。Java 24 及以前它必须是构造方法中的第一条语句（Java 25 的 JEP 513 允许在它之前写不访问对象的普通语句）。"},
+   {"t":"this(...) 构造链","d":"在构造方法内部调用本类的另一个构造方法。Java 24 及以前它必须是构造方法中的第一条语句（Java 25 的 JEP 513 允许在它之前写不访问对象的普通语句）。"},
    {"t":"拷贝构造方法（copy constructor）","d":"接收本类另一个对象并创建其副本的构造方法。Java 中需手动编写，C++ 中编译器也会自动生成。"},
    {"t":"初始化块","d":"类中的 <code>{ ... }</code> 代码块（针对每个对象）或 <code>static { ... }</code> 代码块（类加载时执行一次）。"},
-   {"t":"Destruktor (destructor)","d":"对象被销毁时调用的特殊方法。C++ 中写作 <code>~Sinf()</code>。Java 中没有析构函数。"},
+   {"t":"析构函数（destructor）","d":"对象被销毁时调用的特殊方法。C++ 中写作 <code>~Sinf()</code>。Java 中没有析构函数。"},
    {"t":"垃圾回收器（Garbage Collector，GC）","d":"JVM 的组成部分，自动释放再也无法从任何地方访问的对象所占内存。何时运行由 JVM 决定。"},
-   {"t":"try-with-resources / AutoCloseable","d":"Java 7 dan beri: <code>try (Resurs r = ...) { }</code> — blok tugashi bilan <code>r.close()</code> albatta chaqiriladi. Resurs sinfi <code>AutoCloseable</code> interfeysini amalga oshiradi."}
+   {"t":"try-with-resources / AutoCloseable","d":"自 Java 7 起：<code>try (Resurs r = ...) { }</code> 在代码块结束时一定会调用 <code>r.close()</code>。资源类实现 <code>AutoCloseable</code> 接口。"}
   ]
   </script></div>
 </section>
@@ -824,7 +824,7 @@ Saqlangan: [Qilich]</pre></div>
     <div class="feature"><div class="ic">1</div><h4>static 代码块和 static 字段</h4><p>类<b>第一次被使用时</b>执行，整个程序运行期间只执行一次。</p></div>
     <div class="feature"><div class="ic">2</div><h4>默认值</h4><p>每次 <code>new</code> 时：所有字段为 0 / false / null。</p></div>
     <div class="feature"><div class="ic">3</div><h4>字段初始化语句和 { } 代码块</h4><p>按代码中书写的顺序，自上而下执行。</p></div>
-    <div class="feature"><div class="ic">4</div><h4>Konstruktor tanasi</h4><p>最后执行。（有继承时，父类构造方法还要更早执行。）</p></div>
+    <div class="feature"><div class="ic">4</div><h4>构造方法体</h4><p>最后执行。（有继承时，父类构造方法还要更早执行。）</p></div>
   </div>
 <pre class="code"><span class="code-cap">初始化顺序</span><span class="tk">class</span> <span class="tb">Ajdar</span> {
     <span class="tk">static</span> <span class="tk">int</span> soni;
@@ -951,8 +951,8 @@ Sehrgar konstruktori</pre></div>
     }
     function upd(){
       var n=0,g=0; for(var k in sol){ n++; if(sol[k]) g++; }
-      w.querySelector('.ce-cnt').textContent='Topildi: '+g+' / '+D.length;
-      if(n===D.length && window.KG) window.KG.setScore('m07-ce',g,D.length,'Kompilyator rolida');
+      w.querySelector('.ce-cnt').textContent='找到： '+g+' / '+D.length;
+      if(n===D.length && window.KG) window.KG.setScore('m07-ce',g,D.length,'扮演编译器');
     }
     w.querySelector('.ce-prev').addEventListener('click',function(){ i=(i+D.length-1)%D.length; draw(); });
     w.querySelector('.ce-next').addEventListener('click',function(){ i=(i+1)%D.length; draw(); });
@@ -1013,8 +1013,8 @@ print("Jami yaratildi:", Qahramon.soni)
 
   <div class="w-trials" data-title="预测：构造方法"><script type="application/json">
   [{"t":"链式调用顺序","task":"<pre class=\"code\">class A {\n  A() { this(5); System.out.print(\"A \"); }\n  A(int x) { System.out.print(\"B\" + x + \" \"); }\n}\n// main: new A();</pre>","predict":{"q":"控制台会输出什么？","o":["A B5","B5 A","A","B5"],"a":1},"result":"<code>B5 A</code>","why":"<code>A()</code> 先执行 <code>this(5)</code>，它输出“B5 ”；然后控制权回到 <code>A()</code>，输出“A ”。","more":"this(...) 永远是第一条语句，所以“内层”构造方法的文字总是先输出。"},
-   {"t":"默认值","task":"<pre class=\"code\">class Sandiq { int oltin; String egasi; boolean ochiq; }\n// main:\nSandiq s = new Sandiq();\nSystem.out.println(s.oltin + \" \" + s.egasi + \" \" + s.ochiq);</pre>","predict":{"q":"Natija?","o":["0 null false","编译错误：字段未初始化","0  false","null null null"],"a":0},"result":"<code>0 null false</code>","why":"对象的<b>字段</b>总会获得默认值。（方法内的<b>局部</b>变量则不会，未赋值就使用它们是编译错误。）"},
-   {"t":"继承与 static","task":"<pre class=\"code\">class P { static { System.out.print(\"Ps \"); }\n          P() { System.out.print(\"P \"); } }\nclass S extends P { static { System.out.print(\"Ss \"); }\n          S() { System.out.print(\"S \"); } }\n// main: new S(); new S();</pre>","predict":{"q":"Natija?","o":["Ps Ss P S P S","Ps P Ss S Ps P Ss S","Ss Ps S P S P","P S P S"],"a":0},"result":"<code>Ps Ss P S P S</code>","why":"父类先于子类加载：先执行两个 static 代码块（各一次），之后每次 <code>new S()</code> 执行 P 和 S 的构造方法。"},
+   {"t":"默认值","task":"<pre class=\"code\">class Sandiq { int oltin; String egasi; boolean ochiq; }\n// main:\nSandiq s = new Sandiq();\nSystem.out.println(s.oltin + \" \" + s.egasi + \" \" + s.ochiq);</pre>","predict":{"q":"结果是什么？","o":["0 null false","编译错误：字段未初始化","0  false","null null null"],"a":0},"result":"<code>0 null false</code>","why":"对象的<b>字段</b>总会获得默认值。（方法内的<b>局部</b>变量则不会，未赋值就使用它们是编译错误。）"},
+   {"t":"继承与 static","task":"<pre class=\"code\">class P { static { System.out.print(\"Ps \"); }\n          P() { System.out.print(\"P \"); } }\nclass S extends P { static { System.out.print(\"Ss \"); }\n          S() { System.out.print(\"S \"); } }\n// main: new S(); new S();</pre>","predict":{"q":"结果是什么？","o":["Ps Ss P S P S","Ps P Ss S Ps P Ss S","Ss Ps S P S P","P S P S"],"a":0},"result":"<code>Ps Ss P S P S</code>","why":"父类先于子类加载：先执行两个 static 代码块（各一次），之后每次 <code>new S()</code> 执行 P 和 S 的构造方法。"},
    {"t":"浅拷贝陷阱","task":"<pre class=\"code\">int[] a = {1, 2, 3};\nint[] b = a;          // 这不是复制！\nb[0] = 99;\nSystem.out.println(a[0]);</pre>","predict":{"q":"a[0] = ?","o":["1","99","0","错误"],"a":1},"result":"<code>99</code>","why":"<code>b = a</code> 不会创建新数组——两个变量指向同一个数组。要得到独立副本，请用 <code>a.clone()</code> 或 <code>Arrays.copyOf(a, a.length)</code>。","more":"正因如此，在拷贝构造方法中要重新创建数组和列表字段。"}]
   </script></div>
 
@@ -1034,7 +1034,7 @@ class Qahramon:
 q = Qahramon.satrdan(input())
 print(f"{q.ism} | {q.sinf} | {q.hp}")
     </script>
-    <script type="application/json" class="testlar">[{"in":"Alpomish;Jangchi;120","out":"Alpomish | Jangchi | 120","nom":"hammasi berilgan"},{"in":"Barchinoy;Sehrgar;","out":"Barchinoy | Sehrgar | 100","nom":"HP bo‘sh"},{"in":"Qorajon;;","out":"Qorajon | Jangchi | 100","nom":"sinf va HP bo‘sh"},{"in":"Ayoz;;75","out":"Ayoz | Jangchi | 75","nom":"faqat sinf bo‘sh"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Alpomish;Jangchi;120","out":"Alpomish | Jangchi | 120","nom":"全部给出"},{"in":"Barchinoy;Sehrgar;","out":"Barchinoy | Sehrgar | 100","nom":"HP 为空"},{"in":"Qorajon;;","out":"Qorajon | Jangchi | 100","nom":"类和 HP 为空"},{"in":"Ayoz;;75","out":"Ayoz | Jangchi | 75","nom":"仅类为空"}]</script>
     <script type="text/plain" class="yechim">
 class Qahramon:
     def __init__(self, ism, sinf="Jangchi", hp=100):
@@ -1355,7 +1355,7 @@ finally:
   </script></div>
 
   <div class="table-wrap"><div class="cap">表 7.3. 三种语言中对象的诞生与告别</div>
-  <table><thead><tr><th></th><th>在C++中</th><th>Java</th><th>Python</th></tr></thead><tbody>
+  <table><thead><tr><th></th><th>C++</th><th>Java</th><th>Python</th></tr></thead><tbody>
     <tr><td>构造方法</td><td><code>Sinf(...)</code>，支持重载</td><td><code>Sinf(...)</code>，支持重载</td><td><code>__init__</code>（只有一个）、默认参数、<code>@classmethod</code></td></tr>
     <tr><td>由谁释放内存</td><td>程序员（<code>delete</code>）或 RAII</td><td>Garbage Collector</td><td>引用计数器 + 循环引用回收器</td></tr>
     <tr><td>“析构函数”</td><td><code>~Sinf()</code>，在确定的时刻执行</td><td>没有（<code>finalize()</code> 已过时）</td><td><code>__del__</code>，不保证执行</td></tr>
@@ -1379,7 +1379,7 @@ try:
 except ZeroDivisionError:
     print("Xato: nolga bo'lish")
   </script>
-  <script type="application/json" class="testlar">[{"in":"Aziz\n4","out":"Sessiya ochildi: Aziz\nHar biriga: 25000\nSessiya yopildi: Aziz","nom":"oddiy holat"},{"in":"Malika\n0","out":"Sessiya ochildi: Malika\nSessiya yopildi: Malika\nXato: nolga bo'lish","nom":"xato bo‘lganda ham yopiladi"},{"in":"Bobur\n3","out":"Sessiya ochildi: Bobur\nHar biriga: 33333\nSessiya yopildi: Bobur","nom":"butun bo‘lish"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Aziz\n4","out":"Sessiya ochildi: Aziz\nHar biriga: 25000\nSessiya yopildi: Aziz","nom":"普通情况"},{"in":"Malika\n0","out":"Sessiya ochildi: Malika\nSessiya yopildi: Malika\nXato: nolga bo'lish","nom":"出错时也会关闭"},{"in":"Bobur\n3","out":"Sessiya ochildi: Bobur\nHar biriga: 33333\nSessiya yopildi: Bobur","nom":"整除"}]</script>
   <script type="text/plain" class="yechim">
 class Sessiya:
     def __init__(self, ism):
@@ -1404,7 +1404,7 @@ except ZeroDivisionError:
   </script></div>
 
   <div class="w-quiz" data-title="快速检测：资源"><script type="application/json">
-  [{"q":"Java 对象何时成为 GC 回收对象？","o":["当从 GC 根（栈、static 字段）没有任何路径可到达它时","当它的方法最后一次被调用时","<code>finalize()</code> chaqirilganda","当程序运行了 1 分钟时"],"a":0,"e":"不可达是唯一标准。形成循环引用的对象只要与根断开，也会被回收。"},
+  [{"q":"Java 对象何时成为 GC 回收对象？","o":["当从 GC 根（栈、static 字段）没有任何路径可到达它时","当它的方法最后一次被调用时","当调用 <code>finalize()</code> 时","当程序运行了 1 分钟时"],"a":0,"e":"不可达是唯一标准。形成循环引用的对象只要与根断开，也会被回收。"},
    {"q":"调用 <code>System.gc()</code> 会怎样？","o":["向 JVM“建议”运行 GC，但不保证执行","所有对象立即被删除","程序停止运行","编译错误"],"a":0,"e":"这只是一个请求，JVM 也可能忽略它。"},
    {"q":"try-with-resources 中声明了两个资源：<code>try (A a = ...; B b = ...)</code>。它们按什么顺序关闭？","o":["先 b，后 a","先 a，后 b","同时处理","只关闭 a"],"a":0,"e":"按相反顺序——和 C++ 析构函数一样：最后打开的最先关闭。"}]
   </script></div>
@@ -1419,7 +1419,7 @@ except ZeroDivisionError:
     <tr><td>在构造方法中间写 <code>this(...)</code></td><td>“call to this must be first statement in constructor”</td><td>把它移到第一行</td></tr>
     <tr><td>在拷贝构造方法中写 <code>this.list = boshqa.list</code></td><td>两个对象共享同一个列表</td><td><code>new ArrayList&lt;&gt;(boshqa.list)</code></td></tr>
     <tr><td>指望 <code>finalize()</code> 或 GC，让文件一直开着</td><td>文件没有关闭，数据丢失</td><td><code>try (...) { }</code></td></tr>
-    <tr><td>Python： 没有 <code>def __init__(self, inventar=[])</code></td><td>所有对象共享 <b>同一个</b>列表</td><td><code>inventar=None</code>， 在内 <code>self.inventar = inventar or []</code> 或根据 <code>list(...)</code></td></tr>
+    <tr><td>Python: <code>def __init__(self, inventar=[])</code></td><td>所有对象共享 <b>同一个</b>列表</td><td><code>inventar=None</code>， 在内 <code>self.inventar = inventar or []</code> 或根据 <code>list(...)</code></td></tr>
   </tbody></table></div>
   <div class="w-py" id="py-6" data-bug data-title="Bug hunt：共享的物品栏" data-desc="程序创建两个角色，并给每个角色各添加一件物品。可是第二个角色身上竟然也出现了第一个角色的物品！程序中有 2 个错误（其中一个是名字没有显示出来）。请让每个角色只显示自己的物品。" data-stdin="Qilich\nKamon">
   <script type="text/plain" class="kod">
@@ -1483,7 +1483,7 @@ print(b.ism, b.inventar)
    {"s":"C++ 中局部对象的析构函数在其声明所在的代码块结束时立即调用。","a":true,"e":"这是确定性销毁（时间点确定）——RAII 的基础。"}]
   </script></div>
   <div class="w-match" data-title="概念及其说明"><script type="application/json">
-  [["<code>this(...)</code>","调用本类的另一个构造方法"],["<code>super(...)</code>","调用父类构造方法"],["<code>~Qahramon()</code>","C++ destruktori"],["<code>AutoCloseable</code>","用于 try-with-resources 的接口"],["<code>finalize()</code>","自 Java 9 起已废弃的“清理”方法"],["<code>__exit__</code>","Python 的 with 块结束时调用"],["<code>static { }</code>","类加载时执行一次"]]
+  [["<code>this(...)</code>","调用本类的另一个构造方法"],["<code>super(...)</code>","调用父类构造方法"],["<code>~Qahramon()</code>","C++ 析构函数"],["<code>AutoCloseable</code>","用于 try-with-resources 的接口"],["<code>finalize()</code>","自 Java 9 起已废弃的“清理”方法"],["<code>__exit__</code>","Python 的 with 块结束时调用"],["<code>static { }</code>","类加载时执行一次"]]
   </script></div>
 </section>
 
@@ -1492,13 +1492,13 @@ print(b.ism, b.inventar)
   <div class="w-quiz" data-title="讲座 7 结业测试"><script type="application/json">
   [{"q":"下列哪个是 Java 构造方法的正确声明头（在 <code>Sehrgar</code> 类中）？","o":["<code>public Sehrgar(String ism)</code>","<code>public void Sehrgar(String ism)</code>","<code>public static Sehrgar(String ism)</code>","<code>public Sehrgar Sehrgar(String ism)</code>"],"a":0,"e":"构造方法没有返回类型，也不能是 static。"},
    {"q":"类中只有 <code>Qahramon(String ism)</code> 构造方法。<code>new Qahramon()</code> 会怎样？","o":["编译错误","得到 ism = null 的对象","得到 ism = \"\" 的对象","运行时抛出 NullPointerException"],"a":0,"e":"没有添加默认构造方法，编译器找不到匹配的构造方法。"},
-   {"q":"执行 <code>new Ajdar()</code> 时（类尚未加载），最先执行什么？","o":["static 初始化块","Konstruktor tanasi","Maydon initsializatorlari","Obyekt initsializatsiya bloki { }"],"a":0,"e":"类在首次使用时加载，static 块执行一次。"},
+   {"q":"执行 <code>new Ajdar()</code> 时（类尚未加载），最先执行什么？","o":["static 初始化块","构造方法体","字段初始化器","对象初始化块 { }"],"a":0,"e":"类在首次使用时加载，static 块执行一次。"},
    {"q":"在拷贝构造方法中用 <code>this.inv = boshqa.inv;</code> 复制列表字段会导致什么？","o":["两个对象共用一个列表（浅拷贝）","列表被深拷贝","编译错误","列表变为空"],"a":0,"e":"这只复制了引用。要深拷贝，请用 <code>new ArrayList&lt;&gt;(boshqa.inv)</code>。"},
-   {"q":"<code>A() { this(1); System.out.print(\"X\"); }</code> va <code>A(int n) { System.out.print(\"Y\"); }</code>. <code>new A()</code> natijasi?","o":["YX","XY","X","Y"],"a":0,"e":"先执行 this(1)（Y），再执行 A() 的剩余部分（X）。"},
-   {"q":"Java 中哪个现已废弃的方法部分承担析构函数的作用？","o":["<code>finalize()</code>","<code>close()</code>","<code>dispose()</code>","<code>~Object()</code>"],"a":0,"e":"finalize() Java 9 da deprecated, Java 18 da (JEP 421) olib tashlanishga belgilangan."},
+   {"q":"<code>A() { this(1); System.out.print(\"X\"); }</code> 和 <code>A(int n) { System.out.print(\"Y\"); }</code>。<code>new A()</code> 的结果是什么？","o":["YX","XY","X","Y"],"a":0,"e":"先执行 this(1)（Y），再执行 A() 的剩余部分（X）。"},
+   {"q":"Java 中哪个现已废弃的方法部分承担析构函数的作用？","o":["<code>finalize()</code>","<code>close()</code>","<code>dispose()</code>","<code>~Object()</code>"],"a":0,"e":"finalize() 在 Java 9 中被弃用，在 Java 18（JEP 421）中被标记为将要移除。"},
    {"q":"用于 try-with-resources 的类必须实现哪个接口？","o":["<code>AutoCloseable</code> （或根据 <code>Closeable</code>)","<code>Runnable</code>","<code>Serializable</code>","<code>Comparable</code>"],"a":0,"e":"编译器检查资源类型是否为 AutoCloseable。Closeable 是它的子接口，抛出 IOException。"},
    {"q":"C++ 中在同一代码块内声明了 <code>A a; B b;</code>。代码块结束时析构函数的调用顺序是什么？","o":["先 ~B，后 ~A","先 ~A，后 ~B","顺序不确定","只调用 ~A"],"a":0,"e":"局部对象按与创建相反的顺序销毁。"},
-   {"q":"Python 中与 Java 的 try-with-resources 最接近的是什么？","o":["<code>with</code> 语句和 <code>__enter__/__exit__</code>","<code>__del__</code> metodi","<code>gc.collect()</code>","<code>del</code> operatori"],"a":0,"e":"with 块结束时一定会调用 __exit__。__del__ 的调用时间则没有保证。"},
+   {"q":"Python 中与 Java 的 try-with-resources 最接近的是什么？","o":["<code>with</code> 语句和 <code>__enter__/__exit__</code>","<code>__del__</code> 方法","<code>gc.collect()</code>","<code>del</code> 运算符"],"a":0,"e":"with 块结束时一定会调用 __exit__。__del__ 的调用时间则没有保证。"},
    {"q":"哪种情况下 Java 对象不能被 GC 回收？","o":["有 static 字段引用着它时","两个对象互相引用但与根断开时","指向它的变量被赋为 null 时","创建它的方法已经结束时"],"a":0,"e":"static 字段是 GC 根；能经由它们到达的对象是“存活”的。"}]
   </script></div>
 </section>
@@ -1761,7 +1761,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

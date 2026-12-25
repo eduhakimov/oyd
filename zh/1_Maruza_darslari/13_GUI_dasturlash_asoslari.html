@@ -717,14 +717,14 @@ code{color:var(--accent)}
   [
    {"t":"GUI（Graphical User Interface）","d":"图形用户界面：通过窗口、按钮、菜单、文本框与程序交互。"},
    {"t":"组件（component、widget）","d":"界面中的单个元素对象：<code>JButton</code>、<code>JLabel</code>、<code>JTextField</code>。每个都是某个类的实例。"},
-   {"t":"Konteyner (container)","d":"可以容纳其他组件的组件：<code>JFrame</code>、<code>JPanel</code>；JavaFX 中是 <code>VBox</code>、<code>HBox</code>、<code>GridPane</code>。"},
+   {"t":"容器（container）","d":"可以容纳其他组件的组件：<code>JFrame</code>、<code>JPanel</code>；JavaFX 中是 <code>VBox</code>、<code>HBox</code>、<code>GridPane</code>。"},
    {"t":"布局管理器（layout manager）","d":"自动计算容器内组件大小和位置的对象：<code>BorderLayout</code>、<code>FlowLayout</code>、<code>GridLayout</code>。"},
    {"t":"事件（event）","d":"表示用户或系统操作的消息对象：按钮被点击、按键被按下、窗口被关闭。Java 中有 <code>ActionEvent</code>、<code>MouseEvent</code>、<code>KeyEvent</code>。"},
    {"t":"事件源（event source）","d":"产生事件的对象，例如被点击的 <code>JButton</code>。<code>e.getSource()</code> 返回它。"},
    {"t":"监听器（listener、handler）","d":"响应事件的对象。它实现专门的接口：<code>ActionListener</code> → <code>actionPerformed(ActionEvent e)</code>。"},
    {"t":"事件循环（event loop）","d":"从事件队列中逐个取出事件并调用相应监听器的无限循环。Swing 中由 EDT 执行。"},
    {"t":"EDT（Event Dispatch Thread）","d":"Swing 唯一的 UI 线程：所有绘制和监听器都在这里运行。若用耗时任务占住它，窗口就会“卡死”。"},
-   {"t":"MVC (Model–View–Controller)","d":"把数据与逻辑（Model）、显示（View）和用户操作控制者（Controller）分开的架构模式。"}
+   {"t":"模型-视图-控制器（MVC，Model–View–Controller）","d":"把数据与逻辑（Model）、显示（View）和用户操作控制者（Controller）分开的架构模式。"}
   ]
   </script></div>
 </section>
@@ -829,7 +829,7 @@ C:\oyd&gt; java QahramonOynasi
   (function(){
     var w=document.getElementById('m13-w1'); if(!w) return;
     var inp=w.querySelector('.m13-in'), out=w.querySelector('.m13-out'), t=document.querySelector('.m13-term');
-    function bos(){ var s=inp.value.trim(); out.textContent = s ? 'Salom, '+s+'! Daraja: 1' : '姓名为空！'; t.textContent += '按下的按钮： '+s+'\n'; }
+    function bos(){ var s=inp.value.trim(); out.textContent = s ? 'Salom, '+s+'! 等级：1' : '姓名为空！'; t.textContent += '按下的按钮： '+s+'\n'; }
     w.querySelector('.m13-go').addEventListener('click', bos);
   })();
   </script>
@@ -1111,7 +1111,7 @@ davolash.addActionListener(<span class="tk">this</span>::davola);   <span class=
   <div class="term"><div class="tbar"><i></i><i></i><i></i><span>java HodisaDemo</span></div><pre>[Ekran] Yangi daraja: 2
 [Sovg'a] Juft daraja bonusi!
 [Ekran] Yangi daraja: 3</pre></div>
-  <p>为什么结果是这样？80 XP——等级不变。+50 → 130 ≥ 100：升到 2 级（余 30），两个监听器都被调用。+250 → 280 ≥ 200：升到 3 级（余 80），只有第一个监听器发言。现在看同一个程序的 Python 版——逐步执行，观察<code>tinglovchilar</code>列表：</p>
+  <p>为什么结果是这样？80 XP——等级不变。+50 → 130 ≥ 100：升到 2 级（余 30），两个监听器都被调用。+250 → 280 ≥ 200：升到 3 级（余 80），只有第一个监听器发言。现在看同一个程序的 Python 版——逐步执行，观察<code>监听器</code>列表：</p>
   <div class="w-py" id="py-2" data-title="Python 中的同一个事件源" data-trace>
   <script type="text/plain" class="kod">
 class Qahramon:
@@ -1249,7 +1249,7 @@ for _ in range(int(input())):
 t.remove_action_listener(logger)
 t.bos()
   </script>
-  <script type="application/json" class="testlar">[{"in":"2","out":"Hujum: 1-marta bosildi\n[log] Hujum\nHujum: 2-marta bosildi\n[log] Hujum\nHujum: 3-marta bosildi","nom":"2 marta + logger’siz 1 marta"},{"in":"0","out":"Hujum: 1-marta bosildi","nom":"faqat logger’siz bosish"},{"in":"1","out":"Hujum: 1-marta bosildi\n[log] Hujum\nHujum: 2-marta bosildi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2","out":"Hujum: 1-marta bosildi\n[log] Hujum\nHujum: 2-marta bosildi\n[log] Hujum\nHujum: 3-marta bosildi","nom":"2 次 + 无 logger 时 1 次"},{"in":"0","out":"Hujum: 1-marta bosildi","nom":"仅无 logger 的点击"},{"in":"1","out":"Hujum: 1-marta bosildi\n[log] Hujum\nHujum: 2-marta bosildi"}]</script>
   <script type="text/plain" class="yechim">
 class ActionEvent:
     def __init__(self, manba, buyruq):
@@ -1321,7 +1321,7 @@ for _ in range(int(input())):
     sikl.post(tur, malumot)
 sikl.run()
     </script>
-    <script type="application/json" class="testlar">[{"in":"4\nclick Hujum\nkey Enter\nscroll 3\nclick Davolash","out":"Bosildi: Hujum\nKlavish: Enter\n(ishlovchisiz: scroll)\nBosildi: Davolash\nQayta chizildi: Hujum\nQayta chizildi: Davolash","nom":"namuna: repaint navbat oxiriga"},{"in":"1\nkey A","out":"Klavish: A"},{"in":"2\nmove 5\nclick X","out":"(ishlovchisiz: move)\nBosildi: X\nQayta chizildi: X"}]</script>
+    <script type="application/json" class="testlar">[{"in":"4\nclick Hujum\nkey Enter\nscroll 3\nclick Davolash","out":"Bosildi: Hujum\nKlavish: Enter\n(ishlovchisiz: scroll)\nBosildi: Davolash\nQayta chizildi: Hujum\nQayta chizildi: Davolash","nom":"示例：repaint 排到队列末尾"},{"in":"1\nkey A","out":"Klavish: A"},{"in":"2\nmove 5\nclick X","out":"(ishlovchisiz: move)\nBosildi: X\nQayta chizildi: X"}]</script>
     <script type="text/plain" class="yechim">
 from collections import deque
 
@@ -1428,7 +1428,7 @@ print("Jami:", jami)
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
     <li>GUI 是一棵组件树：容器中包含组件（组合模式 Composite）。位置布局由布局管理器计算（策略模式 Strategy）。</li>
-    <li>摆动时间： <code>JFrame</code> → <code>JPanel</code> → <code>JButton/JLabel/JTextField</code>. JavaFX： 没有 <code>Stage</code> → <code>Scene</code> → <code>Node</code>.</li>
+    <li>Swing: <code>JFrame</code> → <code>JPanel</code> → <code>JButton/JLabel/JTextField</code>. JavaFX: <code>Stage</code> → <code>Scene</code> → <code>Node</code>.</li>
     <li>委托模型：事件源 → 事件对象 → 监听器（Observer）。<code>addXxxListener()</code> 就是订阅。</li>
     <li><code>ActionListener</code> 是函数式接口：可用 lambda 或方法引用来写；多方法接口则使用适配器（Adapter）类。</li>
     <li>所有 UI 工作都在 EDT 上进行；繁重工作交给 <code>SwingWorker</code>（JavaFX：<code>Task</code>）。</li>
@@ -1450,16 +1450,16 @@ print("Jami:", jami)
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 13 结业测试"><script type="application/json">
-  [{"q":"所有 Swing 组件应在哪个线程上创建和修改？","o":["Event Dispatch Thread（EDT）","main oqimida","任意后台线程","Garbage Collector 线程"],"a":0,"e":"Swing 不是线程安全的——UI 只能在 EDT 上修改。"},
+  [{"q":"所有 Swing 组件应在哪个线程上创建和修改？","o":["Event Dispatch Thread（EDT）","在 main 线程中","任意后台线程","Garbage Collector 线程"],"a":0,"e":"Swing 不是线程安全的——UI 只能在 EDT 上修改。"},
    {"q":"<code>ActionListener</code> 接口有几个抽象方法？","o":["1 个——actionPerformed","2 ta","5 ta","一个也没有"],"a":0,"e":"因此它是函数式接口，可以用 lambda 编写。"},
    {"q":"窗口变宽时，BorderLayout 的哪个区域占据多出的空间？","o":["CENTER","NORTH","EAST","全部相同"],"a":0,"e":"边缘区域保持首选大小，CENTER 占据其余空间。"},
    {"q":"组件的嵌套（面板套面板）符合哪种设计模式？","o":["Composite","Singleton","Factory Method","Adapter"],"a":0,"e":"容器本身也是组件——即部分与整体构成的树。"},
    {"q":"JavaFX 中窗口本身由哪个类表示？","o":["Stage","Scene","Node","Pane"],"a":0,"e":"Stage 是窗口，Scene 是内容，Node 是元素。"},
    {"q":"<code>e.getSource()</code> 返回什么？","o":["产生事件的对象","监听器对象","事件时间","窗口"],"a":0,"e":"例如被点击的 JButton——这样一个监听器就能服务多个按钮。"},
-   {"q":"监听器中需要加载文件 5 秒。正确的做法是什么？","o":["SwingWorker.doInBackground() da yuklash","添加 Thread.sleep(5000)","把加载留在 actionPerformed 里","关闭窗口再重新打开"],"a":0,"e":"耗时工作放在后台线程，结果通过 done() 返回 EDT。"},
+   {"q":"监听器中需要加载文件 5 秒。正确的做法是什么？","o":["在 SwingWorker.doInBackground() 中加载","添加 Thread.sleep(5000)","把加载留在 actionPerformed 里","关闭窗口再重新打开"],"a":0,"e":"耗时工作放在后台线程，结果通过 done() 返回 EDT。"},
    {"q":"在 Swing 中，如果只需要 <code>MouseListener</code> 的 <code>mouseClicked</code> 方法，最方便的做法是什么？","o":["继承 MouseAdapter，只重写 mouseClicked","不必把 5 个方法都写成空的——接口本身就是空的","使用 ActionListener","使用 KeyAdapter"],"a":0,"e":"适配器类正是为此而存在的。"},
    {"q":"如果没有调用 <code>setDefaultCloseOperation</code>，关闭窗口时会怎样？","o":["窗口被隐藏，JVM 继续运行","程序出错终止","窗口无法关闭","计算机会重启"],"a":0,"e":"默认值是 HIDE_ON_CLOSE。"},
-   {"q":"MVC 中接收按钮点击并修改模型的是哪一部分？","o":["Controller","View","模型","Repository"],"a":0,"e":"Controller 接收输入，Model 保存状态，View 负责显示。"}]
+   {"q":"MVC 中接收按钮点击并修改模型的是哪一部分？","o":["Controller","View","模型","仓储（Repository）"],"a":0,"e":"Controller 接收输入，Model 保存状态，View 负责显示。"}]
   </script></div>
 </section>
 
@@ -1704,7 +1704,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -670,13 +670,13 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Istisno (exception)","d":"表示程序执行中异常情况的对象。Java 中它继承自 <code>Throwable</code> 类，携带错误信息（类型、消息、调用栈）。"},
+   {"t":"异常（exception）","d":"表示程序执行中异常情况的对象。Java 中它继承自 <code>Throwable</code> 类，携带错误信息（类型、消息、调用栈）。"},
    {"t":"throw","d":"“抛出”异常对象的语句：<code>throw new IllegalArgumentException(\"...\")</code>。当前代码立即停止执行。"},
    {"t":"try / catch","d":"<code>try</code> 是可能出错的代码；<code>catch (Tur e)</code> 是捕获到该类型异常时执行的代码。"},
    {"t":"finally","d":"无论以何种方式离开 try 块（正常、return、异常）都会执行的代码块。通常用于释放资源。"},
    {"t":"throws","d":"方法头中的声明：“本方法不自行捕获该受检异常，而是交给调用者”。<code>void oqi() throws IOException</code>"},
    {"t":"调用栈（call stack）","d":"当前正在执行的方法链：main → buyurtmaBer → tolovQil。异常若未被捕获，就沿调用栈向下传给调用者。"},
-   {"t":"Stack trace","d":"异常未被捕获时输出的报告：异常类型、消息，以及它经过的方法列表和行号。"},
+   {"t":"堆栈跟踪（Stack trace）","d":"异常未被捕获时输出的报告：异常类型、消息，以及它经过的方法列表和行号。"},
    {"t":"受检异常","d":"继承自 <code>Exception</code> 但不继承 <code>RuntimeException</code>（如 IOException、SQLException）。编译器要求捕获它们或用 throws 声明。"},
    {"t":"非受检异常","d":"<code>RuntimeException</code> 及其子类（NullPointerException、ArithmeticException……）以及 <code>Error</code>。编译器不强制处理，它们通常是程序员的错误。"},
    {"t":"自定义异常（custom exception）","d":"程序员创建的异常类：<code>class MablagYetarliEmasException extends Exception</code>。用于准确命名业务领域错误并提供附加信息。"}
@@ -851,7 +851,7 @@ Dastur davom etmoqda</pre></div>
       if(busy) return; busy=true; con.innerHTML='';
       cards.forEach(function(c){ c.className='st-fr'; });
       var ex=w.querySelector('.st-ex').value, ev=[], h=-1, i, j;
-      for(i=0;i<4;i++) ev.push({i:i,k:'act',s:F[i]+'() chaqirildi'});
+      for(i=0;i<4;i++) ev.push({i:i,k:'act',s:F[i]+'() 被调用'});
       ev.push({i:3,k:'hit',s:'throw new '+ex+'(...)',c:'e'});
       for(i=3;i>=0;i--){
         var c=cfg(i);
@@ -869,7 +869,7 @@ Dastur davom etmoqda</pre></div>
       var n=0; (function step(){
         if(n<ev.length){ var e=ev[n++]; cards[e.i].className='st-fr '+e.k; line(e.s,e.c); setTimeout(step,520); return; }
         runs++; if(g===ans) good++;
-        var izoh=(g===ans?':ik-ok: 预测正确！ ':':ik-xato: 预测错误。 ')+'捕获者：<b>'+ans+'</b>. Hisob: '+good+' / '+runs+'.';
+        var izoh=(g===ans?':ik-ok: 预测正确！ ':':ik-xato: 预测错误。 ')+'捕获者：<b>'+ans+'</b>. 账户： '+good+' / '+runs+'.';
         if(ex==='MablagYetarliEmasException') izoh+=' <br>注意：这是<b>受检</b>异常——每个不捕获它的方法都必须在方法头写上 <code>throws MablagYetarliEmasException</code>，否则程序无法通过编译。';
         res.innerHTML=izoh; busy=false;
         if(window.KG) window.KG.setScore('m08-st',Math.min(good,5),5,'异常之旅（5 次正确预测）');
@@ -928,7 +928,7 @@ a = input()
 b = input()
 # try / except / finally bilan yozing
   </script>
-  <script type="application/json" class="testlar">[{"in":"17\n5","out":"Natija: 3\nHisob tugadi","nom":"oddiy holat"},{"in":"10\n0","out":"Xato: nolga bo'lib bo'lmaydi\nHisob tugadi","nom":"nolga bo‘lish"},{"in":"o'n\n2","out":"Xato: butun son kiriting\nHisob tugadi","nom":"son emas"},{"in":"-9\n2","out":"Natija: -5\nHisob tugadi","nom":"manfiy son"},{"in":"7\n2.5","out":"Xato: butun son kiriting\nHisob tugadi","nom":"kasr son"}]</script>
+  <script type="application/json" class="testlar">[{"in":"17\n5","out":"Natija: 3\nHisob tugadi","nom":"普通情况"},{"in":"10\n0","out":"Xato: nolga bo'lib bo'lmaydi\nHisob tugadi","nom":"除以零"},{"in":"o'n\n2","out":"Xato: butun son kiriting\nHisob tugadi","nom":"不是数字"},{"in":"-9\n2","out":"Natija: -5\nHisob tugadi","nom":"负数"},{"in":"7\n2.5","out":"Xato: butun son kiriting\nHisob tugadi","nom":"小数"}]</script>
   <script type="text/plain" class="yechim">
 a = input()
 b = input()
@@ -947,7 +947,7 @@ finally:
   [{"t":"哪些语句会被执行？","task":"<pre class=\"code\">try {\n    System.out.println(\"A\");\n    int x = 5 / 0;\n    System.out.println(\"B\");\n} catch (ArithmeticException e) {\n    System.out.println(\"C\");\n}\nSystem.out.println(\"D\");</pre>","predict":{"q":"控制台会输出什么？","o":["A B C D","A C D","A C","C D"],"a":1},"result":"<code>A</code>、<code>C</code>、<code>D</code>（各占一行）","why":"异常一抛出，try 的剩余部分（B）即被跳过，执行 catch，然后程序从 try–catch 之后继续。"},
    {"t":"catch 中抛出新异常","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"1\");\n} catch (RuntimeException e) {\n    System.out.println(\"catch-1\");\n    throw new IllegalStateException(\"2\");\n} catch (Exception e) {\n    System.out.println(\"catch-2\");\n} finally {\n    System.out.println(\"finally\");\n}</pre>","predict":{"q":"会发生什么？","o":["catch-1、catch-2、finally","catch-1、finally，然后 IllegalStateException 向上抛出","catch-1, catch-2","编译错误"],"a":1},"result":"<code>catch-1</code>、<code>finally</code>，然后异常传给调用者","why":"同一个 try 的多个 catch 只捕获 <b>try 块</b>中的异常。在 catch 中抛出的异常不会进入相邻的 catch，而是执行 finally 后向上抛出。"},
    {"t":"数组边界","task":"<pre class=\"code\">int[] hp = new int[3];\ntry {\n    hp[3] = 100;\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.println(e.getMessage());\n}</pre>","predict":{"q":"getMessage() 返回什么（Java 17）？","o":["Index 3 out of bounds for length 3","3","null","Array index out of range"],"a":0},"result":"<code>Index 3 out of bounds for length 3</code>","why":"含 3 个元素的数组，索引为 0、1、2。自 Java 11 起，消息会明确给出索引和长度。"},
-   {"t":"return 与 finally","task":"<pre class=\"code\">static int test() {\n    try {\n        System.out.println(\"try\");\n        return 1;\n    } finally {\n        System.out.println(\"finally\");\n    }\n}\n// main:\nSystem.out.println(\"natija: \" + test());</pre>","predict":{"q":"Natija?","o":["try / natija: 1","try / finally / natija: 1","try / natija: 1 / finally","finally / try / natija: 1"],"a":1},"result":"<code>try</code>, <code>finally</code>, <code>natija: 1</code>","why":"返回值（1）已准备好，但离开方法前要先执行 finally。“natija: ” + test() —— 先完整执行 test()，再输出字符串。"}]
+   {"t":"return 与 finally","task":"<pre class=\"code\">static int test() {\n    try {\n        System.out.println(\"try\");\n        return 1;\n    } finally {\n        System.out.println(\"finally\");\n    }\n}\n// main:\nSystem.out.println(\"natija: \" + test());</pre>","predict":{"q":"结果是什么？","o":["try / natija: 1","try / finally / natija: 1","try / natija: 1 / finally","finally / try / natija: 1"],"a":1},"result":"<code>try</code>, <code>finally</code>, <code>natija: 1</code>","why":"返回值（1）已准备好，但离开方法前要先执行 finally。“natija: ” + test() —— 先完整执行 test()，再输出字符串。"}]
   </script></div>
 </section>
 
@@ -1104,8 +1104,8 @@ finally:
     }
     function upd(){
       var n=0,g=0; for(var k in sol){ n++; if(sol[k]) g++; }
-      w.querySelector('.ce-cnt').textContent='Topildi: '+g+' / '+D.length;
-      if(n===D.length && window.KG) window.KG.setScore('m08-ce',g,D.length,'Kompilyator rolida');
+      w.querySelector('.ce-cnt').textContent='找到： '+g+' / '+D.length;
+      if(n===D.length && window.KG) window.KG.setScore('m08-ce',g,D.length,'扮演编译器');
     }
     w.querySelector('.ce-prev').addEventListener('click',function(){ i=(i+D.length-1)%D.length; draw(); });
     w.querySelector('.ce-next').addEventListener('click',function(){ i=(i+1)%D.length; draw(); });
@@ -1120,7 +1120,7 @@ finally:
     <tr><td><code>toString()</code></td><td>完整类名 + 消息</td><td><code>java.lang.ArithmeticException: / by zero</code></td></tr>
     <tr><td><code>printStackTrace()</code></td><td>把堆栈跟踪输出到错误流（System.err）</td><td>形如“at Main.main(Main.java:9)”的行</td></tr>
     <tr><td><code>getCause()</code></td><td>被包装的原始异常，或 null</td><td>“Caused by:”部分</td></tr>
-    <tr><td><code>getSuppressed()</code></td><td>try-with-resources 中 close() 时被“抑制”的异常</td><td>massiv</td></tr>
+    <tr><td><code>getSuppressed()</code></td><td>try-with-resources 中 close() 时被“抑制”的异常</td><td>数组</td></tr>
   </tbody></table></div>
 
   <h3>创建自定义异常类</h3>
@@ -1219,7 +1219,7 @@ for _ in range(n):
     summa = int(input())
     # try / except bilan tola() ni chaqiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"80000\n3\n30000\n70000\n50000","out":"30000 so‘m to‘landi, qoldiq: 50000\nRad etildi: Mablag‘ yetarli emas, yana 20000 so‘m kerak\n50000 so‘m to‘landi, qoldiq: 0","nom":"Java misolidagi holat"},{"in":"1000\n2\n5000\n1000","out":"Rad etildi: Mablag‘ yetarli emas, yana 4000 so‘m kerak\n1000 so‘m to‘landi, qoldiq: 0","nom":"avval rad, keyin to‘lov"},{"in":"0\n1\n1","out":"Rad etildi: Mablag‘ yetarli emas, yana 1 so‘m kerak","nom":"bo‘sh hamyon"}]</script>
+  <script type="application/json" class="testlar">[{"in":"80000\n3\n30000\n70000\n50000","out":"30000 so‘m to‘landi, qoldiq: 50000\nRad etildi: Mablag‘ yetarli emas, yana 20000 so‘m kerak\n50000 so‘m to‘landi, qoldiq: 0","nom":"Java 示例中的情况"},{"in":"1000\n2\n5000\n1000","out":"Rad etildi: Mablag‘ yetarli emas, yana 4000 so‘m kerak\n1000 so‘m to‘landi, qoldiq: 0","nom":"先拒绝，后付款"},{"in":"0\n1\n1","out":"Rad etildi: Mablag‘ yetarli emas, yana 1 so‘m kerak","nom":"空钱包"}]</script>
   <script type="text/plain" class="yechim">
 class MablagYetarliEmas(Exception):
     def __init__(self, yetishmaydi):
@@ -1283,7 +1283,7 @@ except ManfiyYosh as e:
 finally:
     print("Qabul qilindi:", s)
   </script>
-  <script type="application/json" class="testlar">[{"in":"-5","out":"Yosh manfiy bo'lmaydi","nom":"manfiy"},{"in":"abc","out":"Yosh son bo'lishi kerak","nom":"son emas"},{"in":"19","out":"Qabul qilindi: 19","nom":"to‘g‘ri yosh"}]</script>
+  <script type="application/json" class="testlar">[{"in":"-5","out":"Yosh manfiy bo'lmaydi","nom":"负数"},{"in":"abc","out":"Yosh son bo'lishi kerak","nom":"不是数字"},{"in":"19","out":"Qabul qilindi: 19","nom":"年龄正确"}]</script>
   <script type="text/plain" class="yechim">
 class ManfiyYosh(Exception):
     pass
@@ -1321,7 +1321,7 @@ else:
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
   [{"s":"如果 try 块中抛出异常，try 的其余语句也会执行。","a":false,"e":"异常一抛出，控制权立即转到 catch（或向上传递）。"},
-   {"s":"NullPointerException 是非受检异常。","a":true,"e":"U RuntimeException vorisi; kompilyator uni ushlashni talab qilmaydi."},
+   {"s":"NullPointerException 是非受检异常。","a":true,"e":"它是 RuntimeException 的子类；编译器不要求捕获它。"},
    {"s":"一个 try 可以写多个 catch。","a":true,"e":"它们自上而下依次匹配，执行第一个匹配的块。"},
    {"s":"finally 块只在发生异常时执行。","a":false,"e":"finally 总会执行——无论有没有异常。"},
    {"s":"Python 要求在方法头声明会抛出哪些异常。","a":false,"e":"Python 没有受检异常的概念。"},
@@ -1334,7 +1334,7 @@ else:
   <div class="w-quiz" data-title="讲座 8 结业测试"><script type="application/json">
   [{"q":"Java 中所有异常和错误的共同父类是什么？","o":["Throwable","Exception","Error","RuntimeException"],"a":0,"e":"Error 和 Exception 都从 Throwable 分支出来。"},
    {"q":"下列哪个是受检异常？","o":["FileNotFoundException","ArithmeticException","NumberFormatException","ClassCastException"],"a":0,"e":"FileNotFoundException → IOException → Exception（不是 RuntimeException）。"},
-   {"q":"<code>Integer.parseInt(\"12a\")</code> 抛出什么异常？","o":["NumberFormatException","ArithmeticException","IllegalStateException","IOException"],"a":0,"e":"Xabari: For input string: \"12a\"."},
+   {"q":"<code>Integer.parseInt(\"12a\")</code> 抛出什么异常？","o":["NumberFormatException","ArithmeticException","IllegalStateException","IOException"],"a":0,"e":"它的消息：For input string: \"12a\"。"},
    {"q":"catch 块的正确顺序是什么？","o":["FileNotFoundException → IOException → Exception","Exception → IOException → FileNotFoundException","IOException → Exception → FileNotFoundException","顺序无关紧要"],"a":0,"e":"从具体到一般。顺序反过来会导致编译错误。"},
    {"q":"要让方法不自行捕获受检异常而交给调用者，应写什么？","o":["在方法头写 <code>throws TurNomi</code>","在单元中 <code>throw TurNomi</code>","<code>finally</code> 块","<code>catch (TurNomi e) { }</code>"],"a":0,"e":"这是“catch or declare”规则中的“declare”部分。"},
    {"q":"执行 <code>try { return 1; } finally { System.out.print(\"F\"); }</code> 时会怎样？","o":["输出 F，然后方法返回 1","方法返回 1，不输出 F","不输出 F，编译错误","输出 F，方法返回 0"],"a":0,"e":"finally 在 return 之前执行。"},
@@ -1603,7 +1603,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

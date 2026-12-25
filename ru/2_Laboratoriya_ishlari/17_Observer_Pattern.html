@@ -861,7 +861,7 @@ code{color:var(--accent)}
       sv.innerHTML='';
       obs.forEach(function(o,i){ var p=poz(i); el('line',{x1:S.x+55,y1:S.y,x2:p.x-60,y2:p.y,'class':'ln'}); });
       var g=el('g',{}); el('circle',{cx:S.x,cy:S.y,r:52,fill:'rgba(251,191,36,.15)',stroke:'#FBBF24','stroke-width':2},g);
-      var t1=el('text',{x:S.x,y:S.y-6,'text-anchor':'middle'},g); t1.textContent='Markaziy bank';
+      var t1=el('text',{x:S.x,y:S.y-6,'text-anchor':'middle'},g); t1.textContent='Центральный банк';
       var t2=el('text',{x:S.x,y:S.y+12,'text-anchor':'middle','class':'sm'},g); t2.textContent='USD = '+(qiymat===null?'—':qiymat);
       var t3=el('text',{x:S.x,y:S.y+28,'text-anchor':'middle','class':'sm'},g); t3.textContent='подписчики: '+obs.length;
       obs.forEach(function(o,i){ var p=poz(i); var gg=el('g',{'class':'ob'}); el('rect',{x:p.x-60,y:p.y-20,width:120,height:40,rx:9},gg);
@@ -971,10 +971,10 @@ q.hp -= 10
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Двойная подписка","task":"<p><code>markaziyBank.obunaBol(bank)</code> вызван дважды (список — <code>ArrayList</code>), затем <code>setUsd(12850)</code>.</p>","predict":{"q":"Сколько раз выведется строка «[Bank]»?","o":["1","2","0","Ошибка"],"a":1},"result":"2 marta","why":"ArrayList допускает повторы — bank в списке дважды.","more":"Решение: <code>if (!kuzatuvchilar.contains(k)) add(k)</code> или <code>LinkedHashSet</code>. Один <code>remove(k)</code> удалит лишь одну копию!"},
+  [{"t":"Двойная подписка","task":"<p><code>markaziyBank.obunaBol(bank)</code> вызван дважды (список — <code>ArrayList</code>), затем <code>setUsd(12850)</code>.</p>","predict":{"q":"Сколько раз выведется строка «[Bank]»?","o":["1","2","0","Ошибка"],"a":1},"result":"2 раза","why":"ArrayList допускает повторы — bank в списке дважды.","more":"Решение: <code>if (!kuzatuvchilar.contains(k)) add(k)</code> или <code>LinkedHashSet</code>. Один <code>remove(k)</code> удалит лишь одну копию!"},
    {"t":"Отписка во время уведомления","task":"<p>Наблюдатель внутри <code>yangilandi()</code> вызывает <code>subject.obunaniBekorQil(this)</code>, а Subject в это время обходит список через <code>for (K k : kuzatuvchilar)</code>.</p>","predict":{"q":"Что произойдёт?","o":["Всё в порядке","ConcurrentModificationException","Наблюдатель получит уведомление дважды","Ошибка компиляции"],"a":1},"result":"<b>ConcurrentModificationException</b>","why":"Список изменён во время обхода (итерации).","more":"Решение: обходить копию (<code>new ArrayList&lt;&gt;(kuzatuvchilar)</code>) или <code>CopyOnWriteArrayList</code>. В Python ошибки нет, но следующий наблюдатель <b>пропускается</b> — это ещё опаснее!"},
    {"t":"Отмена подписки лямбды","task":"<pre class=\"code\">s.obunaBol((v, k) -&gt; log(k));\ns.obunaniBekorQil((v, k) -&gt; log(k));</pre>","predict":{"q":"Отменится ли подписка?","o":["Ha","Нет — это два разных объекта","Ошибка компиляции","Только в Java 21"],"a":1},"result":"Нет, лямбда останется в списке.","why":"Каждое лямбда-выражение — отдельный объект; <code>remove()</code> не найдёт его через <code>equals</code>.","more":"Сохраните лямбду в переменной и отписывайте именно её."},
-   {"t":"Порядок выполнения","task":"<p>Три наблюдателя добавлены в порядке A, B, C. Внутри B возникло исключение, Subject его не перехватывает.</p>","predict":{"q":"Получит ли C уведомление?","o":["Ha","Нет","Только в push-модели","Tasodifiy"],"a":1},"result":"Нет — исключение прерывает цикл <code>for</code>.","why":"Один «плохой» наблюдатель оставляет остальных без уведомления.","more":"Надёжный Subject выполняет каждый вызов внутри <code>try/catch</code> и логирует ошибку."}]
+   {"t":"Порядок выполнения","task":"<p>Три наблюдателя добавлены в порядке A, B, C. Внутри B возникло исключение, Subject его не перехватывает.</p>","predict":{"q":"Получит ли C уведомление?","o":["Ha","Нет","Только в push-модели","Случайный"],"a":1},"result":"Нет — исключение прерывает цикл <code>for</code>.","why":"Один «плохой» наблюдатель оставляет остальных без уведомления.","more":"Надёжный Subject выполняет каждый вызов внутри <code>try/catch</code> и логирует ошибку."}]
   </script></div>
 </section>
 
@@ -1012,7 +1012,7 @@ for _ in range(int(input())):
         o = odamlar.setdefault(qolgan, Obunachi(qolgan))
         k.obuna(o) if buyruq == "obuna" else k.bekor(o)
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nobuna Aziz\nobuna Malika\nobuna Aziz\npost Dars 9:00 da\nbekor Aziz\npost Lab topshirildi","out":"Aziz <- [OYD_news] Dars 9:00 da\nMalika <- [OYD_news] Dars 9:00 da\nMalika <- [OYD_news] Lab topshirildi","nom":"takroriy obuna va bekor qilish"},{"in":"3\nbekor Olim\npost Salom\nobuna Olim","out":"","nom":"obunachisiz post, noma’lumni bekor qilish"},{"in":"2\nobuna Zuhra\npost Imtihon 5-yanvar","out":"Zuhra <- [OYD_news] Imtihon 5-yanvar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nobuna Aziz\nobuna Malika\nobuna Aziz\npost Dars 9:00 da\nbekor Aziz\npost Lab topshirildi","out":"Aziz <- [OYD_news] Dars 9:00 da\nMalika <- [OYD_news] Dars 9:00 da\nMalika <- [OYD_news] Lab topshirildi","nom":"повторная подписка и отписка"},{"in":"3\nbekor Olim\npost Salom\nobuna Olim","out":"","nom":"публикация без подписчиков, отписка неизвестного"},{"in":"2\nobuna Zuhra\npost Imtihon 5-yanvar","out":"Zuhra <- [OYD_news] Imtihon 5-yanvar"}]</script>
   <script type="text/plain" class="yechim">
 class Kanal:
     def __init__(self, nom):
@@ -1127,7 +1127,7 @@ for _ in range(int(input())):
     if shina.pub(mavzu, malumot) == 0:
         print("(hech kim olmadi)")
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\npub buyurtma 1001\npub tolov 1001\npub buyurtma 1002\npub chegirma 5","out":"Ombor: 1001-buyurtmani yig‘ish\nSMS: buyurtma #1001 qabul qilindi\nBuxgalteriya: #1001 to‘landi\nAudit: tolov/1001\nOmbor: 1002-buyurtmani yig‘ish\nSMS: buyurtma #1002 qabul qilindi\nAudit: buyurtma/1002\nAudit: chegirma/5","nom":"«*» obunasi o‘rtada qo‘shiladi"},{"in":"2\npub chegirma 10\npub tolov 7","out":"(hech kim olmadi)\nBuxgalteriya: #7 to‘landi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\npub buyurtma 1001\npub tolov 1001\npub buyurtma 1002\npub chegirma 5","out":"Ombor: 1001-buyurtmani yig‘ish\nSMS: buyurtma #1001 qabul qilindi\nBuxgalteriya: #1001 to‘landi\nAudit: tolov/1001\nOmbor: 1002-buyurtmani yig‘ish\nSMS: buyurtma #1002 qabul qilindi\nAudit: buyurtma/1002\nAudit: chegirma/5","nom":"подписка на «*» добавляется в середине"},{"in":"2\npub chegirma 10\npub tolov 7","out":"(hech kim olmadi)\nBuxgalteriya: #7 to‘landi"}]</script>
   <script type="text/plain" class="yechim">
 class Shina:
     def __init__(self):
@@ -1238,7 +1238,7 @@ amal = {"+": m.oshir, "-": m.kamaytir, "reset": m.nol}
 for _ in range(int(input())):
     amal[input()]()
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\n+\n+\n+\n-\nreset\n-","out":"Son: 1\n[#.........]\nSon: 2\n[##........]\nSon: 3\n[###.......]\nSon: 2\n[##........]\nSon: 0\n[..........]","nom":"0 da «-» — o‘zgarish yo‘q"},{"in":"12\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\nreset","out":"Son: 1\n[#.........]\nSon: 2\n[##........]\nSon: 3\n[###.......]\nSon: 4\n[####......]\nSon: 5\n[#####.....]\nSon: 6\n[######....]\nSon: 7\n[#######...]\nSon: 8\n[########..]\nSon: 9\n[#########.]\nSon: 10\n[##########]\nSon: 0\n[..........]","nom":"10 dan oshmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\n+\n+\n+\n-\nreset\n-","out":"Son: 1\n[#.........]\nSon: 2\n[##........]\nSon: 3\n[###.......]\nSon: 2\n[##........]\nSon: 0\n[..........]","nom":"«-» при 0 — без изменений"},{"in":"12\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\nreset","out":"Son: 1\n[#.........]\nSon: 2\n[##........]\nSon: 3\n[###.......]\nSon: 4\n[####......]\nSon: 5\n[#####.....]\nSon: 6\n[######....]\nSon: 7\n[#######...]\nSon: 8\n[########..]\nSon: 9\n[#########.]\nSon: 10\n[##########]\nSon: 0\n[..........]","nom":"не превышает 10"}]</script>
   <script type="text/plain" class="yechim">
 class Hisoblagich:
     def __init__(self):
@@ -1298,7 +1298,7 @@ a.obuna(Ogohlantiruvchi("Robot", 110))
 for _ in range(int(input())):
     a.yangi_narx(int(input()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\n95\n101\n104\n99\n100\n120","out":"Investor: chegara 100 dan oshdi (101)\nInvestor: chegara 100 dan tushdi (99)\nInvestor: chegara 100 dan oshdi (120)\nRobot: chegara 110 dan oshdi (120)","nom":"faqat kesib o‘tishda"},{"in":"3\n111\n110\n111","out":"Investor: chegara 100 dan oshdi (111)\nRobot: chegara 110 dan oshdi (111)\nRobot: chegara 110 dan tushdi (110)\nRobot: chegara 110 dan oshdi (111)","nom":"aynan chegarada"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\n95\n101\n104\n99\n100\n120","out":"Investor: chegara 100 dan oshdi (101)\nInvestor: chegara 100 dan tushdi (99)\nInvestor: chegara 100 dan oshdi (120)\nRobot: chegara 110 dan oshdi (120)","nom":"только при пересечении"},{"in":"3\n111\n110\n111","out":"Investor: chegara 100 dan oshdi (111)\nRobot: chegara 110 dan oshdi (111)\nRobot: chegara 110 dan tushdi (110)\nRobot: chegara 110 dan oshdi (111)","nom":"ровно на пороге"}]</script>
   <script type="text/plain" class="yechim">
 class Aksiya:
     def __init__(self, narx):
@@ -1444,7 +1444,7 @@ for _ in range(int(input())):
         tur, jamoa, oyinchi, daqiqa = q
         match.xabar(tur, {"tur": tur, "jamoa": jamoa, "oyinchi": oyinchi, "daqiqa": int(daqiqa)})
     </script>
-    <script type="application/json" class="testlar">[{"in":"Paxtakor Nasaf\n5\ngol Paxtakor Aliyev 23\nsariq Nasaf Rahimov 40\ngol Nasaf Ergashev 55\nqizil Nasaf Rahimov 71\ntugadi","out":"Tablo: Paxtakor 1:0 Nasaf\nBOT: GOL! 23' Aliyev (Paxtakor)\nTablo: Paxtakor 1:1 Nasaf\nBOT: GOL! 55' Ergashev (Nasaf)\nBOT: Qizil kartochka! 71' Rahimov\nStatistika: gollar=2, sariq=1, qizil=1","nom":"namuna"},{"in":"Bunyodkor Navbahor\n3\ngol Navbahor Karimov 10\ngol Navbahor Karimov 80\ntugadi","out":"Tablo: Bunyodkor 0:1 Navbahor\nBOT: GOL! 10' Karimov (Navbahor)\nTablo: Bunyodkor 0:2 Navbahor\nBOT: GOL! 80' Karimov (Navbahor)\nStatistika: gollar=2, sariq=0, qizil=0","nom":"mehmon jamoa gollari"},{"in":"A B\n2\nsariq A X 5\ntugadi","out":"Statistika: gollar=0, sariq=1, qizil=0","nom":"golsiz o‘yin"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Paxtakor Nasaf\n5\ngol Paxtakor Aliyev 23\nsariq Nasaf Rahimov 40\ngol Nasaf Ergashev 55\nqizil Nasaf Rahimov 71\ntugadi","out":"Tablo: Paxtakor 1:0 Nasaf\nBOT: GOL! 23' Aliyev (Paxtakor)\nTablo: Paxtakor 1:1 Nasaf\nBOT: GOL! 55' Ergashev (Nasaf)\nBOT: Qizil kartochka! 71' Rahimov\nStatistika: gollar=2, sariq=1, qizil=1","nom":"образец"},{"in":"Bunyodkor Navbahor\n3\ngol Navbahor Karimov 10\ngol Navbahor Karimov 80\ntugadi","out":"Tablo: Bunyodkor 0:1 Navbahor\nBOT: GOL! 10' Karimov (Navbahor)\nTablo: Bunyodkor 0:2 Navbahor\nBOT: GOL! 80' Karimov (Navbahor)\nStatistika: gollar=2, sariq=0, qizil=0","nom":"голы гостевой команды"},{"in":"A B\n2\nsariq A X 5\ntugadi","out":"Statistika: gollar=0, sariq=1, qizil=0","nom":"игра без голов"}]</script>
     <script type="text/plain" class="yechim">
 class Match:
     def __init__(self, uy, mehmon):
@@ -1506,9 +1506,9 @@ for _ in range(int(input())):
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"Что Subject в паттерне Observer знает о наблюдателях?","o":["Только их общий интерфейс","Их конкретные классы","Ничего — даже список не хранит","Их внутренние поля"],"a":0,"e":"Слабая связанность: новый наблюдатель не меняет код Subject."},
-   {"q":"Как наблюдатель получает данные в pull-модели?","o":["Сам запрашивает у Subject (через геттер)","Приходят вместе с уведомлением","Из глобальной переменной","Fayldan"],"a":0,"e":"Subject лишь говорит «я изменился» и передаёт ссылку на себя."},
+   {"q":"Как наблюдатель получает данные в pull-модели?","o":["Сам запрашивает у Subject (через геттер)","Приходят вместе с уведомлением","Из глобальной переменной","Из файла"],"a":0,"e":"Subject лишь говорит «я изменился» и передаёт ссылку на себя."},
    {"q":"Что будет в Java, если во время уведомления в цикле <code>for</code> один наблюдатель сделает себе <code>remove</code>?","o":["ConcurrentModificationException","Ничего не произойдёт","Ошибка компиляции","Удалятся все наблюдатели"],"a":0,"e":"Решение — обходить копию или использовать CopyOnWriteArrayList."},
-   {"q":"PropertyChangeSupport.firePropertyChange(\"hp\", 0, 0) chaqirilsa?","o":["Никому не отправляется уведомление","Вызываются все слушатели","Выбрасывается исключение","Вызывается только первый слушатель"],"a":0,"e":"Старое и новое значения равны (и не null) — событие не отправляется."},
+   {"q":"Что будет при вызове PropertyChangeSupport.firePropertyChange(\"hp\", 0, 0)?","o":["Никому не отправляется уведомление","Вызываются все слушатели","Выбрасывается исключение","Вызывается только первый слушатель"],"a":0,"e":"Старое и новое значения равны (и не null) — событие не отправляется."},
    {"q":"Главное отличие Publish/Subscribe от классического Observer?","o":["Есть посредник (шина/брокер), подписка — по темам","В Pub/Sub нет наблюдателей","Observer работает только в GUI","Нет разницы"],"a":0,"e":"В Pub/Sub стороны вообще не знают друг о друге."}]
   </script></div>
 </section>
@@ -1751,7 +1751,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

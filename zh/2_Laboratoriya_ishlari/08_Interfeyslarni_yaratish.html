@@ -669,11 +669,11 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Interfeys (interface)","d":"类必须实现的方法清单 —— 一份契约。<code>interface Uchuvchi { void uch(); }</code>。不能用它创建对象。"},
+   {"t":"接口（interface）","d":"类必须实现的方法清单 —— 一份契约。<code>interface Uchuvchi { void uch(); }</code>。不能用它创建对象。"},
    {"t":"implements","d":"表示类实现了接口：<code>class Ajdar implements Uchuvchi, Suzuvchi</code>。多个接口用逗号分隔。"},
-   {"t":"Abstrakt metod","d":"没有方法体的方法。在接口中默认是 <code>public abstract</code>。实现类必须将其声明为 <code>public</code>。"},
-   {"t":"default metod","d":"Java 8+：接口中带方法体的方法。实现类可以继承它或重写（override）它。"},
-   {"t":"static metod","d":"Java 8+：属于接口的辅助方法，通过接口名调用：<code>TolovTizimi.tanla(\"naqd\")</code>。"},
+   {"t":"抽象方法","d":"没有方法体的方法。在接口中默认是 <code>public abstract</code>。实现类必须将其声明为 <code>public</code>。"},
+   {"t":"default 方法","d":"Java 8+：接口中带方法体的方法。实现类可以继承它或重写（override）它。"},
+   {"t":"static 方法","d":"Java 8+：属于接口的辅助方法，通过接口名调用：<code>TolovTizimi.tanla(\"naqd\")</code>。"},
    {"t":"接口常量","d":"接口中的字段总是 <code>public static final</code>：<code>int MAX_BALANDLIK = 10_000;</code>"},
    {"t":"Comparable&lt;T&gt;","d":"标准接口：<code>int compareTo(T b)</code> —— 返回负数、0 或正数。实现它的类的对象可以用 <code>Collections.sort</code> 排序。"},
    {"t":"ABC (Python)","d":"<code>abc.ABC</code> 和 <code>@abstractmethod</code> 是 Python 中接口的替代方案。为仍含抽象方法的类创建对象会引发 TypeError。"}
@@ -1006,7 +1006,7 @@ true</pre></div>
       s.M.forEach(function(m){ L.push('    '+(s.acc?s.acc+' ':'')+SIG[m]+' {'); L.push('        '+BODY[m]); L.push('    }'); });
       L.push('}'); q('.if-code').textContent=L.join('\n');
     }
-    function mis(){ var m=MIS[mi]; q('.if-mis').innerHTML='<b>Missiya '+(mi+1)+'/'+MIS.length+(done[mi]?' :ik-ok:':'')+':</b> '+m.t+' (sinf: <code>'+m.cls+'</code>)'; }
+    function mis(){ var m=MIS[mi]; q('.if-mis').innerHTML='<b>任务 '+(mi+1)+'/'+MIS.length+(done[mi]?' :ik-ok:':'')+':</b> '+m.t+' （类：<code>'+m.cls+'</code>)'; }
     function line(t,c){ var d=document.createElement('div'); if(c) d.className=c; d.textContent=t; q('.if-out').appendChild(d); }
     function run(){
       var s=st(), out=q('.if-out'); out.innerHTML='';
@@ -1014,7 +1014,7 @@ true</pre></div>
       if(miss){ line('Main.java:1: error: '+s.c+' is not abstract and does not override abstract method '+IM[miss]+'() in '+miss,'e'); line('1 error','e'); line('解决方案： '+IM[miss]+'() —— 请编写该方法，或将 '+miss+' 从 implements 列表中删除。'); return; }
       var weak=null; if(!s.acc) s.I.forEach(function(i){ if(!weak) weak=i; });
       if(weak){ var m=IM[weak]; line('Main.java:'+(2+3*s.M.indexOf(m))+': error: '+m+'() in '+s.c+' cannot implement '+m+'() in '+weak,'e'); line('  attempting to assign weaker access privileges; was public','e'); line('1 error','e'); line('解决办法：接口方法是 public 的 —— 在类中也要写 public。'); return; }
-      line('Kompilyatsiya muvaffaqiyatli ✓','o');
+      line('编译成功 ✓','o');
       ['Uchuvchi','Suzuvchi','Jangchi'].forEach(function(i){
         if(s.I.indexOf(i)>=0) line(i+' x = new '+s.c+'();   ✓','o');
         else line(i+' x = new '+s.c+'();   ✗ incompatible types: '+s.c+' cannot be converted to '+i,'e');
@@ -1034,7 +1034,7 @@ true</pre></div>
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"重写 default 方法","task":"<pre class=\"code\">interface Salom { default String ayt() { return \"Salom\"; } }\nclass Bot implements Salom {\n    public String ayt() { return Salom.super.ayt() + \", men botman\"; }\n}\n// main: System.out.println(new Bot().ayt());</pre>","predict":{"q":"输出什么？","o":["Salom","你好，我是机器人",", men botman","编译错误"],"a":1},"result":"<code>Salom, men botman</code>","why":"<code>Salom.super.ayt()</code> 是调用接口默认实现的语法。"},
-   {"t":"static 方法如何调用？","task":"<pre class=\"code\">interface Matn { static String katta(String s) { return s.toUpperCase(); } }\nclass Xabar implements Matn { }\n// main:\nSystem.out.println(Matn.katta(\"olov\"));\n// System.out.println(new Xabar().katta(\"olov\"));  ?</pre>","predict":{"q":"注释中的那一行能编译吗？","o":["能，输出 OLOV","不能 —— 接口的 static 方法不会被继承","能，输出 olov","仅当 Xabar 也是 static 时"],"a":1},"result":"Birinchi qator <code>OLOV</code>; izohdagisi — kompilyatsiya xatosi","why":"与类的 static 方法不同，接口的 static 方法不会被实现类继承 —— 只能用 <code>Matn.katta(...)</code>。"},
+   {"t":"static 方法如何调用？","task":"<pre class=\"code\">interface Matn { static String katta(String s) { return s.toUpperCase(); } }\nclass Xabar implements Matn { }\n// main:\nSystem.out.println(Matn.katta(\"olov\"));\n// System.out.println(new Xabar().katta(\"olov\"));  ?</pre>","predict":{"q":"注释中的那一行能编译吗？","o":["能，输出 OLOV","不能 —— 接口的 static 方法不会被继承","能，输出 olov","仅当 Xabar 也是 static 时"],"a":1},"result":"第一行输出 <code>OLOV</code>；注释中的那一行是编译错误","why":"与类的 static 方法不同，接口的 static 方法不会被实现类继承 —— 只能用 <code>Matn.katta(...)</code>。"},
    {"t":"接口类型的变量","task":"<pre class=\"code\">Uchuvchi u = new Ajdar();   // Ajdar implements Uchuvchi, Suzuvchi\nu.suz();</pre>","predict":{"q":"会发生什么？","o":["Ajdar 正在湖中游泳","编译错误：Uchuvchi 类型中没有 suz()","ClassCastException","什么都没有"],"a":1},"result":"<b>error: cannot find symbol</b> (symbol: method suz())","why":"编译器看的是变量的<b>类型</b>：Uchuvchi 契约中没有 suz()。如有需要：<code>if (u instanceof Suzuvchi s) s.suz();</code>（Java 16+ 模式匹配）。"},
    {"t":"compareTo 的结果","task":"<pre class=\"code\">System.out.println(\"Olma\".compareTo(\"Nok\") &gt; 0);\nSystem.out.println(Integer.compare(5, 9));</pre>","predict":{"q":"这两行的结果是什么？","o":["true / -1","false / -1","true / 1","false / 4"],"a":0},"result":"<code>true</code> 和 <code>-1</code>","why":"“O”（79）排在“N”（78）之后 —— 结果为正数。对于 5 &lt; 9，Integer.compare 返回 -1。"}]
   </script></div>
@@ -1059,7 +1059,7 @@ for _ in range(n):
     q = input().split()
     # mos obyektni yarating va tavsif() ni chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\ndoira 5\ntortburchak 3 4\nuchburchak 3 4 5","out":"Doira: yuza=78.54, perimetr=31.42\nTo‘rtburchak: yuza=12.00, perimetr=14.00\nUchburchak: yuza=6.00, perimetr=12.00","nom":"namuna"},{"in":"2\ndoira 1\nuchburchak 5 5 6","out":"Doira: yuza=3.14, perimetr=6.28\nUchburchak: yuza=12.00, perimetr=16.00","nom":"teng yonli uchburchak"},{"in":"1\ntortburchak 2.5 4","out":"To‘rtburchak: yuza=10.00, perimetr=13.00","nom":"kasr tomon"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\ndoira 5\ntortburchak 3 4\nuchburchak 3 4 5","out":"Doira: yuza=78.54, perimetr=31.42\nTo‘rtburchak: yuza=12.00, perimetr=14.00\nUchburchak: yuza=6.00, perimetr=12.00","nom":"示例"},{"in":"2\ndoira 1\nuchburchak 5 5 6","out":"Doira: yuza=3.14, perimetr=6.28\nUchburchak: yuza=12.00, perimetr=16.00","nom":"等腰三角形"},{"in":"1\ntortburchak 2.5 4","out":"To‘rtburchak: yuza=10.00, perimetr=13.00","nom":"小数边长"}]</script>
   <script type="text/plain" class="yechim">
 from abc import ABC, abstractmethod
 import math
@@ -1119,7 +1119,7 @@ while True:
     usul, summa = satr.split()
     # fabrika: usul -> obyekt
   </script>
-  <script type="application/json" class="testlar">[{"in":"ilova 120000\nkarta 99999\nnaqd 5000\nkripto 100\nstop","out":"Mobil ilova: 120000 + 1200 = 121200 so‘m\nBank kartasi: 99999 + 499 = 100498 so‘m\nNaqd: 5000 so‘m, qaytim kassada\nNoma’lum usul: kripto","nom":"namuna"},{"in":"karta 1000\nilova 50\nstop","out":"Bank kartasi: 1000 + 5 = 1005 so‘m\nMobil ilova: 50 + 0 = 50 so‘m","nom":"kichik summalar"},{"in":"stop","out":"","nom":"bo‘sh kassa"}]</script>
+  <script type="application/json" class="testlar">[{"in":"ilova 120000\nkarta 99999\nnaqd 5000\nkripto 100\nstop","out":"Mobil ilova: 120000 + 1200 = 121200 so‘m\nBank kartasi: 99999 + 499 = 100498 so‘m\nNaqd: 5000 so‘m, qaytim kassada\nNoma’lum usul: kripto","nom":"示例"},{"in":"karta 1000\nilova 50\nstop","out":"Bank kartasi: 1000 + 5 = 1005 so‘m\nMobil ilova: 50 + 0 = 50 so‘m","nom":"小额"},{"in":"stop","out":"","nom":"空收银台"}]</script>
   <script type="text/plain" class="yechim">
 from abc import ABC, abstractmethod
 
@@ -1177,7 +1177,7 @@ n = int(input())
 klan = [Qahramon(*input().split()) for _ in range(n)]
 print(", ".join(map(repr, sorted(klan))))
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nAyoz 5\nBarchinoy 8\nAlpomish 5","out":"Barchinoy(8), Alpomish(5), Ayoz(5)","nom":"Java misoli"},{"in":"4\nD 10\nC 2\nB 10\nA 9","out":"B(10), D(10), A(9), C(2)","nom":"ikki darajali tenglik"},{"in":"2\nSmaug 100\nDrogon 99","out":"Smaug(100), Drogon(99)","nom":"son sifatida taqqoslash (100 > 99)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nAyoz 5\nBarchinoy 8\nAlpomish 5","out":"Barchinoy(8), Alpomish(5), Ayoz(5)","nom":"Java 示例"},{"in":"4\nD 10\nC 2\nB 10\nA 9","out":"B(10), D(10), A(9), C(2)","nom":"两级持平"},{"in":"2\nSmaug 100\nDrogon 99","out":"Smaug(100), Drogon(99)","nom":"按数值比较（100 > 99）"}]</script>
   <script type="text/plain" class="yechim">
 class Qahramon:
     def __init__(self, ism, daraja):
@@ -1213,7 +1213,7 @@ print(f"{ism} klanda:", ism in k)
 for a in k:
     print(a.upper())
   </script>
-  <script type="application/json" class="testlar">[{"in":"Alpomish Barchinoy Ayoz\nAyoz","out":"3\nAyoz klanda: True\nALPOMISH\nBARCHINOY\nAYOZ","nom":"namuna"},{"in":"Smaug\nDrogon","out":"1\nDrogon klanda: False\nSMAUG","nom":"bitta a’zo"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Alpomish Barchinoy Ayoz\nAyoz","out":"3\nAyoz klanda: True\nALPOMISH\nBARCHINOY\nAYOZ","nom":"示例"},{"in":"Smaug\nDrogon","out":"1\nDrogon klanda: False\nSMAUG","nom":"单个成员"}]</script>
   <script type="text/plain" class="yechim">
 class Klan:
     def __init__(self, azolar):
@@ -1250,7 +1250,7 @@ for _ in range(n):
     q = input().split()
     # obyekt yarating va tavsif() ni chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nq Alpomish\nb Qilich 300\nq Barchinoy","out":"[QAHRAMON] Alpomish\n[BUYUM] Qilich (narxi: 300 oltin)\n[QAHRAMON] Barchinoy","nom":"namuna"},{"in":"1\nb Eliksir 15","out":"[BUYUM] Eliksir (narxi: 15 oltin)","nom":"faqat buyum"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nq Alpomish\nb Qilich 300\nq Barchinoy","out":"[QAHRAMON] Alpomish\n[BUYUM] Qilich (narxi: 300 oltin)\n[QAHRAMON] Barchinoy","nom":"示例"},{"in":"1\nb Eliksir 15","out":"[BUYUM] Eliksir (narxi: 15 oltin)","nom":"仅物品"}]</script>
   <script type="text/plain" class="yechim">
 from abc import ABC, abstractmethod
 
@@ -1293,7 +1293,7 @@ from abc import ABC, abstractmethod
 for nom in input().split():
     pass   # isinstance bilan qobiliyatlarni aniqlang
   </script>
-  <script type="application/json" class="testlar">[{"in":"Ajdar Mushuk Baliq Burgut Unikorn","out":"Ajdar: uchadi, suzadi\nMushuk: qobiliyat yo‘q\nBaliq: suzadi\nBurgut: uchadi\nUnikorn: bunday mavjudot yo‘q","nom":"namuna"},{"in":"Baliq Baliq","out":"Baliq: suzadi\nBaliq: suzadi","nom":"takror"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Ajdar Mushuk Baliq Burgut Unikorn","out":"Ajdar: uchadi, suzadi\nMushuk: qobiliyat yo‘q\nBaliq: suzadi\nBurgut: uchadi\nUnikorn: bunday mavjudot yo‘q","nom":"示例"},{"in":"Baliq Baliq","out":"Baliq: suzadi\nBaliq: suzadi","nom":"takror"}]</script>
   <script type="text/plain" class="yechim">
 from abc import ABC, abstractmethod
 
@@ -1365,7 +1365,7 @@ m = input()
 for k in kanallar:
     k.yubor(m)
   </script>
-  <script type="application/json" class="testlar">[{"in":"Dars 10:00 da","out":"SMS: Dars 10:00 da\nTelegram: Dars 10:00 da","nom":"namuna"},{"in":"Salom","out":"SMS: Salom\nTelegram: Salom","nom":"qisqa xabar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Dars 10:00 da","out":"SMS: Dars 10:00 da\nTelegram: Dars 10:00 da","nom":"示例"},{"in":"Salom","out":"SMS: Salom\nTelegram: Salom","nom":"短消息"}]</script>
   <script type="text/plain" class="yechim">
 from abc import ABC, abstractmethod
 
@@ -1416,7 +1416,7 @@ while True:
         break
     print(bot.ishlov(satr))
     </script>
-    <script type="application/json" class="testlar">[{"in":"salom Aziz\nqosh 2 3 10\nteskari olma\nyordam\nob-havo\nqosh 2 uch\nstop","out":"Assalomu alaykum, Aziz!\n15\namlo\nqosh, salom, teskari, yordam\nNoma’lum buyruq: ob-havo\nXato: argumentlar noto‘g‘ri","nom":"namuna"},{"in":"qosh\nsalom Malika\nstop","out":"0\nAssalomu alaykum, Malika!","nom":"argumentsiz qosh"},{"in":"stop","out":"","nom":"bo‘sh"}]</script>
+    <script type="application/json" class="testlar">[{"in":"salom Aziz\nqosh 2 3 10\nteskari olma\nyordam\nob-havo\nqosh 2 uch\nstop","out":"Assalomu alaykum, Aziz!\n15\namlo\nqosh, salom, teskari, yordam\nNoma’lum buyruq: ob-havo\nXato: argumentlar noto‘g‘ri","nom":"示例"},{"in":"qosh\nsalom Malika\nstop","out":"0\nAssalomu alaykum, Malika!","nom":"无参数添加"},{"in":"stop","out":"","nom":"空"}]</script>
     <script type="text/plain" class="yechim">
 from abc import ABC, abstractmethod
 
@@ -1480,7 +1480,7 @@ while True:
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"接口方法 <code>double foiz();</code> 在类中应如何编写？","o":["<code>public double foiz() { ... }</code>","<code>double foiz() { ... }</code>","<code>protected double foiz() { ... }</code>","<code>static double foiz() { ... }</code>"],"a":0,"e":"接口方法是 public 的；实现时不能缩小访问权限。"},
-   {"q":"从 Java 8 起，接口中可以有哪些带方法体的方法？","o":["default 和 static（Java 9 起还有 private）","只有 abstract","只有 final","Konstruktorlar"],"a":0,"e":"接口永远没有构造函数。"},
+   {"q":"从 Java 8 起，接口中可以有哪些带方法体的方法？","o":["default 和 static（Java 9 起还有 private）","只有 abstract","只有 final","构造方法"],"a":0,"e":"接口永远没有构造函数。"},
    {"q":"<code>class Ajdar extends Mavjudot implements Uchuvchi, Suzuvchi</code> ，这是什么？","o":["正确：一个 extends，任意多个 implements","错误：只能 implements 一个","错误：extends 和 implements 不能同时用","错误：顺序应该反过来"],"a":0,"e":"extends 总是写在 implements 之前。"},
    {"q":"<code>Uchuvchi u = new Ajdar(); u.suz();</code> 的结果是什么（Ajdar 实现了两个接口）？","o":["编译错误","Ajdar 游泳","ClassCastException","什么都没有"],"a":0,"e":"编译器看的是变量类型：Uchuvchi 中没有 suz()。"},
    {"q":"Python 中与 Java 接口最接近的替代是什么？","o":["<code>abc.ABC</code> + <code>@abstractmethod</code>","<code>@staticmethod</code>","<code>dataclass</code>","<code>interface</code> 关键字"],"a":0,"e":"Python 没有 interface 关键字；使用 ABC 或 typing.Protocol。"}]
@@ -1506,7 +1506,7 @@ while True:
   <p>课程大纲中的自主学习主题：<b>“接口的使用”</b>（4 学时）。按照分到的题目，用 Java 编写至少 <b>2 个接口</b>（其中一个含 default 方法）、以不同组合实现它们的 <b>3 个类</b>，以及使用接口类型列表的 <code>main</code>；其中一个类还要实现 <code>Comparable</code>。用 Python 的 ABC 复现同一模型。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["交通工具：Haydaluvchi、Uchuvchi；Avtomobil、Samolyot、Amfibiya（两者兼具）。排序依据：最高速度。",
-   "Smartfon ilovalari: Bildirishnoma yuboruvchi, Fon rejimida ishlovchi; Telegram, Kalkulyator, Musiqa pleyeri.",
+   "智能手机应用：可发送通知、可后台运行；Telegram、计算器、音乐播放器。",
    "银行：Hisob（余额）、Kredit beruvchi；储蓄账户、信用卡、借记卡。排序依据：余额。",
    "大学：O‘qituvchi、Tadqiqotchi；Assistent、Professor、Laborant。排序依据：工龄。",
    "RPG：Sehrgar、Jangchi；Paladin（两者兼具）、Mag、Ritsar。排序依据：等级。",
@@ -1514,7 +1514,7 @@ while True:
    "网店：Chegirmali、Yetkaziladigan；图书、电子书、冰箱。排序依据：价格。",
    "动物园：Yuguruvchi、Suzuvchi、Uchuvchi；Pingvin、Burgut、Gepard。排序依据：体重。",
    "文件：O‘qiluvchi、Yoziluvchi；文本文件、只读 PDF、日志文件。排序依据：大小。",
-   "Sport: Jamoaviy, Olimpiya sporti; Futbol, Shaxmat, Basketbol.",
+   "体育：团队项目、奥运项目；足球、国际象棋、篮球。",
    "图形：Yuzali、Chiziladigan；Doira、Kvadrat、Uchburchak。排序依据：面积。",
    "员工：Maosh oluvchi、Bonus oluvchi；Dasturchi、Menejer、Stajyor。排序依据：工资。"]
   </script></div>
@@ -1736,7 +1736,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

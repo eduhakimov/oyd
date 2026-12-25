@@ -674,7 +674,7 @@ code{color:var(--accent)}
    {"t":"Суперкласс (superclass, base class)","d":"Класс, от которого наследуют. В Java называется superclass, в C# — base class. Например, <code>Qahramon</code>."},
    {"t":"Подкласс (subclass, derived class)","d":"Класс-наследник: <code>Jangchi extends Qahramon</code>. Всё из суперкласса плюс собственные дополнения."},
    {"t":"Иерархия классов","d":"Дерево, построенное из связей «родитель — наследник» между классами. В Java его корень — всегда <code>Object</code>."},
-   {"t":"«is-a» munosabati","d":"«Воин — это Qahramon (герой)». Наследование применяют только тогда, когда эта фраза логически верна."},
+   {"t":"Отношение «is-a»","d":"«Воин — это Qahramon (герой)». Наследование применяют только тогда, когда эта фраза логически верна."},
    {"t":"Отношение «has-a» (композиция)","d":"«У героя есть Inventar». Один объект хранит другой в виде поля — это не наследование."},
    {"t":"Override (переопределение)","d":"Заново написать в подклассе метод суперкласса с тем же именем и параметрами. При вызове работает версия подкласса."},
    {"t":"@Override","d":"Аннотация Java: «этот метод переопределяет метод суперкласса». Если в имени ошибка, компилятор сразу сообщит об этом."},
@@ -907,8 +907,8 @@ print([k.__name__ for k in Jangchi.__mro__])
     var K={
       Object:{ota:null,a:{"toString()":"Имя класса и хеш: Qahramon@1b6d3586","equals(Object o)":"Две ссылки — один объект?","hashCode()":"Хеш-код объекта"}},
       Qahramon:{ota:"Object",a:{"ism, hp (поля)":"Имя и здоровье каждого героя","yurish()":"«… oldinga yurdi»","holat()":"«Ism [HP: …]»","hujum()":"«… нанёс простой удар»","toString()":"«Qahramon(ism)»"}},
-      Jangchi:{ota:"Qahramon",a:{"kuch (maydon)":"Сила удара","hujum()":"«… ударил мечом»","qalqonKotarish()":"Повышает защиту"}},
-      Sehrgar:{ota:"Qahramon",a:{"mana (maydon)":"Sehr energiyasi","hujum()":"«… olov sochdi»","olovSochish()":"Тратит ману"}},
+      Jangchi:{ota:"Qahramon",a:{"сила (поле)":"Сила удара","hujum()":"«… ударил мечом»","qalqonKotarish()":"Повышает защиту"}},
+      Sehrgar:{ota:"Qahramon",a:{"мана (поле)":"Магическая энергия","hujum()":"«… olov sochdi»","olovSochish()":"Тратит ману"}},
       Kamonchi:{ota:"Qahramon",a:{"oqlar (поле)":"Количество стрел","nishonOlish()":"Повышает точность"}},
       Paladin:{ota:"Jangchi",a:{"hujum()":"super.hujum() + «muqaddas nur»","davolash()":"Восстанавливает HP"}}
     };
@@ -925,7 +925,7 @@ print([k.__name__ for k in Jangchi.__mro__])
           var holat;
           if(i===0 && ajdodda) holat='<span class="m04-b m04-over">override</span> asl: '+ajdodda;
           else if(i===0) holat='<span class="m04-b m04-yangi">новое</span> в этом классе';
-          else holat='<span class="m04-b m04-meros">meros</span> ← '+sinf;
+          else holat='<span class="m04-b m04-meros">наследование</span> ← '+sinf;
           qator.push('<tr><td><code>'+nom+'</code></td><td>'+holat+'</td><td>'+sinf+': '+K[sinf].a[nom]+'</td></tr>');
         });
       });
@@ -948,7 +948,7 @@ print([k.__name__ for k in Jangchi.__mro__])
 
   <h3>Правила наследования в Java и Python</h3>
   <div class="table-wrap"><div class="cap">Таблица 4.2. Синтаксис наследования в четырёх языках</div>
-  <table><thead><tr><th>Возможность</th><th>Java</th><th>С#</th><th>Python</th><th>С++</th></tr></thead><tbody>
+  <table><thead><tr><th>Возможность</th><th>Java</th><th>C#</th><th>Python</th><th>C++</th></tr></thead><tbody>
     <tr><td>Объявление наследника</td><td><code>class B extends A</code></td><td><code>class B : A</code></td><td><code>class B(A):</code></td><td><code>class B : public A</code></td></tr>
     <tr><td>Несколько родительских классов</td><td>нет (только один)</td><td>нет (только один)</td><td>есть: <code>class C(A, B)</code></td><td>bor</td></tr>
     <tr><td>Корневой класс</td><td><code>Object</code></td><td><code>object</code> (System.Object)</td><td><code>object</code></td><td>нет</td></tr>
@@ -1002,7 +1002,7 @@ Alpomish: +15 tilla, jami 45</pre></div>
   <div class="callout note"><span class="ct">Знаменитый принцип</span><p>Совет авторов книги «Design Patterns» (Gamma и др., 1994): <b>«Предпочитайте композицию наследованию»</b> (favor composition over inheritance). Это не значит, что наследование плохо, — оно лишь для настоящего отношения «is-a».</p></div>
 
   <div class="w-match" data-title="is-a или has-a? Сопоставьте"><script type="application/json">
-  [["Talaba — Shaxs","наследование: class Talaba extends Shaxs"],["В автобусе есть Водитель","композиция: поле Haydovchi haydovchi"],["UzumKarta — BankKarta","наследование: class UzumKarta extends BankKarta"],["В телефоне есть Батарея","композиция: поле Batareya batareya"],["Квадрат и Круг — это Фигуры","наследование: оба extends Shakl"]]
+  [["Студент — Человек","наследование: class Talaba extends Shaxs"],["В автобусе есть Водитель","композиция: поле Haydovchi haydovchi"],["UzumKarta — BankKarta","наследование: class UzumKarta extends BankKarta"],["В телефоне есть Батарея","композиция: поле Batareya batareya"],["Квадрат и Круг — это Фигуры","наследование: оба extends Shakl"]]
   </script></div>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 4.1"><script type="application/json">
@@ -1179,7 +1179,7 @@ print(p.hujum())
 }</pre>
 <div class="term"><div class="tbar"><i></i><i></i><i></i><span>dotnet run — результат</span></div><pre>Alpomish нанёс обычный удар, а затем ударил мечом</pre></div>
   <div class="table-wrap"><div class="cap">Таблица 4.5. Переопределение и обращение к родительскому классу — по языкам</div>
-  <table><thead><tr><th></th><th>Java</th><th>С#</th><th>Python</th></tr></thead><tbody>
+  <table><thead><tr><th></th><th>Java</th><th>C#</th><th>Python</th></tr></thead><tbody>
     <tr><td>Можно ли переопределить метод родителя?</td><td>да, по умолчанию (если не final)</td><td>только если он <code>virtual</code> / <code>abstract</code></td><td>да, всегда</td></tr>
     <tr><td>Пометка в методе наследника</td><td><code>@Override</code> (рекомендуется)</td><td><code>override</code> (обязательно)</td><td>нет (в 3.12+ есть <code>@typing.override</code> — только для инструментов проверки)</td></tr>
     <tr><td>Вызов метода родителя</td><td><code>super.hujum()</code></td><td><code>base.Hujum()</code></td><td><code>super().hujum()</code></td></tr>
@@ -1188,7 +1188,7 @@ print(p.hujum())
 
   <div class="w-trials" data-title="Java: назовите результат заранее"><script type="application/json">
   [{"t":"Непереопределённый метод","task":"<pre class=\"code\">class A { String nom() { return \"A\"; } }\nclass B extends A { }\n// main:\nB b = new B();\nSystem.out.println(b.nom());</pre>","predict":{"q":"Что выведет?","o":["A","B","Ошибка компиляции","null"],"a":0},"result":"<code>A</code>","why":"В B нет nom() — поиск поднимается к суперклассу, и выполняется A.nom().","more":"В Python так же: вызывается первый найденный по MRO метод."},
-   {"t":"Расширение через super","task":"<pre class=\"code\">class A { String nom() { return \"A\"; } }\nclass B extends A {\n  @Override String nom() { return super.nom() + \"B\"; }\n}\nclass C extends B {\n  @Override String nom() { return \"C\" + super.nom(); }\n}\n// main:\nSystem.out.println(new C().nom());</pre>","predict":{"q":"Natija?","o":["CAB","ABC","CBA","C"],"a":0},"result":"<code>CAB</code>","why":"C.nom() = \"C\" + B.nom(); B.nom() = A.nom() + \"B\" = \"AB\". Jami: \"C\" + \"AB\" = \"CAB\".","more":"super.nom() всегда смотрит на один уровень вверх — из B в A, из C в B."},
+   {"t":"Расширение через super","task":"<pre class=\"code\">class A { String nom() { return \"A\"; } }\nclass B extends A {\n  @Override String nom() { return super.nom() + \"B\"; }\n}\nclass C extends B {\n  @Override String nom() { return \"C\" + super.nom(); }\n}\n// main:\nSystem.out.println(new C().nom());</pre>","predict":{"q":"Результат?","o":["CAB","ABC","CBA","C"],"a":0},"result":"<code>CAB</code>","why":"C.nom() = \"C\" + B.nom(); B.nom() = A.nom() + \"B\" = \"AB\". Итого: \"C\" + \"AB\" = \"CAB\".","more":"super.nom() всегда смотрит на один уровень вверх — из B в A, из C в B."},
    {"t":"Порядок конструкторов","task":"<pre class=\"code\">class A { A() { System.out.print(\"1\"); } }\nclass B extends A { B() { System.out.print(\"2\"); } }\nclass C extends B { C() { System.out.print(\"3\"); } }\n// main:\nnew C();</pre>","predict":{"q":"Что отобразится на экране?","o":["123","321","3","13"],"a":0},"result":"<code>123</code>","why":"Компилятор добавляет в каждый конструктор скрытый super(). Поэтому тело суперкласса всегда выполняется раньше тела наследника.","more":"Этот скрытый super() работает, только если в суперклассе есть конструктор без аргументов."},
    {"t":"Не override, а overload","task":"<pre class=\"code\">class A { String f(int x) { return \"A.int\"; } }\nclass B extends A { String f(double x) { return \"B.double\"; } }\n// main:\nB b = new B();\nSystem.out.println(b.f(5));</pre>","predict":{"q":"Что выведет?","o":["A.int","B.double","Ошибка компиляции","5"],"a":0},"result":"<code>A.int</code>","why":"Типы параметров разные (int и double) — значит, B.f не override, а новый (overload) метод. В B есть оба f, а 5 — это int: точно подходит A.f(int).","more":"Если бы над B.f стояла @Override, компилятор сразу показал бы ошибку."}]
   </script></div>
@@ -1346,9 +1346,9 @@ print(KommunalTolov(summa, "AN-1207").chek())
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 4"><script type="application/json">
   [{"q":"Каким ключевым словом объявляется подкласс в Java?","o":["extends","implements","inherits","super"],"a":0,"e":"class B extends A. implements — для интерфейсов (лекция 6)."},
-   {"q":"Какая пара соответствует наследованию (is-a)?","o":["Talaba — Shaxs","Компьютер — Процессор","Библиотека — Книга","Автобус — Пассажир"],"a":0,"e":"«Студент — это Человек». В остальных отношение «есть у» (has-a)."},
+   {"q":"Какая пара соответствует наследованию (is-a)?","o":["Студент — Человек","Компьютер — Процессор","Библиотека — Книга","Автобус — Пассажир"],"a":0,"e":"«Студент — это Человек». В остальных отношение «есть у» (has-a)."},
    {"q":"Что даст <code>class C extends A, B {}</code> в Java?","o":["Ошибка компиляции","C наследует от двух родителей","Наследует только от A","Ошибка во время выполнения"],"a":0,"e":"В Java нет множественного наследования классов."},
-   {"q":"Какое условие обязательно для override?","o":["Одинаковые имя и список параметров","Одинаковое только имя","@Override annotatsiyasi","Метод должен быть public"],"a":0,"e":"Если параметры различаются — это overloading. @Override необязательна, но рекомендуется."},
+   {"q":"Какое условие обязательно для override?","o":["Одинаковые имя и список параметров","Одинаковое только имя","Аннотация @Override","Метод должен быть public"],"a":0,"e":"Если параметры различаются — это overloading. @Override необязательна, но рекомендуется."},
    {"q":"В каком порядке выполняются тела конструкторов иерархии A ← B ← C при <code>new C()</code>?","o":["A, B, C","C, B, A","Только C","B, A, C"],"a":0,"e":"Каждый конструктор сначала вызывает super(), поэтому самый верхний суперкласс завершается первым."},
    {"q":"Как в C# записывается Java-вызов <code>super.Hujum()</code>?","o":["base.Hujum()","parent.Hujum()","super().Hujum()","this.base.Hujum()"],"a":0,"e":"В C# к суперклассу обращаются через base."},
    {"q":"Как правильно вызвать конструктор суперкласса в Python?","o":["super().__init__(ism)","super.__init__(ism)","super(ism)","Qahramon(ism)"],"a":0,"e":"super() возвращает прокси-объект, а затем вызывается его __init__."},
@@ -1384,7 +1384,7 @@ print(KommunalTolov(summa, "AN-1207").chek())
     <li>Хотя бы в одном месте используйте композицию вместо наследования и напишите, почему вы так сделали.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Transport: Transport → Avtobus, Taksi, Metro; Taksi → ElektroTaksi. Override: yolHaqi().","Xodim: Xodim → Dasturchi, Dizayner, Menejer; Dasturchi → TeamLead. Override: oylik().","Hisob: BankHisob → JamgarmaHisob, KreditHisob, ValyutaHisob; JamgarmaHisob → BolalarHisobi. Override: foizHisobla().","Xabar: Xabar → MatnXabar, RasmXabar, OvozliXabar; RasmXabar → Albom. Override: korsat().","Hayvon: Hayvon → It, Mushuk, Qush; Qush → Totiqush. Override: ovozChiqar().","Mahsulot: Mahsulot → OziqOvqat, Elektronika, Kiyim; Elektronika → Smartfon. Override: narxQQS().","Shaxs: Shaxs → Talaba, Oqituvchi, Xodim; Talaba → Magistrant. Override: malumot().","Fayl: Fayl → Rasm, Video, Hujjat; Video → Film. Override: hajmMB().","Buyurtma: Buyurtma → YetkazibBerish, OlibKetish, Bron; YetkazibBerish → TezkorYetkazish. Override: narx().","Sport: Sportchi → Futbolchi, Kurashchi, Shaxmatchi; Futbolchi → Darvozabon. Override: reyting().","Bino: Bino → Uy, Maktab, Shifoxona; Uy → KopQavatliUy. Override: soliq().","Qurilma: Qurilma → Printer, Skaner, Router; Printer → RangliPrinter. Override: holat()."]
+  ["Транспорт: Transport → Avtobus, Taksi, Metro; Taksi → ElektroTaksi. Override: yolHaqi().","Сотрудник: Xodim → Dasturchi, Dizayner, Menejer; Dasturchi → TeamLead. Override: oylik().","Счёт: BankHisob → JamgarmaHisob, KreditHisob, ValyutaHisob; JamgarmaHisob → BolalarHisobi. Override: foizHisobla().","Сообщение: Xabar → MatnXabar, RasmXabar, OvozliXabar; RasmXabar → Albom. Override: korsat().","Hayvon: Hayvon → It, Mushuk, Qush; Qush → Totiqush. Override: ovozChiqar().","Товар: Mahsulot → OziqOvqat, Elektronika, Kiyim; Elektronika → Smartfon. Override: narxQQS().","Человек: Shaxs → Talaba, Oqituvchi, Xodim; Talaba → Magistrant. Override: malumot().","Файл: Fayl → Rasm, Video, Hujjat; Video → Film. Override: hajmMB().","Заказ: Buyurtma → YetkazibBerish, OlibKetish, Bron; YetkazibBerish → TezkorYetkazish. Override: narx().","Спорт: Sportchi → Futbolchi, Kurashchi, Shaxmatchi; Futbolchi → Darvozabon. Override: reyting().","Здание: Bino → Uy, Maktab, Shifoxona; Uy → KopQavatliUy. Override: soliq().","Устройство: Qurilma → Printer, Skaner, Router; Printer → RangliPrinter. Override: holat()."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1605,7 +1605,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

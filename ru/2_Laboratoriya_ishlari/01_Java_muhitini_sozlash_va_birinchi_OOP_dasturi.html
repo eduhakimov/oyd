@@ -676,7 +676,7 @@ code{color:var(--accent)}
    {"t":"Байт-код (.class)","d":"Промежуточный код для JVM. Не зависит от процессора — «Write once, run anywhere»."},
    {"t":"PATH va JAVA_HOME","d":"Переменные окружения. PATH — список папок, где ищутся команды (в него добавляют <code>…\\jdk\\bin</code>); JAVA_HOME — папка, где установлен JDK."},
    {"t":"IDE","d":"Интегрированная среда разработки: редактор + компилятор + запуск + показ ошибок. Для Java: IntelliJ IDEA, Eclipse, VS Code (с расширением)."},
-   {"t":"main metodi","d":"Точка входа программы: <code>public static void main(String[] args)</code>. Именно с этого метода JVM начинает программу."}
+   {"t":"Метод main","d":"Точка входа программы: <code>public static void main(String[] args)</code>. Именно с этого метода JVM начинает программу."}
   ]
   </script></div>
 </section>
@@ -714,7 +714,7 @@ code{color:var(--accent)}
       <defs><marker id="a01ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8E8270"/></marker></defs>
       <g font-family="Fira Code, monospace" font-size="13" text-anchor="middle">
         <rect x="10" y="30" width="120" height="58" rx="10" fill="rgba(251,191,36,.12)" stroke="#FBBF24"/><text x="70" y="55" fill="#FBBF24" font-weight="700">Salom.java</text><text x="70" y="75" fill="#CBBFA4" font-size="11">исходный код</text>
-        <rect x="175" y="30" width="110" height="58" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/><text x="230" y="55" fill="#A78BFA" font-weight="700">javac</text><text x="230" y="75" fill="#CBBFA4" font-size="11">kompilyator</text>
+        <rect x="175" y="30" width="110" height="58" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/><text x="230" y="55" fill="#A78BFA" font-weight="700">javac</text><text x="230" y="75" fill="#CBBFA4" font-size="11">компилятор</text>
         <rect x="330" y="30" width="120" height="58" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="390" y="55" fill="#34D399" font-weight="700">Salom.class</text><text x="390" y="75" fill="#CBBFA4" font-size="11">байт-код</text>
         <rect x="495" y="30" width="170" height="58" rx="10" fill="rgba(96,165,250,.12)" stroke="#60A5FA"/><text x="580" y="55" fill="#60A5FA" font-weight="700">java → JVM</text><text x="580" y="75" fill="#CBBFA4" font-size="11">выполнение (+ JIT)</text>
         <path d="M130 59H171M285 59H326M450 59H491" stroke="#8E8270" stroke-width="2" marker-end="url(#a01ar)"/>
@@ -976,7 +976,7 @@ C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot\</pre></div>
       w.querySelector('.a01-ed').textContent=(ogoh.length?ogoh.join('\n')+'\n\n':'')+(sample?(mv?'package org.example;\n\n':'')+'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello world!");\n    }\n}\n\n// IDE versiyasiga qarab namunaviy kod biroz farq qilishi mumkin':'// Папка src пуста: New → Java Class → Main');
       w.querySelector('.a01-run').textContent=sample?'Run: Main\n"C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.5.11-hotspot\\bin\\java.exe" ... '+(mv?'org.example.':'')+'Main\nHello world!\n\nProcess finished with exit code 0':'Run: (нет класса для запуска)';
       w.querySelector('.a01-res').classList.add('on');
-      msg.style.color='#5FB865'; msg.textContent='Loyiha yaratildi ✓';
+      msg.style.color='#5FB865'; msg.textContent='Проект создан ✓';
     });
   })();
   </script>
@@ -1032,10 +1032,10 @@ d.salomlash()
   <h3>Проверочные испытания: что скажут javac и java?</h3>
   <div class="w-trials" data-title="Сначала предположение, потом проверка"><script type="application/json">
   [{"t":"Забыта точка с запятой","task":"<pre class=\"code\">public class Salom {\n    public static void main(String[] args) {\n        System.out.println(\"Salom, Java!\")\n    }\n}</pre><p><code>javac Salom.java</code></p>","predict":{"q":"Что скажет компилятор?","o":["Salom.java:3: error: ';' expected","Salom.java:4: error: missing semicolon","Ничего — Java работает и без точки с запятой","Exception in thread \"main\""],"a":0},"result":"<pre class=\"code\">Salom.java:3: error: ';' expected\n        System.out.println(\"Salom, Java!\")\n                                          ^\n1 error</pre>","why":"Ошибка в строке 3, знак ^ показывает именно то место, где должна быть точка с запятой.","more":"В отличие от Python, в Java каждая инструкция заканчивается <code>;</code>."},
-   {"t":"Имя файла ≠ имя класса","task":"Код с <p><code>public class Salom</code> сохранили в файле <code>Birinchi.java</code>: <code>javac Birinchi.java</code></p>","predict":{"q":"Natija?","o":["Появится Birinchi.class","Появится Salom.class","error: class Salom is public, should be declared in a file named Salom.java","Программа работает, но есть предупреждение"],"a":2},"result":"<code>Birinchi.java:1: error: class Salom is public, should be declared in a file named Salom.java</code>","why":"public-класс обязан лежать в файле со своим именем.","more":"Переименуйте файл в <code>Salom.java</code> (или класс в <code>Birinchi</code>)."},
-   {"t":".class bilan ishga tushirish","task":"<p>После компиляции: <code>java Salom.class</code></p>","predict":{"q":"Что произойдёт?","o":["Salom, Java!","Error: Could not find or load main class Salom.class","Снова запустится javac","Файл удалится"],"a":1},"result":"<pre class=\"code\">Error: Could not find or load main class Salom.class\nCaused by: java.lang.ClassNotFoundException: Salom.class</pre>","why":"Команде <code>java</code> передают не файл, а <b>имя класса</b>: <code>java Salom</code>.","more":"Но <code>java Salom.java</code> (исходный файл) работает в Java 11+ — файл компилируется в памяти."},
+   {"t":"Имя файла ≠ имя класса","task":"Код с <p><code>public class Salom</code> сохранили в файле <code>Birinchi.java</code>: <code>javac Birinchi.java</code></p>","predict":{"q":"Результат?","o":["Появится Birinchi.class","Появится Salom.class","error: class Salom is public, should be declared in a file named Salom.java","Программа работает, но есть предупреждение"],"a":2},"result":"<code>Birinchi.java:1: error: class Salom is public, should be declared in a file named Salom.java</code>","why":"public-класс обязан лежать в файле со своим именем.","more":"Переименуйте файл в <code>Salom.java</code> (или класс в <code>Birinchi</code>)."},
+   {"t":"Запуск с .class","task":"<p>После компиляции: <code>java Salom.class</code></p>","predict":{"q":"Что произойдёт?","o":["Salom, Java!","Error: Could not find or load main class Salom.class","Снова запустится javac","Файл удалится"],"a":1},"result":"<pre class=\"code\">Error: Could not find or load main class Salom.class\nCaused by: java.lang.ClassNotFoundException: Salom.class</pre>","why":"Команде <code>java</code> передают не файл, а <b>имя класса</b>: <code>java Salom</code>.","more":"Но <code>java Salom.java</code> (исходный файл) работает в Java 11+ — файл компилируется в памяти."},
    {"t":"system со строчной буквы","task":"<pre class=\"code\">system.out.println(\"Salom\");</pre>","predict":{"q":"Что скажет javac?","o":["error: package system does not exist","Ничего, всё работает","error: ';' expected","error: class System is public"],"a":0},"result":"<code>error: package system does not exist</code>","why":"Java чувствительна к регистру. <code>System</code> — класс, а <code>system</code> выглядит для javac как имя неизвестного пакета.","more":"Точно так же, если написать <code>string</code>: <code>error: cannot find symbol</code> … <code>symbol: class string</code>."},
-   {"t":"Запуск класса без main","task":"После <p><code>javac Main.java</code>: <code>java Qahramon</code></p>","predict":{"q":"Natija?","o":["Men null, HP: 0","Error: Main method not found in class Qahramon, ...","Ничего не выводится","Qahramon yaratildi"],"a":1},"result":"<pre class=\"code\">Error: Main method not found in class Qahramon, please define the main method as:\n   public static void main(String[] args)\nor a JavaFX application class must extend javafx.application.Application</pre>","why":"JVM может начать программу только с метода <code>main</code>. Qahramon (герой) — шаблон, у него нет main.","more":"Точка входа — класс Main: <code>java Main</code>."}]
+   {"t":"Запуск класса без main","task":"После <p><code>javac Main.java</code>: <code>java Qahramon</code></p>","predict":{"q":"Результат?","o":["Men null, HP: 0","Error: Main method not found in class Qahramon, ...","Ничего не выводится","Герой создан"],"a":1},"result":"<pre class=\"code\">Error: Main method not found in class Qahramon, please define the main method as:\n   public static void main(String[] args)\nor a JavaFX application class must extend javafx.application.Application</pre>","why":"JVM может начать программу только с метода <code>main</code>. Qahramon (герой) — шаблон, у него нет main.","more":"Точка входа — класс Main: <code>java Main</code>."}]
   </script></div>
 </section>
 
@@ -1053,7 +1053,7 @@ d.salomlash()
 
   <div class="w-quiz" data-title="3. Найдите ошибку компиляции"><script type="application/json">
   [{"q":"Какой код компилируется <b>без ошибок</b> (имя файла Salom.java)?","o":["<pre class=\"code\">public class Salom {\n  public static void main(String[] args) {\n    System.out.println(\"Hi\");\n  }\n}</pre>","<pre class=\"code\">public class salom {\n  public static void main(String[] args) {\n    System.out.println(\"Hi\");\n  }\n}</pre>","<pre class=\"code\">public class Salom {\n  public static void main(string[] args) {\n    System.out.println(\"Hi\");\n  }\n}</pre>","<pre class=\"code\">public class Salom {\n  public static void main(String[] args) {\n    System.out.println('Hi');\n  }\n}</pre>"],"a":0,"e":"Вариант 2: имя класса не совпадает с именем файла. Вариант 3: <code>string</code> — cannot find symbol. Вариант 4: <code>'Hi'</code> — в Java одинарные кавычки только для одного символа (char): unclosed character literal."},
-   {"q":"<pre class=\"code\">public class Main {\n    public static void main(String[] args) {\n        Qahramon q = new Qahramon(\"Aziz\", 100)\n        q.salomlash();\n    }\n}</pre>javac qaysi qatorni ko‘rsatadi?","o":["3-qator: ';' expected","Строка 4: cannot find symbol","2-qator: missing return","Ошибки нет"],"a":0,"e":"В конце строки 3 нет точки с запятой."},
+   {"q":"<pre class=\"code\">public class Main {\n    public static void main(String[] args) {\n        Qahramon q = new Qahramon(\"Aziz\", 100)\n        q.salomlash();\n    }\n}</pre>Какую строку укажет javac?","o":["Строка 3: ';' expected","Строка 4: cannot find symbol","2-qator: missing return","Ошибки нет"],"a":0,"e":"В конце строки 3 нет точки с запятой."},
    {"q":"А если в Qahramon есть только конструктор <code>Qahramon(String ism, int hp)</code>? <pre class=\"code\">Qahramon q = new Qahramon(\"Aziz\");</pre>","o":["error: constructor Qahramon in class Qahramon cannot be applied to given types;","hp автоматически станет 0","NullPointerException во время выполнения","Ошибки нет"],"a":0,"e":"Число аргументов не соответствует конструктору (подробнее в лабораторной работе 3)."},
    {"q":"А если метод называется <code>salomlash</code>? <pre class=\"code\">Qahramon q = new Qahramon(\"Aziz\", 100);\nq.Salomlash();</pre>","o":["error: cannot find symbol (symbol: method Salomlash())","Метод всё равно вызовется","Ошибка во время выполнения","warning: deprecated"],"a":0,"e":"Java чувствительна к регистру: Salomlash ≠ salomlash."}]
   </script></div>
@@ -1132,7 +1132,7 @@ for _ in range(int(input())):
     # obyekt yaratib, jamoaga qo'shing
 # natijani chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nAziz 100 30\nMalika 70 45\nOrk 120 25","out":"Eng kuchli: Malika (kuch 45)\nJami HP: 290"},{"in":"2\nA 10 5\nB 20 5","out":"Eng kuchli: A (kuch 5)\nJami HP: 30","nom":"teng kuch"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nAziz 100 30\nMalika 70 45\nOrk 120 25","out":"Eng kuchli: Malika (kuch 45)\nJami HP: 290"},{"in":"2\nA 10 5\nB 20 5","out":"Eng kuchli: A (kuch 5)\nJami HP: 30","nom":"равная сила"}]</script>
   <script type="text/plain" class="yechim">
 class Qahramon:
     def __init__(self, ism, hp, kuch):
@@ -1158,7 +1158,7 @@ print("Jami HP:", sum(q.hp for q in jamoa))
 args = input().split()      # Java'dagi String[] args
 # shu yerdan davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"Aziz 3","out":"Salom, Aziz!\nSalom, Aziz!\nSalom, Aziz!"},{"in":"Malika 1","out":"Salom, Malika!"},{"in":"","out":"Foydalanish: java Salom ISM SONI","nom":"argumentsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Aziz 3","out":"Salom, Aziz!\nSalom, Aziz!\nSalom, Aziz!"},{"in":"Malika 1","out":"Salom, Malika!"},{"in":"","out":"Foydalanish: java Salom ISM SONI","nom":"без аргументов"}]</script>
   <script type="text/plain" class="yechim">
 args = input().split()
 if len(args) < 2:
@@ -1231,7 +1231,7 @@ for _ in range(int(input())):
     # xato qatorini ajratib oling: "Fayl.java:N: error: xabar"
 h.chiqar()
     </script>
-    <script type="application/json" class="testlar">[{"in":"7\nMain.java:3: error: ';' expected\n        Qahramon q = new Qahramon(\"Aziz\", 100)\n                                              ^\nQahramon.java:11: error: cannot find symbol\n        System.out.println(ism + hpp);\n                                 ^\n2 errors","out":"Main.java (3-qator): ';' expected\nQahramon.java (11-qator): cannot find symbol\nJami: 2 ta xato, 2 ta faylda"},{"in":"4\nA.java:1: error: class B is public, should be declared in a file named B.java\nA.java:5: error: ';' expected\n   ^\n2 errors","out":"A.java (1-qator): class B is public, should be declared in a file named B.java\nA.java (5-qator): ';' expected\nJami: 2 ta xato, 1 ta faylda","nom":"bitta faylda 2 xato"},{"in":"1\nNote: Some input files use unchecked or unsafe operations.","out":"Xato yo‘q, kompilyatsiya muvaffaqiyatli","nom":"xatosiz"}]</script>
+    <script type="application/json" class="testlar">[{"in":"7\nMain.java:3: error: ';' expected\n        Qahramon q = new Qahramon(\"Aziz\", 100)\n                                              ^\nQahramon.java:11: error: cannot find symbol\n        System.out.println(ism + hpp);\n                                 ^\n2 errors","out":"Main.java (3-qator): ';' expected\nQahramon.java (11-qator): cannot find symbol\nJami: 2 ta xato, 2 ta faylda"},{"in":"4\nA.java:1: error: class B is public, should be declared in a file named B.java\nA.java:5: error: ';' expected\n   ^\n2 errors","out":"A.java (1-qator): class B is public, should be declared in a file named B.java\nA.java (5-qator): ';' expected\nJami: 2 ta xato, 1 ta faylda","nom":"2 ошибки в одном файле"},{"in":"1\nNote: Some input files use unchecked or unsafe operations.","out":"Xato yo‘q, kompilyatsiya muvaffaqiyatli","nom":"без ошибок"}]</script>
     <script type="text/plain" class="yechim">
 class JavacXato:
     def __init__(self, fayl, qator, xabar):
@@ -1305,7 +1305,7 @@ h.chiqar()
     <li>Намеренно внесите 3 разные ошибки (синтаксис, имя, тип) и запишите сообщения javac с объяснением. Напишите тот же класс и на Python и составьте таблицу различий синтаксиса (не менее 8 строк).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Qahramon (ism, sinf, hp) — salomlash(), zararOl(n).","Telefon (model, narx, xotira) — malumot(), chegirma(foiz).","Книга (название, автор, страницы) — tavsif(), oqishVaqti(sahifaDaqiqa).","Автомобиль (марка, год, скорость) — tezlash(n), malumot().","Talaba (ism, guruh, ball) — tanishtir(), bahoHisobla().","Taom (nom, narx, kaloriya) — menyuQatori(), porsiya(n).","Film (nom, yil, reyting) — tavsif(), tavsiyami().","Футболист (имя, номер, голы) — golUr(), statistika().","Город (название, население, площадь) — zichlik(), malumot().","Smartfon ilovasi (nom, hajm, reyting) — ornat(), yangila(versiya).","Товар (название, цена, количество) — jami(), sotish(n).","Упражнение (название, повторы, сожжённые калории) — bajar(), hisobot()."]
+  ["Qahramon (ism, sinf, hp) — salomlash(), zararOl(n).","Telefon (model, narx, xotira) — malumot(), chegirma(foiz).","Книга (название, автор, страницы) — tavsif(), oqishVaqti(sahifaDaqiqa).","Автомобиль (марка, год, скорость) — tezlash(n), malumot().","Talaba (ism, guruh, ball) — tanishtir(), bahoHisobla().","Taom (nom, narx, kaloriya) — menyuQatori(), porsiya(n).","Film (nom, yil, reyting) — tavsif(), tavsiyami().","Футболист (имя, номер, голы) — golUr(), statistika().","Город (название, население, площадь) — zichlik(), malumot().","Приложение для смартфона (nom, hajm, reyting) — ornat(), yangila(versiya).","Товар (название, цена, количество) — jami(), sotish(n).","Упражнение (название, повторы, сожжённые калории) — bajar(), hisobot()."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1545,7 +1545,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

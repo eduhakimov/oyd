@@ -670,7 +670,7 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Istisno (exception)","d":"An object representing an unusual situation during program execution. In Java it inherits from the <code>Throwable</code> class and carries information about the error (type, message, stack)."},
+   {"t":"Exception","d":"An object representing an unusual situation during program execution. In Java it inherits from the <code>Throwable</code> class and carries information about the error (type, message, stack)."},
    {"t":"throw","d":"The statement that “throws” an exception object: <code>throw new IllegalArgumentException(\"...\")</code>. Execution of the current code stops immediately."},
    {"t":"try / catch","d":"<code>try</code> is the code where an error may occur; <code>catch (Tur e)</code> is the code that runs when an exception of that type is caught."},
    {"t":"finally","d":"A block that runs however the try block is left (normally, by return or by an exception). Usually used to release resources."},
@@ -851,7 +851,7 @@ Dastur davom etmoqda</pre></div>
       if(busy) return; busy=true; con.innerHTML='';
       cards.forEach(function(c){ c.className='st-fr'; });
       var ex=w.querySelector('.st-ex').value, ev=[], h=-1, i, j;
-      for(i=0;i<4;i++) ev.push({i:i,k:'act',s:F[i]+'() chaqirildi'});
+      for(i=0;i<4;i++) ev.push({i:i,k:'act',s:F[i]+'() called'});
       ev.push({i:3,k:'hit',s:'throw new '+ex+'(...)',c:'e'});
       for(i=3;i>=0;i--){
         var c=cfg(i);
@@ -869,7 +869,7 @@ Dastur davom etmoqda</pre></div>
       var n=0; (function step(){
         if(n<ev.length){ var e=ev[n++]; cards[e.i].className='st-fr '+e.k; line(e.s,e.c); setTimeout(step,520); return; }
         runs++; if(g===ans) good++;
-        var izoh=(g===ans?':ik-ok: Your prediction is correct! ':':ik-xato: Your prediction is wrong. ')+'Caught by: <b>'+ans+'</b>. Hisob: '+good+' / '+runs+'.';
+        var izoh=(g===ans?':ik-ok: Your prediction is correct! ':':ik-xato: Your prediction is wrong. ')+'Caught by: <b>'+ans+'</b>. Account: '+good+' / '+runs+'.';
         if(ex==='MablagYetarliEmasException') izoh+=' <br>Note: this is a <b>checked</b> exception — every method that does not catch it must have <code>throws MablagYetarliEmasException</code> in its header, otherwise the program will not even compile.';
         res.innerHTML=izoh; busy=false;
         if(window.KG) window.KG.setScore('m08-st',Math.min(good,5),5,'The exception\'s journey (5 correct predictions)');
@@ -928,7 +928,7 @@ a = input()
 b = input()
 # try / except / finally bilan yozing
   </script>
-  <script type="application/json" class="testlar">[{"in":"17\n5","out":"Natija: 3\nHisob tugadi","nom":"oddiy holat"},{"in":"10\n0","out":"Xato: nolga bo'lib bo'lmaydi\nHisob tugadi","nom":"nolga bo‘lish"},{"in":"o'n\n2","out":"Xato: butun son kiriting\nHisob tugadi","nom":"son emas"},{"in":"-9\n2","out":"Natija: -5\nHisob tugadi","nom":"manfiy son"},{"in":"7\n2.5","out":"Xato: butun son kiriting\nHisob tugadi","nom":"kasr son"}]</script>
+  <script type="application/json" class="testlar">[{"in":"17\n5","out":"Natija: 3\nHisob tugadi","nom":"normal case"},{"in":"10\n0","out":"Xato: nolga bo'lib bo'lmaydi\nHisob tugadi","nom":"division by zero"},{"in":"o'n\n2","out":"Xato: butun son kiriting\nHisob tugadi","nom":"not a number"},{"in":"-9\n2","out":"Natija: -5\nHisob tugadi","nom":"negative number"},{"in":"7\n2.5","out":"Xato: butun son kiriting\nHisob tugadi","nom":"decimal number"}]</script>
   <script type="text/plain" class="yechim">
 a = input()
 b = input()
@@ -947,7 +947,7 @@ finally:
   [{"t":"Which lines are executed?","task":"<pre class=\"code\">try {\n    System.out.println(\"A\");\n    int x = 5 / 0;\n    System.out.println(\"B\");\n} catch (ArithmeticException e) {\n    System.out.println(\"C\");\n}\nSystem.out.println(\"D\");</pre>","predict":{"q":"What is printed to the console?","o":["A B C D","A C D","A C","C D"],"a":1},"result":"<code>A</code>, <code>C</code>, <code>D</code> (each on a new line)","why":"As soon as the exception is thrown, the rest of try (B) is skipped, catch runs, and then the program continues after try–catch."},
    {"t":"A new exception inside catch","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"1\");\n} catch (RuntimeException e) {\n    System.out.println(\"catch-1\");\n    throw new IllegalStateException(\"2\");\n} catch (Exception e) {\n    System.out.println(\"catch-2\");\n} finally {\n    System.out.println(\"finally\");\n}</pre>","predict":{"q":"What happens?","o":["catch-1, catch-2, finally","catch-1, finally, then IllegalStateException goes up","catch-1, catch-2","Compile error"],"a":1},"result":"<code>catch-1</code>, <code>finally</code>, then the exception propagates to the caller","why":"The catch blocks of one try catch only exceptions from the <b>try block</b>. An exception thrown inside catch does not fall into the neighbouring catch — finally runs and it goes up."},
    {"t":"Array bounds","task":"<pre class=\"code\">int[] hp = new int[3];\ntry {\n    hp[3] = 100;\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.println(e.getMessage());\n}</pre>","predict":{"q":"What does getMessage() return (Java 17)?","o":["Index 3 out of bounds for length 3","3","null","Array index out of range"],"a":0},"result":"<code>Index 3 out of bounds for length 3</code>","why":"The indexes of a 3-element array are 0, 1, 2. Since Java 11 the message shows the index and the length precisely."},
-   {"t":"return and finally","task":"<pre class=\"code\">static int test() {\n    try {\n        System.out.println(\"try\");\n        return 1;\n    } finally {\n        System.out.println(\"finally\");\n    }\n}\n// main:\nSystem.out.println(\"natija: \" + test());</pre>","predict":{"q":"Natija?","o":["try / natija: 1","try / finally / natija: 1","try / natija: 1 / finally","finally / try / natija: 1"],"a":1},"result":"<code>try</code>, <code>finally</code>, <code>natija: 1</code>","why":"The return value (1) is prepared, but finally runs before leaving the method. “natija: ” + test() — first test() runs completely, then the string is printed."}]
+   {"t":"return and finally","task":"<pre class=\"code\">static int test() {\n    try {\n        System.out.println(\"try\");\n        return 1;\n    } finally {\n        System.out.println(\"finally\");\n    }\n}\n// main:\nSystem.out.println(\"natija: \" + test());</pre>","predict":{"q":"Result?","o":["try / natija: 1","try / finally / natija: 1","try / natija: 1 / finally","finally / try / natija: 1"],"a":1},"result":"<code>try</code>, <code>finally</code>, <code>natija: 1</code>","why":"The return value (1) is prepared, but finally runs before leaving the method. “natija: ” + test() — first test() runs completely, then the string is printed."}]
   </script></div>
 </section>
 
@@ -1104,8 +1104,8 @@ finally:
     }
     function upd(){
       var n=0,g=0; for(var k in sol){ n++; if(sol[k]) g++; }
-      w.querySelector('.ce-cnt').textContent='Topildi: '+g+' / '+D.length;
-      if(n===D.length && window.KG) window.KG.setScore('m08-ce',g,D.length,'Kompilyator rolida');
+      w.querySelector('.ce-cnt').textContent='Found: '+g+' / '+D.length;
+      if(n===D.length && window.KG) window.KG.setScore('m08-ce',g,D.length,'In the role of the compiler');
     }
     w.querySelector('.ce-prev').addEventListener('click',function(){ i=(i+D.length-1)%D.length; draw(); });
     w.querySelector('.ce-next').addEventListener('click',function(){ i=(i+1)%D.length; draw(); });
@@ -1120,7 +1120,7 @@ finally:
     <tr><td><code>toString()</code></td><td>Full class name + message</td><td><code>java.lang.ArithmeticException: / by zero</code></td></tr>
     <tr><td><code>printStackTrace()</code></td><td>Prints the stack trace to the error stream (System.err)</td><td>Lines like “at Main.main(Main.java:9)”</td></tr>
     <tr><td><code>getCause()</code></td><td>The wrapped original exception, or null</td><td>The “Caused by:” part</td></tr>
-    <tr><td><code>getSuppressed()</code></td><td>Exceptions “suppressed” during close() in try-with-resources</td><td>massiv</td></tr>
+    <tr><td><code>getSuppressed()</code></td><td>Exceptions “suppressed” during close() in try-with-resources</td><td>array</td></tr>
   </tbody></table></div>
 
   <h3>Creating your own exception class</h3>
@@ -1219,7 +1219,7 @@ for _ in range(n):
     summa = int(input())
     # try / except bilan tola() ni chaqiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"80000\n3\n30000\n70000\n50000","out":"30000 so‘m to‘landi, qoldiq: 50000\nRad etildi: Mablag‘ yetarli emas, yana 20000 so‘m kerak\n50000 so‘m to‘landi, qoldiq: 0","nom":"Java misolidagi holat"},{"in":"1000\n2\n5000\n1000","out":"Rad etildi: Mablag‘ yetarli emas, yana 4000 so‘m kerak\n1000 so‘m to‘landi, qoldiq: 0","nom":"avval rad, keyin to‘lov"},{"in":"0\n1\n1","out":"Rad etildi: Mablag‘ yetarli emas, yana 1 so‘m kerak","nom":"bo‘sh hamyon"}]</script>
+  <script type="application/json" class="testlar">[{"in":"80000\n3\n30000\n70000\n50000","out":"30000 so‘m to‘landi, qoldiq: 50000\nRad etildi: Mablag‘ yetarli emas, yana 20000 so‘m kerak\n50000 so‘m to‘landi, qoldiq: 0","nom":"the case from the Java example"},{"in":"1000\n2\n5000\n1000","out":"Rad etildi: Mablag‘ yetarli emas, yana 4000 so‘m kerak\n1000 so‘m to‘landi, qoldiq: 0","nom":"rejected first, then paid"},{"in":"0\n1\n1","out":"Rad etildi: Mablag‘ yetarli emas, yana 1 so‘m kerak","nom":"empty wallet"}]</script>
   <script type="text/plain" class="yechim">
 class MablagYetarliEmas(Exception):
     def __init__(self, yetishmaydi):
@@ -1283,7 +1283,7 @@ except ManfiyYosh as e:
 finally:
     print("Qabul qilindi:", s)
   </script>
-  <script type="application/json" class="testlar">[{"in":"-5","out":"Yosh manfiy bo'lmaydi","nom":"manfiy"},{"in":"abc","out":"Yosh son bo'lishi kerak","nom":"son emas"},{"in":"19","out":"Qabul qilindi: 19","nom":"to‘g‘ri yosh"}]</script>
+  <script type="application/json" class="testlar">[{"in":"-5","out":"Yosh manfiy bo'lmaydi","nom":"negative"},{"in":"abc","out":"Yosh son bo'lishi kerak","nom":"not a number"},{"in":"19","out":"Qabul qilindi: 19","nom":"valid age"}]</script>
   <script type="text/plain" class="yechim">
 class ManfiyYosh(Exception):
     pass
@@ -1321,7 +1321,7 @@ else:
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"If an exception is thrown inside try, the remaining lines of try are executed too.","a":false,"e":"As soon as the exception is thrown, control passes to catch (or higher up)."},
-   {"s":"NullPointerException is an unchecked exception.","a":true,"e":"U RuntimeException vorisi; kompilyator uni ushlashni talab qilmaydi."},
+   {"s":"NullPointerException is an unchecked exception.","a":true,"e":"It is a subclass of RuntimeException; the compiler does not require you to catch it."},
    {"s":"Several catch blocks can be written for one try.","a":true,"e":"They are checked from top to bottom, and the first that matches runs."},
    {"s":"The finally block runs only when an exception occurs.","a":false,"e":"finally always runs — whether there is an exception or not."},
    {"s":"In Python you must declare in the method header which exceptions it throws.","a":false,"e":"Python has no concept of checked exceptions."},
@@ -1334,7 +1334,7 @@ else:
   <div class="w-quiz" data-title="Final test for Lecture 8"><script type="application/json">
   [{"q":"What is the common superclass of all exceptions and errors in Java?","o":["Throwable","Exception","Error","RuntimeException"],"a":0,"e":"Error and Exception branch off from Throwable."},
    {"q":"Which one is a checked exception?","o":["FileNotFoundException","ArithmeticException","NumberFormatException","ClassCastException"],"a":0,"e":"FileNotFoundException → IOException → Exception (not RuntimeException)."},
-   {"q":"Which exception does <code>Integer.parseInt(\"12a\")</code> throw?","o":["NumberFormatException","ArithmeticException","IllegalStateException","IOException"],"a":0,"e":"Xabari: For input string: \"12a\"."},
+   {"q":"Which exception does <code>Integer.parseInt(\"12a\")</code> throw?","o":["NumberFormatException","ArithmeticException","IllegalStateException","IOException"],"a":0,"e":"Its message: For input string: \"12a\"."},
    {"q":"What is the correct order of catch blocks?","o":["FileNotFoundException → IOException → Exception","Exception → IOException → FileNotFoundException","IOException → Exception → FileNotFoundException","The order does not matter"],"a":0,"e":"From specific to general. The reverse order gives a compilation error."},
    {"q":"What is written so that a method passes a checked exception to the caller without catching it itself?","o":["<code>throws TurNomi</code> in the header","In the cell <code>throw TurNomi</code>","<code>finally</code> block","<code>catch (TurNomi e) { }</code>"],"a":0,"e":"This is the “declare” part of the “catch or declare” rule."},
    {"q":"What happens when <code>try { return 1; } finally { System.out.print(\"F\"); }</code> is executed?","o":["F is printed, then the method returns 1","The method returns 1, F is not printed","F is not printed, compilation error","F is printed, the method returns 0"],"a":0,"e":"finally runs before the return."},
@@ -1603,7 +1603,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -674,8 +674,8 @@ code{color:var(--accent)}
    {"t":"Оборачивание исключений (exception chaining)","d":"Передача низкоуровневой ошибки как причины высокоуровневой: <code>throw new BuyurtmaException(\"...\", e)</code>; затем <code>getCause()</code>."},
    {"t":"Повторный выброс (rethrow)","d":"Частично обработать в catch (например, записать лог) и передать исключение дальше вверх: <code>throw e;</code>"},
    {"t":"Подавленное исключение (suppressed)","d":"Если в try-with-resources во время основной ошибки <code>close()</code> тоже даёт ошибку, вторая не теряется — она добавляется в массив <code>e.getSuppressed()</code>."},
-   {"t":"Multi-catch","d":"<code>catch (NumberFormatException | ArithmeticException e)</code> — один блок на несколько типов. Переменная <code>e</code> здесь неявно final."},
-   {"t":"Fail fast","d":"Принцип «падай быстро»: выбрасывать исключение сразу при обнаружении неверного состояния, не пряча ошибку вглубь."},
+   {"t":"Множественный catch (Multi-catch)","d":"<code>catch (NumberFormatException | ArithmeticException e)</code> — один блок на несколько типов. Переменная <code>e</code> здесь неявно final."},
+   {"t":"Быстрый отказ (Fail fast)","d":"Принцип «падай быстро»: выбрасывать исключение сразу при обнаружении неверного состояния, не пряча ошибку вглубь."},
    {"t":"raise … from (Python)","d":"Аналог cause из Java в Python: <code>raise BuyurtmaXatosi(\"...\") from e</code>; причина — в атрибуте <code>__cause__</code>."}
   ]
   </script></div>
@@ -972,7 +972,7 @@ Bostirilgan: yopishda xato</pre></div>
       ['NoSuchFileException','java.nio.file','C','FileSystemException → наследник IOException — checked.'],
       ['SQLException','java.sql','C','Ошибки базы данных — checked.'],
       ['InterruptedException','java.lang','C','Если поток прерван во время ожидания — checked (обязательно для Thread.sleep).'],
-      ['ClassNotFoundException','java.lang','C','Class.forName sinfni topmasa — checked (ReflectiveOperationException vorisi).'],
+      ['ClassNotFoundException','java.lang','C','Если Class.forName не находит класс — checked (наследник ReflectiveOperationException).'],
       ['ParseException','java.text','C','Когда старый SimpleDateFormat не может разобрать дату — checked.'],
       ['NullPointerException','java.lang','U','Вызов метода через null-ссылку — ошибка программиста, unchecked.'],
       ['ArithmeticException','java.lang','U','Деление целого на ноль — unchecked.'],
@@ -980,9 +980,9 @@ Bostirilgan: yopishda xato</pre></div>
       ['NumberFormatException','java.lang','U','IllegalArgumentException → RuntimeException — unchecked.'],
       ['IllegalStateException','java.lang','U','Объект в неверном состоянии — unchecked.'],
       ['ClassCastException','java.lang','U','Неверное приведение типа — unchecked.'],
-      ['UnsupportedOperationException','java.lang','U','Masalan, List.of(...).add() — unchecked.'],
+      ['UnsupportedOperationException','java.lang','U','Например, List.of(...).add() — unchecked.'],
       ['ConcurrentModificationException','java.util','U','Изменение коллекции во время for-each — unchecked.'],
-      ['InputMismatchException','java.util','U','Scanner.nextInt() son topmasa — NoSuchElementException → RuntimeException, unchecked.'],
+      ['InputMismatchException','java.util','U','Если Scanner.nextInt() не находит число — NoSuchElementException → RuntimeException, unchecked.'],
       ['DateTimeParseException','java.time.format','U','DateTimeException → RuntimeException: новый API java.time использует unchecked-исключения.'],
       ['UncheckedIOException','java.io','U','Видно из названия: RuntimeException, оборачивающий IOException (используется в stream).'],
       ['StackOverflowError','java.lang','E','Бесконечная рекурсия — стек переполнен. Семейство Error.'],
@@ -1021,10 +1021,10 @@ Bostirilgan: yopishda xato</pre></div>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Вложенный try","task":"<pre class=\"code\">try {\n    try {\n        throw new IllegalStateException(\"A\");\n    } finally {\n        System.out.print(\"1 \");\n    }\n} catch (RuntimeException e) {\n    System.out.print(\"2 \");\n} finally {\n    System.out.print(\"3\");\n}</pre>","predict":{"q":"Natija?","o":["1 2 3","2 1 3","1 3","2 3"],"a":0},"result":"<code>1 2 3</code>","why":"Во внутреннем try нет catch: выполняется внутренний finally (1), исключение попадает во внешний catch (2), затем внешний finally (3)."},
-   {"t":"Исключение в finally","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"birinchi\");\n} finally {\n    throw new RuntimeException(\"ikkinchi\");\n}\n// chaqiruvchida: catch (RuntimeException e) { print(e.getMessage()); }</pre>","predict":{"q":"Какое сообщение увидит вызывающий?","o":["birinchi","ikkinchi","ikkalasini","ни один из них"],"a":1},"result":"<code>второй</code>","why":"Новое исключение в finally полностью заменяет первое — «первое» теряется (даже не попадает в suppressed!). Поэтому в finally не следует выбрасывать исключения."},
-   {"t":"Multi-catch parametri","task":"<pre class=\"code\">try { ... }\ncatch (NumberFormatException | ArithmeticException e) {\n    e = new ArithmeticException(\"yangi\");\n}</pre>","predict":{"q":"Скомпилируется ли этот код?","o":["Ha","Нет — параметр multi-catch неявно final","Да, но с предупреждением","Нет — эти типы наследуют друг друга"],"a":1},"result":"<b>error: multi-catch parameter e may not be assigned</b>","why":"В multi-catch переменная <code>e</code> неявно <code>final</code>: присвоить ей значение нельзя."},
-   {"t":"getCause() zanjiri","task":"<pre class=\"code\">Exception a = new java.io.IOException(\"disk\");\nException b = new RuntimeException(\"xizmat\", a);\nException c = new Exception(\"ilova\", b);\nSystem.out.println(c.getCause().getCause().getMessage());</pre>","predict":{"q":"Natija?","o":["ilova","xizmat","disk","null"],"a":2},"result":"<code>disk</code>","why":"c → sababi b → sababi a. Ikki marta getCause() — eng pastki IOException."}]
+  [{"t":"Вложенный try","task":"<pre class=\"code\">try {\n    try {\n        throw new IllegalStateException(\"A\");\n    } finally {\n        System.out.print(\"1 \");\n    }\n} catch (RuntimeException e) {\n    System.out.print(\"2 \");\n} finally {\n    System.out.print(\"3\");\n}</pre>","predict":{"q":"Результат?","o":["1 2 3","2 1 3","1 3","2 3"],"a":0},"result":"<code>1 2 3</code>","why":"Во внутреннем try нет catch: выполняется внутренний finally (1), исключение попадает во внешний catch (2), затем внешний finally (3)."},
+   {"t":"Исключение в finally","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"birinchi\");\n} finally {\n    throw new RuntimeException(\"ikkinchi\");\n}\n// chaqiruvchida: catch (RuntimeException e) { print(e.getMessage()); }</pre>","predict":{"q":"Какое сообщение увидит вызывающий?","o":["birinchi","ikkinchi","оба","ни один из них"],"a":1},"result":"<code>второй</code>","why":"Новое исключение в finally полностью заменяет первое — «первое» теряется (даже не попадает в suppressed!). Поэтому в finally не следует выбрасывать исключения."},
+   {"t":"Параметр multi-catch","task":"<pre class=\"code\">try { ... }\ncatch (NumberFormatException | ArithmeticException e) {\n    e = new ArithmeticException(\"yangi\");\n}</pre>","predict":{"q":"Скомпилируется ли этот код?","o":["Ha","Нет — параметр multi-catch неявно final","Да, но с предупреждением","Нет — эти типы наследуют друг друга"],"a":1},"result":"<b>error: multi-catch parameter e may not be assigned</b>","why":"В multi-catch переменная <code>e</code> неявно <code>final</code>: присвоить ей значение нельзя."},
+   {"t":"Цепочка getCause()","task":"<pre class=\"code\">Exception a = new java.io.IOException(\"disk\");\nException b = new RuntimeException(\"xizmat\", a);\nException c = new Exception(\"ilova\", b);\nSystem.out.println(c.getCause().getCause().getMessage());</pre>","predict":{"q":"Результат?","o":["приложение","сервис","диск","null"],"a":2},"result":"<code>disk</code>","why":"c → причина b → причина a. Два вызова getCause() — самый нижний IOException."}]
   </script></div>
 </section>
 
@@ -1041,7 +1041,7 @@ while True:
     s = input()
     # try / except bilan yozing
   </script>
-  <script type="application/json" class="testlar">[{"in":"mart\n0\n13\n3","out":"Son emas: mart\n1 dan 12 gacha: 0\n1 dan 12 gacha: 13\nOy: 3","nom":"namuna"},{"in":"12","out":"Oy: 12","nom":"birinchi urinishda"},{"in":"\n-1\n1","out":"Son emas: \n1 dan 12 gacha: -1\nOy: 1","nom":"bo‘sh satr va manfiy"},{"in":"7.5\n7","out":"Son emas: 7.5\nOy: 7","nom":"kasr son"}]</script>
+  <script type="application/json" class="testlar">[{"in":"mart\n0\n13\n3","out":"Son emas: mart\n1 dan 12 gacha: 0\n1 dan 12 gacha: 13\nOy: 3","nom":"образец"},{"in":"12","out":"Oy: 12","nom":"с первой попытки"},{"in":"\n-1\n1","out":"Son emas: \n1 dan 12 gacha: -1\nOy: 1","nom":"пустая строка и отрицательное"},{"in":"7.5\n7","out":"Son emas: 7.5\nOy: 7","nom":"дробное число"}]</script>
   <script type="text/plain" class="yechim">
 class OraliqXatosi(Exception):
     pass
@@ -1071,7 +1071,7 @@ while True:
     # yozing
 print("Muvaffaqiyatli:", muvaffaqiyatli)
   </script>
-  <script type="application/json" class="testlar">[{"in":"qilich qalqon eliksir\n0\n2\n-1\nbir\n5\nstop","out":"qilich\neliksir\nBunday joy yo‘q: -1\nIndeks son bo‘lishi kerak\nBunday joy yo‘q: 5\nMuvaffaqiyatli: 2","nom":"namuna"},{"in":"kamon\n0\n0\n1\nstop","out":"kamon\nkamon\nBunday joy yo‘q: 1\nMuvaffaqiyatli: 2","nom":"bitta buyum"},{"in":"a b\nstop","out":"Muvaffaqiyatli: 0","nom":"so‘rovsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"qilich qalqon eliksir\n0\n2\n-1\nbir\n5\nstop","out":"qilich\neliksir\nBunday joy yo‘q: -1\nIndeks son bo‘lishi kerak\nBunday joy yo‘q: 5\nMuvaffaqiyatli: 2","nom":"образец"},{"in":"kamon\n0\n0\n1\nstop","out":"kamon\nkamon\nBunday joy yo‘q: 1\nMuvaffaqiyatli: 2","nom":"один предмет"},{"in":"a b\nstop","out":"Muvaffaqiyatli: 0","nom":"без запросов"}]</script>
   <script type="text/plain" class="yechim">
 inventar = input().split()
 muvaffaqiyatli = 0
@@ -1109,7 +1109,7 @@ oltin = int(input())
 while (nom := input()) != "stop":
     pass   # sotib_ol ni chaqiring va istisnolarni ushlang
   </script>
-  <script type="application/json" class="testlar">[{"in":"200\neliksir\nqalqon\nqalqon\nqilich\nqilich\nsehr\nstop","out":"+ eliksir (qoldiq: 180)\n+ qalqon (qoldiq: 120)\n[ombor] qalqon tugagan\n+ qilich (qoldiq: 30)\n[oltin] qilich uchun yana 60 kerak\n[do‘kon] sehr sotilmaydi","nom":"namuna"},{"in":"1000\nqilich\nqilich\nqilich\nstop","out":"+ qilich (qoldiq: 910)\n+ qilich (qoldiq: 820)\n[ombor] qilich tugagan","nom":"ombor tugaydi"},{"in":"10\neliksir\nstop","out":"[oltin] eliksir uchun yana 10 kerak","nom":"kambag‘al qahramon"}]</script>
+  <script type="application/json" class="testlar">[{"in":"200\neliksir\nqalqon\nqalqon\nqilich\nqilich\nsehr\nstop","out":"+ eliksir (qoldiq: 180)\n+ qalqon (qoldiq: 120)\n[ombor] qalqon tugagan\n+ qilich (qoldiq: 30)\n[oltin] qilich uchun yana 60 kerak\n[do‘kon] sehr sotilmaydi","nom":"образец"},{"in":"1000\nqilich\nqilich\nqilich\nstop","out":"+ qilich (qoldiq: 910)\n+ qilich (qoldiq: 820)\n[ombor] qilich tugagan","nom":"склад заканчивается"},{"in":"10\neliksir\nstop","out":"[oltin] eliksir uchun yana 10 kerak","nom":"kambag‘al qahramon"}]</script>
   <script type="text/plain" class="yechim">
 class DokonXatosi(Exception):
     pass
@@ -1159,7 +1159,7 @@ def parse(satr):
 while (s := input()) != "stop":
     pass
   </script>
-  <script type="application/json" class="testlar">[{"in":"hp=100\nmana:50\ntezlik=tez\ndaraja=7\nstop","out":"hp -> 100\nXato: mana:50 (sababi: ValueError)\nXato: tezlik=tez (sababi: ValueError)\ndaraja -> 7","nom":"namuna"},{"in":"a=1=2\nb=-3\nstop","out":"Xato: a=1=2 (sababi: ValueError)\nb -> -3","nom":"ikki «=» belgisi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"hp=100\nmana:50\ntezlik=tez\ndaraja=7\nstop","out":"hp -> 100\nXato: mana:50 (sababi: ValueError)\nXato: tezlik=tez (sababi: ValueError)\ndaraja -> 7","nom":"образец"},{"in":"a=1=2\nb=-3\nstop","out":"Xato: a=1=2 (sababi: ValueError)\nb -> -3","nom":"два знака «=»"}]</script>
   <script type="text/plain" class="yechim">
 class SozlamaXatosi(Exception):
     pass
@@ -1188,7 +1188,7 @@ while (s := input()) != "stop":
     print(">", s)
     # try / except / finally
   </script>
-  <script type="application/json" class="testlar">[{"in":"1000\nolish 300\nqoyish -5\nolish 2000\ntransfer 1\nqoyish abc\nqoyish 50\nstop","out":"> olish 300\nBalans: 700\n  jurnal yopildi\n> qoyish -5\nRad: summa musbat bo‘lsin\n  jurnal yopildi\n> olish 2000\nRad: mablag‘ yetarli emas\n  jurnal yopildi\n> transfer 1\nRad: noma’lum buyruq\n  jurnal yopildi\n> qoyish abc\nRad: summa noto‘g‘ri\n  jurnal yopildi\n> qoyish 50\nBalans: 750\n  jurnal yopildi","nom":"namuna"},{"in":"0\nolish 0\nstop","out":"> olish 0\nRad: summa musbat bo‘lsin\n  jurnal yopildi","nom":"nol summa"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1000\nolish 300\nqoyish -5\nolish 2000\ntransfer 1\nqoyish abc\nqoyish 50\nstop","out":"> olish 300\nBalans: 700\n  jurnal yopildi\n> qoyish -5\nRad: summa musbat bo‘lsin\n  jurnal yopildi\n> olish 2000\nRad: mablag‘ yetarli emas\n  jurnal yopildi\n> transfer 1\nRad: noma’lum buyruq\n  jurnal yopildi\n> qoyish abc\nRad: summa noto‘g‘ri\n  jurnal yopildi\n> qoyish 50\nBalans: 750\n  jurnal yopildi","nom":"образец"},{"in":"0\nolish 0\nstop","out":"> olish 0\nRad: summa musbat bo‘lsin\n  jurnal yopildi","nom":"нулевая сумма"}]</script>
   <script type="text/plain" class="yechim">
 class Rad(Exception):
     pass
@@ -1237,7 +1237,7 @@ def yubor():
 yubor()
 yubor()
   </script>
-  <script type="application/json" class="testlar">[{"in":"xato\nok\nxato\nxato\nxato\nstop","out":"urinish 1: xato\nurinish 2: ok\nYuborildi\nurinish 1: xato\nurinish 2: xato\nurinish 3: xato\nYuborilmadi: 3 urinish tugadi","nom":"namuna"},{"in":"ok\nok\nstop","out":"urinish 1: ok\nYuborildi\nurinish 1: ok\nYuborildi","nom":"hammasi ok"},{"in":"xato\nxato\nok\nok\nstop","out":"urinish 1: xato\nurinish 2: xato\nurinish 3: ok\nYuborildi\nurinish 1: ok\nYuborildi","nom":"uchinchi urinishda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"xato\nok\nxato\nxato\nxato\nstop","out":"urinish 1: xato\nurinish 2: ok\nYuborildi\nurinish 1: xato\nurinish 2: xato\nurinish 3: xato\nYuborilmadi: 3 urinish tugadi","nom":"образец"},{"in":"ok\nok\nstop","out":"urinish 1: ok\nYuborildi\nurinish 1: ok\nYuborildi","nom":"всё ok"},{"in":"xato\nxato\nok\nok\nstop","out":"urinish 1: xato\nurinish 2: xato\nurinish 3: ok\nYuborildi\nurinish 1: ok\nYuborildi","nom":"с третьей попытки"}]</script>
   <script type="text/plain" class="yechim">
 class ServerXatosi(Exception):
     pass
@@ -1295,7 +1295,7 @@ try:
 except HisobXatosi as e:
     print(f"Hisob xatosi: {e} (sababi: {type(e.__cause__).__name__})")
   </script>
-  <script type="application/json" class="testlar">[{"in":"100 abc 300","out":"Hisob xatosi: son emas (sababi: ValueError)","nom":"son emas"},{"in":"","out":"Hisob xatosi: bo‘sh ro‘yxat (sababi: ZeroDivisionError)","nom":"bo‘sh ro‘yxat"},{"in":"10 20 33","out":"O‘rtacha: 21","nom":"to‘g‘ri"}]</script>
+  <script type="application/json" class="testlar">[{"in":"100 abc 300","out":"Hisob xatosi: son emas (sababi: ValueError)","nom":"не число"},{"in":"","out":"Hisob xatosi: bo‘sh ro‘yxat (sababi: ZeroDivisionError)","nom":"пустой список"},{"in":"10 20 33","out":"O‘rtacha: 21","nom":"верно"}]</script>
   <script type="text/plain" class="yechim">
 class HisobXatosi(Exception):
     pass
@@ -1339,7 +1339,7 @@ sanoq = {}
 while (s := input()) != "stop":
     pass
     </script>
-    <script type="application/json" class="testlar">[{"in":"8600 9860 150000\n9860 5614 300000\n8600 1111 100\n5614 8600 10\n8600 9860 25k\n8600 9860 -5\n9860 9860 100\n8600 5614 250000\n8600 5614\nstop","out":"OK: 8600 -> 9860 150000\nXATO [LimitOshdi]: 300000 > 200000\nXATO [HisobTopilmadi]: 1111\nXATO [MablagYetarliEmas]: 5614 da 0 so‘m\nXATO [NotogriSumma]: 25k\nXATO [NotogriSumma]: -5\nXATO [NotogriSumma]: o‘ziga o‘tkazish\nXATO [LimitOshdi]: 250000 > 200000\nXATO [OtkazmaXatosi]: format: 8600 5614\nMuvaffaqiyatli: 1, xatolar: 8\n  HisobTopilmadi: 1\n  LimitOshdi: 2\n  MablagYetarliEmas: 1\n  NotogriSumma: 3\n  OtkazmaXatosi: 1","nom":"barcha xatolar"},{"in":"9860 5614 120000\n9860 8600 1\nstop","out":"OK: 9860 -> 5614 120000\nXATO [MablagYetarliEmas]: 9860 da 0 so‘m\nMuvaffaqiyatli: 1, xatolar: 1\n  MablagYetarliEmas: 1","nom":"balans kamayadi"},{"in":"stop","out":"Muvaffaqiyatli: 0, xatolar: 0","nom":"bo‘sh"}]</script>
+    <script type="application/json" class="testlar">[{"in":"8600 9860 150000\n9860 5614 300000\n8600 1111 100\n5614 8600 10\n8600 9860 25k\n8600 9860 -5\n9860 9860 100\n8600 5614 250000\n8600 5614\nstop","out":"OK: 8600 -> 9860 150000\nXATO [LimitOshdi]: 300000 > 200000\nXATO [HisobTopilmadi]: 1111\nXATO [MablagYetarliEmas]: 5614 da 0 so‘m\nXATO [NotogriSumma]: 25k\nXATO [NotogriSumma]: -5\nXATO [NotogriSumma]: o‘ziga o‘tkazish\nXATO [LimitOshdi]: 250000 > 200000\nXATO [OtkazmaXatosi]: format: 8600 5614\nMuvaffaqiyatli: 1, xatolar: 8\n  HisobTopilmadi: 1\n  LimitOshdi: 2\n  MablagYetarliEmas: 1\n  NotogriSumma: 3\n  OtkazmaXatosi: 1","nom":"все ошибки"},{"in":"9860 5614 120000\n9860 8600 1\nstop","out":"OK: 9860 -> 5614 120000\nXATO [MablagYetarliEmas]: 9860 da 0 so‘m\nMuvaffaqiyatli: 1, xatolar: 1\n  MablagYetarliEmas: 1","nom":"баланс уменьшается"},{"in":"stop","out":"Muvaffaqiyatli: 0, xatolar: 0","nom":"пусто"}]</script>
     <script type="text/plain" class="yechim">
 class OtkazmaXatosi(Exception):
     pass
@@ -1438,7 +1438,7 @@ for nom in sorted(sanoq):
    "Общежитие: заселение (XonaToliq, TalabaRoyxatdaYoq, ToLovQarzi); ресурс — «KalitlarJurnali».",
    "Такси: заказ (HaydovchiYoq, MasofaJudaUzoq, KartaRadEtildi); ресурс — «GPSUlanish».",
    "Магазин Uzum: корзина (OmbordaYoq, PromokodEskirgan, MinimalSumma); ресурс — «ToLovShlyuzi».",
-   "Sport zali: abonement (MuddatTugagan, ZalToliq, YoshYetmaydi); resurs — «TurniketUlanishi».",
+   "Спортзал: абонемент (MuddatTugagan, ZalToliq, YoshYetmaydi); ресурс — «TurniketUlanishi».",
    "Электронная очередь: запись на приём (VaqtBand, HujjatYetishmaydi, NotogriJShShIR); ресурс — «NavbatServeri».",
    "Банковский кредит: заявка (DaromadYetarliEmas, KreditTarixiYomon, SummaLimitdan); ресурс — «SkoringXizmati»."]
   </script></div>
@@ -1660,7 +1660,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

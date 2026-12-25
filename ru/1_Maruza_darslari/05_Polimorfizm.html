@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/05_Polimorfizm.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "oyd", "title": "Polimorfizm", "lead": "Кнопка «Поделиться» в вашем телефоне одна, но Telegram, Instagram или Bluetooth выполняют её по-разному. Так и в программе: один вызов — <code>q.hujum()</code> — у воина оборачивается мечом, а у волшебника огнём. На этом занятии вы познакомитесь с двумя видами <b>полиморфизма</b> — времени компиляции (overloading) и времени выполнения (overriding) — и с тем, как JVM выбирает метод (<b>dynamic binding</b>).", "duration": "2 академических часа (80 минут)", "goals": ["объяснить на примерах понятие полиморфизма и его виды compile-time и run-time", "перегружать методы в Java и заранее говорить, какой вариант выберет компилятор", "различать тип ссылки (reference type) и тип объекта (object type)", "объяснить, как работают виртуальный метод, статическое и динамическое связывание (binding) и что не связывается динамически", "сравнить, как выражается полиморфизм в Java, C# и Python (virtual/override, duck typing)", "писать полиморфный код и заменять цепочки if вызовом метода"], "plan": ["Изучаются понятия полиморфизма времени компиляции и времени выполнения", "Объясняется принцип работы виртуальных методов и dynamic binding"], "file": "05_Polimorfizm.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "oyd", "title": "Полиморфизм", "lead": "Кнопка «Поделиться» в вашем телефоне одна, но Telegram, Instagram или Bluetooth выполняют её по-разному. Так и в программе: один вызов — <code>q.hujum()</code> — у воина оборачивается мечом, а у волшебника огнём. На этом занятии вы познакомитесь с двумя видами <b>полиморфизма</b> — времени компиляции (overloading) и времени выполнения (overriding) — и с тем, как JVM выбирает метод (<b>dynamic binding</b>).", "duration": "2 академических часа (80 минут)", "goals": ["объяснить на примерах понятие полиморфизма и его виды compile-time и run-time", "перегружать методы в Java и заранее говорить, какой вариант выберет компилятор", "различать тип ссылки (reference type) и тип объекта (object type)", "объяснить, как работают виртуальный метод, статическое и динамическое связывание (binding) и что не связывается динамически", "сравнить, как выражается полиморфизм в Java, C# и Python (virtual/override, duck typing)", "писать полиморфный код и заменять цепочки if вызовом метода"], "plan": ["Изучаются понятия полиморфизма времени компиляции и времени выполнения", "Объясняется принцип работы виртуальных методов и dynamic binding"], "file": "05_Polimorfizm.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>Объектно-ориентированные языки программирования</span></a>
@@ -670,15 +670,15 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами дать определение термину, затем нажмите на карточку.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Polimorfizm (polymorphism)","d":"По-гречески «многоформенность»: возможность вызывать разное поведение через одно имя или интерфейс."},
-   {"t":"Compile-time polimorfizm","d":"Статический полиморфизм: какой метод вызвать, определяется при компиляции. Основной вид — overloading."},
-   {"t":"Run-time polimorfizm","d":"Динамический полиморфизм: какой метод сработает, определяется во время выполнения по фактическому типу объекта. Основа — overriding."},
+   {"t":"Полиморфизм (polymorphism)","d":"По-гречески «многоформенность»: возможность вызывать разное поведение через одно имя или интерфейс."},
+   {"t":"Полиморфизм времени компиляции","d":"Статический полиморфизм: какой метод вызвать, определяется при компиляции. Основной вид — overloading."},
+   {"t":"Полиморфизм времени выполнения","d":"Динамический полиморфизм: какой метод сработает, определяется во время выполнения по фактическому типу объекта. Основа — overriding."},
    {"t":"Перегрузка (overloading)","d":"Методы одного класса с одинаковым именем, но разными списками параметров (число, типы, порядок)."},
-   {"t":"Signatura (signature)","d":"Имя метода + список типов параметров. Возвращаемый тип в сигнатуру не входит."},
+   {"t":"Сигнатура (signature)","d":"Имя метода + список типов параметров. Возвращаемый тип в сигнатуру не входит."},
    {"t":"Ссылочный тип (reference type)","d":"Тип, объявленный у переменной: в <code>Qahramon q</code> это Qahramon. По нему проверяет компилятор."},
    {"t":"Тип объекта (runtime type)","d":"Фактический тип, созданный через new: у <code>new Sehrgar()</code> это Sehrgar. По нему JVM выбирает метод."},
-   {"t":"Upcasting","d":"Присваивание объекта подкласса ссылке типа суперкласса: <code>Qahramon q = new Sehrgar();</code> Автоматически и безопасно."},
-   {"t":"Virtual metod","d":"Метод, который можно переопределить в подклассе и который выбирается во время выполнения по типу объекта. В Java почти все методы виртуальные."},
+   {"t":"Восходящее приведение (Upcasting)","d":"Присваивание объекта подкласса ссылке типа суперкласса: <code>Qahramon q = new Sehrgar();</code> Автоматически и безопасно."},
+   {"t":"Виртуальный метод","d":"Метод, который можно переопределить в подклассе и который выбирается во время выполнения по типу объекта. В Java почти все методы виртуальные."},
    {"t":"Dynamic binding (отложенное связывание)","d":"Связывание вызова метода с конкретной реализацией во время выполнения программы (late binding)."}
   ]
   </script></div>
@@ -803,7 +803,7 @@ varargs: 0 ta</pre></div>
       var r=R[t];
       bt.forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); });
       ms.forEach(function(m){ var k=m.getAttribute('data-m'); m.className='m05-m '+(k===r.yut?'yut':(r.mos.indexOf(k)>=0?'mos':'yoq')); });
-      out.textContent=(r.yut?':ik-ok: Tanlandi — ':':ik-xato: ')+r.b+'\nKonsol: '+r.o+'\n'+r.i;
+      out.textContent=(r.yut?':ik-ok: Выбрано — ':':ik-xato: ')+r.b+'\nKonsol: '+r.o+'\n'+r.i;
     }
     bt.forEach(function(b){ b.addEventListener('click',function(){ tanla(b.getAttribute('data-t')); }); });
     tanla('int');
@@ -913,7 +913,7 @@ Arslon: oddiy zarba</pre></div>
   <p>Строка <code>q.hujum()</code> внутри цикла <b>не меняется даже при добавлении нового типа героя</b>. Если завтра вы добавите <code>Ajdarho extends Qahramon</code>, цикл тоже правильно его «поймёт». Именно в этом практическая польза полиморфизма: <b>вызов метода вместо цепочек if</b>.</p>
 
   <p>В Python не нужен даже общий родительский класс — это <b>duck typing</b> («если ходит как утка и крякает как утка, значит, это утка»). В Java в массив <code>Qahramon[]</code> нельзя поместить объект, не являющийся Qahramon (ошибка компиляции), а в Python подойдёт <b>любой</b> объект, у которого есть метод <code>hujum()</code>:</p>
-  <div class="w-py" id="py-2" data-title="Polimorfik jamoa + duck typing" data-desc="Класс Ajdarho не наследуется от Qahramon, но всё равно работает в цикле. Попробуйте убрать у него метод hujum() — какая появится ошибка?">
+  <div class="w-py" id="py-2" data-title="Полиморфная команда + duck typing" data-desc="Класс Ajdarho не наследуется от Qahramon, но всё равно работает в цикле. Попробуйте убрать у него метод hujum() — какая появится ошибка?">
   <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism):
@@ -944,7 +944,7 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
   </script></div>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 5.1"><script type="application/json">
-  [{"s":"Overloading — bu run-time polimorfizm.","a":false,"e":"Вариант перегрузки выбирает компилятор — полиморфизм времени компиляции (статический)."},
+  [{"s":"Overloading — это полиморфизм времени выполнения.","a":false,"e":"Вариант перегрузки выбирает компилятор — полиморфизм времени компиляции (статический)."},
    {"s":"Два метода, отличающиеся только возвращаемым типом, считаются overload.","a":false,"e":"Возвращаемый тип не входит в сигнатуру — это ошибка компиляции."},
    {"s":"<code>Qahramon q = new Sehrgar(\"B\");</code> — правильная запись (upcasting).","a":true,"e":"Sehrgar — это Qahramon, поэтому объект подкласса можно присвоить ссылке типа суперкласса."},
    {"s":"Два <code>def</code> с одним именем в Python образуют overloading.","a":false,"e":"Второй def перезаписывает первый. В Python используют значения по умолчанию, *args или singledispatch."},
@@ -1005,7 +1005,7 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
   (function(){
     var w=document.getElementById('m05-dd'); if(!w) return;
     var OTA={Object:null,Qahramon:"Object",Jangchi:"Qahramon",Sehrgar:"Qahramon",Kamonchi:"Qahramon",Paladin:"Jangchi"};
-    var M={Object:{toString:"Qahramon@1b6d3586 (sinf nomi + xesh)"},
+    var M={Object:{toString:"Qahramon@1b6d3586 (имя класса + хеш)"},
       Qahramon:{hujum:"«oddiy zarba»",yurish:"«oldinga yurdi»",toString:"«Qahramon(ism)»",salom:"«Men qahramonman»"},
       Jangchi:{hujum:"«qilich zarbasi»"},
       Sehrgar:{hujum:"«olov shari»",olovSochish:"«olov sochdi, mana −20»"},
@@ -1023,7 +1023,7 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
       belgi();
       var R=sR.value,O=sO.value,m=sM.value, mn=(m==='salom'?'salom()':m+'()');
       var satr=[R+' q = new '+O+'(); q.'+mn+';',''];
-      satr.push(':ik-kod: 1) Kompilyator (havola turi = '+R+'):');
+      satr.push(':ik-kod: 1) Компилятор (тип ссылки = '+R+'):');
       if(zanjir(O).indexOf(R)<0){
         satr.push('   ✕ '+O+' — '+R+' — не подходит. error: incompatible types: '+O+' cannot be converted to '+R);
         log.textContent=satr.join('\n'); return;
@@ -1045,7 +1045,7 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
           log.textContent=satr.join('\n'); });
         return;
       }
-      satr.push('',':ik-ijro: 2) JVM (obyekt turi = '+O+'): ищет снизу вверх');
+      satr.push('',':ik-ijro: 2) JVM (тип объекта = '+O+'): ищет снизу вверх');
       log.textContent=satr.join('\n');
       var oz=zanjir(O), t=0;
       oz.some(function(k,i){
@@ -1164,10 +1164,10 @@ Bola maydoni</pre></div>
 <div class="term"><div class="tbar"><i></i><i></i><i></i><span>dotnet run — результат</span></div><pre>Bola.A
 Ota.B</pre></div>
   <div class="table-wrap"><div class="cap">Таблица 5.3. Динамическое связывание — по языкам</div>
-  <table><thead><tr><th></th><th>Java</th><th>С#</th><th>С++</th><th>Python</th></tr></thead><tbody>
+  <table><thead><tr><th></th><th>Java</th><th>C#</th><th>C++</th><th>Python</th></tr></thead><tbody>
     <tr><td>Методы по умолчанию</td><td>virtual</td><td>не виртуальные</td><td>не виртуальные</td><td>всегда динамические</td></tr>
     <tr><td>Как сделать динамическим</td><td>— (отключить: <code>final</code>)</td><td><code>virtual</code> + <code>override</code></td><td><code>virtual</code> (+ <code>override</code>, C++11)</td><td>—</td></tr>
-    <tr><td>Когда проверяется</td><td>при компиляции (тип ссылки)</td><td>kompilyatsiyada</td><td>kompilyatsiyada</td><td>только во время выполнения</td></tr>
+    <tr><td>Когда проверяется</td><td>при компиляции (тип ссылки)</td><td>при компиляции</td><td>при компиляции</td><td>только во время выполнения</td></tr>
     <tr><td>Если метода нет</td><td>ошибка компиляции</td><td>ошибка компиляции</td><td>ошибка компиляции</td><td><code>AttributeError</code> во время выполнения</td></tr>
   </tbody></table></div>
 
@@ -1203,10 +1203,10 @@ print("Haqiqiy Python bilan bir xilmi?", qidir(p, "hujum") == p.hujum())
   </script></div>
 
   <div class="w-trials" data-title="Java: компилятор или JVM?"><script type="application/json">
-  [{"t":"Ограничение ссылочного типа","task":"<pre class=\"code\">Qahramon q = new Sehrgar(\"Barchinoy\");\nq.olovSochish();</pre>","predict":{"q":"Что произойдёт?","o":["Ошибка компиляции: cannot find symbol","Barchinoy olov sochdi","Ish vaqtida ClassCastException","Ничего не выводится"],"a":0},"result":"<b>error: cannot find symbol</b> — symbol: method olovSochish()","why":"Компилятор знает только члены типа ссылки (Qahramon). То, что объект — Sehrgar, его не интересует.","more":"Yechim: <code>if (q instanceof Sehrgar s) s.olovSochish();</code>"},
+  [{"t":"Ограничение ссылочного типа","task":"<pre class=\"code\">Qahramon q = new Sehrgar(\"Barchinoy\");\nq.olovSochish();</pre>","predict":{"q":"Что произойдёт?","o":["Ошибка компиляции: cannot find symbol","Barchinoy olov sochdi","Во время выполнения ClassCastException","Ничего не выводится"],"a":0},"result":"<b>error: cannot find symbol</b> — symbol: method olovSochish()","why":"Компилятор знает только члены типа ссылки (Qahramon). То, что объект — Sehrgar, его не интересует.","more":"Yechim: <code>if (q instanceof Sehrgar s) s.olovSochish();</code>"},
    {"t":"Переопределённый метод, вызванный из конструктора","task":"<pre class=\"code\">class A {\n  A() { System.out.println(kim()); }\n  String kim() { return \"A\"; }\n}\nclass B extends A {\n  String nom = \"B\";\n  @Override String kim() { return nom; }\n}\n// main:\nnew B();</pre>","predict":{"q":"Что выведет?","o":["null","A","B","Ошибка компиляции"],"a":0},"result":"<code>null</code>","why":"Когда работает конструктор A, объект уже является B — динамическое связывание вызывает B.kim(). Но поля B ещё не инициализированы (сначала работает конструктор A), nom = null.","more":"Поэтому не рекомендуется вызывать переопределяемые методы внутри конструктора."},
    {"t":"Overload + override вместе","task":"<pre class=\"code\">class A { String f(Object o) { return \"A.Object\"; } }\nclass B extends A {\n  String f(String s) { return \"B.String\"; }\n}\n// main:\nA x = new B();\nSystem.out.println(x.f(\"salom\"));</pre>","predict":{"q":"Что выведет?","o":["A.Object","B.String","Ошибка компиляции","null"],"a":0},"result":"<code>A.Object</code>","why":"Компилятор ищет в типе ссылки A: там только f(Object) — он и выбирается. B.f(String) — не override (тип параметра другой), поэтому ячейка f(Object) в vtable не изменилась.","more":"Overload — при компиляции по типу ссылки, override — во время выполнения по типу объекта."},
-   {"t":"Static metod","task":"<pre class=\"code\">class A { static String s() { return \"A\"; } }\nclass B extends A { static String s() { return \"B\"; } }\n// main:\nA x = new B();\nSystem.out.println(x.s());</pre>","predict":{"q":"Natija?","o":["A","B","Ошибка компиляции","null"],"a":0},"result":"<code>A</code>","why":"Static-методы не виртуальные: x.s() на самом деле компилируется как A.s() (тип ссылки A).","more":"Всегда вызывайте static-метод через имя класса: <code>A.s()</code>."}]
+   {"t":"Статический метод","task":"<pre class=\"code\">class A { static String s() { return \"A\"; } }\nclass B extends A { static String s() { return \"B\"; } }\n// main:\nA x = new B();\nSystem.out.println(x.s());</pre>","predict":{"q":"Результат?","o":["A","B","Ошибка компиляции","null"],"a":0},"result":"<code>A</code>","why":"Static-методы не виртуальные: x.s() на самом деле компилируется как A.s() (тип ссылки A).","more":"Всегда вызывайте static-метод через имя класса: <code>A.s()</code>."}]
   </script></div>
 
   <div class="boss">
@@ -1229,7 +1229,7 @@ for _ in range(n):
     k = turlar[tur]()
     print(f"{k.nom}: {k.vaqt(int(km))} daqiqa")
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\npiyoda 5\nvelo 5\navto 5","out":"Piyoda kuryer: 20 daqiqa\nVelokuryer: 15 daqiqa\nAvtokuryer: 20 daqiqa","nom":"har xil tur, 5 km"},{"in":"2\navto 12\nvelo 2","out":"Avtokuryer: 34 daqiqa\nVelokuryer: 6 daqiqa"},{"in":"1\npiyoda 1","out":"Piyoda kuryer: 4 daqiqa"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\npiyoda 5\nvelo 5\navto 5","out":"Piyoda kuryer: 20 daqiqa\nVelokuryer: 15 daqiqa\nAvtokuryer: 20 daqiqa","nom":"разные типы, 5 км"},{"in":"2\navto 12\nvelo 2","out":"Avtokuryer: 34 daqiqa\nVelokuryer: 6 daqiqa"},{"in":"1\npiyoda 1","out":"Piyoda kuryer: 4 daqiqa"}]</script>
     <script type="text/plain" class="yechim">
 class Kuryer:
     nom = "Piyoda kuryer"
@@ -1336,7 +1336,7 @@ for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
     <div><span class="e">:ik-musiqa:</span><b>Медиаплеер</b><code>fayl.ijro()</code>: MP3, FLAC, MP4 — кодеки разные, кнопка одна.</div>
   </div>
   <div class="w-match" data-title="Понятие и пример"><script type="application/json">
-  [["Overloading","yuza(int) и yuza(int, int)"],["Overriding","Sehrgar.hujum() переопределяет Qahramon.hujum()"],["Upcasting","Qahramon q = new Sehrgar();"],["Downcasting","Sehrgar s = (Sehrgar) q;"],["Duck typing","Подходит любой объект, у которого есть hujum() (Python)"],["Static binding","static-метод выбирается по типу ссылки"]]
+  [["Overloading","yuza(int) и yuza(int, int)"],["Overriding","Sehrgar.hujum() переопределяет Qahramon.hujum()"],["Восходящее приведение (Upcasting)","Qahramon q = new Sehrgar();"],["Downcasting","Sehrgar s = (Sehrgar) q;"],["Утиная типизация (Duck typing)","Подходит любой объект, у которого есть hujum() (Python)"],["Static binding","static-метод выбирается по типу ссылки"]]
   </script></div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
   [{"s":"В Java поля работают полиморфно так же, как методы.","a":false,"e":"Поля выбираются по типу ссылки (field hiding)."},
@@ -1354,10 +1354,10 @@ for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
    {"q":"Какая пара — правильная перегрузка?","o":["int f(int a) и int f(double a)","int f(int a) и double f(int a)","int f(int a) и int f(int b)","void f() и int f()"],"a":0,"e":"Различается тип параметра. В остальных сигнатура одинакова."},
    {"q":"Есть <code>static void p(long x)</code> и <code>static void p(Integer x)</code>. Что вызовет <code>p(5)</code>?","o":["p(long)","p(Integer)","Ошибка компиляции","Выбирается во время выполнения"],"a":0,"e":"Расширение (1-й этап) приоритетнее boxing (2-й этап)."},
    {"q":"<code>Qahramon q = new Jangchi();</code> Какой здесь тип ссылки?","o":["Qahramon","Jangchi","Object","Определить невозможно"],"a":0,"e":"Тип ссылки — объявленный тип; тип объекта — Jangchi."},
-   {"q":"Какой член в Java связывается динамически?","o":["Переопределённый метод экземпляра","static metod","Поле","private metod"],"a":0,"e":"Виртуальными являются только методы экземпляра."},
+   {"q":"Какой член в Java связывается динамически?","o":["Переопределённый метод экземпляра","static-метод","Поле","private метод"],"a":0,"e":"Виртуальными являются только методы экземпляра."},
    {"q":"<code>Qahramon q = new Sehrgar(); q.olovSochish();</code> (olovSochish есть только в Sehrgar) — каков результат?","o":["Ошибка компиляции","Выполняется Sehrgar.olovSochish()","ClassCastException","NullPointerException"],"a":0,"e":"Компилятор не находит такого метода в типе ссылки Qahramon."},
-   {"q":"Что даст <code>Sehrgar s = (Sehrgar) new Jangchi(\"A\");</code>?","o":["Ошибка компиляции: incompatible types","ClassCastException ish vaqtida","Muvaffaqiyatli cast","null"],"a":0,"e":"Jangchi и Sehrgar — классы-«братья»: выражение типа Jangchi никогда не может быть Sehrgar, и компилятор это сразу видит. А ClassCastException возникает, когда ссылка имеет тип родителя (Qahramon q = …; (Sehrgar) q)."},
-   {"q":"Что нужно, чтобы метод в C# связывался динамически?","o":["Otada virtual, vorisda override","Только new в наследнике","Только @Override","Ничего — это по умолчанию"],"a":0,"e":"В C# методы по умолчанию не виртуальные."},
+   {"q":"Что даст <code>Sehrgar s = (Sehrgar) new Jangchi(\"A\");</code>?","o":["Ошибка компиляции: incompatible types","ClassCastException во время выполнения","Успешное приведение типа","null"],"a":0,"e":"Jangchi и Sehrgar — классы-«братья»: выражение типа Jangchi никогда не может быть Sehrgar, и компилятор это сразу видит. А ClassCastException возникает, когда ссылка имеет тип родителя (Qahramon q = …; (Sehrgar) q)."},
+   {"q":"Что нужно, чтобы метод в C# связывался динамически?","o":["В родителе virtual, в наследнике override","Только new в наследнике","Только @Override","Ничего — это по умолчанию"],"a":0,"e":"В C# методы по умолчанию не виртуальные."},
    {"q":"Что такое duck typing?","o":["Важен не тип объекта, а наличие нужных методов","Множественное наследование","Сокрытие методов","Преобразование типа"],"a":0,"e":"В Python для полиморфного вызова подходит любой объект с методом hujum()."},
    {"q":"Что такое vtable?","o":["Таблица указателей на виртуальные методы класса","Список полей","Цепочка конструкторов","Таблица вариантов перегрузки"],"a":0,"e":"Переопределённый метод заменяет соответствующую ячейку в vtable наследника."}]
   </script></div>
@@ -1390,7 +1390,7 @@ for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
     <li>Напишите эту же программу на Python (вместо overloading — значения по умолчанию или singledispatch).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Kalkulyator: qosh(int,int), qosh(double,double), qosh(int...); Amal → Qoshish, Ayirish, Kopaytirish, override: bajar().","Taksi: narx(km), narx(km, tun), narx(km, tun, promokod); Tarif → Ekonom, Komfort, Biznes, override: narx().","Kutubxona: qidir(String nom), qidir(int yil), qidir(String muallif, int yil); Nashr → Kitob, Jurnal, Gazeta, override: tavsif().","Bank: otkaz(summa), otkaz(summa, valyuta), otkaz(summa, valyuta, izoh); Karta → Uzcard, Humo, Visa, override: komissiya().","Geometriya: perimetr(a), perimetr(a,b), perimetr(a,b,c); Shakl → Kvadrat, Togrtortburchak, Uchburchak, override: yuza().","Игра: hujum(), hujum(int kuch), hujum(String qurol); Qahramon → Ritsar, Jodugar, Ovchi, override: maxsusQobiliyat().","Bildirishnoma: yubor(String), yubor(String, int ustuvorlik), yubor(String...); Kanal → SMS, Email, Telegram, override: yubor().","Mahsulot: chegirma(), chegirma(int foiz), chegirma(int foiz, boolean talaba); Mahsulot → Kitob, Kiyim, Texnika, override: narx().","Harorat: konvert(double c), konvert(double c, char shkala), konvert(int... qiymatlar); Datchik → Ichki, Tashqi, Suv, override: olchash().","Transport: yolHaqi(), yolHaqi(int zona), yolHaqi(int zona, boolean imtiyoz); Transport → Metro, Avtobus, Taksi, override: yolHaqi().","Media: ijro(String fayl), ijro(String fayl, int boshlash), ijro(String... royxat); Fayl → MP3, MP4, WAV, override: ijro().","Xodim: oylik(), oylik(int bonus), oylik(int bonus, int soat); Xodim → Dasturchi, Menejer, Stajyor, override: oylik()."]
+  ["Калькулятор: qosh(int,int), qosh(double,double), qosh(int...); Amal → Qoshish, Ayirish, Kopaytirish, override: bajar().","Такси: narx(km), narx(km, tun), narx(km, tun, promokod); Tarif → Ekonom, Komfort, Biznes, override: narx().","Библиотека: qidir(String nom), qidir(int yil), qidir(String muallif, int yil); Nashr → Kitob, Jurnal, Gazeta, override: tavsif().","Банк: otkaz(summa), otkaz(summa, valyuta), otkaz(summa, valyuta, izoh); Karta → Uzcard, Humo, Visa, override: komissiya().","Геометрия: perimetr(a), perimetr(a,b), perimetr(a,b,c); Shakl → Kvadrat, Togrtortburchak, Uchburchak, override: yuza().","Игра: hujum(), hujum(int kuch), hujum(String qurol); Qahramon → Ritsar, Jodugar, Ovchi, override: maxsusQobiliyat().","Уведомление: yubor(String), yubor(String, int ustuvorlik), yubor(String...); Kanal → SMS, Email, Telegram, override: yubor().","Товар: chegirma(), chegirma(int foiz), chegirma(int foiz, boolean talaba); Mahsulot → Kitob, Kiyim, Texnika, override: narx().","Температура: konvert(double c), konvert(double c, char shkala), konvert(int... qiymatlar); Datchik → Ichki, Tashqi, Suv, override: olchash().","Транспорт: yolHaqi(), yolHaqi(int zona), yolHaqi(int zona, boolean imtiyoz); Transport → Metro, Avtobus, Taksi, override: yolHaqi().","Медиа: ijro(String fayl), ijro(String fayl, int boshlash), ijro(String... royxat); Fayl → MP3, MP4, WAV, override: ijro().","Сотрудник: oylik(), oylik(int bonus), oylik(int bonus, int soat); Xodim → Dasturchi, Menejer, Stajyor, override: oylik()."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1611,7 +1611,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -674,8 +674,8 @@ code{color:var(--accent)}
    {"t":"异常链（exception chaining）","d":"将底层错误作为高层错误的原因传递：<code>throw new BuyurtmaException(\"...\", e)</code>；之后用 <code>getCause()</code> 获取。"},
    {"t":"重新抛出（rethrow）","d":"在 catch 中做部分处理（例如写日志），再把异常继续向上抛出：<code>throw e;</code>"},
    {"t":"被抑制的异常（suppressed）","d":"在 try-with-resources 中，若主错误发生时 <code>close()</code> 也出错，第二个错误不会丢失 —— 它被加入 <code>e.getSuppressed()</code> 数组。"},
-   {"t":"Multi-catch","d":"<code>catch (NumberFormatException | ArithmeticException e)</code> —— 一个块处理多种类型。此时变量 <code>e</code> 隐式为 final。"},
-   {"t":"Fail fast","d":"“快速失败”原则：一旦发现无效状态就立即抛出异常，而不是把错误深藏起来。"},
+   {"t":"多重捕获（Multi-catch）","d":"<code>catch (NumberFormatException | ArithmeticException e)</code> —— 一个块处理多种类型。此时变量 <code>e</code> 隐式为 final。"},
+   {"t":"快速失败（Fail fast）","d":"“快速失败”原则：一旦发现无效状态就立即抛出异常，而不是把错误深藏起来。"},
    {"t":"raise … from（Python）","d":"Java 中 cause 在 Python 的对应写法：<code>raise BuyurtmaXatosi(\"...\") from e</code>；原因保存在 <code>__cause__</code> 属性中。"}
   ]
   </script></div>
@@ -725,7 +725,7 @@ code{color:var(--accent)}
     <tr><td>底层错误（SQL、IO）在上层显得“格格不入”</td><td>用本层自己的异常包装它，并带上 cause</td></tr>
     <tr><td>参数错误（程序员的错误）</td><td><code>IllegalArgumentException</code>——立即抛出（fail fast）</td></tr>
     <tr><td>资源（文件、连接）</td><td>try-with-resources</td></tr>
-    <tr><td>从不</td><td>没有 <code>catch {}</code>, <code>catch (Throwable t)</code></td></tr>
+    <tr><td>从不</td><td>空的 <code>catch {}</code>, <code>catch (Throwable t)</code></td></tr>
   </tbody></table></div>
 </section>
 
@@ -972,7 +972,7 @@ Bostirilgan: yopishda xato</pre></div>
       ['NoSuchFileException','java.nio.file','C','FileSystemException → IOException 的子类 —— checked。'],
       ['SQLException','java.sql','C','数据库错误 —— checked。'],
       ['InterruptedException','java.lang','C','线程在等待时被中断 —— checked（Thread.sleep 必须处理）。'],
-      ['ClassNotFoundException','java.lang','C','Class.forName sinfni topmasa — checked (ReflectiveOperationException vorisi).'],
+      ['ClassNotFoundException','java.lang','C','如果 Class.forName 找不到类——checked（ReflectiveOperationException 的子类）。'],
       ['ParseException','java.text','C','旧的 SimpleDateFormat 无法解析日期时 —— checked。'],
       ['NullPointerException','java.lang','U','通过 null 引用调用方法 —— 程序员的错误，unchecked。'],
       ['ArithmeticException','java.lang','U','整数除以零 —— unchecked。'],
@@ -980,9 +980,9 @@ Bostirilgan: yopishda xato</pre></div>
       ['NumberFormatException','java.lang','U','IllegalArgumentException → RuntimeException —— unchecked。'],
       ['IllegalStateException','java.lang','U','对象处于错误状态 —— unchecked。'],
       ['ClassCastException','java.lang','U','错误的类型转换 —— unchecked。'],
-      ['UnsupportedOperationException','java.lang','U','Masalan, List.of(...).add() — unchecked.'],
+      ['UnsupportedOperationException','java.lang','U','例如 List.of(...).add()——unchecked。'],
       ['ConcurrentModificationException','java.util','U','在 for-each 期间修改集合 —— unchecked。'],
-      ['InputMismatchException','java.util','U','Scanner.nextInt() son topmasa — NoSuchElementException → RuntimeException, unchecked.'],
+      ['InputMismatchException','java.util','U','如果 Scanner.nextInt() 找不到数字——NoSuchElementException → RuntimeException，unchecked。'],
       ['DateTimeParseException','java.time.format','U','DateTimeException → RuntimeException：新的 java.time API 使用 unchecked 异常。'],
       ['UncheckedIOException','java.io','U','顾名思义：包装 IOException 的 RuntimeException（用于 stream）。'],
       ['StackOverflowError','java.lang','E','无限递归 —— 栈已溢出。属于 Error 家族。'],
@@ -1021,10 +1021,10 @@ Bostirilgan: yopishda xato</pre></div>
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"嵌套 try","task":"<pre class=\"code\">try {\n    try {\n        throw new IllegalStateException(\"A\");\n    } finally {\n        System.out.print(\"1 \");\n    }\n} catch (RuntimeException e) {\n    System.out.print(\"2 \");\n} finally {\n    System.out.print(\"3\");\n}</pre>","predict":{"q":"Natija?","o":["1 2 3","2 1 3","1 3","2 3"],"a":0},"result":"<code>1 2 3</code>","why":"内层 try 没有 catch：先执行内层 finally (1)，异常进入外层 catch (2)，然后执行外层 finally (3)。"},
-   {"t":"finally 中的异常","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"birinchi\");\n} finally {\n    throw new RuntimeException(\"ikkinchi\");\n}\n// chaqiruvchida: catch (RuntimeException e) { print(e.getMessage()); }</pre>","predict":{"q":"调用方看到的是哪条消息？","o":["birinchi","ikkinchi","ikkalasini","一个也不"],"a":1},"result":"<code>第二个</code>","why":"finally 中的新异常会完全取代第一个异常 —— “第一个”丢失了（甚至不在 suppressed 中！）。因此不应在 finally 中抛出异常。"},
-   {"t":"Multi-catch parametri","task":"<pre class=\"code\">try { ... }\ncatch (NumberFormatException | ArithmeticException e) {\n    e = new ArithmeticException(\"yangi\");\n}</pre>","predict":{"q":"这段代码能编译吗？","o":["Ha","不能 —— multi-catch 参数隐式为 final","可以，但会有警告","不能 —— 这两个类型互为父子类"],"a":1},"result":"<b>error: multi-catch parameter e may not be assigned</b>","why":"multi-catch 中的 <code>e</code> 隐式为 <code>final</code>：不能给它赋值。"},
-   {"t":"getCause() zanjiri","task":"<pre class=\"code\">Exception a = new java.io.IOException(\"disk\");\nException b = new RuntimeException(\"xizmat\", a);\nException c = new Exception(\"ilova\", b);\nSystem.out.println(c.getCause().getCause().getMessage());</pre>","predict":{"q":"Natija?","o":["ilova","xizmat","disk","null"],"a":2},"result":"<code>disk</code>","why":"c → sababi b → sababi a. Ikki marta getCause() — eng pastki IOException."}]
+  [{"t":"嵌套 try","task":"<pre class=\"code\">try {\n    try {\n        throw new IllegalStateException(\"A\");\n    } finally {\n        System.out.print(\"1 \");\n    }\n} catch (RuntimeException e) {\n    System.out.print(\"2 \");\n} finally {\n    System.out.print(\"3\");\n}</pre>","predict":{"q":"结果是什么？","o":["1 2 3","2 1 3","1 3","2 3"],"a":0},"result":"<code>1 2 3</code>","why":"内层 try 没有 catch：先执行内层 finally (1)，异常进入外层 catch (2)，然后执行外层 finally (3)。"},
+   {"t":"finally 中的异常","task":"<pre class=\"code\">try {\n    throw new RuntimeException(\"birinchi\");\n} finally {\n    throw new RuntimeException(\"ikkinchi\");\n}\n// chaqiruvchida: catch (RuntimeException e) { print(e.getMessage()); }</pre>","predict":{"q":"调用方看到的是哪条消息？","o":["birinchi","ikkinchi","两者都","一个也不"],"a":1},"result":"<code>第二个</code>","why":"finally 中的新异常会完全取代第一个异常 —— “第一个”丢失了（甚至不在 suppressed 中！）。因此不应在 finally 中抛出异常。"},
+   {"t":"multi-catch 参数","task":"<pre class=\"code\">try { ... }\ncatch (NumberFormatException | ArithmeticException e) {\n    e = new ArithmeticException(\"yangi\");\n}</pre>","predict":{"q":"这段代码能编译吗？","o":["Ha","不能 —— multi-catch 参数隐式为 final","可以，但会有警告","不能 —— 这两个类型互为父子类"],"a":1},"result":"<b>error: multi-catch parameter e may not be assigned</b>","why":"multi-catch 中的 <code>e</code> 隐式为 <code>final</code>：不能给它赋值。"},
+   {"t":"getCause() 链","task":"<pre class=\"code\">Exception a = new java.io.IOException(\"disk\");\nException b = new RuntimeException(\"xizmat\", a);\nException c = new Exception(\"ilova\", b);\nSystem.out.println(c.getCause().getCause().getMessage());</pre>","predict":{"q":"结果是什么？","o":["应用程序","服务","磁盘","null"],"a":2},"result":"<code>disk</code>","why":"c → 原因 b → 原因 a。调用两次 getCause() 得到最底层的 IOException。"}]
   </script></div>
 </section>
 
@@ -1041,7 +1041,7 @@ while True:
     s = input()
     # try / except bilan yozing
   </script>
-  <script type="application/json" class="testlar">[{"in":"mart\n0\n13\n3","out":"Son emas: mart\n1 dan 12 gacha: 0\n1 dan 12 gacha: 13\nOy: 3","nom":"namuna"},{"in":"12","out":"Oy: 12","nom":"birinchi urinishda"},{"in":"\n-1\n1","out":"Son emas: \n1 dan 12 gacha: -1\nOy: 1","nom":"bo‘sh satr va manfiy"},{"in":"7.5\n7","out":"Son emas: 7.5\nOy: 7","nom":"kasr son"}]</script>
+  <script type="application/json" class="testlar">[{"in":"mart\n0\n13\n3","out":"Son emas: mart\n1 dan 12 gacha: 0\n1 dan 12 gacha: 13\nOy: 3","nom":"示例"},{"in":"12","out":"Oy: 12","nom":"第一次尝试"},{"in":"\n-1\n1","out":"Son emas: \n1 dan 12 gacha: -1\nOy: 1","nom":"空字符串与负数"},{"in":"7.5\n7","out":"Son emas: 7.5\nOy: 7","nom":"小数"}]</script>
   <script type="text/plain" class="yechim">
 class OraliqXatosi(Exception):
     pass
@@ -1071,7 +1071,7 @@ while True:
     # yozing
 print("Muvaffaqiyatli:", muvaffaqiyatli)
   </script>
-  <script type="application/json" class="testlar">[{"in":"qilich qalqon eliksir\n0\n2\n-1\nbir\n5\nstop","out":"qilich\neliksir\nBunday joy yo‘q: -1\nIndeks son bo‘lishi kerak\nBunday joy yo‘q: 5\nMuvaffaqiyatli: 2","nom":"namuna"},{"in":"kamon\n0\n0\n1\nstop","out":"kamon\nkamon\nBunday joy yo‘q: 1\nMuvaffaqiyatli: 2","nom":"bitta buyum"},{"in":"a b\nstop","out":"Muvaffaqiyatli: 0","nom":"so‘rovsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"qilich qalqon eliksir\n0\n2\n-1\nbir\n5\nstop","out":"qilich\neliksir\nBunday joy yo‘q: -1\nIndeks son bo‘lishi kerak\nBunday joy yo‘q: 5\nMuvaffaqiyatli: 2","nom":"示例"},{"in":"kamon\n0\n0\n1\nstop","out":"kamon\nkamon\nBunday joy yo‘q: 1\nMuvaffaqiyatli: 2","nom":"单个物品"},{"in":"a b\nstop","out":"Muvaffaqiyatli: 0","nom":"没有请求"}]</script>
   <script type="text/plain" class="yechim">
 inventar = input().split()
 muvaffaqiyatli = 0
@@ -1109,7 +1109,7 @@ oltin = int(input())
 while (nom := input()) != "stop":
     pass   # sotib_ol ni chaqiring va istisnolarni ushlang
   </script>
-  <script type="application/json" class="testlar">[{"in":"200\neliksir\nqalqon\nqalqon\nqilich\nqilich\nsehr\nstop","out":"+ eliksir (qoldiq: 180)\n+ qalqon (qoldiq: 120)\n[ombor] qalqon tugagan\n+ qilich (qoldiq: 30)\n[oltin] qilich uchun yana 60 kerak\n[do‘kon] sehr sotilmaydi","nom":"namuna"},{"in":"1000\nqilich\nqilich\nqilich\nstop","out":"+ qilich (qoldiq: 910)\n+ qilich (qoldiq: 820)\n[ombor] qilich tugagan","nom":"ombor tugaydi"},{"in":"10\neliksir\nstop","out":"[oltin] eliksir uchun yana 10 kerak","nom":"kambag‘al qahramon"}]</script>
+  <script type="application/json" class="testlar">[{"in":"200\neliksir\nqalqon\nqalqon\nqilich\nqilich\nsehr\nstop","out":"+ eliksir (qoldiq: 180)\n+ qalqon (qoldiq: 120)\n[ombor] qalqon tugagan\n+ qilich (qoldiq: 30)\n[oltin] qilich uchun yana 60 kerak\n[do‘kon] sehr sotilmaydi","nom":"示例"},{"in":"1000\nqilich\nqilich\nqilich\nstop","out":"+ qilich (qoldiq: 910)\n+ qilich (qoldiq: 820)\n[ombor] qilich tugagan","nom":"库存耗尽"},{"in":"10\neliksir\nstop","out":"[oltin] eliksir uchun yana 10 kerak","nom":"kambag‘al qahramon"}]</script>
   <script type="text/plain" class="yechim">
 class DokonXatosi(Exception):
     pass
@@ -1159,7 +1159,7 @@ def parse(satr):
 while (s := input()) != "stop":
     pass
   </script>
-  <script type="application/json" class="testlar">[{"in":"hp=100\nmana:50\ntezlik=tez\ndaraja=7\nstop","out":"hp -> 100\nXato: mana:50 (sababi: ValueError)\nXato: tezlik=tez (sababi: ValueError)\ndaraja -> 7","nom":"namuna"},{"in":"a=1=2\nb=-3\nstop","out":"Xato: a=1=2 (sababi: ValueError)\nb -> -3","nom":"ikki «=» belgisi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"hp=100\nmana:50\ntezlik=tez\ndaraja=7\nstop","out":"hp -> 100\nXato: mana:50 (sababi: ValueError)\nXato: tezlik=tez (sababi: ValueError)\ndaraja -> 7","nom":"示例"},{"in":"a=1=2\nb=-3\nstop","out":"Xato: a=1=2 (sababi: ValueError)\nb -> -3","nom":"两个 “=” 号"}]</script>
   <script type="text/plain" class="yechim">
 class SozlamaXatosi(Exception):
     pass
@@ -1188,7 +1188,7 @@ while (s := input()) != "stop":
     print(">", s)
     # try / except / finally
   </script>
-  <script type="application/json" class="testlar">[{"in":"1000\nolish 300\nqoyish -5\nolish 2000\ntransfer 1\nqoyish abc\nqoyish 50\nstop","out":"> olish 300\nBalans: 700\n  jurnal yopildi\n> qoyish -5\nRad: summa musbat bo‘lsin\n  jurnal yopildi\n> olish 2000\nRad: mablag‘ yetarli emas\n  jurnal yopildi\n> transfer 1\nRad: noma’lum buyruq\n  jurnal yopildi\n> qoyish abc\nRad: summa noto‘g‘ri\n  jurnal yopildi\n> qoyish 50\nBalans: 750\n  jurnal yopildi","nom":"namuna"},{"in":"0\nolish 0\nstop","out":"> olish 0\nRad: summa musbat bo‘lsin\n  jurnal yopildi","nom":"nol summa"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1000\nolish 300\nqoyish -5\nolish 2000\ntransfer 1\nqoyish abc\nqoyish 50\nstop","out":"> olish 300\nBalans: 700\n  jurnal yopildi\n> qoyish -5\nRad: summa musbat bo‘lsin\n  jurnal yopildi\n> olish 2000\nRad: mablag‘ yetarli emas\n  jurnal yopildi\n> transfer 1\nRad: noma’lum buyruq\n  jurnal yopildi\n> qoyish abc\nRad: summa noto‘g‘ri\n  jurnal yopildi\n> qoyish 50\nBalans: 750\n  jurnal yopildi","nom":"示例"},{"in":"0\nolish 0\nstop","out":"> olish 0\nRad: summa musbat bo‘lsin\n  jurnal yopildi","nom":"金额为零"}]</script>
   <script type="text/plain" class="yechim">
 class Rad(Exception):
     pass
@@ -1237,7 +1237,7 @@ def yubor():
 yubor()
 yubor()
   </script>
-  <script type="application/json" class="testlar">[{"in":"xato\nok\nxato\nxato\nxato\nstop","out":"urinish 1: xato\nurinish 2: ok\nYuborildi\nurinish 1: xato\nurinish 2: xato\nurinish 3: xato\nYuborilmadi: 3 urinish tugadi","nom":"namuna"},{"in":"ok\nok\nstop","out":"urinish 1: ok\nYuborildi\nurinish 1: ok\nYuborildi","nom":"hammasi ok"},{"in":"xato\nxato\nok\nok\nstop","out":"urinish 1: xato\nurinish 2: xato\nurinish 3: ok\nYuborildi\nurinish 1: ok\nYuborildi","nom":"uchinchi urinishda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"xato\nok\nxato\nxato\nxato\nstop","out":"urinish 1: xato\nurinish 2: ok\nYuborildi\nurinish 1: xato\nurinish 2: xato\nurinish 3: xato\nYuborilmadi: 3 urinish tugadi","nom":"示例"},{"in":"ok\nok\nstop","out":"urinish 1: ok\nYuborildi\nurinish 1: ok\nYuborildi","nom":"全部 ok"},{"in":"xato\nxato\nok\nok\nstop","out":"urinish 1: xato\nurinish 2: xato\nurinish 3: ok\nYuborildi\nurinish 1: ok\nYuborildi","nom":"第三次尝试"}]</script>
   <script type="text/plain" class="yechim">
 class ServerXatosi(Exception):
     pass
@@ -1295,7 +1295,7 @@ try:
 except HisobXatosi as e:
     print(f"Hisob xatosi: {e} (sababi: {type(e.__cause__).__name__})")
   </script>
-  <script type="application/json" class="testlar">[{"in":"100 abc 300","out":"Hisob xatosi: son emas (sababi: ValueError)","nom":"son emas"},{"in":"","out":"Hisob xatosi: bo‘sh ro‘yxat (sababi: ZeroDivisionError)","nom":"bo‘sh ro‘yxat"},{"in":"10 20 33","out":"O‘rtacha: 21","nom":"to‘g‘ri"}]</script>
+  <script type="application/json" class="testlar">[{"in":"100 abc 300","out":"Hisob xatosi: son emas (sababi: ValueError)","nom":"不是数字"},{"in":"","out":"Hisob xatosi: bo‘sh ro‘yxat (sababi: ZeroDivisionError)","nom":"空列表"},{"in":"10 20 33","out":"O‘rtacha: 21","nom":"正确"}]</script>
   <script type="text/plain" class="yechim">
 class HisobXatosi(Exception):
     pass
@@ -1339,7 +1339,7 @@ sanoq = {}
 while (s := input()) != "stop":
     pass
     </script>
-    <script type="application/json" class="testlar">[{"in":"8600 9860 150000\n9860 5614 300000\n8600 1111 100\n5614 8600 10\n8600 9860 25k\n8600 9860 -5\n9860 9860 100\n8600 5614 250000\n8600 5614\nstop","out":"OK: 8600 -> 9860 150000\nXATO [LimitOshdi]: 300000 > 200000\nXATO [HisobTopilmadi]: 1111\nXATO [MablagYetarliEmas]: 5614 da 0 so‘m\nXATO [NotogriSumma]: 25k\nXATO [NotogriSumma]: -5\nXATO [NotogriSumma]: o‘ziga o‘tkazish\nXATO [LimitOshdi]: 250000 > 200000\nXATO [OtkazmaXatosi]: format: 8600 5614\nMuvaffaqiyatli: 1, xatolar: 8\n  HisobTopilmadi: 1\n  LimitOshdi: 2\n  MablagYetarliEmas: 1\n  NotogriSumma: 3\n  OtkazmaXatosi: 1","nom":"barcha xatolar"},{"in":"9860 5614 120000\n9860 8600 1\nstop","out":"OK: 9860 -> 5614 120000\nXATO [MablagYetarliEmas]: 9860 da 0 so‘m\nMuvaffaqiyatli: 1, xatolar: 1\n  MablagYetarliEmas: 1","nom":"balans kamayadi"},{"in":"stop","out":"Muvaffaqiyatli: 0, xatolar: 0","nom":"bo‘sh"}]</script>
+    <script type="application/json" class="testlar">[{"in":"8600 9860 150000\n9860 5614 300000\n8600 1111 100\n5614 8600 10\n8600 9860 25k\n8600 9860 -5\n9860 9860 100\n8600 5614 250000\n8600 5614\nstop","out":"OK: 8600 -> 9860 150000\nXATO [LimitOshdi]: 300000 > 200000\nXATO [HisobTopilmadi]: 1111\nXATO [MablagYetarliEmas]: 5614 da 0 so‘m\nXATO [NotogriSumma]: 25k\nXATO [NotogriSumma]: -5\nXATO [NotogriSumma]: o‘ziga o‘tkazish\nXATO [LimitOshdi]: 250000 > 200000\nXATO [OtkazmaXatosi]: format: 8600 5614\nMuvaffaqiyatli: 1, xatolar: 8\n  HisobTopilmadi: 1\n  LimitOshdi: 2\n  MablagYetarliEmas: 1\n  NotogriSumma: 3\n  OtkazmaXatosi: 1","nom":"全部错误"},{"in":"9860 5614 120000\n9860 8600 1\nstop","out":"OK: 9860 -> 5614 120000\nXATO [MablagYetarliEmas]: 9860 da 0 so‘m\nMuvaffaqiyatli: 1, xatolar: 1\n  MablagYetarliEmas: 1","nom":"余额减少"},{"in":"stop","out":"Muvaffaqiyatli: 0, xatolar: 0","nom":"空"}]</script>
     <script type="text/plain" class="yechim">
 class OtkazmaXatosi(Exception):
     pass
@@ -1438,7 +1438,7 @@ for nom in sorted(sanoq):
    "宿舍：入住安排（XonaToliq、TalabaRoyxatdaYoq、ToLovQarzi）；资源为“KalitlarJurnali”。",
    "出租车：下单（HaydovchiYoq、MasofaJudaUzoq、KartaRadEtildi）；资源为“GPSUlanish”。",
    "Uzum 商店：购物车（OmbordaYoq、PromokodEskirgan、MinimalSumma）；资源为“ToLovShlyuzi”。",
-   "Sport zali: abonement (MuddatTugagan, ZalToliq, YoshYetmaydi); resurs — «TurniketUlanishi».",
+   "健身房：会员卡（MuddatTugagan、ZalToliq、YoshYetmaydi）；资源为 “TurniketUlanishi”。",
    "电子排队：预约（VaqtBand、HujjatYetishmaydi、NotogriJShShIR）；资源为“NavbatServeri”。",
    "银行贷款：申请（DaromadYetarliEmas、KreditTarixiYomon、SummaLimitdan）；资源为“SkoringXizmati”。"]
   </script></div>
@@ -1660,7 +1660,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

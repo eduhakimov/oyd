@@ -673,7 +673,7 @@ code{color:var(--accent)}
    {"t":"Files","d":"<code>java.nio.file.Files</code> — static methods for working with files: <code>readString</code>, <code>readAllLines</code>, <code>writeString</code>, <code>write</code>, <code>exists</code>, <code>size</code>, <code>delete</code>, <code>newBufferedReader</code>…"},
    {"t":"BufferedReader","d":"Reads a file in blocks (with a buffer). <code>readLine()</code> returns the next line without the newline character, or <code>null</code> when the file ends."},
    {"t":"BufferedWriter","d":"Writes through a buffer: <code>write(\"...\")</code>, <code>newLine()</code>. The data reaches the disk on <code>flush()</code> or <code>close()</code>."},
-   {"t":"Kodirovka (charset)","d":"The rule for turning characters into bytes. The universal standard is <b>UTF-8</b>: “o‘”, “sh”, “’” are also stored correctly."},
+   {"t":"Encoding (charset)","d":"The rule for turning characters into bytes. The universal standard is <b>UTF-8</b>: “o‘”, “sh”, “’” are also stored correctly."},
    {"t":"StandardOpenOption","d":"File opening modes: <code>CREATE</code>, <code>APPEND</code> (add to the end), <code>TRUNCATE_EXISTING</code> (clear and write), <code>CREATE_NEW</code> (new only)."},
    {"t":"Relative and absolute path","d":"<code>save.txt</code> — relative to the current folder; <code>C:\\Users\\Aziz\\save.txt</code> or <code>/home/aziz/save.txt</code> — absolute. <code>path.toAbsolutePath()</code>."},
    {"t":"CSV","d":"Comma-Separated Values: a text file where each line is a record and columns are separated by commas (or semicolons). Excel can open it too."}
@@ -816,7 +816,7 @@ print("Hajmi:", os.path.getsize("save.txt"), "bayt")
 3: Qishloqqa qayt
 Jami: 3 qator
 Fayl topilmadi: yoq.txt</pre></div>
-  <div class="callout info"><span class="ct"><code>while ((qator = r.readLine()) != null)</code> how does it read?</span><p>First the inner parentheses: the result of <code>readLine()</code> is stored in <code>qator</code>. The value of an assignment expression is the assigned value itself, and it is compared with <code>null</code>. This is one of the most famous Java “idioms” — memorize it.</p></div>
+  <div class="callout info">How do you read <span class="ct"><code>while ((qator = r.readLine()) != null)</code>?</span><p>First the inner parentheses: the result of <code>readLine()</code> is stored in <code>qator</code>. The value of an assignment expression is the assigned value itself, and it is compared with <code>null</code>. This is one of the most famous Java “idioms” — memorize it.</p></div>
 
   <h3>Laboratory: the file pointer</h3>
   <p>Inside a file there is a “pointer” (cursor): every read moves it forward. Choose a file and press the <code>read()</code> (one character) or <code>readLine()</code> (one line) buttons — on the right you will see <b>exactly what the methods return</b>. <code>↵</code> is the newline character <code>\n</code>.</p>
@@ -955,10 +955,10 @@ print(open(yol, encoding="utf-8").read())
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Writing twice without APPEND","task":"<pre class=\"code\">Path p = Path.of(\"log.txt\");\nFiles.writeString(p, \"birinchi\\n\");\nFiles.writeString(p, \"ikkinchi\\n\");\nSystem.out.println(Files.readAllLines(p));</pre>","predict":{"q":"Natija?","o":["[birinchi, ikkinchi]","[ikkinchi]","[birinchi]","Error: the file is busy"],"a":1},"result":"<code>[ikkinchi]</code>","why":"The second writeString cleared the file and wrote again (TRUNCATE_EXISTING). To keep the data, StandardOpenOption.APPEND is needed."},
-   {"t":"close() unutilsa","task":"<pre class=\"code\">BufferedWriter w = Files.newBufferedWriter(Path.of(\"a.txt\"));\nw.write(\"Salom\");\n// no w.close(), the program ends here\n// then what is the size of a.txt?</pre>","predict":{"q":"What will be in a.txt?","o":["Salom","An empty file (0 bytes)","The file is not created at all","An error occurs"],"a":1},"result":"Usually an <b>empty file</b>","why":"The file was created when opened, but “Salom” stayed in the buffer: flush()/close() was not called, and the JVM does not flush the buffer automatically on exit. try-with-resources protects against exactly this mistake."},
+  [{"t":"Writing twice without APPEND","task":"<pre class=\"code\">Path p = Path.of(\"log.txt\");\nFiles.writeString(p, \"birinchi\\n\");\nFiles.writeString(p, \"ikkinchi\\n\");\nSystem.out.println(Files.readAllLines(p));</pre>","predict":{"q":"Result?","o":["[birinchi, ikkinchi]","[ikkinchi]","[birinchi]","Error: the file is busy"],"a":1},"result":"<code>[ikkinchi]</code>","why":"The second writeString cleared the file and wrote again (TRUNCATE_EXISTING). To keep the data, StandardOpenOption.APPEND is needed."},
+   {"t":"If close() is forgotten","task":"<pre class=\"code\">BufferedWriter w = Files.newBufferedWriter(Path.of(\"a.txt\"));\nw.write(\"Salom\");\n// no w.close(), the program ends here\n// then what is the size of a.txt?</pre>","predict":{"q":"What will be in a.txt?","o":["Salom","An empty file (0 bytes)","The file is not created at all","An error occurs"],"a":1},"result":"Usually an <b>empty file</b>","why":"The file was created when opened, but “Salom” stayed in the buffer: flush()/close() was not called, and the JVM does not flush the buffer automatically on exit. try-with-resources protects against exactly this mistake."},
    {"t":"readAllLines and the last empty line","task":"<pre class=\"code\">Files.writeString(p, \"a\\nb\\n\\n\");\nSystem.out.println(Files.readAllLines(p).size());</pre>","predict":{"q":"How many rows?","o":["2","3","4","Error"],"a":1},"result":"<code>3</code> — <code>[a, b, ]</code>","why":"Text “a↵b↵↵”: the lines are “a”, “b” and an empty “”. No new line starts after the last ↵."},
-   {"t":"Where does a relative path write?","task":"<pre class=\"code\">Files.writeString(Path.of(\"natija.txt\"), \"OK\");</pre>","predict":{"q":"Where will the file appear?","o":["Always in the Documents folder","In the current folder where the Java program was launched (in IntelliJ — the project folder)","Always in the folder containing Main.java","In the root of the C:\\ drive"],"a":1},"result":"Joriy ishchi papkada (<code>System.getProperty(\"user.dir\")</code>)","why":"A relative path is resolved against the current working directory. IntelliJ IDEA runs from the project folder by default."}]
+   {"t":"Where does a relative path write?","task":"<pre class=\"code\">Files.writeString(Path.of(\"natija.txt\"), \"OK\");</pre>","predict":{"q":"Where will the file appear?","o":["Always in the Documents folder","In the current folder where the Java program was launched (in IntelliJ — the project folder)","Always in the folder containing Main.java","In the root of the C:\\ drive"],"a":1},"result":"In the current working directory (<code>System.getProperty(\"user.dir\")</code>)","why":"A relative path is resolved against the current working directory. IntelliJ IDEA runs from the project folder by default."}]
   </script></div>
 </section>
 
@@ -973,7 +973,7 @@ kvestlar = [input() for _ in range(n)]
 # 1) faylga yozing
 # 2) faylni qayta o'qib chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nAjdarni top\nSandiqni och\nQishloqqa qayt","out":"1. Ajdarni top\n2. Sandiqni och\n3. Qishloqqa qayt\nJami: 3 ta kvest","nom":"namuna"},{"in":"1\nO‘rmonni kezib chiq","out":"1. O‘rmonni kezib chiq\nJami: 1 ta kvest","nom":"o‘zbekcha belgilar"},{"in":"0","out":"Jami: 0 ta kvest","nom":"bo‘sh jurnal"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nAjdarni top\nSandiqni och\nQishloqqa qayt","out":"1. Ajdarni top\n2. Sandiqni och\n3. Qishloqqa qayt\nJami: 3 ta kvest","nom":"example"},{"in":"1\nO‘rmonni kezib chiq","out":"1. O‘rmonni kezib chiq\nJami: 1 ta kvest","nom":"Uzbek characters"},{"in":"0","out":"Jami: 0 ta kvest","nom":"empty log"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 kvestlar = [input() for _ in range(n)]
@@ -995,7 +995,7 @@ while (v := input()) != "stop":
     pass   # "a" rejimida qo'shing
 # oxirgi 3 qatorni va qatorlar sonini chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"Alpomish hujum qildi\nAjdar olov purkadi\nBarchinoy davoladi\nAjdar yiqildi\nstop","out":"Ajdar olov purkadi\nBarchinoy davoladi\nAjdar yiqildi\nQatorlar: 5","nom":"namuna"},{"in":"Duel boshlandi\nstop","out":"=== Jang boshlandi ===\nDuel boshlandi\nQatorlar: 2","nom":"qisqa log"},{"in":"stop","out":"=== Jang boshlandi ===\nQatorlar: 1","nom":"voqeasiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Alpomish hujum qildi\nAjdar olov purkadi\nBarchinoy davoladi\nAjdar yiqildi\nstop","out":"Ajdar olov purkadi\nBarchinoy davoladi\nAjdar yiqildi\nQatorlar: 5","nom":"example"},{"in":"Duel boshlandi\nstop","out":"=== Jang boshlandi ===\nDuel boshlandi\nQatorlar: 2","nom":"short log"},{"in":"stop","out":"=== Jang boshlandi ===\nQatorlar: 1","nom":"voqeasiz"}]</script>
   <script type="text/plain" class="yechim">
 with open("log.txt", "w", encoding="utf-8") as f:
     f.write("=== Jang boshlandi ===\n")
@@ -1018,7 +1018,7 @@ while (s := input()) != "stop":
     qatorlar.append(s.split(","))
 # yozing, keyin DictReader bilan o'qing
   </script>
-  <script type="application/json" class="testlar">[{"in":"Aziz,86\nMalika,95\nBobur,71\nstop","out":"Talabalar: 3\nO‘rtacha: 84.0\nEng yuqori: Malika (95)","nom":"namuna"},{"in":"Ali,90\nVali,90\nstop","out":"Talabalar: 2\nO‘rtacha: 90.0\nEng yuqori: Ali (90)","nom":"tenglik"},{"in":"Sardor,55\nstop","out":"Talabalar: 1\nO‘rtacha: 55.0\nEng yuqori: Sardor (55)","nom":"bitta talaba"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Aziz,86\nMalika,95\nBobur,71\nstop","out":"Talabalar: 3\nO‘rtacha: 84.0\nEng yuqori: Malika (95)","nom":"example"},{"in":"Ali,90\nVali,90\nstop","out":"Talabalar: 2\nO‘rtacha: 90.0\nEng yuqori: Ali (90)","nom":"equality"},{"in":"Sardor,55\nstop","out":"Talabalar: 1\nO‘rtacha: 55.0\nEng yuqori: Sardor (55)","nom":"one student"}]</script>
   <script type="text/plain" class="yechim">
 import csv
 
@@ -1050,7 +1050,7 @@ open("a10_papka/bosh.txt", "w", encoding="utf-8").close()
 while (nom := input()) != "stop":
     pass   # try / except FileNotFoundError
   </script>
-  <script type="application/json" class="testlar">[{"in":"quest.txt\nyoq.txt\nbosh.txt\nstop","out":"quest.txt: 3 qator\nyoq.txt: topilmadi\nbosh.txt: 0 qator","nom":"namuna"},{"in":"bosh.txt\nqahramon.txt\nquest.txt\nstop","out":"bosh.txt: 0 qator\nqahramon.txt: topilmadi\nquest.txt: 3 qator","nom":"boshqa tartib"}]</script>
+  <script type="application/json" class="testlar">[{"in":"quest.txt\nyoq.txt\nbosh.txt\nstop","out":"quest.txt: 3 qator\nyoq.txt: topilmadi\nbosh.txt: 0 qator","nom":"example"},{"in":"bosh.txt\nqahramon.txt\nquest.txt\nstop","out":"bosh.txt: 0 qator\nqahramon.txt: topilmadi\nquest.txt: 3 qator","nom":"different order"}]</script>
   <script type="text/plain" class="yechim">
 import os, shutil
 
@@ -1080,7 +1080,7 @@ while (s := input()) != "stop":
 fayl = io.StringIO("\n".join(matn))
 # fayl dan qatorma-qator o'qing (for qator in fayl: ...)
   </script>
-  <script type="application/json" class="testlar">[{"in":"# o'yin sozlamalari\nqiyinlik = qattiq\n\novoz=70\ntil = uz\nstop","out":"ovoz: 70\nqiyinlik: qattiq\ntil: uz\nSozlamalar: 3","nom":"namuna"},{"in":"#faqat izoh\nstop","out":"Sozlamalar: 0","nom":"faqat izoh"},{"in":"b=2\na = 1\nb = 3\nstop","out":"a: 1\nb: 3\nSozlamalar: 2","nom":"takror kalit — oxirgisi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"# o'yin sozlamalari\nqiyinlik = qattiq\n\novoz=70\ntil = uz\nstop","out":"ovoz: 70\nqiyinlik: qattiq\ntil: uz\nSozlamalar: 3","nom":"example"},{"in":"#faqat izoh\nstop","out":"Sozlamalar: 0","nom":"comment only"},{"in":"b=2\na = 1\nb = 3\nstop","out":"a: 1\nb: 3\nSozlamalar: 2","nom":"duplicate key — the last one wins"}]</script>
   <script type="text/plain" class="yechim">
 import io
 
@@ -1107,7 +1107,7 @@ while (s := input()) != "stop":
     qatorlar.append(s)
 # faylga yozing va qayta o'qib hisoblang
   </script>
-  <script type="application/json" class="testlar">[{"in":"Alpomish Boysundan chiqdi\nYo'l uzoq edi\nBarchinoy kutardi\nstop","out":"Qatorlar: 3\nSo‘zlar: 8\nBelgilar: 55\nEng uzun qator: 1-qator","nom":"namuna"},{"in":"a\nbb\ncc\nstop","out":"Qatorlar: 3\nSo‘zlar: 3\nBelgilar: 5\nEng uzun qator: 2-qator","nom":"tenglikda birinchisi"},{"in":"bir  ikki   uch\nstop","out":"Qatorlar: 1\nSo‘zlar: 3\nBelgilar: 15\nEng uzun qator: 1-qator","nom":"ko‘p bo‘sh joy"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Alpomish Boysundan chiqdi\nYo'l uzoq edi\nBarchinoy kutardi\nstop","out":"Qatorlar: 3\nSo‘zlar: 8\nBelgilar: 55\nEng uzun qator: 1-qator","nom":"example"},{"in":"a\nbb\ncc\nstop","out":"Qatorlar: 3\nSo‘zlar: 3\nBelgilar: 5\nEng uzun qator: 2-qator","nom":"on a tie, the first one"},{"in":"bir  ikki   uch\nstop","out":"Qatorlar: 1\nSo‘zlar: 3\nBelgilar: 15\nEng uzun qator: 1-qator","nom":"multiple spaces"}]</script>
   <script type="text/plain" class="yechim">
 qatorlar = []
 while (s := input()) != "stop":
@@ -1132,7 +1132,7 @@ while (s := input()) != "stop":
 # server.log ga yozing
 # with open("server.log") as kirish, open("xatolar.log", "w") as chiqish: ...
   </script>
-  <script type="application/json" class="testlar">[{"in":"error\n10:01 INFO server ishga tushdi\n10:02 ERROR baza ulanmadi\n10:03 INFO qayta urinish\n10:04 Error vaqt tugadi\nstop","out":"10:02 ERROR baza ulanmadi\n10:04 Error vaqt tugadi\nTopildi: 2","nom":"namuna"},{"in":"warn\nhammasi joyida\nstop","out":"Topildi: 0","nom":"hech narsa topilmadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"error\n10:01 INFO server ishga tushdi\n10:02 ERROR baza ulanmadi\n10:03 INFO qayta urinish\n10:04 Error vaqt tugadi\nstop","out":"10:02 ERROR baza ulanmadi\n10:04 Error vaqt tugadi\nTopildi: 2","nom":"example"},{"in":"warn\nhammasi joyida\nstop","out":"Topildi: 0","nom":"nothing found"}]</script>
   <script type="text/plain" class="yechim">
 soz = input().lower()
 qatorlar = []
@@ -1175,7 +1175,7 @@ with open("rekordlar.txt") as f:
 print("Rekordlar:", len(ballar))
 print("Eng yuqori:", max(ballar))
   </script>
-  <script type="application/json" class="testlar">[{"in":"90\n700\n85\nstop","out":"Rekordlar: 3\nEng yuqori: 700","nom":"namuna"},{"in":"5\n40\nstop","out":"Rekordlar: 2\nEng yuqori: 40","nom":"satr sifatida 5 > 40 tuzog‘i"}]</script>
+  <script type="application/json" class="testlar">[{"in":"90\n700\n85\nstop","out":"Rekordlar: 3\nEng yuqori: 700","nom":"example"},{"in":"5\n40\nstop","out":"Rekordlar: 2\nEng yuqori: 40","nom":"the trap of 5 > 40 as strings"}]</script>
   <script type="text/plain" class="yechim">
 open("rekordlar.txt", "w", encoding="utf-8").close()
 while (s := input()) != "stop":
@@ -1208,7 +1208,7 @@ while (s := input()) != "stop":
     q = s.split()
     # buyruqlarni bajaring
     </script>
-    <script type="application/json" class="testlar">[{"in":"royxat\nsaqla 3 Alpomish 7 1200\nsaqla 1 Barchinoy 9 3400\nyukla 3\nyukla 2\nroyxat\nochir 3\nochir 3\nsaqla 9 Ayoz 1 0\nsaqla 2 Ayoz bir 0\nroyxat\nstop","out":"Slotlar: yo‘q\nSlot 3 saqlandi\nSlot 1 saqlandi\nSlot 3: Alpomish, 7-daraja, 1200 oltin\nSlot 2 bo‘sh\nSlotlar: 1, 3\nSlot 3 o‘chirildi\nSlot 3 bo‘sh\nNoto‘g‘ri slot\nNoto‘g‘ri ma’lumot\nSlotlar: 1","nom":"to‘liq ssenariy"},{"in":"saqla 2 A 1 1\nsaqla 2 B 5 50\nyukla 2\nyukla x\nstop","out":"Slot 2 saqlandi\nSlot 2 saqlandi\nSlot 2: B, 5-daraja, 50 oltin\nNoto‘g‘ri slot","nom":"slotni qayta yozish"}]</script>
+    <script type="application/json" class="testlar">[{"in":"royxat\nsaqla 3 Alpomish 7 1200\nsaqla 1 Barchinoy 9 3400\nyukla 3\nyukla 2\nroyxat\nochir 3\nochir 3\nsaqla 9 Ayoz 1 0\nsaqla 2 Ayoz bir 0\nroyxat\nstop","out":"Slotlar: yo‘q\nSlot 3 saqlandi\nSlot 1 saqlandi\nSlot 3: Alpomish, 7-daraja, 1200 oltin\nSlot 2 bo‘sh\nSlotlar: 1, 3\nSlot 3 o‘chirildi\nSlot 3 bo‘sh\nNoto‘g‘ri slot\nNoto‘g‘ri ma’lumot\nSlotlar: 1","nom":"full scenario"},{"in":"saqla 2 A 1 1\nsaqla 2 B 5 50\nyukla 2\nyukla x\nstop","out":"Slot 2 saqlandi\nSlot 2 saqlandi\nSlot 2: B, 5-daraja, 50 oltin\nNoto‘g‘ri slot","nom":"overwriting the slot"}]</script>
     <script type="text/plain" class="yechim">
 import os, json, shutil
 
@@ -1268,7 +1268,7 @@ while (s := input()) != "stop":
   [{"q":"Which Java call is right for adding text to the end of a file?","o":["<code>Files.writeString(p, s, StandardOpenOption.APPEND)</code>","<code>Files.writeString(p, s)</code>","<code>Files.readString(p, APPEND)</code>","<code>Path.of(p).append(s)</code>"],"a":0,"e":"Without APPEND, writeString clears the file and writes. (If the file may not exist, add CREATE too.)"},
    {"q":"What does <code>BufferedReader.readLine()</code> return when the file ends?","o":["null","\"\" (empty string)","-1","It throws EOFException"],"a":0,"e":"read() returns -1; readLine() returns null."},
    {"q":"Why should <code>Files.lines(p)</code> be used inside try-with-resources?","o":["It returns a lazy stream that keeps the file open","Otherwise it is a compile error","It deletes the file","It reads only one line"],"a":0,"e":"When the Stream is closed, the file is closed too."},
-   {"q":"Which exception occurs if <code>Files.readAllLines</code> reads a non-existent file?","o":["NoSuchFileException","NullPointerException","FileExistsException","ArrayIndexOutOfBoundsException"],"a":0,"e":"java.nio.file.NoSuchFileException — IOException vorisi."},
+   {"q":"Which exception occurs if <code>Files.readAllLines</code> reads a non-existent file?","o":["NoSuchFileException","NullPointerException","FileExistsException","ArrayIndexOutOfBoundsException"],"a":0,"e":"java.nio.file.NoSuchFileException is a subclass of IOException."},
    {"q":"What is the Python counterpart of Java’s <code>CREATE_NEW</code> mode?","o":["<code>open(p, \"x\")</code>","<code>open(p, \"w\")</code>","<code>open(p, \"a\")</code>","<code>open(p, \"r+\")</code>"],"a":0,"e":"\"x\" — a new file only; if it exists, FileExistsError."}]
   </script></div>
 </section>
@@ -1297,7 +1297,7 @@ while (s := input()) != "stop":
    "Library: book,author,year; books published after 2000 into a separate file.",
    "Utility payments: month,electricity,gas,water; a report of the yearly total and the most expensive month.",
    "Sports competition: participant,result (seconds); a sorted results table into a file.",
-   "Telegram eksport: vaqt,muallif,xabar; eng faol 3 muallif statistikasi.",
+   "Telegram export: vaqt,muallif,xabar; statistics of the 3 most active authors.",
    "Metro: station,passengers; a report on the busiest station and the total number of passengers.",
    "Personal budget: date,category,amount; totals by category (TreeMap) into a file.",
    "Weather: date,temperature; average, min, max and the number of cold days (&lt; 0).",
@@ -1523,7 +1523,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

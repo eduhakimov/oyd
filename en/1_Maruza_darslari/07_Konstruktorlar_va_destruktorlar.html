@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Konstruktor (constructor)","d":"A special block called automatically when an object is created (<code>new</code>). It has the same name as the class and no return type. Its job is to bring the object into its initial state."},
+   {"t":"Constructor","d":"A special block called automatically when an object is created (<code>new</code>). It has the same name as the class and no return type. Its job is to bring the object into its initial state."},
    {"t":"Default constructor","d":"An empty parameterless constructor the compiler adds itself if the class has no constructor at all. Write one constructor and it disappears."},
-   {"t":"Parametrli konstruktor","d":"A constructor that receives values as arguments: <code>new Qahramon(\"Alpomish\", 100)</code>."},
+   {"t":"Parameterized constructor","d":"A constructor that receives values as arguments: <code>new Qahramon(\"Alpomish\", 100)</code>."},
    {"t":"Constructor overloading","d":"Several constructors in one class that differ in the number or types of parameters."},
-   {"t":"this(...) zanjiri","d":"Calling another constructor of the same class from inside a constructor. Up to Java 24 it must be the first statement in the constructor (Java 25, JEP 513, allows ordinary statements before it that do not access the object)."},
+   {"t":"this(...) chaining","d":"Calling another constructor of the same class from inside a constructor. Up to Java 24 it must be the first statement in the constructor (Java 25, JEP 513, allows ordinary statements before it that do not access the object)."},
    {"t":"Copy constructor","d":"A constructor that receives another object of the same class and creates a copy of it. In Java it is written by hand; in C++ the compiler also generates one."},
    {"t":"Initialization block","d":"A <code>{ ... }</code> block inside a class (for every object) or a <code>static { ... }</code> block (once, when the class is loaded)."},
-   {"t":"Destruktor (destructor)","d":"A special method called when an object is being destroyed. In C++ it is <code>~Sinf()</code>. Java has no destructor."},
+   {"t":"Destructor","d":"A special method called when an object is being destroyed. In C++ it is <code>~Sinf()</code>. Java has no destructor."},
    {"t":"Garbage Collector (GC)","d":"The part of the JVM that automatically frees the memory of objects that can no longer be reached from anywhere. The JVM itself decides when it runs."},
-   {"t":"try-with-resources / AutoCloseable","d":"Java 7 dan beri: <code>try (Resurs r = ...) { }</code> — blok tugashi bilan <code>r.close()</code> albatta chaqiriladi. Resurs sinfi <code>AutoCloseable</code> interfeysini amalga oshiradi."}
+   {"t":"try-with-resources / AutoCloseable","d":"Since Java 7: <code>try (Resurs r = ...) { }</code> guarantees that <code>r.close()</code> is called when the block ends. The resource class implements the <code>AutoCloseable</code> interface."}
   ]
   </script></div>
 </section>
@@ -824,7 +824,7 @@ Saqlangan: [Qilich]</pre></div>
     <div class="feature"><div class="ic">1</div><h4>static blocks and static fields</h4><p>When the class is <b>used for the first time</b>, only once during the whole program.</p></div>
     <div class="feature"><div class="ic">2</div><h4>Default values</h4><p>At every <code>new</code>: all fields are 0 / false / null.</p></div>
     <div class="feature"><div class="ic">3</div><h4>Field initializers and { } blocks</h4><p>In the order written in the text, from top to bottom.</p></div>
-    <div class="feature"><div class="ic">4</div><h4>Konstruktor tanasi</h4><p>Last of all. (With inheritance, the parent class constructor comes even earlier.)</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Constructor body</h4><p>Last of all. (With inheritance, the parent class constructor comes even earlier.)</p></div>
   </div>
 <pre class="code"><span class="code-cap">Initialization order</span><span class="tk">class</span> <span class="tb">Ajdar</span> {
     <span class="tk">static</span> <span class="tk">int</span> soni;
@@ -951,8 +951,8 @@ Sehrgar konstruktori</pre></div>
     }
     function upd(){
       var n=0,g=0; for(var k in sol){ n++; if(sol[k]) g++; }
-      w.querySelector('.ce-cnt').textContent='Topildi: '+g+' / '+D.length;
-      if(n===D.length && window.KG) window.KG.setScore('m07-ce',g,D.length,'Kompilyator rolida');
+      w.querySelector('.ce-cnt').textContent='Found: '+g+' / '+D.length;
+      if(n===D.length && window.KG) window.KG.setScore('m07-ce',g,D.length,'In the role of the compiler');
     }
     w.querySelector('.ce-prev').addEventListener('click',function(){ i=(i+D.length-1)%D.length; draw(); });
     w.querySelector('.ce-next').addEventListener('click',function(){ i=(i+1)%D.length; draw(); });
@@ -1013,8 +1013,8 @@ print("Jami yaratildi:", Qahramon.soni)
 
   <div class="w-trials" data-title="Make a prediction: constructors"><script type="application/json">
   [{"t":"Chain order","task":"<pre class=\"code\">class A {\n  A() { this(5); System.out.print(\"A \"); }\n  A(int x) { System.out.print(\"B\" + x + \" \"); }\n}\n// main: new A();</pre>","predict":{"q":"What is printed to the console?","o":["A B5","B5 A","A","B5"],"a":1},"result":"<code>B5 A</code>","why":"<code>A()</code> first executes <code>this(5)</code>, which prints “B5 ”; then control returns to <code>A()</code> and “A ” is printed.","more":"this(...) is always the first statement, so the “inner” constructor's text is always printed earlier."},
-   {"t":"Default values","task":"<pre class=\"code\">class Sandiq { int oltin; String egasi; boolean ochiq; }\n// main:\nSandiq s = new Sandiq();\nSystem.out.println(s.oltin + \" \" + s.egasi + \" \" + s.ochiq);</pre>","predict":{"q":"Natija?","o":["0 null false","Compilation error: fields are not initialized","0  false","null null null"],"a":0},"result":"<code>0 null false</code>","why":"An object's <b>fields</b> always get default values. (<b>Local</b> variables inside a method do not — using them without a value is a compilation error.)"},
-   {"t":"Inheritance and static","task":"<pre class=\"code\">class P { static { System.out.print(\"Ps \"); }\n          P() { System.out.print(\"P \"); } }\nclass S extends P { static { System.out.print(\"Ss \"); }\n          S() { System.out.print(\"S \"); } }\n// main: new S(); new S();</pre>","predict":{"q":"Natija?","o":["Ps Ss P S P S","Ps P Ss S Ps P Ss S","Ss Ps S P S P","P S P S"],"a":0},"result":"<code>Ps Ss P S P S</code>","why":"The superclass is loaded before the subclass: first both static blocks (once each), then the P and S constructors at every <code>new S()</code>."},
+   {"t":"Default values","task":"<pre class=\"code\">class Sandiq { int oltin; String egasi; boolean ochiq; }\n// main:\nSandiq s = new Sandiq();\nSystem.out.println(s.oltin + \" \" + s.egasi + \" \" + s.ochiq);</pre>","predict":{"q":"Result?","o":["0 null false","Compilation error: fields are not initialized","0  false","null null null"],"a":0},"result":"<code>0 null false</code>","why":"An object's <b>fields</b> always get default values. (<b>Local</b> variables inside a method do not — using them without a value is a compilation error.)"},
+   {"t":"Inheritance and static","task":"<pre class=\"code\">class P { static { System.out.print(\"Ps \"); }\n          P() { System.out.print(\"P \"); } }\nclass S extends P { static { System.out.print(\"Ss \"); }\n          S() { System.out.print(\"S \"); } }\n// main: new S(); new S();</pre>","predict":{"q":"Result?","o":["Ps Ss P S P S","Ps P Ss S Ps P Ss S","Ss Ps S P S P","P S P S"],"a":0},"result":"<code>Ps Ss P S P S</code>","why":"The superclass is loaded before the subclass: first both static blocks (once each), then the P and S constructors at every <code>new S()</code>."},
    {"t":"The shallow copy trap","task":"<pre class=\"code\">int[] a = {1, 2, 3};\nint[] b = a;          // not a copy!\nb[0] = 99;\nSystem.out.println(a[0]);</pre>","predict":{"q":"a[0] = ?","o":["1","99","0","Error"],"a":1},"result":"<code>99</code>","why":"<code>b = a</code> does not create a new array — two variables point to one array. For an independent copy use <code>a.clone()</code> or <code>Arrays.copyOf(a, a.length)</code>.","more":"This is exactly why, in a copy constructor, we create array and list fields anew."}]
   </script></div>
 
@@ -1034,7 +1034,7 @@ class Qahramon:
 q = Qahramon.satrdan(input())
 print(f"{q.ism} | {q.sinf} | {q.hp}")
     </script>
-    <script type="application/json" class="testlar">[{"in":"Alpomish;Jangchi;120","out":"Alpomish | Jangchi | 120","nom":"hammasi berilgan"},{"in":"Barchinoy;Sehrgar;","out":"Barchinoy | Sehrgar | 100","nom":"HP bo‘sh"},{"in":"Qorajon;;","out":"Qorajon | Jangchi | 100","nom":"sinf va HP bo‘sh"},{"in":"Ayoz;;75","out":"Ayoz | Jangchi | 75","nom":"faqat sinf bo‘sh"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Alpomish;Jangchi;120","out":"Alpomish | Jangchi | 120","nom":"all given"},{"in":"Barchinoy;Sehrgar;","out":"Barchinoy | Sehrgar | 100","nom":"HP empty"},{"in":"Qorajon;;","out":"Qorajon | Jangchi | 100","nom":"class and HP empty"},{"in":"Ayoz;;75","out":"Ayoz | Jangchi | 75","nom":"only class empty"}]</script>
     <script type="text/plain" class="yechim">
 class Qahramon:
     def __init__(self, ism, sinf="Jangchi", hp=100):
@@ -1355,7 +1355,7 @@ finally:
   </script></div>
 
   <div class="table-wrap"><div class="cap">Table 7.3. The birth and farewell of an object in three languages</div>
-  <table><thead><tr><th></th><th>C and C++</th><th>Java</th><th>Python</th></tr></thead><tbody>
+  <table><thead><tr><th></th><th>C++</th><th>Java</th><th>Python</th></tr></thead><tbody>
     <tr><td>Constructor</td><td><code>Sinf(...)</code>, overloading is available</td><td><code>Sinf(...)</code>, overloading is available</td><td><code>__init__</code> (one), default arguments, <code>@classmethod</code></td></tr>
     <tr><td>Who frees the memory</td><td>The programmer (<code>delete</code>) or RAII</td><td>Garbage Collector</td><td>Reference counter + cycle collector</td></tr>
     <tr><td>“Destructor”</td><td><code>~Sinf()</code>, at a definite moment</td><td>None (<code>finalize()</code> is deprecated)</td><td><code>__del__</code>, with no guarantee</td></tr>
@@ -1379,7 +1379,7 @@ try:
 except ZeroDivisionError:
     print("Xato: nolga bo'lish")
   </script>
-  <script type="application/json" class="testlar">[{"in":"Aziz\n4","out":"Sessiya ochildi: Aziz\nHar biriga: 25000\nSessiya yopildi: Aziz","nom":"oddiy holat"},{"in":"Malika\n0","out":"Sessiya ochildi: Malika\nSessiya yopildi: Malika\nXato: nolga bo'lish","nom":"xato bo‘lganda ham yopiladi"},{"in":"Bobur\n3","out":"Sessiya ochildi: Bobur\nHar biriga: 33333\nSessiya yopildi: Bobur","nom":"butun bo‘lish"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Aziz\n4","out":"Sessiya ochildi: Aziz\nHar biriga: 25000\nSessiya yopildi: Aziz","nom":"normal case"},{"in":"Malika\n0","out":"Sessiya ochildi: Malika\nSessiya yopildi: Malika\nXato: nolga bo'lish","nom":"closed even on error"},{"in":"Bobur\n3","out":"Sessiya ochildi: Bobur\nHar biriga: 33333\nSessiya yopildi: Bobur","nom":"integer division"}]</script>
   <script type="text/plain" class="yechim">
 class Sessiya:
     def __init__(self, ism):
@@ -1404,7 +1404,7 @@ except ZeroDivisionError:
   </script></div>
 
   <div class="w-quiz" data-title="Quick check: resources"><script type="application/json">
-  [{"q":"When does a Java object become a candidate for GC?","o":["When no path to it remains from the GC roots (stack, static fields)","When its method has been called for the last time","<code>finalize()</code> chaqirilganda","When the program has run for 1 minute"],"a":0,"e":"Unreachability is the only criterion. Objects forming a cycle are also collected if cut off from the roots."},
+  [{"q":"When does a Java object become a candidate for GC?","o":["When no path to it remains from the GC roots (stack, static fields)","When its method has been called for the last time","When <code>finalize()</code> is called","When the program has run for 1 minute"],"a":0,"e":"Unreachability is the only criterion. Objects forming a cycle are also collected if cut off from the roots."},
    {"q":"What happens when <code>System.gc()</code> is called?","o":["The JVM is “advised” to run GC, but there is no guarantee","All objects are deleted immediately","The program stops","Compile error"],"a":0,"e":"This is only a request. The JVM may even ignore it."},
    {"q":"Two resources are declared in try-with-resources: <code>try (A a = ...; B b = ...)</code>. In what order are they closed?","o":["b first, then a","a first, then b","At the same time","Only a is closed"],"a":0,"e":"In reverse order — just like C++ destructors: the last opened is closed first."}]
   </script></div>
@@ -1483,7 +1483,7 @@ print(b.ism, b.inventar)
    {"s":"In C++ a local object's destructor is called as soon as the block where it is declared ends.","a":true,"e":"This is deterministic destruction (at an exact moment) — the basis of RAII."}]
   </script></div>
   <div class="w-match" data-title="Concept and its description"><script type="application/json">
-  [["<code>this(...)</code>","Calling another constructor of the same class"],["<code>super(...)</code>","Calling the superclass constructor"],["<code>~Qahramon()</code>","C++ destruktori"],["<code>AutoCloseable</code>","The interface for try-with-resources"],["<code>finalize()</code>","A “clean-up” method deprecated since Java 9"],["<code>__exit__</code>","Called when a Python with block ends"],["<code>static { }</code>","Runs once when the class is loaded"]]
+  [["<code>this(...)</code>","Calling another constructor of the same class"],["<code>super(...)</code>","Calling the superclass constructor"],["<code>~Qahramon()</code>","C++ destructor"],["<code>AutoCloseable</code>","The interface for try-with-resources"],["<code>finalize()</code>","A “clean-up” method deprecated since Java 9"],["<code>__exit__</code>","Called when a Python with block ends"],["<code>static { }</code>","Runs once when the class is loaded"]]
   </script></div>
 </section>
 
@@ -1492,13 +1492,13 @@ print(b.ism, b.inventar)
   <div class="w-quiz" data-title="Final test for Lecture 7"><script type="application/json">
   [{"q":"Which of the following is a correct Java constructor header (in the class <code>Sehrgar</code>)?","o":["<code>public Sehrgar(String ism)</code>","<code>public void Sehrgar(String ism)</code>","<code>public static Sehrgar(String ism)</code>","<code>public Sehrgar Sehrgar(String ism)</code>"],"a":0,"e":"A constructor has no return type and cannot be static."},
    {"q":"A class has only the constructor <code>Qahramon(String ism)</code>. What does <code>new Qahramon()</code> give?","o":["Compile error","An object with ism = null","An object with ism = \"\"","NullPointerException at run time"],"a":0,"e":"The default constructor was not added — the compiler cannot find a suitable constructor."},
-   {"q":"What runs first when <code>new Ajdar()</code> is executed (the class is not yet loaded)?","o":["The static initialization block","Konstruktor tanasi","Maydon initsializatorlari","Obyekt initsializatsiya bloki { }"],"a":0,"e":"The class is loaded on first use, and the static block runs once."},
+   {"q":"What runs first when <code>new Ajdar()</code> is executed (the class is not yet loaded)?","o":["The static initialization block","Constructor body","Field initializers","Object initialization block { }"],"a":0,"e":"The class is loaded on first use, and the static block runs once."},
    {"q":"What does copying a list field as <code>this.inv = boshqa.inv;</code> in a copy constructor lead to?","o":["The two objects share one list (shallow copy)","The list is deep-copied","Compile error","The list ends up empty"],"a":0,"e":"Only the reference is copied. For a deep copy use <code>new ArrayList&lt;&gt;(boshqa.inv)</code>."},
-   {"q":"<code>A() { this(1); System.out.print(\"X\"); }</code> va <code>A(int n) { System.out.print(\"Y\"); }</code>. <code>new A()</code> natijasi?","o":["YX","XY","X","Y"],"a":0,"e":"this(1) runs first (Y), then the rest of A() (X)."},
-   {"q":"Which now-deprecated method partly performs the role of a destructor in Java?","o":["<code>finalize()</code>","<code>close()</code>","<code>dispose()</code>","<code>~Object()</code>"],"a":0,"e":"finalize() Java 9 da deprecated, Java 18 da (JEP 421) olib tashlanishga belgilangan."},
+   {"q":"<code>A() { this(1); System.out.print(\"X\"); }</code> and <code>A(int n) { System.out.print(\"Y\"); }</code>. What is the result of <code>new A()</code>?","o":["YX","XY","X","Y"],"a":0,"e":"this(1) runs first (Y), then the rest of A() (X)."},
+   {"q":"Which now-deprecated method partly performs the role of a destructor in Java?","o":["<code>finalize()</code>","<code>close()</code>","<code>dispose()</code>","<code>~Object()</code>"],"a":0,"e":"finalize() was deprecated in Java 9 and marked for removal in Java 18 (JEP 421)."},
    {"q":"Which interface must a class used in try-with-resources implement?","o":["<code>AutoCloseable</code> (or <code>Closeable</code>)","<code>Runnable</code>","<code>Serializable</code>","<code>Comparable</code>"],"a":0,"e":"The compiler checks that the resource type is AutoCloseable. Closeable is its subinterface that throws IOException."},
    {"q":"In C++ <code>A a; B b;</code> are declared in one block. What is the destructor order when the block ends?","o":["~B, then ~A","~A, then ~B","The order is unknown","Only ~A"],"a":0,"e":"Local objects are destroyed in the reverse order of their creation."},
-   {"q":"What in Python is closest to Java's try-with-resources?","o":["The <code>with</code> statement and <code>__enter__/__exit__</code>","<code>__del__</code> metodi","<code>gc.collect()</code>","<code>del</code> operatori"],"a":0,"e":"__exit__ is always called when the with block ends. The timing of __del__ is not guaranteed."},
+   {"q":"What in Python is closest to Java's try-with-resources?","o":["The <code>with</code> statement and <code>__enter__/__exit__</code>","The <code>__del__</code> method","<code>gc.collect()</code>","The <code>del</code> operator"],"a":0,"e":"__exit__ is always called when the with block ends. The timing of __del__ is not guaranteed."},
    {"q":"In which case can a Java object NOT be collected by GC?","o":["If it is referenced through a static field","If two objects point to each other but are cut off from the roots","If the variable pointing to it has been set to null","If the method in which it was created has ended"],"a":0,"e":"static fields are GC roots; an object reachable through them is “alive”."}]
   </script></div>
 </section>
@@ -1761,7 +1761,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

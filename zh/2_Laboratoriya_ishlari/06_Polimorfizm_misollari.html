@@ -675,8 +675,8 @@ code{color:var(--accent)}
    {"t":"hashCode() / __hash__","d":"对象的哈希码。相等的对象必须有相等的哈希值 —— HashSet、dict 依赖这一点。"},
    {"t":"运算符重载","d":"为类定义 +、-、==、&lt; 等运算符的含义。Python 和 C# 支持，Java 不支持。"},
    {"t":"特殊（dunder）方法","d":"Python 中带双下划线的方法：__add__、__len__、__iter__……语言通过运算符和内置函数调用它们。"},
-   {"t":"Duck typing","d":"“走起来像鸭子，那就是鸭子”：重要的不是对象的类型，而是它是否具有所需的方法。"},
-   {"t":"Composite (kompozit)","d":"树状结构：简单元素（叶子）和复合元素（节点）具有相同的接口 —— 客户端无需区分。"}
+   {"t":"鸭子类型（Duck typing）","d":"“走起来像鸭子，那就是鸭子”：重要的不是对象的类型，而是它是否具有所需的方法。"},
+   {"t":"组合模式（Composite）","d":"树状结构：简单元素（叶子）和复合元素（节点）具有相同的接口 —— 客户端无需区分。"}
   ]
   </script></div>
 </section>
@@ -859,7 +859,7 @@ code{color:var(--accent)}
       R.forEach(function(o){ o.el.setAttribute('class','a06-sh kut'); });
       (function keyingi(){
         if(i>0) R[i-1].el.setAttribute('class','a06-sh');
-        if(i>=R.length){ s.push('','jami yuza = '+Math.round(jami*100)/100+'   ← 一个循环， '+R.length+' 次调用， '+R.map(function(o){return o.k;}).filter(function(v,j,a){return a.indexOf(v)===j;}).length+' xil metod'); log.textContent=s.join('\n'); ish=false; return; }
+        if(i>=R.length){ s.push('','jami yuza = '+Math.round(jami*100)/100+'   ← 一个循环， '+R.length+' 次调用， '+R.map(function(o){return o.k;}).filter(function(v,j,a){return a.indexOf(v)===j;}).length+' 种方法'); log.textContent=s.join('\n'); ish=false; return; }
         var o=R[i]; o.el.setAttribute('class','a06-sh faol');
         if(T[o.k].y){ var y=T[o.k].y(o); jami+=y; s.push('  s.chiz()  → '+o.k+'.chiz()','  s.yuza()  → '+o.k+'.yuza() = '+T[o.k].f+' = '+y); }
         else { s.push('  s.chiz()  → Yulduz.chiz()','  s.yuza()  → Yulduz override qilmagan → Shakl.yuza() = 0'); }
@@ -914,8 +914,8 @@ print(sum([a, b], Pul(0)))   # sum() ham __add__ ishlatadi
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"equals：重载还是重写？","task":"<pre class=\"code\">class Nuqta {\n  int x, y;\n  Nuqta(int x, int y) { this.x = x; this.y = y; }\n  public boolean equals(Nuqta n) { return x == n.x &amp;&amp; y == n.y; }\n}\n// main:\nList&lt;Nuqta&gt; l = new ArrayList&lt;&gt;();\nl.add(new Nuqta(1, 2));\nSystem.out.println(new Nuqta(1, 2).equals(new Nuqta(1, 2)));\nSystem.out.println(l.contains(new Nuqta(1, 2)));</pre>","predict":{"q":"两行会输出什么？","o":["先 true，后 false","先 true，后 true","先 false，后 false","编译错误"],"a":0},"result":"<code>true</code><br><code>false</code>","why":"equals(Nuqta) 并没有重写 Object.equals(Object)，而是重载了它。直接调用时，编译器选择精确匹配的 equals(Nuqta) → true。而 List.contains 内部调用的是 equals(Object) → Object 的引用比较 → false。","more":"正确写法：<code>@Override public boolean equals(Object o)</code> + <code>hashCode()</code>。如果写了 @Override，错误会立刻暴露。"},
    {"t":"null 与重载","task":"<pre class=\"code\">static void f(Object o) { System.out.println(\"Object\"); }\nstatic void f(String s) { System.out.println(\"String\"); }\n// main:\nf(null);</pre>","predict":{"q":"输出什么？","o":["String","Object","编译错误：ambiguous","NullPointerException"],"a":0},"result":"<code>String</code>","why":"null 与两者都匹配，但 String 是 Object 的子类，也就是更具体（most specific）的版本。","more":"如果是 f(String) 和 f(Integer)，两者具体程度相同，结果为：“reference to f is ambiguous”。"},
-   {"t":"char + int","task":"<pre class=\"code\">System.out.println('A' + 1);\nSystem.out.println(\"A\" + 1);\nSystem.out.println(1 + 2 + \"3\");</pre>","predict":{"q":"Uch qator?","o":["66 / A1 / 33","B / A1 / 123","66 / A1 / 123","A1 / A1 / 33"],"a":0},"result":"<code>66</code><br><code>A1</code><br><code>33</code>","why":"+ 也是多态的：char + int → int（A 的编码 65 + 1）；String + int → 拼接；从左到右：(1 + 2) = 3，然后 3 + \"3\" = \"33\"。","more":"这是语言自身提供的运算符重载（编译期）。"},
-   {"t":"未重写 toString","task":"<pre class=\"code\">class Kitob { String nom = \"Alpomish\"; }\n// main:\nSystem.out.println(new Kitob());</pre>","predict":{"q":"输出什么？","o":["Kitob@ 加一个十六进制数（例如 Kitob@1b6d3586）","Alpomish","null","编译错误"],"a":0},"result":"<code>Kitob@1b6d3586</code>（这个数字每次可能不同）","why":"Object.toString()：类名 + @ + hashCode() 的十六进制表示。","more":"<code>@Override public String toString() { return nom; }</code> yozilsa — «Alpomish»."}]
+   {"t":"char + int","task":"<pre class=\"code\">System.out.println('A' + 1);\nSystem.out.println(\"A\" + 1);\nSystem.out.println(1 + 2 + \"3\");</pre>","predict":{"q":"三行？","o":["66 / A1 / 33","B / A1 / 123","66 / A1 / 123","A1 / A1 / 33"],"a":0},"result":"<code>66</code><br><code>A1</code><br><code>33</code>","why":"+ 也是多态的：char + int → int（A 的编码 65 + 1）；String + int → 拼接；从左到右：(1 + 2) = 3，然后 3 + \"3\" = \"33\"。","more":"这是语言自身提供的运算符重载（编译期）。"},
+   {"t":"未重写 toString","task":"<pre class=\"code\">class Kitob { String nom = \"Alpomish\"; }\n// main:\nSystem.out.println(new Kitob());</pre>","predict":{"q":"输出什么？","o":["Kitob@ 加一个十六进制数（例如 Kitob@1b6d3586）","Alpomish","null","编译错误"],"a":0},"result":"<code>Kitob@1b6d3586</code>（这个数字每次可能不同）","why":"Object.toString()：类名 + @ + hashCode() 的十六进制表示。","more":"如果写了 <code>@Override public String toString() { return nom; }</code>，结果为 “Alpomish”。"}]
   </script></div>
 
   <h3>正确的 equals + hashCode（Java）</h3>
@@ -1163,7 +1163,7 @@ for _ in range(int(input())):
     royxat.append(turlar[tur](int(s)))
 hisobot(royxat)
   </script>
-  <script type="application/json" class="testlar">[{"in": "4\nmobil 25000\nkommunal 500\notkazma 300000\nkommunal 85000", "out": "Mobil: 25000 + 0 = 25000\nKommunal: rad etildi\nOtkazma: 300000 + 3000 = 303000\nKommunal: 85000 + 0 = 85000\nJami: 413000"}, {"in": "3\notkazma 99\nkommunal 1000\nmobil 0", "out": "Otkazma: 99 + 0 = 99\nKommunal: 1000 + 0 = 1000\nMobil: rad etildi\nJami: 1099", "nom": "chegaralar"}]</script>
+  <script type="application/json" class="testlar">[{"in": "4\nmobil 25000\nkommunal 500\notkazma 300000\nkommunal 85000", "out": "Mobil: 25000 + 0 = 25000\nKommunal: rad etildi\nOtkazma: 300000 + 3000 = 303000\nKommunal: 85000 + 0 = 85000\nJami: 413000"}, {"in": "3\notkazma 99\nkommunal 1000\nmobil 0", "out": "Otkazma: 99 + 0 = 99\nKommunal: 1000 + 0 = 1000\nMobil: rad etildi\nJami: 1099", "nom": "边界值"}]</script>
   <script type="text/plain" class="yechim">
 class Tolov:
     nom = "Tolov"
@@ -1272,7 +1272,7 @@ from functools import singledispatch
 for x in [5, 3.14159, "salom", [1, 2, 3], True, {"a": 1}, 2.0, ""]:
     print(formatla(x))
   </script>
-  <script type="application/json" class="testlar">[{"in": "", "out": "butun: 5\nkasr: 3.14\nmatn: 'salom' (5)\nro'yxat: 3 ta element\nbutun: True\nnoma'lum: dict\nkasr: 2.00\nmatn: '' (0)", "nom": "8 xil qiymat"}]</script>
+  <script type="application/json" class="testlar">[{"in": "", "out": "butun: 5\nkasr: 3.14\nmatn: 'salom' (5)\nro'yxat: 3 ta element\nbutun: True\nnoma'lum: dict\nkasr: 2.00\nmatn: '' (0)", "nom": "8 种不同的值"}]</script>
   <script type="text/plain" class="yechim">
 from functools import singledispatch
 
@@ -1387,7 +1387,7 @@ print(a == c, a == Pul(100, "USD"))
     <h3>Boss 关：表达式树计算器</h3>
     <p>数学表达式以树的形式存储：叶子是数，结点是运算。这三个类都继承 <code>Ifoda</code>，并拥有<b>相同的</b>两个方法：<code>hisobla()</code> 和 <code>__str__</code>。客户端代码不区分结点和叶子——这就是 <b>Composite</b>（组合）模式，也是纯粹的多态。请编写：</p>
     <ul>
-      <li><code>Son(q)</code>: <code>hisobla()</code> → 没有 <code>__str__</code> → <code>"q"</code>.</li>
+      <li><code>Son(q)</code>: <code>hisobla()</code> → q, <code>__str__</code> → <code>"q"</code>.</li>
       <li><code>Amal(belgi, chap, ong)</code>——父类：<code>__str__</code> → <code>"(chap belgi ong)"</code>（chap 和 ong 同样用 <code>str()</code>——递归多态！）。</li>
       <li><code>Qosh</code>、<code>Ayir</code>、<code>Kopaytir</code>是<code>Amal</code>的子类：它们的构造方法把符号（<code>+</code>、<code>-</code>、<code>*</code>）传给<code>super().__init__</code>，并且只重写<code>hisobla()</code>。</li>
     </ul>
@@ -1415,7 +1415,7 @@ ifoda = oqi(input().split())
 print(ifoda, "=", ifoda.hisobla())
 print(isinstance(ifoda, Ifoda))
     </script>
-    <script type="application/json" class="testlar">[{"in": "+ 2 * 3 4", "out": "(2 + (3 * 4)) = 14\nTrue"}, {"in": "* - 10 4 + 1 2", "out": "((10 - 4) * (1 + 2)) = 18\nTrue"}, {"in": "7", "out": "7 = 7\nTrue", "nom": "bitta son"}, {"in": "- - 20 5 * 2 - 3 8", "out": "((20 - 5) - (2 * (3 - 8))) = 25\nTrue", "nom": "chuqur daraxt"}]</script>
+    <script type="application/json" class="testlar">[{"in": "+ 2 * 3 4", "out": "(2 + (3 * 4)) = 14\nTrue"}, {"in": "* - 10 4 + 1 2", "out": "((10 - 4) * (1 + 2)) = 18\nTrue"}, {"in": "7", "out": "7 = 7\nTrue", "nom": "单个数字"}, {"in": "- - 20 5 * 2 - 3 8", "out": "((20 - 5) - (2 * (3 - 8))) = 25\nTrue", "nom": "深树"}]</script>
     <script type="text/plain" class="yechim">
 class Ifoda:
     def hisobla(self):
@@ -1484,8 +1484,8 @@ print(isinstance(ifoda, Ifoda))
   [{"q":"<code>List.contains()</code> 会调用您类中的哪个方法？","o":["equals(Object o)","equals(Nuqta n)","==","compareTo()"],"a":0,"e":"集合类只认识从 Object 继承来的方法签名。"},
    {"q":"在 Python 中，要让 <code>3 * v</code>（v 是 Vektor）可用，需要哪个方法？","o":["__rmul__","__mul__","__imul__","__matmul__"],"a":0,"e":"左侧的 int 不认识 Vektor，于是 Python 尝试右侧对象的 __rmul__。"},
    {"q":"<code>print([k])</code>（k 是 Kitob）使用哪个方法？","o":["__repr__","__str__","toString","__format__"],"a":0,"e":"列表用 repr() 显示其中的元素。"},
-   {"q":"在多态设计中，新增一种支付方式时需要改什么？","o":["只需编写一个新子类","hisobot() funksiyasidagi if-zanjir","所有现有的类","Ota sinf"],"a":0,"e":"客户端代码（报表）只与父类型打交道。"},
-   {"q":"现有 <code>f(Object)</code> 和 <code>f(String)</code>。<code>f(null)</code> 会调用哪一个？","o":["f(String) — aniqroq tur","f(Object)","编译错误","NullPointerException"],"a":0,"e":"编译器选择最具体（most specific）的版本。"}]
+   {"q":"在多态设计中，新增一种支付方式时需要改什么？","o":["只需编写一个新子类","hisobot() 函数中的 if 链","所有现有的类","父类"],"a":0,"e":"客户端代码（报表）只与父类型打交道。"},
+   {"q":"现有 <code>f(Object)</code> 和 <code>f(String)</code>。<code>f(null)</code> 会调用哪一个？","o":["f(String) — 类型更具体","f(Object)","编译错误","NullPointerException"],"a":0,"e":"编译器选择最具体（most specific）的版本。"}]
   </script></div>
 </section>
 
@@ -1727,7 +1727,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

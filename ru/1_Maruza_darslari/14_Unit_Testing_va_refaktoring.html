@@ -691,13 +691,13 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"Unit test (модульный тест)","d":"Автоматический тест, проверяющий наименьшую часть программы — один класс или метод — в изоляции от остальных."},
-   {"t":"Tasdiq (assertion)","d":"Команда, сравнивающая ожидаемый и фактический результат: <code>assertEquals(70000, h.getBalans())</code>. Не совпали — тест падает."},
+   {"t":"Утверждение (assertion)","d":"Команда, сравнивающая ожидаемый и фактический результат: <code>assertEquals(70000, h.getBalans())</code>. Не совпали — тест падает."},
    {"t":"AAA (Arrange–Act–Assert)","d":"Структура теста: подготовка (создать объект) → действие (вызвать метод) → проверка (assert)."},
    {"t":"JUnit 5 (Jupiter)","d":"Самый популярный тестовый фреймворк Java: <code>@Test</code>, <code>@BeforeEach</code>, <code>Assertions</code>. По состоянию на 2026 год вышел и JUnit 6 (Java 17+); аннотации и проверки из этого урока в обоих одинаковы. Аналоги: в C# — NUnit, xUnit; в Python — unittest, pytest."},
-   {"t":"Regressiya (regression)","d":"Поломка ранее работавшей функции из-за нового изменения. Тесты ловят это сразу."},
+   {"t":"Регрессия (regression)","d":"Поломка ранее работавшей функции из-за нового изменения. Тесты ловят это сразу."},
    {"t":"Тестовый дублёр (test double)","d":"Поддельный объект вместо настоящей зависимости: fake, stub, mock, spy. Например, «SMS», пишущий в список вместо настоящей отправки."},
    {"t":"TDD (Test-Driven Development)","d":"Сначала пишут падающий тест (красный), затем минимальный код, проходящий его (зелёный), потом чистят код (рефакторинг)."},
-   {"t":"Refaktoring (refactoring)","d":"Улучшение внутреннего устройства кода без изменения его внешнего поведения (определение М. Фаулера)."},
+   {"t":"Рефакторинг (refactoring)","d":"Улучшение внутреннего устройства кода без изменения его внешнего поведения (определение М. Фаулера)."},
    {"t":"Запах кода (code smell)","d":"Признак, указывающий на более глубокую проблему: длинный метод, большой класс, дублирование, «магические» числа."},
    {"t":"Покрытие кода тестами (code coverage)","d":"Сколько процентов строк/ветвей кода выполнилось при прогоне тестов. В Java измеряет JaCoCo, в Python — coverage.py."}
   ]
@@ -1079,8 +1079,8 @@ unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(suite)
   <div class="w-trials" data-title="Предскажите: тест и рефакторинг"><script type="application/json">
   [{"t":"Ожидаемое и фактическое","task":"<p>В JUnit написано <code>assertEquals(h.getBalans(), 70_000)</code> (аргументы перепутаны), а баланс равен 130000.</p>","predict":{"q":"Какое сообщение появится?","o":["expected: &lt;70000&gt; but was: &lt;130000&gt;","expected: &lt;130000&gt; but was: &lt;70000&gt;","Тест пройдёт","Ошибка компиляции"],"a":1},"result":"<code>expected: &lt;130000&gt; but was: &lt;70000&gt;</code>","why":"JUnit считает первый аргумент «ожидаемым». Тест всё равно упадёт, но сообщение запутает.","more":"Правило: <code>assertEquals(kutilgan, haqiqiy)</code> (ожидаемое, фактическое). В Python unittest порядок не обязателен, но сообщение выводится в виде «first != second»."},
    {"t":"Для чего нужен @BeforeEach?","task":"<p>Тесты используют один общий объект <code>Hamyon</code> (кошелёк), созданный один раз в <code>@BeforeAll</code>. Первый тест добавляет 50 000.</p>","predict":{"q":"А если второй тест ожидает баланс 100 000?","o":["Всегда проходит","То проходит, то падает — зависит от порядка тестов","Всегда ошибка компиляции","JUnit это запрещает"],"a":1},"result":"Тесты становятся зависимыми друг от друга.","why":"JUnit не гарантирует порядок тестовых методов. Общее состояние (shared state) — главная причина «мигающих» (flaky) тестов.","more":"Для каждого теста новый объект: <code>@BeforeEach</code> или <code>setUp()</code> в Python."},
-   {"t":"Рефакторинг или нет?","task":"<p>Dasturchi <code>s - s * 5 / 100</code> ni «qisqaroq» <code>s * 95 / 100</code> ga almashtirdi (long turida). s = 1001.</p>","predict":{"q":"Одинаковы ли результаты?","o":["Да, математически одинаково","Нет: 951 и 950","Нет: ошибка компиляции","Да, 950 и 950"],"a":1},"result":"1001 − 50 = <b>951</b>, но 95095 / 100 = <b>950</b>","why":"При целочисленном делении дробная часть отбрасывается — изменилось место округления. Это уже не рефакторинг, а изменение поведения!","more":"Поэтому после рефакторинга тесты обязательны — именно с граничными значениями (вроде 1001)."},
-   {"t":"Test qoplami 100%","task":"<p>Тесты выполнили все строки функции <code>baho()</code>: покрытие 100 %.</p>","predict":{"q":"Значит, в функции нет ошибок?","o":["Ha, kafolat","Нет, покрытие показывает лишь выполнение строк, а не правильность проверки результата","Да, если это JUnit 5","Покрытие не может быть 100 %"],"a":1},"result":"Покрытие — необходимое, но не достаточное условие.","why":"Тест без assert тоже «покрывает» строки. Граничные значения (85/86) могли остаться непроверенными.","more":"Поэтому есть приёмы вроде мутационного тестирования (PIT): код намеренно ломают и проверяют, заметят ли это тесты."}]
+   {"t":"Рефакторинг или нет?","task":"<p>Разработчик заменил <code>s - s * 5 / 100</code> на «более короткое» <code>s * 95 / 100</code> (тип long). s = 1001.</p>","predict":{"q":"Одинаковы ли результаты?","o":["Да, математически одинаково","Нет: 951 и 950","Нет: ошибка компиляции","Да, 950 и 950"],"a":1},"result":"1001 − 50 = <b>951</b>, но 95095 / 100 = <b>950</b>","why":"При целочисленном делении дробная часть отбрасывается — изменилось место округления. Это уже не рефакторинг, а изменение поведения!","more":"Поэтому после рефакторинга тесты обязательны — именно с граничными значениями (вроде 1001)."},
+   {"t":"Покрытие тестами 100%","task":"<p>Тесты выполнили все строки функции <code>baho()</code>: покрытие 100 %.</p>","predict":{"q":"Значит, в функции нет ошибок?","o":["Да, гарантирует","Нет, покрытие показывает лишь выполнение строк, а не правильность проверки результата","Да, если это JUnit 5","Покрытие не может быть 100 %"],"a":1},"result":"Покрытие — необходимое, но не достаточное условие.","why":"Тест без assert тоже «покрывает» строки. Граничные значения (85/86) могли остаться непроверенными.","more":"Поэтому есть приёмы вроде мутационного тестирования (PIT): код намеренно ломают и проверяют, заметят ли это тесты."}]
   </script></div>
 
   <h3>Лабораторная 1: напишите тесты сами</h3>
@@ -1132,7 +1132,7 @@ unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(
     unittest.TestLoader().loadTestsFromTestCase(InventarTest))
 print("Bo‘sh testlar:", len(SanovchiTest.bosh))
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["Ran 3 tests","OK","Bo‘sh testlar: 0"],"nom":"3 ta to‘liq test"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Ran 3 tests","OK","Bo‘sh testlar: 0"],"nom":"3 полных теста"}]</script>
   <script type="text/plain" class="yechim">
 import unittest, sys
 
@@ -1223,7 +1223,7 @@ class SavatTest(unittest.TestCase):
 unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(
     unittest.TestLoader().loadTestsFromTestCase(SavatTest))
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["Ran 4 tests","OK"],"nom":"4 ta test yashil"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Ran 4 tests","OK"],"nom":"4 теста зелёные"}]</script>
   <script type="text/plain" class="yechim">
 import unittest, sys
 
@@ -1291,7 +1291,7 @@ for _ in range(int(input())):
     daraja, summa, soni = input().split()
     print(yakuniy_narx(daraja, int(summa), int(soni)))
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\noddiy 200000 5\nkumush 200000 1\noltin 1001 0\nplatina 5000 9","out":"190000\n190000\n851\n-1","nom":"namuna"},{"in":"3\noddiy 1001 4\nkumush 1001 4\noddiy 1001 3","out":"951\n901\n1001","nom":"yaxlitlash va chegara (3 ta xarid)"},{"in":"2\noltin 99 10\nkumush 0 0","out":"85\n0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\noddiy 200000 5\nkumush 200000 1\noltin 1001 0\nplatina 5000 9","out":"190000\n190000\n851\n-1","nom":"образец"},{"in":"3\noddiy 1001 4\nkumush 1001 4\noddiy 1001 3","out":"951\n901\n1001","nom":"округление и граница (3 покупки)"},{"in":"2\noltin 99 10\nkumush 0 0","out":"85\n0"}]</script>
   <script type="text/plain" class="yechim">
 FAOL_XARIDLAR_CHEGARASI = 3
 CHEGIRMALAR = {            # daraja: (oddiy foiz, faol mijoz foizi)
@@ -1406,7 +1406,7 @@ for _ in range(n):
     nom, qator, metod, murak, qoplam = input().split()
     # davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\nHamyon 60 5 4 92\nSavat 240 6 13 70\nHisobot 900 10 31 5","out":"Hamyon: ball=100, reyting=A\nSavat: ball=65, reyting=C\nHisobot: ball=0, reyting=E\nQuality gate: OTMADI","nom":"namuna"},{"in":"2\nA 100 4 10 80\nB 310 10 11 79","out":"A: ball=100, reyting=A\nB: ball=84, reyting=B\nQuality gate: OTDI","nom":"chegaralar: 10 va 80; 31 qator/metod"},{"in":"1\nX 50 1 14 75","out":"X: ball=65, reyting=C\nQuality gate: OTMADI"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\nHamyon 60 5 4 92\nSavat 240 6 13 70\nHisobot 900 10 31 5","out":"Hamyon: ball=100, reyting=A\nSavat: ball=65, reyting=C\nHisobot: ball=0, reyting=E\nQuality gate: OTMADI","nom":"образец"},{"in":"2\nA 100 4 10 80\nB 310 10 11 79","out":"A: ball=100, reyting=A\nB: ball=84, reyting=B\nQuality gate: OTDI","nom":"границы: 10 и 80; 31 строка/метод"},{"in":"1\nX 50 1 14 75","out":"X: ball=65, reyting=C\nQuality gate: OTMADI"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 hammasi_yaxshi = True
@@ -1475,16 +1475,16 @@ print("Quality gate:", "OTDI" if hammasi_yaxshi else "OTMADI")
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 14"><script type="application/json">
-  [{"q":"Какое главное условие рефакторинга?","o":["Внешнее поведение не меняется","Kod qisqarishi","Добавляется новая функция","Растёт скорость"],"a":0,"e":"Определение Фаулера: улучшать внутреннюю структуру, сохраняя наблюдаемое поведение."},
+  [{"q":"Какое главное условие рефакторинга?","o":["Внешнее поведение не меняется","Сокращение кода","Добавляется новая функция","Растёт скорость"],"a":0,"e":"Определение Фаулера: улучшать внутреннюю структуру, сохраняя наблюдаемое поведение."},
    {"q":"Какой аннотацией в JUnit 5 помечают метод, выполняемый перед каждым тестом?","o":["@BeforeEach","@BeforeAll","@Test","@Setup"],"a":0,"e":"@BeforeAll — один раз перед всеми тестами (static)."},
    {"q":"Каков порядок аргументов <code>assertEquals</code>?","o":["(ожидаемое, фактическое)","(фактическое, ожидаемое)","Без разницы, сообщение то же","(сообщение, ожидаемое)"],"a":0,"e":"Если порядок перепутать, сообщение об ошибке запутает."},
    {"q":"Каков правильный порядок цикла TDD?","o":["Красный → Зелёный → Рефакторинг","Зелёный → Красный → Рефакторинг","Код → Тест → Документация","Рефакторинг → Красный → Зелёный"],"a":0,"e":"Сначала падающий тест, затем минимальный код, потом очистка."},
-   {"q":"Какой дублёр заменяет настоящий SMS-шлюз, записывает вызовы и проверяет «вызван ли один раз?»","o":["Mock","Dummy","Stub","Fake baza"],"a":0,"e":"Mock проверяет взаимодействие (interaction): <code>verify(sms, times(1))</code>."},
-   {"q":"<code>if (a &gt; 0 &amp;&amp; b &gt; 0) {...} else if (c) {...}</code> va bitta <code>for</code> bor metodning siklomatik murakkabligi?","o":["5","3","4","2"],"a":0,"e":"Решения: if, &amp;&amp;, else if, for = 4; M = 4 + 1 = 5."},
+   {"q":"Какой дублёр заменяет настоящий SMS-шлюз, записывает вызовы и проверяет «вызван ли один раз?»","o":["Mock","Dummy","Stub","Фейковая база (fake)"],"a":0,"e":"Mock проверяет взаимодействие (interaction): <code>verify(sms, times(1))</code>."},
+   {"q":"Какова цикломатическая сложность метода с <code>if (a &gt; 0 &amp;&amp; b &gt; 0) {...} else if (c) {...}</code> и одним <code>for</code>?","o":["5","3","4","2"],"a":0,"e":"Решения: if, &amp;&amp;, else if, for = 4; M = 4 + 1 = 5."},
    {"q":"Если покрытие тестами 100 %, что это значит?","o":["Все строки выполнились в тестах, но это не гарантирует отсутствия ошибок","В коде нет ошибок","Рефакторинг не нужен","Все граничные случаи проверены"],"a":0,"e":"Покрытие необходимо, но недостаточно."},
    {"q":"Лекарство от запаха «магическое число»?","o":["Заменить именованной константой","Написать комментарий","Присвоить число переменной через random","Удлинить метод"],"a":0,"e":"Replace Magic Number with Symbolic Constant."},
    {"q":"Какая характеристика из ISO/IEC 25010 считается главной целью рефакторинга?","o":["Сопровождаемость (maintainability)","Совпадение","Удобство использования","Переносимость"],"a":0,"e":"Рефакторинг облегчает изменение и тестирование кода."},
-   {"q":"Что означает <b>Errors: 1</b> в выводе Maven?","o":["В тесте произошло неожиданное исключение","Не выполнился assert","Тест был пропущен","Ошибка компиляции"],"a":0,"e":"Failures — assert yiqildi; Errors — kutilmagan istisno (masalan, NullPointerException)."}]
+   {"q":"Что означает <b>Errors: 1</b> в выводе Maven?","o":["В тесте произошло неожиданное исключение","Не выполнился assert","Тест был пропущен","Ошибка компиляции"],"a":0,"e":"Failures — не прошёл assert; Errors — неожиданное исключение (например, NullPointerException)."}]
   </script></div>
 </section>
 
@@ -1729,7 +1729,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

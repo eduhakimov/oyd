@@ -676,7 +676,7 @@ code{color:var(--accent)}
    {"t":"final class / method","d":"<code>final class</code> — cannot be inherited from (for example, String). A <code>final</code> method cannot be overridden."},
    {"t":"Constructor chain","d":"new Magistrant(...) → Talaba(...) → Shaxs(...) → Object(): the bodies execute from top to bottom."},
    {"t":"Mixin (Python)","d":"A small class written to add one ability to other classes; attached via multiple inheritance. In Java an interface with default methods takes its place."},
-   {"t":"Kompozitsiya","d":"“has-a”: an object keeps another object in a field and delegates work to it. Used when inheritance is inappropriate."}
+   {"t":"Composition","d":"“has-a”: an object keeps another object in a field and delegates work to it. Used when inheritance is inappropriate."}
   ]
   </script></div>
 </section>
@@ -723,7 +723,7 @@ code{color:var(--accent)}
   [{"s":"In Java, if a subclass constructor does not call the parent constructor, the compiler adds <code>super()</code> itself.","a":true,"e":"A no-argument super() is added — if the parent has no such constructor, it is an error."},
    {"s":"In Python, if a subclass writes <code>__init__</code>, the parent <code>__init__</code> is called automatically.","a":false,"e":"No! You must call super().__init__(...) yourself."},
    {"s":"A subclass can access the parent’s <code>private</code> field by name.","a":false,"e":"private is visible only in its own class; a subclass needs protected or a getter."},
-   {"s":"The <code>String</code> class cannot be inherited from.","a":true,"e":"java.lang.String — final sinf."}]
+   {"s":"The <code>String</code> class cannot be inherited from.","a":true,"e":"java.lang.String is a final class."}]
   </script></div>
 </section>
 
@@ -944,7 +944,7 @@ print(m.stipendiya())
         var c=z[j];
         if(c==='Object'){ q.push({t:'pop',c:c,m:'Object() has finished — control returns to the Shaxs constructor.'}); continue; }
         q.push({t:'body',c:c,o:CHIQ[k][c],m:c+' body is executing: fields are set and a message is printed.'});
-        q.push({t:'pop',c:c,m:c+' constructor has finished'+(j>0?' — control '+z[j-1]+' ga qaytdi.':' — new returns the object reference. Done!')});
+        q.push({t:'pop',c:c,m:c+' constructor has finished'+(j>0?' — control '+z[j-1]+' — control returned here.':' — new returns the object reference. Done!')});
       }
       return q;
     }
@@ -976,10 +976,10 @@ print(m.stipendiya())
 
   <h3>Trial exercises: what will the compiler say?</h3>
   <div class="w-trials" data-title="Java: will it compile?"><script type="application/json">
-  [{"t":"Inheriting from a final class","task":"<pre class=\"code\">final class Admin { }\nclass SuperAdmin extends Admin { }</pre>","predict":{"q":"Natija?","o":["Compile error","Muvaffaqiyatli kompilyatsiya","An error at run time","Warning"],"a":0},"result":"<b>error: cannot inherit from final Admin</b>","why":"A final class is the “last link” of a hierarchy — it cannot be inherited from.","more":"In Java, String, Integer and Math are final classes. This guarantees safety and immutability."},
-   {"t":"Overriding a final method","task":"<pre class=\"code\">class Shaxs {\n  final String id() { return \"S-1\"; }\n}\nclass Talaba extends Shaxs {\n  @Override String id() { return \"T-1\"; }\n}</pre>","predict":{"q":"Natija?","o":["Compile error","Returns T-1","Returns S-1","An error at run time"],"a":0},"result":"<b>error: id() in Talaba cannot override id() in Shaxs</b><br><code>overridden method is final</code>","why":"Subclasses cannot change a final method — the parent class author has “sealed” it.","more":"For example, a security check method is made final so that a subclass cannot bypass it."},
-   {"t":"The parent’s private field","task":"<pre class=\"code\">class Shaxs {\n  private String pasport = \"AB1234567\";\n}\nclass Talaba extends Shaxs {\n  void chop() { System.out.println(pasport); }\n}</pre>","predict":{"q":"Natija?","o":["Compile error","AB1234567","null","An error at run time"],"a":0},"result":"<b>error: pasport has private access in Shaxs</b>","why":"The field exists inside the object, but since it is private it is not visible to the subclass.","more":"Solution: a protected field or a public getter in Shaxs."},
-   {"t":"Missing constructor","task":"<pre class=\"code\">class Shaxs {\n  Shaxs(String ism) { }\n}\nclass Talaba extends Shaxs {\n  Talaba() { System.out.println(\"Talaba\"); }\n}</pre>","predict":{"q":"Natija?","o":["Compile error","“Talaba” is printed","NullPointerException at run time","Shaxs is called automatically with null"],"a":0},"result":"<b>error: constructor Shaxs in class Shaxs cannot be applied to given types;</b>","why":"The compiler added an implicit super() to Talaba(), but Shaxs has no no-argument constructor.","more":"Tuzatish: <code>Talaba() { super(\"Noma’lum\"); … }</code>."}]
+  [{"t":"Inheriting from a final class","task":"<pre class=\"code\">final class Admin { }\nclass SuperAdmin extends Admin { }</pre>","predict":{"q":"Result?","o":["Compile error","Compiled successfully","An error at run time","Warning"],"a":0},"result":"<b>error: cannot inherit from final Admin</b>","why":"A final class is the “last link” of a hierarchy — it cannot be inherited from.","more":"In Java, String, Integer and Math are final classes. This guarantees safety and immutability."},
+   {"t":"Overriding a final method","task":"<pre class=\"code\">class Shaxs {\n  final String id() { return \"S-1\"; }\n}\nclass Talaba extends Shaxs {\n  @Override String id() { return \"T-1\"; }\n}</pre>","predict":{"q":"Result?","o":["Compile error","Returns T-1","Returns S-1","An error at run time"],"a":0},"result":"<b>error: id() in Talaba cannot override id() in Shaxs</b><br><code>overridden method is final</code>","why":"Subclasses cannot change a final method — the parent class author has “sealed” it.","more":"For example, a security check method is made final so that a subclass cannot bypass it."},
+   {"t":"The parent’s private field","task":"<pre class=\"code\">class Shaxs {\n  private String pasport = \"AB1234567\";\n}\nclass Talaba extends Shaxs {\n  void chop() { System.out.println(pasport); }\n}</pre>","predict":{"q":"Result?","o":["Compile error","AB1234567","null","An error at run time"],"a":0},"result":"<b>error: pasport has private access in Shaxs</b>","why":"The field exists inside the object, but since it is private it is not visible to the subclass.","more":"Solution: a protected field or a public getter in Shaxs."},
+   {"t":"Missing constructor","task":"<pre class=\"code\">class Shaxs {\n  Shaxs(String ism) { }\n}\nclass Talaba extends Shaxs {\n  Talaba() { System.out.println(\"Talaba\"); }\n}</pre>","predict":{"q":"Result?","o":["Compile error","“Talaba” is printed","NullPointerException at run time","Shaxs is called automatically with null"],"a":0},"result":"<b>error: constructor Shaxs in class Shaxs cannot be applied to given types;</b>","why":"The compiler added an implicit super() to Talaba(), but Shaxs has no no-argument constructor.","more":"Fix: <code>Talaba() { super(\"Noma’lum\"); … }</code>."}]
   </script></div>
 </section>
 
@@ -1156,7 +1156,7 @@ for _ in range(int(input())):
     except ValueError as e:
         print("Xato:", e, h.balans)
   </script>
-  <script type="application/json" class="testlar">[{"in": "1000000 12\n4\nyech 300000\nyech 400000\nfoiz 0\nyech 2000000", "out": "OK 700000\nXato: Limitdan oshdi 700000\nOK 784000\nXato: Limitdan oshdi 784000"}, {"in": "100 10\n3\nyech 50\nyech 26\nyech 25", "out": "OK 50\nXato: Limitdan oshdi 50\nOK 25", "nom": "chegara: aynan yarmi"}]</script>
+  <script type="application/json" class="testlar">[{"in": "1000000 12\n4\nyech 300000\nyech 400000\nfoiz 0\nyech 2000000", "out": "OK 700000\nXato: Limitdan oshdi 700000\nOK 784000\nXato: Limitdan oshdi 784000"}, {"in": "100 10\n3\nyech 50\nyech 26\nyech 25", "out": "OK 50\nXato: Limitdan oshdi 50\nOK 25", "nom": "limit: exactly half"}]</script>
   <script type="text/plain" class="yechim">
 class Hisob:
     def __init__(self, balans):
@@ -1476,7 +1476,7 @@ for _ in range(int(input())):
         print(f"{b} yiqildi!")
 print(" | ".join(str(q) for q in jamoa))
     </script>
-    <script type="application/json" class="testlar">[{"in": "6\nAlpomish Barchinoy\nBarchinoy Alpomish\nBarchinoy Alpomish\nTabib Alpomish\nBarchinoy Alpomish\nAlpomish Barchinoy", "out": "Alpomish qilich: Barchinoy -20\nBarchinoy olov: Alpomish -35\nBarchinoy olov: Alpomish -35\nTabib davoladi: Alpomish +15\nBarchinoy oddiy zarba: Alpomish -5\nAlpomish qilich: Barchinoy -20\nAlpomish(40/100) | Barchinoy(30/70) | Tabib(50/50)", "nom": "mana tugaydi, Tabib davolaydi"}, {"in": "9\nTabib Alpomish\nBarchinoy Alpomish\nBarchinoy Alpomish\nBarchinoy Alpomish\nTabib Alpomish\nAlpomish Tabib\nAlpomish Tabib\nAlpomish Tabib\nTabib Alpomish", "out": "Tabib davoladi: Alpomish +0\nBarchinoy olov: Alpomish -35\nBarchinoy olov: Alpomish -35\nBarchinoy oddiy zarba: Alpomish -5\nTabib davoladi: Alpomish +15\nAlpomish qilich: Tabib -20\nAlpomish qilich: Tabib -20\nAlpomish qilich: Tabib -20\nTabib yiqildi!\nTabib yiqilgan, yura olmaydi\nAlpomish(40/100) | Barchinoy(70/70) | Tabib(0/50)", "nom": "max_hp chegarasi va yiqilish"}]</script>
+    <script type="application/json" class="testlar">[{"in": "6\nAlpomish Barchinoy\nBarchinoy Alpomish\nBarchinoy Alpomish\nTabib Alpomish\nBarchinoy Alpomish\nAlpomish Barchinoy", "out": "Alpomish qilich: Barchinoy -20\nBarchinoy olov: Alpomish -35\nBarchinoy olov: Alpomish -35\nTabib davoladi: Alpomish +15\nBarchinoy oddiy zarba: Alpomish -5\nAlpomish qilich: Barchinoy -20\nAlpomish(40/100) | Barchinoy(30/70) | Tabib(50/50)", "nom": "mana runs out, Tabib heals"}, {"in": "9\nTabib Alpomish\nBarchinoy Alpomish\nBarchinoy Alpomish\nBarchinoy Alpomish\nTabib Alpomish\nAlpomish Tabib\nAlpomish Tabib\nAlpomish Tabib\nTabib Alpomish", "out": "Tabib davoladi: Alpomish +0\nBarchinoy olov: Alpomish -35\nBarchinoy olov: Alpomish -35\nBarchinoy oddiy zarba: Alpomish -5\nTabib davoladi: Alpomish +15\nAlpomish qilich: Tabib -20\nAlpomish qilich: Tabib -20\nAlpomish qilich: Tabib -20\nTabib yiqildi!\nTabib yiqilgan, yura olmaydi\nAlpomish(40/100) | Barchinoy(70/70) | Tabib(0/50)", "nom": "max_hp limit and falling in battle"}]</script>
     <script type="text/plain" class="yechim">
 class Qahramon:
     def __init__(self, ism, hp):
@@ -1553,9 +1553,9 @@ print(" | ".join(str(q) for q in jamoa))
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"Shaxs ← Talaba ← Magistrant. In <code>new Magistrant(...)</code>, which constructor BODY finishes first?","o":["Shaxs","Magistrant","Talaba","All at the same time"],"a":0,"e":"Calls go from bottom to top, while bodies execute from top to bottom."},
    {"q":"If Kvadrat(a) inherits from Tortburchak, which constructor is the most correct?","o":["super().__init__(a, a)","self.a = a; self.b = a (without super)","Tortburchak(a, a)","super().__init__(a)"],"a":0,"e":"The parent constructor sets the fields itself; the subclass only passes the right arguments."},
-   {"q":"What is the main drawback of <code>class Navbat(list)</code>?","o":["It inherits list methods that break the queue (sort, insert…)","Does not work","Runs slowly","len() ishlamaydi"],"a":0,"e":"A queue is not a list; it has a list (has-a)."},
+   {"q":"What is the main drawback of <code>class Navbat(list)</code>?","o":["It inherits list methods that break the queue (sort, insert…)","Does not work","Runs slowly","len() does not work"],"a":0,"e":"A queue is not a list; it has a list (has-a)."},
    {"q":"Which statement about a <code>final</code> method in Java is true?","o":["Subclasses cannot override it","It cannot be called","It automatically becomes static","It can be written only in a final class"],"a":0,"e":"The error text is: overridden method is final."},
-   {"q":"What is the closest Java equivalent of a Python mixin?","o":["an interface with default methods","abstrakt sinf","final sinf","an inner class"],"a":0,"e":"In Java a class inherits from one parent; extra abilities are provided through interfaces."}]
+   {"q":"What is the closest Java equivalent of a Python mixin?","o":["an interface with default methods","abstract class","final class","an inner class"],"a":0,"e":"In Java a class inherits from one parent; extra abilities are provided through interfaces."}]
   </script></div>
 </section>
 
@@ -1577,7 +1577,7 @@ print(" | ".join(str(q) for q in jamoa))
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Independent study of Java OOP syntax”</b> (4 hours). Write the hierarchy from your variant in <b>Java</b> and explain the syntax elements in it: <code>extends</code>, <code>super(...)</code>, <code>super.metod()</code>, <code>@Override</code>, <code>protected</code>, <code>final</code>. Requirements: at least 3 levels and at least 4 classes; every constructor prints a message (so the chain is visible); at least one final method and one composition; polymorphic output in <code>main</code> through an array of the parent type. Attach the console output and the UML diagram.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Library: Nashr → Kitob → Darslik; Nashr → Jurnal. Composition: Kitob has-a Muallif.","Bank: Hisob → JamgarmaHisob → BolalarHisobi; Hisob → KreditHisob. Kompozitsiya: Hisob has-a Mijoz.","Transport: Transport → Avtobus → ElektrAvtobus; Transport → Taksi. Kompozitsiya: Transport has-a Haydovchi.","Kasalxona: Xodim → Shifokor → Jarroh; Xodim → Hamshira. Kompozitsiya: Shifokor has-a Kabinet.","Shop: Mahsulot → Elektronika → Smartfon; Mahsulot → OziqOvqat. Composition: Mahsulot has-a Ishlab chiqaruvchi.","Game: Maxluq → Ajdarho → OlovAjdarho; Maxluq → Goblin. Composition: Maxluq has-a Inventar.","Universitet: Shaxs → Xodim → Dekan; Shaxs → Talaba. Kompozitsiya: Dekan has-a Fakultet.","Sport: Sportchi → Futbolchi → Darvozabon; Sportchi → Tennischi. Kompozitsiya: Futbolchi has-a Jamoa.","Real estate: Mulk → Uy → Kottej; Mulk → Ofis. Composition: Mulk has-a Manzil.","Media: Fayl → Video → Film; Fayl → Audio. Kompozitsiya: Film has-a Subtitr.","Aviatsiya: Uchuvchi apparat → Samolyot → YolovchiSamolyoti; Uchuvchi apparat → Dron. Kompozitsiya: Samolyot has-a Dvigatel.","Restaurant: Taom → IssiqTaom → Osh; Taom → Ichimlik. Composition: Taom has-a Retsept."]
+  ["Library: Nashr → Kitob → Darslik; Nashr → Jurnal. Composition: Kitob has-a Muallif.","Bank: Hisob → JamgarmaHisob → BolalarHisobi; Hisob → KreditHisob. Composition: Hisob has-a Mijoz.","Transport: Transport → Avtobus → ElektrAvtobus; Transport → Taksi. Composition: Transport has-a Haydovchi.","Hospital: Xodim → Shifokor → Jarroh; Xodim → Hamshira. Composition: Shifokor has-a Kabinet.","Shop: Mahsulot → Elektronika → Smartfon; Mahsulot → OziqOvqat. Composition: Mahsulot has-a Ishlab chiqaruvchi.","Game: Maxluq → Ajdarho → OlovAjdarho; Maxluq → Goblin. Composition: Maxluq has-a Inventar.","University: Shaxs → Xodim → Dekan; Shaxs → Talaba. Composition: Dekan has-a Fakultet.","Sport: Sportchi → Futbolchi → Darvozabon; Sportchi → Tennischi. Composition: Futbolchi has-a Jamoa.","Real estate: Mulk → Uy → Kottej; Mulk → Ofis. Composition: Mulk has-a Manzil.","Media: Fayl → Video → Film; Fayl → Audio. Composition: Film has-a Subtitr.","Aviation: aircraft → Samolyot → YolovchiSamolyoti; aircraft → Dron. Composition: Samolyot has-a Dvigatel.","Restaurant: Taom → IssiqTaom → Osh; Taom → Ichimlik. Composition: Taom has-a Retsept."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1797,7 +1797,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

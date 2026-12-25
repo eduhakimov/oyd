@@ -669,16 +669,16 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Inkapsulyatsiya (encapsulation)","d":"把数据和处理数据的方法合并到一个类中，并对外隐藏内部结构。"},
+   {"t":"封装（encapsulation）","d":"把数据和处理数据的方法合并到一个类中，并对外隐藏内部结构。"},
    {"t":"数据隐藏（data hiding）","d":"禁止直接访问字段，强制只能通过允许的方法来操作。"},
-   {"t":"Access modifier","d":"规定类、字段或方法在哪里可见的关键字：<code>private</code>、<code>protected</code>、<code>public</code>（以及不写修饰符的 default）。"},
+   {"t":"访问修饰符（Access modifier）","d":"规定类、字段或方法在哪里可见的关键字：<code>private</code>、<code>protected</code>、<code>public</code>（以及不写修饰符的 default）。"},
    {"t":"private","d":"只在本类内部可见。是字段的最佳选择。"},
    {"t":"default (package-private)","d":"不写修饰符时，只有同一个包中的类可见。"},
    {"t":"protected","d":"同一个包以及其他包中的子类可见（第4讲：继承）。"},
    {"t":"public","d":"任何地方都可见。是类的“对外接口”。"},
    {"t":"getter 与 setter","d":"用于读取字段（<code>getHp()</code>）和经检查后修改字段（<code>setHp(int)</code>）的方法。"},
    {"t":"属性（property）","d":"从外部看像字段、内部却执行 getter/setter 的成员：C# 中是 <code>Hp { get; set; }</code>，Python 中是 <code>@property</code>。"},
-   {"t":"Invariant","d":"对象必须始终成立的条件：<code>0 ≤ hp ≤ maxHp</code>、<code>balans ≥ 0</code>。封装用来保护它。"}
+   {"t":"不变量（Invariant）","d":"对象必须始终成立的条件：<code>0 ≤ hp ≤ maxHp</code>、<code>balans ≥ 0</code>。封装用来保护它。"}
   ]
   </script></div>
 </section>
@@ -821,7 +821,7 @@ true
   <div class="num-list-wrap"><ol class="num-list">
     <li><b>字段设为 private。</b>状态只能通过类自己的方法改变。</li>
     <li><b>最小权限（least privilege）。</b>给每个成员分配足以让它工作的最窄修饰符；只有外部确实需要时才用 public。</li>
-    <li><b>保护不变式。</b>每个修改数据的方法都必须让对象保持正确状态：<code>balans ≥ 0</code>。</li>
+    <li><b>保护不变式。</b>每个修改数据的方法都必须让对象保持正确状态：<code>余额 ≥ 0</code>。</li>
     <li><b>“要命令，不要询问”（Tell, don’t ask）。</b>用 <code>h.tola(5000)</code> 代替 <code>h.setBalans(h.getBalans() - 5000)</code>，规则就留在类的内部。</li>
     <li><b>可以自由修改内部结构。</b>即使明天你改用 <code>BigDecimal</code> 而不是 <code>long</code> 来保存余额，外部代码（<code>tola</code>、<code>getBalans</code>）也无需改动。</li>
   </ol></div>
@@ -851,9 +851,9 @@ print(q._Qahramon__hp)        # name mangling: haqiqiy nomi
   </script></div>
 
   <div class="w-quiz" data-title="找出编译错误"><script type="application/json">
-  [{"q":"<pre class=\"code\">class Qahramon {\n    private int hp = 100;\n}\npublic class Main {\n    public static void main(String[] args) {\n        Qahramon q = new Qahramon();\n        q.hp = 50;\n    }\n}</pre>Natija qanday?","o":["error: hp has private access in Qahramon","没有错误，hp = 50","NullPointerException","error: cannot find symbol"],"a":0,"e":"private 字段只在 Qahramon 内部可见。Main 是另一个类。"},
-   {"q":"<pre class=\"code\">private class Qahramon {\n    int hp;\n}</pre>Bu fayl (Qahramon.java) kompilyatsiya qilinadimi?","o":["不行：modifier private not allowed here","Ha","可以，但会有警告","只有 Java 21 可以"],"a":0,"e":"顶层类只能是 public 或 default。"},
-   {"q":"<pre class=\"code\">private String ism;\npublic int getIsm() {\n    return ism;\n}</pre>Qaysi xato chiqadi?","o":["error: incompatible types: String cannot be converted to int","error: ism has private access","没有错误","error: missing return statement"],"a":0,"e":"getter 的返回类型必须与字段类型一致：<code>public String getIsm()</code>。"},
+  [{"q":"<pre class=\"code\">class Qahramon {\n    private int hp = 100;\n}\npublic class Main {\n    public static void main(String[] args) {\n        Qahramon q = new Qahramon();\n        q.hp = 50;\n    }\n}</pre>结果是什么？","o":["error: hp has private access in Qahramon","没有错误，hp = 50","NullPointerException","error: cannot find symbol"],"a":0,"e":"private 字段只在 Qahramon 内部可见。Main 是另一个类。"},
+   {"q":"<pre class=\"code\">private class Qahramon {\n    int hp;\n}</pre>这个文件（Qahramon.java）能通过编译吗？","o":["不行：modifier private not allowed here","Ha","可以，但会有警告","只有 Java 21 可以"],"a":0,"e":"顶层类只能是 public 或 default。"},
+   {"q":"<pre class=\"code\">private String ism;\npublic int getIsm() {\n    return ism;\n}</pre>会出现什么错误？","o":["error: incompatible types: String cannot be converted to int","error: ism has private access","没有错误","error: missing return statement"],"a":0,"e":"getter 的返回类型必须与字段类型一致：<code>public String getIsm()</code>。"},
    {"q":"Java 中类的字段不写任何修饰符时，在哪里可见？","o":["只在同一个包内","任何地方","只在本类中","只在子类中"],"a":0,"e":"这是 default（包级私有）级别。而在 C# 中，不带修饰符的成员是 private。"}]
   </script></div>
 </section>
@@ -1055,19 +1055,19 @@ except AttributeError as e:
     print("AttributeError:", e)
   </script></div>
   <div class="table-wrap"><div class="cap">表 3.3. 同一思想，三种语言</div>
-  <table><thead><tr><th></th><th>Java</th><th>在C#中</th><th>Python</th></tr></thead><tbody>
+  <table><thead><tr><th></th><th>Java</th><th>C#</th><th>Python</th></tr></thead><tbody>
     <tr><td>隐藏字段</td><td><code>private int hp;</code></td><td><code>private int hp;</code></td><td><code>self._hp</code>（约定）</td></tr>
     <tr><td>读取</td><td><code>q.getHp()</code></td><td><code>q.Hp</code></td><td><code>q.hp</code></td></tr>
     <tr><td>写入</td><td><code>q.setHp(80)</code></td><td><code>q.Hp = 80</code></td><td><code>q.hp = 80</code></td></tr>
     <tr><td>只读</td><td>只有 getter / <code>final</code></td><td><code>{ get; }</code> 或根据 <code>private set</code></td><td>不带 setter 的 <code>@property</code></td></tr>
-    <tr><td>谁来保证保护？</td><td>kompilyator</td><td>kompilyator</td><td>约定 + property</td></tr>
+    <tr><td>谁来保证保护？</td><td>编译器</td><td>编译器</td><td>约定 + property</td></tr>
   </tbody></table></div>
   <div class="callout info"><span class="ct">你知道吗？</span><p>从Java 16起有了<b>record</b>：<code>record Nuqta(int x, int y) {}</code>——编译器会自动生成private final字段、构造方法以及读取方法<code>x()</code>、<code>y()</code>。没有setter：record是不可变（immutable）的数据载体。不可变对象是最强的封装形式：无法改动的东西，也就无法被破坏。</p></div>
 
   <h3>测试</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"setter 中忘写了“this”","task":"<pre class=\"code\">private int hp = 100;\npublic void setHp(int hp) {\n    hp = hp;          // this yo‘q!\n}\n// main:\nq.setHp(30);\nSystem.out.println(q.getHp());</pre>","predict":{"q":"输出什么？","o":["30","100","0","编译错误"],"a":1},"result":"<code>100</code>","why":"方法内部的 <code>hp</code> 是参数（它“遮蔽”了字段）。<code>hp = hp</code> 只是把参数赋给自己，字段不变。编译器不会报错！","more":"正确写法是 <code>this.hp = hp;</code>。IntelliJ 会用黄色警告标出这样的行。"},
-   {"t":"getter 返回列表时","task":"<pre class=\"code\">private List&lt;String&gt; buyumlar = new ArrayList&lt;&gt;();\npublic List&lt;String&gt; getBuyumlar() { return buyumlar; }\n// main:\nq.getBuyumlar().add(\"Ajdar qilichi\");\nSystem.out.println(q.getBuyumlar().size());</pre>","predict":{"q":"Natija?","o":["0","1","编译错误：private","UnsupportedOperationException"],"a":1},"result":"<code>1</code>","why":"getter 返回了列表的<b>引用</b>，外部代码随意修改了 private 列表。封装被“击穿”了。","more":"Yechim: <code>return List.copyOf(buyumlar);</code> (o‘zgarmas nusxa, Java 10+) yoki <code>Collections.unmodifiableList(buyumlar)</code>."},
+   {"t":"getter 返回列表时","task":"<pre class=\"code\">private List&lt;String&gt; buyumlar = new ArrayList&lt;&gt;();\npublic List&lt;String&gt; getBuyumlar() { return buyumlar; }\n// main:\nq.getBuyumlar().add(\"Ajdar qilichi\");\nSystem.out.println(q.getBuyumlar().size());</pre>","predict":{"q":"结果是什么？","o":["0","1","编译错误：private","UnsupportedOperationException"],"a":1},"result":"<code>1</code>","why":"getter 返回了列表的<b>引用</b>，外部代码随意修改了 private 列表。封装被“击穿”了。","more":"解决办法：<code>return List.copyOf(buyumlar);</code>（不可变副本，Java 10+）或 <code>Collections.unmodifiableList(buyumlar)</code>。"},
    {"t":"Python：在 setter 内部引用自身","task":"<pre class=\"code\">class Q:\n    @property\n    def hp(self): return self.hp\n\nprint(Q().hp)</pre>","predict":{"q":"会发生什么？","o":["None","0","RecursionError","AttributeError"],"a":2},"result":"<code>RecursionError: maximum recursion depth exceeded</code>","why":"<code>self.hp</code> 又会调用同一个 property 的 getter——无限递归。","more":"值保存在另一个名称的属性中：<code>self._hp</code>。"}]
   </script></div>
 </section>
@@ -1106,7 +1106,7 @@ h = Hisob(1000)
 print(h.yech(1500), h.balans)
 print(h.yech(400), h.balans)
   </script>
-  <script type="application/json" class="testlar">[{"in":"","out":"manfiy balans rad etildi\nFalse 1000\nTrue 600","nom":"barcha tekshiruvlar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","out":"manfiy balans rad etildi\nFalse 1000\nTrue 600","nom":"全部检查"}]</script>
   <script type="text/plain" class="yechim">
 class Hisob:
     def __init__(self, balans):
@@ -1180,7 +1180,7 @@ try:
 except AttributeError:
     print("Balansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi")
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n+ 50000\n- 70000\n- 20000","out":"OK\nRad etildi\nOK\nBalans: 30000\nBalansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi"},{"in":"2\n+ -500\n- 0","out":"Rad etildi\nRad etildi\nBalans: 0\nBalansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi","nom":"manfiy va nol summa"},{"in":"2\n+ 1000\n- 1000","out":"OK\nOK\nBalans: 0\nBalansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi","nom":"aynan butun balans"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n+ 50000\n- 70000\n- 20000","out":"OK\nRad etildi\nOK\nBalans: 30000\nBalansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi"},{"in":"2\n+ -500\n- 0","out":"Rad etildi\nRad etildi\nBalans: 0\nBalansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi","nom":"负数与零金额"},{"in":"2\n+ 1000\n- 1000","out":"OK\nOK\nBalans: 0\nBalansni to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi","nom":"恰好全部余额"}]</script>
   <script type="text/plain" class="yechim">
 class Hamyon:
     def __init__(self):
@@ -1236,7 +1236,7 @@ for _ in range(int(input())):
         print("Xato:", e)
 print("Yakuniy:", t.ball)
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n87\n105\n-3","out":"ball = 87\nXato: ball 0..100 oralig‘ida bo‘lishi kerak\nXato: ball 0..100 oralig‘ida bo‘lishi kerak\nYakuniy: 87"},{"in":"2\n0\n100","out":"ball = 0\nball = 100\nYakuniy: 100","nom":"chegaralar 0 va 100"},{"in":"1\n101","out":"Xato: ball 0..100 oralig‘ida bo‘lishi kerak\nYakuniy: 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n87\n105\n-3","out":"ball = 87\nXato: ball 0..100 oralig‘ida bo‘lishi kerak\nXato: ball 0..100 oralig‘ida bo‘lishi kerak\nYakuniy: 87"},{"in":"2\n0\n100","out":"ball = 0\nball = 100\nYakuniy: 100","nom":"边界值 0 和 100"},{"in":"1\n101","out":"Xato: ball 0..100 oralig‘ida bo‘lishi kerak\nYakuniy: 0"}]</script>
   <script type="text/plain" class="yechim">
 class Talaba:
     def __init__(self, ism):
@@ -1348,7 +1348,7 @@ except AttributeError:
 q.hp = 10 ** 6
 print("hp:", q.hp)
     </script>
-    <script type="application/json" class="testlar">[{"in":"5\nzarar 30\nholat\nxp 150\nzarar 200\nholat","out":"Aziz: 1-daraja, HP 70/100, XP 0\nAziz: 2-daraja, HP 0/120, XP 50\ndaraja faqat o‘qiladi\nhp: 120"},{"in":"4\nzarar 50\ndavola 80\nxp 250\nholat","out":"Aziz: 3-daraja, HP 140/140, XP 50\ndaraja faqat o‘qiladi\nhp: 140","nom":"ikki daraja birdan"},{"in":"3\nxp 99\ndavola 5\nholat","out":"Aziz: 1-daraja, HP 100/100, XP 99\ndaraja faqat o‘qiladi\nhp: 100","nom":"99 XP — hali daraja yo‘q"}]</script>
+    <script type="application/json" class="testlar">[{"in":"5\nzarar 30\nholat\nxp 150\nzarar 200\nholat","out":"Aziz: 1-daraja, HP 70/100, XP 0\nAziz: 2-daraja, HP 0/120, XP 50\ndaraja faqat o‘qiladi\nhp: 120"},{"in":"4\nzarar 50\ndavola 80\nxp 250\nholat","out":"Aziz: 3-daraja, HP 140/140, XP 50\ndaraja faqat o‘qiladi\nhp: 140","nom":"一次升两级"},{"in":"3\nxp 99\ndavola 5\nholat","out":"Aziz: 1-daraja, HP 100/100, XP 99\ndaraja faqat o‘qiladi\nhp: 100","nom":"99 XP — 尚未升级"}]</script>
     <script type="text/plain" class="yechim">
 class Qahramon:
     def __init__(self, ism):
@@ -1418,11 +1418,11 @@ print("hp:", q.hp)
    {"q":"哪个修饰符使其他包中的子类可见，而其他包中的无关类不可见？","o":["protected","private","default","public"],"a":0,"e":"protected = 同包 + 子类。"},
    {"q":"从其他包访问不带修饰符的字段时，javac 会说什么？","o":["error: hp is not public in Qahramon; cannot be accessed from outside package","error: hp has private access in Qahramon","没有错误","warning: unchecked"],"a":0,"e":"default 级别只在包内可见。"},
    {"q":"按 JavaBeans 约定，<code>private boolean tirik;</code> 的 getter 应如何命名？","o":["isTirik()","getTirik()","tirik()","readTirik()"],"a":0,"e":"boolean 字段使用“is”前缀。"},
-   {"q":"<pre class=\"code\">public void setHp(int hp) { hp = hp; }</pre>Bu setter haqida to‘g‘ri fikr:","o":["能编译，但字段没有改变","产生编译错误","正确地修改字段","抛出 NullPointerException"],"a":0,"e":"参数遮蔽了字段，应写成 <code>this.hp = hp</code>。"},
+   {"q":"<pre class=\"code\">public void setHp(int hp) { hp = hp; }</pre>关于这个 setter，哪种说法正确？","o":["能编译，但字段没有改变","产生编译错误","正确地修改字段","抛出 NullPointerException"],"a":0,"e":"参数遮蔽了字段，应写成 <code>this.hp = hp</code>。"},
    {"q":"C# 中 <code>public int Daraja { get; private set; }</code> 表示什么？","o":["外部只能读取，修改只能在类内部","任何地方都可以修改","只能写入，不能读取","它不是字段，而是方法"],"a":0,"e":"get 是 public，set 是 private。"},
    {"q":"在 Python 中，属性 <code>self.__hp</code> 在外部以什么名称存在？","o":["_Qahramon__hp","__hp","hp","private_hp"],"a":0,"e":"名称改写（name mangling）：会加上类名。"},
    {"q":"如果 getter 直接返回内部 <code>ArrayList</code> 的引用，会有什么风险？","o":["外部代码可以修改 private 列表","编译错误","列表会自动被复制","没有任何风险"],"a":0,"e":"应返回副本或不可修改的视图。"},
-   {"q":"什么是不变式？","o":["对象必须始终成立的条件（如余额 ≥ 0）","不会改变的变量","Private metod","类的名称"],"a":0,"e":"封装是为了保护不变式。"}]
+   {"q":"什么是不变式？","o":["对象必须始终成立的条件（如余额 ≥ 0）","不会改变的变量","私有方法","类的名称"],"a":0,"e":"封装是为了保护不变式。"}]
   </script></div>
 </section>
 
@@ -1690,7 +1690,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

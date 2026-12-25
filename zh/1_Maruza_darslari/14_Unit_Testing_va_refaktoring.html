@@ -691,13 +691,13 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"单元测试（unit test）","d":"把程序最小单元（单个类或方法）与其他部分隔离开来进行检查的自动化测试。"},
-   {"t":"Tasdiq (assertion)","d":"比较预期结果与实际结果的语句：<code>assertEquals(70000, h.getBalans())</code>。不一致则测试失败。"},
+   {"t":"断言（assertion）","d":"比较预期结果与实际结果的语句：<code>assertEquals(70000, h.getBalans())</code>。不一致则测试失败。"},
    {"t":"AAA（Arrange–Act–Assert）","d":"测试结构：准备（创建对象）→ 执行（调用方法）→ 断言（assert）。"},
    {"t":"JUnit 5 (Jupiter)","d":"Java 最流行的测试框架：<code>@Test</code>、<code>@BeforeEach</code>、<code>Assertions</code>。截至 2026 年 JUnit 6 也已发布（Java 17+）；本课中的注解和断言在两者中相同。对应框架：C# 中是 NUnit、xUnit；Python 中是 unittest、pytest。"},
-   {"t":"Regressiya (regression)","d":"原本正常的功能因新改动而出错。测试能立即发现。"},
+   {"t":"回归（regression）","d":"原本正常的功能因新改动而出错。测试能立即发现。"},
    {"t":"测试替身（test double）","d":"代替真实依赖的假对象：fake、stub、mock、spy。例如用写入列表的“短信”代替真正的短信。"},
    {"t":"TDD（Test-Driven Development）","d":"先写一个失败的测试（红），再写能让它通过的最少代码（绿），然后整理代码（重构）。"},
-   {"t":"Refaktoring (refactoring)","d":"在不改变代码外部行为的前提下改进其内部结构（M. Fowler 的定义）。"},
+   {"t":"重构（refactoring）","d":"在不改变代码外部行为的前提下改进其内部结构（M. Fowler 的定义）。"},
    {"t":"代码异味（code smell）","d":"暗示更深层问题的迹象：过长方法、过大类、重复代码、“魔法”数字。"},
    {"t":"代码覆盖率（code coverage）","d":"运行测试时被执行到的代码行/分支所占百分比。Java 用 JaCoCo 测量，Python 用 coverage.py。"}
   ]
@@ -1079,8 +1079,8 @@ unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(suite)
   <div class="w-trials" data-title="预测一下：测试与重构"><script type="application/json">
   [{"t":"预期值与实际值","task":"<p>在 JUnit 中写了 <code>assertEquals(h.getBalans(), 70_000)</code>（参数顺序颠倒），而余额是 130000。</p>","predict":{"q":"会出现什么提示信息？","o":["expected: &lt;70000&gt; but was: &lt;130000&gt;","expected: &lt;130000&gt; but was: &lt;70000&gt;","测试通过","编译错误"],"a":1},"result":"<code>expected: &lt;130000&gt; but was: &lt;70000&gt;</code>","why":"JUnit 把第一个参数当作“预期值”。测试仍会失败，但提示信息会误导人。","more":"规则：<code>assertEquals(kutilgan, haqiqiy)</code>（预期值、实际值）。Python unittest 中顺序不是强制的，但提示信息以“first != second”形式显示。"},
    {"t":"@BeforeEach 有什么用？","task":"<p>各测试共用一个 <code>Hamyon</code>（钱包）对象（在 <code>@BeforeAll</code> 中创建一次）。第一个测试加入 50 000。</p>","predict":{"q":"如果第二个测试预期余额为 100 000 呢？","o":["总是通过","视测试顺序时过时不过","总是编译错误","JUnit 禁止这样做"],"a":1},"result":"测试之间产生了相互依赖。","why":"JUnit 不保证测试方法的执行顺序。共享状态（shared state）是测试“时好时坏”（flaky）的主要原因。","more":"每个测试用新对象：<code>@BeforeEach</code>，或 Python 中的 <code>setUp()</code>。"},
-   {"t":"是不是重构？","task":"<p>Dasturchi <code>s - s * 5 / 100</code> ni «qisqaroq» <code>s * 95 / 100</code> ga almashtirdi (long turida). s = 1001.</p>","predict":{"q":"结果是否相同？","o":["是，数学上完全相同","否：951 和 950","不是：编译错误","是，950 和 950"],"a":1},"result":"1001 − 50 = <b>951</b>，但 95095 / 100 = <b>950</b>","why":"整数除法会舍去小数部分——取整的位置变了。这已经不是重构，而是行为改变！","more":"因此重构后必须测试——尤其要用边界值（如 1001）。"},
-   {"t":"Test qoplami 100%","task":"<p>测试执行了 <code>baho()</code> 函数的所有代码行：覆盖率 100%。</p>","predict":{"q":"那么函数就没有错误了吗？","o":["Ha, kafolat","不，覆盖率只说明代码行被执行过，不代表结果得到了正确检查","是的，只要用 JUnit 5","覆盖率不可能达到 100%"],"a":1},"result":"覆盖率是必要条件，但不是充分条件。","why":"没有断言的测试同样能“覆盖”代码行。边界值（85/86）可能并未被测到。","more":"因此还有变异测试（PIT）等方法：故意改坏代码，看测试能否发现。"}]
+   {"t":"是不是重构？","task":"<p>开发者把 <code>s - s * 5 / 100</code> 换成了“更短的” <code>s * 95 / 100</code>（long 类型）。s = 1001。</p>","predict":{"q":"结果是否相同？","o":["是，数学上完全相同","否：951 和 950","不是：编译错误","是，950 和 950"],"a":1},"result":"1001 − 50 = <b>951</b>，但 95095 / 100 = <b>950</b>","why":"整数除法会舍去小数部分——取整的位置变了。这已经不是重构，而是行为改变！","more":"因此重构后必须测试——尤其要用边界值（如 1001）。"},
+   {"t":"测试覆盖率 100%","task":"<p>测试执行了 <code>baho()</code> 函数的所有代码行：覆盖率 100%。</p>","predict":{"q":"那么函数就没有错误了吗？","o":["是的，可以保证","不，覆盖率只说明代码行被执行过，不代表结果得到了正确检查","是的，只要用 JUnit 5","覆盖率不可能达到 100%"],"a":1},"result":"覆盖率是必要条件，但不是充分条件。","why":"没有断言的测试同样能“覆盖”代码行。边界值（85/86）可能并未被测到。","more":"因此还有变异测试（PIT）等方法：故意改坏代码，看测试能否发现。"}]
   </script></div>
 
   <h3>实验 1：自己编写测试</h3>
@@ -1132,7 +1132,7 @@ unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(
     unittest.TestLoader().loadTestsFromTestCase(InventarTest))
 print("Bo‘sh testlar:", len(SanovchiTest.bosh))
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["Ran 3 tests","OK","Bo‘sh testlar: 0"],"nom":"3 ta to‘liq test"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Ran 3 tests","OK","Bo‘sh testlar: 0"],"nom":"3 个完整测试"}]</script>
   <script type="text/plain" class="yechim">
 import unittest, sys
 
@@ -1223,7 +1223,7 @@ class SavatTest(unittest.TestCase):
 unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(
     unittest.TestLoader().loadTestsFromTestCase(SavatTest))
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["Ran 4 tests","OK"],"nom":"4 ta test yashil"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Ran 4 tests","OK"],"nom":"4 个测试通过"}]</script>
   <script type="text/plain" class="yechim">
 import unittest, sys
 
@@ -1291,7 +1291,7 @@ for _ in range(int(input())):
     daraja, summa, soni = input().split()
     print(yakuniy_narx(daraja, int(summa), int(soni)))
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\noddiy 200000 5\nkumush 200000 1\noltin 1001 0\nplatina 5000 9","out":"190000\n190000\n851\n-1","nom":"namuna"},{"in":"3\noddiy 1001 4\nkumush 1001 4\noddiy 1001 3","out":"951\n901\n1001","nom":"yaxlitlash va chegara (3 ta xarid)"},{"in":"2\noltin 99 10\nkumush 0 0","out":"85\n0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\noddiy 200000 5\nkumush 200000 1\noltin 1001 0\nplatina 5000 9","out":"190000\n190000\n851\n-1","nom":"示例"},{"in":"3\noddiy 1001 4\nkumush 1001 4\noddiy 1001 3","out":"951\n901\n1001","nom":"舍入与边界（3 笔购买）"},{"in":"2\noltin 99 10\nkumush 0 0","out":"85\n0"}]</script>
   <script type="text/plain" class="yechim">
 FAOL_XARIDLAR_CHEGARASI = 3
 CHEGIRMALAR = {            # daraja: (oddiy foiz, faol mijoz foizi)
@@ -1406,7 +1406,7 @@ for _ in range(n):
     nom, qator, metod, murak, qoplam = input().split()
     # davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\nHamyon 60 5 4 92\nSavat 240 6 13 70\nHisobot 900 10 31 5","out":"Hamyon: ball=100, reyting=A\nSavat: ball=65, reyting=C\nHisobot: ball=0, reyting=E\nQuality gate: OTMADI","nom":"namuna"},{"in":"2\nA 100 4 10 80\nB 310 10 11 79","out":"A: ball=100, reyting=A\nB: ball=84, reyting=B\nQuality gate: OTDI","nom":"chegaralar: 10 va 80; 31 qator/metod"},{"in":"1\nX 50 1 14 75","out":"X: ball=65, reyting=C\nQuality gate: OTMADI"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\nHamyon 60 5 4 92\nSavat 240 6 13 70\nHisobot 900 10 31 5","out":"Hamyon: ball=100, reyting=A\nSavat: ball=65, reyting=C\nHisobot: ball=0, reyting=E\nQuality gate: OTMADI","nom":"示例"},{"in":"2\nA 100 4 10 80\nB 310 10 11 79","out":"A: ball=100, reyting=A\nB: ball=84, reyting=B\nQuality gate: OTDI","nom":"边界：10 和 80；31 行/方法"},{"in":"1\nX 50 1 14 75","out":"X: ball=65, reyting=C\nQuality gate: OTMADI"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 hammasi_yaxshi = True
@@ -1456,7 +1456,7 @@ print("Quality gate:", "OTDI" if hammasi_yaxshi else "OTMADI")
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
     <li>测试金字塔：单元测试多，集成测试少，E2E 最少。</li>
-    <li>JUnit 5： 没有 <code>@Test</code>, <code>@BeforeEach</code>, <code>assertEquals(kutilgan, haqiqiy)</code>, <code>assertThrows</code>, <code>@ParameterizedTest</code>.</li>
+    <li>JUnit 5: <code>@Test</code>, <code>@BeforeEach</code>, <code>assertEquals(kutilgan, haqiqiy)</code>, <code>assertThrows</code>, <code>@ParameterizedTest</code>.</li>
     <li>AAA：Arrange → Act → Assert。依赖通过 DI 和测试替身处理。</li>
     <li>TDD：红 → 绿 → 重构，小步前进。</li>
     <li>重构 = 行为不变；没有测试不要重构。</li>
@@ -1475,16 +1475,16 @@ print("Quality gate:", "OTDI" if hammasi_yaxshi else "OTMADI")
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 14 结业测试"><script type="application/json">
-  [{"q":"重构的首要条件是什么？","o":["外部行为保持不变","Kod qisqarishi","添加了新功能","速度得到提升"],"a":0,"e":"Fowler 的定义：在保持可观察行为不变的前提下改进内部结构。"},
+  [{"q":"重构的首要条件是什么？","o":["外部行为保持不变","代码量减少","添加了新功能","速度得到提升"],"a":0,"e":"Fowler 的定义：在保持可观察行为不变的前提下改进内部结构。"},
    {"q":"JUnit 5 中用哪个注解标记在每个测试之前执行的方法？","o":["@BeforeEach","@BeforeAll","@Test","@Setup"],"a":0,"e":"@BeforeAll 在所有测试之前执行一次（static）。"},
    {"q":"<code>assertEquals</code> 的参数顺序是什么？","o":["（预期值，实际值）","（实际值，预期值）","没有区别，提示也相同","（提示信息，预期值）"],"a":0,"e":"顺序颠倒会使错误提示误导人。"},
    {"q":"TDD 循环的正确顺序是？","o":["红 → 绿 → 重构","绿 → 红 → 重构","代码 → 测试 → 文档","重构 → 红 → 绿"],"a":0,"e":"先写失败的测试，再写最少代码，最后整理。"},
-   {"q":"哪种替身代替真实短信网关、记录调用并检查“是否只调用了一次”？","o":["Mock","Dummy","Stub","Fake baza"],"a":0,"e":"Mock 检查交互（interaction）：<code>verify(sms, times(1))</code>。"},
-   {"q":"<code>if (a &gt; 0 &amp;&amp; b &gt; 0) {...} else if (c) {...}</code> va bitta <code>for</code> bor metodning siklomatik murakkabligi?","o":["5","3","4","2"],"a":0,"e":"判定点：if、&amp;&amp;、else if、for = 4；M = 4 + 1 = 5。"},
+   {"q":"哪种替身代替真实短信网关、记录调用并检查“是否只调用了一次”？","o":["Mock","Dummy","Stub","伪数据库（fake）"],"a":0,"e":"Mock 检查交互（interaction）：<code>verify(sms, times(1))</code>。"},
+   {"q":"含有 <code>if (a &gt; 0 &amp;&amp; b &gt; 0) {...} else if (c) {...}</code> 和一个 <code>for</code> 的方法，圈复杂度是多少？","o":["5","3","4","2"],"a":0,"e":"判定点：if、&amp;&amp;、else if、for = 4；M = 4 + 1 = 5。"},
    {"q":"测试覆盖率为 100% 意味着什么？","o":["所有代码行在测试中都执行过，但不保证没有错误","代码中没有错误","不需要重构","所有边界情况都已测试"],"a":0,"e":"覆盖率是必要的，但并不充分。"},
    {"q":"“魔法数字”代码异味如何消除？","o":["用命名常量替换","写一条注释","用 random 把数字赋给变量","把方法写得更长"],"a":0,"e":"Replace Magic Number with Symbolic Constant。"},
    {"q":"ISO/IEC 25010 中哪个特性被视为重构的主要目标？","o":["可维护性（maintainability）","匹配","易用性","可移植性"],"a":0,"e":"重构使代码更易于修改和测试。"},
-   {"q":"Maven 输出中的 <b>Errors: 1</b> 表示什么？","o":["测试中发生了意外异常","断言未通过","有测试被跳过","编译错误"],"a":0,"e":"Failures — assert yiqildi; Errors — kutilmagan istisno (masalan, NullPointerException)."}]
+   {"q":"Maven 输出中的 <b>Errors: 1</b> 表示什么？","o":["测试中发生了意外异常","断言未通过","有测试被跳过","编译错误"],"a":0,"e":"Failures 表示断言失败；Errors 表示意外异常（例如 NullPointerException）。"}]
   </script></div>
 </section>
 
@@ -1729,7 +1729,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

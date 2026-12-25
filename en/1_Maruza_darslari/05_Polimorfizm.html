@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/05_Polimorfizm.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "oyd", "title": "Polimorfizm", "lead": "There is only one “Share” button on your phone, but Telegram, Instagram or Bluetooth carry it out differently. It is the same in a program: one call — <code>q.hujum()</code> — turns out to be a sword for a warrior and fire for a wizard. In this lesson you will get to know the two kinds of <b>polymorphism</b> — compile-time (overloading) and run-time (overriding) — and how the JVM chooses which method (<b>dynamic binding</b>).", "duration": "2 academic hours (80 minutes)", "goals": ["explain the concept of polymorphism and its compile-time and run-time kinds with examples", "overload methods in Java and predict which version the compiler will choose", "tell the reference type from the object type", "explain how virtual methods and static and dynamic binding work, and what is not bound dynamically", "compare how polymorphism is expressed in Java, C# and Python (virtual/override, duck typing)", "write polymorphic code and replace if-chains with a method call"], "plan": ["The concepts of compile-time and run-time polymorphism are studied", "The working principle of virtual methods and dynamic binding is explained"], "file": "05_Polimorfizm.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "oyd", "title": "Polymorphism", "lead": "There is only one “Share” button on your phone, but Telegram, Instagram or Bluetooth carry it out differently. It is the same in a program: one call — <code>q.hujum()</code> — turns out to be a sword for a warrior and fire for a wizard. In this lesson you will get to know the two kinds of <b>polymorphism</b> — compile-time (overloading) and run-time (overriding) — and how the JVM chooses which method (<b>dynamic binding</b>).", "duration": "2 academic hours (80 minutes)", "goals": ["explain the concept of polymorphism and its compile-time and run-time kinds with examples", "overload methods in Java and predict which version the compiler will choose", "tell the reference type from the object type", "explain how virtual methods and static and dynamic binding work, and what is not bound dynamically", "compare how polymorphism is expressed in Java, C# and Python (virtual/override, duck typing)", "write polymorphic code and replace if-chains with a method call"], "plan": ["The concepts of compile-time and run-time polymorphism are studied", "The working principle of virtual methods and dynamic binding is explained"], "file": "05_Polimorfizm.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>Object-Oriented Programming Languages</span></a>
@@ -670,15 +670,15 @@ code{color:var(--accent)}
   <p class="lead-p">First try to define the term yourself, then click the card.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Polimorfizm (polymorphism)","d":"Greek for “many forms”: the ability to invoke different behaviors through one name or interface."},
-   {"t":"Compile-time polimorfizm","d":"Static polymorphism: which method is called is determined at compile time. Its main form is overloading."},
-   {"t":"Run-time polimorfizm","d":"Dynamic polymorphism: which method runs is determined during execution from the actual type of the object. It is based on overriding."},
+   {"t":"Polymorphism","d":"Greek for “many forms”: the ability to invoke different behaviors through one name or interface."},
+   {"t":"Compile-time polymorphism","d":"Static polymorphism: which method is called is determined at compile time. Its main form is overloading."},
+   {"t":"Run-time polymorphism","d":"Dynamic polymorphism: which method runs is determined during execution from the actual type of the object. It is based on overriding."},
    {"t":"Overloading","d":"Methods in one class with the same name but different parameter lists (number, types, order)."},
-   {"t":"Signatura (signature)","d":"Method name + the list of parameter types. The return type is not part of the signature."},
+   {"t":"Signature","d":"Method name + the list of parameter types. The return type is not part of the signature."},
    {"t":"Reference type","d":"The declared type of a variable: in <code>Qahramon q</code> it is Qahramon. The compiler checks against it."},
    {"t":"Object type (runtime type)","d":"The actual type created with new: for <code>new Sehrgar()</code> it is Sehrgar. The JVM chooses the method by it."},
    {"t":"Upcasting","d":"Assigning a subclass object to a superclass reference: <code>Qahramon q = new Sehrgar();</code> Automatic and safe."},
-   {"t":"Virtual metod","d":"A method that can be overridden in a subclass and chosen at run time by the object's type. In Java almost all methods are virtual."},
+   {"t":"Virtual method","d":"A method that can be overridden in a subclass and chosen at run time by the object's type. In Java almost all methods are virtual."},
    {"t":"Dynamic binding (late binding)","d":"Binding a method call to a specific implementation while the program runs (late binding)."}
   ]
   </script></div>
@@ -803,7 +803,7 @@ varargs: 0 ta</pre></div>
       var r=R[t];
       bt.forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); });
       ms.forEach(function(m){ var k=m.getAttribute('data-m'); m.className='m05-m '+(k===r.yut?'yut':(r.mos.indexOf(k)>=0?'mos':'yoq')); });
-      out.textContent=(r.yut?':ik-ok: Tanlandi — ':':ik-xato: ')+r.b+'\nKonsol: '+r.o+'\n'+r.i;
+      out.textContent=(r.yut?':ik-ok: Selected — ':':ik-xato: ')+r.b+'\nKonsol: '+r.o+'\n'+r.i;
     }
     bt.forEach(function(b){ b.addEventListener('click',function(){ tanla(b.getAttribute('data-t')); }); });
     tanla('int');
@@ -913,7 +913,7 @@ Arslon: oddiy zarba</pre></div>
   <p>The line <code>q.hujum()</code> inside the loop <b>does not change even when you add a new type of hero</b>. If tomorrow you add <code>Ajdarho extends Qahramon</code>, the loop will “understand” it correctly too. This is exactly the practical benefit of polymorphism: <b>a method call instead of if-chains</b>.</p>
 
   <p>In Python even a common parent class is not required: this is <b>duck typing</b> (“if it walks like a duck and quacks like a duck, it is a duck”). In Java you cannot put an object that is not a Qahramon into a <code>Qahramon[]</code> array (compilation error), while in Python <b>any</b> object that has a <code>hujum()</code> method will work:</p>
-  <div class="w-py" id="py-2" data-title="Polimorfik jamoa + duck typing" data-desc="The Ajdarho class does not inherit from Qahramon, yet it still works inside the loop. Try removing its hujum() method — what error appears?">
+  <div class="w-py" id="py-2" data-title="Polymorphic team + duck typing" data-desc="The Ajdarho class does not inherit from Qahramon, yet it still works inside the loop. Try removing its hujum() method — what error appears?">
   <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism):
@@ -944,7 +944,7 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
   </script></div>
 
   <div class="w-tf" data-title="Quick check: topic 5.1"><script type="application/json">
-  [{"s":"Overloading — bu run-time polimorfizm.","a":false,"e":"The compiler chooses the overload — compile-time (static) polymorphism."},
+  [{"s":"Overloading is run-time polymorphism.","a":false,"e":"The compiler chooses the overload — compile-time (static) polymorphism."},
    {"s":"Two methods that differ only in return type count as overloads.","a":false,"e":"The return type is not part of the signature — this is a compilation error."},
    {"s":"<code>Qahramon q = new Sehrgar(\"B\");</code> is a correct statement (upcasting).","a":true,"e":"A Sehrgar is a Qahramon, so a subclass object can be assigned to a superclass reference."},
    {"s":"Two <code>def</code> with the same name create overloading in Python.","a":false,"e":"The second def overwrites the first. In Python you use default values, *args or singledispatch."},
@@ -1005,10 +1005,10 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
   (function(){
     var w=document.getElementById('m05-dd'); if(!w) return;
     var OTA={Object:null,Qahramon:"Object",Jangchi:"Qahramon",Sehrgar:"Qahramon",Kamonchi:"Qahramon",Paladin:"Jangchi"};
-    var M={Object:{toString:"Qahramon@1b6d3586 (sinf nomi + xesh)"},
+    var M={Object:{toString:"Qahramon@1b6d3586 (class name + hash)"},
       Qahramon:{hujum:"“oddiy zarba”",yurish:"“oldinga yurdi”",toString:"«Qahramon(ism)»",salom:"«Men qahramonman»"},
-      Jangchi:{hujum:"«qilich zarbasi»"},
-      Sehrgar:{hujum:"«olov shari»",olovSochish:"«olov sochdi, mana −20»"},
+      Jangchi:{hujum:"“qilich zarbasi”"},
+      Sehrgar:{hujum:"«olov shari»",olovSochish:"“olov sochdi, mana −20”"},
       Kamonchi:{},
       Paladin:{hujum:"super.hujum() + «muqaddas nur» → «qilich zarbasi + muqaddas nur»",salom:"«Men paladinman»"}};
     var sR=w.querySelector('.m05-ref'), sO=w.querySelector('.m05-obj'), sM=w.querySelector('.m05-met'), log=w.querySelector('.m05-log');
@@ -1023,7 +1023,7 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
       belgi();
       var R=sR.value,O=sO.value,m=sM.value, mn=(m==='salom'?'salom()':m+'()');
       var satr=[R+' q = new '+O+'(); q.'+mn+';',''];
-      satr.push(':ik-kod: 1) Kompilyator (havola turi = '+R+'):');
+      satr.push(':ik-kod: 1) Compiler (reference type = '+R+'):');
       if(zanjir(O).indexOf(R)<0){
         satr.push('   ✕ '+O+' — '+R+' — not that type. error: incompatible types: '+O+' cannot be converted to '+R);
         log.textContent=satr.join('\n'); return;
@@ -1045,7 +1045,7 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
           log.textContent=satr.join('\n'); });
         return;
       }
-      satr.push('',':ik-ijro: 2) JVM (obyekt turi = '+O+'): searches from the bottom up');
+      satr.push('',':ik-ijro: 2) JVM (object type = '+O+'): searches from the bottom up');
       log.textContent=satr.join('\n');
       var oz=zanjir(O), t=0;
       oz.some(function(k,i){
@@ -1164,10 +1164,10 @@ Bola maydoni</pre></div>
 <div class="term"><div class="tbar"><i></i><i></i><i></i><span>dotnet run — output</span></div><pre>Bola.A
 Ota.B</pre></div>
   <div class="table-wrap"><div class="cap">Table 5.3. Dynamic binding by language</div>
-  <table><thead><tr><th></th><th>Java</th><th>C# language</th><th>C and C++</th><th>Python</th></tr></thead><tbody>
+  <table><thead><tr><th></th><th>Java</th><th>C#</th><th>C++</th><th>Python</th></tr></thead><tbody>
     <tr><td>Methods by default</td><td>virtual</td><td>not virtual</td><td>not virtual</td><td>always dynamic</td></tr>
     <tr><td>Making it dynamic</td><td>— (to turn it off: <code>final</code>)</td><td><code>virtual</code> + <code>override</code></td><td><code>virtual</code> (+ <code>override</code>, C++11)</td><td>—</td></tr>
-    <tr><td>Time of checking</td><td>at compile time (reference type)</td><td>kompilyatsiyada</td><td>kompilyatsiyada</td><td>only at run time</td></tr>
+    <tr><td>Time of checking</td><td>at compile time (reference type)</td><td>at compile time</td><td>at compile time</td><td>only at run time</td></tr>
     <tr><td>If the method is missing</td><td>compilation error</td><td>compilation error</td><td>compilation error</td><td><code>AttributeError</code> at run time</td></tr>
   </tbody></table></div>
 
@@ -1203,10 +1203,10 @@ print("Haqiqiy Python bilan bir xilmi?", qidir(p, "hujum") == p.hujum())
   </script></div>
 
   <div class="w-trials" data-title="Java: the compiler or the JVM?"><script type="application/json">
-  [{"t":"Limit of the reference type","task":"<pre class=\"code\">Qahramon q = new Sehrgar(\"Barchinoy\");\nq.olovSochish();</pre>","predict":{"q":"What happens?","o":["Compilation error: cannot find symbol","Barchinoy olov sochdi","Ish vaqtida ClassCastException","Nothing is printed"],"a":0},"result":"<b>error: cannot find symbol</b> — symbol: method olovSochish()","why":"The compiler knows only the members of the reference type (Qahramon). It does not care that the object is a Sehrgar.","more":"Yechim: <code>if (q instanceof Sehrgar s) s.olovSochish();</code>"},
+  [{"t":"Limit of the reference type","task":"<pre class=\"code\">Qahramon q = new Sehrgar(\"Barchinoy\");\nq.olovSochish();</pre>","predict":{"q":"What happens?","o":["Compilation error: cannot find symbol","Barchinoy olov sochdi","ClassCastException at run time","Nothing is printed"],"a":0},"result":"<b>error: cannot find symbol</b> — symbol: method olovSochish()","why":"The compiler knows only the members of the reference type (Qahramon). It does not care that the object is a Sehrgar.","more":"Yechim: <code>if (q instanceof Sehrgar s) s.olovSochish();</code>"},
    {"t":"An override called from a constructor","task":"<pre class=\"code\">class A {\n  A() { System.out.println(kim()); }\n  String kim() { return \"A\"; }\n}\nclass B extends A {\n  String nom = \"B\";\n  @Override String kim() { return nom; }\n}\n// main:\nnew B();</pre>","predict":{"q":"What will be output?","o":["null","A","B","Compile error"],"a":0},"result":"<code>null</code>","why":"When A's constructor runs, the object is already a B — dynamic binding calls B.kim(). But B's fields are not yet initialized (A's constructor runs first), so nom = null.","more":"That is why it is recommended not to call overridable methods inside a constructor."},
    {"t":"Overload + override combined","task":"<pre class=\"code\">class A { String f(Object o) { return \"A.Object\"; } }\nclass B extends A {\n  String f(String s) { return \"B.String\"; }\n}\n// main:\nA x = new B();\nSystem.out.println(x.f(\"salom\"));</pre>","predict":{"q":"What will be output?","o":["A.Object","B.String","Compile error","null"],"a":0},"result":"<code>A.Object</code>","why":"The compiler searches the reference type A: there is only f(Object), so it is chosen. B.f(String) is not an override (the parameter type differs), so the f(Object) slot in the vtable is unchanged.","more":"Overload is resolved at compile time by the reference type, override at run time by the object type."},
-   {"t":"Static metod","task":"<pre class=\"code\">class A { static String s() { return \"A\"; } }\nclass B extends A { static String s() { return \"B\"; } }\n// main:\nA x = new B();\nSystem.out.println(x.s());</pre>","predict":{"q":"Natija?","o":["A","B","Compile error","null"],"a":0},"result":"<code>A</code>","why":"Static methods are not virtual: x.s() is actually compiled as A.s() (the reference type is A).","more":"Always call a static method with the class name: <code>A.s()</code>."}]
+   {"t":"Static method","task":"<pre class=\"code\">class A { static String s() { return \"A\"; } }\nclass B extends A { static String s() { return \"B\"; } }\n// main:\nA x = new B();\nSystem.out.println(x.s());</pre>","predict":{"q":"Result?","o":["A","B","Compile error","null"],"a":0},"result":"<code>A</code>","why":"Static methods are not virtual: x.s() is actually compiled as A.s() (the reference type is A).","more":"Always call a static method with the class name: <code>A.s()</code>."}]
   </script></div>
 
   <div class="boss">
@@ -1229,7 +1229,7 @@ for _ in range(n):
     k = turlar[tur]()
     print(f"{k.nom}: {k.vaqt(int(km))} daqiqa")
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\npiyoda 5\nvelo 5\navto 5","out":"Piyoda kuryer: 20 daqiqa\nVelokuryer: 15 daqiqa\nAvtokuryer: 20 daqiqa","nom":"har xil tur, 5 km"},{"in":"2\navto 12\nvelo 2","out":"Avtokuryer: 34 daqiqa\nVelokuryer: 6 daqiqa"},{"in":"1\npiyoda 1","out":"Piyoda kuryer: 4 daqiqa"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\npiyoda 5\nvelo 5\navto 5","out":"Piyoda kuryer: 20 daqiqa\nVelokuryer: 15 daqiqa\nAvtokuryer: 20 daqiqa","nom":"different types, 5 km"},{"in":"2\navto 12\nvelo 2","out":"Avtokuryer: 34 daqiqa\nVelokuryer: 6 daqiqa"},{"in":"1\npiyoda 1","out":"Piyoda kuryer: 4 daqiqa"}]</script>
     <script type="text/plain" class="yechim">
 class Kuryer:
     nom = "Piyoda kuryer"
@@ -1354,10 +1354,10 @@ for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
    {"q":"Which pair is correct overloading?","o":["int f(int a) and int f(double a)","int f(int a) and double f(int a)","int f(int a) and int f(int b)","void f() and int f()"],"a":0,"e":"The parameter type differs. In the others the signature is the same."},
    {"q":"There are <code>static void p(long x)</code> and <code>static void p(Integer x)</code>. Which does <code>p(5)</code> call?","o":["p(long)","p(Integer)","Compile error","It is chosen at run time"],"a":0,"e":"Widening (phase 1) takes priority over boxing (phase 2)."},
    {"q":"<code>Qahramon q = new Jangchi();</code> What is the reference type here?","o":["Qahramon","Jangchi","Object","It cannot be determined"],"a":0,"e":"The reference type is the declared type; the object type is Jangchi."},
-   {"q":"Which member is dynamically bound in Java?","o":["Overridden instance method","static metod","Field","private metod"],"a":0,"e":"Only instance methods are virtual."},
+   {"q":"Which member is dynamically bound in Java?","o":["Overridden instance method","static method","Field","private method"],"a":0,"e":"Only instance methods are virtual."},
    {"q":"<code>Qahramon q = new Sehrgar(); q.olovSochish();</code> (olovSochish exists only in Sehrgar) — what is the result?","o":["Compile error","Sehrgar.olovSochish() runs","ClassCastException","NullPointerException"],"a":0,"e":"The compiler does not find such a method in the reference type Qahramon."},
-   {"q":"What does <code>Sehrgar s = (Sehrgar) new Jangchi(\"A\");</code> give?","o":["Compilation error: incompatible types","ClassCastException ish vaqtida","Muvaffaqiyatli cast","null"],"a":0,"e":"Jangchi and Sehrgar are sibling classes: an expression of type Jangchi can never be a Sehrgar, and the compiler sees this at once. ClassCastException appears when the reference has the superclass type (Qahramon q = …; (Sehrgar) q)."},
-   {"q":"What is needed for a method to be dynamically bound in C#?","o":["Otada virtual, vorisda override","Only new in the subclass","Only @Override","Nothing — it is the default"],"a":0,"e":"In C# methods are not virtual by default."},
+   {"q":"What does <code>Sehrgar s = (Sehrgar) new Jangchi(\"A\");</code> give?","o":["Compilation error: incompatible types","ClassCastException at run time","Successful cast","null"],"a":0,"e":"Jangchi and Sehrgar are sibling classes: an expression of type Jangchi can never be a Sehrgar, and the compiler sees this at once. ClassCastException appears when the reference has the superclass type (Qahramon q = …; (Sehrgar) q)."},
+   {"q":"What is needed for a method to be dynamically bound in C#?","o":["virtual in the parent, override in the child","Only new in the subclass","Only @Override","Nothing — it is the default"],"a":0,"e":"In C# methods are not virtual by default."},
    {"q":"What is duck typing?","o":["What matters is not the object's type but that it has the required methods","Multiple inheritance","Hiding methods","Changing the type"],"a":0,"e":"In Python any object with a hujum() method fits a polymorphic call."},
    {"q":"What is a vtable?","o":["A table of pointers to the class's virtual methods","A list of fields","Constructor chain","Table of overloads"],"a":0,"e":"An overridden method replaces the corresponding slot in the subclass vtable."}]
   </script></div>
@@ -1390,7 +1390,7 @@ for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
     <li>Write the same program in Python (default values or singledispatch instead of overloading).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Kalkulyator: qosh(int,int), qosh(double,double), qosh(int...); Amal → Qoshish, Ayirish, Kopaytirish, override: bajar().","Taksi: narx(km), narx(km, tun), narx(km, tun, promokod); Tarif → Ekonom, Komfort, Biznes, override: narx().","Kutubxona: qidir(String nom), qidir(int yil), qidir(String muallif, int yil); Nashr → Kitob, Jurnal, Gazeta, override: tavsif().","Bank: otkaz(summa), otkaz(summa, valyuta), otkaz(summa, valyuta, izoh); Karta → Uzcard, Humo, Visa, override: komissiya().","Geometriya: perimetr(a), perimetr(a,b), perimetr(a,b,c); Shakl → Kvadrat, Togrtortburchak, Uchburchak, override: yuza().","Game: hujum(), hujum(int kuch), hujum(String qurol); Qahramon → Ritsar, Jodugar, Ovchi, override: maxsusQobiliyat().","Bildirishnoma: yubor(String), yubor(String, int ustuvorlik), yubor(String...); Kanal → SMS, Email, Telegram, override: yubor().","Mahsulot: chegirma(), chegirma(int foiz), chegirma(int foiz, boolean talaba); Mahsulot → Kitob, Kiyim, Texnika, override: narx().","Harorat: konvert(double c), konvert(double c, char shkala), konvert(int... qiymatlar); Datchik → Ichki, Tashqi, Suv, override: olchash().","Transport: yolHaqi(), yolHaqi(int zona), yolHaqi(int zona, boolean imtiyoz); Transport → Metro, Avtobus, Taksi, override: yolHaqi().","Media: ijro(String fayl), ijro(String fayl, int boshlash), ijro(String... royxat); Fayl → MP3, MP4, WAV, override: ijro().","Xodim: oylik(), oylik(int bonus), oylik(int bonus, int soat); Xodim → Dasturchi, Menejer, Stajyor, override: oylik()."]
+  ["Calculator: qosh(int,int), qosh(double,double), qosh(int...); Amal → Qoshish, Ayirish, Kopaytirish, override: bajar().","Taxi: narx(km), narx(km, tun), narx(km, tun, promokod); Tarif → Ekonom, Komfort, Biznes, override: narx().","Library: qidir(String nom), qidir(int yil), qidir(String muallif, int yil); Nashr → Kitob, Jurnal, Gazeta, override: tavsif().","Bank: otkaz(summa), otkaz(summa, valyuta), otkaz(summa, valyuta, izoh); Karta → Uzcard, Humo, Visa, override: komissiya().","Geometry: perimetr(a), perimetr(a,b), perimetr(a,b,c); Shakl → Kvadrat, Togrtortburchak, Uchburchak, override: yuza().","Game: hujum(), hujum(int kuch), hujum(String qurol); Qahramon → Ritsar, Jodugar, Ovchi, override: maxsusQobiliyat().","Notification: yubor(String), yubor(String, int ustuvorlik), yubor(String...); Kanal → SMS, Email, Telegram, override: yubor().","Product: chegirma(), chegirma(int foiz), chegirma(int foiz, boolean talaba); Mahsulot → Kitob, Kiyim, Texnika, override: narx().","Temperature: konvert(double c), konvert(double c, char shkala), konvert(int... qiymatlar); Datchik → Ichki, Tashqi, Suv, override: olchash().","Transport: yolHaqi(), yolHaqi(int zona), yolHaqi(int zona, boolean imtiyoz); Transport → Metro, Avtobus, Taksi, override: yolHaqi().","Media: ijro(String fayl), ijro(String fayl, int boshlash), ijro(String... royxat); Fayl → MP3, MP4, WAV, override: ijro().","Employee: oylik(), oylik(int bonus), oylik(int bonus, int soat); Xodim → Dasturchi, Menejer, Stajyor, override: oylik()."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1611,7 +1611,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

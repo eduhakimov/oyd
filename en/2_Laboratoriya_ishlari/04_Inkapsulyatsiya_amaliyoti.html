@@ -669,7 +669,7 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Inkapsulyatsiya (encapsulation)","d":"Combining data and the methods that work with it into one class, and protecting the internal state from being changed directly from outside."},
+   {"t":"Encapsulation","d":"Combining data and the methods that work with it into one class, and protecting the internal state from being changed directly from outside."},
    {"t":"Access modifier","d":"Determines where a member is visible from. Java: private, (package — no modifier), protected, public."},
    {"t":"Getter / setter","d":"Methods that read a private field (getX) and change it with validation (setX)."},
    {"t":"Invariant","d":"A condition that must always hold for an object: “balance ≥ 0”, “grade within 0–100”."},
@@ -917,7 +917,7 @@ print([a for a in vars(k) if "balans" in a])
   <h3>Practice trials: try to fool the compiler</h3>
   <div class="w-trials" data-title="Java: output or error?"><script type="application/json">
   [{"t":"Accessing a private field from outside","task":"<pre class=\"code\">// Main.java, main ichida:\nBankKarta k = new BankKarta(\"8600123412345678\", \"Aziz\", \"1234\");\nk.balans = 1000000;</pre>","predict":{"q":"What happens?","o":["Compile error","The balance becomes 1 000 000","An error at run time","A warning appears, but it works"],"a":0},"result":"<b>error: balans has private access in BankKarta</b>","why":"A private member can be accessed only inside its own class — the compiler checks this.","more":"In Python, however, <code>k.__balans = …</code> raises no error — it creates a new attribute (the example above)."},
-   {"t":"Validation in the constructor","task":"<pre class=\"code\">BankKarta k = new BankKarta(\"8600 1234\", \"Aziz\", \"1234\");\nSystem.out.println(\"Yaratildi\");</pre>","predict":{"q":"What will be output?","o":["Exception … IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak","Yaratildi","Compile error","null"],"a":0},"result":"<code>Exception in thread \"main\" java.lang.IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak</code>","why":"The constructor threw an exception — the object was not created and the next line did not run.","more":"An invalid object never being born at all is the strongest protection."},
+   {"t":"Validation in the constructor","task":"<pre class=\"code\">BankKarta k = new BankKarta(\"8600 1234\", \"Aziz\", \"1234\");\nSystem.out.println(\"Yaratildi\");</pre>","predict":{"q":"What will be output?","o":["Exception … IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak","It was created","Compile error","null"],"a":0},"result":"<code>Exception in thread \"main\" java.lang.IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak</code>","why":"The constructor threw an exception — the object was not created and the next line did not run.","more":"An invalid object never being born at all is the strongest protection."},
    {"t":"Getter that returns an array","task":"<pre class=\"code\">class Jurnal {\n  private final int[] baholar = {5, 4, 5};\n  public int[] getBaholar() { return baholar; }\n}\n// main:\nJurnal j = new Jurnal();\nj.getBaholar()[0] = 2;\nSystem.out.println(j.getBaholar()[0]);</pre>","predict":{"q":"What will be output?","o":["2","5","Compile error: final","ArrayIndexOutOfBoundsException"],"a":0},"result":"<code>2</code>","why":"The getter returned the internal array <b>itself</b> (its reference). final only forbids reassigning the reference, not changing the array contents. Encapsulation has “leaked”!","more":"Correct: <code>return baholar.clone();</code> or <code>List.copyOf(...)</code>."},
    {"t":"Bypassing the setter","task":"<pre class=\"code\">class Talaba {\n  private int baho;\n  Talaba(int baho) { this.baho = baho; }\n  void setBaho(int b) {\n    if (b &lt; 0 || b &gt; 100) throw new IllegalArgumentException();\n    baho = b;\n  }\n  int getBaho() { return baho; }\n}\n// main:\nSystem.out.println(new Talaba(150).getBaho());</pre>","predict":{"q":"What will be output?","o":["150","Exception","0","100"],"a":0},"result":"<code>150</code>","why":"The constructor wrote directly to the field and bypassed the validation in the setter.","more":"Call <code>setBaho(baho)</code> in the constructor too (or move the check into a separate private method)."}]
   </script></div>
@@ -1001,7 +1001,7 @@ for _ in range(3):
     except ValueError as e:
         print("Xato:", e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"Aziz\n85\n120\n-5\n100","out":"Aziz 85\nXato: Baho 0-100 oralig'ida bo'lishi kerak\nXato: Baho 0-100 oralig'ida bo'lishi kerak\nYangi baho: 100","nom":"chegaradan tashqari"},{"in":"Malika\n0\n55\n101\n0","out":"Malika 0\nYangi baho: 55\nXato: Baho 0-100 oralig'ida bo'lishi kerak\nYangi baho: 0","nom":"chegaralar 0 va 101"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Aziz\n85\n120\n-5\n100","out":"Aziz 85\nXato: Baho 0-100 oralig'ida bo'lishi kerak\nXato: Baho 0-100 oralig'ida bo'lishi kerak\nYangi baho: 100","nom":"out of range"},{"in":"Malika\n0\n55\n101\n0","out":"Malika 0\nYangi baho: 55\nXato: Baho 0-100 oralig'ida bo'lishi kerak\nYangi baho: 0","nom":"limits 0 and 101"}]</script>
   <script type="text/plain" class="yechim">
 class Talaba:
     def __init__(self, ism, baho):
@@ -1052,7 +1052,7 @@ try:
 except AttributeError:
     print("fahrenheit faqat o'qiladi")
   </script>
-  <script type="application/json" class="testlar">[{"in":"25\n-300\n100","out":"25.0 77.0\nXato: Absolyut noldan past\n100.0 212.0\nfahrenheit faqat o'qiladi"},{"in":"-40\n-273.15\n-273.16","out":"-40.0 -40.0\n-273.15 -459.7\nXato: Absolyut noldan past\nfahrenheit faqat o'qiladi","nom":"chegara −273.15"}]</script>
+  <script type="application/json" class="testlar">[{"in":"25\n-300\n100","out":"25.0 77.0\nXato: Absolyut noldan past\n100.0 212.0\nfahrenheit faqat o'qiladi"},{"in":"-40\n-273.15\n-273.16","out":"-40.0 -40.0\n-273.15 -459.7\nXato: Absolyut noldan past\nfahrenheit faqat o'qiladi","nom":"limit −273.15"}]</script>
   <script type="text/plain" class="yechim">
 class Termometr:
     def __init__(self, celsius):
@@ -1109,7 +1109,7 @@ try:
 except AttributeError:
     print("Himoyalangan")
   </script>
-  <script type="application/json" class="testlar">[{"in":"++-+--+","out":"1 2 1 2 1 0 1\nHimoyalangan"},{"in":"--+0-+","out":"0 0 1 0 0 1\nHimoyalangan","nom":"0 dan pastga tushmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"++-+--+","out":"1 2 1 2 1 0 1\nHimoyalangan"},{"in":"--+0-+","out":"0 0 1 0 0 1\nHimoyalangan","nom":"does not go below 0"}]</script>
   <script type="text/plain" class="yechim">
 class Hisoblagich:
     def __init__(self):
@@ -1166,7 +1166,7 @@ for _ in range(n):
     except ValueError as e:
         print("Xato:", e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n+998 90 123-45-67\n(91) 555 44 33\n12345\n+7 999 123 45 67","out":"Saqlandi: +998901234567\nSaqlandi: +998915554433\nXato: Noto'g'ri raqam\nXato: Noto'g'ri raqam"},{"in":"3\n998-33-700-00-11\n+998 88 12a 45 67\n933332211","out":"Saqlandi: +998337000011\nXato: Noto'g'ri raqam\nSaqlandi: +998933332211","nom":"harf aralashgan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n+998 90 123-45-67\n(91) 555 44 33\n12345\n+7 999 123 45 67","out":"Saqlandi: +998901234567\nSaqlandi: +998915554433\nXato: Noto'g'ri raqam\nXato: Noto'g'ri raqam"},{"in":"3\n998-33-700-00-11\n+998 88 12a 45 67\n933332211","out":"Saqlandi: +998337000011\nXato: Noto'g'ri raqam\nSaqlandi: +998933332211","nom":"mixed-up letters"}]</script>
   <script type="text/plain" class="yechim">
 class Kontakt:
     def __init__(self, ism):
@@ -1221,7 +1221,7 @@ except AttributeError:
     print("Ro'yxatni tashqaridan o'zgartirib bo'lmaydi")
 print(len(s.mahsulotlar), "ta mahsulot")
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nnon 4000 2\nsut 12000 1\nolma -5 3","out":"Xato: Noto'g'ri mahsulot\nJami: 20000\nRo'yxatni tashqaridan o'zgartirib bo'lmaydi\n2 ta mahsulot"},{"in":"2\nchoy 15000 0\nshakar 9000 3","out":"Xato: Noto'g'ri mahsulot\nJami: 27000\nRo'yxatni tashqaridan o'zgartirib bo'lmaydi\n1 ta mahsulot","nom":"soni 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nnon 4000 2\nsut 12000 1\nolma -5 3","out":"Xato: Noto'g'ri mahsulot\nJami: 20000\nRo'yxatni tashqaridan o'zgartirib bo'lmaydi\n2 ta mahsulot"},{"in":"2\nchoy 15000 0\nshakar 9000 3","out":"Xato: Noto'g'ri mahsulot\nJami: 27000\nRo'yxatni tashqaridan o'zgartirib bo'lmaydi\n1 ta mahsulot","nom":"count 0"}]</script>
   <script type="text/plain" class="yechim">
 class Savat:
     def __init__(self):
@@ -1280,7 +1280,7 @@ for _ in range(n):
 print(f.tekshir(input()))
 print(hasattr(f, "parol"), hasattr(f, "__parol"))
   </script>
-  <script type="application/json" class="testlar">[{"in":"salom2026\n3\nsalom2026 qisqa1\nxato123 yangiParol9\nsalom2026 andijon2026\nandijon2026","out":"Xato: Parol zaif\nXato: Eski parol noto'g'ri\nParol yangilandi\nTrue\nFalse False"},{"in":"qwerty12\n2\nqwerty12 raqamsizparol\nqwerty12 Uzbekiston1\nqwerty12","out":"Xato: Parol zaif\nParol yangilandi\nFalse\nFalse False","nom":"raqamsiz parol"}]</script>
+  <script type="application/json" class="testlar">[{"in":"salom2026\n3\nsalom2026 qisqa1\nxato123 yangiParol9\nsalom2026 andijon2026\nandijon2026","out":"Xato: Parol zaif\nXato: Eski parol noto'g'ri\nParol yangilandi\nTrue\nFalse False"},{"in":"qwerty12\n2\nqwerty12 raqamsizparol\nqwerty12 Uzbekiston1\nqwerty12","out":"Xato: Parol zaif\nParol yangilandi\nFalse\nFalse False","nom":"password without digits"}]</script>
   <script type="text/plain" class="yechim">
 class Foydalanuvchi:
     def __init__(self, login, parol):
@@ -1494,7 +1494,7 @@ except ValueError as e:
     print("Xato:", e)
 print([a for a in vars(k) if "pin" in a.lower()])
     </script>
-    <script type="application/json" class="testlar">[{"in":"1234\n500000\n6\n200000 1234\n100000 0000\n100000 1111\n400000 1234\n100000 2222\n50000 1234","out":"True\nNoto'g'ri PIN (1/3)\nFalse\nNoto'g'ri PIN (2/3)\nFalse\nMablag' yetarli emas\nFalse\nNoto'g'ri PIN (1/3)\nFalse\nTrue\nBalans: 250000\nXato: Summa musbat bo'lishi kerak\n['_BankKarta__pin', '_BankKarta__xato_pin']","nom":"to‘g‘ri PIN hisoblagichni tiklaydi"},{"in":"0000\n100000\n5\n10 1\n10 2\n10 3\n10 0000\n10 0000","out":"Noto'g'ri PIN (1/3)\nFalse\nNoto'g'ri PIN (2/3)\nFalse\nNoto'g'ri PIN (3/3)\nFalse\nKarta bloklangan\nFalse\nKarta bloklangan\nFalse\nBalans: 100000\nXato: Summa musbat bo'lishi kerak\n['_BankKarta__pin', '_BankKarta__xato_pin']","nom":"bloklanish"}]</script>
+    <script type="application/json" class="testlar">[{"in":"1234\n500000\n6\n200000 1234\n100000 0000\n100000 1111\n400000 1234\n100000 2222\n50000 1234","out":"True\nNoto'g'ri PIN (1/3)\nFalse\nNoto'g'ri PIN (2/3)\nFalse\nMablag' yetarli emas\nFalse\nNoto'g'ri PIN (1/3)\nFalse\nTrue\nBalans: 250000\nXato: Summa musbat bo'lishi kerak\n['_BankKarta__pin', '_BankKarta__xato_pin']","nom":"a correct PIN resets the counter"},{"in":"0000\n100000\n5\n10 1\n10 2\n10 3\n10 0000\n10 0000","out":"Noto'g'ri PIN (1/3)\nFalse\nNoto'g'ri PIN (2/3)\nFalse\nNoto'g'ri PIN (3/3)\nFalse\nKarta bloklangan\nFalse\nKarta bloklangan\nFalse\nBalans: 100000\nXato: Summa musbat bo'lishi kerak\n['_BankKarta__pin', '_BankKarta__xato_pin']","nom":"lockout"}]</script>
     <script type="text/plain" class="yechim">
 class BankKarta:
     def __init__(self, pin):
@@ -1552,8 +1552,8 @@ print([a for a in vars(k) if "pin" in a.lower()])
   [{"q":"Which modifier in Java means “only within this package”?","o":["No modifier (package-private)","protected","private","public"],"a":0,"e":"protected is additionally open to subclasses in other packages."},
    {"q":"Which design is right for a balance?","o":["private balans + getBalans() + toldirish()/yechish() (with validation)","public balans","private balans + setBalans(long) without validation","protected balans"],"a":0,"e":"The balance should change only through business operations."},
    {"q":"In Python, what if we assign a value to a <code>@property</code> without a setter?","o":["AttributeError","The value is written","ValueError","Nothing will happen"],"a":0,"e":"A read-only property — writing is forbidden."},
-   {"q":"<code>private final List&lt;String&gt; r = new ArrayList&lt;&gt;();</code> va <code>getR() { return r; }</code> — muammo nimada?","o":["External code can change the internal list via getR().add(...)","Because of final, nothing can be added to the list","Compile error","There is no problem"],"a":0,"e":"final applies only to the reference. Return a copy: List.copyOf(r)."},
-   {"q":"<code>record Nuqta(int x, int y) {}</code> uchun avtomatik nima yaratiladi?","o":["private final fields, the x() and y() getters, equals, hashCode, toString","Setters as well","Only the constructor","Nothing"],"a":0,"e":"A record is an immutable data-carrier class; it has no setters."}]
+   {"q":"What is the problem with <code>private final List&lt;String&gt; r = new ArrayList&lt;&gt;();</code> and <code>getR() { return r; }</code>?","o":["External code can change the internal list via getR().add(...)","Because of final, nothing can be added to the list","Compile error","There is no problem"],"a":0,"e":"final applies only to the reference. Return a copy: List.copyOf(r)."},
+   {"q":"What is generated automatically for <code>record Nuqta(int x, int y) {}</code>?","o":["private final fields, the x() and y() getters, equals, hashCode, toString","Setters as well","Only the constructor","Nothing"],"a":0,"e":"A record is an immutable data-carrier class; it has no setters."}]
   </script></div>
 </section>
 
@@ -1795,7 +1795,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

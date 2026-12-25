@@ -672,13 +672,13 @@ code{color:var(--accent)}
    {"t":"Unit test","d":"Code that automatically checks the smallest part of a program (usually a single method or class) in isolation from others. It runs in milliseconds and can be repeated any number of times."},
    {"t":"JUnit 5 (Jupiter)","d":"The most popular test framework for Java. Modules: <b>Platform</b> (launcher), <b>Jupiter</b> (new API: @Test, Assertions) and <b>Vintage</b> (for old JUnit 4 tests)."},
    {"t":"@Test","d":"The annotation that marks a method as a test (<code>org.junit.jupiter.api.Test</code>). JUnit finds and runs such methods itself."},
-   {"t":"Assertion (tasdiq)","d":"A method that compares the expected and actual results: <code>assertEquals(kutilgan, haqiqiy)</code>. If the condition fails — <code>AssertionFailedError</code>, and the test turns red."},
+   {"t":"Assertion","d":"A method that compares the expected and actual results: <code>assertEquals(kutilgan, haqiqiy)</code>. If the condition fails — <code>AssertionFailedError</code>, and the test turns red."},
    {"t":"AAA","d":"Arrange – Act – Assert: prepare (create the object), act (call the method), assert (check the result). The classic structure of every test."},
    {"t":"@BeforeEach","d":"A method that runs <b>before</b> each test. It usually creates a new object (fixture) so that tests do not affect one another."},
    {"t":"@ParameterizedTest","d":"Running one test method with several data sets. Sources: @ValueSource, @CsvSource, @MethodSource and others."},
    {"t":"Edge case (boundary case)","d":"An extreme value of the input: 0, 1, maximum, maximum+1, a negative number, an empty string, null. Most bugs live here."},
    {"t":"Test coverage","d":"A measure showing what percentage of the code ran while the tests executed: by lines and by branches. In Java — JaCoCo."},
-   {"t":"Mutatsion test","d":"Deliberately introducing a small bug (a “mutant”) into the code and checking whether the tests catch it. If caught, the mutant is “killed”. In Java — PIT (pitest)."}
+   {"t":"Mutation test","d":"Deliberately introducing a small bug (a “mutant”) into the code and checking whether the tests catch it. If caught, the mutant is “killed”. In Java — PIT (pitest)."}
   ]
   </script></div>
 </section>
@@ -1016,7 +1016,7 @@ org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
     ];
     var MUT=[
       {id:'',n:'(no mutant, original code)'},
-      {id:'M1',n:'M1: Math.max olib tashlangan (hp = hp - zarba)',q:'L4'},
+      {id:'M1',n:'M1: Math.max removed (hp = hp - zarba)',q:'L4'},
       {id:'M2',n:'M2: healing is always full (hp = maxHp)',q:'L10'},
       {id:'M3',n:'M3: the “the dead are not healed” check is removed',q:'L9'},
       {id:'M4',n:'M4: the negative damage check is removed',q:'L2'},
@@ -1075,7 +1075,7 @@ org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
     function covMatn(cov){
       var L=['L2','L3','L4','L7','L8','L9','L10'], B=['L2T','L2F','L7T','L7F','L9T','L9F'];
       var l=L.filter(function(x){return cov.l[x];}).length, b=B.filter(function(x){return cov.b[x];}).length;
-      return 'Qator qamrovi: <b>'+l+'/7 ('+Math.round(l*100/7)+'%)</b> &nbsp; Tarmoq qamrovi: <b>'+b+'/6 ('+Math.round(b*100/6)+'%)</b>';
+      return 'Line coverage: <b>'+l+'/7 ('+Math.round(l*100/7)+'%)</b> &nbsp; Branch coverage: <b>'+b+'/6 ('+Math.round(b*100/6)+'%)</b>';
     }
     w.querySelector('.a19-run').addEventListener('click',function(){
       var ts=tanlangan(), bar=w.querySelector('.a19-bar'), rows=w.querySelector('.a19-rows');
@@ -1094,7 +1094,7 @@ org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
         return '<div class="'+(qotil.length?'k':'t')+'"><b>'+(qotil.length?'✓ killed':'✗ survived')+'</b><br>'+m.n+(qotil.length?'<br><small>qotil: '+qotil[0]+'()</small>':'')+'</div>';
       });
       var asl=yugur(ts,''), cv=covMatn(asl.cov);
-      box.innerHTML='<div style="grid-column:1/-1"><b>Mutatsion ball: '+o+'/5</b> · '+cv+(o===5?' — great, your test suite is strong!':(asl.cov.l.L10&&asl.cov.l.L3&&asl.cov.l.L8&&o<5?' — coverage is high, but some mutants survive: coverage ≠ quality!':''))+'</div>'+h.join('');
+      box.innerHTML='<div style="grid-column:1/-1"><b>Mutation score: '+o+'/5</b> · '+cv+(o===5?' — great, your test suite is strong!':(asl.cov.l.L10&&asl.cov.l.L3&&asl.cov.l.L8&&o<5?' — coverage is high, but some mutants survive: coverage ≠ quality!':''))+'</div>'+h.join('');
       chiz(asl.cov);
     });
     w.querySelector('.a19-all').addEventListener('click',function(){ tl.querySelectorAll('input').forEach(function(x){x.checked=true;}); });
@@ -1220,11 +1220,11 @@ ishga_tushir()
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Comparing doubles","task":"<pre class=\"code\">@Test\nvoid summa() {\n    assertEquals(0.3, 0.1 + 0.2);\n}</pre>","predict":{"q":"Test result?","o":["Passes","Yiqiladi","Compile error","Skipped"],"a":1},"result":"<code>expected: &lt;0.3&gt; but was: &lt;0.30000000000000004&gt;</code>","why":"0.1 and 0.2 cannot be represented exactly in binary, so the sum is 0.30000000000000004.","more":"For double use a delta: <code>assertEquals(0.3, 0.1 + 0.2, 1e-9)</code>. For money, don’t use double at all — use <code>long</code> (in tiyin) or <code>BigDecimal</code>."},
+  [{"t":"Comparing doubles","task":"<pre class=\"code\">@Test\nvoid summa() {\n    assertEquals(0.3, 0.1 + 0.2);\n}</pre>","predict":{"q":"Test result?","o":["Passes","It fails","Compile error","Skipped"],"a":1},"result":"<code>expected: &lt;0.3&gt; but was: &lt;0.30000000000000004&gt;</code>","why":"0.1 and 0.2 cannot be represented exactly in binary, so the sum is 0.30000000000000004.","more":"For double use a delta: <code>assertEquals(0.3, 0.1 + 0.2, 1e-9)</code>. For money, don’t use double at all — use <code>long</code> (in tiyin) or <code>BigDecimal</code>."},
    {"t":"How many times does @BeforeEach run?","task":"<pre class=\"code\">class T {\n    static int n = 0;\n    @BeforeEach void s() { n++; }\n    @Test void a() {}\n    @Test void b() {}\n    @Test void c() {}\n    @AfterAll static void oxir() { System.out.println(n); }\n}</pre>","predict":{"q":"What will be output?","o":["1","3","0","4"],"a":1},"result":"<code>3</code>","why":"@BeforeEach runs before every test: 3 tests — 3 times.","more":"@BeforeAll, however, runs once and must be static (in the standard lifecycle)."},
-   {"t":"A test without an assert","task":"<pre class=\"code\">@Test\nvoid hpTekshir() {\n    Qahramon q = new Qahramon(\"Ali\", 100);\n    q.zarbaOl(500);\n    boolean ok = q.getHp() == 0;\n}</pre>","predict":{"q":"If zarbaOl is buggy and hp = -400, the test…","o":["yiqiladi","passes (green)","gives Error","is skipped"],"a":1},"result":"The test is <b>green</b>","why":"There is no assertion at all — the <code>ok</code> variable is just computed and discarded. JUnit fails a test only if an exception is thrown.","more":"Such a test is a “lying guard”. Every test should have at least one assert: <code>assertEquals(0, q.getHp())</code>."},
+   {"t":"A test without an assert","task":"<pre class=\"code\">@Test\nvoid hpTekshir() {\n    Qahramon q = new Qahramon(\"Ali\", 100);\n    q.zarbaOl(500);\n    boolean ok = q.getHp() == 0;\n}</pre>","predict":{"q":"If zarbaOl is buggy and hp = -400, the test…","o":["fails","passes (green)","gives Error","is skipped"],"a":1},"result":"The test is <b>green</b>","why":"There is no assertion at all — the <code>ok</code> variable is just computed and discarded. JUnit fails a test only if an exception is thrown.","more":"Such a test is a “lying guard”. Every test should have at least one assert: <code>assertEquals(0, q.getHp())</code>."},
    {"t":"A test inside try/catch","task":"<pre class=\"code\">@Test\nvoid manfiyZarba() {\n    try {\n        q.zarbaOl(-5);\n    } catch (IllegalArgumentException e) {\n        assertEquals(\"Zarba manfiy...\", e.getMessage());\n    }\n}</pre>","predict":{"q":"What if the check is removed from the code and no exception is thrown at all?","o":["The test fails","The test passes","Error","Compile error"],"a":1},"result":"The test <b>passes</b> — the bug goes unnoticed","why":"With no exception the catch block does not run and the assert is not executed — the test ends silently.","more":"The right way is <code>assertThrows</code>: if there is no exception, it fails the test itself with “Expected … to be thrown, but nothing was thrown.”"},
-   {"t":"Shared static state","task":"<pre class=\"code\">class InventarTest {\n    static List&lt;String&gt; inv = new ArrayList&lt;&gt;();\n    @Test void qosh() { inv.add(\"qilich\"); assertEquals(1, inv.size()); }\n    @Test void bosh() { assertTrue(inv.isEmpty()); }\n}</pre>","predict":{"q":"Natija qanday?","o":["Both always pass","The result depends on the order of the tests","Both always fail","Compile error"],"a":1},"result":"If <code>qosh</code> runs first, <code>bosh</code> fails; otherwise both pass","why":"The static list is shared between tests — the tests became dependent on each other (“flaky” tests).","more":"Solution: an ordinary, non-static field and <code>inv = new ArrayList&lt;&gt;()</code> in <code>@BeforeEach</code>."}]
+   {"t":"Shared static state","task":"<pre class=\"code\">class InventarTest {\n    static List&lt;String&gt; inv = new ArrayList&lt;&gt;();\n    @Test void qosh() { inv.add(\"qilich\"); assertEquals(1, inv.size()); }\n    @Test void bosh() { assertTrue(inv.isEmpty()); }\n}</pre>","predict":{"q":"What is the result?","o":["Both always pass","The result depends on the order of the tests","Both always fail","Compile error"],"a":1},"result":"If <code>qosh</code> runs first, <code>bosh</code> fails; otherwise both pass","why":"The static list is shared between tests — the tests became dependent on each other (“flaky” tests).","more":"Solution: an ordinary, non-static field and <code>inv = new ArrayList&lt;&gt;()</code> in <code>@BeforeEach</code>."}]
   </script></div>
   <div class="w-order" data-title="Restore the AAA order" data-desc="Put the lines of a test for withdrawing money from a wallet in the correct order."><script type="application/json">
   ["@Test","void yechishBalansniKamaytiradi() {","    Hamyon h = new Hamyon();          // Arrange","    h.toldir(50_000);                  // Arrange","    h.yech(20_000);                    // Act","    assertEquals(30_000, h.getBalans()); // Assert","}"]
@@ -1251,7 +1251,7 @@ for _ in range(n):
     except AssertionError as e:
         print("FAIL:", e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n5;5;\n0;-20;HP manfiy bo‘lmasligi kerak\nali;Ali;","out":"OK\nFAIL: HP manfiy bo‘lmasligi kerak ==> expected: <0> but was: <-20>\nFAIL: expected: <ali> but was: <Ali>"},{"in":"2\n100;100;to‘liq HP\n70;80;zarba","out":"OK\nFAIL: zarba ==> expected: <70> but was: <80>","nom":"xabar bor, lekin teng"},{"in":"1\n;x;","out":"FAIL: expected: <> but was: <x>","nom":"bo‘sh qiymat"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n5;5;\n0;-20;HP manfiy bo‘lmasligi kerak\nali;Ali;","out":"OK\nFAIL: HP manfiy bo‘lmasligi kerak ==> expected: <0> but was: <-20>\nFAIL: expected: <ali> but was: <Ali>"},{"in":"2\n100;100;to‘liq HP\n70;80;zarba","out":"OK\nFAIL: zarba ==> expected: <70> but was: <80>","nom":"there is a message, but it is equal"},{"in":"1\n;x;","out":"FAIL: expected: <> but was: <x>","nom":"empty value"}]</script>
   <script type="text/plain" class="yechim">
 def assert_equals(kutilgan, haqiqiy, xabar=""):
     if kutilgan != haqiqiy:
@@ -1297,7 +1297,7 @@ for _ in range(int(input())):
     except AssertionError as a:
         print("FAIL:", a)
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nmanfiy ValueError\nkatta RuntimeError\nkalit ValueError\nnormal ValueError","out":"OK: ValueError - Summa musbat bo‘lishi kerak\nOK: RuntimeError - Mablag‘ yetarli emas\nFAIL: Unexpected exception type thrown, expected: <ValueError> but was: <KeyError>\nFAIL: Expected ValueError to be thrown, but nothing was thrown."},{"in":"2\nmanfiy Exception\nkatta ValueError","out":"OK: ValueError - Summa musbat bo‘lishi kerak\nFAIL: Unexpected exception type thrown, expected: <ValueError> but was: <RuntimeError>","nom":"voris tur qabul qilinadi"},{"in":"1\nnormal RuntimeError","out":"FAIL: Expected RuntimeError to be thrown, but nothing was thrown."}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nmanfiy ValueError\nkatta RuntimeError\nkalit ValueError\nnormal ValueError","out":"OK: ValueError - Summa musbat bo‘lishi kerak\nOK: RuntimeError - Mablag‘ yetarli emas\nFAIL: Unexpected exception type thrown, expected: <ValueError> but was: <KeyError>\nFAIL: Expected ValueError to be thrown, but nothing was thrown."},{"in":"2\nmanfiy Exception\nkatta ValueError","out":"OK: ValueError - Summa musbat bo‘lishi kerak\nFAIL: Unexpected exception type thrown, expected: <ValueError> but was: <RuntimeError>","nom":"a subtype is accepted"},{"in":"1\nnormal RuntimeError","out":"FAIL: Expected RuntimeError to be thrown, but nothing was thrown."}]</script>
   <script type="text/plain" class="yechim">
 def assert_throws(tur, f):
     try:
@@ -1359,7 +1359,7 @@ for _ in range(int(input())):
     test(yasash(*input().split()))
 ishga_tushir()
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nqoshish ok\nayirish fail\nbolish error\nlugat kalit","out":"✓ qoshish\n✗ ayirish: FAIL (2+2 5 emas)\n✗ bolish: ERROR (ZeroDivisionError)\n✗ lugat: ERROR (KeyError)\nTests run: 4, Failures: 1, Errors: 2"},{"in":"2\na ok\nb ok","out":"✓ a\n✓ b\nTests run: 2, Failures: 0, Errors: 0"},{"in":"0","out":"Tests run: 0, Failures: 0, Errors: 0","nom":"test yo‘q"},{"in":"3\nx fail\ny fail\nz ok","out":"✗ x: FAIL (2+2 5 emas)\n✗ y: FAIL (2+2 5 emas)\n✓ z\nTests run: 3, Failures: 2, Errors: 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nqoshish ok\nayirish fail\nbolish error\nlugat kalit","out":"✓ qoshish\n✗ ayirish: FAIL (2+2 5 emas)\n✗ bolish: ERROR (ZeroDivisionError)\n✗ lugat: ERROR (KeyError)\nTests run: 4, Failures: 1, Errors: 2"},{"in":"2\na ok\nb ok","out":"✓ a\n✓ b\nTests run: 2, Failures: 0, Errors: 0"},{"in":"0","out":"Tests run: 0, Failures: 0, Errors: 0","nom":"no tests"},{"in":"3\nx fail\ny fail\nz ok","out":"✗ x: FAIL (2+2 5 emas)\n✗ y: FAIL (2+2 5 emas)\n✓ z\nTests run: 3, Failures: 2, Errors: 0"}]</script>
   <script type="text/plain" class="yechim">
 TESTLAR = []
 
@@ -1431,7 +1431,7 @@ class HamyonTest:
 
 ishga_tushir_sinf(InventarTest if input() == "1" else HamyonTest)
   </script>
-  <script type="application/json" class="testlar">[{"in":"1","out":"  setUp\n  tearDown\n✓ test_bosh\n  setUp\n  tearDown\n✓ test_qosh\n  setUp\n  tearDown\n✗ test_xato\nO‘tdi: 2/3","nom":"InventarTest: har test yangi obyektda"},{"in":"2","out":"  setUp\n  tearDown\n✗ test_bolish\n  setUp\n  tearDown\n✓ test_ol\n  setUp\n  tearDown\n✓ test_qayta_ol\nO‘tdi: 2/3","nom":"HamyonTest: xatoda ham tearDown"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1","out":"  setUp\n  tearDown\n✓ test_bosh\n  setUp\n  tearDown\n✓ test_qosh\n  setUp\n  tearDown\n✗ test_xato\nO‘tdi: 2/3","nom":"InventarTest: each test on a new object"},{"in":"2","out":"  setUp\n  tearDown\n✗ test_bolish\n  setUp\n  tearDown\n✓ test_ol\n  setUp\n  tearDown\n✓ test_qayta_ol\nO‘tdi: 2/3","nom":"HamyonTest: tearDown even on failure"}]</script>
   <script type="text/plain" class="yechim">
 def ishga_tushir_sinf(sinf):
     nomlar = [n for n in sorted(dir(sinf)) if n.startswith("test_")]
@@ -1625,7 +1625,7 @@ for t in [t1, t2, t3, t4, t5, t6, t7, t8, t9, t10]:
         print("✗", t.__name__, "-", type(e).__name__, e)
 print(f"Tests run: 10, passed: {ok}")
   </script>
-  <script type="application/json" class="testlar">[{"in":"","out":"✓ t1\n✓ t2\n✓ t3\n✓ t4\n✓ t5\n✓ t6\n✓ t7\n✓ t8\n✓ t9\n✓ t10\nTests run: 10, passed: 10","nom":"10 ta test yashil"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","out":"✓ t1\n✓ t2\n✓ t3\n✓ t4\n✓ t5\n✓ t6\n✓ t7\n✓ t8\n✓ t9\n✓ t10\nTests run: 10, passed: 10","nom":"10 tests green"}]</script>
   <script type="text/plain" class="yechim">
 class Hamyon:
     def __init__(self):
@@ -1753,7 +1753,7 @@ for t in [test_zarba, test_hp_manfiy_emas, test_nol_davolash, test_manfiy_davola
     except Exception as e:
         print("✗", t.__name__, "-", type(e).__name__, e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"","out":"✓ test_zarba\n✓ test_hp_manfiy_emas\n✓ test_nol_davolash\n✓ test_manfiy_davolash\n✓ test_olik_tirilmaydi\n✓ test_max_hp","nom":"6 ta test yashil"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","out":"✓ test_zarba\n✓ test_hp_manfiy_emas\n✓ test_nol_davolash\n✓ test_manfiy_davolash\n✓ test_olik_tirilmaydi\n✓ test_max_hp","nom":"6 tests green"}]</script>
   <script type="text/plain" class="yechim">
 class Qahramon:
     def __init__(self, ism, max_hp):
@@ -1893,7 +1893,7 @@ else:
         print(f"M{i} ({nom}):", "o‘ldirildi" if q else "tirik")
     print(f"Natija: {olik}/5 mutant o‘ldirildi")
     </script>
-    <script type="application/json" class="testlar">[{"in":"","out":"To‘g‘ri sinf: barcha testlar o‘tdi\nM1 (aynan sig‘imgacha to‘ldirib bo‘lmaydi): o‘ldirildi\nM2 (n = 0 ham qabul qilinadi): o‘ldirildi\nM3 (bir xil buyum qo‘shilmaydi, ustiga yoziladi): o‘ldirildi\nM4 (soni 0 bo‘lsa ham buyum qoladi): o‘ldirildi\nM5 (bordan ko‘p olish mumkin): o‘ldirildi\nNatija: 5/5 mutant o‘ldirildi","nom":"5 mutantning hammasi o‘ldirilsin"}]</script>
+    <script type="application/json" class="testlar">[{"in":"","out":"To‘g‘ri sinf: barcha testlar o‘tdi\nM1 (aynan sig‘imgacha to‘ldirib bo‘lmaydi): o‘ldirildi\nM2 (n = 0 ham qabul qilinadi): o‘ldirildi\nM3 (bir xil buyum qo‘shilmaydi, ustiga yoziladi): o‘ldirildi\nM4 (soni 0 bo‘lsa ham buyum qoladi): o‘ldirildi\nM5 (bordan ko‘p olish mumkin): o‘ldirildi\nNatija: 5/5 mutant o‘ldirildi","nom":"kill all 5 mutants"}]</script>
     <script type="text/plain" class="yechim">
 def kutilgan(xato_turi, f):          # yordamchi: assertThrows
     try:
@@ -2058,7 +2058,7 @@ else:
    "Cart (online shop): adding/removing products, quantity, promo code, total; cases of an empty cart and negative quantity.",
    "Library book lending: issue, return, late fine (by days), a limit of 3 books.",
    "Hero and battle: attack, defence, critical hit (test randomness by controlling it with a Random seed).",
-   "Taymer / Pomodoro: boshlash, pauza, davom, tugash; vaqtni Clock orqali soxtalashtirib testlash.",
+   "Timer / Pomodoro: start, pause, resume, finish; testing by faking time through Clock.",
    "Password checker: length, upper/lower case, digit, special character, forbidden words — parameterized tests.",
    "Matrix class: addition, multiplication, transposition, an exception if the sizes do not match.",
    "Queue (electronic queue system): taking a ticket, calling, VIP priority, calling from an empty queue.",
@@ -2286,7 +2286,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -880,7 +880,7 @@ Xato: Ball 0..100 bo'lishi kerak</pre></div></div>
       if(b<0||b>100){ oyna('注意','分数必须在 0..100 之间',true); return; }
       if(z<=0){ oyna('注意','基础金额必须为正数',true); return; }
       var s=0; if(b>=71){ s=z; if(b>=86) s+=Math.floor(z*20/100); if(f) s+=Math.floor(z*10/100); }
-      w.querySelector('.a18-r').textContent = s===0?'Stipendiya tayinlanmaydi':'Stipendiya: '+s+' so\'m';
+      w.querySelector('.a18-r').textContent = s===0?'不发放奖学金':'Stipendiya: '+s+' so\'m';
     }
     w.querySelector('.a18-h').addEventListener('click',hisobla);
     w.querySelector('.a18-b').addEventListener('keydown',function(e){ if(e.key==='Enter') hisobla(); });
@@ -973,7 +973,7 @@ Xato: Ball 0..100 bo'lishi kerak</pre></div></div>
   <script>
   (function(){
     var w=document.getElementById('a18-q'); if(!w) return;
-    var K=[{k:'JLabel',m:'姓名：'},{k:'JTextField',m:''},{k:'JLabel',m:'Telefon:'},{k:'JTextField',m:'+998'},{k:'JCheckBox',m:'Shartlarga roziman'},{k:'JButton',m:'发送'}];
+    var K=[{k:'JLabel',m:'姓名：'},{k:'JTextField',m:''},{k:'JLabel',m:'电话：'},{k:'JTextField',m:'+998'},{k:'JCheckBox',m:'我同意条款'},{k:'JButton',m:'发送'}];
     function q(s){ return '"'+String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'; }
     function chiz(){
       var lay=w.querySelector('.a18-lay').value, sar=w.querySelector('.a18-sar').value||'窗口', pv=w.querySelector('.a18-pv');
@@ -991,7 +991,7 @@ Xato: Ball 0..100 bo'lishi kerak</pre></div></div>
         else if(c.k==='JTextField'){ satr.push('        JTextField '+nom+' = new JTextField('+(c.m?q(c.m)+', ':'')+'12);'); }
         else satr.push('        '+c.k+' '+nom+' = new '+c.k+'('+q(c.m)+');');
         satr.push('        panel.add('+nom+');');
-        if(c.k==='JButton') satr.push('        '+nom+'.addActionListener(e -> System.out.println('+q(c.m+' bosildi')+'));');
+        if(c.k==='JButton') satr.push('        '+nom+'.addActionListener(e -> System.out.println('+q(c.m+' 已按下')+'));');
       });
       var L = lay==='grid'?'new GridLayout(0, 2, 6, 6)':lay==='flow'?'new FlowLayout()':null;
       var kod='import javax.swing.*;\nimport java.awt.*;\n\npublic class MeningOynam {\n    public static void main(String[] args) {\n        SwingUtilities.invokeLater(MeningOynam::yarat);\n    }\n\n    private static void yarat() {\n        JFrame oyna = new JFrame('+q(sar)+');\n        JPanel panel = new JPanel();\n'+
@@ -1055,7 +1055,7 @@ oyna.mainloop()
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"catch 的顺序","task":"<p><code>hisobla()</code> da catch bloklari almashtirildi: avval <code>catch (IllegalArgumentException ex)</code>, keyin <code>catch (NumberFormatException ex)</code>.</p>","predict":{"q":"会发生什么？","o":["一切照常运行","编译错误：第二个 catch 不可达","只出现警告，仍能运行","运行时错误"],"a":1},"result":"<code>error: exception NumberFormatException has already been caught</code>","why":"NumberFormatException 是 IllegalArgumentException 的子类；第一个 catch 也会捕获它，第二个永远轮不到 —— Java 将其视为错误。","more":"规则：catch 块按从更具体（子类）到更通用的顺序编写。"},
+  [{"t":"catch 的顺序","task":"在 <p><code>hisobla()</code> 中调换了 catch 块的顺序：先是 <code>catch (IllegalArgumentException ex)</code>，然后是 <code>catch (NumberFormatException ex)</code>。</p>","predict":{"q":"会发生什么？","o":["一切照常运行","编译错误：第二个 catch 不可达","只出现警告，仍能运行","运行时错误"],"a":1},"result":"<code>error: exception NumberFormatException has already been caught</code>","why":"NumberFormatException 是 IllegalArgumentException 的子类；第一个 catch 也会捕获它，第二个永远轮不到 —— Java 将其视为错误。","more":"规则：catch 块按从更具体（子类）到更通用的顺序编写。"},
    {"t":"GridLayout 的填充顺序","task":"向 <p><code>new GridLayout(3, 2)</code> 面板添加了 6 个组件：L1、M1、L2、M2、C、B。</p>","predict":{"q":"第 2 行第 1 个单元格是哪个组件？","o":["L2","M1","C","B"],"a":0},"result":"<b>L2</b>","why":"GridLayout 按行从左到右填充单元格：(L1 M1) (L2 M2) (C B)。","more":"因此只需按顺序添加“标签 + 输入框”组合即可。"},
    {"t":"pack() 与 setVisible()","task":"<p>构造函数中去掉了 <code>oyna.pack()</code> 后什么也没写，也没有设置尺寸。</p>","predict":{"q":"窗口会是什么样子？","o":["Normal","非常小（几乎只有标题栏）","铺满整个屏幕","完全看不见"],"a":1},"result":"一个细小的“条状”窗口","why":"JFrame 的初始尺寸为 0×0；尺寸由 <code>pack()</code> 或 <code>setSize()</code> 设置。","more":"<code>pack()</code> 计算组件的首选尺寸 —— 通常是最佳选择。"},
    {"t":"DefaultListModel","task":"<p>在任务应用中，<code>model.addElement(t)</code> 之后没有调用 <code>royxat.repaint()</code>。</p>","predict":{"q":"新任务会出现在列表中吗？","o":["不会，必须调用 repaint","会，模型会自行通知 JList","仅当放大窗口时","仅当按下 Enter 时"],"a":1},"result":"会，立即显示。","why":"DefaultListModel 是 Subject，JList 是它的监听器（ListDataListener）。Observer 自动生效。","more":"如果把数据放在普通 ArrayList 中，就得自己处理这件事。"}]
@@ -1080,7 +1080,7 @@ for _ in range(int(input())):
     except ValueError as e:
         print("Xato:", e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n92 700000 ha\n75 700000 yo‘q\n60 700000 ha\n105 700000 yo‘q","out":"Stipendiya: 910000 so‘m\nStipendiya: 700000 so‘m\nStipendiya tayinlanmaydi\nXato: Ball 0..100 bo‘lishi kerak"},{"in":"4\n86 500000 yo‘q\n71 500000 ha\n80 0 ha\n85 333333 ha","out":"Stipendiya: 600000 so‘m\nStipendiya: 550000 so‘m\nXato: Bazaviy summa musbat bo‘lishi kerak\nStipendiya: 366666 so‘m","nom":"chegaralar 86 va 71, butun bo‘lish"},{"in":"2\n70 600000 ha\n-1 600000 ha","out":"Stipendiya tayinlanmaydi\nXato: Ball 0..100 bo‘lishi kerak"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n92 700000 ha\n75 700000 yo‘q\n60 700000 ha\n105 700000 yo‘q","out":"Stipendiya: 910000 so‘m\nStipendiya: 700000 so‘m\nStipendiya tayinlanmaydi\nXato: Ball 0..100 bo‘lishi kerak"},{"in":"4\n86 500000 yo‘q\n71 500000 ha\n80 0 ha\n85 333333 ha","out":"Stipendiya: 600000 so‘m\nStipendiya: 550000 so‘m\nXato: Bazaviy summa musbat bo‘lishi kerak\nStipendiya: 366666 so‘m","nom":"边界值 86 和 71，整数除法"},{"in":"2\n70 600000 ha\n-1 600000 ha","out":"Stipendiya tayinlanmaydi\nXato: Ball 0..100 bo‘lishi kerak"}]</script>
   <script type="text/plain" class="yechim">
 def hisobla(ball, bazaviy, faol):
     if not 0 <= ball <= 100:
@@ -1117,7 +1117,7 @@ for i in range(1, int(input()) + 1):
     x = tekshir(*input().split())
     print(f"Forma {i}: " + ("to‘g‘ri" if not x else "; ".join(x)))
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nAziz 19 +998901234567 parol123\nA 15 998901234567 qisqa\nMalika yigirma +99890123456 uzunparolbezraqam","out":"Forma 1: to‘g‘ri\nForma 2: Ism kamida 2 harf bo‘lsin; Yosh 16..60 oralig‘ida bo‘lsin; Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin; Parol kamida 8 belgi va 1 raqam\nForma 3: Yosh 16..60 oralig‘ida bo‘lsin; Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin; Parol kamida 8 belgi va 1 raqam"},{"in":"2\nOlim2 60 +998712345678 12345678\nZuhra 16 +99871234567a abcdefg1","out":"Forma 1: Ism kamida 2 harf bo‘lsin\nForma 2: Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin","nom":"chegaralar va harf aralash telefon"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nAziz 19 +998901234567 parol123\nA 15 998901234567 qisqa\nMalika yigirma +99890123456 uzunparolbezraqam","out":"Forma 1: to‘g‘ri\nForma 2: Ism kamida 2 harf bo‘lsin; Yosh 16..60 oralig‘ida bo‘lsin; Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin; Parol kamida 8 belgi va 1 raqam\nForma 3: Yosh 16..60 oralig‘ida bo‘lsin; Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin; Parol kamida 8 belgi va 1 raqam"},{"in":"2\nOlim2 60 +998712345678 12345678\nZuhra 16 +99871234567a abcdefg1","out":"Forma 1: Ism kamida 2 harf bo‘lsin\nForma 2: Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin","nom":"边界值与混有字母的电话号码"}]</script>
   <script type="text/plain" class="yechim">
 def tekshir(ism, yosh, tel, parol):
     xatolar = []
@@ -1156,7 +1156,7 @@ for t in input().split():
     natija.append(k.ekran)
 print(" ".join(natija))
   </script>
-  <script type="application/json" class="testlar">[{"in":"2 * 3 + 4 =","out":"2 2 3 6 4 10","nom":"zanjirli amal"},{"in":"1 2 + 3 =","out":"1 12 12 3 15"},{"in":"9 / 0 = 5","out":"9 9 0 Xato 5","nom":"nolga bo‘lish"},{"in":"7 C 8 - 1 0 =","out":"7 0 8 8 1 10 -2","nom":"C va manfiy natija"},{"in":"0 0 7 / 2 =","out":"0 0 7 7 2 3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2 * 3 + 4 =","out":"2 2 3 6 4 10","nom":"链式操作"},{"in":"1 2 + 3 =","out":"1 12 12 3 15"},{"in":"9 / 0 = 5","out":"9 9 0 Xato 5","nom":"除以零"},{"in":"7 C 8 - 1 0 =","out":"7 0 8 8 1 10 -2","nom":"C 与负数结果"},{"in":"0 0 7 / 2 =","out":"0 0 7 7 2 3"}]</script>
   <script type="text/plain" class="yechim">
 class Kalkulyator:
     def __init__(self):
@@ -1245,7 +1245,7 @@ for _ in range(int(input())):
     except IndexError as e:
         print("Xato:", e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nadd Java o‘rnatish\nadd Lab hisobot\ndone 1\ndel 3","out":"[ ] 1. Java o‘rnatish\nQoldi: 1\n[ ] 1. Java o‘rnatish\n[ ] 2. Lab hisobot\nQoldi: 2\n[x] 1. Java o‘rnatish\n[ ] 2. Lab hisobot\nQoldi: 1\nXato: Bunday vazifa yo‘q"},{"in":"3\nadd A\ndel 1\ndone 1","out":"[ ] 1. A\nQoldi: 1\n(bo‘sh)\nQoldi: 0\nXato: Bunday vazifa yo‘q"},{"in":"1\ndone 0","out":"Xato: Bunday vazifa yo‘q","nom":"0 raqam ham noto‘g‘ri"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nadd Java o‘rnatish\nadd Lab hisobot\ndone 1\ndel 3","out":"[ ] 1. Java o‘rnatish\nQoldi: 1\n[ ] 1. Java o‘rnatish\n[ ] 2. Lab hisobot\nQoldi: 2\n[x] 1. Java o‘rnatish\n[ ] 2. Lab hisobot\nQoldi: 1\nXato: Bunday vazifa yo‘q"},{"in":"3\nadd A\ndel 1\ndone 1","out":"[ ] 1. A\nQoldi: 1\n(bo‘sh)\nQoldi: 0\nXato: Bunday vazifa yo‘q"},{"in":"1\ndone 0","out":"Xato: Bunday vazifa yo‘q","nom":"数字 0 同样无效"}]</script>
   <script type="text/plain" class="yechim">
 class ToDoModel:
     def __init__(self):
@@ -1312,7 +1312,7 @@ for _ in range(int(input())):
     birlik, qiymat = input().split()
     (h.set_c if birlik == "C" else h.set_f)(float(qiymat))
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nC 100\nF 32\nC -40\nF -40","out":"100.0°C = 212.0°F\n0.0°C = 32.0°F\n-40.0°C = -40.0°F","nom":"-40 da o‘zgarish yo‘q"},{"in":"3\nF 98.6\nC 37\nC 0","out":"37.0°C = 98.6°F\n0.0°C = 32.0°F","nom":"98.6°F = 37°C (qayta yuborilmaydi)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nC 100\nF 32\nC -40\nF -40","out":"100.0°C = 212.0°F\n0.0°C = 32.0°F\n-40.0°C = -40.0°F","nom":"-40 时无变化"},{"in":"3\nF 98.6\nC 37\nC 0","out":"37.0°C = 98.6°F\n0.0°C = 32.0°F","nom":"98.6°F = 37°C（不重复发送）"}]</script>
   <script type="text/plain" class="yechim">
 class Harorat:
     def __init__(self):
@@ -1364,7 +1364,7 @@ for _ in range(int(input())):
     elif q[0] == "redo": m.redo()
     print(f"'{m.matn}'")
   </script>
-  <script type="application/json" class="testlar">[{"in":"8\nyoz Salom\nyoz _dunyo\nundo\nredo\nochir 3\nundo\nundo\nredo","out":"'Salom'\n'Salom_dunyo'\n'Salom'\n'Salom_dunyo'\n'Salom_du'\n'Salom_dunyo'\n'Salom'\n'Salom_dunyo'"},{"in":"5\nundo\nyoz a\nredo\nundo\nyoz b","out":"''\n'a'\n'a'\n''\n'b'","nom":"bo‘sh tarix"},{"in":"5\nyoz abc\nundo\nyoz x\nredo\nundo","out":"'abc'\n''\n'x'\n'x'\n''","nom":"yangi o‘zgarish redo’ni tozalaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8\nyoz Salom\nyoz _dunyo\nundo\nredo\nochir 3\nundo\nundo\nredo","out":"'Salom'\n'Salom_dunyo'\n'Salom'\n'Salom_dunyo'\n'Salom_du'\n'Salom_dunyo'\n'Salom'\n'Salom_dunyo'"},{"in":"5\nundo\nyoz a\nredo\nundo\nyoz b","out":"''\n'a'\n'a'\n''\n'b'","nom":"空历史记录"},{"in":"5\nyoz abc\nundo\nyoz x\nredo\nundo","out":"'abc'\n''\n'x'\n'x'\n''","nom":"新的修改会清空 redo"}]</script>
   <script type="text/plain" class="yechim">
 class Muharrir:
     def __init__(self):
@@ -1439,7 +1439,7 @@ for k in input().split():
     print(o.yur(int(k)))
 print(o.taxta())
     </script>
-    <script type="application/json" class="testlar">[{"in":"1 4 2 5 3 9","out":"X yurdi\nO yurdi\nX yurdi\nO yurdi\nX g‘olib!\nO‘yin tugagan\nX|X|X\nO|O|.\n.|.|.","nom":"X yuqori qatorda yutadi"},{"in":"5 5 0 10 1","out":"X yurdi\nBand katak\nNoto‘g‘ri katak\nNoto‘g‘ri katak\nO yurdi\nO|.|.\n.|X|.\n.|.|.","nom":"band va noto‘g‘ri kataklar"},{"in":"1 2 3 5 4 6 8 7 9","out":"X yurdi\nO yurdi\nX yurdi\nO yurdi\nX yurdi\nO yurdi\nX yurdi\nO yurdi\nDurang!\nX|O|X\nX|O|O\nO|X|X","nom":"durang"},{"in":"3 1 5 2 7","out":"X yurdi\nO yurdi\nX yurdi\nO yurdi\nX g‘olib!\nO|O|X\n.|X|.\nX|.|.","nom":"diagonal"}]</script>
+    <script type="application/json" class="testlar">[{"in":"1 4 2 5 3 9","out":"X yurdi\nO yurdi\nX yurdi\nO yurdi\nX g‘olib!\nO‘yin tugagan\nX|X|X\nO|O|.\n.|.|.","nom":"X 在最上面一行获胜"},{"in":"5 5 0 10 1","out":"X yurdi\nBand katak\nNoto‘g‘ri katak\nNoto‘g‘ri katak\nO yurdi\nO|.|.\n.|X|.\n.|.|.","nom":"已占用与无效的格子"},{"in":"1 2 3 5 4 6 8 7 9","out":"X yurdi\nO yurdi\nX yurdi\nO yurdi\nX yurdi\nO yurdi\nX yurdi\nO yurdi\nDurang!\nX|O|X\nX|O|O\nO|X|X","nom":"平局"},{"in":"3 1 5 2 7","out":"X yurdi\nO yurdi\nX yurdi\nO yurdi\nX g‘olib!\nO|O|X\n.|X|.\nX|.|.","nom":"diagonal"}]</script>
     <script type="text/plain" class="yechim">
 class XO:
     QATORLAR = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
@@ -1528,10 +1528,10 @@ oyna.mainloop()
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在 Swing 应用中，计算逻辑应放在哪里？","o":["放在单独的模型类中","在 actionPerformed 内部","main() ichida","放在继承 JFrame 的类的构造函数中"],"a":0,"e":"模型可脱离窗口编写和测试；监听器只负责调用它。"},
+  [{"q":"在 Swing 应用中，计算逻辑应放在哪里？","o":["放在单独的模型类中","在 actionPerformed 内部","在 main() 中","放在继承 JFrame 的类的构造函数中"],"a":0,"e":"模型可脱离窗口编写和测试；监听器只负责调用它。"},
    {"q":"<code>new GridLayout(0, 2)</code> 表示什么？","o":["2 列，行数自动","0 行 —— 出错","2 行，列数自动","单个单元格"],"a":0,"e":"0 表示“按需要的数量”。"},
    {"q":"对文本框中的 “abc” 执行 <code>Integer.parseInt</code> 会抛出哪个异常？","o":["NumberFormatException","NullPointerException","ArithmeticException","ClassCastException"],"a":0,"e":"捕获它，并用 JOptionPane 提示用户。"},
-   {"q":"用什么能让 JList 在添加元素时自动更新？","o":["DefaultListModel","ArrayList","String[] massiv","JTextArea"],"a":0,"e":"DefaultListModel —— 可观察模型（Observer）。"},
+   {"q":"用什么能让 JList 在添加元素时自动更新？","o":["DefaultListModel","ArrayList","String[] 数组","JTextArea"],"a":0,"e":"DefaultListModel —— 可观察模型（Observer）。"},
    {"q":"tkinter 中如何正确地把函数绑定到按钮？","o":["<code>Button(oyna, text=\"OK\", command=bosildi)</code>","<code>Button(oyna, text=\"OK\", command=bosildi())</code>","<code>Button(oyna, bosildi)</code>","<code>Button.onclick = bosildi</code>"],"a":0,"e":"不带括号 —— 传入的是函数本身，点击时调用。"}]
   </script></div>
 </section>
@@ -1774,7 +1774,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

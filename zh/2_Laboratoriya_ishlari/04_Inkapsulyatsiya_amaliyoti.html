@@ -669,10 +669,10 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Inkapsulyatsiya (encapsulation)","d":"将数据与操作数据的方法封装到一个类中，并防止外部直接修改其内部状态。"},
+   {"t":"封装（encapsulation）","d":"将数据与操作数据的方法封装到一个类中，并防止外部直接修改其内部状态。"},
    {"t":"访问修饰符","d":"决定成员在哪里可见。Java：private、（包级 — 不写修饰符）、protected、public。"},
-   {"t":"Getter / setter","d":"读取私有字段（getX）和经校验后修改它（setX）的方法。"},
-   {"t":"Invariant","d":"对象必须始终满足的条件：“余额 ≥ 0”“成绩在 0–100 之间”。"},
+   {"t":"getter / setter 方法","d":"读取私有字段（getX）和经校验后修改它（setX）的方法。"},
+   {"t":"不变量（Invariant）","d":"对象必须始终满足的条件：“余额 ≥ 0”“成绩在 0–100 之间”。"},
    {"t":"确认","d":"在接收值之前先进行检查；如果无效，就抛出异常。"},
    {"t":"@property (Python)","d":"使方法可以像属性一样读取；配合 @x.setter，写入也要经过校验。"},
    {"t":"名称改写（Python）","d":"名为 <code>__balans</code> 的属性在类内部会被改写为 <code>_Sinf__balans</code> —— 以防意外访问。"},
@@ -917,7 +917,7 @@ print([a for a in vars(k) if "balans" in a])
   <h3>实战测验：试着骗过编译器</h3>
   <div class="w-trials" data-title="Java：有结果还是报错？"><script type="application/json">
   [{"t":"从外部访问 private 字段","task":"<pre class=\"code\">// Main.java, main ichida:\nBankKarta k = new BankKarta(\"8600123412345678\", \"Aziz\", \"1234\");\nk.balans = 1000000;</pre>","predict":{"q":"会发生什么？","o":["编译错误","余额变为 1 000 000","运行时出错","会出现警告，但可以运行"],"a":0},"result":"<b>error: balans has private access in BankKarta</b>","why":"private 成员只能在本类内部访问，编译器会对此进行检查。","more":"而在 Python 中，<code>k.__balans = …</code> 不会报错，而是创建一个新属性（见上例）。"},
-   {"t":"构造方法中的校验","task":"<pre class=\"code\">BankKarta k = new BankKarta(\"8600 1234\", \"Aziz\", \"1234\");\nSystem.out.println(\"Yaratildi\");</pre>","predict":{"q":"输出什么？","o":["Exception … IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak","Yaratildi","编译错误","null"],"a":0},"result":"<code>Exception in thread \"main\" java.lang.IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak</code>","why":"构造函数抛出了异常 —— 对象未被创建，下一行也没有执行。","more":"让无效对象根本无法诞生，是最强的保护。"},
+   {"t":"构造方法中的校验","task":"<pre class=\"code\">BankKarta k = new BankKarta(\"8600 1234\", \"Aziz\", \"1234\");\nSystem.out.println(\"Yaratildi\");</pre>","predict":{"q":"输出什么？","o":["Exception … IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak","已创建","编译错误","null"],"a":0},"result":"<code>Exception in thread \"main\" java.lang.IllegalArgumentException: Karta raqami 16 ta raqam bo'lishi kerak</code>","why":"构造函数抛出了异常 —— 对象未被创建，下一行也没有执行。","more":"让无效对象根本无法诞生，是最强的保护。"},
    {"t":"返回数组的 getter","task":"<pre class=\"code\">class Jurnal {\n  private final int[] baholar = {5, 4, 5};\n  public int[] getBaholar() { return baholar; }\n}\n// main:\nJurnal j = new Jurnal();\nj.getBaholar()[0] = 2;\nSystem.out.println(j.getBaholar()[0]);</pre>","predict":{"q":"输出什么？","o":["2","5","编译错误：final","ArrayIndexOutOfBoundsException"],"a":0},"result":"<code>2</code>","why":"getter 返回了内部数组<b>本身</b>（它的引用）。final 只禁止给引用重新赋值，并不禁止修改数组内容。封装“泄漏”了！","more":"正确做法：<code>return baholar.clone();</code> 或 <code>List.copyOf(...)</code>。"},
    {"t":"绕过 setter","task":"<pre class=\"code\">class Talaba {\n  private int baho;\n  Talaba(int baho) { this.baho = baho; }\n  void setBaho(int b) {\n    if (b &lt; 0 || b &gt; 100) throw new IllegalArgumentException();\n    baho = b;\n  }\n  int getBaho() { return baho; }\n}\n// main:\nSystem.out.println(new Talaba(150).getBaho());</pre>","predict":{"q":"输出什么？","o":["150","Exception","0","100"],"a":0},"result":"<code>150</code>","why":"构造函数直接写入字段，绕过了 setter 中的校验。","more":"在构造函数中也调用 <code>setBaho(baho)</code>（或把校验提取到单独的 private 方法中）。"}]
   </script></div>
@@ -1001,7 +1001,7 @@ for _ in range(3):
     except ValueError as e:
         print("Xato:", e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"Aziz\n85\n120\n-5\n100","out":"Aziz 85\nXato: Baho 0-100 oralig'ida bo'lishi kerak\nXato: Baho 0-100 oralig'ida bo'lishi kerak\nYangi baho: 100","nom":"chegaradan tashqari"},{"in":"Malika\n0\n55\n101\n0","out":"Malika 0\nYangi baho: 55\nXato: Baho 0-100 oralig'ida bo'lishi kerak\nYangi baho: 0","nom":"chegaralar 0 va 101"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Aziz\n85\n120\n-5\n100","out":"Aziz 85\nXato: Baho 0-100 oralig'ida bo'lishi kerak\nXato: Baho 0-100 oralig'ida bo'lishi kerak\nYangi baho: 100","nom":"超出范围"},{"in":"Malika\n0\n55\n101\n0","out":"Malika 0\nYangi baho: 55\nXato: Baho 0-100 oralig'ida bo'lishi kerak\nYangi baho: 0","nom":"边界值 0 和 101"}]</script>
   <script type="text/plain" class="yechim">
 class Talaba:
     def __init__(self, ism, baho):
@@ -1052,7 +1052,7 @@ try:
 except AttributeError:
     print("fahrenheit faqat o'qiladi")
   </script>
-  <script type="application/json" class="testlar">[{"in":"25\n-300\n100","out":"25.0 77.0\nXato: Absolyut noldan past\n100.0 212.0\nfahrenheit faqat o'qiladi"},{"in":"-40\n-273.15\n-273.16","out":"-40.0 -40.0\n-273.15 -459.7\nXato: Absolyut noldan past\nfahrenheit faqat o'qiladi","nom":"chegara −273.15"}]</script>
+  <script type="application/json" class="testlar">[{"in":"25\n-300\n100","out":"25.0 77.0\nXato: Absolyut noldan past\n100.0 212.0\nfahrenheit faqat o'qiladi"},{"in":"-40\n-273.15\n-273.16","out":"-40.0 -40.0\n-273.15 -459.7\nXato: Absolyut noldan past\nfahrenheit faqat o'qiladi","nom":"临界值 −273.15"}]</script>
   <script type="text/plain" class="yechim">
 class Termometr:
     def __init__(self, celsius):
@@ -1109,7 +1109,7 @@ try:
 except AttributeError:
     print("Himoyalangan")
   </script>
-  <script type="application/json" class="testlar">[{"in":"++-+--+","out":"1 2 1 2 1 0 1\nHimoyalangan"},{"in":"--+0-+","out":"0 0 1 0 0 1\nHimoyalangan","nom":"0 dan pastga tushmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"++-+--+","out":"1 2 1 2 1 0 1\nHimoyalangan"},{"in":"--+0-+","out":"0 0 1 0 0 1\nHimoyalangan","nom":"不会低于 0"}]</script>
   <script type="text/plain" class="yechim">
 class Hisoblagich:
     def __init__(self):
@@ -1166,7 +1166,7 @@ for _ in range(n):
     except ValueError as e:
         print("Xato:", e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n+998 90 123-45-67\n(91) 555 44 33\n12345\n+7 999 123 45 67","out":"Saqlandi: +998901234567\nSaqlandi: +998915554433\nXato: Noto'g'ri raqam\nXato: Noto'g'ri raqam"},{"in":"3\n998-33-700-00-11\n+998 88 12a 45 67\n933332211","out":"Saqlandi: +998337000011\nXato: Noto'g'ri raqam\nSaqlandi: +998933332211","nom":"harf aralashgan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n+998 90 123-45-67\n(91) 555 44 33\n12345\n+7 999 123 45 67","out":"Saqlandi: +998901234567\nSaqlandi: +998915554433\nXato: Noto'g'ri raqam\nXato: Noto'g'ri raqam"},{"in":"3\n998-33-700-00-11\n+998 88 12a 45 67\n933332211","out":"Saqlandi: +998337000011\nXato: Noto'g'ri raqam\nSaqlandi: +998933332211","nom":"字母混杂"}]</script>
   <script type="text/plain" class="yechim">
 class Kontakt:
     def __init__(self, ism):
@@ -1221,7 +1221,7 @@ except AttributeError:
     print("Ro'yxatni tashqaridan o'zgartirib bo'lmaydi")
 print(len(s.mahsulotlar), "ta mahsulot")
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nnon 4000 2\nsut 12000 1\nolma -5 3","out":"Xato: Noto'g'ri mahsulot\nJami: 20000\nRo'yxatni tashqaridan o'zgartirib bo'lmaydi\n2 ta mahsulot"},{"in":"2\nchoy 15000 0\nshakar 9000 3","out":"Xato: Noto'g'ri mahsulot\nJami: 27000\nRo'yxatni tashqaridan o'zgartirib bo'lmaydi\n1 ta mahsulot","nom":"soni 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nnon 4000 2\nsut 12000 1\nolma -5 3","out":"Xato: Noto'g'ri mahsulot\nJami: 20000\nRo'yxatni tashqaridan o'zgartirib bo'lmaydi\n2 ta mahsulot"},{"in":"2\nchoy 15000 0\nshakar 9000 3","out":"Xato: Noto'g'ri mahsulot\nJami: 27000\nRo'yxatni tashqaridan o'zgartirib bo'lmaydi\n1 ta mahsulot","nom":"数量为 0"}]</script>
   <script type="text/plain" class="yechim">
 class Savat:
     def __init__(self):
@@ -1280,7 +1280,7 @@ for _ in range(n):
 print(f.tekshir(input()))
 print(hasattr(f, "parol"), hasattr(f, "__parol"))
   </script>
-  <script type="application/json" class="testlar">[{"in":"salom2026\n3\nsalom2026 qisqa1\nxato123 yangiParol9\nsalom2026 andijon2026\nandijon2026","out":"Xato: Parol zaif\nXato: Eski parol noto'g'ri\nParol yangilandi\nTrue\nFalse False"},{"in":"qwerty12\n2\nqwerty12 raqamsizparol\nqwerty12 Uzbekiston1\nqwerty12","out":"Xato: Parol zaif\nParol yangilandi\nFalse\nFalse False","nom":"raqamsiz parol"}]</script>
+  <script type="application/json" class="testlar">[{"in":"salom2026\n3\nsalom2026 qisqa1\nxato123 yangiParol9\nsalom2026 andijon2026\nandijon2026","out":"Xato: Parol zaif\nXato: Eski parol noto'g'ri\nParol yangilandi\nTrue\nFalse False"},{"in":"qwerty12\n2\nqwerty12 raqamsizparol\nqwerty12 Uzbekiston1\nqwerty12","out":"Xato: Parol zaif\nParol yangilandi\nFalse\nFalse False","nom":"不含数字的密码"}]</script>
   <script type="text/plain" class="yechim">
 class Foydalanuvchi:
     def __init__(self, login, parol):
@@ -1494,7 +1494,7 @@ except ValueError as e:
     print("Xato:", e)
 print([a for a in vars(k) if "pin" in a.lower()])
     </script>
-    <script type="application/json" class="testlar">[{"in":"1234\n500000\n6\n200000 1234\n100000 0000\n100000 1111\n400000 1234\n100000 2222\n50000 1234","out":"True\nNoto'g'ri PIN (1/3)\nFalse\nNoto'g'ri PIN (2/3)\nFalse\nMablag' yetarli emas\nFalse\nNoto'g'ri PIN (1/3)\nFalse\nTrue\nBalans: 250000\nXato: Summa musbat bo'lishi kerak\n['_BankKarta__pin', '_BankKarta__xato_pin']","nom":"to‘g‘ri PIN hisoblagichni tiklaydi"},{"in":"0000\n100000\n5\n10 1\n10 2\n10 3\n10 0000\n10 0000","out":"Noto'g'ri PIN (1/3)\nFalse\nNoto'g'ri PIN (2/3)\nFalse\nNoto'g'ri PIN (3/3)\nFalse\nKarta bloklangan\nFalse\nKarta bloklangan\nFalse\nBalans: 100000\nXato: Summa musbat bo'lishi kerak\n['_BankKarta__pin', '_BankKarta__xato_pin']","nom":"bloklanish"}]</script>
+    <script type="application/json" class="testlar">[{"in":"1234\n500000\n6\n200000 1234\n100000 0000\n100000 1111\n400000 1234\n100000 2222\n50000 1234","out":"True\nNoto'g'ri PIN (1/3)\nFalse\nNoto'g'ri PIN (2/3)\nFalse\nMablag' yetarli emas\nFalse\nNoto'g'ri PIN (1/3)\nFalse\nTrue\nBalans: 250000\nXato: Summa musbat bo'lishi kerak\n['_BankKarta__pin', '_BankKarta__xato_pin']","nom":"正确的 PIN 使计数器复位"},{"in":"0000\n100000\n5\n10 1\n10 2\n10 3\n10 0000\n10 0000","out":"Noto'g'ri PIN (1/3)\nFalse\nNoto'g'ri PIN (2/3)\nFalse\nNoto'g'ri PIN (3/3)\nFalse\nKarta bloklangan\nFalse\nKarta bloklangan\nFalse\nBalans: 100000\nXato: Summa musbat bo'lishi kerak\n['_BankKarta__pin', '_BankKarta__xato_pin']","nom":"锁定"}]</script>
     <script type="text/plain" class="yechim">
 class BankKarta:
     def __init__(self, pin):
@@ -1552,8 +1552,8 @@ print([a for a in vars(k) if "pin" in a.lower()])
   [{"q":"Java 中哪个修饰符表示“仅限本包内部”？","o":["不写修饰符（package-private）","protected","private","public"],"a":0,"e":"protected 还额外向其他包中的子类开放。"},
    {"q":"对余额来说，哪种设计是正确的？","o":["private balans + getBalans() + toldirish()/yechish()（带校验）","public balans","private balans + setBalans(long)，不做校验","protected balans"],"a":0,"e":"余额只应通过业务操作来改变。"},
    {"q":"在 Python 中，给没有 setter 的 <code>@property</code> 赋值会怎样？","o":["AttributeError","值会被写入","ValueError","什么都不会发生"],"a":0,"e":"只读属性 —— 禁止写入。"},
-   {"q":"<code>private final List&lt;String&gt; r = new ArrayList&lt;&gt;();</code> va <code>getR() { return r; }</code> — muammo nimada?","o":["外部代码可以通过 getR().add(...) 修改内部列表","由于 final，无法向列表中添加元素","编译错误","没有任何问题"],"a":0,"e":"final 只作用于引用。应返回副本：List.copyOf(r)。"},
-   {"q":"<code>record Nuqta(int x, int y) {}</code> uchun avtomatik nima yaratiladi?","o":["private final 字段、x() 和 y() 读取方法、equals、hashCode、toString","还有 setter","只有构造函数","什么都没有"],"a":0,"e":"record 是不可变的数据载体类，没有 setter。"}]
+   {"q":"<code>private final List&lt;String&gt; r = new ArrayList&lt;&gt;();</code> 与 <code>getR() { return r; }</code> 有什么问题？","o":["外部代码可以通过 getR().add(...) 修改内部列表","由于 final，无法向列表中添加元素","编译错误","没有任何问题"],"a":0,"e":"final 只作用于引用。应返回副本：List.copyOf(r)。"},
+   {"q":"<code>record Nuqta(int x, int y) {}</code> 会自动生成什么？","o":["private final 字段、x() 和 y() 读取方法、equals、hashCode、toString","还有 setter","只有构造函数","什么都没有"],"a":0,"e":"record 是不可变的数据载体类，没有 setter。"}]
   </script></div>
 </section>
 
@@ -1795,7 +1795,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

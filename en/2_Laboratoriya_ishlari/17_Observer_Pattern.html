@@ -861,7 +861,7 @@ code{color:var(--accent)}
       sv.innerHTML='';
       obs.forEach(function(o,i){ var p=poz(i); el('line',{x1:S.x+55,y1:S.y,x2:p.x-60,y2:p.y,'class':'ln'}); });
       var g=el('g',{}); el('circle',{cx:S.x,cy:S.y,r:52,fill:'rgba(251,191,36,.15)',stroke:'#FBBF24','stroke-width':2},g);
-      var t1=el('text',{x:S.x,y:S.y-6,'text-anchor':'middle'},g); t1.textContent='Markaziy bank';
+      var t1=el('text',{x:S.x,y:S.y-6,'text-anchor':'middle'},g); t1.textContent='Central bank';
       var t2=el('text',{x:S.x,y:S.y+12,'text-anchor':'middle','class':'sm'},g); t2.textContent='USD = '+(qiymat===null?'—':qiymat);
       var t3=el('text',{x:S.x,y:S.y+28,'text-anchor':'middle','class':'sm'},g); t3.textContent='subscribers: '+obs.length;
       obs.forEach(function(o,i){ var p=poz(i); var gg=el('g',{'class':'ob'}); el('rect',{x:p.x-60,y:p.y-20,width:120,height:40,rx:9},gg);
@@ -971,10 +971,10 @@ q.hp -= 10
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Subscribing twice","task":"<p><code>markaziyBank.obunaBol(bank)</code> was called twice (the list is an <code>ArrayList</code>), then <code>setUsd(12850)</code>.</p>","predict":{"q":"How many times is the “[Bank]” line printed?","o":["1","2","0","Error"],"a":1},"result":"2 marta","why":"ArrayList allows duplicates — the bank is in the list twice.","more":"Solution: <code>if (!kuzatuvchilar.contains(k)) add(k)</code> or <code>LinkedHashSet</code>. A single <code>remove(k)</code> removes only one copy!"},
+  [{"t":"Subscribing twice","task":"<p><code>markaziyBank.obunaBol(bank)</code> was called twice (the list is an <code>ArrayList</code>), then <code>setUsd(12850)</code>.</p>","predict":{"q":"How many times is the “[Bank]” line printed?","o":["1","2","0","Error"],"a":1},"result":"2 times","why":"ArrayList allows duplicates — the bank is in the list twice.","more":"Solution: <code>if (!kuzatuvchilar.contains(k)) add(k)</code> or <code>LinkedHashSet</code>. A single <code>remove(k)</code> removes only one copy!"},
    {"t":"Unsubscribing during a notification","task":"<p>An observer calls <code>subject.obunaniBekorQil(this)</code> inside <code>yangilandi()</code>, while the Subject is iterating with <code>for (K k : kuzatuvchilar)</code>.</p>","predict":{"q":"What happens?","o":["Everything is fine","ConcurrentModificationException","The observer is notified twice","Compile error"],"a":1},"result":"<b>ConcurrentModificationException</b>","why":"The list was modified during iteration.","more":"Solution: iterate over a copy (<code>new ArrayList&lt;&gt;(kuzatuvchilar)</code>) or <code>CopyOnWriteArrayList</code>. Python raises no error, but the next observer <b>gets skipped</b> — which is even more dangerous!"},
    {"t":"Removing a lambda","task":"<pre class=\"code\">s.obunaBol((v, k) -&gt; log(k));\ns.obunaniBekorQil((v, k) -&gt; log(k));</pre>","predict":{"q":"Will the subscription be removed?","o":["Ha","No — these are two different objects","Compile error","Only in Java 21"],"a":1},"result":"No, the lambda stays in the list.","why":"Every lambda expression is a separate object; <code>remove()</code> cannot find it with <code>equals</code>.","more":"Store the lambda in a variable and unsubscribe exactly that one."},
-   {"t":"Procedure","task":"<p>Three observers were added in the order A, B, C. An exception occurred inside B, and the Subject does not catch it.</p>","predict":{"q":"Will C be notified?","o":["Ha","No","Only in the push model","Tasodifiy"],"a":1},"result":"No — the exception stops the <code>for</code> loop.","why":"One “bad” observer leaves the rest without a notification.","more":"A robust Subject performs each call inside <code>try/catch</code> and logs the error."}]
+   {"t":"Procedure","task":"<p>Three observers were added in the order A, B, C. An exception occurred inside B, and the Subject does not catch it.</p>","predict":{"q":"Will C be notified?","o":["Ha","No","Only in the push model","Random"],"a":1},"result":"No — the exception stops the <code>for</code> loop.","why":"One “bad” observer leaves the rest without a notification.","more":"A robust Subject performs each call inside <code>try/catch</code> and logs the error."}]
   </script></div>
 </section>
 
@@ -1012,7 +1012,7 @@ for _ in range(int(input())):
         o = odamlar.setdefault(qolgan, Obunachi(qolgan))
         k.obuna(o) if buyruq == "obuna" else k.bekor(o)
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nobuna Aziz\nobuna Malika\nobuna Aziz\npost Dars 9:00 da\nbekor Aziz\npost Lab topshirildi","out":"Aziz <- [OYD_news] Dars 9:00 da\nMalika <- [OYD_news] Dars 9:00 da\nMalika <- [OYD_news] Lab topshirildi","nom":"takroriy obuna va bekor qilish"},{"in":"3\nbekor Olim\npost Salom\nobuna Olim","out":"","nom":"obunachisiz post, noma’lumni bekor qilish"},{"in":"2\nobuna Zuhra\npost Imtihon 5-yanvar","out":"Zuhra <- [OYD_news] Imtihon 5-yanvar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nobuna Aziz\nobuna Malika\nobuna Aziz\npost Dars 9:00 da\nbekor Aziz\npost Lab topshirildi","out":"Aziz <- [OYD_news] Dars 9:00 da\nMalika <- [OYD_news] Dars 9:00 da\nMalika <- [OYD_news] Lab topshirildi","nom":"duplicate subscription and unsubscribing"},{"in":"3\nbekor Olim\npost Salom\nobuna Olim","out":"","nom":"post without subscribers, unsubscribing an unknown one"},{"in":"2\nobuna Zuhra\npost Imtihon 5-yanvar","out":"Zuhra <- [OYD_news] Imtihon 5-yanvar"}]</script>
   <script type="text/plain" class="yechim">
 class Kanal:
     def __init__(self, nom):
@@ -1127,7 +1127,7 @@ for _ in range(int(input())):
     if shina.pub(mavzu, malumot) == 0:
         print("(hech kim olmadi)")
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\npub buyurtma 1001\npub tolov 1001\npub buyurtma 1002\npub chegirma 5","out":"Ombor: 1001-buyurtmani yig‘ish\nSMS: buyurtma #1001 qabul qilindi\nBuxgalteriya: #1001 to‘landi\nAudit: tolov/1001\nOmbor: 1002-buyurtmani yig‘ish\nSMS: buyurtma #1002 qabul qilindi\nAudit: buyurtma/1002\nAudit: chegirma/5","nom":"«*» obunasi o‘rtada qo‘shiladi"},{"in":"2\npub chegirma 10\npub tolov 7","out":"(hech kim olmadi)\nBuxgalteriya: #7 to‘landi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\npub buyurtma 1001\npub tolov 1001\npub buyurtma 1002\npub chegirma 5","out":"Ombor: 1001-buyurtmani yig‘ish\nSMS: buyurtma #1001 qabul qilindi\nBuxgalteriya: #1001 to‘landi\nAudit: tolov/1001\nOmbor: 1002-buyurtmani yig‘ish\nSMS: buyurtma #1002 qabul qilindi\nAudit: buyurtma/1002\nAudit: chegirma/5","nom":"«*» subscription is added in the middle"},{"in":"2\npub chegirma 10\npub tolov 7","out":"(hech kim olmadi)\nBuxgalteriya: #7 to‘landi"}]</script>
   <script type="text/plain" class="yechim">
 class Shina:
     def __init__(self):
@@ -1238,7 +1238,7 @@ amal = {"+": m.oshir, "-": m.kamaytir, "reset": m.nol}
 for _ in range(int(input())):
     amal[input()]()
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\n+\n+\n+\n-\nreset\n-","out":"Son: 1\n[#.........]\nSon: 2\n[##........]\nSon: 3\n[###.......]\nSon: 2\n[##........]\nSon: 0\n[..........]","nom":"0 da «-» — o‘zgarish yo‘q"},{"in":"12\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\nreset","out":"Son: 1\n[#.........]\nSon: 2\n[##........]\nSon: 3\n[###.......]\nSon: 4\n[####......]\nSon: 5\n[#####.....]\nSon: 6\n[######....]\nSon: 7\n[#######...]\nSon: 8\n[########..]\nSon: 9\n[#########.]\nSon: 10\n[##########]\nSon: 0\n[..........]","nom":"10 dan oshmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\n+\n+\n+\n-\nreset\n-","out":"Son: 1\n[#.........]\nSon: 2\n[##........]\nSon: 3\n[###.......]\nSon: 2\n[##........]\nSon: 0\n[..........]","nom":"«-» at 0 — no change"},{"in":"12\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\nreset","out":"Son: 1\n[#.........]\nSon: 2\n[##........]\nSon: 3\n[###.......]\nSon: 4\n[####......]\nSon: 5\n[#####.....]\nSon: 6\n[######....]\nSon: 7\n[#######...]\nSon: 8\n[########..]\nSon: 9\n[#########.]\nSon: 10\n[##########]\nSon: 0\n[..........]","nom":"does not exceed 10"}]</script>
   <script type="text/plain" class="yechim">
 class Hisoblagich:
     def __init__(self):
@@ -1298,7 +1298,7 @@ a.obuna(Ogohlantiruvchi("Robot", 110))
 for _ in range(int(input())):
     a.yangi_narx(int(input()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\n95\n101\n104\n99\n100\n120","out":"Investor: chegara 100 dan oshdi (101)\nInvestor: chegara 100 dan tushdi (99)\nInvestor: chegara 100 dan oshdi (120)\nRobot: chegara 110 dan oshdi (120)","nom":"faqat kesib o‘tishda"},{"in":"3\n111\n110\n111","out":"Investor: chegara 100 dan oshdi (111)\nRobot: chegara 110 dan oshdi (111)\nRobot: chegara 110 dan tushdi (110)\nRobot: chegara 110 dan oshdi (111)","nom":"aynan chegarada"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\n95\n101\n104\n99\n100\n120","out":"Investor: chegara 100 dan oshdi (101)\nInvestor: chegara 100 dan tushdi (99)\nInvestor: chegara 100 dan oshdi (120)\nRobot: chegara 110 dan oshdi (120)","nom":"only when crossing"},{"in":"3\n111\n110\n111","out":"Investor: chegara 100 dan oshdi (111)\nRobot: chegara 110 dan oshdi (111)\nRobot: chegara 110 dan tushdi (110)\nRobot: chegara 110 dan oshdi (111)","nom":"exactly at the threshold"}]</script>
   <script type="text/plain" class="yechim">
 class Aksiya:
     def __init__(self, narx):
@@ -1444,7 +1444,7 @@ for _ in range(int(input())):
         tur, jamoa, oyinchi, daqiqa = q
         match.xabar(tur, {"tur": tur, "jamoa": jamoa, "oyinchi": oyinchi, "daqiqa": int(daqiqa)})
     </script>
-    <script type="application/json" class="testlar">[{"in":"Paxtakor Nasaf\n5\ngol Paxtakor Aliyev 23\nsariq Nasaf Rahimov 40\ngol Nasaf Ergashev 55\nqizil Nasaf Rahimov 71\ntugadi","out":"Tablo: Paxtakor 1:0 Nasaf\nBOT: GOL! 23' Aliyev (Paxtakor)\nTablo: Paxtakor 1:1 Nasaf\nBOT: GOL! 55' Ergashev (Nasaf)\nBOT: Qizil kartochka! 71' Rahimov\nStatistika: gollar=2, sariq=1, qizil=1","nom":"namuna"},{"in":"Bunyodkor Navbahor\n3\ngol Navbahor Karimov 10\ngol Navbahor Karimov 80\ntugadi","out":"Tablo: Bunyodkor 0:1 Navbahor\nBOT: GOL! 10' Karimov (Navbahor)\nTablo: Bunyodkor 0:2 Navbahor\nBOT: GOL! 80' Karimov (Navbahor)\nStatistika: gollar=2, sariq=0, qizil=0","nom":"mehmon jamoa gollari"},{"in":"A B\n2\nsariq A X 5\ntugadi","out":"Statistika: gollar=0, sariq=1, qizil=0","nom":"golsiz o‘yin"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Paxtakor Nasaf\n5\ngol Paxtakor Aliyev 23\nsariq Nasaf Rahimov 40\ngol Nasaf Ergashev 55\nqizil Nasaf Rahimov 71\ntugadi","out":"Tablo: Paxtakor 1:0 Nasaf\nBOT: GOL! 23' Aliyev (Paxtakor)\nTablo: Paxtakor 1:1 Nasaf\nBOT: GOL! 55' Ergashev (Nasaf)\nBOT: Qizil kartochka! 71' Rahimov\nStatistika: gollar=2, sariq=1, qizil=1","nom":"example"},{"in":"Bunyodkor Navbahor\n3\ngol Navbahor Karimov 10\ngol Navbahor Karimov 80\ntugadi","out":"Tablo: Bunyodkor 0:1 Navbahor\nBOT: GOL! 10' Karimov (Navbahor)\nTablo: Bunyodkor 0:2 Navbahor\nBOT: GOL! 80' Karimov (Navbahor)\nStatistika: gollar=2, sariq=0, qizil=0","nom":"away team goals"},{"in":"A B\n2\nsariq A X 5\ntugadi","out":"Statistika: gollar=0, sariq=1, qizil=0","nom":"goalless match"}]</script>
     <script type="text/plain" class="yechim">
 class Match:
     def __init__(self, uy, mehmon):
@@ -1506,9 +1506,9 @@ for _ in range(int(input())):
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"In the Observer pattern, what does the Subject know about observers?","o":["Only their common interface","Their concrete classes","Nothing — it does not even keep a list","Their internal fields"],"a":0,"e":"Loose coupling: a new observer does not change the Subject code."},
-   {"q":"In the pull model, how does the observer get the data?","o":["It asks the Subject itself (via a getter)","It arrives with the notification","From a global variable","Fayldan"],"a":0,"e":"The Subject only says “I changed” and hands over a reference to itself."},
+   {"q":"In the pull model, how does the observer get the data?","o":["It asks the Subject itself (via a getter)","It arrives with the notification","From a global variable","From a file"],"a":0,"e":"The Subject only says “I changed” and hands over a reference to itself."},
    {"q":"In Java, what if one observer <code>remove</code>s itself while observers are being notified in a <code>for</code> loop?","o":["ConcurrentModificationException","Nothing will happen","Compile error","All observers are removed"],"a":0,"e":"Solution — iterate over a copy or use CopyOnWriteArrayList."},
-   {"q":"PropertyChangeSupport.firePropertyChange(\"hp\", 0, 0) chaqirilsa?","o":["No one is notified","All listeners are called","An exception is thrown","Only the first listener is called"],"a":0,"e":"The old and new values are equal (and not null) — no event is sent."},
+   {"q":"What happens if PropertyChangeSupport.firePropertyChange(\"hp\", 0, 0) is called?","o":["No one is notified","All listeners are called","An exception is thrown","Only the first listener is called"],"a":0,"e":"The old and new values are equal (and not null) — no event is sent."},
    {"q":"The main difference of Publish/Subscribe from the classic Observer?","o":["There is an intermediary (bus/broker), and subscription is by topic","There are no observers in Pub/Sub","Observer works only in GUIs","It makes no difference"],"a":0,"e":"In Pub/Sub the parties do not know each other at all."}]
   </script></div>
 </section>
@@ -1751,7 +1751,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -691,13 +691,13 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"Unit test","d":"An automated test in which the smallest part of a program — one class or method — is checked in isolation from the other parts."},
-   {"t":"Tasdiq (assertion)","d":"A statement comparing the expected and actual results: <code>assertEquals(70000, h.getBalans())</code>. If they differ, the test fails."},
+   {"t":"Assertion","d":"A statement comparing the expected and actual results: <code>assertEquals(70000, h.getBalans())</code>. If they differ, the test fails."},
    {"t":"AAA (Arrange–Act–Assert)","d":"The structure of a test: arrange (create the object) → act (call the method) → assert (check)."},
    {"t":"JUnit 5 (Jupiter)","d":"Java's most popular testing framework: <code>@Test</code>, <code>@BeforeEach</code>, <code>Assertions</code>. As of 2026 JUnit 6 is also out (Java 17+); the annotations and assertions in this lesson are the same in both. Counterparts: NUnit and xUnit in C#; unittest and pytest in Python."},
-   {"t":"Regressiya (regression)","d":"A previously working function breaking because of a new change. Tests catch it at once."},
+   {"t":"Regression","d":"A previously working function breaking because of a new change. Tests catch it at once."},
    {"t":"Test double","d":"A fake object used in place of a real dependency: fake, stub, mock, spy. For example, an “SMS” that writes to a list instead of sending a real message."},
    {"t":"TDD (Test-Driven Development)","d":"First a failing test is written (red), then the minimal code that passes it (green), then the code is cleaned up (refactoring)."},
-   {"t":"Refaktoring (refactoring)","d":"Improving the internal structure of code without changing its external behavior (M. Fowler's definition)."},
+   {"t":"Refactoring","d":"Improving the internal structure of code without changing its external behavior (M. Fowler's definition)."},
    {"t":"Code smell","d":"A sign pointing to a deeper problem: a long method, a large class, duplicated code, “magic” numbers."},
    {"t":"Code coverage","d":"The percentage of lines/branches of code executed when tests run. Measured by JaCoCo in Java and coverage.py in Python."}
   ]
@@ -1079,8 +1079,8 @@ unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(suite)
   <div class="w-trials" data-title="Predict: tests and refactoring"><script type="application/json">
   [{"t":"Expected and actual","task":"<p>In JUnit <code>assertEquals(h.getBalans(), 70_000)</code> was written (the arguments are swapped), and the balance is 130000.</p>","predict":{"q":"What message will appear?","o":["expected: &lt;70000&gt; but was: &lt;130000&gt;","expected: &lt;130000&gt; but was: &lt;70000&gt;","The test passes","Compile error"],"a":1},"result":"<code>expected: &lt;130000&gt; but was: &lt;70000&gt;</code>","why":"JUnit treats the first argument as “expected”. The test still fails, but the message is misleading.","more":"Rule: <code>assertEquals(kutilgan, haqiqiy)</code> (expected, actual). In Python unittest the order is not mandatory, but the message appears as “first != second”."},
    {"t":"What is @BeforeEach for?","task":"<p>The tests use one shared <code>Hamyon</code> (wallet) object (created once in <code>@BeforeAll</code>). The first test adds 50,000.</p>","predict":{"q":"What if the second test expects a balance of 100,000?","o":["It always passes","It passes or fails depending on the order of the tests","Always a compilation error","JUnit forbids this"],"a":1},"result":"The tests become dependent on each other.","why":"JUnit does not guarantee the order of test methods. Shared state is the main cause of “flickering” (flaky) tests.","more":"A new object for every test: <code>@BeforeEach</code>, or <code>setUp()</code> in Python."},
-   {"t":"Refactoring or not?","task":"<p>Dasturchi <code>s - s * 5 / 100</code> ni «qisqaroq» <code>s * 95 / 100</code> ga almashtirdi (long turida). s = 1001.</p>","predict":{"q":"Are the results the same?","o":["Yes, mathematically identical","No: 951 and 950","No: compilation error","Yes, 950 and 950"],"a":1},"result":"1001 − 50 = <b>951</b>, but 95095 / 100 = <b>950</b>","why":"Integer division drops the fractional part — the point of rounding changed. This is no longer refactoring but a change of behavior!","more":"That is why tests are essential after refactoring — precisely with boundary values (such as 1001)."},
-   {"t":"Test qoplami 100%","task":"<p>The tests executed all the lines of the <code>baho()</code> function: coverage 100%.</p>","predict":{"q":"So does the function have no bugs?","o":["Ha, kafolat","No, coverage shows only that lines ran, not that the results were checked correctly","Yes, if it is JUnit 5","Coverage cannot be 100%"],"a":1},"result":"Coverage is necessary but not sufficient.","why":"A test without asserts also “covers” lines. The boundary values (85/86) may not have been tested.","more":"That is why there are methods such as mutation testing (PIT): the code is deliberately broken to check whether the tests notice."}]
+   {"t":"Refactoring or not?","task":"<p>A developer replaced <code>s - s * 5 / 100</code> with the “shorter” <code>s * 95 / 100</code> (type long). s = 1001.</p>","predict":{"q":"Are the results the same?","o":["Yes, mathematically identical","No: 951 and 950","No: compilation error","Yes, 950 and 950"],"a":1},"result":"1001 − 50 = <b>951</b>, but 95095 / 100 = <b>950</b>","why":"Integer division drops the fractional part — the point of rounding changed. This is no longer refactoring but a change of behavior!","more":"That is why tests are essential after refactoring — precisely with boundary values (such as 1001)."},
+   {"t":"100% test coverage","task":"<p>The tests executed all the lines of the <code>baho()</code> function: coverage 100%.</p>","predict":{"q":"So does the function have no bugs?","o":["Yes, it guarantees it","No, coverage shows only that lines ran, not that the results were checked correctly","Yes, if it is JUnit 5","Coverage cannot be 100%"],"a":1},"result":"Coverage is necessary but not sufficient.","why":"A test without asserts also “covers” lines. The boundary values (85/86) may not have been tested.","more":"That is why there are methods such as mutation testing (PIT): the code is deliberately broken to check whether the tests notice."}]
   </script></div>
 
   <h3>Lab 1: write the tests yourself</h3>
@@ -1132,7 +1132,7 @@ unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(
     unittest.TestLoader().loadTestsFromTestCase(InventarTest))
 print("Bo‘sh testlar:", len(SanovchiTest.bosh))
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["Ran 3 tests","OK","Bo‘sh testlar: 0"],"nom":"3 ta to‘liq test"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Ran 3 tests","OK","Bo‘sh testlar: 0"],"nom":"3 complete tests"}]</script>
   <script type="text/plain" class="yechim">
 import unittest, sys
 
@@ -1223,7 +1223,7 @@ class SavatTest(unittest.TestCase):
 unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(
     unittest.TestLoader().loadTestsFromTestCase(SavatTest))
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["Ran 4 tests","OK"],"nom":"4 ta test yashil"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Ran 4 tests","OK"],"nom":"4 tests green"}]</script>
   <script type="text/plain" class="yechim">
 import unittest, sys
 
@@ -1291,7 +1291,7 @@ for _ in range(int(input())):
     daraja, summa, soni = input().split()
     print(yakuniy_narx(daraja, int(summa), int(soni)))
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\noddiy 200000 5\nkumush 200000 1\noltin 1001 0\nplatina 5000 9","out":"190000\n190000\n851\n-1","nom":"namuna"},{"in":"3\noddiy 1001 4\nkumush 1001 4\noddiy 1001 3","out":"951\n901\n1001","nom":"yaxlitlash va chegara (3 ta xarid)"},{"in":"2\noltin 99 10\nkumush 0 0","out":"85\n0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\noddiy 200000 5\nkumush 200000 1\noltin 1001 0\nplatina 5000 9","out":"190000\n190000\n851\n-1","nom":"example"},{"in":"3\noddiy 1001 4\nkumush 1001 4\noddiy 1001 3","out":"951\n901\n1001","nom":"rounding and boundary (3 purchases)"},{"in":"2\noltin 99 10\nkumush 0 0","out":"85\n0"}]</script>
   <script type="text/plain" class="yechim">
 FAOL_XARIDLAR_CHEGARASI = 3
 CHEGIRMALAR = {            # daraja: (oddiy foiz, faol mijoz foizi)
@@ -1406,7 +1406,7 @@ for _ in range(n):
     nom, qator, metod, murak, qoplam = input().split()
     # davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\nHamyon 60 5 4 92\nSavat 240 6 13 70\nHisobot 900 10 31 5","out":"Hamyon: ball=100, reyting=A\nSavat: ball=65, reyting=C\nHisobot: ball=0, reyting=E\nQuality gate: OTMADI","nom":"namuna"},{"in":"2\nA 100 4 10 80\nB 310 10 11 79","out":"A: ball=100, reyting=A\nB: ball=84, reyting=B\nQuality gate: OTDI","nom":"chegaralar: 10 va 80; 31 qator/metod"},{"in":"1\nX 50 1 14 75","out":"X: ball=65, reyting=C\nQuality gate: OTMADI"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\nHamyon 60 5 4 92\nSavat 240 6 13 70\nHisobot 900 10 31 5","out":"Hamyon: ball=100, reyting=A\nSavat: ball=65, reyting=C\nHisobot: ball=0, reyting=E\nQuality gate: OTMADI","nom":"example"},{"in":"2\nA 100 4 10 80\nB 310 10 11 79","out":"A: ball=100, reyting=A\nB: ball=84, reyting=B\nQuality gate: OTDI","nom":"boundaries: 10 and 80; 31 lines/method"},{"in":"1\nX 50 1 14 75","out":"X: ball=65, reyting=C\nQuality gate: OTMADI"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 hammasi_yaxshi = True
@@ -1475,16 +1475,16 @@ print("Quality gate:", "OTDI" if hammasi_yaxshi else "OTMADI")
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 14"><script type="application/json">
-  [{"q":"What is the main condition of refactoring?","o":["External behavior does not change","Kod qisqarishi","A new feature is added","Speed increases"],"a":0,"e":"Fowler's definition: improving the internal structure while keeping observable behavior."},
+  [{"q":"What is the main condition of refactoring?","o":["External behavior does not change","Less code","A new feature is added","Speed increases"],"a":0,"e":"Fowler's definition: improving the internal structure while keeping observable behavior."},
    {"q":"Which annotation marks a method that runs before each test in JUnit 5?","o":["@BeforeEach","@BeforeAll","@Test","@Setup"],"a":0,"e":"@BeforeAll runs once before all tests (static)."},
    {"q":"What is the order of <code>assertEquals</code> arguments?","o":["(expected, actual)","(actual, expected)","No difference, the message is the same","(message, expected)"],"a":0,"e":"If the order is swapped, the error message is misleading."},
    {"q":"What is the correct order of the TDD cycle?","o":["Red → Green → Refactor","Green → Red → Refactor","Code → Test → Docs","Refactor → Red → Green"],"a":0,"e":"First a failing test, then minimal code, then cleanup."},
-   {"q":"Which double replaces a real SMS gateway, records the calls and checks “was it called once?”","o":["Mock","Dummy","Stub","Fake baza"],"a":0,"e":"A mock checks the interaction: <code>verify(sms, times(1))</code>."},
-   {"q":"<code>if (a &gt; 0 &amp;&amp; b &gt; 0) {...} else if (c) {...}</code> va bitta <code>for</code> bor metodning siklomatik murakkabligi?","o":["5","3","4","2"],"a":0,"e":"Decisions: if, &amp;&amp;, else if, for = 4; M = 4 + 1 = 5."},
+   {"q":"Which double replaces a real SMS gateway, records the calls and checks “was it called once?”","o":["Mock","Dummy","Stub","Fake database"],"a":0,"e":"A mock checks the interaction: <code>verify(sms, times(1))</code>."},
+   {"q":"What is the cyclomatic complexity of a method with <code>if (a &gt; 0 &amp;&amp; b &gt; 0) {...} else if (c) {...}</code> and one <code>for</code> loop?","o":["5","3","4","2"],"a":0,"e":"Decisions: if, &amp;&amp;, else if, for = 4; M = 4 + 1 = 5."},
    {"q":"If test coverage is 100%, what does that mean?","o":["All lines ran during the tests, but this does not guarantee there are no bugs","There are no bugs in the code","Refactoring is not necessary","All boundary cases have been tested"],"a":0,"e":"Coverage is necessary but not sufficient."},
    {"q":"The cure for the “magic number” code smell?","o":["Replace it with a named constant","Write a comment","Assign the number to a variable with random","Make the method longer"],"a":0,"e":"Replace Magic Number with Symbolic Constant."},
    {"q":"Which ISO/IEC 25010 characteristic is considered the main goal of refactoring?","o":["Maintainability","Match","Usability","Portability"],"a":0,"e":"Refactoring makes code easier to change and test."},
-   {"q":"What does <b>Errors: 1</b> in Maven output mean?","o":["An unexpected exception occurred in a test","An assert failed","A test was skipped","Compile error"],"a":0,"e":"Failures — assert yiqildi; Errors — kutilmagan istisno (masalan, NullPointerException)."}]
+   {"q":"What does <b>Errors: 1</b> in Maven output mean?","o":["An unexpected exception occurred in a test","An assert failed","A test was skipped","Compile error"],"a":0,"e":"Failures means an assert failed; Errors means an unexpected exception (for example, NullPointerException)."}]
   </script></div>
 </section>
 
@@ -1729,7 +1729,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

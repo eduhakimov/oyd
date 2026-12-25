@@ -697,12 +697,12 @@ code{color:var(--accent)}
   [
    {"t":"Creational patterns","d":"GoF patterns that manage the process of creating objects: Singleton, Factory Method, Abstract Factory, Builder, Prototype."},
    {"t":"Singleton","d":"Guarantees that a class has only one instance and provides a global access point to it (getInstance)."},
-   {"t":"Private konstruktor","d":"Forbids <code>new</code> from outside — only the class itself can create the instance."},
+   {"t":"Private constructor","d":"Forbids <code>new</code> from outside — only the class itself can create the instance."},
    {"t":"Lazy and eager initialization","d":"Lazy — the instance is created on first request; eager — immediately when the class is loaded."},
    {"t":"Race condition","d":"Two threads change shared data at the same time, so the result depends on the execution order. In a simple lazy Singleton two instances may appear."},
    {"t":"Simple Factory","d":"A method that creates an object of the right class based on a parameter and returns it as a common interface type. (Not in the GoF list, but very widely used.)"},
    {"t":"Factory Method","d":"The parent class declares an abstract method for creation, and the subclasses decide which class’s object to create."},
-   {"t":"Reyestrli fabrika","d":"A dictionary from type name to class. A new type is added to the registry without changing the factory (Open/Closed principle)."}
+   {"t":"Factory with a registry","d":"A dictionary from type name to class. A new type is added to the registry without changing the factory (Open/Closed principle)."}
   ]
   </script></div>
 </section>
@@ -893,7 +893,7 @@ en 30</pre></div>
       w.querySelector('.a16-st').innerHTML=vars.length?vars.map(function(v){return '<div class="v"><b>'+v.n+'</b> → '+v.a+'</div>';}).join(''):'<span style="color:var(--muted)">empty</span>';
       w.querySelector('.a16-hp').innerHTML=obs.length?obs.map(function(o){ var k=vars.filter(function(v){return v.a===o.a;}).length; return '<span class="ob'+(o.s?' s':'')+(o.a===yangi?' yangi':'')+'">'+o.t+' '+o.a+'<br><small>references: '+k+'</small></span>';}).join(''):'<span style="color:var(--muted)">empty</span>';
       var q=obs.filter(function(o){return !o.s;}).length;
-      w.querySelector('.a16-iz').textContent='Qilich obyektlari: '+q+' · OyinSozlamalari obyektlari: '+(sing?1:0)+(ns>1?' — '+ns+' variable(s), but only one object! s1 == s2 → true':'');
+      w.querySelector('.a16-iz').textContent='Qilich objects: '+q+' · OyinSozlamalari objects: '+(sing?1:0)+(ns>1?' — '+ns+' variable(s), but only one object! s1 == s2 → true':'');
     }
     w.querySelector('.a16-n').addEventListener('click',function(){ nq++; var a=adr(); obs.push({t:'Qilich',a:a}); vars.push({n:'q'+nq,a:a}); chiz(a); });
     w.querySelector('.a16-s').addEventListener('click',function(){ ns++; var y=null; if(!sing){ sing=adr(); obs.push({t:'OyinSozlamalari',a:sing,s:true}); y=sing; } vars.push({n:'s'+ns,a:sing}); chiz(y); });
@@ -906,7 +906,7 @@ en 30</pre></div>
   <p>Two threads (for example, two players opened the settings at the same moment) call <code>getInstance()</code> simultaneously. You interleave the threads yourself. <b>Task:</b> in the “Plain lazy” mode, find an order that creates <b>two instances</b>. Then try to repeat it in the “synchronized” and “Holder” modes.</p>
   <div class="card" id="a16-race">
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <label>Mode: <select class="a16-m"><option value="lazy">Plain lazy (without synchronized)</option><option value="sync">synchronized getInstance()</option><option value="hold">Holder idiomasi</option></select></label>
+      <label>Mode: <select class="a16-m"><option value="lazy">Plain lazy (without synchronized)</option><option value="sync">synchronized getInstance()</option><option value="hold">Holder idiom</option></select></label>
       <button class="btn sm primary a16-t1" type="button">T1: step</button>
       <button class="btn sm primary a16-t2" type="button">T2: step</button>
       <button class="btn sm a16-rr" type="button">Again</button>
@@ -1113,10 +1113,10 @@ SehrliMinora().jangga(2)
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Private konstruktor","task":"Add the line <code>OyinSozlamalari x = new OyinSozlamalari();</code> to <p><code>Main.java</code>.</p>","predict":{"q":"What happens?","o":["A second instance is created","Compile error","NullPointerException at runtime","getInstance() is called automatically"],"a":1},"result":"<code>error: OyinSozlamalari() has private access in OyinSozlamalari</code>","why":"A private constructor cannot be accessed from outside the class — the error is caught at compile time.","more":"Python has no such protection — that is why __new__ or a module-level object is used."},
-   {"t":"When is an eager Singleton created?","task":"<pre class=\"code\">class Logger {\n  static final Logger I = new Logger();\n  private Logger(){ System.out.println(\"Logger!\"); }\n  static void salom(){ System.out.println(\"salom\"); }\n}\n// main: Logger.salom();</pre>","predict":{"q":"Natija?","o":["salom","Logger! then salom","salom then Logger!","Nothing"],"a":1},"result":"<code>Logger!</code><br><code>salom</code>","why":"When a static method is called, the class is initialized and the static field (the instance) is created — even if getInstance() was never called.","more":"The Holder idiom prevents exactly this: the instance is created only in getInstance()."},
+  [{"t":"Private constructor","task":"Add the line <code>OyinSozlamalari x = new OyinSozlamalari();</code> to <p><code>Main.java</code>.</p>","predict":{"q":"What happens?","o":["A second instance is created","Compile error","NullPointerException at runtime","getInstance() is called automatically"],"a":1},"result":"<code>error: OyinSozlamalari() has private access in OyinSozlamalari</code>","why":"A private constructor cannot be accessed from outside the class — the error is caught at compile time.","more":"Python has no such protection — that is why __new__ or a module-level object is used."},
+   {"t":"When is an eager Singleton created?","task":"<pre class=\"code\">class Logger {\n  static final Logger I = new Logger();\n  private Logger(){ System.out.println(\"Logger!\"); }\n  static void salom(){ System.out.println(\"salom\"); }\n}\n// main: Logger.salom();</pre>","predict":{"q":"Result?","o":["salom","Logger! then salom","salom then Logger!","Nothing"],"a":1},"result":"<code>Logger!</code><br><code>salom</code>","why":"When a static method is called, the class is initialized and the static field (the instance) is created — even if getInstance() was never called.","more":"The Holder idiom prevents exactly this: the instance is created only in getInstance()."},
    {"t":"The Python __init__ trap","task":"<pre class=\"code\">class S:\n    _i = None\n    def __new__(cls):\n        if cls._i is None:\n            cls._i = super().__new__(cls)\n        return cls._i\n    def __init__(self):\n        self.ovoz = 70\na = S(); a.ovoz = 30\nb = S()\nprint(a.ovoz)</pre>","predict":{"q":"What will be output?","o":["30","70","Error","None"],"a":1},"result":"<code>70</code>","why":"<code>__new__</code> returns the old object, but Python calls <code>__init__</code> every time too, and it resets the volume to 70!","more":"Set initial values only on first creation — inside __new__ (or check with a flag)."},
-   {"t":"Factory and switch","task":"<p><code>QahramonFactory.yarat(\"SEHRGAR\")</code> chaqirildi.</p>","predict":{"q":"Natija?","o":["IllegalArgumentException","Wizard object","null","Compile error"],"a":1},"result":"Wizard object","why":"The factory applies <code>toLowerCase()</code> to the input — another advantage of a factory: normalization happens in one place.","more":"Without a factory, this would have to be repeated at every call site."}]
+   {"t":"Factory and switch","task":"<p><code>QahramonFactory.yarat(\"SEHRGAR\")</code> chaqirildi.</p>","predict":{"q":"Result?","o":["IllegalArgumentException","Wizard object","null","Compile error"],"a":1},"result":"Wizard object","why":"The factory applies <code>toLowerCase()</code> to the input — another advantage of a factory: normalization happens in one place.","more":"Without a factory, this would have to be repeated at every call site."}]
   </script></div>
 </section>
 
@@ -1584,7 +1584,7 @@ for _ in range(int(input())):
         print("Jami:", sum(h.hujum() for h in jamoa))
 print("Sozlama yagona:", Sozlama() is Sozlama())
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\nyarat jangchi Aziz\nyarat sehrgar Malika\nyarat ajdar Rustam\njamoa\nkoef 2\njamoa","out":"Aziz (Jangchi) qo‘shildi\nMalika (Sehrgar) qo‘shildi\nXato: Noma’lum tur: ajdar\nAziz: 12\nMalika: 18\nJami: 30\nKoeffitsiyent: 2\nAziz: 24\nMalika: 36\nJami: 60\nSozlama yagona: True","nom":"namuna"},{"in":"3\nkoef 3\nyarat kamonchi Olim\njamoa","out":"Koeffitsiyent: 3\nOlim (Kamonchi) qo‘shildi\nOlim: 45\nJami: 45\nSozlama yagona: True"},{"in":"1\njamoa","out":"Jami: 0\nSozlama yagona: True","nom":"bo‘sh jamoa"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\nyarat jangchi Aziz\nyarat sehrgar Malika\nyarat ajdar Rustam\njamoa\nkoef 2\njamoa","out":"Aziz (Jangchi) qo‘shildi\nMalika (Sehrgar) qo‘shildi\nXato: Noma’lum tur: ajdar\nAziz: 12\nMalika: 18\nJami: 30\nKoeffitsiyent: 2\nAziz: 24\nMalika: 36\nJami: 60\nSozlama yagona: True","nom":"example"},{"in":"3\nkoef 3\nyarat kamonchi Olim\njamoa","out":"Koeffitsiyent: 3\nOlim (Kamonchi) qo‘shildi\nOlim: 45\nJami: 45\nSozlama yagona: True"},{"in":"1\njamoa","out":"Jami: 0\nSozlama yagona: True","nom":"empty team"}]</script>
     <script type="text/plain" class="yechim">
 class Sozlama:
     _i = None
@@ -1651,11 +1651,11 @@ print("Sozlama yagona:", Sozlama() is Sozlama())
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What are the three mandatory elements of a Singleton?","o":["private konstruktor, private static nusxa, public static getInstance()","public constructor, static instance, final method","abstract sinf, interfeys, getInstance()","private fields, a getter and a setter"],"a":0,"e":"Exactly these three guarantee a single instance."},
-   {"q":"A Singleton variant that is lazy, thread-safe and lock-free?","o":["Holder idiomasi","Plain lazy","Eager","A public static field"],"a":0,"e":"A nested static class is loaded only on first access; the JVM does this safely."},
+  [{"q":"What are the three mandatory elements of a Singleton?","o":["private constructor, private static instance, public static getInstance()","public constructor, static instance, final method","abstract class, interface, getInstance()","private fields, a getter and a setter"],"a":0,"e":"Exactly these three guarantee a single instance."},
+   {"q":"A Singleton variant that is lazy, thread-safe and lock-free?","o":["Holder idiom","Plain lazy","Eager","A public static field"],"a":0,"e":"A nested static class is loaded only on first access; the JVM does this safely."},
    {"q":"In the Factory Method pattern, who determines the type of the object created?","o":["The subclass (concrete) Creator","Client code, with new","Product interface","JVM"],"a":0,"e":"The parent class declares an abstract factory method, and the subclasses override it."},
    {"q":"The main advantage of a registry-based factory?","o":["Adding a new type does not require changing the factory code (OCP)","Runs faster","It replaces Singleton","No interface is needed"],"a":0,"e":"A new entry is added to the type → class dictionary, nothing more."},
-   {"q":"In a Python Singleton, where is it safe to set the initial value?","o":["Inside __new__, only on first creation","__init__ ichida","__str__ ichida","In a global variable every time"],"a":0,"e":"__init__ runs again on every S() call and resets the state."}]
+   {"q":"In a Python Singleton, where is it safe to set the initial value?","o":["Inside __new__, only on first creation","Inside __init__","Inside __str__","In a global variable every time"],"a":0,"e":"__init__ runs again on every S() call and resets the state."}]
   </script></div>
 </section>
 
@@ -1677,7 +1677,7 @@ print("Sozlama yagona:", Sozlama() is Sozlama())
   <h2>Independent work</h2>
   <p>Independent work topics from the course syllabus: <b>“Implementing the Singleton Pattern”</b> and <b>“Implementing the Factory Pattern”</b> (4 hours each). In Java, according to your variant: (1) write a Singleton in two different ways (for example, holder and enum) and run a multithreaded test (have 100 tasks call <code>getInstance()</code> with <code>ExecutorService</code> and count the instances); (2) write a suitable Factory (Simple or Factory Method); (3) draw a UML class diagram.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Banking system: Singleton — transaction log; Factory — account types (savings, current, foreign currency).","Taksi xizmati: Singleton — tarif sozlamalari; Factory — avtomobil sinfi (ekonom, komfort, biznes).","Kutubxona: Singleton — katalog; Factory — nashr turlari (kitob, jurnal, elektron kitob).","Online shop: Singleton — cart service; Factory — payment methods (Payme, Click, card).","Mobile game: Singleton — sound manager; Factory — enemies (goblin, orc, dragon).","University: Singleton — HEMIS connection; Factory — user roles (student, teacher, dean’s office).","Logistics: Singleton — route cache; Factory — transport (truck, ship, plane) — using Factory Method.","Restaurant: Singleton — order queue; Factory — dishes (plov, lagman, samsa).","Notifications: Singleton — settings; Factory — channel (SMS, e-mail, Telegram).","Fayl eksporti: Singleton — eksport jurnali; Factory — format (CSV, JSON, XML).","Smart home: Singleton — central controller; Factory — devices (light, air conditioner, door lock).","Chess: Singleton — the game board; Factory — pieces (pawn, knight, bishop, rook, queen, king)."]
+  ["Banking system: Singleton — transaction log; Factory — account types (savings, current, foreign currency).","Taxi service: Singleton — tariff settings; Factory — car class (economy, comfort, business).","Library: Singleton — catalogue; Factory — publication types (book, magazine, e-book).","Online shop: Singleton — cart service; Factory — payment methods (Payme, Click, card).","Mobile game: Singleton — sound manager; Factory — enemies (goblin, orc, dragon).","University: Singleton — HEMIS connection; Factory — user roles (student, teacher, dean’s office).","Logistics: Singleton — route cache; Factory — transport (truck, ship, plane) — using Factory Method.","Restaurant: Singleton — order queue; Factory — dishes (plov, lagman, samsa).","Notifications: Singleton — settings; Factory — channel (SMS, e-mail, Telegram).","File export: Singleton — export log; Factory — format (CSV, JSON, XML).","Smart home: Singleton — central controller; Factory — devices (light, air conditioner, door lock).","Chess: Singleton — the game board; Factory — pieces (pawn, knight, bishop, rook, queen, king)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1898,7 +1898,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -674,7 +674,7 @@ code{color:var(--accent)}
    {"t":"父类（superclass、base class）","d":"被继承的类。Java 中称为 superclass，C# 中称为 base class。例如 <code>Qahramon</code>。"},
    {"t":"子类（subclass、derived class）","d":"继承他人的类：<code>Jangchi extends Qahramon</code>。包含父类的全部内容，再加上自己扩展的部分。"},
    {"t":"类层次结构","d":"由类之间的“父子”关系构成的树。Java 中它的根永远是 <code>Object</code>。"},
-   {"t":"«is-a» munosabati","d":"“战士是一个角色（Qahramon）”。只有当这句话在逻辑上成立时才使用继承。"},
+   {"t":"“is-a” 关系","d":"“战士是一个角色（Qahramon）”。只有当这句话在逻辑上成立时才使用继承。"},
    {"t":"“has-a”关系（组合）","d":"“角色有一个背包（Inventar）”。一个对象把另一个对象作为字段保存——这不是继承。"},
    {"t":"重写（override）","d":"在子类中用相同的名称和参数重新编写父类方法。调用时执行子类的版本。"},
    {"t":"@Override","d":"Java 注解：“此方法重写了父类方法”。如果名称写错，编译器会立即报错。"},
@@ -907,8 +907,8 @@ print([k.__name__ for k in Jangchi.__mro__])
     var K={
       Object:{ota:null,a:{"toString()":"类名和哈希值：Qahramon@1b6d3586","equals(Object o)":"两个引用是否为同一个对象？","hashCode()":"对象的哈希码"}},
       Qahramon:{ota:"Object",a:{"ism、hp（字段）":"每个角色的名字和生命值","yurish()":"“… oldinga yurdi”","holat()":"«Ism [HP: …]»","hujum()":"“……发起了普通攻击”","toString()":"«Qahramon(ism)»"}},
-      Jangchi:{ota:"Qahramon",a:{"kuch (maydon)":"攻击力","hujum()":"“……挥剑攻击”","qalqonKotarish()":"提升防御力"}},
-      Sehrgar:{ota:"Qahramon",a:{"mana (maydon)":"Sehr energiyasi","hujum()":"«… olov sochdi»","olovSochish()":"消耗法力值"}},
+      Jangchi:{ota:"Qahramon",a:{"力量（字段）":"攻击力","hujum()":"“……挥剑攻击”","qalqonKotarish()":"提升防御力"}},
+      Sehrgar:{ota:"Qahramon",a:{"法力值（字段）":"魔法能量","hujum()":"«… olov sochdi»","olovSochish()":"消耗法力值"}},
       Kamonchi:{ota:"Qahramon",a:{"oqlar（字段）":"箭的数量","nishonOlish()":"提升命中率"}},
       Paladin:{ota:"Jangchi",a:{"hujum()":"super.hujum() + «muqaddas nur»","davolash()":"恢复 HP"}}
     };
@@ -925,7 +925,7 @@ print([k.__name__ for k in Jangchi.__mro__])
           var holat;
           if(i===0 && ajdodda) holat='<span class="m04-b m04-over">override</span> asl: '+ajdodda;
           else if(i===0) holat='本类中<span class="m04-b m04-yangi">新增</span>';
-          else holat='<span class="m04-b m04-meros">meros</span> ← '+sinf;
+          else holat='<span class="m04-b m04-meros">继承</span> ← '+sinf;
           qator.push('<tr><td><code>'+nom+'</code></td><td>'+holat+'</td><td>'+sinf+': '+K[sinf].a[nom]+'</td></tr>');
         });
       });
@@ -948,11 +948,11 @@ print([k.__name__ for k in Jangchi.__mro__])
 
   <h3>Java 和 Python 中的继承规则</h3>
   <div class="table-wrap"><div class="cap">表 4.2. 四种语言的继承语法</div>
-  <table><thead><tr><th>功能</th><th>Java</th><th>在C#中</th><th>Python</th><th>在C++中</th></tr></thead><tbody>
+  <table><thead><tr><th>功能</th><th>Java</th><th>C#</th><th>Python</th><th>C++</th></tr></thead><tbody>
     <tr><td>声明子类</td><td><code>class B extends A</code></td><td><code>class B : A</code></td><td><code>class B(A):</code></td><td><code>class B : public A</code></td></tr>
     <tr><td>多个父类</td><td>不支持（只能有一个）</td><td>不支持（只能有一个）</td><td>支持：<code>class C(A, B)</code></td><td>bor</td></tr>
     <tr><td>根类</td><td><code>Object</code></td><td><code>object</code>（System.Object）</td><td><code>object</code></td><td>否</td></tr>
-    <tr><td>禁止继承</td><td><code>final class</code></td><td><code>sealed class</code></td><td>语言层面不支持</td><td><code>final</code> （C++11） 没有</td></tr>
+    <tr><td>禁止继承</td><td><code>final class</code></td><td><code>sealed class</code></td><td>语言层面不支持</td><td><code>final</code> (C++11)</td></tr>
     <tr><td>调用父类构造方法</td><td><code>super(...)</code></td><td><code>: base(...)</code></td><td><code>super().__init__(...)</code></td><td>在初始化列表中写 <code>A(...)</code></td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Java 中只能有一个父类</span><p><code>class Paladin extends Jangchi, Sehrgar</code> 在 Java 中是<b>编译错误</b>。由于“菱形问题”（diamond problem），Java 禁止类的多继承：如果两个父类有同名方法，该用哪一个？Java 用<b>接口</b>解决这个问题，你将在第6讲学习。Python 则允许多继承，并按 MRO 顺序解决冲突。</p></div>
@@ -1002,7 +1002,7 @@ Alpomish: +15 tilla, jami 45</pre></div>
   <div class="callout note"><span class="ct">著名原则</span><p>《Design Patterns》一书作者（Gamma 等，1994）的建议：<b>“优先使用组合而不是继承”</b>（favor composition over inheritance）。这并不是说继承不好，而是它只适用于真正的 “is-a” 关系。</p></div>
 
   <div class="w-match" data-title="is-a 还是 has-a？请配对"><script type="application/json">
-  [["Talaba — Shaxs","继承：class Talaba extends Shaxs"],["公交车里有司机","组合：Haydovchi haydovchi 字段"],["UzumKarta — BankKarta","继承：class UzumKarta extends BankKarta"],["手机里有电池","组合：Batareya batareya 字段"],["正方形和圆形都是图形","继承：两者都 extends Shakl"]]
+  [["学生——人","继承：class Talaba extends Shaxs"],["公交车里有司机","组合：Haydovchi haydovchi 字段"],["UzumKarta — BankKarta","继承：class UzumKarta extends BankKarta"],["手机里有电池","组合：Batareya batareya 字段"],["正方形和圆形都是图形","继承：两者都 extends Shakl"]]
   </script></div>
 
   <div class="w-tf" data-title="快速检测：主题 4.1"><script type="application/json">
@@ -1179,7 +1179,7 @@ print(p.hujum())
 }</pre>
 <div class="term"><div class="tbar"><i></i><i></i><i></i><span>dotnet run — 运行结果</span></div><pre>Alpomish 先进行了普通攻击，然后挥剑一击</pre></div>
   <div class="table-wrap"><div class="cap">表 4.5. 各语言中的重写与父类调用</div>
-  <table><thead><tr><th></th><th>Java</th><th>在C#中</th><th>Python</th></tr></thead><tbody>
+  <table><thead><tr><th></th><th>Java</th><th>C#</th><th>Python</th></tr></thead><tbody>
     <tr><td>父类方法能否被重写？</td><td>可以，默认允许（final 除外）</td><td>仅当它是 <code>virtual</code> / <code>abstract</code> 时</td><td>可以，总是允许</td></tr>
     <tr><td>子类方法上的标记</td><td><code>@Override</code>（建议使用）</td><td><code>override</code>（必须）</td><td>无（3.12+ 中有 <code>@typing.override</code>，仅供检查工具使用）</td></tr>
     <tr><td>调用父类方法</td><td><code>super.hujum()</code></td><td><code>base.Hujum()</code></td><td><code>super().hujum()</code></td></tr>
@@ -1188,7 +1188,7 @@ print(p.hujum())
 
   <div class="w-trials" data-title="Java：预测结果"><script type="application/json">
   [{"t":"未被重写的方法","task":"<pre class=\"code\">class A { String nom() { return \"A\"; } }\nclass B extends A { }\n// main:\nB b = new B();\nSystem.out.println(b.nom());</pre>","predict":{"q":"输出什么？","o":["A","B","编译错误","null"],"a":0},"result":"<code>A</code>","why":"B 中没有 nom()，查找上移到父类，执行 A.nom()。","more":"Python 中也一样：调用按 MRO 最先找到的方法。"},
-   {"t":"用 super 进行扩展","task":"<pre class=\"code\">class A { String nom() { return \"A\"; } }\nclass B extends A {\n  @Override String nom() { return super.nom() + \"B\"; }\n}\nclass C extends B {\n  @Override String nom() { return \"C\" + super.nom(); }\n}\n// main:\nSystem.out.println(new C().nom());</pre>","predict":{"q":"Natija?","o":["CAB","ABC","CBA","C"],"a":0},"result":"<code>CAB</code>","why":"C.nom() = \"C\" + B.nom(); B.nom() = A.nom() + \"B\" = \"AB\". Jami: \"C\" + \"AB\" = \"CAB\".","more":"super.nom() 总是向上查找一层——从 B 到 A，从 C 到 B。"},
+   {"t":"用 super 进行扩展","task":"<pre class=\"code\">class A { String nom() { return \"A\"; } }\nclass B extends A {\n  @Override String nom() { return super.nom() + \"B\"; }\n}\nclass C extends B {\n  @Override String nom() { return \"C\" + super.nom(); }\n}\n// main:\nSystem.out.println(new C().nom());</pre>","predict":{"q":"结果是什么？","o":["CAB","ABC","CBA","C"],"a":0},"result":"<code>CAB</code>","why":"C.nom() = \"C\" + B.nom()；B.nom() = A.nom() + \"B\" = \"AB\"。合计：\"C\" + \"AB\" = \"CAB\"。","more":"super.nom() 总是向上查找一层——从 B 到 A，从 C 到 B。"},
    {"t":"构造方法的执行顺序","task":"<pre class=\"code\">class A { A() { System.out.print(\"1\"); } }\nclass B extends A { B() { System.out.print(\"2\"); } }\nclass C extends B { C() { System.out.print(\"3\"); } }\n// main:\nnew C();</pre>","predict":{"q":"屏幕上会显示什么？","o":["123","321","3","13"],"a":0},"result":"<code>123</code>","why":"编译器会给每个构造方法添加一个隐含的 super()。因此父类方法体总是先于子类方法体执行。","more":"只有父类存在无参构造方法时，这个隐含的 super() 才能生效。"},
    {"t":"不是重写，而是重载","task":"<pre class=\"code\">class A { String f(int x) { return \"A.int\"; } }\nclass B extends A { String f(double x) { return \"B.double\"; } }\n// main:\nB b = new B();\nSystem.out.println(b.f(5));</pre>","predict":{"q":"输出什么？","o":["A.int","B.double","编译错误","5"],"a":0},"result":"<code>A.int</code>","why":"参数类型不同（int 和 double），因此 B.f 不是重写，而是新的（重载）方法。B 中两个 f 都有，而 5 是 int，精确匹配的是 A.f(int)。","more":"如果在 B.f 上方写了 @Override，编译器会立即指出错误。"}]
   </script></div>
@@ -1346,9 +1346,9 @@ print(KommunalTolov(summa, "AN-1207").chek())
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 4 结业测试"><script type="application/json">
   [{"q":"Java 中用哪个关键字声明子类？","o":["extends","implements","inherits","super"],"a":0,"e":"class B extends A。implements 用于接口（第6讲）。"},
-   {"q":"哪一对符合继承（is-a）关系？","o":["Talaba — Shaxs","计算机 — 处理器","图书馆 — 图书","公交车——乘客"],"a":0,"e":"“学生是一个人”。其余选项都是“拥有”（has-a）关系。"},
+   {"q":"哪一对符合继承（is-a）关系？","o":["学生——人","计算机 — 处理器","图书馆 — 图书","公交车——乘客"],"a":0,"e":"“学生是一个人”。其余选项都是“拥有”（has-a）关系。"},
    {"q":"Java 中 <code>class C extends A, B {}</code> 会怎样？","o":["编译错误","C 继承两个父类","只继承 A","运行时出错"],"a":0,"e":"Java 不支持类的多重继承。"},
-   {"q":"重写必须满足哪个条件？","o":["名称和参数列表相同","只有名称相同","@Override annotatsiyasi","方法必须是 public"],"a":0,"e":"如果参数不同，那就是重载。@Override 可选，但建议写上。"},
+   {"q":"重写必须满足哪个条件？","o":["名称和参数列表相同","只有名称相同","@Override 注解","方法必须是 public"],"a":0,"e":"如果参数不同，那就是重载。@Override 可选，但建议写上。"},
    {"q":"执行 <code>new C()</code> 时，A ← B ← C 层次结构中的构造方法体按什么顺序执行？","o":["A, B, C","C, B, A","仅 C","B, A, C"],"a":0,"e":"每个构造方法都先调用 super()，因此最顶层的父类最先执行完。"},
    {"q":"Java 中的 <code>super.Hujum()</code> 在 C# 中如何写？","o":["base.Hujum()","parent.Hujum()","super().Hujum()","this.base.Hujum()"],"a":0,"e":"C# 中用 base 访问父类。"},
    {"q":"在 Python 中调用父类构造方法的正确写法是哪个？","o":["super().__init__(ism)","super.__init__(ism)","super(ism)","Qahramon(ism)"],"a":0,"e":"super() 返回一个代理对象，然后调用它的 __init__。"},
@@ -1384,7 +1384,7 @@ print(KommunalTolov(summa, "AN-1207").chek())
     <li>至少在一处用组合代替继承，并写明这样做的理由。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Transport: Transport → Avtobus, Taksi, Metro; Taksi → ElektroTaksi. Override: yolHaqi().","Xodim: Xodim → Dasturchi, Dizayner, Menejer; Dasturchi → TeamLead. Override: oylik().","Hisob: BankHisob → JamgarmaHisob, KreditHisob, ValyutaHisob; JamgarmaHisob → BolalarHisobi. Override: foizHisobla().","Xabar: Xabar → MatnXabar, RasmXabar, OvozliXabar; RasmXabar → Albom. Override: korsat().","Hayvon: Hayvon → It, Mushuk, Qush; Qush → Totiqush. Override: ovozChiqar().","Mahsulot: Mahsulot → OziqOvqat, Elektronika, Kiyim; Elektronika → Smartfon. Override: narxQQS().","Shaxs: Shaxs → Talaba, Oqituvchi, Xodim; Talaba → Magistrant. Override: malumot().","Fayl: Fayl → Rasm, Video, Hujjat; Video → Film. Override: hajmMB().","Buyurtma: Buyurtma → YetkazibBerish, OlibKetish, Bron; YetkazibBerish → TezkorYetkazish. Override: narx().","Sport: Sportchi → Futbolchi, Kurashchi, Shaxmatchi; Futbolchi → Darvozabon. Override: reyting().","Bino: Bino → Uy, Maktab, Shifoxona; Uy → KopQavatliUy. Override: soliq().","Qurilma: Qurilma → Printer, Skaner, Router; Printer → RangliPrinter. Override: holat()."]
+  ["交通运输：Transport → Avtobus, Taksi, Metro；Taksi → ElektroTaksi. Override: yolHaqi()。","员工：Xodim → Dasturchi, Dizayner, Menejer；Dasturchi → TeamLead. Override: oylik()。","账户：BankHisob → JamgarmaHisob, KreditHisob, ValyutaHisob；JamgarmaHisob → BolalarHisobi. Override: foizHisobla()。","消息：Xabar → MatnXabar, RasmXabar, OvozliXabar；RasmXabar → Albom. Override: korsat()。","Hayvon: Hayvon → It, Mushuk, Qush; Qush → Totiqush. Override: ovozChiqar().","商品：Mahsulot → OziqOvqat, Elektronika, Kiyim；Elektronika → Smartfon. Override: narxQQS()。","人员：Shaxs → Talaba, Oqituvchi, Xodim；Talaba → Magistrant. Override: malumot()。","文件：Fayl → Rasm, Video, Hujjat；Video → Film. Override: hajmMB()。","订单：Buyurtma → YetkazibBerish, OlibKetish, Bron；YetkazibBerish → TezkorYetkazish. Override: narx()。","体育：Sportchi → Futbolchi, Kurashchi, Shaxmatchi；Futbolchi → Darvozabon. Override: reyting()。","建筑：Bino → Uy, Maktab, Shifoxona；Uy → KopQavatliUy. Override: soliq()。","设备：Qurilma → Printer, Skaner, Router；Printer → RangliPrinter. Override: holat()。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1605,7 +1605,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

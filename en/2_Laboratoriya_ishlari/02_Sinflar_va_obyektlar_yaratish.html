@@ -671,10 +671,10 @@ code{color:var(--accent)}
   [
    {"t":"Class declaration","d":"<code>class Telefon { … }</code> creates a new type. A public class goes in a file with its own name: <code>Telefon.java</code>."},
    {"t":"Field (field)","d":"A variable declared inside a class, outside methods: <code>int batareya;</code>. Each object has its own copy."},
-   {"t":"Metod","d":"Obyekt bajaradigan amal: <code>void zaryadla(int foiz) { … }</code>. Maydonlarga to‘g‘ridan-to‘g‘ri murojaat qila oladi."},
+   {"t":"Method","d":"An action the object performs: <code>void zaryadla(int foiz) { … }</code>. It can access the fields directly."},
    {"t":"The dot operator","d":"Accessing an object's member: <code>t.model</code>, <code>t.zaryadla(20)</code>."},
    {"t":"Default value","d":"The fields of a new object are 0, 0.0, false, null — they stay so until a constructor or an assignment."},
-   {"t":"Kompozitsiya","d":"An object of one class being a field of another: the hero's <code>Qurol qurol;</code> (weapon) field. A “has-a” relationship."},
+   {"t":"Composition","d":"An object of one class being a field of another: the hero's <code>Qurol qurol;</code> (weapon) field. A “has-a” relationship."},
    {"t":"Array of objects","d":"<code>Qahramon[] jamoa = new Qahramon[3];</code> is room for 3 <b>references</b>, all null. The objects must be created separately with <code>new</code>."},
    {"t":"toString()","d":"A method returning the text form of an object. If not overridden, it prints like <code>Qahramon@1b6d3586</code>. The Python counterpart is <code>__str__</code>."}
   ]
@@ -711,7 +711,7 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">Table 1. Class elements: Java and Python</div>
   <table><thead><tr><th>Element</th><th>Java</th><th>Python</th></tr></thead><tbody>
     <tr><td>Class declaration</td><td><code>public class Telefon { … }</code></td><td><code>class Telefon:</code></td></tr>
-    <tr><td>Field</td><td><code>int batareya;</code> (in the class body, with a type)</td><td><code>self.batareya = …</code> (usually <code>__init__</code> and da)</td></tr>
+    <tr><td>Field</td><td><code>int batareya;</code> (in the class body, with a type)</td><td><code>self.batareya = …</code> (usually in <code>__init__</code>)</td></tr>
     <tr><td>Method</td><td><code>void zaryadla(int f) { batareya += f; }</code></td><td><code>def zaryadla(self, f): self.batareya += f</code></td></tr>
     <tr><td>Creating objects</td><td><code>Telefon t = new Telefon();</code></td><td><code>t = Telefon()</code></td></tr>
     <tr><td>The current object</td><td><code>this</code> (often omitted)</td><td><code>self</code> (always written)</td></tr>
@@ -719,9 +719,9 @@ code{color:var(--accent)}
     <tr><td>The “empty” reference</td><td><code>null</code></td><td><code>None</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"In Java the type is always written when a class field is declared.","a":true,"e":"Java statik tiplangan til: <code>int hp;</code>, <code>String ism;</code>."},
+  [{"s":"In Java the type is always written when a class field is declared.","a":true,"e":"Java is a statically typed language: <code>int hp;</code>, <code>String ism;</code>."},
    {"s":"<code>new Qahramon[3]</code> creates three Qahramon objects.","a":false,"e":"It only creates room for 3 references — all null."},
-   {"s":"A field of one class can have the type of another class.","a":true,"e":"Bu kompozitsiya: <code>Qurol qurol;</code>."},
+   {"s":"A field of one class can have the type of another class.","a":true,"e":"This is composition: <code>Qurol qurol;</code>."},
    {"s":"In Python a field can be accessed inside a method without writing <code>self</code>.","a":false,"e":"In Python it is always <code>self.maydon</code>. In Java <code>this</code> is optional."}]
   </script></div>
 </section>
@@ -845,11 +845,11 @@ code{color:var(--accent)}
     w.querySelector('.a02-chk').addEventListener('click',function(){
       var t=tekshir(), need=[['matn','String'],['yuboruvchi','String'],['oqildi','boolean'],['vaqt','int']], ok=0, izoh=[];
       if(t.cn==='Xabar') ok++; else izoh.push('let the class name be “Xabar”');
-      need.forEach(function(n){ var f=F.filter(function(r){return r[0].trim()===n[0];})[0]; if(f&&f[1]===n[1]) ok++; else izoh.push('maydon: '+n[1]+' '+n[0]); });
+      need.forEach(function(n){ var f=F.filter(function(r){return r[0].trim()===n[0];})[0]; if(f&&f[1]===n[1]) ok++; else izoh.push('field: '+n[1]+' '+n[0]); });
       [['oqi','void'],['qisqaMatn','String']].forEach(function(n){ var m=M.filter(function(r){return r[0].trim()===n[0];})[0]; if(m&&m[1]===n[1]) ok++; else izoh.push('metod: '+n[1]+' '+n[0]+'()'); });
       if(t.xs.length) izoh.push('fix the compilation errors');
       var hammasi=ok===7&&!t.xs.length;
-      w.querySelector('.a02-msg').innerHTML=(hammasi?'<span class="ok">:ik-kubok: Task complete: 7 / 7. The Xabar class is ready — write it in IntelliJ too!</span>':'<span class="wr">Done: '+ok+' / 7. Yetishmayapti: '+e(izoh.join('; '))+'</span>');
+      w.querySelector('.a02-msg').innerHTML=(hammasi?'<span class="ok">:ik-kubok: Task complete: 7 / 7. The Xabar class is ready — write it in IntelliJ too!</span>':'<span class="wr">Done: '+ok+' / 7. Missing: '+e(izoh.join('; '))+'</span>');
     });
     satr(w.querySelector('.a02-f'),F,TUR); satr(w.querySelector('.a02-m'),M,QT); yig();
   })();
@@ -998,9 +998,9 @@ print("Jamoa kuchi:", sum(q.hujum_kuchi() for q in jamoa))
   <h3>Test cases</h3>
   <div class="w-trials" data-title="First predict, then check in the IDE"><script type="application/json">
   [{"t":"An empty array element","task":"<pre class=\"code\">Qahramon[] jamoa = new Qahramon[3];\njamoa[0].ism = \"Aziz\";</pre>","predict":{"q":"What happens?","o":["The name of jamoa[0] becomes Aziz","Compile error","NullPointerException at run time","The array fills automatically"],"a":2},"result":"<code>Exception in thread \"main\" java.lang.NullPointerException: Cannot assign field \"ism\" because \"jamoa[0]\" is null</code>","why":"The array cell is null — it points to no object, so its field cannot be written.","more":"First <code>jamoa[0] = new Qahramon();</code>. (If the code is compiled without -g, the message shows something like <code>&lt;local1&gt;</code> instead of the variable name.)"},
-   {"t":"The weapon of a hero without a weapon","task":"<pre class=\"code\">Qahramon b = new Qahramon();\nb.ism = \"Bobur\";\nSystem.out.println(b.qurol);\nSystem.out.println(b.hujumKuchi());</pre>","predict":{"q":"Natija?","o":["null<br>0","Qurol@… <br>0","NullPointerException","0<br>0"],"a":0},"result":"<pre class=\"code\">null\n0</pre>","why":"The qurol field is null (default value), the power is 0. hujumKuchi() does not crash because it checks for null.","more":"Without the check, <code>qurol.zarar</code> would throw a NullPointerException."},
+   {"t":"The weapon of a hero without a weapon","task":"<pre class=\"code\">Qahramon b = new Qahramon();\nb.ism = \"Bobur\";\nSystem.out.println(b.qurol);\nSystem.out.println(b.hujumKuchi());</pre>","predict":{"q":"Result?","o":["null<br>0","Qurol@… <br>0","NullPointerException","0<br>0"],"a":0},"result":"<pre class=\"code\">null\n0</pre>","why":"The qurol field is null (default value), the power is 0. hujumKuchi() does not crash because it checks for null.","more":"Without the check, <code>qurol.zarar</code> would throw a NullPointerException."},
    {"t":"Passing an object to a method","task":"<pre class=\"code\">static void davola(Qahramon q) { q.kuch = 100; }\nstatic void almashtir(Qahramon q) { q = new Qahramon(); q.kuch = 1; }\n// main:\nQahramon a = new Qahramon();\na.kuch = 10;\ndavola(a);\nalmashtir(a);\nSystem.out.println(a.kuch);</pre>","predict":{"q":"What will be output?","o":["10","100","1","0"],"a":1},"result":"<code>100</code>","why":"Java passes a <b>copy of the reference</b> to a method. davola() changed that same object. almashtir() only redirected its own local copy to a new object — a was not affected.","more":"In Python it works exactly the same way."},
-   {"t":"String + object","task":"<pre class=\"code\">// toString() is overridden (as above)\nQahramon m = new Qahramon();\nm.ism = \"Malika\";\nm.kuch = 20;\nSystem.out.println(\"Sardor: \" + m);</pre>","predict":{"q":"Natija?","o":["Sardor: Qahramon{ism='Malika', kuch=20}","Sardor: m","Sardor: Qahramon@…","Compile error"],"a":0},"result":"<code>Sardor: Qahramon{ism='Malika', kuch=20}</code>","why":"When an object is joined to a string, Java calls <code>toString()</code> automatically.","more":"In Python <code>f\"Sardor: {m}\"</code> or <code>\"Sardor: \" + str(m)</code> calls <code>__str__</code>."}]
+   {"t":"String + object","task":"<pre class=\"code\">// toString() is overridden (as above)\nQahramon m = new Qahramon();\nm.ism = \"Malika\";\nm.kuch = 20;\nSystem.out.println(\"Sardor: \" + m);</pre>","predict":{"q":"Result?","o":["Sardor: Qahramon{ism='Malika', kuch=20}","Sardor: m","Sardor: Qahramon@…","Compile error"],"a":0},"result":"<code>Sardor: Qahramon{ism='Malika', kuch=20}</code>","why":"When an object is joined to a string, Java calls <code>toString()</code> automatically.","more":"In Python <code>f\"Sardor: {m}\"</code> or <code>\"Sardor: \" + str(m)</code> calls <code>__str__</code>."}]
   </script></div>
 </section>
 
@@ -1009,7 +1009,7 @@ print("Jamoa kuchi:", sum(q.hujum_kuchi() for q in jamoa))
   <p class="lead-p">1–3: exercises testing your Java knowledge. 4–8: you write classes in Python and pass an automatic test (try writing the Java version of each in IntelliJ too).</p>
 
   <div class="w-match" data-title="1. From description to class element" data-desc="Match the words in an Uzum Market product description with the corresponding element of a class."><script type="application/json">
-  [["«Mahsulot»","Sinf nomi: <code>Mahsulot</code>"],["“costs 189,000 soums”","Maydon: <code>int narx;</code>"],["“is it in stock”","Maydon: <code>boolean mavjud;</code>"],["“add to cart”","Metod: <code>void savatgaQosh()</code>"],["“calculate the price with a discount”","Qiymat qaytaruvchi metod: <code>int chegirmaliNarx(int foiz)</code>"],["“Quloqchin JBL”","Object: a concrete instance of <code>new Mahsulot()</code>"]]
+  [["“Product”","Class name: <code>Mahsulot</code>"],["“costs 189,000 soums”","Maydon: <code>int narx;</code>"],["“is it in stock”","Maydon: <code>boolean mavjud;</code>"],["“add to cart”","Metod: <code>void savatgaQosh()</code>"],["“calculate the price with a discount”","A method that returns a value: <code>int chegirmaliNarx(int foiz)</code>"],["“Quloqchin JBL”","Object: a concrete instance of <code>new Mahsulot()</code>"]]
   </script></div>
 
   <div class="w-order" data-title="2. Order of working with an object" data-desc="Arrange the lines in the Main method so that the program runs without errors and prints «Aziz | Kamon | hujum: 30»."><script type="application/json">
@@ -1040,7 +1040,7 @@ for _ in range(int(input())):
     if t.batareya == 0:
         print(t.model, "o‘chdi")
   </script>
-  <script type="application/json" class="testlar">[{"in":"Redmi\n40\n3\n+ 50\n- 30\n+ 80","out":"Redmi: 90%\nRedmi: 60%\nRedmi: 100%"},{"in":"iPhone\n15\n2\n- 20\n+ 5","out":"iPhone: 0%\niPhone o‘chdi\niPhone: 5%","nom":"0 dan pastga tushmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Redmi\n40\n3\n+ 50\n- 30\n+ 80","out":"Redmi: 90%\nRedmi: 60%\nRedmi: 100%"},{"in":"iPhone\n15\n2\n- 20\n+ 5","out":"iPhone: 0%\niPhone o‘chdi\niPhone: 5%","nom":"does not go below 0"}]</script>
   <script type="text/plain" class="yechim">
 class Telefon:
     def __init__(self, model, batareya):
@@ -1085,7 +1085,7 @@ qurol = None if q_satr[0] == "yo‘q" else Qurol(q_satr[0], int(q_satr[1]))
 q = Qahramon(ism, int(kuch), qurol)
 print(q.malumot())
   </script>
-  <script type="application/json" class="testlar">[{"in":"Aziz 20\nQilich 15","out":"Aziz | Qilich | hujum: 35"},{"in":"Bobur 25\nyo‘q","out":"Bobur | qurolsiz | hujum: 25","nom":"qurolsiz"},{"in":"Malika 30\nTayoq 25","out":"Malika | Tayoq | hujum: 55"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Aziz 20\nQilich 15","out":"Aziz | Qilich | hujum: 35"},{"in":"Bobur 25\nyo‘q","out":"Bobur | qurolsiz | hujum: 25","nom":"without a weapon"},{"in":"Malika 30\nTayoq 25","out":"Malika | Tayoq | hujum: 55"}]</script>
   <script type="text/plain" class="yechim">
 class Qurol:
     def __init__(self, nom, zarar):
@@ -1301,7 +1301,7 @@ for i in range(1, int(input()) + 1):
     tush, chiq = map(int, input().split())
     # bekat mantiqini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"21 30\n4\n0 20\n5 18\n30 10\n0 25","out":"1-bekat: ichida 20, qoldi 0\n2-bekat: ichida 30, qoldi 3\n3-bekat: ichida 10, qoldi 0\n4-bekat: ichida 30, qoldi 5\n21-avtobus: jami 65 yo‘lovchi tashidi"},{"in":"7 10\n2\n3 4\n50 2","out":"1-bekat: ichida 4, qoldi 0\n2-bekat: ichida 2, qoldi 0\n7-avtobus: jami 6 yo‘lovchi tashidi","nom":"ichidagidan ko‘p tusha olmaydi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"21 30\n4\n0 20\n5 18\n30 10\n0 25","out":"1-bekat: ichida 20, qoldi 0\n2-bekat: ichida 30, qoldi 3\n3-bekat: ichida 10, qoldi 0\n4-bekat: ichida 30, qoldi 5\n21-avtobus: jami 65 yo‘lovchi tashidi"},{"in":"7 10\n2\n3 4\n50 2","out":"1-bekat: ichida 4, qoldi 0\n2-bekat: ichida 2, qoldi 0\n7-avtobus: jami 6 yo‘lovchi tashidi","nom":"cannot drop by more than it holds"}]</script>
     <script type="text/plain" class="yechim">
 class Avtobus:
     def __init__(self, raqam, sigim):
@@ -1339,7 +1339,7 @@ print(f"{bus.raqam}-avtobus: jami {bus.tashildi} yo‘lovchi tashidi")
   [{"q":"Which are the methods in the description “A book has a title and an author; it can be read and rated”?","o":["read, rate","title, author","Kitob","title, read"],"a":0,"e":"Verbs → methods, nouns → fields."},
    {"q":"After <code>new Telefon[5]</code>, what is the value of <code>t[2]</code>?","o":["null","Telefon@…","0","Compile error"],"a":0,"e":"Elements of a reference-type array start as null."},
    {"q":"Which method does <code>System.out.println(obj)</code> call?","o":["obj.toString()","obj.print()","only obj.hashCode()","obj.__str__()"],"a":0,"e":"println uses toString() to get the text form of an object."},
-   {"q":"Qahramon sinfidagi <code>Qurol qurol;</code> maydoni qanday munosabatni ifodalaydi?","o":["Kompozitsiya (has-a)","Inheritance (is-a)","Polimorfizm","Inkapsulyatsiya buzilishi"],"a":0,"e":"«Qahramonda quroli bor»."},
+   {"q":"What relationship does the <code>Qurol qurol;</code> field in the Qahramon class express?","o":["Composition (has-a)","Inheritance (is-a)","Polymorphism","Broken encapsulation"],"a":0,"e":"“The hero has a weapon”."},
    {"q":"When an object is passed to a method in Java, what is copied?","o":["The reference (not the object itself)","A full copy of the object","Nothing","Only the first field"],"a":0,"e":"That is why the method can change the object's state, but cannot redirect the caller's variable to another object."}]
   </script></div>
 </section>
@@ -1606,7 +1606,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

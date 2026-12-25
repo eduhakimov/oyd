@@ -676,9 +676,9 @@ code{color:var(--accent)}
    {"t":"Structural patterns","d":"They assemble classes and objects into larger structures: Adapter, Decorator, Facade, Proxy and others."},
    {"t":"Behavioral patterns","d":"Communication between objects and distribution of responsibilities: Observer, Strategy, Command, Iterator and others."},
    {"t":"Singleton","d":"Guarantees that a class has only one instance and provides a global access point to it."},
-   {"t":"Factory (fabrika)","d":"Hands object creation to a separate method or class: the client does not know which concrete class is created."},
-   {"t":"Observer (kuzatuvchi)","d":"When the state of one object (the subject) changes, all objects subscribed to it are notified automatically."},
-   {"t":"Strategy (strategiya)","d":"Puts a family of algorithms into separate classes so that they can be swapped at run time."},
+   {"t":"Factory","d":"Hands object creation to a separate method or class: the client does not know which concrete class is created."},
+   {"t":"Observer","d":"When the state of one object (the subject) changes, all objects subscribed to it are notified automatically."},
+   {"t":"Strategy","d":"Puts a family of algorithms into separate classes so that they can be swapped at run time."},
    {"t":"Anti-pattern","d":"A commonly used “solution” that ultimately does harm: the god class, abusing Singleton as a global variable."}
   ]
   </script></div>
@@ -853,8 +853,8 @@ except ValueError as e:
   <p><b>Problem:</b> when an order's status changes, an SMS must go to the customer, a message to the warehouse and a record to analytics. If the <code>Buyurtma</code> class calls all of them itself, SRP and OCP are broken: <code>Buyurtma</code> has to be edited every time a new “listener” is added. <b>Idea:</b> the subject (channel) keeps only a <b>list of subscribers</b> and, when an event happens, calls their common method. The subject does not know who has subscribed.</p>
   <div class="table-wrap"><div class="cap">Table 12.2. Participants of Observer</div>
   <table><thead><tr><th>Role</th><th>Purpose</th><th>In our example</th></tr></thead><tbody>
-    <tr><td>Subject (the observed)</td><td>The list of subscribers; <code>obunaBol</code>, <code>obunaniBekorQil</code>, <code>xabarBer</code></td><td><code>Kanal</code></td></tr>
-    <tr><td>The Observer interface</td><td>The common <code>yangilan(...)</code> method</td><td><code>Obunachi</code></td></tr>
+    <tr><td>Subject (the observed)</td><td>The list of subscribers; <code>obunaBol</code>, <code>obunaniBekorQil</code>, <code>xabarBer</code></td><td><code>Channel</code></td></tr>
+    <tr><td>The Observer interface</td><td>The common <code>yangilan(...)</code> method</td><td><code>Subscriber</code></td></tr>
     <tr><td>Concrete observers</td><td>Each responds to the message in its own way</td><td><code>TelegramObunachi</code>, <code>EmailObunachi</code></td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
@@ -1052,7 +1052,7 @@ print(nav.yol(6))
     var objs=[],vars=[],inst=null,rang=['#FBBF24','#60A5FA','#34D399','#A78BFA','#FB7185','#F472B6','#22D3EE'];
     function hex(){return Math.floor(Math.random()*0xfffffff).toString(16);}
     function sdraw(){
-      q('.pl-scount').textContent='Xotirada: '+objs.length+' Sozlamalar object(s)';
+      q('.pl-scount').textContent='In memory: '+objs.length+' Sozlamalar object(s)';
       q('.pl-sobj').innerHTML=objs.map(function(o,i){return '<span class="pl-chip" style="border-color:'+rang[i%rang.length]+'">Sozlamalar@'+o+'</span>';}).join('');
       var L=vars.map(function(v,i){return 'Sozlamalar s'+(i+1)+' = '+v.how+';   // -> @'+v.id;});
       if(vars.length>1){var a=vars[vars.length-2],b=vars[vars.length-1];L.push('s'+(vars.length-1)+' == s'+vars.length+'  ->  '+(a.id===b.id));}
@@ -1075,7 +1075,7 @@ print(nav.yol(6))
     function odraw(){
       var box=q('.pl-osubs'); box.innerHTML='';
       if(!subs.length) box.innerHTML='<span class="pl-chip">No subscribers</span>';
-      subs.forEach(function(s,i){var d=document.createElement('div');d.className='pl-sub';d.innerHTML='<button type="button" title="obunaniBekorQil()">×</button><b>'+esc(s.n)+'</b>'+esc(s.t)+'Obunachi<small>'+(s.last?esc(s.last):'—')+'</small>';
+      subs.forEach(function(s,i){var d=document.createElement('div');d.className='pl-sub';d.innerHTML='<button type="button" title="obunaniBekorQil()">×</button><b>'+esc(s.n)+'</b>'+esc(s.t)+'Subscriber<small>'+(s.last?esc(s.last):'—')+'</small>';
         d.querySelector('button').addEventListener('click',function(){ol.push('kanal.obunaniBekorQil('+s.n+');');subs.splice(i,1);odraw();olog();});box.appendChild(d);});
     }
     function olog(){q('.pl-olog').textContent=ol.slice(-6).join('\n');}
@@ -1091,8 +1091,8 @@ print(nav.yol(6))
     var tb=q('.pl-tbtn');
     ST.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.className='btn sm'+(i===0?' primary':'');b.textContent=s[0];
       b.addEventListener('click',function(){cur=i;[].forEach.call(tb.children,function(x,j){x.classList.toggle('primary',j===i);});tl.push('nav.setStrategiya(new '+s[0]+'());');tdraw();});tb.appendChild(b);});
-    function tdraw(){var km=+q('.pl-trng').value;q('.pl-tkm').textContent=km;var s=ST[cur];q('.pl-tres').textContent=s[0]+': '+s[1](km)+' daqiqa';
-      var cmp=ST.map(function(x){return x[0]+'='+x[1](km);}).join(', ');q('.pl-tlog').textContent=tl.slice(-3).concat(['nav.yol('+km+')  ->  "'+s[0]+': '+s[1](km)+' daqiqa"','// compare: '+cmp]).join('\n');}
+    function tdraw(){var km=+q('.pl-trng').value;q('.pl-tkm').textContent=km;var s=ST[cur];q('.pl-tres').textContent=s[0]+': '+s[1](km)+' min';
+      var cmp=ST.map(function(x){return x[0]+'='+x[1](km);}).join(', ');q('.pl-tlog').textContent=tl.slice(-3).concat(['nav.yol('+km+')  ->  "'+s[0]+': '+s[1](km)+' min"','// compare: '+cmp]).join('\n');}
     q('.pl-trng').addEventListener('input',tdraw); tdraw();
   })();
   </script>
@@ -1229,7 +1229,7 @@ for _ in range(int(input())):
         print(f"-- {n} ta obunachiga yetkazildi")
 print("Jami:", ", ".join(f"{o.ism}={o.qabul}" for o in odamlar.values()))
     </script>
-    <script type="application/json" class="testlar">[{"in":"5\nOBUNA Aziz\nOBUNA Malika\nPOST Yangi dars chiqdi\nBEKOR Aziz\nPOST Test ertaga","out":"Aziz <- Yangi dars chiqdi\nMalika <- Yangi dars chiqdi\n-- 2 ta obunachiga yetkazildi\nMalika <- Test ertaga\n-- 1 ta obunachiga yetkazildi\nJami: Aziz=1, Malika=2","nom":"obuna va bekor"},{"in":"3\nPOST Salom\nOBUNA Bobur\nBEKOR Sardor","out":"-- 0 ta obunachiga yetkazildi\nJami: Bobur=0","nom":"bo‘sh kanal, yo‘q odamni bekor qilish"},{"in":"5\nOBUNA Ali\nOBUNA Vali\nOBUNA G‘ani\nBEKOR Vali\nPOST Ma’ruza 12","out":"Ali <- Ma’ruza 12\nG‘ani <- Ma’ruza 12\n-- 2 ta obunachiga yetkazildi\nJami: Ali=1, Vali=0, G‘ani=1","nom":"o‘rtadagini o‘chirish"}]</script>
+    <script type="application/json" class="testlar">[{"in":"5\nOBUNA Aziz\nOBUNA Malika\nPOST Yangi dars chiqdi\nBEKOR Aziz\nPOST Test ertaga","out":"Aziz <- Yangi dars chiqdi\nMalika <- Yangi dars chiqdi\n-- 2 ta obunachiga yetkazildi\nMalika <- Test ertaga\n-- 1 ta obunachiga yetkazildi\nJami: Aziz=1, Malika=2","nom":"subscribe and unsubscribe"},{"in":"3\nPOST Salom\nOBUNA Bobur\nBEKOR Sardor","out":"-- 0 ta obunachiga yetkazildi\nJami: Bobur=0","nom":"empty channel, unsubscribing a non-existent person"},{"in":"5\nOBUNA Ali\nOBUNA Vali\nOBUNA G‘ani\nBEKOR Vali\nPOST Ma’ruza 12","out":"Ali <- Ma’ruza 12\nG‘ani <- Ma’ruza 12\n-- 2 ta obunachiga yetkazildi\nJami: Ali=1, Vali=0, G‘ani=1","nom":"removing the middle one"}]</script>
     <script type="text/plain" class="yechim">
 class Obunachi:
     def __init__(self, ism):
@@ -1312,9 +1312,9 @@ print("Jami:", ", ".join(f"{o.ism}={o.qabul}" for o in odamlar.values()))
   [{"q":"How many design patterns does the GoF book describe?","o":["23","10","5","50"],"a":0,"e":"5 creational, 7 structural and 11 behavioral patterns."},
    {"q":"Which pattern belongs to the creational group?","o":["Singleton","Observer","Strategy","Iterator"],"a":0,"e":"Singleton manages object creation."},
    {"q":"What is the constructor of a Singleton like?","o":["private","public","protected","abstract"],"a":0,"e":"So that new cannot be called from outside."},
-   {"q":"What is it called when the object is created at the first call of <code>getInstance()</code>?","o":["Lazy initialization","Eager creation","Klonlash","Serializatsiya"],"a":0,"e":"The object is created only when it is needed."},
+   {"q":"What is it called when the object is created at the first call of <code>getInstance()</code>?","o":["Lazy initialization","Eager creation","Cloning","Serialization"],"a":0,"e":"The object is created only when it is needed."},
    {"q":"What is the main benefit of the Factory pattern?","o":["Client code is not tied to concrete classes","Objects run faster","Memory is saved","Inheritance becomes unnecessary"],"a":0,"e":"The decision about which class to create is gathered in one place."},
-   {"q":"What does the “subject” keep in the Observer pattern?","o":["The list of subscribers (observers)","A list of all classes","Only one subscriber","Strategiyani"],"a":0,"e":"And when an event happens it notifies all of them."},
+   {"q":"What does the “subject” keep in the Observer pattern?","o":["The list of subscribers (observers)","A list of all classes","Only one subscriber","The strategy"],"a":0,"e":"And when an event happens it notifies all of them."},
    {"q":"Which pattern is <code>button.addActionListener(...)</code> in Java Swing an example of?","o":["Observer","Singleton","Factory","Strategy"],"a":0,"e":"The button is the subject, the listener is the observer."},
    {"q":"What does the “context” do in the Strategy pattern?","o":["Keeps the strategy and delegates the work to it","Chooses among all algorithms with if","Creates and destroys strategies","Notifies the subscribers"],"a":0,"e":"The navigator has a strategy field and delegates yol() to it."},
    {"q":"Which pattern is used in <code>list.sort(Comparator.comparingInt(Talaba::ball))</code>?","o":["Strategy","Observer","Singleton","Factory Method"],"a":0,"e":"Comparator is the comparison strategy."},
@@ -1568,7 +1568,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

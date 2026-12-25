@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Refaktoring","d":"在不改变外部行为的前提下改善代码内部结构（Martin Fowler 的定义）。"},
+   {"t":"重构","d":"在不改变外部行为的前提下改善代码内部结构（Martin Fowler 的定义）。"},
    {"t":"上帝类（God class）","d":"承担了过多职责、无所不知无所不做的庞大类。是违反 SRP 的标志。"},
-   {"t":"Extract Class","d":"把类的一部分职责移到新类中（为了 SRP）。"},
-   {"t":"Extract Interface","d":"将类的通用行为提取为接口 —— 客户端依赖接口（ISP、DIP）。"},
+   {"t":"提炼类（Extract Class）","d":"把类的一部分职责移到新类中（为了 SRP）。"},
+   {"t":"提炼接口（Extract Interface）","d":"将类的通用行为提取为接口 —— 客户端依赖接口（ISP、DIP）。"},
    {"t":"Replace Conditional with Polymorphism","d":"用子类中的重写方法替换按类型分支的 if/switch 链（OCP）。"},
    {"t":"Dependency Injection","d":"对象不自己创建依赖，而是通过构造函数（或 setter）从外部接收（DIP）。"},
    {"t":"测试替身（test double）","d":"在测试中代替真实服务（短信、数据库）的简单对象。DIP 使之成为可能。"},
-   {"t":"Regressiya","d":"改动后原本正常的功能被破坏。重构前后的测试可以发现回归问题。"}
+   {"t":"回归","d":"改动后原本正常的功能被破坏。重构前后的测试可以发现回归问题。"}
   ]
   </script></div>
 </section>
@@ -1221,7 +1221,7 @@ print(len(t.qutisi), "ta xabar ushlandi")
 print(t.qutisi[-1] if t.qutisi else "-")
 BuyurtmaXizmati(SmsXabarchi()).qabul_qil(1)
   </script>
-  <script type="application/json" class="testlar">[{"in":"1024 1025","out":"2 ta xabar ushlandi\nBuyurtma #1025 qabul qilindi\nSMS: Buyurtma #1 qabul qilindi"},{"in":"7","out":"1 ta xabar ushlandi\nBuyurtma #7 qabul qilindi\nSMS: Buyurtma #1 qabul qilindi"},{"in":"","out":"0 ta xabar ushlandi\n-\nSMS: Buyurtma #1 qabul qilindi","nom":"buyurtmasiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1024 1025","out":"2 ta xabar ushlandi\nBuyurtma #1025 qabul qilindi\nSMS: Buyurtma #1 qabul qilindi"},{"in":"7","out":"1 ta xabar ushlandi\nBuyurtma #7 qabul qilindi\nSMS: Buyurtma #1 qabul qilindi"},{"in":"","out":"0 ta xabar ushlandi\n-\nSMS: Buyurtma #1 qabul qilindi","nom":"没有订单"}]</script>
   <script type="text/plain" class="yechim">
 class SmsXabarchi:
     def yubor(self, matn):
@@ -1274,7 +1274,7 @@ for _ in range(int(input())):
     tur, *p = input().split()
     print(f"{tur}: {Kassa(FABRIKA[tur](p)).hisob(int(p[-1]))}")
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nyoq 120000\nfoiz 10 120000\nqatiy 15000 120000","out":"yoq: 120000\nfoiz: 108000\nqatiy: 105000"},{"in":"1\nqatiy 50000 30000","out":"qatiy: 0","nom":"manfiy bo‘lmaydi"},{"in":"2\nfoiz 25 99999\nfoiz 0 500","out":"foiz: 74999\nfoiz: 500"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nyoq 120000\nfoiz 10 120000\nqatiy 15000 120000","out":"yoq: 120000\nfoiz: 108000\nqatiy: 105000"},{"in":"1\nqatiy 50000 30000","out":"qatiy: 0","nom":"不会为负"},{"in":"2\nfoiz 25 99999\nfoiz 0 500","out":"foiz: 74999\nfoiz: 500"}]</script>
   <script type="text/plain" class="yechim">
 class Chegirma:
     def qolla(self, summa):
@@ -1359,7 +1359,7 @@ for _ in range(int(input())):
     xizmat.hodisa(tur, args)
 print("Yuborildi:", xizmat.soni)
     </script>
-    <script type="application/json" class="testlar">[{"in":"sms,telegram\n3\nBUYURTMA 1024\nTOLOV 1024 50000\nNOMA 1","out":"SMS: #1024 buyurtma qabul qilindi\nTG: #1024 buyurtma qabul qilindi\nSMS: #1024 uchun 50000 so‘m to‘landi\nTG: #1024 uchun 50000 so‘m to‘landi\nYuborildi: 4","nom":"ikki kanal, noma’lum hodisa"},{"in":"email\n1\nYETKAZILDI 77","out":"EMAIL: #77 yetkazildi\nYuborildi: 1","nom":"bitta kanal"},{"in":"pochta,sms\n2\nYETKAZILDI 5\nBUYURTMA 6","out":"SMS: #5 yetkazildi\nSMS: #6 buyurtma qabul qilindi\nYuborildi: 2","nom":"noma’lum kanal"},{"in":"telegram,email,sms\n1\nTOLOV 9 1000","out":"TG: #9 uchun 1000 so‘m to‘landi\nEMAIL: #9 uchun 1000 so‘m to‘landi\nSMS: #9 uchun 1000 so‘m to‘landi\nYuborildi: 3","nom":"kanallar tartibi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"sms,telegram\n3\nBUYURTMA 1024\nTOLOV 1024 50000\nNOMA 1","out":"SMS: #1024 buyurtma qabul qilindi\nTG: #1024 buyurtma qabul qilindi\nSMS: #1024 uchun 50000 so‘m to‘landi\nTG: #1024 uchun 50000 so‘m to‘landi\nYuborildi: 4","nom":"两个频道，未知事件"},{"in":"email\n1\nYETKAZILDI 77","out":"EMAIL: #77 yetkazildi\nYuborildi: 1","nom":"单个频道"},{"in":"pochta,sms\n2\nYETKAZILDI 5\nBUYURTMA 6","out":"SMS: #5 yetkazildi\nSMS: #6 buyurtma qabul qilindi\nYuborildi: 2","nom":"未知频道"},{"in":"telegram,email,sms\n1\nTOLOV 9 1000","out":"TG: #9 uchun 1000 so‘m to‘landi\nEMAIL: #9 uchun 1000 so‘m to‘landi\nSMS: #9 uchun 1000 so‘m to‘landi\nYuborildi: 3","nom":"频道顺序"}]</script>
     <script type="text/plain" class="yechim">
 class Kanal:
     nom = "?"
@@ -1659,7 +1659,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

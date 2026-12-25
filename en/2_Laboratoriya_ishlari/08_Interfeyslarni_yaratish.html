@@ -669,11 +669,11 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Interfeys (interface)","d":"A list of methods a class must implement — a contract. <code>interface Uchuvchi { void uch(); }</code>. No object can be created from it."},
+   {"t":"Interface","d":"A list of methods a class must implement — a contract. <code>interface Uchuvchi { void uch(); }</code>. No object can be created from it."},
    {"t":"implements","d":"Indicates that a class implements an interface: <code>class Ajdar implements Uchuvchi, Suzuvchi</code>. Several interfaces are separated by commas."},
-   {"t":"Abstrakt metod","d":"A method without a body. In an interface it is <code>public abstract</code> by default. The implementing class must write it as <code>public</code>."},
-   {"t":"default metod","d":"Java 8+: a method with a body in an interface. Implementing classes inherit it or rewrite (override) it."},
-   {"t":"static metod","d":"Java 8+: a helper method belonging to the interface, called through the interface name: <code>TolovTizimi.tanla(\"naqd\")</code>."},
+   {"t":"Abstract method","d":"A method without a body. In an interface it is <code>public abstract</code> by default. The implementing class must write it as <code>public</code>."},
+   {"t":"default method","d":"Java 8+: a method with a body in an interface. Implementing classes inherit it or rewrite (override) it."},
+   {"t":"static method","d":"Java 8+: a helper method belonging to the interface, called through the interface name: <code>TolovTizimi.tanla(\"naqd\")</code>."},
    {"t":"Interface constant","d":"A field in an interface is always <code>public static final</code>: <code>int MAX_BALANDLIK = 10_000;</code>"},
    {"t":"Comparable&lt;T&gt;","d":"A standard interface: <code>int compareTo(T b)</code> — negative, 0 or positive. Objects of a class implementing it can be sorted with <code>Collections.sort</code>."},
    {"t":"ABC (Python)","d":"<code>abc.ABC</code> and <code>@abstractmethod</code> are Python’s alternative to interfaces. Creating an object of a class with unimplemented abstract methods raises TypeError."}
@@ -1006,7 +1006,7 @@ true</pre></div>
       s.M.forEach(function(m){ L.push('    '+(s.acc?s.acc+' ':'')+SIG[m]+' {'); L.push('        '+BODY[m]); L.push('    }'); });
       L.push('}'); q('.if-code').textContent=L.join('\n');
     }
-    function mis(){ var m=MIS[mi]; q('.if-mis').innerHTML='<b>Missiya '+(mi+1)+'/'+MIS.length+(done[mi]?' :ik-ok:':'')+':</b> '+m.t+' (sinf: <code>'+m.cls+'</code>)'; }
+    function mis(){ var m=MIS[mi]; q('.if-mis').innerHTML='<b>Mission '+(mi+1)+'/'+MIS.length+(done[mi]?' :ik-ok:':'')+':</b> '+m.t+' (class: <code>'+m.cls+'</code>)'; }
     function line(t,c){ var d=document.createElement('div'); if(c) d.className=c; d.textContent=t; q('.if-out').appendChild(d); }
     function run(){
       var s=st(), out=q('.if-out'); out.innerHTML='';
@@ -1014,7 +1014,7 @@ true</pre></div>
       if(miss){ line('Main.java:1: error: '+s.c+' is not abstract and does not override abstract method '+IM[miss]+'() in '+miss,'e'); line('1 error','e'); line('Solution: '+IM[miss]+'() — write this method, or remove '+miss+' from the implements list.'); return; }
       var weak=null; if(!s.acc) s.I.forEach(function(i){ if(!weak) weak=i; });
       if(weak){ var m=IM[weak]; line('Main.java:'+(2+3*s.M.indexOf(m))+': error: '+m+'() in '+s.c+' cannot implement '+m+'() in '+weak,'e'); line('  attempting to assign weaker access privileges; was public','e'); line('1 error','e'); line('Solution: interface methods are public — write public in the class too.'); return; }
-      line('Kompilyatsiya muvaffaqiyatli ✓','o');
+      line('Compilation successful ✓','o');
       ['Uchuvchi','Suzuvchi','Jangchi'].forEach(function(i){
         if(s.I.indexOf(i)>=0) line(i+' x = new '+s.c+'();   ✓','o');
         else line(i+' x = new '+s.c+'();   ✗ incompatible types: '+s.c+' cannot be converted to '+i,'e');
@@ -1034,7 +1034,7 @@ true</pre></div>
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"Overriding a default method","task":"<pre class=\"code\">interface Salom { default String ayt() { return \"Salom\"; } }\nclass Bot implements Salom {\n    public String ayt() { return Salom.super.ayt() + \", men botman\"; }\n}\n// main: System.out.println(new Bot().ayt());</pre>","predict":{"q":"What will be output?","o":["Salom","Hello, I am a bot",", men botman","Compile error"],"a":1},"result":"<code>Salom, men botman</code>","why":"<code>Salom.super.ayt()</code> is the syntax for calling the interface’s default implementation."},
-   {"t":"How is a static method called?","task":"<pre class=\"code\">interface Matn { static String katta(String s) { return s.toUpperCase(); } }\nclass Xabar implements Matn { }\n// main:\nSystem.out.println(Matn.katta(\"olov\"));\n// System.out.println(new Xabar().katta(\"olov\"));  ?</pre>","predict":{"q":"Does the line in the comment compile?","o":["Yes, OLOV is printed","No — an interface’s static method is not inherited","Yes, olov is printed","Only if Xabar is also static"],"a":1},"result":"Birinchi qator <code>OLOV</code>; izohdagisi — kompilyatsiya xatosi","why":"Unlike static methods of classes, static methods of an interface are not inherited by implementing classes — only <code>Matn.katta(...)</code>."},
+   {"t":"How is a static method called?","task":"<pre class=\"code\">interface Matn { static String katta(String s) { return s.toUpperCase(); } }\nclass Xabar implements Matn { }\n// main:\nSystem.out.println(Matn.katta(\"olov\"));\n// System.out.println(new Xabar().katta(\"olov\"));  ?</pre>","predict":{"q":"Does the line in the comment compile?","o":["Yes, OLOV is printed","No — an interface’s static method is not inherited","Yes, olov is printed","Only if Xabar is also static"],"a":1},"result":"The first line is <code>OLOV</code>; the one in the comment is a compilation error","why":"Unlike static methods of classes, static methods of an interface are not inherited by implementing classes — only <code>Matn.katta(...)</code>."},
    {"t":"A variable of interface type","task":"<pre class=\"code\">Uchuvchi u = new Ajdar();   // Ajdar implements Uchuvchi, Suzuvchi\nu.suz();</pre>","predict":{"q":"What happens?","o":["Ajdar is swimming in the lake","Compile error: the Uchuvchi type has no suz()","ClassCastException","Nothing"],"a":1},"result":"<b>error: cannot find symbol</b> (symbol: method suz())","why":"The compiler looks at the <b>type</b> of the variable: the Uchuvchi contract has no suz(). If needed: <code>if (u instanceof Suzuvchi s) s.suz();</code> (Java 16+ pattern matching)."},
    {"t":"compareTo result","task":"<pre class=\"code\">System.out.println(\"Olma\".compareTo(\"Nok\") &gt; 0);\nSystem.out.println(Integer.compare(5, 9));</pre>","predict":{"q":"The result of the two lines?","o":["true / -1","false / -1","true / 1","false / 4"],"a":0},"result":"<code>true</code> and <code>-1</code>","why":"“O” (79) comes after “N” (78) — positive. For 5 &lt; 9, Integer.compare returns -1."}]
   </script></div>
@@ -1059,7 +1059,7 @@ for _ in range(n):
     q = input().split()
     # mos obyektni yarating va tavsif() ni chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\ndoira 5\ntortburchak 3 4\nuchburchak 3 4 5","out":"Doira: yuza=78.54, perimetr=31.42\nTo‘rtburchak: yuza=12.00, perimetr=14.00\nUchburchak: yuza=6.00, perimetr=12.00","nom":"namuna"},{"in":"2\ndoira 1\nuchburchak 5 5 6","out":"Doira: yuza=3.14, perimetr=6.28\nUchburchak: yuza=12.00, perimetr=16.00","nom":"teng yonli uchburchak"},{"in":"1\ntortburchak 2.5 4","out":"To‘rtburchak: yuza=10.00, perimetr=13.00","nom":"kasr tomon"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\ndoira 5\ntortburchak 3 4\nuchburchak 3 4 5","out":"Doira: yuza=78.54, perimetr=31.42\nTo‘rtburchak: yuza=12.00, perimetr=14.00\nUchburchak: yuza=6.00, perimetr=12.00","nom":"example"},{"in":"2\ndoira 1\nuchburchak 5 5 6","out":"Doira: yuza=3.14, perimetr=6.28\nUchburchak: yuza=12.00, perimetr=16.00","nom":"isosceles triangle"},{"in":"1\ntortburchak 2.5 4","out":"To‘rtburchak: yuza=10.00, perimetr=13.00","nom":"fractional side"}]</script>
   <script type="text/plain" class="yechim">
 from abc import ABC, abstractmethod
 import math
@@ -1119,7 +1119,7 @@ while True:
     usul, summa = satr.split()
     # fabrika: usul -> obyekt
   </script>
-  <script type="application/json" class="testlar">[{"in":"ilova 120000\nkarta 99999\nnaqd 5000\nkripto 100\nstop","out":"Mobil ilova: 120000 + 1200 = 121200 so‘m\nBank kartasi: 99999 + 499 = 100498 so‘m\nNaqd: 5000 so‘m, qaytim kassada\nNoma’lum usul: kripto","nom":"namuna"},{"in":"karta 1000\nilova 50\nstop","out":"Bank kartasi: 1000 + 5 = 1005 so‘m\nMobil ilova: 50 + 0 = 50 so‘m","nom":"kichik summalar"},{"in":"stop","out":"","nom":"bo‘sh kassa"}]</script>
+  <script type="application/json" class="testlar">[{"in":"ilova 120000\nkarta 99999\nnaqd 5000\nkripto 100\nstop","out":"Mobil ilova: 120000 + 1200 = 121200 so‘m\nBank kartasi: 99999 + 499 = 100498 so‘m\nNaqd: 5000 so‘m, qaytim kassada\nNoma’lum usul: kripto","nom":"example"},{"in":"karta 1000\nilova 50\nstop","out":"Bank kartasi: 1000 + 5 = 1005 so‘m\nMobil ilova: 50 + 0 = 50 so‘m","nom":"small amounts"},{"in":"stop","out":"","nom":"empty cash register"}]</script>
   <script type="text/plain" class="yechim">
 from abc import ABC, abstractmethod
 
@@ -1177,7 +1177,7 @@ n = int(input())
 klan = [Qahramon(*input().split()) for _ in range(n)]
 print(", ".join(map(repr, sorted(klan))))
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nAyoz 5\nBarchinoy 8\nAlpomish 5","out":"Barchinoy(8), Alpomish(5), Ayoz(5)","nom":"Java misoli"},{"in":"4\nD 10\nC 2\nB 10\nA 9","out":"B(10), D(10), A(9), C(2)","nom":"ikki darajali tenglik"},{"in":"2\nSmaug 100\nDrogon 99","out":"Smaug(100), Drogon(99)","nom":"son sifatida taqqoslash (100 > 99)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nAyoz 5\nBarchinoy 8\nAlpomish 5","out":"Barchinoy(8), Alpomish(5), Ayoz(5)","nom":"Java example"},{"in":"4\nD 10\nC 2\nB 10\nA 9","out":"B(10), D(10), A(9), C(2)","nom":"two-level tie"},{"in":"2\nSmaug 100\nDrogon 99","out":"Smaug(100), Drogon(99)","nom":"comparison as numbers (100 > 99)"}]</script>
   <script type="text/plain" class="yechim">
 class Qahramon:
     def __init__(self, ism, daraja):
@@ -1213,7 +1213,7 @@ print(f"{ism} klanda:", ism in k)
 for a in k:
     print(a.upper())
   </script>
-  <script type="application/json" class="testlar">[{"in":"Alpomish Barchinoy Ayoz\nAyoz","out":"3\nAyoz klanda: True\nALPOMISH\nBARCHINOY\nAYOZ","nom":"namuna"},{"in":"Smaug\nDrogon","out":"1\nDrogon klanda: False\nSMAUG","nom":"bitta a’zo"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Alpomish Barchinoy Ayoz\nAyoz","out":"3\nAyoz klanda: True\nALPOMISH\nBARCHINOY\nAYOZ","nom":"example"},{"in":"Smaug\nDrogon","out":"1\nDrogon klanda: False\nSMAUG","nom":"a single member"}]</script>
   <script type="text/plain" class="yechim">
 class Klan:
     def __init__(self, azolar):
@@ -1250,7 +1250,7 @@ for _ in range(n):
     q = input().split()
     # obyekt yarating va tavsif() ni chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nq Alpomish\nb Qilich 300\nq Barchinoy","out":"[QAHRAMON] Alpomish\n[BUYUM] Qilich (narxi: 300 oltin)\n[QAHRAMON] Barchinoy","nom":"namuna"},{"in":"1\nb Eliksir 15","out":"[BUYUM] Eliksir (narxi: 15 oltin)","nom":"faqat buyum"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nq Alpomish\nb Qilich 300\nq Barchinoy","out":"[QAHRAMON] Alpomish\n[BUYUM] Qilich (narxi: 300 oltin)\n[QAHRAMON] Barchinoy","nom":"example"},{"in":"1\nb Eliksir 15","out":"[BUYUM] Eliksir (narxi: 15 oltin)","nom":"item only"}]</script>
   <script type="text/plain" class="yechim">
 from abc import ABC, abstractmethod
 
@@ -1293,7 +1293,7 @@ from abc import ABC, abstractmethod
 for nom in input().split():
     pass   # isinstance bilan qobiliyatlarni aniqlang
   </script>
-  <script type="application/json" class="testlar">[{"in":"Ajdar Mushuk Baliq Burgut Unikorn","out":"Ajdar: uchadi, suzadi\nMushuk: qobiliyat yo‘q\nBaliq: suzadi\nBurgut: uchadi\nUnikorn: bunday mavjudot yo‘q","nom":"namuna"},{"in":"Baliq Baliq","out":"Baliq: suzadi\nBaliq: suzadi","nom":"takror"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Ajdar Mushuk Baliq Burgut Unikorn","out":"Ajdar: uchadi, suzadi\nMushuk: qobiliyat yo‘q\nBaliq: suzadi\nBurgut: uchadi\nUnikorn: bunday mavjudot yo‘q","nom":"example"},{"in":"Baliq Baliq","out":"Baliq: suzadi\nBaliq: suzadi","nom":"takror"}]</script>
   <script type="text/plain" class="yechim">
 from abc import ABC, abstractmethod
 
@@ -1365,7 +1365,7 @@ m = input()
 for k in kanallar:
     k.yubor(m)
   </script>
-  <script type="application/json" class="testlar">[{"in":"Dars 10:00 da","out":"SMS: Dars 10:00 da\nTelegram: Dars 10:00 da","nom":"namuna"},{"in":"Salom","out":"SMS: Salom\nTelegram: Salom","nom":"qisqa xabar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Dars 10:00 da","out":"SMS: Dars 10:00 da\nTelegram: Dars 10:00 da","nom":"example"},{"in":"Salom","out":"SMS: Salom\nTelegram: Salom","nom":"short message"}]</script>
   <script type="text/plain" class="yechim">
 from abc import ABC, abstractmethod
 
@@ -1416,7 +1416,7 @@ while True:
         break
     print(bot.ishlov(satr))
     </script>
-    <script type="application/json" class="testlar">[{"in":"salom Aziz\nqosh 2 3 10\nteskari olma\nyordam\nob-havo\nqosh 2 uch\nstop","out":"Assalomu alaykum, Aziz!\n15\namlo\nqosh, salom, teskari, yordam\nNoma’lum buyruq: ob-havo\nXato: argumentlar noto‘g‘ri","nom":"namuna"},{"in":"qosh\nsalom Malika\nstop","out":"0\nAssalomu alaykum, Malika!","nom":"argumentsiz qosh"},{"in":"stop","out":"","nom":"bo‘sh"}]</script>
+    <script type="application/json" class="testlar">[{"in":"salom Aziz\nqosh 2 3 10\nteskari olma\nyordam\nob-havo\nqosh 2 uch\nstop","out":"Assalomu alaykum, Aziz!\n15\namlo\nqosh, salom, teskari, yordam\nNoma’lum buyruq: ob-havo\nXato: argumentlar noto‘g‘ri","nom":"example"},{"in":"qosh\nsalom Malika\nstop","out":"0\nAssalomu alaykum, Malika!","nom":"add without arguments"},{"in":"stop","out":"","nom":"empty"}]</script>
     <script type="text/plain" class="yechim">
 from abc import ABC, abstractmethod
 
@@ -1480,7 +1480,7 @@ while True:
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"How should the interface method <code>double foiz();</code> be written in a class?","o":["<code>public double foiz() { ... }</code>","<code>double foiz() { ... }</code>","<code>protected double foiz() { ... }</code>","<code>static double foiz() { ... }</code>"],"a":0,"e":"Interface methods are public; access cannot be narrowed when implementing them."},
-   {"q":"Which methods with a body can an interface have since Java 8?","o":["default and static (private too since Java 9)","Only abstract","Only final","Konstruktorlar"],"a":0,"e":"An interface never has a constructor."},
+   {"q":"Which methods with a body can an interface have since Java 8?","o":["default and static (private too since Java 9)","Only abstract","Only final","Constructors"],"a":0,"e":"An interface never has a constructor."},
    {"q":"<code>class Ajdar extends Mavjudot implements Uchuvchi, Suzuvchi</code> What is this?","o":["Correct: one extends, any number of implements","Error: only one implements","Error: extends and implements cannot be combined","Error: the order must be reversed"],"a":0,"e":"extends is always written before implements."},
    {"q":"The result of <code>Uchuvchi u = new Ajdar(); u.suz();</code> (Ajdar implements both interfaces)?","o":["Compile error","Ajdar swims","ClassCastException","Nothing"],"a":0,"e":"The compiler sees the variable’s type: Uchuvchi has no suz()."},
    {"q":"Which is the closest Python alternative to a Java interface?","o":["<code>abc.ABC</code> + <code>@abstractmethod</code>","<code>@staticmethod</code>","<code>dataclass</code>","The <code>interface</code> keyword"],"a":0,"e":"Python has no interface keyword; ABC or typing.Protocol is used."}]
@@ -1506,7 +1506,7 @@ while True:
   <p>Independent study topic from the course syllabus: <b>“Working with interfaces”</b> (4 hours). Following your variant, write in Java at least <b>2 interfaces</b> (one of them with a default method), <b>3 classes</b> implementing them in different combinations and a <code>main</code> that works with a list of the interface type; one of the classes should also implement <code>Comparable</code>. Repeat the same model in Python with ABC.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Transport: Haydaluvchi, Uchuvchi; Avtomobil, Samolyot, Amfibiya (both). Sorting — by maximum speed.",
-   "Smartfon ilovalari: Bildirishnoma yuboruvchi, Fon rejimida ishlovchi; Telegram, Kalkulyator, Musiqa pleyeri.",
+   "Smartphone apps: Notification sender, Background worker; Telegram, Calculator, Music player.",
    "Bank: Hisob (balance), Kredit beruvchi; savings account, credit card, debit card. Sorting — by balance.",
    "University: O‘qituvchi, Tadqiqotchi; Assistent, Professor, Laborant. Sorting — by length of service.",
    "RPG: Sehrgar, Jangchi; Paladin (both), Mag, Ritsar. Sorting — by level.",
@@ -1514,7 +1514,7 @@ while True:
    "Online shop: Chegirmali, Yetkaziladigan; book, e-book, refrigerator. Sorting — by price.",
    "Zoo: Yuguruvchi, Suzuvchi, Uchuvchi; Pingvin, Burgut, Gepard. Sorting — by weight.",
    "Files: O‘qiluvchi, Yoziluvchi; text file, read-only PDF, log file. Sorting — by size.",
-   "Sport: Jamoaviy, Olimpiya sporti; Futbol, Shaxmat, Basketbol.",
+   "Sport: Team sport, Olympic sport; Football, Chess, Basketball.",
    "Shapes: Yuzali, Chiziladigan; Doira, Kvadrat, Uchburchak. Sorting — by area.",
    "Employees: Maosh oluvchi, Bonus oluvchi; Dasturchi, Menejer, Stajyor. Sorting — by salary."]
   </script></div>
@@ -1736,7 +1736,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

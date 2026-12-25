@@ -880,7 +880,7 @@ Xato: Ball 0..100 bo'lishi kerak</pre></div></div>
       if(b<0||b>100){ oyna('Warning','The score must be in 0..100',true); return; }
       if(z<=0){ oyna('Warning','The base amount must be positive',true); return; }
       var s=0; if(b>=71){ s=z; if(b>=86) s+=Math.floor(z*20/100); if(f) s+=Math.floor(z*10/100); }
-      w.querySelector('.a18-r').textContent = s===0?'Stipendiya tayinlanmaydi':'Stipendiya: '+s+' so\'m';
+      w.querySelector('.a18-r').textContent = s===0?'No scholarship is awarded':'Stipendiya: '+s+' so\'m';
     }
     w.querySelector('.a18-h').addEventListener('click',hisobla);
     w.querySelector('.a18-b').addEventListener('keydown',function(e){ if(e.key==='Enter') hisobla(); });
@@ -973,7 +973,7 @@ Xato: Ball 0..100 bo'lishi kerak</pre></div></div>
   <script>
   (function(){
     var w=document.getElementById('a18-q'); if(!w) return;
-    var K=[{k:'JLabel',m:'Name:'},{k:'JTextField',m:''},{k:'JLabel',m:'Telefon:'},{k:'JTextField',m:'+998'},{k:'JCheckBox',m:'Shartlarga roziman'},{k:'JButton',m:'Send'}];
+    var K=[{k:'JLabel',m:'Name:'},{k:'JTextField',m:''},{k:'JLabel',m:'Phone:'},{k:'JTextField',m:'+998'},{k:'JCheckBox',m:'I agree to the terms'},{k:'JButton',m:'Send'}];
     function q(s){ return '"'+String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'; }
     function chiz(){
       var lay=w.querySelector('.a18-lay').value, sar=w.querySelector('.a18-sar').value||'Window', pv=w.querySelector('.a18-pv');
@@ -991,7 +991,7 @@ Xato: Ball 0..100 bo'lishi kerak</pre></div></div>
         else if(c.k==='JTextField'){ satr.push('        JTextField '+nom+' = new JTextField('+(c.m?q(c.m)+', ':'')+'12);'); }
         else satr.push('        '+c.k+' '+nom+' = new '+c.k+'('+q(c.m)+');');
         satr.push('        panel.add('+nom+');');
-        if(c.k==='JButton') satr.push('        '+nom+'.addActionListener(e -> System.out.println('+q(c.m+' bosildi')+'));');
+        if(c.k==='JButton') satr.push('        '+nom+'.addActionListener(e -> System.out.println('+q(c.m+' pressed')+'));');
       });
       var L = lay==='grid'?'new GridLayout(0, 2, 6, 6)':lay==='flow'?'new FlowLayout()':null;
       var kod='import javax.swing.*;\nimport java.awt.*;\n\npublic class MeningOynam {\n    public static void main(String[] args) {\n        SwingUtilities.invokeLater(MeningOynam::yarat);\n    }\n\n    private static void yarat() {\n        JFrame oyna = new JFrame('+q(sar)+');\n        JPanel panel = new JPanel();\n'+
@@ -1055,7 +1055,7 @@ oyna.mainloop()
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Order of catch blocks","task":"<p><code>hisobla()</code> da catch bloklari almashtirildi: avval <code>catch (IllegalArgumentException ex)</code>, keyin <code>catch (NumberFormatException ex)</code>.</p>","predict":{"q":"What happens?","o":["Everything works as before","Compile error: the second catch is unreachable","Only a warning appears; it works","Error at runtime"],"a":1},"result":"<code>error: exception NumberFormatException has already been caught</code>","why":"NumberFormatException is a subclass of IllegalArgumentException; the first catch catches it too, so the second one never gets a turn — Java considers this an error.","more":"Rule: catch blocks are written from the more specific (subclass) type to the more general one."},
+  [{"t":"Order of catch blocks","task":"In <p><code>hisobla()</code> the catch blocks were swapped: first <code>catch (IllegalArgumentException ex)</code>, then <code>catch (NumberFormatException ex)</code>.</p>","predict":{"q":"What happens?","o":["Everything works as before","Compile error: the second catch is unreachable","Only a warning appears; it works","Error at runtime"],"a":1},"result":"<code>error: exception NumberFormatException has already been caught</code>","why":"NumberFormatException is a subclass of IllegalArgumentException; the first catch catches it too, so the second one never gets a turn — Java considers this an error.","more":"Rule: catch blocks are written from the more specific (subclass) type to the more general one."},
    {"t":"GridLayout filling order","task":"6 components were added to a <p><code>new GridLayout(3, 2)</code> panel: L1, M1, L2, M2, C, B.</p>","predict":{"q":"Which component is in cell 1 of row 2?","o":["L2","M1","C","B"],"a":0},"result":"<b>L2</b>","why":"GridLayout fills the cells row by row, left to right: (L1 M1) (L2 M2) (C B).","more":"So it is enough to add the “label + field” pairs one after another."},
    {"t":"pack() and setVisible()","task":"<p>Nothing was written in place of <code>oyna.pack()</code> in the constructor, and no size was set either.</p>","predict":{"q":"What will the window look like?","o":["Normal","Very small (almost only the title bar)","To the whole screen","Not visible at all"],"a":1},"result":"A tiny “strip” window","why":"A JFrame’s initial size is 0×0; the size is set with <code>pack()</code> or <code>setSize()</code>.","more":"<code>pack()</code> computes the preferred size of the components — often the best choice."},
    {"t":"DefaultListModel","task":"<p>In the tasks app, <code>royxat.repaint()</code> was not called after <code>model.addElement(t)</code>.</p>","predict":{"q":"Will the new task appear in the list?","o":["No, repaint is required","Yes, the model notifies the JList itself","Only when the window is resized","Only when Enter is pressed"],"a":1},"result":"Yes, it appears immediately.","why":"DefaultListModel is the Subject, JList is its listener (ListDataListener). Observer works automatically.","more":"If you kept your data in a plain ArrayList, you would have to handle this yourself."}]
@@ -1080,7 +1080,7 @@ for _ in range(int(input())):
     except ValueError as e:
         print("Xato:", e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n92 700000 ha\n75 700000 yo‘q\n60 700000 ha\n105 700000 yo‘q","out":"Stipendiya: 910000 so‘m\nStipendiya: 700000 so‘m\nStipendiya tayinlanmaydi\nXato: Ball 0..100 bo‘lishi kerak"},{"in":"4\n86 500000 yo‘q\n71 500000 ha\n80 0 ha\n85 333333 ha","out":"Stipendiya: 600000 so‘m\nStipendiya: 550000 so‘m\nXato: Bazaviy summa musbat bo‘lishi kerak\nStipendiya: 366666 so‘m","nom":"chegaralar 86 va 71, butun bo‘lish"},{"in":"2\n70 600000 ha\n-1 600000 ha","out":"Stipendiya tayinlanmaydi\nXato: Ball 0..100 bo‘lishi kerak"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n92 700000 ha\n75 700000 yo‘q\n60 700000 ha\n105 700000 yo‘q","out":"Stipendiya: 910000 so‘m\nStipendiya: 700000 so‘m\nStipendiya tayinlanmaydi\nXato: Ball 0..100 bo‘lishi kerak"},{"in":"4\n86 500000 yo‘q\n71 500000 ha\n80 0 ha\n85 333333 ha","out":"Stipendiya: 600000 so‘m\nStipendiya: 550000 so‘m\nXato: Bazaviy summa musbat bo‘lishi kerak\nStipendiya: 366666 so‘m","nom":"limits 86 and 71, integer division"},{"in":"2\n70 600000 ha\n-1 600000 ha","out":"Stipendiya tayinlanmaydi\nXato: Ball 0..100 bo‘lishi kerak"}]</script>
   <script type="text/plain" class="yechim">
 def hisobla(ball, bazaviy, faol):
     if not 0 <= ball <= 100:
@@ -1117,7 +1117,7 @@ for i in range(1, int(input()) + 1):
     x = tekshir(*input().split())
     print(f"Forma {i}: " + ("to‘g‘ri" if not x else "; ".join(x)))
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nAziz 19 +998901234567 parol123\nA 15 998901234567 qisqa\nMalika yigirma +99890123456 uzunparolbezraqam","out":"Forma 1: to‘g‘ri\nForma 2: Ism kamida 2 harf bo‘lsin; Yosh 16..60 oralig‘ida bo‘lsin; Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin; Parol kamida 8 belgi va 1 raqam\nForma 3: Yosh 16..60 oralig‘ida bo‘lsin; Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin; Parol kamida 8 belgi va 1 raqam"},{"in":"2\nOlim2 60 +998712345678 12345678\nZuhra 16 +99871234567a abcdefg1","out":"Forma 1: Ism kamida 2 harf bo‘lsin\nForma 2: Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin","nom":"chegaralar va harf aralash telefon"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nAziz 19 +998901234567 parol123\nA 15 998901234567 qisqa\nMalika yigirma +99890123456 uzunparolbezraqam","out":"Forma 1: to‘g‘ri\nForma 2: Ism kamida 2 harf bo‘lsin; Yosh 16..60 oralig‘ida bo‘lsin; Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin; Parol kamida 8 belgi va 1 raqam\nForma 3: Yosh 16..60 oralig‘ida bo‘lsin; Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin; Parol kamida 8 belgi va 1 raqam"},{"in":"2\nOlim2 60 +998712345678 12345678\nZuhra 16 +99871234567a abcdefg1","out":"Forma 1: Ism kamida 2 harf bo‘lsin\nForma 2: Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin","nom":"limits and a phone number with letters mixed in"}]</script>
   <script type="text/plain" class="yechim">
 def tekshir(ism, yosh, tel, parol):
     xatolar = []
@@ -1156,7 +1156,7 @@ for t in input().split():
     natija.append(k.ekran)
 print(" ".join(natija))
   </script>
-  <script type="application/json" class="testlar">[{"in":"2 * 3 + 4 =","out":"2 2 3 6 4 10","nom":"zanjirli amal"},{"in":"1 2 + 3 =","out":"1 12 12 3 15"},{"in":"9 / 0 = 5","out":"9 9 0 Xato 5","nom":"nolga bo‘lish"},{"in":"7 C 8 - 1 0 =","out":"7 0 8 8 1 10 -2","nom":"C va manfiy natija"},{"in":"0 0 7 / 2 =","out":"0 0 7 7 2 3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2 * 3 + 4 =","out":"2 2 3 6 4 10","nom":"chained operation"},{"in":"1 2 + 3 =","out":"1 12 12 3 15"},{"in":"9 / 0 = 5","out":"9 9 0 Xato 5","nom":"division by zero"},{"in":"7 C 8 - 1 0 =","out":"7 0 8 8 1 10 -2","nom":"C and a negative result"},{"in":"0 0 7 / 2 =","out":"0 0 7 7 2 3"}]</script>
   <script type="text/plain" class="yechim">
 class Kalkulyator:
     def __init__(self):
@@ -1245,7 +1245,7 @@ for _ in range(int(input())):
     except IndexError as e:
         print("Xato:", e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nadd Java o‘rnatish\nadd Lab hisobot\ndone 1\ndel 3","out":"[ ] 1. Java o‘rnatish\nQoldi: 1\n[ ] 1. Java o‘rnatish\n[ ] 2. Lab hisobot\nQoldi: 2\n[x] 1. Java o‘rnatish\n[ ] 2. Lab hisobot\nQoldi: 1\nXato: Bunday vazifa yo‘q"},{"in":"3\nadd A\ndel 1\ndone 1","out":"[ ] 1. A\nQoldi: 1\n(bo‘sh)\nQoldi: 0\nXato: Bunday vazifa yo‘q"},{"in":"1\ndone 0","out":"Xato: Bunday vazifa yo‘q","nom":"0 raqam ham noto‘g‘ri"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nadd Java o‘rnatish\nadd Lab hisobot\ndone 1\ndel 3","out":"[ ] 1. Java o‘rnatish\nQoldi: 1\n[ ] 1. Java o‘rnatish\n[ ] 2. Lab hisobot\nQoldi: 2\n[x] 1. Java o‘rnatish\n[ ] 2. Lab hisobot\nQoldi: 1\nXato: Bunday vazifa yo‘q"},{"in":"3\nadd A\ndel 1\ndone 1","out":"[ ] 1. A\nQoldi: 1\n(bo‘sh)\nQoldi: 0\nXato: Bunday vazifa yo‘q"},{"in":"1\ndone 0","out":"Xato: Bunday vazifa yo‘q","nom":"the number 0 is also invalid"}]</script>
   <script type="text/plain" class="yechim">
 class ToDoModel:
     def __init__(self):
@@ -1312,7 +1312,7 @@ for _ in range(int(input())):
     birlik, qiymat = input().split()
     (h.set_c if birlik == "C" else h.set_f)(float(qiymat))
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nC 100\nF 32\nC -40\nF -40","out":"100.0°C = 212.0°F\n0.0°C = 32.0°F\n-40.0°C = -40.0°F","nom":"-40 da o‘zgarish yo‘q"},{"in":"3\nF 98.6\nC 37\nC 0","out":"37.0°C = 98.6°F\n0.0°C = 32.0°F","nom":"98.6°F = 37°C (qayta yuborilmaydi)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nC 100\nF 32\nC -40\nF -40","out":"100.0°C = 212.0°F\n0.0°C = 32.0°F\n-40.0°C = -40.0°F","nom":"no change at -40"},{"in":"3\nF 98.6\nC 37\nC 0","out":"37.0°C = 98.6°F\n0.0°C = 32.0°F","nom":"98.6°F = 37°C (not sent again)"}]</script>
   <script type="text/plain" class="yechim">
 class Harorat:
     def __init__(self):
@@ -1364,7 +1364,7 @@ for _ in range(int(input())):
     elif q[0] == "redo": m.redo()
     print(f"'{m.matn}'")
   </script>
-  <script type="application/json" class="testlar">[{"in":"8\nyoz Salom\nyoz _dunyo\nundo\nredo\nochir 3\nundo\nundo\nredo","out":"'Salom'\n'Salom_dunyo'\n'Salom'\n'Salom_dunyo'\n'Salom_du'\n'Salom_dunyo'\n'Salom'\n'Salom_dunyo'"},{"in":"5\nundo\nyoz a\nredo\nundo\nyoz b","out":"''\n'a'\n'a'\n''\n'b'","nom":"bo‘sh tarix"},{"in":"5\nyoz abc\nundo\nyoz x\nredo\nundo","out":"'abc'\n''\n'x'\n'x'\n''","nom":"yangi o‘zgarish redo’ni tozalaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8\nyoz Salom\nyoz _dunyo\nundo\nredo\nochir 3\nundo\nundo\nredo","out":"'Salom'\n'Salom_dunyo'\n'Salom'\n'Salom_dunyo'\n'Salom_du'\n'Salom_dunyo'\n'Salom'\n'Salom_dunyo'"},{"in":"5\nundo\nyoz a\nredo\nundo\nyoz b","out":"''\n'a'\n'a'\n''\n'b'","nom":"empty history"},{"in":"5\nyoz abc\nundo\nyoz x\nredo\nundo","out":"'abc'\n''\n'x'\n'x'\n''","nom":"a new change clears redo"}]</script>
   <script type="text/plain" class="yechim">
 class Muharrir:
     def __init__(self):
@@ -1439,7 +1439,7 @@ for k in input().split():
     print(o.yur(int(k)))
 print(o.taxta())
     </script>
-    <script type="application/json" class="testlar">[{"in":"1 4 2 5 3 9","out":"X yurdi\nO yurdi\nX yurdi\nO yurdi\nX g‘olib!\nO‘yin tugagan\nX|X|X\nO|O|.\n.|.|.","nom":"X yuqori qatorda yutadi"},{"in":"5 5 0 10 1","out":"X yurdi\nBand katak\nNoto‘g‘ri katak\nNoto‘g‘ri katak\nO yurdi\nO|.|.\n.|X|.\n.|.|.","nom":"band va noto‘g‘ri kataklar"},{"in":"1 2 3 5 4 6 8 7 9","out":"X yurdi\nO yurdi\nX yurdi\nO yurdi\nX yurdi\nO yurdi\nX yurdi\nO yurdi\nDurang!\nX|O|X\nX|O|O\nO|X|X","nom":"durang"},{"in":"3 1 5 2 7","out":"X yurdi\nO yurdi\nX yurdi\nO yurdi\nX g‘olib!\nO|O|X\n.|X|.\nX|.|.","nom":"diagonal"}]</script>
+    <script type="application/json" class="testlar">[{"in":"1 4 2 5 3 9","out":"X yurdi\nO yurdi\nX yurdi\nO yurdi\nX g‘olib!\nO‘yin tugagan\nX|X|X\nO|O|.\n.|.|.","nom":"X wins in the top row"},{"in":"5 5 0 10 1","out":"X yurdi\nBand katak\nNoto‘g‘ri katak\nNoto‘g‘ri katak\nO yurdi\nO|.|.\n.|X|.\n.|.|.","nom":"occupied and invalid cells"},{"in":"1 2 3 5 4 6 8 7 9","out":"X yurdi\nO yurdi\nX yurdi\nO yurdi\nX yurdi\nO yurdi\nX yurdi\nO yurdi\nDurang!\nX|O|X\nX|O|O\nO|X|X","nom":"tie"},{"in":"3 1 5 2 7","out":"X yurdi\nO yurdi\nX yurdi\nO yurdi\nX g‘olib!\nO|O|X\n.|X|.\nX|.|.","nom":"diagonal"}]</script>
     <script type="text/plain" class="yechim">
 class XO:
     QATORLAR = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
@@ -1528,10 +1528,10 @@ oyna.mainloop()
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Where should the calculation logic be in a Swing app?","o":["In a separate model class","Inside actionPerformed","main() ichida","In the constructor of a class that extends JFrame"],"a":0,"e":"The model is written and tested without a window; the listener only calls it."},
+  [{"q":"Where should the calculation logic be in a Swing app?","o":["In a separate model class","Inside actionPerformed","Inside main()","In the constructor of a class that extends JFrame"],"a":0,"e":"The model is written and tested without a window; the listener only calls it."},
    {"q":"What does <code>new GridLayout(0, 2)</code> mean?","o":["2 columns, the number of rows is automatic","0 rows — an error","2 rows, columns automatic","A single cell"],"a":0,"e":"0 means “as many as needed”."},
    {"q":"Which exception is thrown when “abc” from a text field is passed to <code>Integer.parseInt</code>?","o":["NumberFormatException","NullPointerException","ArithmeticException","ClassCastException"],"a":0,"e":"Catch it and inform the user with JOptionPane."},
-   {"q":"What is used so that a JList updates itself when an element is added?","o":["DefaultListModel","ArrayList","String[] massiv","JTextArea"],"a":0,"e":"DefaultListModel — an observable model (Observer)."},
+   {"q":"What is used so that a JList updates itself when an element is added?","o":["DefaultListModel","ArrayList","String[] array","JTextArea"],"a":0,"e":"DefaultListModel — an observable model (Observer)."},
    {"q":"How to correctly bind a function to a button in tkinter?","o":["<code>Button(oyna, text=\"OK\", command=bosildi)</code>","<code>Button(oyna, text=\"OK\", command=bosildi())</code>","<code>Button(oyna, bosildi)</code>","<code>Button.onclick = bosildi</code>"],"a":0,"e":"Without parentheses — the function itself is passed and called on click."}]
   </script></div>
 </section>
@@ -1774,7 +1774,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

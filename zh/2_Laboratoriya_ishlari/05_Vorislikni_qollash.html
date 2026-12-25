@@ -675,8 +675,8 @@ code{color:var(--accent)}
    {"t":"protected","d":"子类（以及同一个包）可见的成员。Python 中的 <code>_nom</code> 约定与之相近。"},
    {"t":"final 类 / 方法","d":"<code>final class</code> —— 不能被继承（例如 String）。<code>final</code> 方法不能被重写。"},
    {"t":"构造方法链","d":"new Magistrant(...) → Talaba(...) → Shaxs(...) → Object()：构造函数体按从上到下的顺序执行。"},
-   {"t":"Mixin (Python)","d":"为其他类添加某一项能力的小类，通过多重继承接入。在 Java 中由带默认方法的接口代替。"},
-   {"t":"Kompozitsiya","d":"“has-a”：对象在字段中保存另一个对象，并把工作委托给它。在不适合用继承时使用。"}
+   {"t":"混入类（Mixin，Python）","d":"为其他类添加某一项能力的小类，通过多重继承接入。在 Java 中由带默认方法的接口代替。"},
+   {"t":"组合","d":"“has-a”：对象在字段中保存另一个对象，并把工作委托给它。在不适合用继承时使用。"}
   ]
   </script></div>
 </section>
@@ -723,7 +723,7 @@ code{color:var(--accent)}
   [{"s":"在 Java 中，如果子类构造函数没有调用父类构造函数，编译器会自动添加 <code>super()</code>。","a":true,"e":"会添加无参的 super() —— 如果父类没有这样的构造函数，就会报错。"},
    {"s":"在 Python 中，如果子类编写了 <code>__init__</code>，父类的 <code>__init__</code> 会被自动调用。","a":false,"e":"不会！必须自己调用 super().__init__(...)。"},
    {"s":"子类可以按名称直接访问父类的 <code>private</code> 字段。","a":false,"e":"private 只在本类中可见；子类需要 protected 或 getter。"},
-   {"s":"不能继承 <code>String</code> 类。","a":true,"e":"java.lang.String — final sinf."}]
+   {"s":"不能继承 <code>String</code> 类。","a":true,"e":"java.lang.String 是 final 类。"}]
   </script></div>
 </section>
 
@@ -944,7 +944,7 @@ print(m.stipendiya())
         var c=z[j];
         if(c==='Object'){ q.push({t:'pop',c:c,m:'Object() 执行完毕 —— 控制权回到 Shaxs 构造函数。'}); continue; }
         q.push({t:'body',c:c,o:CHIQ[k][c],m:c+' 的函数体正在执行：设置字段并输出信息。'});
-        q.push({t:'pop',c:c,m:c+' 构造函数执行完毕'+(j>0?' ——控制权 '+z[j-1]+' ga qaytdi.':' —— new 返回对象引用。完成！')});
+        q.push({t:'pop',c:c,m:c+' 构造函数执行完毕'+(j>0?' ——控制权 '+z[j-1]+' ——控制权返回到此处。':' —— new 返回对象引用。完成！')});
       }
       return q;
     }
@@ -976,10 +976,10 @@ print(m.stipendiya())
 
   <h3>试验题：编译器会怎么说？</h3>
   <div class="w-trials" data-title="Java：能编译通过吗？"><script type="application/json">
-  [{"t":"继承 final 类","task":"<pre class=\"code\">final class Admin { }\nclass SuperAdmin extends Admin { }</pre>","predict":{"q":"Natija?","o":["编译错误","Muvaffaqiyatli kompilyatsiya","运行时出错","注意"],"a":0},"result":"<b>error: cannot inherit from final Admin</b>","why":"final 类是继承层次中的“末端” —— 不能再被继承。","more":"在 Java 中，String、Integer、Math 都是 final 类。这保证了安全性和不可变性。"},
-   {"t":"重写 final 方法","task":"<pre class=\"code\">class Shaxs {\n  final String id() { return \"S-1\"; }\n}\nclass Talaba extends Shaxs {\n  @Override String id() { return \"T-1\"; }\n}</pre>","predict":{"q":"Natija?","o":["编译错误","返回 T-1","返回 S-1","运行时出错"],"a":0},"result":"<b>error: id() in Talaba cannot override id() in Shaxs</b><br><code>overridden method is final</code>","why":"子类无法修改 final 方法 —— 父类作者已将它“封死”。","more":"例如，把安全检查方法声明为 final，使子类无法绕过它。"},
-   {"t":"父类的 private 字段","task":"<pre class=\"code\">class Shaxs {\n  private String pasport = \"AB1234567\";\n}\nclass Talaba extends Shaxs {\n  void chop() { System.out.println(pasport); }\n}</pre>","predict":{"q":"Natija?","o":["编译错误","AB1234567","null","运行时出错"],"a":0},"result":"<b>error: pasport has private access in Shaxs</b>","why":"对象内部确实有这个字段，但因为它是 private，子类看不到。","more":"解决办法：在 Shaxs 中使用 protected 字段或 public getter。"},
-   {"t":"缺失的构造函数","task":"<pre class=\"code\">class Shaxs {\n  Shaxs(String ism) { }\n}\nclass Talaba extends Shaxs {\n  Talaba() { System.out.println(\"Talaba\"); }\n}</pre>","predict":{"q":"Natija?","o":["编译错误","输出 “Talaba”","运行时出现 NullPointerException","自动以 null 调用 Shaxs"],"a":0},"result":"<b>error: constructor Shaxs in class Shaxs cannot be applied to given types;</b>","why":"编译器在 Talaba() 中添加了隐式 super()，但 Shaxs 没有无参构造函数。","more":"Tuzatish: <code>Talaba() { super(\"Noma’lum\"); … }</code>."}]
+  [{"t":"继承 final 类","task":"<pre class=\"code\">final class Admin { }\nclass SuperAdmin extends Admin { }</pre>","predict":{"q":"结果是什么？","o":["编译错误","编译成功","运行时出错","注意"],"a":0},"result":"<b>error: cannot inherit from final Admin</b>","why":"final 类是继承层次中的“末端” —— 不能再被继承。","more":"在 Java 中，String、Integer、Math 都是 final 类。这保证了安全性和不可变性。"},
+   {"t":"重写 final 方法","task":"<pre class=\"code\">class Shaxs {\n  final String id() { return \"S-1\"; }\n}\nclass Talaba extends Shaxs {\n  @Override String id() { return \"T-1\"; }\n}</pre>","predict":{"q":"结果是什么？","o":["编译错误","返回 T-1","返回 S-1","运行时出错"],"a":0},"result":"<b>error: id() in Talaba cannot override id() in Shaxs</b><br><code>overridden method is final</code>","why":"子类无法修改 final 方法 —— 父类作者已将它“封死”。","more":"例如，把安全检查方法声明为 final，使子类无法绕过它。"},
+   {"t":"父类的 private 字段","task":"<pre class=\"code\">class Shaxs {\n  private String pasport = \"AB1234567\";\n}\nclass Talaba extends Shaxs {\n  void chop() { System.out.println(pasport); }\n}</pre>","predict":{"q":"结果是什么？","o":["编译错误","AB1234567","null","运行时出错"],"a":0},"result":"<b>error: pasport has private access in Shaxs</b>","why":"对象内部确实有这个字段，但因为它是 private，子类看不到。","more":"解决办法：在 Shaxs 中使用 protected 字段或 public getter。"},
+   {"t":"缺失的构造函数","task":"<pre class=\"code\">class Shaxs {\n  Shaxs(String ism) { }\n}\nclass Talaba extends Shaxs {\n  Talaba() { System.out.println(\"Talaba\"); }\n}</pre>","predict":{"q":"结果是什么？","o":["编译错误","输出 “Talaba”","运行时出现 NullPointerException","自动以 null 调用 Shaxs"],"a":0},"result":"<b>error: constructor Shaxs in class Shaxs cannot be applied to given types;</b>","why":"编译器在 Talaba() 中添加了隐式 super()，但 Shaxs 没有无参构造函数。","more":"修正方法：<code>Talaba() { super(\"Noma’lum\"); … }</code>。"}]
   </script></div>
 </section>
 
@@ -1156,7 +1156,7 @@ for _ in range(int(input())):
     except ValueError as e:
         print("Xato:", e, h.balans)
   </script>
-  <script type="application/json" class="testlar">[{"in": "1000000 12\n4\nyech 300000\nyech 400000\nfoiz 0\nyech 2000000", "out": "OK 700000\nXato: Limitdan oshdi 700000\nOK 784000\nXato: Limitdan oshdi 784000"}, {"in": "100 10\n3\nyech 50\nyech 26\nyech 25", "out": "OK 50\nXato: Limitdan oshdi 50\nOK 25", "nom": "chegara: aynan yarmi"}]</script>
+  <script type="application/json" class="testlar">[{"in": "1000000 12\n4\nyech 300000\nyech 400000\nfoiz 0\nyech 2000000", "out": "OK 700000\nXato: Limitdan oshdi 700000\nOK 784000\nXato: Limitdan oshdi 784000"}, {"in": "100 10\n3\nyech 50\nyech 26\nyech 25", "out": "OK 50\nXato: Limitdan oshdi 50\nOK 25", "nom": "临界值：恰好一半"}]</script>
   <script type="text/plain" class="yechim">
 class Hisob:
     def __init__(self, balans):
@@ -1476,7 +1476,7 @@ for _ in range(int(input())):
         print(f"{b} yiqildi!")
 print(" | ".join(str(q) for q in jamoa))
     </script>
-    <script type="application/json" class="testlar">[{"in": "6\nAlpomish Barchinoy\nBarchinoy Alpomish\nBarchinoy Alpomish\nTabib Alpomish\nBarchinoy Alpomish\nAlpomish Barchinoy", "out": "Alpomish qilich: Barchinoy -20\nBarchinoy olov: Alpomish -35\nBarchinoy olov: Alpomish -35\nTabib davoladi: Alpomish +15\nBarchinoy oddiy zarba: Alpomish -5\nAlpomish qilich: Barchinoy -20\nAlpomish(40/100) | Barchinoy(30/70) | Tabib(50/50)", "nom": "mana tugaydi, Tabib davolaydi"}, {"in": "9\nTabib Alpomish\nBarchinoy Alpomish\nBarchinoy Alpomish\nBarchinoy Alpomish\nTabib Alpomish\nAlpomish Tabib\nAlpomish Tabib\nAlpomish Tabib\nTabib Alpomish", "out": "Tabib davoladi: Alpomish +0\nBarchinoy olov: Alpomish -35\nBarchinoy olov: Alpomish -35\nBarchinoy oddiy zarba: Alpomish -5\nTabib davoladi: Alpomish +15\nAlpomish qilich: Tabib -20\nAlpomish qilich: Tabib -20\nAlpomish qilich: Tabib -20\nTabib yiqildi!\nTabib yiqilgan, yura olmaydi\nAlpomish(40/100) | Barchinoy(70/70) | Tabib(0/50)", "nom": "max_hp chegarasi va yiqilish"}]</script>
+    <script type="application/json" class="testlar">[{"in": "6\nAlpomish Barchinoy\nBarchinoy Alpomish\nBarchinoy Alpomish\nTabib Alpomish\nBarchinoy Alpomish\nAlpomish Barchinoy", "out": "Alpomish qilich: Barchinoy -20\nBarchinoy olov: Alpomish -35\nBarchinoy olov: Alpomish -35\nTabib davoladi: Alpomish +15\nBarchinoy oddiy zarba: Alpomish -5\nAlpomish qilich: Barchinoy -20\nAlpomish(40/100) | Barchinoy(30/70) | Tabib(50/50)", "nom": "法力耗尽，Tabib 进行治疗"}, {"in": "9\nTabib Alpomish\nBarchinoy Alpomish\nBarchinoy Alpomish\nBarchinoy Alpomish\nTabib Alpomish\nAlpomish Tabib\nAlpomish Tabib\nAlpomish Tabib\nTabib Alpomish", "out": "Tabib davoladi: Alpomish +0\nBarchinoy olov: Alpomish -35\nBarchinoy olov: Alpomish -35\nBarchinoy oddiy zarba: Alpomish -5\nTabib davoladi: Alpomish +15\nAlpomish qilich: Tabib -20\nAlpomish qilich: Tabib -20\nAlpomish qilich: Tabib -20\nTabib yiqildi!\nTabib yiqilgan, yura olmaydi\nAlpomish(40/100) | Barchinoy(70/70) | Tabib(0/50)", "nom": "max_hp 上限与倒地"}]</script>
     <script type="text/plain" class="yechim">
 class Qahramon:
     def __init__(self, ism, hp):
@@ -1553,9 +1553,9 @@ print(" | ".join(str(q) for q in jamoa))
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"Shaxs ← Talaba ← Magistrant。执行 <code>new Magistrant(...)</code> 时，哪个构造函数的函数体最先执行完？","o":["Shaxs","Magistrant","Talaba","全部同时"],"a":0,"e":"调用自下而上进行，而函数体自上而下执行。"},
    {"q":"如果 Kvadrat(a) 继承自 Tortburchak，哪种构造函数最正确？","o":["super().__init__(a, a)","self.a = a; self.b = a（不调用 super）","Tortburchak(a, a)","super().__init__(a)"],"a":0,"e":"字段由父类构造函数自己设置；子类只需传入正确的参数。"},
-   {"q":"<code>class Navbat(list)</code> 的主要缺点是什么？","o":["会继承破坏队列规则的 list 方法（sort、insert……）","无法运行","运行缓慢","len() ishlamaydi"],"a":0,"e":"队列并不是列表，而是包含一个列表（has-a）。"},
+   {"q":"<code>class Navbat(list)</code> 的主要缺点是什么？","o":["会继承破坏队列规则的 list 方法（sort、insert……）","无法运行","运行缓慢","len() 无法使用"],"a":0,"e":"队列并不是列表，而是包含一个列表（has-a）。"},
    {"q":"关于 Java 中的 <code>final</code> 方法，哪种说法正确？","o":["子类无法重写它","它无法被调用","它会自动变成 static","只能写在 final 类中"],"a":0,"e":"错误信息为：overridden method is final。"},
-   {"q":"Java 中与 Python mixin 最接近的是什么？","o":["带默认方法的接口","abstrakt sinf","final sinf","内部（inner）类"],"a":0,"e":"在 Java 中一个类只能继承一个父类，额外能力通过接口提供。"}]
+   {"q":"Java 中与 Python mixin 最接近的是什么？","o":["带默认方法的接口","抽象类","final 类","内部（inner）类"],"a":0,"e":"在 Java 中一个类只能继承一个父类，额外能力通过接口提供。"}]
   </script></div>
 </section>
 
@@ -1577,7 +1577,7 @@ print(" | ".join(str(q) for q in jamoa))
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“自主学习 Java 面向对象语法”</b>（4 学时）。用 <b>Java</b> 编写你所分到题目的层次结构，并解释其中的语法元素：<code>extends</code>、<code>super(...)</code>、<code>super.metod()</code>、<code>@Override</code>、<code>protected</code>、<code>final</code>。要求：至少 3 层、至少 4 个类；每个构造器都输出一条消息（以便看到调用链）；至少一个 final 方法和一处组合；在 <code>main</code> 中通过父类类型数组实现多态输出。请附上控制台输出和 UML 图。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["图书馆：Nashr → Kitob → Darslik；Nashr → Jurnal。组合：Kitob has-a Muallif。","Bank: Hisob → JamgarmaHisob → BolalarHisobi; Hisob → KreditHisob. Kompozitsiya: Hisob has-a Mijoz.","Transport: Transport → Avtobus → ElektrAvtobus; Transport → Taksi. Kompozitsiya: Transport has-a Haydovchi.","Kasalxona: Xodim → Shifokor → Jarroh; Xodim → Hamshira. Kompozitsiya: Shifokor has-a Kabinet.","商店：Mahsulot → Elektronika → Smartfon；Mahsulot → OziqOvqat。组合：Mahsulot has-a Ishlab chiqaruvchi。","游戏：Maxluq → Ajdarho → OlovAjdarho；Maxluq → Goblin。组合：Maxluq has-a Inventar。","Universitet: Shaxs → Xodim → Dekan; Shaxs → Talaba. Kompozitsiya: Dekan has-a Fakultet.","Sport: Sportchi → Futbolchi → Darvozabon; Sportchi → Tennischi. Kompozitsiya: Futbolchi has-a Jamoa.","房地产：Mulk → Uy → Kottej；Mulk → Ofis。组合：Mulk has-a Manzil。","Media: Fayl → Video → Film; Fayl → Audio. Kompozitsiya: Film has-a Subtitr.","Aviatsiya: Uchuvchi apparat → Samolyot → YolovchiSamolyoti; Uchuvchi apparat → Dron. Kompozitsiya: Samolyot has-a Dvigatel.","餐厅：Taom → IssiqTaom → Osh；Taom → Ichimlik。组合：Taom has-a Retsept。"]
+  ["图书馆：Nashr → Kitob → Darslik；Nashr → Jurnal。组合：Kitob has-a Muallif。","银行：Hisob → JamgarmaHisob → BolalarHisobi；Hisob → KreditHisob。组合：Hisob has-a Mijoz。","交通运输：Transport → Avtobus → ElektrAvtobus；Transport → Taksi。组合：Transport has-a Haydovchi。","医院：Xodim → Shifokor → Jarroh；Xodim → Hamshira。组合：Shifokor has-a Kabinet。","商店：Mahsulot → Elektronika → Smartfon；Mahsulot → OziqOvqat。组合：Mahsulot has-a Ishlab chiqaruvchi。","游戏：Maxluq → Ajdarho → OlovAjdarho；Maxluq → Goblin。组合：Maxluq has-a Inventar。","大学：Shaxs → Xodim → Dekan；Shaxs → Talaba。组合：Dekan has-a Fakultet。","体育：Sportchi → Futbolchi → Darvozabon；Sportchi → Tennischi。组合：Futbolchi has-a Jamoa。","房地产：Mulk → Uy → Kottej；Mulk → Ofis。组合：Mulk has-a Manzil。","媒体：Fayl → Video → Film；Fayl → Audio。组合：Film has-a Subtitr。","航空：飞行器 → Samolyot → YolovchiSamolyoti；飞行器 → Dron。组合：Samolyot has-a Dvigatel。","餐厅：Taom → IssiqTaom → Osh；Taom → Ichimlik。组合：Taom has-a Retsept。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1797,7 +1797,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

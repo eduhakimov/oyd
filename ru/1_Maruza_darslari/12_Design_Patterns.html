@@ -676,9 +676,9 @@ code{color:var(--accent)}
    {"t":"Структурные паттерны (structural)","d":"Собирают классы и объекты в более крупные структуры: Adapter, Decorator, Facade, Proxy и другие."},
    {"t":"Поведенческие паттерны (behavioral)","d":"Взаимодействие объектов и распределение обязанностей: Observer, Strategy, Command, Iterator и другие."},
    {"t":"Singleton","d":"Гарантирует, что у класса только один экземпляр, и даёт глобальную точку доступа к нему."},
-   {"t":"Factory (fabrika)","d":"Поручает создание объекта отдельному методу или классу: клиент не знает, какой конкретный класс создаётся."},
-   {"t":"Observer (kuzatuvchi)","d":"Когда меняется состояние одного объекта (субъекта), все подписанные на него объекты уведомляются автоматически."},
-   {"t":"Strategy (strategiya)","d":"Выносит семейство алгоритмов в отдельные классы и позволяет менять их во время выполнения."},
+   {"t":"Фабрика (Factory)","d":"Поручает создание объекта отдельному методу или классу: клиент не знает, какой конкретный класс создаётся."},
+   {"t":"Наблюдатель (Observer)","d":"Когда меняется состояние одного объекта (субъекта), все подписанные на него объекты уведомляются автоматически."},
+   {"t":"Стратегия (Strategy)","d":"Выносит семейство алгоритмов в отдельные классы и позволяет менять их во время выполнения."},
    {"t":"Антипаттерн (anti-pattern)","d":"Часто применяемое «решение», которое в итоге вредит: божественный класс, злоупотребление Singleton как глобальной переменной."}
   ]
   </script></div>
@@ -853,8 +853,8 @@ except ValueError as e:
   <p><b>Проблема:</b> при изменении статуса заказа нужно отправить SMS клиенту, сообщение на склад и запись в аналитику. Если класс <code>Buyurtma</code> вызывает всех сам, нарушаются SRP и OCP: чтобы добавить нового «слушателя», каждый раз приходится править <code>Buyurtma</code>. <b>Идея:</b> субъект (канал) хранит только <b>список подписчиков</b> и при событии вызывает у всех общий метод. Кто именно подписан, субъект не знает.</p>
   <div class="table-wrap"><div class="cap">Таблица 12.2. Участники Observer</div>
   <table><thead><tr><th>Роль</th><th>Назначение</th><th>В нашем примере</th></tr></thead><tbody>
-    <tr><td>Subject (субъект, наблюдаемый)</td><td>Список подписчиков; <code>obunaBol</code>, <code>obunaniBekorQil</code>, <code>xabarBer</code></td><td><code>Kanal</code></td></tr>
-    <tr><td>Интерфейс Observer (наблюдатель)</td><td>Общий метод <code>yangilan(...)</code></td><td><code>Obunachi</code></td></tr>
+    <tr><td>Subject (субъект, наблюдаемый)</td><td>Список подписчиков; <code>obunaBol</code>, <code>obunaniBekorQil</code>, <code>xabarBer</code></td><td><code>Канал</code></td></tr>
+    <tr><td>Интерфейс Observer (наблюдатель)</td><td>Общий метод <code>yangilan(...)</code></td><td><code>Подписчик</code></td></tr>
     <tr><td>Конкретные наблюдатели</td><td>Отвечают на сообщение каждый по-своему</td><td><code>TelegramObunachi</code>, <code>EmailObunachi</code></td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">Main.java</span><span class="tk">import</span> java.util.<span class="tb">ArrayList</span>;
@@ -1026,7 +1026,7 @@ print(nav.yol(6))
     </div>
     <div class="pl-p" data-p="o">
       <p style="margin:0">Канал <b>@oyd_yangiliklar</b>. Добавьте подписчика, опубликуйте пост, затем отпишите кого-нибудь.</p>
-      <div class="pl-row"><input type="text" class="pl-oname" placeholder="Имя или адрес" aria-label="Подписчик"><select class="pl-otype" aria-label="Вид"><option>Telegram</option><option>Email</option><option>SMS</option></select><button class="btn sm pl-oadd" type="button">:ik-plus: subscribed (подписка)</button></div>
+      <div class="pl-row"><input type="text" class="pl-oname" placeholder="Имя или адрес" aria-label="Подписчик"><select class="pl-otype" aria-label="Вид"><option>Telegram</option><option>Email</option><option>SMS</option></select><button class="btn sm pl-oadd" type="button">:ik-plus: obunaBol()</button></div>
       <div class="pl-obj pl-osubs"></div>
       <div class="pl-row"><input type="text" class="pl-opost" value="Ertaga 12-dars: Design Patterns" aria-label="Текст поста" style="flex:1;min-width:200px"><button class="btn sm primary pl-ogo" type="button">:ik-yuborish: joyla()</button></div>
       <div class="pl-log pl-olog"></div>
@@ -1052,7 +1052,7 @@ print(nav.yol(6))
     var objs=[],vars=[],inst=null,rang=['#FBBF24','#60A5FA','#34D399','#A78BFA','#FB7185','#F472B6','#22D3EE'];
     function hex(){return Math.floor(Math.random()*0xfffffff).toString(16);}
     function sdraw(){
-      q('.pl-scount').textContent='Xotirada: '+objs.length+' шт. объектов Sozlamalar';
+      q('.pl-scount').textContent='В памяти: '+objs.length+' шт. объектов Sozlamalar';
       q('.pl-sobj').innerHTML=objs.map(function(o,i){return '<span class="pl-chip" style="border-color:'+rang[i%rang.length]+'">Sozlamalar@'+o+'</span>';}).join('');
       var L=vars.map(function(v,i){return 'Sozlamalar s'+(i+1)+' = '+v.how+';   // -> @'+v.id;});
       if(vars.length>1){var a=vars[vars.length-2],b=vars[vars.length-1];L.push('s'+(vars.length-1)+' == s'+vars.length+'  ->  '+(a.id===b.id));}
@@ -1075,7 +1075,7 @@ print(nav.yol(6))
     function odraw(){
       var box=q('.pl-osubs'); box.innerHTML='';
       if(!subs.length) box.innerHTML='<span class="pl-chip">Нет подписчиков</span>';
-      subs.forEach(function(s,i){var d=document.createElement('div');d.className='pl-sub';d.innerHTML='<button type="button" title="obunaniBekorQil()">×</button><b>'+esc(s.n)+'</b>'+esc(s.t)+'Obunachi<small>'+(s.last?esc(s.last):'—')+'</small>';
+      subs.forEach(function(s,i){var d=document.createElement('div');d.className='pl-sub';d.innerHTML='<button type="button" title="obunaniBekorQil()">×</button><b>'+esc(s.n)+'</b>'+esc(s.t)+'Подписчик<small>'+(s.last?esc(s.last):'—')+'</small>';
         d.querySelector('button').addEventListener('click',function(){ol.push('kanal.obunaniBekorQil('+s.n+');');subs.splice(i,1);odraw();olog();});box.appendChild(d);});
     }
     function olog(){q('.pl-olog').textContent=ol.slice(-6).join('\n');}
@@ -1091,8 +1091,8 @@ print(nav.yol(6))
     var tb=q('.pl-tbtn');
     ST.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.className='btn sm'+(i===0?' primary':'');b.textContent=s[0];
       b.addEventListener('click',function(){cur=i;[].forEach.call(tb.children,function(x,j){x.classList.toggle('primary',j===i);});tl.push('nav.setStrategiya(new '+s[0]+'());');tdraw();});tb.appendChild(b);});
-    function tdraw(){var km=+q('.pl-trng').value;q('.pl-tkm').textContent=km;var s=ST[cur];q('.pl-tres').textContent=s[0]+': '+s[1](km)+' daqiqa';
-      var cmp=ST.map(function(x){return x[0]+'='+x[1](km);}).join(', ');q('.pl-tlog').textContent=tl.slice(-3).concat(['nav.yol('+km+')  ->  "'+s[0]+': '+s[1](km)+' daqiqa"','// сравните: '+cmp]).join('\n');}
+    function tdraw(){var km=+q('.pl-trng').value;q('.pl-tkm').textContent=km;var s=ST[cur];q('.pl-tres').textContent=s[0]+': '+s[1](km)+' мин';
+      var cmp=ST.map(function(x){return x[0]+'='+x[1](km);}).join(', ');q('.pl-tlog').textContent=tl.slice(-3).concat(['nav.yol('+km+')  ->  "'+s[0]+': '+s[1](km)+' мин"','// сравните: '+cmp]).join('\n');}
     q('.pl-trng').addEventListener('input',tdraw); tdraw();
   })();
   </script>
@@ -1229,7 +1229,7 @@ for _ in range(int(input())):
         print(f"-- {n} ta obunachiga yetkazildi")
 print("Jami:", ", ".join(f"{o.ism}={o.qabul}" for o in odamlar.values()))
     </script>
-    <script type="application/json" class="testlar">[{"in":"5\nOBUNA Aziz\nOBUNA Malika\nPOST Yangi dars chiqdi\nBEKOR Aziz\nPOST Test ertaga","out":"Aziz <- Yangi dars chiqdi\nMalika <- Yangi dars chiqdi\n-- 2 ta obunachiga yetkazildi\nMalika <- Test ertaga\n-- 1 ta obunachiga yetkazildi\nJami: Aziz=1, Malika=2","nom":"obuna va bekor"},{"in":"3\nPOST Salom\nOBUNA Bobur\nBEKOR Sardor","out":"-- 0 ta obunachiga yetkazildi\nJami: Bobur=0","nom":"bo‘sh kanal, yo‘q odamni bekor qilish"},{"in":"5\nOBUNA Ali\nOBUNA Vali\nOBUNA G‘ani\nBEKOR Vali\nPOST Ma’ruza 12","out":"Ali <- Ma’ruza 12\nG‘ani <- Ma’ruza 12\n-- 2 ta obunachiga yetkazildi\nJami: Ali=1, Vali=0, G‘ani=1","nom":"o‘rtadagini o‘chirish"}]</script>
+    <script type="application/json" class="testlar">[{"in":"5\nOBUNA Aziz\nOBUNA Malika\nPOST Yangi dars chiqdi\nBEKOR Aziz\nPOST Test ertaga","out":"Aziz <- Yangi dars chiqdi\nMalika <- Yangi dars chiqdi\n-- 2 ta obunachiga yetkazildi\nMalika <- Test ertaga\n-- 1 ta obunachiga yetkazildi\nJami: Aziz=1, Malika=2","nom":"подписка и отмена"},{"in":"3\nPOST Salom\nOBUNA Bobur\nBEKOR Sardor","out":"-- 0 ta obunachiga yetkazildi\nJami: Bobur=0","nom":"пустой канал, отписка несуществующего человека"},{"in":"5\nOBUNA Ali\nOBUNA Vali\nOBUNA G‘ani\nBEKOR Vali\nPOST Ma’ruza 12","out":"Ali <- Ma’ruza 12\nG‘ani <- Ma’ruza 12\n-- 2 ta obunachiga yetkazildi\nJami: Ali=1, Vali=0, G‘ani=1","nom":"удаление среднего"}]</script>
     <script type="text/plain" class="yechim">
 class Obunachi:
     def __init__(self, ism):
@@ -1312,9 +1312,9 @@ print("Jami:", ", ".join(f"{o.ism}={o.qabul}" for o in odamlar.values()))
   [{"q":"Сколько паттернов проектирования описано в книге GoF?","o":["23","10","5","50"],"a":0,"e":"5 порождающих, 7 структурных, 11 поведенческих паттернов."},
    {"q":"Какой паттерн относится к порождающим (creational)?","o":["Singleton","Observer","Strategy","Iterator"],"a":0,"e":"Singleton управляет созданием объекта."},
    {"q":"Каким бывает конструктор Singleton?","o":["private","public","protected","abstract"],"a":0,"e":"Чтобы его нельзя было вызвать через new извне."},
-   {"q":"Как называется создание объекта при первом вызове <code>getInstance()</code>?","o":["Отложенное создание (lazy initialization)","Ранее создание (eager)","Klonlash","Serializatsiya"],"a":0,"e":"Объект создаётся только тогда, когда нужен."},
+   {"q":"Как называется создание объекта при первом вызове <code>getInstance()</code>?","o":["Отложенное создание (lazy initialization)","Ранее создание (eager)","Клонирование","Сериализация"],"a":0,"e":"Объект создаётся только тогда, когда нужен."},
    {"q":"В чём главная польза паттерна Factory?","o":["Клиентский код не привязан к конкретным классам","Объекты работают быстрее","Экономится память","Наследование не нужно"],"a":0,"e":"Решение, какой класс создавать, собрано в одном месте."},
-   {"q":"Что хранит «субъект» в паттерне Observer?","o":["Список подписчиков (наблюдателей)","Список всех классов","Только одного подписчика","Strategiyani"],"a":0,"e":"И при событии оповещает их всех."},
+   {"q":"Что хранит «субъект» в паттерне Observer?","o":["Список подписчиков (наблюдателей)","Список всех классов","Только одного подписчика","Стратегию"],"a":0,"e":"И при событии оповещает их всех."},
    {"q":"Примером какого паттерна является <code>button.addActionListener(...)</code> в Java Swing?","o":["Observer","Singleton","Factory","Strategy"],"a":0,"e":"Кнопка — субъект, listener — наблюдатель."},
    {"q":"Что делает «контекст» в паттерне Strategy?","o":["Хранит стратегию и поручает ей работу","Выбирает все алгоритмы через if","Создаёт и уничтожает стратегии","Оповещает подписчиков"],"a":0,"e":"У навигатора есть поле-стратегия, и yol() он поручает ей."},
    {"q":"Какой паттерн использован в <code>list.sort(Comparator.comparingInt(Talaba::ball))</code>?","o":["Strategy","Observer","Singleton","Factory Method"],"a":0,"e":"Comparator — стратегия сравнения."},
@@ -1568,7 +1568,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

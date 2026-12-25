@@ -669,10 +669,10 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Tur parametri (T)","d":"Объявляется в угловых скобках после имени класса: <code>class Sumka&lt;T&gt;</code>. Внутри класса используется как обычный тип: поле, параметр, тип возврата."},
-   {"t":"Parametrlangan tur","d":"Дженерик с указанными аргументами типа: <code>Sumka&lt;String&gt;</code>, <code>Juftlik&lt;String, Integer&gt;</code>."},
-   {"t":"Generik record","d":"Java 16+: <code>record Juftlik&lt;K, V&gt;(K kalit, V qiymat) { }</code> — maydonlar, konstruktor, equals, toString avtomatik."},
-   {"t":"Generik metod","d":"Метод со своим параметром типа: <code>static &lt;A, B&gt; Juftlik&lt;B, A&gt; teskari(Juftlik&lt;A, B&gt; j)</code>. Может быть как в дженерик-классе, так и в обычном."},
+   {"t":"Параметр типа (T)","d":"Объявляется в угловых скобках после имени класса: <code>class Sumka&lt;T&gt;</code>. Внутри класса используется как обычный тип: поле, параметр, тип возврата."},
+   {"t":"Параметризованный тип","d":"Дженерик с указанными аргументами типа: <code>Sumka&lt;String&gt;</code>, <code>Juftlik&lt;String, Integer&gt;</code>."},
+   {"t":"Обобщённый record","d":"Java 16+: <code>record Juftlik&lt;K, V&gt;(K kalit, V qiymat) { }</code> — поля, конструктор, equals, toString создаются автоматически."},
+   {"t":"Обобщённый метод","d":"Метод со своим параметром типа: <code>static &lt;A, B&gt; Juftlik&lt;B, A&gt; teskari(Juftlik&lt;A, B&gt; j)</code>. Может быть как в дженерик-классе, так и в обычном."},
    {"t":"Верхняя граница (upper bound)","d":"<code>&lt;T extends Buyum&gt;</code> — T только Buyum или его наследник. Благодаря этому внутри класса можно вызывать <code>t.narx()</code>."},
    {"t":"Ошибка «not within bounds»","d":"Когда передан аргумент типа, не соответствующий границе: <code>Xazina&lt;String&gt;</code> → «type argument String is not within bounds of type-variable T»."},
    {"t":"Результат стирания типов","d":"После компиляции вместо T остаётся его граница (без границы — Object), а в местах вызова автоматически вставляются приведения типов."},
@@ -730,7 +730,7 @@ code{color:var(--accent)}
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"Внутри <code>class Sumka&lt;T&gt;</code> можно написать <code>T[] massiv = new T[10];</code>.","a":false,"e":"Ошибка «generic array creation»: из-за erasure. Для внутреннего хранения используйте <code>ArrayList&lt;T&gt;</code>."},
    {"s":"<code>Sumka&lt;int&gt;</code> написать нельзя, а <code>Sumka&lt;Integer&gt;</code> можно.","a":true,"e":"Аргументом типа может быть только ссылочный тип; autoboxing сам выполняет int ↔ Integer."},
-   {"s":"Параметр типа дженерик-метода пишется после типа возврата: <code>static T &lt;T&gt; f()</code>.","a":false,"e":"Oldin: <code>static &lt;T&gt; T f()</code>."},
+   {"s":"Параметр типа дженерик-метода пишется после типа возврата: <code>static T &lt;T&gt; f()</code>.","a":false,"e":"Перед: <code>static &lt;T&gt; T f()</code>."},
    {"s":"В <code>&lt;T extends Buyum&gt;</code> пишут <code>extends</code>, даже если Buyum — интерфейс.","a":true,"e":"В границах параметров типа и класс, и интерфейс пишутся через <code>extends</code>; несколько — через <code>&amp;</code>: <code>&lt;T extends Buyum &amp; Comparable&lt;T&gt;&gt;</code>."}]
   </script></div>
 </section>
@@ -944,7 +944,7 @@ Sandiq: 145, eng qimmati: Kamon-qilich
     <h4 style="margin-top:0">:ik-asbob: Что компилятор подставляет вместо T?</h4>
     <div class="sb-top">
       <select class="sb-cls"><option value="S">class Sumka&lt;T&gt;</option><option value="X">class Xazina&lt;T extends Buyum&gt;</option></select>
-      <span>Т =</span>
+      <span>T =</span>
       <select class="sb-t"><option>String</option><option>Integer</option><option>Buyum</option><option>Qilich</option><option>Eliksir</option></select>
       <label><input type="checkbox" class="sb-er"> Вид после erasure</label>
     </div>
@@ -982,7 +982,7 @@ Sandiq: 145, eng qimmati: Kamon-qilich
       L.push('    private final List'+(er?'':'&lt;'+m(R)+'&gt;')+' ichi = new ArrayList'+(er?'':'&lt;&gt;')+'();');
       L.push('    void qosh('+m(R)+' narsa) { ichi.add(narsa); }');
       L.push('    '+m(R)+' ol(int i) { return ichi.get(i); }');
-      if(bound) L.push('    int jami() { ... narsa.narx() ... }   // '+(er?'Buyum metodi':'T extends Buyum'));
+      if(bound) L.push('    int jami() { ... narsa.narx() ... }   // '+(er?'Метод предмета':'T extends Buyum'));
       L.push('}');
       L.push('');
       L.push(nom+'&lt;'+esc(T)+'&gt; s = new '+nom+'&lt;&gt;();');
@@ -1001,7 +1001,7 @@ Sandiq: 145, eng qimmati: Kamon-qilich
         box.appendChild(d);
       });
     }
-    function st(){ q('.sb-st').textContent='Прогнозы: '+right+' / '+tot+' верно'+(tot>=10?(right>=8?'  ·  Ajoyib!':'  ·  Потренируйтесь ещё'):'  ·  сделайте не менее 10 прогнозов'); if(window.KG && tot>=10) window.KG.setScore('a11-sub',Math.min(right,10),10,'Лаборатория подстановки типов'); }
+    function st(){ q('.sb-st').textContent='Прогнозы: '+right+' / '+tot+' верно'+(tot>=10?(right>=8?'  ·  Отлично!':'  ·  Потренируйтесь ещё'):'  ·  сделайте не менее 10 прогнозов'); if(window.KG && tot>=10) window.KG.setScore('a11-sub',Math.min(right,10),10,'Лаборатория подстановки типов'); }
     ['.sb-cls','.sb-t','.sb-er'].forEach(function(s){ q(s).addEventListener('change',draw); });
     draw(); st();
   })();
@@ -1009,7 +1009,7 @@ Sandiq: 145, eng qimmati: Kamon-qilich
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Статическое поле и дженерики","task":"<pre class=\"code\">class Hisob&lt;T&gt; { static int soni = 0; Hisob() { soni++; } }\n// main:\nnew Hisob&lt;String&gt;(); new Hisob&lt;Integer&gt;(); new Hisob&lt;Double&gt;();\nSystem.out.println(Hisob.soni);</pre>","predict":{"q":"Natija?","o":["1","3","Отдельно для каждого типа: 1 1 1","Ошибка компиляции"],"a":1},"result":"<code>3</code>","why":"Erasure: все Hisob&lt;…&gt; во время выполнения — один класс Hisob, и static-поле тоже одно."},
+  [{"t":"Статическое поле и дженерики","task":"<pre class=\"code\">class Hisob&lt;T&gt; { static int soni = 0; Hisob() { soni++; } }\n// main:\nnew Hisob&lt;String&gt;(); new Hisob&lt;Integer&gt;(); new Hisob&lt;Double&gt;();\nSystem.out.println(Hisob.soni);</pre>","predict":{"q":"Результат?","o":["1","3","Отдельно для каждого типа: 1 1 1","Ошибка компиляции"],"a":1},"result":"<code>3</code>","why":"Erasure: все Hisob&lt;…&gt; во время выполнения — один класс Hisob, и static-поле тоже одно."},
    {"t":"Дженерик-метод и вывод типов","task":"<pre class=\"code\">static &lt;T&gt; T birinchi(T a, T b) { return a; }\n// main:\nvar x = birinchi(\"olma\", 5);\nSystem.out.println(x);</pre>","predict":{"q":"Скомпилируется ли и что выведется?","o":["Ошибка: String и Integer — не одно и то же","Ha: olma","Ha: 5","Ha: null"],"a":1},"result":"<code>olma</code>","why":"Компилятор выводит для T общий тип, подходящий обоим аргументам («пересечение», близкое к Object). Дженерик-методы очень гибки — порой даже чересчур."},
    {"t":"Предупреждение о raw type","task":"<pre class=\"code\">Sumka s = new Sumka(3);     // &lt;&gt; нет!\ns.qosh(\"Qilich\");\ns.qosh(42);\nSystem.out.println(s.hajm());</pre>","predict":{"q":"Что произойдёт?","o":["Ошибка компиляции","2 — но javac предупредит «unchecked»","ClassCastException во время выполнения","0"],"a":1},"result":"<code>2</code> и «Note: Main.java uses unchecked or unsafe operations.»","why":"Сырой (raw) тип отключает дженерики: компилятор отказывается от контроля типов и лишь предупреждает. В новом коде не используйте raw-типы."},
    {"t":"Граница и метод","task":"<pre class=\"code\">class Quti&lt;T&gt; {\n    T ichi;\n    int uzunlik() { return ichi.length(); }\n}</pre>","predict":{"q":"Скомпилируется ли этот класс?","o":["Ha","Нет: для T метод length() неизвестен","Только если это Quti&lt;String&gt;","Да, но с предупреждением"],"a":1},"result":"<b>error: cannot find symbol</b> (method length())","why":"Для неограниченного T компилятор знает только методы Object. Решение: <code>class Quti&lt;T extends CharSequence&gt;</code>."}]
@@ -1037,7 +1037,7 @@ q: Quti[str] = Quti(int(input()))
 while (s := input()) != "stop":
     pass
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\nqosh Qilich\nqosh Qalqon\nqosh Kamon\nol 1\nol 5\nhajm\nstop","out":"qo‘shildi: Qilich\nqo‘shildi: Qalqon\njoy yo‘q\nQalqon\nbunday joy yo‘q\n2/2","nom":"namuna"},{"in":"0\nqosh A\nhajm\nstop","out":"joy yo‘q\n0/0","nom":"sig‘im 0"},{"in":"3\nol 0\nqosh Sehrli qilich\nol 0\nstop","out":"bunday joy yo‘q\nqo‘shildi: Sehrli qilich\nSehrli qilich","nom":"bo‘sh joyli nom"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\nqosh Qilich\nqosh Qalqon\nqosh Kamon\nol 1\nol 5\nhajm\nstop","out":"qo‘shildi: Qilich\nqo‘shildi: Qalqon\njoy yo‘q\nQalqon\nbunday joy yo‘q\n2/2","nom":"образец"},{"in":"0\nqosh A\nhajm\nstop","out":"joy yo‘q\n0/0","nom":"ёмкость 0"},{"in":"3\nol 0\nqosh Sehrli qilich\nol 0\nstop","out":"bunday joy yo‘q\nqo‘shildi: Sehrli qilich\nSehrli qilich","nom":"название с пробелом"}]</script>
   <script type="text/plain" class="yechim">
 from typing import Generic, TypeVar
 
@@ -1090,7 +1090,7 @@ for _ in range(n):
     k, v = input().split()
     # ...
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nAlpomish 7\nBarchinoy 9\nAlpomish 7\nAlpomish 8","out":"(Alpomish, 7) -> (7, Alpomish)\n(Barchinoy, 9) -> (9, Barchinoy)\n(Alpomish, 7) -> (7, Alpomish)\n(Alpomish, 8) -> (8, Alpomish)\nBirinchisiga teng: 2","nom":"namuna"},{"in":"1\nSmaug 100","out":"(Smaug, 100) -> (100, Smaug)\nBirinchisiga teng: 1","nom":"bitta"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nAlpomish 7\nBarchinoy 9\nAlpomish 7\nAlpomish 8","out":"(Alpomish, 7) -> (7, Alpomish)\n(Barchinoy, 9) -> (9, Barchinoy)\n(Alpomish, 7) -> (7, Alpomish)\n(Alpomish, 8) -> (8, Alpomish)\nBirinchisiga teng: 2","nom":"образец"},{"in":"1\nSmaug 100","out":"(Smaug, 100) -> (100, Smaug)\nBirinchisiga teng: 1","nom":"одно"}]</script>
   <script type="text/plain" class="yechim">
 from typing import Generic, TypeVar
 
@@ -1140,7 +1140,7 @@ n: Navbat[str] = Navbat()
 while (s := input()) != "stop":
     pass
   </script>
-  <script type="application/json" class="testlar">[{"in":"qosh Aziz\nqosh Malika\nbirinchi\nchiqar\nchiqar\nchiqar\nhajm\nstop","out":"Aziz\nAziz\nMalika\nnavbat bo‘sh\n0","nom":"namuna"},{"in":"birinchi\nqosh Bobur\nhajm\nstop","out":"navbat bo‘sh\n1","nom":"bo‘sh navbatga qarash"}]</script>
+  <script type="application/json" class="testlar">[{"in":"qosh Aziz\nqosh Malika\nbirinchi\nchiqar\nchiqar\nchiqar\nhajm\nstop","out":"Aziz\nAziz\nMalika\nnavbat bo‘sh\n0","nom":"образец"},{"in":"birinchi\nqosh Bobur\nhajm\nstop","out":"navbat bo‘sh\n1","nom":"просмотр пустой очереди"}]</script>
   <script type="text/plain" class="yechim">
 from collections import deque
 from typing import Generic, TypeVar
@@ -1205,7 +1205,7 @@ x: Xazina[Buyum] = Xazina()
 while (s := input()) != "stop":
     pass
   </script>
-  <script type="application/json" class="testlar">[{"in":"qilich Zulfiqor 50\neliksir Shifo\nqilich Yog‘och 5\nstop","out":"Jami: 575\nEng qimmat: Zulfiqor (500)","nom":"namuna"},{"in":"eliksir Mana\neliksir Kuch\nstop","out":"Jami: 50\nEng qimmat: Mana (25)","nom":"tenglikda birinchisi"},{"in":"stop","out":"Xazina bo‘sh","nom":"bo‘sh xazina"}]</script>
+  <script type="application/json" class="testlar">[{"in":"qilich Zulfiqor 50\neliksir Shifo\nqilich Yog‘och 5\nstop","out":"Jami: 575\nEng qimmat: Zulfiqor (500)","nom":"образец"},{"in":"eliksir Mana\neliksir Kuch\nstop","out":"Jami: 50\nEng qimmat: Mana (25)","nom":"при равенстве — первый"},{"in":"stop","out":"Xazina bo‘sh","nom":"пустая казна"}]</script>
   <script type="text/plain" class="yechim">
 from abc import ABC, abstractmethod
 from typing import Generic, TypeVar
@@ -1276,7 +1276,7 @@ def guruhla(elementlar: list[T], kalit: Callable[[T], K]) -> dict[K, list[T]]:
 
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"ota uch olma nok anor ayiq","out":"3: ota, uch, nok\n4: olma, anor, ayiq\nHarflar: 4","nom":"namuna"},{"in":"a bb a","out":"1: a, a\n2: bb\nHarflar: 2","nom":"takror so‘z"}]</script>
+  <script type="application/json" class="testlar">[{"in":"ota uch olma nok anor ayiq","out":"3: ota, uch, nok\n4: olma, anor, ayiq\nHarflar: 4","nom":"образец"},{"in":"a bb a","out":"1: a, a\n2: bb\nHarflar: 2","nom":"повторяющееся слово"}]</script>
   <script type="text/plain" class="yechim">
 from typing import Callable, TypeVar
 
@@ -1313,7 +1313,7 @@ k: Kesh[str, str] = Kesh(int(input()))
 while (s := input()) != "stop":
     pass
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\nput toshkent 25\nput andijon 22\nget toshkent\nput samarqand 20\nget andijon\nget toshkent\nstop","out":"25\nchiqarildi: andijon\nyo‘q\n25","nom":"namuna (ob-havo keshi)"},{"in":"1\nput a 1\nput a 2\nget a\nput b 3\nget a\nstop","out":"2\nchiqarildi: a\nyo‘q","nom":"kalitni yangilash"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\nput toshkent 25\nput andijon 22\nget toshkent\nput samarqand 20\nget andijon\nget toshkent\nstop","out":"25\nchiqarildi: andijon\nyo‘q\n25","nom":"пример (кеш погоды)"},{"in":"1\nput a 1\nput a 2\nget a\nput b 3\nget a\nstop","out":"2\nchiqarildi: a\nyo‘q","nom":"обновление ключа"}]</script>
   <script type="text/plain" class="yechim">
 from collections import OrderedDict
 from typing import Generic, TypeVar
@@ -1375,7 +1375,7 @@ r = QatiyRoyxat(TURLAR[input()])
 for soz in input().split():
     pass
   </script>
-  <script type="application/json" class="testlar">[{"in":"int\n5 olma 7 2.5 10","out":"Rad: olma (int kutilgan, str berildi)\nRad: 2.5 (int kutilgan, float berildi)\n[5, 7, 10]","nom":"namuna"},{"in":"str\nQilich 42 Qalqon","out":"Rad: 42 (str kutilgan, int berildi)\n['Qilich', 'Qalqon']","nom":"satrlar ro‘yxati"},{"in":"float\n1.5 2","out":"Rad: 2 (float kutilgan, int berildi)\n[1.5]","nom":"int float emas"}]</script>
+  <script type="application/json" class="testlar">[{"in":"int\n5 olma 7 2.5 10","out":"Rad: olma (int kutilgan, str berildi)\nRad: 2.5 (int kutilgan, float berildi)\n[5, 7, 10]","nom":"образец"},{"in":"str\nQilich 42 Qalqon","out":"Rad: 42 (str kutilgan, int berildi)\n['Qilich', 'Qalqon']","nom":"список строк"},{"in":"float\n1.5 2","out":"Rad: 2 (float kutilgan, int berildi)\n[1.5]","nom":"int — не float"}]</script>
   <script type="text/plain" class="yechim">
 from typing import Generic, TypeVar
 
@@ -1454,7 +1454,7 @@ for s in input().split():
 print(qurollar.pop())
 print(len(sehrlar))
   </script>
-  <script type="application/json" class="testlar">[{"in":"Qilich Kamon\nOlov","out":"Kamon\n1","nom":"namuna"},{"in":"A B C\nX Y","out":"C\n2","nom":"uchta qurol, ikkita sehr"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Qilich Kamon\nOlov","out":"Kamon\n1","nom":"образец"},{"in":"A B C\nX Y","out":"C\n2","nom":"три оружия, два заклинания"}]</script>
   <script type="text/plain" class="yechim">
 from typing import Generic, TypeVar
 
@@ -1518,7 +1518,7 @@ print("Eng kichik:", d.eng_kichik(), "| eng katta:", d.eng_katta())
 for x in input().split():
     print(x, "bor" if d.bormi(tur(x)) else "yo‘q")
     </script>
-    <script type="application/json" class="testlar">[{"in":"int\n50 30 70 20 40 60 80 30\n40 45","out":"Tartibda: 20 30 40 50 60 70 80\nBalandlik: 3\nEng kichik: 20 | eng katta: 80\n40 bor\n45 yo‘q","nom":"sonlar"},{"in":"str\nolma anor nok behi uzum\nnok gilos","out":"Tartibda: anor behi nok olma uzum\nBalandlik: 4\nEng kichik: anor | eng katta: uzum\nnok bor\ngilos yo‘q","nom":"satrlar"},{"in":"int\n1 2 3 4\n4","out":"Tartibda: 1 2 3 4\nBalandlik: 4\nEng kichik: 1 | eng katta: 4\n4 bor","nom":"«zanjir» daraxt"},{"in":"int\n10 2 100\n9","out":"Tartibda: 2 10 100\nBalandlik: 2\nEng kichik: 2 | eng katta: 100\n9 yo‘q","nom":"son sifatida taqqoslash"}]</script>
+    <script type="application/json" class="testlar">[{"in":"int\n50 30 70 20 40 60 80 30\n40 45","out":"Tartibda: 20 30 40 50 60 70 80\nBalandlik: 3\nEng kichik: 20 | eng katta: 80\n40 bor\n45 yo‘q","nom":"числа"},{"in":"str\nolma anor nok behi uzum\nnok gilos","out":"Tartibda: anor behi nok olma uzum\nBalandlik: 4\nEng kichik: anor | eng katta: uzum\nnok bor\ngilos yo‘q","nom":"строки"},{"in":"int\n1 2 3 4\n4","out":"Tartibda: 1 2 3 4\nBalandlik: 4\nEng kichik: 1 | eng katta: 4\n4 bor","nom":"дерево-«цепочка»"},{"in":"int\n10 2 100\n9","out":"Tartibda: 2 10 100\nBalandlik: 2\nEng kichik: 2 | eng katta: 100\n9 yo‘q","nom":"сравнение как чисел"}]</script>
     <script type="text/plain" class="yechim">
 from typing import Generic, Optional, TypeVar
 
@@ -1607,7 +1607,7 @@ for x in input().split():
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"Что лучше всего выбрать для хранения элементов внутри дженерик-класса?","o":["<code>private final List&lt;T&gt; ichi = new ArrayList&lt;&gt;();</code>","<code>private T[] ichi = new T[10];</code>","<code>private Object[] ichi;</code> и cast везде","<code>private List ichi;</code> (raw)"],"a":0,"e":"Дженерик-массив создать нельзя; raw-тип и Object[] теряют типобезопасность."},
-   {"q":"Какой вызов возможен внутри <code>class Xazina&lt;T extends Buyum&gt;</code>?","o":["<code>t.narx()</code> (Buyum metodi)","<code>t.kuch</code> (поле только у Qilich)","<code>new T()</code>","<code>T.class</code>"],"a":0,"e":"Компилятор знает о T только его границу — Buyum."},
+   {"q":"Какой вызов возможен внутри <code>class Xazina&lt;T extends Buyum&gt;</code>?","o":["<code>t.narx()</code> (метод Buyum)","<code>t.kuch</code> (поле только у Qilich)","<code>new T()</code>","<code>T.class</code>"],"a":0,"e":"Компилятор знает о T только его границу — Buyum."},
    {"q":"Что даст <code>new Juftlik&lt;&gt;(\"A\", 1).toString()</code> для <code>record Juftlik&lt;K, V&gt;(K kalit, V qiymat)</code>?","o":["Juftlik[kalit=A, qiymat=1]","(A, 1)","Juftlik@1b6d3586","A=1"],"a":0,"e":"Формат автоматического toString у record: Имя[компонент=значение, ...]."},
    {"q":"Может ли static дженерик-метод пользоваться T класса?","o":["Нет — он объявляет свой параметр типа","Да, всегда","Только если T ограничен","Только в record"],"a":0,"e":"T класса зависит от объекта; в статическом контексте его нет."},
    {"q":"Какой аналог <code>T extends Buyum</code> в Python?","o":["<code>T = TypeVar(\"T\", bound=Buyum)</code>","<code>T = TypeVar(\"T\", Buyum)</code>","<code>class T(Buyum): ...</code>","<code>T: Buyum = TypeVar()</code>"],"a":0,"e":"bound= — верхняя граница. А TypeVar(\"T\", A, B) — это ограничение «только A или B»."}]
@@ -1635,7 +1635,7 @@ for x in input().split():
   ["<code>Inventar&lt;T extends Buyum&gt;</code>: максимальный вес, самый тяжёлый предмет, фильтр по типу.",
    "<code>Reyting&lt;T extends Comparable&lt;T&gt;&gt;</code>: добавление, топ-N, номер места, самый низкий.",
    "<code>Statistika&lt;N extends Number&gt;</code>: среднее, медиана, мин, макс; с Integer и Double.",
-   "<code>UchlikRekord&lt;A, B, C&gt;</code> (record): birinchi, ikkinchi, uchinchi; generik <code>almashtir</code> metodlari.",
+   "<code>UchlikRekord&lt;A, B, C&gt;</code> (record): birinchi, ikkinchi, uchinchi; обобщённые методы <code>almashtir</code>.",
    "<code>Navbat&lt;T&gt;</code> (кольцевой буфер с ёмкостью): добавить, взять, заполненность, пуст ли.",
    "<code>Kesh&lt;K, V&gt;</code>: LRU с ёмкостью, статистика попаданий/промахов.",
    "<code>Graf&lt;T&gt;</code>: добавление вершины, добавление ребра, соседи, порядок BFS.",
@@ -1863,7 +1863,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

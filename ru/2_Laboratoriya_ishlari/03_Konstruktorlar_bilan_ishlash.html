@@ -669,11 +669,11 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Konstruktor","d":"Особый метод, автоматически вызываемый при создании объекта (через <code>new</code>). Имя совпадает с именем класса, типа возврата нет (даже void)."},
+   {"t":"Конструктор","d":"Особый метод, автоматически вызываемый при создании объекта (через <code>new</code>). Имя совпадает с именем класса, типа возврата нет (даже void)."},
    {"t":"Конструктор по умолчанию (default)","d":"Конструктор без параметров, который компилятор добавляет, если в классе нет ни одного. Напишете хоть один — он <b>исчезает</b>."},
-   {"t":"Parametrli konstruktor","d":"Получает начальные значения как аргументы: <code>new Qahramon(\"Aziz\", 100)</code>."},
+   {"t":"Конструктор с параметрами","d":"Получает начальные значения как аргументы: <code>new Qahramon(\"Aziz\", 100)</code>."},
    {"t":"Перегрузка конструкторов (overloading)","d":"Несколько конструкторов в одном классе с разными параметрами (числом, типами или порядком). Компилятор выбирает нужный по аргументам."},
-   {"t":"this(…) zanjiri","d":"Вызов из конструктора другого конструктора этого же класса. Повторяющийся код остаётся в одном «главном» конструкторе."},
+   {"t":"Цепочка this(…)","d":"Вызов из конструктора другого конструктора этого же класса. Повторяющийся код остаётся в одном «главном» конструкторе."},
    {"t":"Конструктор копирования","d":"Конструктор, принимающий другой объект того же класса и создающий из него новую независимую копию: <code>new Qahramon(boshqa)</code>."},
    {"t":"Порядок инициализации","d":"В Java: значения по умолчанию → инициализаторы полей и блоки инициализации (в порядке записи) → тело конструктора."},
    {"t":"__init__ и @classmethod","d":"В Python состояние объекта настраивает метод <code>__init__</code>; альтернативные конструкторы пишут через <code>@classmethod</code>: <code>Qahramon.matndan(\"Aziz;80\")</code>."}
@@ -720,7 +720,7 @@ code{color:var(--accent)}
     <tr><td>Можно указать модификатор доступа</td><td><code>private Qahramon()</code> — запрещает создание извне (Singleton, лабораторная работа 16)</td></tr>
   </tbody></table></div>
   <div class="table-wrap"><div class="cap">Таблица 2. Одна идея — четыре языка</div>
-  <table><thead><tr><th></th><th>Java</th><th>С#</th><th>С++</th><th>Python</th></tr></thead><tbody>
+  <table><thead><tr><th></th><th>Java</th><th>C#</th><th>C++</th><th>Python</th></tr></thead><tbody>
     <tr><td>Конструктор</td><td><code>Qahramon(String ism)</code></td><td><code>public Qahramon(string ism)</code></td><td><code>Qahramon(std::string ism)</code></td><td><code>def __init__(self, ism)</code></td></tr>
     <tr><td>Перезагрузка</td><td>bor</td><td>bor</td><td>bor</td><td>нет (аргументы по умолчанию, @classmethod)</td></tr>
     <tr><td>Вызов другого конструктора</td><td><code>this(…)</code></td><td><code>: this(…)</code></td><td>делегирование <code>: Qahramon(…)</code></td><td><code>self.__init__(…)</code> (используется редко)</td></tr>
@@ -835,7 +835,7 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-qadam: Обряд рождения: цепочка конструкторов</h4>
     <div class="a03-top">
-      <select class="a03-sc" aria-label="chaqiruv">
+      <select class="a03-sc" aria-label="вызов">
         <option value="A">new Qahramon("Aziz")</option>
         <option value="B">new Qahramon("Bobur", "Kamonchi")</option>
         <option value="C">new Qahramon("Malika", "Sehrgar", 80)</option>
@@ -873,7 +873,7 @@ code{color:var(--accent)}
       snap(7,'Проверка: <code>hp &lt;= 0</code> — ложь, продолжаем.');
       f.id=kid; kid++; ch=['id']; snap(8,'<code>this.id = keyingiId++</code>: obyekt ID = '+f.id+' получено, static-счётчик увеличился до '+kid+' (он один на все объекты).');
       f.ism='"'+ism+'"'; f.tur='"'+tur+'"'; f.hp=hp; ch=['ism','tur','hp']; snap(9,'Поля заполнены. <code>this.ism</code> — поле, <code>ism</code> — параметр.');
-      out.push({t:'[3 param] '+ism+' yaratildi'}); snap(10,'Konsolga yozildi.');
+      out.push({t:'[3 param] '+ism+' создан'}); snap(10,'Записано в консоль.');
       st.pop(); snap(11,'Конструктор с 3 параметрами завершился — снят со стека.'+(st.length>1?' Управление возвращается в вызвавший его конструктор.':''));
       return true;
     }
@@ -963,8 +963,8 @@ for q in (a, b, c, d, e):
   <h3>Эксперименты</h3>
   <div class="w-trials" data-title="Сначала спрогнозируйте, потом проверьте в IDE"><script type="application/json">
   [{"t":"У конструктора написан void","task":"<pre class=\"code\">public class Qahramon {\n    String ism;\n    public void Qahramon(String ism) { this.ism = ism; }\n}\n// main:\nQahramon q = new Qahramon(\"Aziz\");</pre>","predict":{"q":"Что скажет javac?","o":["Без ошибки, q.ism = \"Aziz\"","error: constructor Qahramon in class Qahramon cannot be applied to given types; (required: no arguments, found: String)","error: void constructor","Без ошибки, но q.ism = null"],"a":1},"result":"<pre class=\"code\">error: constructor Qahramon in class Qahramon cannot be applied to given types;\n  required: no arguments\n  found:    String\n  reason: actual and formal argument lists differ in length</pre>","why":"Из-за <code>void</code> <code>Qahramon(String)</code> — обычный метод (просто имя похоже на имя класса). Конструктор не написан, поэтому есть только конструктор по умолчанию без параметров.","more":"IntelliJ предупреждает о таком методе: «Method name is the same as class name»."},
-   {"t":"Порядок инициализации","task":"<pre class=\"code\">class A {\n    int x = 5;\n    { System.out.println(\"blok: x=\" + x); x = 10; }\n    A() { System.out.println(\"konstruktor: x=\" + x); x = 20; }\n}\n// main:\nA a = new A();\nSystem.out.println(\"main: x=\" + a.x);</pre>","predict":{"q":"Что и в каком порядке выведется в консоль?","o":["konstruktor: x=5, blok: x=10, main: x=20","blok: x=5, konstruktor: x=10, main: x=20","blok: x=0, konstruktor: x=5, main: x=20","main: x=5"],"a":1},"result":"<pre class=\"code\">blok: x=5\nkonstruktor: x=10\nmain: x=20</pre>","why":"Порядок: значение по умолчанию (0) → инициализатор поля (5) и блоки инициализации (в порядке записи) → тело конструктора.","more":"Блоки инициализации используют редко; обычно всё пишут в конструкторе."},
-   {"t":"Конструктор, где забыт this","task":"<pre class=\"code\">public class Qahramon {\n    String ism;\n    Qahramon(String ism) { ism = ism; }\n}\n// main:\nSystem.out.println(new Qahramon(\"Aziz\").ism);</pre>","predict":{"q":"Natija?","o":["Aziz","null","Ошибка компиляции","\"\""],"a":1},"result":"<code>null</code>","why":"Параметр <code>ism</code> заслонил поле: <code>ism = ism</code> присваивает параметр самому себе, а поле остаётся null по умолчанию.","more":"<code>this.ism = ism;</code> — именно так пишет помощник IntelliJ «Generate → Constructor»."},
+   {"t":"Порядок инициализации","task":"<pre class=\"code\">class A {\n    int x = 5;\n    { System.out.println(\"blok: x=\" + x); x = 10; }\n    A() { System.out.println(\"konstruktor: x=\" + x); x = 20; }\n}\n// main:\nA a = new A();\nSystem.out.println(\"main: x=\" + a.x);</pre>","predict":{"q":"Что и в каком порядке выведется в консоль?","o":["конструктор: x=5, блок: x=10, main: x=20","блок: x=5, конструктор: x=10, main: x=20","блок: x=0, конструктор: x=5, main: x=20","main: x=5"],"a":1},"result":"<pre class=\"code\">blok: x=5\nkonstruktor: x=10\nmain: x=20</pre>","why":"Порядок: значение по умолчанию (0) → инициализатор поля (5) и блоки инициализации (в порядке записи) → тело конструктора.","more":"Блоки инициализации используют редко; обычно всё пишут в конструкторе."},
+   {"t":"Конструктор, где забыт this","task":"<pre class=\"code\">public class Qahramon {\n    String ism;\n    Qahramon(String ism) { ism = ism; }\n}\n// main:\nSystem.out.println(new Qahramon(\"Aziz\").ism);</pre>","predict":{"q":"Результат?","o":["Aziz","null","Ошибка компиляции","\"\""],"a":1},"result":"<code>null</code>","why":"Параметр <code>ism</code> заслонил поле: <code>ism = ism</code> присваивает параметр самому себе, а поле остаётся null по умолчанию.","more":"<code>this.ism = ism;</code> — именно так пишет помощник IntelliJ «Generate → Constructor»."},
    {"t":"Конструкторы, вызывающие друг друга","task":"<pre class=\"code\">Qahramon(String ism) { this(ism, 100); }\nQahramon(String ism, int hp) { this(ism); }</pre>","predict":{"q":"Что произойдёт?","o":["StackOverflowError во время выполнения","Ошибка компиляции: recursive constructor invocation","Оба работают по очереди","hp станет 100"],"a":1},"result":"<code>error: recursive constructor invocation</code>","why":"Компилятор заранее видит, что конструкторы бесконечно вызывают друг друга, и не даёт запустить программу.","more":"В конце цепочки обязательно должен быть главный конструктор, который выполняет работу сам (без this(…))."},
    {"t":"Статический счётчик","task":"<pre class=\"code\">// Qahramon с четырьмя конструкторами выше\nQahramon a = new Qahramon(\"A\");\nQahramon b = new Qahramon(a);\nQahramon c = new Qahramon(b);\nSystem.out.println(c);</pre>","predict":{"q":"Каков результат toString() у c?","o":["#3 A-klon-klon (Jangchi, HP 100)","#1 A (Jangchi, HP 100)","#3 A-klon (Jangchi, HP 100)","#2 A-klon-klon (Jangchi, HP 100)"],"a":0},"result":"<code>#3 A-klon-klon (Jangchi, HP 100)</code>","why":"Каждый новый объект (и копия) получает новый ID: 1, 2, 3. Имя с каждой копией удлиняется на «-klon».","more":"До этого в консоли будут и строки «[3 param] …», выведенные конструкторами."}]
   </script></div>
@@ -975,7 +975,7 @@ for q in (a, b, c, d, e):
   <p class="lead-p">1–3: по конструкторам Java (сопоставление, упорядочивание, поиск ошибок). 4–8: те же идеи пишете на Python и проходите автотест.</p>
 
   <div class="w-match" data-title="1. Вид конструктора и его пример"><script type="application/json">
-  [["По умолчанию (добавлен компилятором)","В классе нет конструктора, но <code>new Qahramon()</code> работает"],["Parametrli","<code>Qahramon(String ism, int hp)</code>"],["Перегруженный","<code>Qahramon(String)</code> и <code>Qahramon(String, int)</code> в одном классе"],["Конструктор копирования","<code>Qahramon(Qahramon boshqa)</code>"],["this(…) zanjiri","<code>Qahramon(String ism) { this(ism, 100); }</code>"],["private-конструктор","Снаружи <code>new</code> запрещён — создаёт только сам класс"]]
+  [["По умолчанию (добавлен компилятором)","В классе нет конструктора, но <code>new Qahramon()</code> работает"],["С параметрами","<code>Qahramon(String ism, int hp)</code>"],["Перегруженный","<code>Qahramon(String)</code> и <code>Qahramon(String, int)</code> в одном классе"],["Конструктор копирования","<code>Qahramon(Qahramon boshqa)</code>"],["Цепочка this(…)","<code>Qahramon(String ism) { this(ism, 100); }</code>"],["private-конструктор","Снаружи <code>new</code> запрещён — создаёт только сам класс"]]
   </script></div>
 
   <div class="w-order" data-title="2. Порядок вывода" data-desc="Расставьте в правильном порядке строки, которые выводятся в консоль при выполнении new Qahramon(&quot;Aziz&quot;) (класс с четырьмя конструкторами), и результат println в main."><script type="application/json">
@@ -983,7 +983,7 @@ for q in (a, b, c, d, e):
   </script></div>
 
   <div class="w-quiz" data-title="3. Найдите ошибку компиляции"><script type="application/json">
-  [{"q":"<pre class=\"code\">class Talaba {\n    String ism; int kurs;\n    Talaba(String ism, int kurs) { this.ism = ism; this.kurs = kurs; }\n}\n// main:\nTalaba t = new Talaba(\"Aziz\");</pre>","o":["constructor Talaba … cannot be applied to given types (required: String,int; found: String)","kurs автоматически станет 0","NullPointerException","Без ошибок"],"a":0,"e":"Bitta argumentli konstruktor yo‘q. Yoki ikki argument bering, yoki <code>Talaba(String ism) { this(ism, 1); }</code> qo‘shing."},
+  [{"q":"<pre class=\"code\">class Talaba {\n    String ism; int kurs;\n    Talaba(String ism, int kurs) { this.ism = ism; this.kurs = kurs; }\n}\n// main:\nTalaba t = new Talaba(\"Aziz\");</pre>","o":["constructor Talaba … cannot be applied to given types (required: String,int; found: String)","kurs автоматически станет 0","NullPointerException","Без ошибок"],"a":0,"e":"Конструктора с одним аргументом нет. Либо передайте два аргумента, либо добавьте <code>Talaba(String ism) { this(ism, 1); }</code>."},
    {"q":"<pre class=\"code\">Qahramon q = new Qahramon(\"Aziz\");\nq.Qahramon(\"Malika\");</pre>","o":["error: cannot find symbol (method Qahramon(String))","Имя изменится на Malika","Создаётся новый объект","Без ошибок"],"a":0,"e":"Конструктор нельзя вызвать как метод — он работает только с new."},
    {"q":"<pre class=\"code\">class Sana {\n    private final int yil;\n    Sana() { }\n}</pre>","o":["error: variable yil might not have been initialized","Без ошибки, yil = 0","Предупреждение","error: missing return statement"],"a":0,"e":"final-поле должно получать значение ровно один раз в каждом конструкторе. (Когда конструктор вовсе не написан, javac пишет иначе: <code>variable yil not initialized in the default constructor</code>.)"},
    {"q":"Какие конструкторы <b>не могут быть вместе в одном классе</b>?","o":["<code>Q(String ism)</code> и <code>Q(String tur)</code>","<code>Q(String ism)</code> и <code>Q(int hp)</code>","<code>Q()</code> и <code>Q(String ism)</code>","<code>Q(String a, int b)</code> и <code>Q(int b, String a)</code>"],"a":0,"e":"Учитываются не <b>имена</b> параметров, а типы и порядок: оба — (String): <code>error: constructor Q(String) is already defined</code>."}]
@@ -1004,7 +1004,7 @@ for _ in range(int(input())):
     except ValueError as e:
         print("Xato:", e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nAziz\nBobur Kamonchi\nMalika Sehrgar 80\nDev Ork -5","out":"Aziz (Jangchi, HP 100)\nBobur (Kamonchi, HP 100)\nMalika (Sehrgar, HP 80)\nXato: hp musbat bo‘lishi kerak"},{"in":"1\nZ Tank 0","out":"Xato: hp musbat bo‘lishi kerak","nom":"chegara 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nAziz\nBobur Kamonchi\nMalika Sehrgar 80\nDev Ork -5","out":"Aziz (Jangchi, HP 100)\nBobur (Kamonchi, HP 100)\nMalika (Sehrgar, HP 80)\nXato: hp musbat bo‘lishi kerak"},{"in":"1\nZ Tank 0","out":"Xato: hp musbat bo‘lishi kerak","nom":"граница 0"}]</script>
   <script type="text/plain" class="yechim">
 class Qahramon:
     def __init__(self, ism, tur="Jangchi", hp=100):
@@ -1153,7 +1153,7 @@ for _ in range(int(input())):
     except ValueError as e:
         print("Xato:", e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n8600 1234 5678 9012\nAziz Karimov\n8600 12\nMalika\n9860 0000 1111 2222\nA","out":"Aziz Karimov: 8600 **** **** 9012\nXato: karta raqami 16 xonali bo‘lishi kerak\nXato: egasi ko‘rsatilmagan"},{"in":"1\n860012345678901A\nBobur","out":"Xato: karta raqami 16 xonali bo‘lishi kerak","nom":"harf aralashgan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n8600 1234 5678 9012\nAziz Karimov\n8600 12\nMalika\n9860 0000 1111 2222\nA","out":"Aziz Karimov: 8600 **** **** 9012\nXato: karta raqami 16 xonali bo‘lishi kerak\nXato: egasi ko‘rsatilmagan"},{"in":"1\n860012345678901A\nBobur","out":"Xato: karta raqami 16 xonali bo‘lishi kerak","nom":"буквы перемешаны"}]</script>
   <script type="text/plain" class="yechim">
 class Karta:
     def __init__(self, raqam, egasi):
@@ -1239,7 +1239,7 @@ for _ in range(int(input())):
     except ValueError:
         print(f"{satr}: noto‘g‘ri sana")
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\n27.11.2026\n28.02.2024\n28.02.2026\n31.12.2026\n31.04.2026\n29.02.2100","out":"27.11.2026 -> 28.11.2026\n28.02.2024 -> 29.02.2024\n28.02.2026 -> 01.03.2026\n31.12.2026 -> 01.01.2027\n31.04.2026: noto‘g‘ri sana\n29.02.2100: noto‘g‘ri sana"},{"in":"3\n29.02.2000\n1.9.1991\n12-05-2026","out":"29.02.2000 -> 01.03.2000\n01.09.1991 -> 02.09.1991\n12-05-2026: noto‘g‘ri sana","nom":"2000 kabisa, format"},{"in":"2\n00.05.2026\n15.13.2026","out":"00.05.2026: noto‘g‘ri sana\n15.13.2026: noto‘g‘ri sana","nom":"0-kun, 13-oy"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\n27.11.2026\n28.02.2024\n28.02.2026\n31.12.2026\n31.04.2026\n29.02.2100","out":"27.11.2026 -> 28.11.2026\n28.02.2024 -> 29.02.2024\n28.02.2026 -> 01.03.2026\n31.12.2026 -> 01.01.2027\n31.04.2026: noto‘g‘ri sana\n29.02.2100: noto‘g‘ri sana"},{"in":"3\n29.02.2000\n1.9.1991\n12-05-2026","out":"29.02.2000 -> 01.03.2000\n01.09.1991 -> 02.09.1991\n12-05-2026: noto‘g‘ri sana","nom":"2000 год високосный, формат"},{"in":"2\n00.05.2026\n15.13.2026","out":"00.05.2026: noto‘g‘ri sana\n15.13.2026: noto‘g‘ri sana","nom":"0-й день, 13-й месяц"}]</script>
     <script type="text/plain" class="yechim">
 class Sana:
     def __init__(self, kun, oy, yil):
@@ -1288,10 +1288,10 @@ for _ in range(int(input())):
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Как называется конструктор в Java?","o":["В точности совпадает с именем класса","Всегда init","Всегда constructor","Необязательное"],"a":0,"e":"Masalan, Qahramon sinfida — Qahramon(…)."},
+  [{"q":"Как называется конструктор в Java?","o":["В точности совпадает с именем класса","Всегда init","Всегда constructor","Необязательное"],"a":0,"e":"Например, в классе Qahramon — Qahramon(…)."},
    {"q":"Когда компилятор добавляет конструктор по умолчанию (без параметров)?","o":["Когда в классе нет ни одного конструктора","Всегда","Когда в классе есть private-поле","Никогда"],"a":0,"e":"Если написан один конструктор — конструктор по умолчанию не добавляется."},
    {"q":"Что делает строка <code>this(ism, 100);</code>?","o":["Вызывает другой конструктор (String, int) этого класса","Создаёт и возвращает новый объект","Записывает 100 в поле","Вызывает конструктор суперкласса"],"a":0,"e":"Конструктор суперкласса — super(…) (лекция 4)."},
-   {"q":"Что в Python заменяет перегрузку конструкторов Java?","o":["Аргументы по умолчанию и альтернативные конструкторы @classmethod","Ikkita __init__","Всегда переписывать __new__","В Python нельзя создавать объекты"],"a":0,"e":"Второй __init__ перекрывает первый."},
+   {"q":"Что в Python заменяет перегрузку конструкторов Java?","o":["Аргументы по умолчанию и альтернативные конструкторы @classmethod","Два __init__","Всегда переписывать __new__","В Python нельзя создавать объекты"],"a":0,"e":"Второй __init__ перекрывает первый."},
    {"q":"Если в конструктор пришло неверное значение, что правильнее всего?","o":["Выбросить исключение и прервать создание объекта","Проигнорировать ошибку","Записать null в поле","Вывести в консоль и продолжить"],"a":0,"e":"Тогда объект в неверном состоянии вообще не появится."}]
   </script></div>
 </section>
@@ -1559,7 +1559,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

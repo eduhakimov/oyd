@@ -669,11 +669,11 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Konstruktor","d":"创建对象（用 <code>new</code>）时自动调用的特殊方法。名称与类名相同，没有返回类型（连 void 也没有）。"},
+   {"t":"构造方法","d":"创建对象（用 <code>new</code>）时自动调用的特殊方法。名称与类名相同，没有返回类型（连 void 也没有）。"},
    {"t":"默认构造方法（default）","d":"当类中没有任何构造方法时，编译器添加的无参构造方法。只要写了一个构造方法，它就会<b>消失</b>。"},
-   {"t":"Parametrli konstruktor","d":"以实参接收初始值：<code>new Qahramon(\"Aziz\", 100)</code>。"},
+   {"t":"带参构造方法","d":"以实参接收初始值：<code>new Qahramon(\"Aziz\", 100)</code>。"},
    {"t":"构造方法重载（overloading）","d":"同一个类中参数（个数、类型或顺序）不同的多个构造方法。编译器根据实参选择合适的那个。"},
-   {"t":"this(…) zanjiri","d":"在一个构造方法中调用同一类的另一个构造方法。重复代码集中在一个“主”构造方法里。"},
+   {"t":"this(…) 构造链","d":"在一个构造方法中调用同一类的另一个构造方法。重复代码集中在一个“主”构造方法里。"},
    {"t":"拷贝构造方法","d":"接收同一类的另一个对象并据此创建独立新副本的构造方法：<code>new Qahramon(boshqa)</code>。"},
    {"t":"初始化顺序","d":"Java 中的顺序：默认值 → 字段初始化器和初始化块（按书写顺序）→ 构造方法体。"},
    {"t":"__init__ 与 @classmethod","d":"Python 中用于设置对象状态的方法是 <code>__init__</code>；备选构造方法用 <code>@classmethod</code> 编写：<code>Qahramon.matndan(\"Aziz;80\")</code>。"}
@@ -713,14 +713,14 @@ code{color:var(--accent)}
     <tr><td>名称与类名完全一致</td><td><code>class Qahramon { Qahramon(…) { … } }</code></td></tr>
     <tr><td>不写返回类型（连 void 也不写）</td><td><code>public Qahramon(String ism)</code> 是正确的；<code>public void Qahramon(…)</code> 只会是一个<b>普通方法</b>！</td></tr>
     <tr><td>只能通过 <code>new</code> 调用</td><td><code>new Qahramon("Aziz")</code>; <code>q.Qahramon("Aziz")</code> 错误</td></tr>
-    <tr><td>如果没写构造方法，编译器会添加无参的默认构造方法</td><td><code>new Qahramon()</code> 没有</td></tr>
+    <tr><td>如果没写构造方法，编译器会添加无参的默认构造方法</td><td><code>new Qahramon()</code> 可以运行</td></tr>
     <tr><td>只要写了一个构造方法，就不再添加默认构造方法</td><td>如有需要，自己编写无参构造方法</td></tr>
     <tr><td>可以重载（参数不同）</td><td><code>Qahramon(String)</code>, <code>Qahramon(String, int)</code></td></tr>
     <tr><td><code>this(…)</code>——调用另一个构造方法；写在构造方法体开头（Java 24 及之前如此；Java 25 的 JEP 513 允许在它之前放置不访问 <code>this</code> 的语句）</td><td><code>this(ism, 100);</code></td></tr>
     <tr><td>可以加访问修饰符</td><td><code>private Qahramon()</code>——禁止从外部创建（Singleton，实验课 16）</td></tr>
   </tbody></table></div>
   <div class="table-wrap"><div class="cap">表 2 一个思路，四种语言</div>
-  <table><thead><tr><th></th><th>Java</th><th>在C#中</th><th>在C++中</th><th>Python</th></tr></thead><tbody>
+  <table><thead><tr><th></th><th>Java</th><th>C#</th><th>C++</th><th>Python</th></tr></thead><tbody>
     <tr><td>构造方法</td><td><code>Qahramon(String ism)</code></td><td><code>public Qahramon(string ism)</code></td><td><code>Qahramon(std::string ism)</code></td><td><code>def __init__(self, ism)</code></td></tr>
     <tr><td>重新加载</td><td>bor</td><td>bor</td><td>bor</td><td>无（默认参数、@classmethod）</td></tr>
     <tr><td>调用另一个构造方法</td><td><code>this(…)</code></td><td><code>: this(…)</code></td><td>委托构造 <code>: Qahramon(…)</code></td><td><code>self.__init__(…)</code>（很少使用）</td></tr>
@@ -835,7 +835,7 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-qadam: 诞生仪式：构造方法链</h4>
     <div class="a03-top">
-      <select class="a03-sc" aria-label="chaqiruv">
+      <select class="a03-sc" aria-label="调用">
         <option value="A">new Qahramon("Aziz")</option>
         <option value="B">new Qahramon("Bobur", "Kamonchi")</option>
         <option value="C">new Qahramon("Malika", "Sehrgar", 80)</option>
@@ -873,7 +873,7 @@ code{color:var(--accent)}
       snap(7,'检查：<code>hp &lt;= 0</code>——不成立，继续执行。');
       f.id=kid; kid++; ch=['id']; snap(8,'<code>this.id = keyingiId++</code>: obyekt ID = '+f.id+' 已分配，static 计数器增加到 '+kid+' （所有对象共用一个）。');
       f.ism='"'+ism+'"'; f.tur='"'+tur+'"'; f.hp=hp; ch=['ism','tur','hp']; snap(9,'字段已填好。<code>this.ism</code> 是字段，<code>ism</code> 是参数。');
-      out.push({t:'[3 param] '+ism+' yaratildi'}); snap(10,'Konsolga yozildi.');
+      out.push({t:'[3 param] '+ism+' 已创建'}); snap(10,'已写入控制台。');
       st.pop(); snap(11,'3 个参数的构造方法执行完毕——出栈。'+(st.length>1?' 控制权返回到调用它的构造方法。':''));
       return true;
     }
@@ -963,8 +963,8 @@ for q in (a, b, c, d, e):
   <h3>测试</h3>
   <div class="w-trials" data-title="先预测，再在IDE中验证"><script type="application/json">
   [{"t":"构造方法前写了 void","task":"<pre class=\"code\">public class Qahramon {\n    String ism;\n    public void Qahramon(String ism) { this.ism = ism; }\n}\n// main:\nQahramon q = new Qahramon(\"Aziz\");</pre>","predict":{"q":"javac 会提示什么？","o":["无错误，q.ism = \"Aziz\"","error: constructor Qahramon in class Qahramon cannot be applied to given types; (required: no arguments, found: String)","error: void constructor","无错误，但 q.ism = null"],"a":1},"result":"<pre class=\"code\">error: constructor Qahramon in class Qahramon cannot be applied to given types;\n  required: no arguments\n  found:    String\n  reason: actual and formal argument lists differ in length</pre>","why":"因为有 <code>void</code>，<code>Qahramon(String)</code> 只是普通方法（仅名称像类名）。由于没有写构造方法，只存在默认无参构造方法。","more":"IntelliJ 会对这种方法发出警告：“Method name is the same as class name”。"},
-   {"t":"初始化顺序","task":"<pre class=\"code\">class A {\n    int x = 5;\n    { System.out.println(\"blok: x=\" + x); x = 10; }\n    A() { System.out.println(\"konstruktor: x=\" + x); x = 20; }\n}\n// main:\nA a = new A();\nSystem.out.println(\"main: x=\" + a.x);</pre>","predict":{"q":"控制台会按什么顺序输出什么？","o":["konstruktor: x=5, blok: x=10, main: x=20","blok: x=5, konstruktor: x=10, main: x=20","blok: x=0, konstruktor: x=5, main: x=20","main: x=5"],"a":1},"result":"<pre class=\"code\">blok: x=5\nkonstruktor: x=10\nmain: x=20</pre>","why":"顺序：默认值（0）→ 字段初始化器（5）和初始化块（按书写顺序）→ 构造方法体。","more":"初始化块很少使用；通常都写在构造方法中。"},
-   {"t":"忘写 this 的构造方法","task":"<pre class=\"code\">public class Qahramon {\n    String ism;\n    Qahramon(String ism) { ism = ism; }\n}\n// main:\nSystem.out.println(new Qahramon(\"Aziz\").ism);</pre>","predict":{"q":"Natija?","o":["Aziz","null","编译错误","\"\""],"a":1},"result":"<code>null</code>","why":"参数 <code>ism</code> 遮蔽了字段：<code>ism = ism</code> 是把参数赋给自己，字段仍为默认值 null。","more":"<code>this.ism = ism;</code>——IntelliJ 的“Generate → Constructor”功能正是这样生成的。"},
+   {"t":"初始化顺序","task":"<pre class=\"code\">class A {\n    int x = 5;\n    { System.out.println(\"blok: x=\" + x); x = 10; }\n    A() { System.out.println(\"konstruktor: x=\" + x); x = 20; }\n}\n// main:\nA a = new A();\nSystem.out.println(\"main: x=\" + a.x);</pre>","predict":{"q":"控制台会按什么顺序输出什么？","o":["构造函数：x=5，代码块：x=10，main：x=20","代码块：x=5，构造函数：x=10，main：x=20","代码块：x=0，构造函数：x=5，main：x=20","main: x=5"],"a":1},"result":"<pre class=\"code\">blok: x=5\nkonstruktor: x=10\nmain: x=20</pre>","why":"顺序：默认值（0）→ 字段初始化器（5）和初始化块（按书写顺序）→ 构造方法体。","more":"初始化块很少使用；通常都写在构造方法中。"},
+   {"t":"忘写 this 的构造方法","task":"<pre class=\"code\">public class Qahramon {\n    String ism;\n    Qahramon(String ism) { ism = ism; }\n}\n// main:\nSystem.out.println(new Qahramon(\"Aziz\").ism);</pre>","predict":{"q":"结果是什么？","o":["Aziz","null","编译错误","\"\""],"a":1},"result":"<code>null</code>","why":"参数 <code>ism</code> 遮蔽了字段：<code>ism = ism</code> 是把参数赋给自己，字段仍为默认值 null。","more":"<code>this.ism = ism;</code>——IntelliJ 的“Generate → Constructor”功能正是这样生成的。"},
    {"t":"相互调用的构造方法","task":"<pre class=\"code\">Qahramon(String ism) { this(ism, 100); }\nQahramon(String ism, int hp) { this(ism); }</pre>","predict":{"q":"会发生什么？","o":["运行时出现 StackOverflowError","编译错误：recursive constructor invocation","两者轮流执行","hp 变为 100"],"a":1},"result":"<code>error: recursive constructor invocation</code>","why":"编译器能提前发现构造方法无限互相调用，不让程序运行。","more":"调用链末端必须有一个自己完成工作的主构造方法（不含 this(…)）。"},
    {"t":"静态计数器","task":"<pre class=\"code\">// 上面带四个构造方法的 Qahramon\nQahramon a = new Qahramon(\"A\");\nQahramon b = new Qahramon(a);\nQahramon c = new Qahramon(b);\nSystem.out.println(c);</pre>","predict":{"q":"c 的 toString() 结果是什么？","o":["#3 A-klon-klon (Jangchi, HP 100)","#1 A (Jangchi, HP 100)","#3 A-klon (Jangchi, HP 100)","#2 A-klon-klon (Jangchi, HP 100)"],"a":0},"result":"<code>#3 A-klon-klon (Jangchi, HP 100)</code>","why":"每个新对象（包括副本）都获得新 ID：1、2、3。名字每复制一次就多一个“-klon”。","more":"在此之前，控制台还会有构造方法打印的“[3 param] …”行。"}]
   </script></div>
@@ -975,7 +975,7 @@ for q in (a, b, c, d, e):
   <p class="lead-p">1–3：关于 Java 构造方法（配对、排序、找错）。4–8：用 Python 实现同样的思路并通过自动测试。</p>
 
   <div class="w-match" data-title="1. 构造方法类型与示例"><script type="application/json">
-  [["默认（编译器添加）","类中没有构造方法，但 <code>new Qahramon()</code> 可用"],["Parametrli","<code>Qahramon(String ism, int hp)</code>"],["重载的","同一类中的 <code>Qahramon(String)</code> 和 <code>Qahramon(String, int)</code>"],["拷贝构造方法","<code>Qahramon(Qahramon boshqa)</code>"],["this(…) zanjiri","<code>Qahramon(String ism) { this(ism, 100); }</code>"],["private 构造方法","外部禁止 <code>new</code>——只有类自己能创建"]]
+  [["默认（编译器添加）","类中没有构造方法，但 <code>new Qahramon()</code> 可用"],["带参数的","<code>Qahramon(String ism, int hp)</code>"],["重载的","同一类中的 <code>Qahramon(String)</code> 和 <code>Qahramon(String, int)</code>"],["拷贝构造方法","<code>Qahramon(Qahramon boshqa)</code>"],["this(…) 构造链","<code>Qahramon(String ism) { this(ism, 100); }</code>"],["private 构造方法","外部禁止 <code>new</code>——只有类自己能创建"]]
   </script></div>
 
   <div class="w-order" data-title="2. 输出顺序" data-desc="把执行 new Qahramon(&quot;Aziz&quot;) 时（带四个构造方法的类）控制台输出的各行以及 main 中 println 的结果按正确顺序排列。"><script type="application/json">
@@ -983,7 +983,7 @@ for q in (a, b, c, d, e):
   </script></div>
 
   <div class="w-quiz" data-title="3. 找出编译错误"><script type="application/json">
-  [{"q":"<pre class=\"code\">class Talaba {\n    String ism; int kurs;\n    Talaba(String ism, int kurs) { this.ism = ism; this.kurs = kurs; }\n}\n// main:\nTalaba t = new Talaba(\"Aziz\");</pre>","o":["constructor Talaba … cannot be applied to given types (required: String,int; found: String)","kurs 自动变为 0","NullPointerException","没有错误"],"a":0,"e":"Bitta argumentli konstruktor yo‘q. Yoki ikki argument bering, yoki <code>Talaba(String ism) { this(ism, 1); }</code> qo‘shing."},
+  [{"q":"<pre class=\"code\">class Talaba {\n    String ism; int kurs;\n    Talaba(String ism, int kurs) { this.ism = ism; this.kurs = kurs; }\n}\n// main:\nTalaba t = new Talaba(\"Aziz\");</pre>","o":["constructor Talaba … cannot be applied to given types (required: String,int; found: String)","kurs 自动变为 0","NullPointerException","没有错误"],"a":0,"e":"没有单参数构造方法。要么传入两个参数，要么添加 <code>Talaba(String ism) { this(ism, 1); }</code>。"},
    {"q":"<pre class=\"code\">Qahramon q = new Qahramon(\"Aziz\");\nq.Qahramon(\"Malika\");</pre>","o":["error: cannot find symbol (method Qahramon(String))","名字变为 Malika","创建一个新对象","没有错误"],"a":0,"e":"构造方法不能像普通方法那样调用——只能配合 new 使用。"},
    {"q":"<pre class=\"code\">class Sana {\n    private final int yil;\n    Sana() { }\n}</pre>","o":["error: variable yil might not have been initialized","无错误，yil = 0","注意","error: missing return statement"],"a":0,"e":"final 字段必须在每个构造方法中恰好赋值一次。（完全没有写构造方法时，javac 的提示略有不同：<code>variable yil not initialized in the default constructor</code>。）"},
    {"q":"哪组构造方法<b>不能同时存在于一个类中</b>？","o":["<code>Q(String ism)</code> 和 <code>Q(String tur)</code>","<code>Q(String ism)</code> 和 <code>Q(int hp)</code>","<code>Q()</code> 和 <code>Q(String ism)</code>","<code>Q(String a, int b)</code> 和 <code>Q(int b, String a)</code>"],"a":0,"e":"起作用的是类型和顺序，而不是参数<b>名称</b>：两者都是 (String)——<code>error: constructor Q(String) is already defined</code>。"}]
@@ -1004,7 +1004,7 @@ for _ in range(int(input())):
     except ValueError as e:
         print("Xato:", e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nAziz\nBobur Kamonchi\nMalika Sehrgar 80\nDev Ork -5","out":"Aziz (Jangchi, HP 100)\nBobur (Kamonchi, HP 100)\nMalika (Sehrgar, HP 80)\nXato: hp musbat bo‘lishi kerak"},{"in":"1\nZ Tank 0","out":"Xato: hp musbat bo‘lishi kerak","nom":"chegara 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nAziz\nBobur Kamonchi\nMalika Sehrgar 80\nDev Ork -5","out":"Aziz (Jangchi, HP 100)\nBobur (Kamonchi, HP 100)\nMalika (Sehrgar, HP 80)\nXato: hp musbat bo‘lishi kerak"},{"in":"1\nZ Tank 0","out":"Xato: hp musbat bo‘lishi kerak","nom":"临界值 0"}]</script>
   <script type="text/plain" class="yechim">
 class Qahramon:
     def __init__(self, ism, tur="Jangchi", hp=100):
@@ -1153,7 +1153,7 @@ for _ in range(int(input())):
     except ValueError as e:
         print("Xato:", e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n8600 1234 5678 9012\nAziz Karimov\n8600 12\nMalika\n9860 0000 1111 2222\nA","out":"Aziz Karimov: 8600 **** **** 9012\nXato: karta raqami 16 xonali bo‘lishi kerak\nXato: egasi ko‘rsatilmagan"},{"in":"1\n860012345678901A\nBobur","out":"Xato: karta raqami 16 xonali bo‘lishi kerak","nom":"harf aralashgan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n8600 1234 5678 9012\nAziz Karimov\n8600 12\nMalika\n9860 0000 1111 2222\nA","out":"Aziz Karimov: 8600 **** **** 9012\nXato: karta raqami 16 xonali bo‘lishi kerak\nXato: egasi ko‘rsatilmagan"},{"in":"1\n860012345678901A\nBobur","out":"Xato: karta raqami 16 xonali bo‘lishi kerak","nom":"字母混杂"}]</script>
   <script type="text/plain" class="yechim">
 class Karta:
     def __init__(self, raqam, egasi):
@@ -1187,7 +1187,7 @@ for _ in range(int(input())):
     <tr><td>先给字段赋值，后做校验</td><td>即使出错也“消耗”掉了 ID，对象处于部分填充状态</td><td>先校验，再修改</td></tr>
     <tr><td>在每个构造方法中重复相同代码</td><td>改了一处，忘了另一处</td><td>用 <code>this(…)</code> 归到一个主构造方法</td></tr>
     <tr><td>Python： 没有 <code>def __int__</code> 或根据 <code>def _init_</code></td><td><code>TypeError: Qahramon() takes no arguments</code></td><td>两侧各两个下划线：<code>__init__</code></td></tr>
-    <tr><td>Python： 没有 <code>def __init__(self, inventar=[])</code></td><td>所有对象共用同一个列表</td><td>使用 <code>inventar=None</code>，在内部创建 <code>[]</code></td></tr>
+    <tr><td>Python: <code>def __init__(self, inventar=[])</code></td><td>所有对象共用同一个列表</td><td>使用 <code>inventar=None</code>，在内部创建 <code>[]</code></td></tr>
   </tbody></table></div>
   <div class="w-py" id="py-7" data-bug data-title="捉虫行动：没能“出生”的英雄" data-desc="这个 Python 构造方法有 3 个错误：名称拼写错误、用可变列表作默认参数、__init__ 返回了值。请修正，使输出与示例一致。" data-rows="14">
   <script type="text/plain" class="kod">
@@ -1239,7 +1239,7 @@ for _ in range(int(input())):
     except ValueError:
         print(f"{satr}: noto‘g‘ri sana")
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\n27.11.2026\n28.02.2024\n28.02.2026\n31.12.2026\n31.04.2026\n29.02.2100","out":"27.11.2026 -> 28.11.2026\n28.02.2024 -> 29.02.2024\n28.02.2026 -> 01.03.2026\n31.12.2026 -> 01.01.2027\n31.04.2026: noto‘g‘ri sana\n29.02.2100: noto‘g‘ri sana"},{"in":"3\n29.02.2000\n1.9.1991\n12-05-2026","out":"29.02.2000 -> 01.03.2000\n01.09.1991 -> 02.09.1991\n12-05-2026: noto‘g‘ri sana","nom":"2000 kabisa, format"},{"in":"2\n00.05.2026\n15.13.2026","out":"00.05.2026: noto‘g‘ri sana\n15.13.2026: noto‘g‘ri sana","nom":"0-kun, 13-oy"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\n27.11.2026\n28.02.2024\n28.02.2026\n31.12.2026\n31.04.2026\n29.02.2100","out":"27.11.2026 -> 28.11.2026\n28.02.2024 -> 29.02.2024\n28.02.2026 -> 01.03.2026\n31.12.2026 -> 01.01.2027\n31.04.2026: noto‘g‘ri sana\n29.02.2100: noto‘g‘ri sana"},{"in":"3\n29.02.2000\n1.9.1991\n12-05-2026","out":"29.02.2000 -> 01.03.2000\n01.09.1991 -> 02.09.1991\n12-05-2026: noto‘g‘ri sana","nom":"2000 年为闰年，格式"},{"in":"2\n00.05.2026\n15.13.2026","out":"00.05.2026: noto‘g‘ri sana\n15.13.2026: noto‘g‘ri sana","nom":"第 0 日，第 13 月"}]</script>
     <script type="text/plain" class="yechim">
 class Sana:
     def __init__(self, kun, oy, yil):
@@ -1288,10 +1288,10 @@ for _ in range(int(input())):
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"Java 构造方法的名称是什么？","o":["与类名完全相同","总是 init","总是 constructor","可选"],"a":0,"e":"Masalan, Qahramon sinfida — Qahramon(…)."},
+  [{"q":"Java 构造方法的名称是什么？","o":["与类名完全相同","总是 init","总是 constructor","可选"],"a":0,"e":"例如，在 Qahramon 类中就是 Qahramon(…)。"},
    {"q":"编译器在什么情况下添加默认（无参）构造方法？","o":["类中没有任何构造方法时","总是执行","类中有 private 字段时","从不"],"a":0,"e":"只要写了一个构造方法，就不会添加默认构造方法。"},
    {"q":"<code>this(ism, 100);</code> 这一行做什么？","o":["调用本类的另一个 (String, int) 构造方法","创建并返回一个新对象","把 100 写入字段","调用父类的构造方法"],"a":0,"e":"父类构造方法用 super(…)（第4讲）。"},
-   {"q":"Python 中用什么代替 Java 的构造方法重载？","o":["默认参数和 @classmethod 备选构造方法","Ikkita __init__","每次都重写 __new__","Python 中无法创建对象"],"a":0,"e":"第二个 __init__ 会覆盖第一个。"},
+   {"q":"Python 中用什么代替 Java 的构造方法重载？","o":["默认参数和 @classmethod 备选构造方法","两个 __init__","每次都重写 __new__","Python 中无法创建对象"],"a":0,"e":"第二个 __init__ 会覆盖第一个。"},
    {"q":"构造方法收到非法值时，最正确的做法是什么？","o":["抛出异常，阻止对象创建","忽略错误","向字段写入 null","打印到控制台后继续"],"a":0,"e":"这样处于错误状态的对象根本不会产生。"}]
   </script></div>
 </section>
@@ -1559,7 +1559,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

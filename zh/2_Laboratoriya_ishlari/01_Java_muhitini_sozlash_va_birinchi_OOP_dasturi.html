@@ -676,7 +676,7 @@ code{color:var(--accent)}
    {"t":"字节码（.class）","d":"供 JVM 使用的中间代码。它与处理器无关——“Write once, run anywhere”。"},
    {"t":"PATH va JAVA_HOME","d":"环境变量。PATH 是查找命令的文件夹列表（要把 <code>…\\jdk\\bin</code> 添加进去）；JAVA_HOME 是 JDK 安装所在的文件夹。"},
    {"t":"IDE","d":"集成开发环境：编辑器 + 编译器 + 运行 + 错误显示。Java 常用：IntelliJ IDEA、Eclipse、VS Code（装扩展）。"},
-   {"t":"main metodi","d":"程序的入口点：<code>public static void main(String[] args)</code>。JVM 正是从这个方法开始执行程序。"}
+   {"t":"main 方法","d":"程序的入口点：<code>public static void main(String[] args)</code>。JVM 正是从这个方法开始执行程序。"}
   ]
   </script></div>
 </section>
@@ -714,7 +714,7 @@ code{color:var(--accent)}
       <defs><marker id="a01ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8E8270"/></marker></defs>
       <g font-family="Fira Code, monospace" font-size="13" text-anchor="middle">
         <rect x="10" y="30" width="120" height="58" rx="10" fill="rgba(251,191,36,.12)" stroke="#FBBF24"/><text x="70" y="55" fill="#FBBF24" font-weight="700">Salom.java</text><text x="70" y="75" fill="#CBBFA4" font-size="11">源代码</text>
-        <rect x="175" y="30" width="110" height="58" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/><text x="230" y="55" fill="#A78BFA" font-weight="700">javac</text><text x="230" y="75" fill="#CBBFA4" font-size="11">kompilyator</text>
+        <rect x="175" y="30" width="110" height="58" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/><text x="230" y="55" fill="#A78BFA" font-weight="700">javac</text><text x="230" y="75" fill="#CBBFA4" font-size="11">编译器</text>
         <rect x="330" y="30" width="120" height="58" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="390" y="55" fill="#34D399" font-weight="700">Salom.class</text><text x="390" y="75" fill="#CBBFA4" font-size="11">字节码</text>
         <rect x="495" y="30" width="170" height="58" rx="10" fill="rgba(96,165,250,.12)" stroke="#60A5FA"/><text x="580" y="55" fill="#60A5FA" font-weight="700">java → JVM</text><text x="580" y="75" fill="#CBBFA4" font-size="11">执行（+ JIT）</text>
         <path d="M130 59H171M285 59H326M450 59H491" stroke="#8E8270" stroke-width="2" marker-end="url(#a01ar)"/>
@@ -976,7 +976,7 @@ C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot\</pre></div>
       w.querySelector('.a01-ed').textContent=(ogoh.length?ogoh.join('\n')+'\n\n':'')+(sample?(mv?'package org.example;\n\n':'')+'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello world!");\n    }\n}\n\n// IDE versiyasiga qarab namunaviy kod biroz farq qilishi mumkin':'// src 文件夹为空：New → Java Class → Main');
       w.querySelector('.a01-run').textContent=sample?'Run: Main\n"C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.5.11-hotspot\\bin\\java.exe" ... '+(mv?'org.example.':'')+'Main\nHello world!\n\nProcess finished with exit code 0':'Run:（没有可运行的类）';
       w.querySelector('.a01-res').classList.add('on');
-      msg.style.color='#5FB865'; msg.textContent='Loyiha yaratildi ✓';
+      msg.style.color='#5FB865'; msg.textContent='项目已创建 ✓';
     });
   })();
   </script>
@@ -1032,10 +1032,10 @@ d.salomlash()
   <h3>实战测验：javac 和 java 会说什么？</h3>
   <div class="w-trials" data-title="先预测，再验证"><script type="application/json">
   [{"t":"漏写了分号","task":"<pre class=\"code\">public class Salom {\n    public static void main(String[] args) {\n        System.out.println(\"Salom, Java!\")\n    }\n}</pre><p><code>javac Salom.java</code></p>","predict":{"q":"编译器会提示什么？","o":["Salom.java:3: error: ';' expected","Salom.java:4: error: missing semicolon","什么都不提示——Java 不写分号也能运行","Exception in thread \"main\""],"a":0},"result":"<pre class=\"code\">Salom.java:3: error: ';' expected\n        System.out.println(\"Salom, Java!\")\n                                          ^\n1 error</pre>","why":"错误在第 3 行，^ 符号正指向应当写分号的位置。","more":"与 Python 不同，Java 中每条语句都以 <code>;</code> 结束。"},
-   {"t":"文件名 ≠ 类名","task":"含 <p><code>public class Salom</code> 的代码保存在 <code>Birinchi.java</code> 文件中：<code>javac Birinchi.java</code></p>","predict":{"q":"Natija?","o":["生成 Birinchi.class","生成 Salom.class","error: class Salom is public, should be declared in a file named Salom.java","程序能运行，但出现警告"],"a":2},"result":"<code>Birinchi.java:1: error: class Salom is public, should be declared in a file named Salom.java</code>","why":"public 类必须放在与其同名的文件中。","more":"把文件改名为 <code>Salom.java</code>（或把类名改为 <code>Birinchi</code>）。"},
-   {"t":".class bilan ishga tushirish","task":"<p>编译之后：<code>java Salom.class</code></p>","predict":{"q":"会发生什么？","o":["Salom, Java!","Error: Could not find or load main class Salom.class","javac 会再次运行","文件会被删除"],"a":1},"result":"<pre class=\"code\">Error: Could not find or load main class Salom.class\nCaused by: java.lang.ClassNotFoundException: Salom.class</pre>","why":"<code>java</code> 命令接收的不是文件，而是<b>类名</b>：<code>java Salom</code>。","more":"不过 <code>java Salom.java</code>（源文件）在 Java 11+ 中可以运行——它在内存中编译该文件。"},
+   {"t":"文件名 ≠ 类名","task":"含 <p><code>public class Salom</code> 的代码保存在 <code>Birinchi.java</code> 文件中：<code>javac Birinchi.java</code></p>","predict":{"q":"结果是什么？","o":["生成 Birinchi.class","生成 Salom.class","error: class Salom is public, should be declared in a file named Salom.java","程序能运行，但出现警告"],"a":2},"result":"<code>Birinchi.java:1: error: class Salom is public, should be declared in a file named Salom.java</code>","why":"public 类必须放在与其同名的文件中。","more":"把文件改名为 <code>Salom.java</code>（或把类名改为 <code>Birinchi</code>）。"},
+   {"t":"带 .class 运行","task":"<p>编译之后：<code>java Salom.class</code></p>","predict":{"q":"会发生什么？","o":["Salom, Java!","Error: Could not find or load main class Salom.class","javac 会再次运行","文件会被删除"],"a":1},"result":"<pre class=\"code\">Error: Could not find or load main class Salom.class\nCaused by: java.lang.ClassNotFoundException: Salom.class</pre>","why":"<code>java</code> 命令接收的不是文件，而是<b>类名</b>：<code>java Salom</code>。","more":"不过 <code>java Salom.java</code>（源文件）在 Java 11+ 中可以运行——它在内存中编译该文件。"},
    {"t":"小写的 system","task":"<pre class=\"code\">system.out.println(\"Salom\");</pre>","predict":{"q":"javac 会提示什么？","o":["error: package system does not exist","什么都不提示，正常运行","error: ';' expected","error: class System is public"],"a":0},"result":"<code>error: package system does not exist</code>","why":"Java 区分大小写。<code>System</code> 是类；而 <code>system</code> 在 javac 看来像是一个未知的包名。","more":"同样，如果写成 <code>string</code>：<code>error: cannot find symbol</code> … <code>symbol: class string</code>。"},
-   {"t":"运行没有 main 的类","task":"执行 <p><code>javac Main.java</code> 之后：<code>java Qahramon</code></p>","predict":{"q":"Natija?","o":["Men null, HP: 0","Error: Main method not found in class Qahramon, ...","什么都不会输出","Qahramon yaratildi"],"a":1},"result":"<pre class=\"code\">Error: Main method not found in class Qahramon, please define the main method as:\n   public static void main(String[] args)\nor a JavaFX application class must extend javafx.application.Application</pre>","why":"JVM 只能从 <code>main</code> 方法启动程序。Qahramon（角色）是模板，没有 main。","more":"入口点是 Main 类：<code>java Main</code>。"}]
+   {"t":"运行没有 main 的类","task":"执行 <p><code>javac Main.java</code> 之后：<code>java Qahramon</code></p>","predict":{"q":"结果是什么？","o":["Men null, HP: 0","Error: Main method not found in class Qahramon, ...","什么都不会输出","角色已创建"],"a":1},"result":"<pre class=\"code\">Error: Main method not found in class Qahramon, please define the main method as:\n   public static void main(String[] args)\nor a JavaFX application class must extend javafx.application.Application</pre>","why":"JVM 只能从 <code>main</code> 方法启动程序。Qahramon（角色）是模板，没有 main。","more":"入口点是 Main 类：<code>java Main</code>。"}]
   </script></div>
 </section>
 
@@ -1053,7 +1053,7 @@ d.salomlash()
 
   <div class="w-quiz" data-title="3. 找出编译错误"><script type="application/json">
   [{"q":"哪段代码能<b>无错误地</b>编译通过（文件名为 Salom.java）？","o":["<pre class=\"code\">public class Salom {\n  public static void main(String[] args) {\n    System.out.println(\"Hi\");\n  }\n}</pre>","<pre class=\"code\">public class salom {\n  public static void main(String[] args) {\n    System.out.println(\"Hi\");\n  }\n}</pre>","<pre class=\"code\">public class Salom {\n  public static void main(string[] args) {\n    System.out.println(\"Hi\");\n  }\n}</pre>","<pre class=\"code\">public class Salom {\n  public static void main(String[] args) {\n    System.out.println('Hi');\n  }\n}</pre>"],"a":0,"e":"第 2 项：类名与文件名不一致。第 3 项：<code>string</code>——cannot find symbol。第 4 项：<code>'Hi'</code>——Java 中单引号只用于单个字符（char）：unclosed character literal。"},
-   {"q":"<pre class=\"code\">public class Main {\n    public static void main(String[] args) {\n        Qahramon q = new Qahramon(\"Aziz\", 100)\n        q.salomlash();\n    }\n}</pre>javac qaysi qatorni ko‘rsatadi?","o":["3-qator: ';' expected","第 4 行：cannot find symbol","2-qator: missing return","没有错误"],"a":0,"e":"第 3 行末尾缺少分号。"},
+   {"q":"<pre class=\"code\">public class Main {\n    public static void main(String[] args) {\n        Qahramon q = new Qahramon(\"Aziz\", 100)\n        q.salomlash();\n    }\n}</pre>javac 会指出哪一行？","o":["第 3 行：';' expected","第 4 行：cannot find symbol","2-qator: missing return","没有错误"],"a":0,"e":"第 3 行末尾缺少分号。"},
    {"q":"如果 Qahramon 只有 <code>Qahramon(String ism, int hp)</code> 这一个构造方法呢？<pre class=\"code\">Qahramon q = new Qahramon(\"Aziz\");</pre>","o":["error: constructor Qahramon in class Qahramon cannot be applied to given types;","hp 自动变为 0","运行时抛出 NullPointerException","没有错误"],"a":0,"e":"实参个数与构造方法不匹配（详见实验课 3）。"},
    {"q":"如果方法名是 <code>salomlash</code> 呢？<pre class=\"code\">Qahramon q = new Qahramon(\"Aziz\", 100);\nq.Salomlash();</pre>","o":["error: cannot find symbol (symbol: method Salomlash())","方法照样会被调用","运行时错误","warning: deprecated"],"a":0,"e":"Java 区分大小写：Salomlash ≠ salomlash。"}]
   </script></div>
@@ -1132,7 +1132,7 @@ for _ in range(int(input())):
     # obyekt yaratib, jamoaga qo'shing
 # natijani chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nAziz 100 30\nMalika 70 45\nOrk 120 25","out":"Eng kuchli: Malika (kuch 45)\nJami HP: 290"},{"in":"2\nA 10 5\nB 20 5","out":"Eng kuchli: A (kuch 5)\nJami HP: 30","nom":"teng kuch"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nAziz 100 30\nMalika 70 45\nOrk 120 25","out":"Eng kuchli: Malika (kuch 45)\nJami HP: 290"},{"in":"2\nA 10 5\nB 20 5","out":"Eng kuchli: A (kuch 5)\nJami HP: 30","nom":"力量相等"}]</script>
   <script type="text/plain" class="yechim">
 class Qahramon:
     def __init__(self, ism, hp, kuch):
@@ -1158,7 +1158,7 @@ print("Jami HP:", sum(q.hp for q in jamoa))
 args = input().split()      # Java'dagi String[] args
 # shu yerdan davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"Aziz 3","out":"Salom, Aziz!\nSalom, Aziz!\nSalom, Aziz!"},{"in":"Malika 1","out":"Salom, Malika!"},{"in":"","out":"Foydalanish: java Salom ISM SONI","nom":"argumentsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Aziz 3","out":"Salom, Aziz!\nSalom, Aziz!\nSalom, Aziz!"},{"in":"Malika 1","out":"Salom, Malika!"},{"in":"","out":"Foydalanish: java Salom ISM SONI","nom":"无参数"}]</script>
   <script type="text/plain" class="yechim">
 args = input().split()
 if len(args) < 2:
@@ -1231,7 +1231,7 @@ for _ in range(int(input())):
     # xato qatorini ajratib oling: "Fayl.java:N: error: xabar"
 h.chiqar()
     </script>
-    <script type="application/json" class="testlar">[{"in":"7\nMain.java:3: error: ';' expected\n        Qahramon q = new Qahramon(\"Aziz\", 100)\n                                              ^\nQahramon.java:11: error: cannot find symbol\n        System.out.println(ism + hpp);\n                                 ^\n2 errors","out":"Main.java (3-qator): ';' expected\nQahramon.java (11-qator): cannot find symbol\nJami: 2 ta xato, 2 ta faylda"},{"in":"4\nA.java:1: error: class B is public, should be declared in a file named B.java\nA.java:5: error: ';' expected\n   ^\n2 errors","out":"A.java (1-qator): class B is public, should be declared in a file named B.java\nA.java (5-qator): ';' expected\nJami: 2 ta xato, 1 ta faylda","nom":"bitta faylda 2 xato"},{"in":"1\nNote: Some input files use unchecked or unsafe operations.","out":"Xato yo‘q, kompilyatsiya muvaffaqiyatli","nom":"xatosiz"}]</script>
+    <script type="application/json" class="testlar">[{"in":"7\nMain.java:3: error: ';' expected\n        Qahramon q = new Qahramon(\"Aziz\", 100)\n                                              ^\nQahramon.java:11: error: cannot find symbol\n        System.out.println(ism + hpp);\n                                 ^\n2 errors","out":"Main.java (3-qator): ';' expected\nQahramon.java (11-qator): cannot find symbol\nJami: 2 ta xato, 2 ta faylda"},{"in":"4\nA.java:1: error: class B is public, should be declared in a file named B.java\nA.java:5: error: ';' expected\n   ^\n2 errors","out":"A.java (1-qator): class B is public, should be declared in a file named B.java\nA.java (5-qator): ';' expected\nJami: 2 ta xato, 1 ta faylda","nom":"一个文件中有 2 处错误"},{"in":"1\nNote: Some input files use unchecked or unsafe operations.","out":"Xato yo‘q, kompilyatsiya muvaffaqiyatli","nom":"无错误"}]</script>
     <script type="text/plain" class="yechim">
 class JavacXato:
     def __init__(self, fayl, qator, xabar):
@@ -1305,7 +1305,7 @@ h.chiqar()
     <li>故意引入 3 种不同的错误（语法、名称、类型），记录 javac 的提示并加以解释。再用 Python 编写同一个类，整理出语法差异表（至少 8 行）。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Qahramon (ism, sinf, hp) — salomlash(), zararOl(n).","Telefon (model, narx, xotira) — malumot(), chegirma(foiz).","图书（书名、作者、页数）——tavsif()、oqishVaqti(sahifaDaqiqa)。","汽车（品牌、年份、速度）——tezlash(n)、malumot()。","Talaba (ism, guruh, ball) — tanishtir(), bahoHisobla().","Taom (nom, narx, kaloriya) — menyuQatori(), porsiya(n).","Film (nom, yil, reyting) — tavsif(), tavsiyami().","足球运动员（姓名、号码、进球数）——golUr()、statistika()。","城市（名称、人口、面积）——zichlik()、malumot()。","Smartfon ilovasi (nom, hajm, reyting) — ornat(), yangila(versiya).","商品（名称、价格、数量）——jami()、sotish(n)。","训练动作（名称、次数、消耗卡路里）——bajar()、hisobot()。"]
+  ["Qahramon（ism, sinf, hp）— salomlash()、zararOl(n)。","Telefon（model, narx, xotira）— malumot()、chegirma(foiz)。","图书（书名、作者、页数）——tavsif()、oqishVaqti(sahifaDaqiqa)。","汽车（品牌、年份、速度）——tezlash(n)、malumot()。","Talaba（ism, guruh, ball）— tanishtir()、bahoHisobla()。","Taom（nom, narx, kaloriya）— menyuQatori()、porsiya(n)。","Film（nom, yil, reyting）— tavsif()、tavsiyami()。","足球运动员（姓名、号码、进球数）——golUr()、statistika()。","城市（名称、人口、面积）——zichlik()、malumot()。","智能手机应用（nom, hajm, reyting）— ornat()、yangila(versiya)。","商品（名称、价格、数量）——jami()、sotish(n)。","训练动作（名称、次数、消耗卡路里）——bajar()、hisobot()。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1545,7 +1545,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

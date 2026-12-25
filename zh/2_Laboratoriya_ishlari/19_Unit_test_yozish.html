@@ -669,16 +669,16 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="10 个术语"><script type="application/json">
   [
-   {"t":"Unit test","d":"独立于其他部分、自动检验程序最小单元（通常是一个方法或类）的代码。毫秒级运行，可任意次重复。"},
+   {"t":"单元测试（Unit test）","d":"独立于其他部分、自动检验程序最小单元（通常是一个方法或类）的代码。毫秒级运行，可任意次重复。"},
    {"t":"JUnit 5 (Jupiter)","d":"Java 最流行的测试框架。模块：<b>Platform</b>（启动器）、<b>Jupiter</b>（新 API：@Test、Assertions）和 <b>Vintage</b>（用于旧的 JUnit 4 测试）。"},
    {"t":"@Test","d":"将方法标记为测试的注解（<code>org.junit.jupiter.api.Test</code>）。JUnit 会自动找到并运行这类方法。"},
-   {"t":"Assertion (tasdiq)","d":"比较预期结果与实际结果的方法：<code>assertEquals(kutilgan, haqiqiy)</code>。条件不满足时抛出 <code>AssertionFailedError</code>，测试变红。"},
+   {"t":"断言（assertion）","d":"比较预期结果与实际结果的方法：<code>assertEquals(kutilgan, haqiqiy)</code>。条件不满足时抛出 <code>AssertionFailedError</code>，测试变红。"},
    {"t":"AAA","d":"Arrange – Act – Assert：准备（创建对象）、执行（调用方法）、断言（检查结果）。每个测试的经典结构。"},
    {"t":"@BeforeEach","d":"在每个测试<b>之前</b>运行的方法。通常创建一个新对象（fixture），使测试之间互不影响。"},
    {"t":"@ParameterizedTest","d":"用多组数据运行同一个测试方法。数据源：@ValueSource、@CsvSource、@MethodSource 等。"},
    {"t":"边界情况（edge case）","d":"输入数据的极端取值：0、1、最大值、最大值+1、负数、空字符串、null。大多数错误就藏在这里。"},
    {"t":"测试覆盖率（coverage）","d":"表示运行测试时有多少百分比代码被执行的指标：按行（line）和分支（branch）统计。Java 中使用 JaCoCo。"},
-   {"t":"Mutatsion test","d":"故意在代码中植入小错误（“变异体”），检验测试能否发现。发现了就算“杀死”变异体。Java 中使用 PIT（pitest）。"}
+   {"t":"变异测试","d":"故意在代码中植入小错误（“变异体”），检验测试能否发现。发现了就算“杀死”变异体。Java 中使用 PIT（pitest）。"}
   ]
   </script></div>
 </section>
@@ -1016,7 +1016,7 @@ org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
     ];
     var MUT=[
       {id:'',n:'（无变异体，原始代码）'},
-      {id:'M1',n:'M1: Math.max olib tashlangan (hp = hp - zarba)',q:'L4'},
+      {id:'M1',n:'M1：去掉了 Math.max（hp = hp - zarba）',q:'L4'},
       {id:'M2',n:'M2：治疗总是回满（hp = maxHp）',q:'L10'},
       {id:'M3',n:'M3：删除了“死者不能治疗”的检查',q:'L9'},
       {id:'M4',n:'M4：删除了负数伤害检查',q:'L2'},
@@ -1075,7 +1075,7 @@ org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
     function covMatn(cov){
       var L=['L2','L3','L4','L7','L8','L9','L10'], B=['L2T','L2F','L7T','L7F','L9T','L9F'];
       var l=L.filter(function(x){return cov.l[x];}).length, b=B.filter(function(x){return cov.b[x];}).length;
-      return 'Qator qamrovi: <b>'+l+'/7 ('+Math.round(l*100/7)+'%)</b> &nbsp; Tarmoq qamrovi: <b>'+b+'/6 ('+Math.round(b*100/6)+'%)</b>';
+      return '行覆盖率：<b>'+l+'/7 ('+Math.round(l*100/7)+'%)</b> &nbsp; 分支覆盖率：<b>'+b+'/6 ('+Math.round(b*100/6)+'%)</b>';
     }
     w.querySelector('.a19-run').addEventListener('click',function(){
       var ts=tanlangan(), bar=w.querySelector('.a19-bar'), rows=w.querySelector('.a19-rows');
@@ -1094,7 +1094,7 @@ org.opentest4j.AssertionFailedError: expected: &lt;0&gt; but was: &lt;-50&gt;
         return '<div class="'+(qotil.length?'k':'t')+'"><b>'+(qotil.length?'✓ 已杀死':'✗ 存活')+'</b><br>'+m.n+(qotil.length?'<br><small>qotil: '+qotil[0]+'()</small>':'')+'</div>';
       });
       var asl=yugur(ts,''), cv=covMatn(asl.cov);
-      box.innerHTML='<div style="grid-column:1/-1"><b>Mutatsion ball: '+o+'/5</b> · '+cv+(o===5?' —— 很棒，您的测试套件很强！':(asl.cov.l.L10&&asl.cov.l.L3&&asl.cov.l.L8&&o<5?' —— 覆盖率很高，但仍有变异体存活：覆盖率 ≠ 质量！':''))+'</div>'+h.join('');
+      box.innerHTML='<div style="grid-column:1/-1"><b>变异得分： '+o+'/5</b> · '+cv+(o===5?' —— 很棒，您的测试套件很强！':(asl.cov.l.L10&&asl.cov.l.L3&&asl.cov.l.L8&&o<5?' —— 覆盖率很高，但仍有变异体存活：覆盖率 ≠ 质量！':''))+'</div>'+h.join('');
       chiz(asl.cov);
     });
     w.querySelector('.a19-all').addEventListener('click',function(){ tl.querySelectorAll('input').forEach(function(x){x.checked=true;}); });
@@ -1220,11 +1220,11 @@ ishga_tushir()
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"比较 double","task":"<pre class=\"code\">@Test\nvoid summa() {\n    assertEquals(0.3, 0.1 + 0.2);\n}</pre>","predict":{"q":"测试结果是什么？","o":["通过","Yiqiladi","编译错误","Skipped"],"a":1},"result":"<code>expected: &lt;0.3&gt; but was: &lt;0.30000000000000004&gt;</code>","why":"0.1 和 0.2 在二进制中无法精确表示，和为 0.30000000000000004。","more":"double 要带误差值（delta）比较：<code>assertEquals(0.3, 0.1 + 0.2, 1e-9)</code>。金额根本不要用 double —— 用 <code>long</code>（以分为单位）或 <code>BigDecimal</code>。"},
+  [{"t":"比较 double","task":"<pre class=\"code\">@Test\nvoid summa() {\n    assertEquals(0.3, 0.1 + 0.2);\n}</pre>","predict":{"q":"测试结果是什么？","o":["通过","测试失败","编译错误","Skipped"],"a":1},"result":"<code>expected: &lt;0.3&gt; but was: &lt;0.30000000000000004&gt;</code>","why":"0.1 和 0.2 在二进制中无法精确表示，和为 0.30000000000000004。","more":"double 要带误差值（delta）比较：<code>assertEquals(0.3, 0.1 + 0.2, 1e-9)</code>。金额根本不要用 double —— 用 <code>long</code>（以分为单位）或 <code>BigDecimal</code>。"},
    {"t":"@BeforeEach 执行几次？","task":"<pre class=\"code\">class T {\n    static int n = 0;\n    @BeforeEach void s() { n++; }\n    @Test void a() {}\n    @Test void b() {}\n    @Test void c() {}\n    @AfterAll static void oxir() { System.out.println(n); }\n}</pre>","predict":{"q":"输出什么？","o":["1","3","0","4"],"a":1},"result":"<code>3</code>","why":"@BeforeEach 在每个测试前执行：3 个测试 —— 3 次。","more":"而 @BeforeAll 只执行一次，且必须是 static（在默认生命周期下）。"},
-   {"t":"没有断言的测试","task":"<pre class=\"code\">@Test\nvoid hpTekshir() {\n    Qahramon q = new Qahramon(\"Ali\", 100);\n    q.zarbaOl(500);\n    boolean ok = q.getHp() == 0;\n}</pre>","predict":{"q":"如果 zarbaOl 有错、hp = -400，测试会……","o":["yiqiladi","通过（绿色）","报 Error","被跳过"],"a":1},"result":"测试为<b>绿色</b>","why":"完全没有断言 —— 变量 <code>ok</code> 只是被计算后丢弃。只有抛出异常时 JUnit 才会让测试失败。","more":"这样的测试是“说谎的哨兵”。每个测试至少要有一个断言：<code>assertEquals(0, q.getHp())</code>。"},
+   {"t":"没有断言的测试","task":"<pre class=\"code\">@Test\nvoid hpTekshir() {\n    Qahramon q = new Qahramon(\"Ali\", 100);\n    q.zarbaOl(500);\n    boolean ok = q.getHp() == 0;\n}</pre>","predict":{"q":"如果 zarbaOl 有错、hp = -400，测试会……","o":["失败","通过（绿色）","报 Error","被跳过"],"a":1},"result":"测试为<b>绿色</b>","why":"完全没有断言 —— 变量 <code>ok</code> 只是被计算后丢弃。只有抛出异常时 JUnit 才会让测试失败。","more":"这样的测试是“说谎的哨兵”。每个测试至少要有一个断言：<code>assertEquals(0, q.getHp())</code>。"},
    {"t":"try/catch 中的测试","task":"<pre class=\"code\">@Test\nvoid manfiyZarba() {\n    try {\n        q.zarbaOl(-5);\n    } catch (IllegalArgumentException e) {\n        assertEquals(\"Zarba manfiy...\", e.getMessage());\n    }\n}</pre>","predict":{"q":"如果删掉代码中的检查、根本不抛异常会怎样？","o":["测试失败","测试通过","Error","编译错误"],"a":1},"result":"测试<b>通过</b> —— 错误未被发现","why":"没有异常时 catch 块不执行，断言也不执行 —— 测试悄无声息地结束。","more":"正确做法是用 <code>assertThrows</code>：如果没有异常，它会以 “Expected … to be thrown, but nothing was thrown.” 让测试失败。"},
-   {"t":"共享的 static 状态","task":"<pre class=\"code\">class InventarTest {\n    static List&lt;String&gt; inv = new ArrayList&lt;&gt;();\n    @Test void qosh() { inv.add(\"qilich\"); assertEquals(1, inv.size()); }\n    @Test void bosh() { assertTrue(inv.isEmpty()); }\n}</pre>","predict":{"q":"Natija qanday?","o":["两个总是通过","结果取决于测试顺序","两个总是失败","编译错误"],"a":1},"result":"若 <code>qosh</code> 先运行，<code>bosh</code> 失败；否则两个都通过","why":"static 列表在测试之间共享 —— 测试变得相互依赖（“flaky” 不稳定测试）。","more":"解决办法：用普通的非 static 字段，并在 <code>@BeforeEach</code> 中写 <code>inv = new ArrayList&lt;&gt;()</code>。"}]
+   {"t":"共享的 static 状态","task":"<pre class=\"code\">class InventarTest {\n    static List&lt;String&gt; inv = new ArrayList&lt;&gt;();\n    @Test void qosh() { inv.add(\"qilich\"); assertEquals(1, inv.size()); }\n    @Test void bosh() { assertTrue(inv.isEmpty()); }\n}</pre>","predict":{"q":"结果是什么？","o":["两个总是通过","结果取决于测试顺序","两个总是失败","编译错误"],"a":1},"result":"若 <code>qosh</code> 先运行，<code>bosh</code> 失败；否则两个都通过","why":"static 列表在测试之间共享 —— 测试变得相互依赖（“flaky” 不稳定测试）。","more":"解决办法：用普通的非 static 字段，并在 <code>@BeforeEach</code> 中写 <code>inv = new ArrayList&lt;&gt;()</code>。"}]
   </script></div>
   <div class="w-order" data-title="还原 AAA 顺序" data-desc="把“从钱包取款”测试的代码行排成正确顺序。"><script type="application/json">
   ["@Test","void yechishBalansniKamaytiradi() {","    Hamyon h = new Hamyon();          // Arrange","    h.toldir(50_000);                  // Arrange","    h.yech(20_000);                    // Act","    assertEquals(30_000, h.getBalans()); // Assert","}"]
@@ -1251,7 +1251,7 @@ for _ in range(n):
     except AssertionError as e:
         print("FAIL:", e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n5;5;\n0;-20;HP manfiy bo‘lmasligi kerak\nali;Ali;","out":"OK\nFAIL: HP manfiy bo‘lmasligi kerak ==> expected: <0> but was: <-20>\nFAIL: expected: <ali> but was: <Ali>"},{"in":"2\n100;100;to‘liq HP\n70;80;zarba","out":"OK\nFAIL: zarba ==> expected: <70> but was: <80>","nom":"xabar bor, lekin teng"},{"in":"1\n;x;","out":"FAIL: expected: <> but was: <x>","nom":"bo‘sh qiymat"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n5;5;\n0;-20;HP manfiy bo‘lmasligi kerak\nali;Ali;","out":"OK\nFAIL: HP manfiy bo‘lmasligi kerak ==> expected: <0> but was: <-20>\nFAIL: expected: <ali> but was: <Ali>"},{"in":"2\n100;100;to‘liq HP\n70;80;zarba","out":"OK\nFAIL: zarba ==> expected: <70> but was: <80>","nom":"有消息，但两者相等"},{"in":"1\n;x;","out":"FAIL: expected: <> but was: <x>","nom":"空值"}]</script>
   <script type="text/plain" class="yechim">
 def assert_equals(kutilgan, haqiqiy, xabar=""):
     if kutilgan != haqiqiy:
@@ -1297,7 +1297,7 @@ for _ in range(int(input())):
     except AssertionError as a:
         print("FAIL:", a)
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nmanfiy ValueError\nkatta RuntimeError\nkalit ValueError\nnormal ValueError","out":"OK: ValueError - Summa musbat bo‘lishi kerak\nOK: RuntimeError - Mablag‘ yetarli emas\nFAIL: Unexpected exception type thrown, expected: <ValueError> but was: <KeyError>\nFAIL: Expected ValueError to be thrown, but nothing was thrown."},{"in":"2\nmanfiy Exception\nkatta ValueError","out":"OK: ValueError - Summa musbat bo‘lishi kerak\nFAIL: Unexpected exception type thrown, expected: <ValueError> but was: <RuntimeError>","nom":"voris tur qabul qilinadi"},{"in":"1\nnormal RuntimeError","out":"FAIL: Expected RuntimeError to be thrown, but nothing was thrown."}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nmanfiy ValueError\nkatta RuntimeError\nkalit ValueError\nnormal ValueError","out":"OK: ValueError - Summa musbat bo‘lishi kerak\nOK: RuntimeError - Mablag‘ yetarli emas\nFAIL: Unexpected exception type thrown, expected: <ValueError> but was: <KeyError>\nFAIL: Expected ValueError to be thrown, but nothing was thrown."},{"in":"2\nmanfiy Exception\nkatta ValueError","out":"OK: ValueError - Summa musbat bo‘lishi kerak\nFAIL: Unexpected exception type thrown, expected: <ValueError> but was: <RuntimeError>","nom":"接受子类型"},{"in":"1\nnormal RuntimeError","out":"FAIL: Expected RuntimeError to be thrown, but nothing was thrown."}]</script>
   <script type="text/plain" class="yechim">
 def assert_throws(tur, f):
     try:
@@ -1359,7 +1359,7 @@ for _ in range(int(input())):
     test(yasash(*input().split()))
 ishga_tushir()
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nqoshish ok\nayirish fail\nbolish error\nlugat kalit","out":"✓ qoshish\n✗ ayirish: FAIL (2+2 5 emas)\n✗ bolish: ERROR (ZeroDivisionError)\n✗ lugat: ERROR (KeyError)\nTests run: 4, Failures: 1, Errors: 2"},{"in":"2\na ok\nb ok","out":"✓ a\n✓ b\nTests run: 2, Failures: 0, Errors: 0"},{"in":"0","out":"Tests run: 0, Failures: 0, Errors: 0","nom":"test yo‘q"},{"in":"3\nx fail\ny fail\nz ok","out":"✗ x: FAIL (2+2 5 emas)\n✗ y: FAIL (2+2 5 emas)\n✓ z\nTests run: 3, Failures: 2, Errors: 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nqoshish ok\nayirish fail\nbolish error\nlugat kalit","out":"✓ qoshish\n✗ ayirish: FAIL (2+2 5 emas)\n✗ bolish: ERROR (ZeroDivisionError)\n✗ lugat: ERROR (KeyError)\nTests run: 4, Failures: 1, Errors: 2"},{"in":"2\na ok\nb ok","out":"✓ a\n✓ b\nTests run: 2, Failures: 0, Errors: 0"},{"in":"0","out":"Tests run: 0, Failures: 0, Errors: 0","nom":"没有测试"},{"in":"3\nx fail\ny fail\nz ok","out":"✗ x: FAIL (2+2 5 emas)\n✗ y: FAIL (2+2 5 emas)\n✓ z\nTests run: 3, Failures: 2, Errors: 0"}]</script>
   <script type="text/plain" class="yechim">
 TESTLAR = []
 
@@ -1431,7 +1431,7 @@ class HamyonTest:
 
 ishga_tushir_sinf(InventarTest if input() == "1" else HamyonTest)
   </script>
-  <script type="application/json" class="testlar">[{"in":"1","out":"  setUp\n  tearDown\n✓ test_bosh\n  setUp\n  tearDown\n✓ test_qosh\n  setUp\n  tearDown\n✗ test_xato\nO‘tdi: 2/3","nom":"InventarTest: har test yangi obyektda"},{"in":"2","out":"  setUp\n  tearDown\n✗ test_bolish\n  setUp\n  tearDown\n✓ test_ol\n  setUp\n  tearDown\n✓ test_qayta_ol\nO‘tdi: 2/3","nom":"HamyonTest: xatoda ham tearDown"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1","out":"  setUp\n  tearDown\n✓ test_bosh\n  setUp\n  tearDown\n✓ test_qosh\n  setUp\n  tearDown\n✗ test_xato\nO‘tdi: 2/3","nom":"InventarTest：每个测试使用新对象"},{"in":"2","out":"  setUp\n  tearDown\n✗ test_bolish\n  setUp\n  tearDown\n✓ test_ol\n  setUp\n  tearDown\n✓ test_qayta_ol\nO‘tdi: 2/3","nom":"HamyonTest：出错时也执行 tearDown"}]</script>
   <script type="text/plain" class="yechim">
 def ishga_tushir_sinf(sinf):
     nomlar = [n for n in sorted(dir(sinf)) if n.startswith("test_")]
@@ -1625,7 +1625,7 @@ for t in [t1, t2, t3, t4, t5, t6, t7, t8, t9, t10]:
         print("✗", t.__name__, "-", type(e).__name__, e)
 print(f"Tests run: 10, passed: {ok}")
   </script>
-  <script type="application/json" class="testlar">[{"in":"","out":"✓ t1\n✓ t2\n✓ t3\n✓ t4\n✓ t5\n✓ t6\n✓ t7\n✓ t8\n✓ t9\n✓ t10\nTests run: 10, passed: 10","nom":"10 ta test yashil"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","out":"✓ t1\n✓ t2\n✓ t3\n✓ t4\n✓ t5\n✓ t6\n✓ t7\n✓ t8\n✓ t9\n✓ t10\nTests run: 10, passed: 10","nom":"10 个测试通过"}]</script>
   <script type="text/plain" class="yechim">
 class Hamyon:
     def __init__(self):
@@ -1753,7 +1753,7 @@ for t in [test_zarba, test_hp_manfiy_emas, test_nol_davolash, test_manfiy_davola
     except Exception as e:
         print("✗", t.__name__, "-", type(e).__name__, e)
   </script>
-  <script type="application/json" class="testlar">[{"in":"","out":"✓ test_zarba\n✓ test_hp_manfiy_emas\n✓ test_nol_davolash\n✓ test_manfiy_davolash\n✓ test_olik_tirilmaydi\n✓ test_max_hp","nom":"6 ta test yashil"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","out":"✓ test_zarba\n✓ test_hp_manfiy_emas\n✓ test_nol_davolash\n✓ test_manfiy_davolash\n✓ test_olik_tirilmaydi\n✓ test_max_hp","nom":"6 个测试通过"}]</script>
   <script type="text/plain" class="yechim">
 class Qahramon:
     def __init__(self, ism, max_hp):
@@ -1893,7 +1893,7 @@ else:
         print(f"M{i} ({nom}):", "o‘ldirildi" if q else "tirik")
     print(f"Natija: {olik}/5 mutant o‘ldirildi")
     </script>
-    <script type="application/json" class="testlar">[{"in":"","out":"To‘g‘ri sinf: barcha testlar o‘tdi\nM1 (aynan sig‘imgacha to‘ldirib bo‘lmaydi): o‘ldirildi\nM2 (n = 0 ham qabul qilinadi): o‘ldirildi\nM3 (bir xil buyum qo‘shilmaydi, ustiga yoziladi): o‘ldirildi\nM4 (soni 0 bo‘lsa ham buyum qoladi): o‘ldirildi\nM5 (bordan ko‘p olish mumkin): o‘ldirildi\nNatija: 5/5 mutant o‘ldirildi","nom":"5 mutantning hammasi o‘ldirilsin"}]</script>
+    <script type="application/json" class="testlar">[{"in":"","out":"To‘g‘ri sinf: barcha testlar o‘tdi\nM1 (aynan sig‘imgacha to‘ldirib bo‘lmaydi): o‘ldirildi\nM2 (n = 0 ham qabul qilinadi): o‘ldirildi\nM3 (bir xil buyum qo‘shilmaydi, ustiga yoziladi): o‘ldirildi\nM4 (soni 0 bo‘lsa ham buyum qoladi): o‘ldirildi\nM5 (bordan ko‘p olish mumkin): o‘ldirildi\nNatija: 5/5 mutant o‘ldirildi","nom":"消灭全部 5 个变异体"}]</script>
     <script type="text/plain" class="yechim">
 def kutilgan(xato_turi, f):          # yordamchi: assertThrows
     try:
@@ -2058,7 +2058,7 @@ else:
    "购物车（网店）：添加/删除商品、数量、优惠码、总金额；空购物车和负数量的情况。",
    "图书借阅：借出、归还、逾期罚款（按天）、限借 3 本。",
    "英雄与战斗：攻击、防御、暴击（通过 Random 种子控制随机性来测试）。",
-   "Taymer / Pomodoro: boshlash, pauza, davom, tugash; vaqtni Clock orqali soxtalashtirib testlash.",
+   "计时器 / Pomodoro：开始、暂停、继续、结束；通过 Clock 模拟时间进行测试。",
    "密码校验器：长度、大小写字母、数字、特殊字符、禁用词 —— 参数化测试。",
    "矩阵类：加法、乘法、转置，尺寸不匹配时抛异常。",
    "排队（电子叫号系统）：取号、叫号、VIP 优先、从空队列叫号。",
@@ -2286,7 +2286,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

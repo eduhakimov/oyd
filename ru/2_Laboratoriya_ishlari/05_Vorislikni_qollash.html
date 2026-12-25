@@ -675,8 +675,8 @@ code{color:var(--accent)}
    {"t":"protected","d":"Член, доступный наследникам (и тому же пакету). Соглашение <code>_nom</code> в Python близко к этому."},
    {"t":"final-класс / метод","d":"<code>final class</code> — от него нельзя наследоваться (например, String). <code>final</code>-метод нельзя переопределить."},
    {"t":"Цепочка конструкторов","d":"new Magistrant(...) → Talaba(...) → Shaxs(...) → Object(): тела выполняются сверху вниз."},
-   {"t":"Mixin (Python)","d":"Небольшой класс, добавляющий другим классам одну способность; подключается через множественное наследование. В Java его заменяет интерфейс с default-методами."},
-   {"t":"Kompozitsiya","d":"«has-a»: объект хранит другой объект в поле и поручает ему работу. Применяется, когда наследование неуместно."}
+   {"t":"Примесь (Mixin, Python)","d":"Небольшой класс, добавляющий другим классам одну способность; подключается через множественное наследование. В Java его заменяет интерфейс с default-методами."},
+   {"t":"Композиция","d":"«has-a»: объект хранит другой объект в поле и поручает ему работу. Применяется, когда наследование неуместно."}
   ]
   </script></div>
 </section>
@@ -723,7 +723,7 @@ code{color:var(--accent)}
   [{"s":"В Java, если конструктор подкласса не вызывает конструктор родителя, компилятор сам добавляет <code>super()</code>.","a":true,"e":"Добавляется super() без аргументов — если у родителя такого конструктора нет, будет ошибка."},
    {"s":"В Python, если наследник пишет <code>__init__</code>, родительский <code>__init__</code> вызывается автоматически.","a":false,"e":"Нет! super().__init__(...) нужно вызвать самому."},
    {"s":"Подкласс может обращаться по имени к <code>private</code>-полю родителя.","a":false,"e":"private виден только в своём классе; наследнику нужен protected или геттер."},
-   {"s":"От класса <code>String</code> нельзя наследоваться.","a":true,"e":"java.lang.String — final sinf."}]
+   {"s":"От класса <code>String</code> нельзя наследоваться.","a":true,"e":"java.lang.String — final-класс."}]
   </script></div>
 </section>
 
@@ -944,7 +944,7 @@ print(m.stipendiya())
         var c=z[j];
         if(c==='Object'){ q.push({t:'pop',c:c,m:'Object() завершён — управление вернулось в конструктор Shaxs.'}); continue; }
         q.push({t:'body',c:c,o:CHIQ[k][c],m:c+' : выполняется тело — устанавливаются поля и выводится сообщение.'});
-        q.push({t:'pop',c:c,m:c+' : конструктор завершён'+(j>0?' — управление '+z[j-1]+' ga qaytdi.':' — new возвращает ссылку на объект. Готово!')});
+        q.push({t:'pop',c:c,m:c+' : конструктор завершён'+(j>0?' — управление '+z[j-1]+' — сюда вернулось управление.':' — new возвращает ссылку на объект. Готово!')});
       }
       return q;
     }
@@ -976,10 +976,10 @@ print(m.stipendiya())
 
   <h3>Пробные задания: что скажет компилятор?</h3>
   <div class="w-trials" data-title="Java: скомпилируется ли?"><script type="application/json">
-  [{"t":"Наследование от final-класса","task":"<pre class=\"code\">final class Admin { }\nclass SuperAdmin extends Admin { }</pre>","predict":{"q":"Natija?","o":["Ошибка компиляции","Muvaffaqiyatli kompilyatsiya","Ошибка во время выполнения","Предупреждение"],"a":0},"result":"<b>error: cannot inherit from final Admin</b>","why":"final-класс — «последнее звено» иерархии: от него не наследуются.","more":"В Java String, Integer, Math — final-классы. Это гарантирует безопасность и неизменяемость."},
-   {"t":"Переопределение final-метода","task":"<pre class=\"code\">class Shaxs {\n  final String id() { return \"S-1\"; }\n}\nclass Talaba extends Shaxs {\n  @Override String id() { return \"T-1\"; }\n}</pre>","predict":{"q":"Natija?","o":["Ошибка компиляции","Вернёт T-1","Вернёт S-1","Ошибка во время выполнения"],"a":0},"result":"<b>error: id() in Talaba cannot override id() in Shaxs</b><br><code>overridden method is final</code>","why":"Наследники не могут изменить final-метод — автор родительского класса «запечатал» его.","more":"Например, метод проверки безопасности делают final, чтобы наследник не мог его обойти."},
-   {"t":"private-поле родителя","task":"<pre class=\"code\">class Shaxs {\n  private String pasport = \"AB1234567\";\n}\nclass Talaba extends Shaxs {\n  void chop() { System.out.println(pasport); }\n}</pre>","predict":{"q":"Natija?","o":["Ошибка компиляции","AB1234567","null","Ошибка во время выполнения"],"a":0},"result":"<b>error: pasport has private access in Shaxs</b>","why":"Поле в объекте есть, но так как оно private, наследнику оно не видно.","more":"Решение: protected-поле или public-геттер в Shaxs."},
-   {"t":"Отсутствующий конструктор","task":"<pre class=\"code\">class Shaxs {\n  Shaxs(String ism) { }\n}\nclass Talaba extends Shaxs {\n  Talaba() { System.out.println(\"Talaba\"); }\n}</pre>","predict":{"q":"Natija?","o":["Ошибка компиляции","Выведется «Talaba»","NullPointerException во время выполнения","Shaxs автоматически вызывается с null"],"a":0},"result":"<b>error: constructor Shaxs in class Shaxs cannot be applied to given types;</b>","why":"Компилятор добавил в Talaba() неявный super(), но в Shaxs нет конструктора без аргументов.","more":"Tuzatish: <code>Talaba() { super(\"Noma’lum\"); … }</code>."}]
+  [{"t":"Наследование от final-класса","task":"<pre class=\"code\">final class Admin { }\nclass SuperAdmin extends Admin { }</pre>","predict":{"q":"Результат?","o":["Ошибка компиляции","Успешная компиляция","Ошибка во время выполнения","Предупреждение"],"a":0},"result":"<b>error: cannot inherit from final Admin</b>","why":"final-класс — «последнее звено» иерархии: от него не наследуются.","more":"В Java String, Integer, Math — final-классы. Это гарантирует безопасность и неизменяемость."},
+   {"t":"Переопределение final-метода","task":"<pre class=\"code\">class Shaxs {\n  final String id() { return \"S-1\"; }\n}\nclass Talaba extends Shaxs {\n  @Override String id() { return \"T-1\"; }\n}</pre>","predict":{"q":"Результат?","o":["Ошибка компиляции","Вернёт T-1","Вернёт S-1","Ошибка во время выполнения"],"a":0},"result":"<b>error: id() in Talaba cannot override id() in Shaxs</b><br><code>overridden method is final</code>","why":"Наследники не могут изменить final-метод — автор родительского класса «запечатал» его.","more":"Например, метод проверки безопасности делают final, чтобы наследник не мог его обойти."},
+   {"t":"private-поле родителя","task":"<pre class=\"code\">class Shaxs {\n  private String pasport = \"AB1234567\";\n}\nclass Talaba extends Shaxs {\n  void chop() { System.out.println(pasport); }\n}</pre>","predict":{"q":"Результат?","o":["Ошибка компиляции","AB1234567","null","Ошибка во время выполнения"],"a":0},"result":"<b>error: pasport has private access in Shaxs</b>","why":"Поле в объекте есть, но так как оно private, наследнику оно не видно.","more":"Решение: protected-поле или public-геттер в Shaxs."},
+   {"t":"Отсутствующий конструктор","task":"<pre class=\"code\">class Shaxs {\n  Shaxs(String ism) { }\n}\nclass Talaba extends Shaxs {\n  Talaba() { System.out.println(\"Talaba\"); }\n}</pre>","predict":{"q":"Результат?","o":["Ошибка компиляции","Выведется «Talaba»","NullPointerException во время выполнения","Shaxs автоматически вызывается с null"],"a":0},"result":"<b>error: constructor Shaxs in class Shaxs cannot be applied to given types;</b>","why":"Компилятор добавил в Talaba() неявный super(), но в Shaxs нет конструктора без аргументов.","more":"Исправление: <code>Talaba() { super(\"Noma’lum\"); … }</code>."}]
   </script></div>
 </section>
 
@@ -1156,7 +1156,7 @@ for _ in range(int(input())):
     except ValueError as e:
         print("Xato:", e, h.balans)
   </script>
-  <script type="application/json" class="testlar">[{"in": "1000000 12\n4\nyech 300000\nyech 400000\nfoiz 0\nyech 2000000", "out": "OK 700000\nXato: Limitdan oshdi 700000\nOK 784000\nXato: Limitdan oshdi 784000"}, {"in": "100 10\n3\nyech 50\nyech 26\nyech 25", "out": "OK 50\nXato: Limitdan oshdi 50\nOK 25", "nom": "chegara: aynan yarmi"}]</script>
+  <script type="application/json" class="testlar">[{"in": "1000000 12\n4\nyech 300000\nyech 400000\nfoiz 0\nyech 2000000", "out": "OK 700000\nXato: Limitdan oshdi 700000\nOK 784000\nXato: Limitdan oshdi 784000"}, {"in": "100 10\n3\nyech 50\nyech 26\nyech 25", "out": "OK 50\nXato: Limitdan oshdi 50\nOK 25", "nom": "граница: ровно половина"}]</script>
   <script type="text/plain" class="yechim">
 class Hisob:
     def __init__(self, balans):
@@ -1476,7 +1476,7 @@ for _ in range(int(input())):
         print(f"{b} yiqildi!")
 print(" | ".join(str(q) for q in jamoa))
     </script>
-    <script type="application/json" class="testlar">[{"in": "6\nAlpomish Barchinoy\nBarchinoy Alpomish\nBarchinoy Alpomish\nTabib Alpomish\nBarchinoy Alpomish\nAlpomish Barchinoy", "out": "Alpomish qilich: Barchinoy -20\nBarchinoy olov: Alpomish -35\nBarchinoy olov: Alpomish -35\nTabib davoladi: Alpomish +15\nBarchinoy oddiy zarba: Alpomish -5\nAlpomish qilich: Barchinoy -20\nAlpomish(40/100) | Barchinoy(30/70) | Tabib(50/50)", "nom": "mana tugaydi, Tabib davolaydi"}, {"in": "9\nTabib Alpomish\nBarchinoy Alpomish\nBarchinoy Alpomish\nBarchinoy Alpomish\nTabib Alpomish\nAlpomish Tabib\nAlpomish Tabib\nAlpomish Tabib\nTabib Alpomish", "out": "Tabib davoladi: Alpomish +0\nBarchinoy olov: Alpomish -35\nBarchinoy olov: Alpomish -35\nBarchinoy oddiy zarba: Alpomish -5\nTabib davoladi: Alpomish +15\nAlpomish qilich: Tabib -20\nAlpomish qilich: Tabib -20\nAlpomish qilich: Tabib -20\nTabib yiqildi!\nTabib yiqilgan, yura olmaydi\nAlpomish(40/100) | Barchinoy(70/70) | Tabib(0/50)", "nom": "max_hp chegarasi va yiqilish"}]</script>
+    <script type="application/json" class="testlar">[{"in": "6\nAlpomish Barchinoy\nBarchinoy Alpomish\nBarchinoy Alpomish\nTabib Alpomish\nBarchinoy Alpomish\nAlpomish Barchinoy", "out": "Alpomish qilich: Barchinoy -20\nBarchinoy olov: Alpomish -35\nBarchinoy olov: Alpomish -35\nTabib davoladi: Alpomish +15\nBarchinoy oddiy zarba: Alpomish -5\nAlpomish qilich: Barchinoy -20\nAlpomish(40/100) | Barchinoy(30/70) | Tabib(50/50)", "nom": "мана заканчивается, Tabib лечит"}, {"in": "9\nTabib Alpomish\nBarchinoy Alpomish\nBarchinoy Alpomish\nBarchinoy Alpomish\nTabib Alpomish\nAlpomish Tabib\nAlpomish Tabib\nAlpomish Tabib\nTabib Alpomish", "out": "Tabib davoladi: Alpomish +0\nBarchinoy olov: Alpomish -35\nBarchinoy olov: Alpomish -35\nBarchinoy oddiy zarba: Alpomish -5\nTabib davoladi: Alpomish +15\nAlpomish qilich: Tabib -20\nAlpomish qilich: Tabib -20\nAlpomish qilich: Tabib -20\nTabib yiqildi!\nTabib yiqilgan, yura olmaydi\nAlpomish(40/100) | Barchinoy(70/70) | Tabib(0/50)", "nom": "граница max_hp и гибель"}]</script>
     <script type="text/plain" class="yechim">
 class Qahramon:
     def __init__(self, ism, hp):
@@ -1553,9 +1553,9 @@ print(" | ".join(str(q) for q in jamoa))
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"Shaxs ← Talaba ← Magistrant. При <code>new Magistrant(...)</code> ТЕЛО какого конструктора завершится первым?","o":["Shaxs","Magistrant","Talaba","Все одновременно"],"a":0,"e":"Вызовы идут снизу вверх, а тела выполняются сверху вниз."},
    {"q":"Если Kvadrat(a) наследуется от Tortburchak, какой конструктор самый правильный?","o":["super().__init__(a, a)","self.a = a; self.b = a (без super)","Tortburchak(a, a)","super().__init__(a)"],"a":0,"e":"Конструктор родителя сам устанавливает поля; наследник лишь передаёт верные аргументы."},
-   {"q":"В чём главный недостаток <code>class Navbat(list)</code>?","o":["Наследуются методы list, ломающие очередь (sort, insert…)","Не работает","Работает медленно","len() ishlamaydi"],"a":0,"e":"Очередь — это не список; в ней есть список (has-a)."},
+   {"q":"В чём главный недостаток <code>class Navbat(list)</code>?","o":["Наследуются методы list, ломающие очередь (sort, insert…)","Не работает","Работает медленно","len() не работает"],"a":0,"e":"Очередь — это не список; в ней есть список (has-a)."},
    {"q":"Какое утверждение о <code>final</code>-методе в Java верно?","o":["Наследники не могут его переопределить","Его нельзя вызвать","Он автоматически становится static","Пишется только в final-классе"],"a":0,"e":"Текст ошибки: overridden method is final."},
-   {"q":"Какой ближайший аналог mixin из Python в Java?","o":["интерфейс с default-методами","abstrakt sinf","final sinf","внутренний (inner) класс"],"a":0,"e":"В Java класс наследуется от одного родителя, дополнительные способности дают интерфейсы."}]
+   {"q":"Какой ближайший аналог mixin из Python в Java?","o":["интерфейс с default-методами","абстрактный класс","класс final","внутренний (inner) класс"],"a":0,"e":"В Java класс наследуется от одного родителя, дополнительные способности дают интерфейсы."}]
   </script></div>
 </section>
 
@@ -1577,7 +1577,7 @@ print(" | ".join(str(q) for q in jamoa))
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Самостоятельное изучение синтаксиса ООП в Java»</b> (4 часа). Напишите иерархию из своего варианта на <b>Java</b> и объясните использованные в ней элементы синтаксиса: <code>extends</code>, <code>super(...)</code>, <code>super.metod()</code>, <code>@Override</code>, <code>protected</code>, <code>final</code>. Требования: не менее 3 уровней и не менее 4 классов; каждый конструктор выводит сообщение (чтобы была видна цепочка); хотя бы один final-метод и одна композиция; в <code>main</code> — полиморфный вывод через массив родительского типа. Приложите вывод консоли и UML-диаграмму.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Библиотека: Nashr → Kitob → Darslik; Nashr → Jurnal. Композиция: Kitob has-a Muallif.","Bank: Hisob → JamgarmaHisob → BolalarHisobi; Hisob → KreditHisob. Kompozitsiya: Hisob has-a Mijoz.","Transport: Transport → Avtobus → ElektrAvtobus; Transport → Taksi. Kompozitsiya: Transport has-a Haydovchi.","Kasalxona: Xodim → Shifokor → Jarroh; Xodim → Hamshira. Kompozitsiya: Shifokor has-a Kabinet.","Магазин: Mahsulot → Elektronika → Smartfon; Mahsulot → OziqOvqat. Композиция: Mahsulot has-a Ishlab chiqaruvchi.","Игра: Maxluq → Ajdarho → OlovAjdarho; Maxluq → Goblin. Композиция: Maxluq has-a Inventar.","Universitet: Shaxs → Xodim → Dekan; Shaxs → Talaba. Kompozitsiya: Dekan has-a Fakultet.","Sport: Sportchi → Futbolchi → Darvozabon; Sportchi → Tennischi. Kompozitsiya: Futbolchi has-a Jamoa.","Недвижимость: Mulk → Uy → Kottej; Mulk → Ofis. Композиция: Mulk has-a Manzil.","Media: Fayl → Video → Film; Fayl → Audio. Kompozitsiya: Film has-a Subtitr.","Aviatsiya: Uchuvchi apparat → Samolyot → YolovchiSamolyoti; Uchuvchi apparat → Dron. Kompozitsiya: Samolyot has-a Dvigatel.","Ресторан: Taom → IssiqTaom → Osh; Taom → Ichimlik. Композиция: Taom has-a Retsept."]
+  ["Библиотека: Nashr → Kitob → Darslik; Nashr → Jurnal. Композиция: Kitob has-a Muallif.","Банк: Hisob → JamgarmaHisob → BolalarHisobi; Hisob → KreditHisob. Композиция: Hisob has-a Mijoz.","Транспорт: Transport → Avtobus → ElektrAvtobus; Transport → Taksi. Композиция: Transport has-a Haydovchi.","Больница: Xodim → Shifokor → Jarroh; Xodim → Hamshira. Композиция: Shifokor has-a Kabinet.","Магазин: Mahsulot → Elektronika → Smartfon; Mahsulot → OziqOvqat. Композиция: Mahsulot has-a Ishlab chiqaruvchi.","Игра: Maxluq → Ajdarho → OlovAjdarho; Maxluq → Goblin. Композиция: Maxluq has-a Inventar.","Университет: Shaxs → Xodim → Dekan; Shaxs → Talaba. Композиция: Dekan has-a Fakultet.","Спорт: Sportchi → Futbolchi → Darvozabon; Sportchi → Tennischi. Композиция: Futbolchi has-a Jamoa.","Недвижимость: Mulk → Uy → Kottej; Mulk → Ofis. Композиция: Mulk has-a Manzil.","Медиа: Fayl → Video → Film; Fayl → Audio. Композиция: Film has-a Subtitr.","Авиация: летательный аппарат → Samolyot → YolovchiSamolyoti; летательный аппарат → Dron. Композиция: Samolyot has-a Dvigatel.","Ресторан: Taom → IssiqTaom → Osh; Taom → Ichimlik. Композиция: Taom has-a Retsept."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1797,7 +1797,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

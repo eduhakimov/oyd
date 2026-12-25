@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Refaktoring","d":"Improving the internal structure of code without changing its external behaviour (Martin Fowler’s definition)."},
+   {"t":"Refactoring","d":"Improving the internal structure of code without changing its external behaviour (Martin Fowler’s definition)."},
    {"t":"God class","d":"A huge class that has taken on too many responsibilities, knowing and doing everything. A sign of an SRP violation."},
    {"t":"Extract Class","d":"Moving part of a class’s responsibilities into a new class (for SRP)."},
    {"t":"Extract Interface","d":"Pulling a class’s general behaviour out into an interface — clients depend on the interface (ISP, DIP)."},
    {"t":"Replace Conditional with Polymorphism","d":"Replacing a chain of if/switch on type with overriding methods in subclasses (OCP)."},
    {"t":"Dependency Injection","d":"An object receives its dependencies from outside, through the constructor (or a setter), instead of creating them itself (DIP)."},
    {"t":"Test double (fake object)","d":"A simple object used in tests in place of a real service (SMS, database). DIP makes this possible."},
-   {"t":"Regressiya","d":"The breaking of a previously working function after a change. Tests before and after refactoring catch regressions."}
+   {"t":"Regression","d":"The breaking of a previously working function after a change. Tests before and after refactoring catch regressions."}
   ]
   </script></div>
 </section>
@@ -1221,7 +1221,7 @@ print(len(t.qutisi), "ta xabar ushlandi")
 print(t.qutisi[-1] if t.qutisi else "-")
 BuyurtmaXizmati(SmsXabarchi()).qabul_qil(1)
   </script>
-  <script type="application/json" class="testlar">[{"in":"1024 1025","out":"2 ta xabar ushlandi\nBuyurtma #1025 qabul qilindi\nSMS: Buyurtma #1 qabul qilindi"},{"in":"7","out":"1 ta xabar ushlandi\nBuyurtma #7 qabul qilindi\nSMS: Buyurtma #1 qabul qilindi"},{"in":"","out":"0 ta xabar ushlandi\n-\nSMS: Buyurtma #1 qabul qilindi","nom":"buyurtmasiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1024 1025","out":"2 ta xabar ushlandi\nBuyurtma #1025 qabul qilindi\nSMS: Buyurtma #1 qabul qilindi"},{"in":"7","out":"1 ta xabar ushlandi\nBuyurtma #7 qabul qilindi\nSMS: Buyurtma #1 qabul qilindi"},{"in":"","out":"0 ta xabar ushlandi\n-\nSMS: Buyurtma #1 qabul qilindi","nom":"without an order"}]</script>
   <script type="text/plain" class="yechim">
 class SmsXabarchi:
     def yubor(self, matn):
@@ -1274,7 +1274,7 @@ for _ in range(int(input())):
     tur, *p = input().split()
     print(f"{tur}: {Kassa(FABRIKA[tur](p)).hisob(int(p[-1]))}")
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nyoq 120000\nfoiz 10 120000\nqatiy 15000 120000","out":"yoq: 120000\nfoiz: 108000\nqatiy: 105000"},{"in":"1\nqatiy 50000 30000","out":"qatiy: 0","nom":"manfiy bo‘lmaydi"},{"in":"2\nfoiz 25 99999\nfoiz 0 500","out":"foiz: 74999\nfoiz: 500"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nyoq 120000\nfoiz 10 120000\nqatiy 15000 120000","out":"yoq: 120000\nfoiz: 108000\nqatiy: 105000"},{"in":"1\nqatiy 50000 30000","out":"qatiy: 0","nom":"cannot be negative"},{"in":"2\nfoiz 25 99999\nfoiz 0 500","out":"foiz: 74999\nfoiz: 500"}]</script>
   <script type="text/plain" class="yechim">
 class Chegirma:
     def qolla(self, summa):
@@ -1359,7 +1359,7 @@ for _ in range(int(input())):
     xizmat.hodisa(tur, args)
 print("Yuborildi:", xizmat.soni)
     </script>
-    <script type="application/json" class="testlar">[{"in":"sms,telegram\n3\nBUYURTMA 1024\nTOLOV 1024 50000\nNOMA 1","out":"SMS: #1024 buyurtma qabul qilindi\nTG: #1024 buyurtma qabul qilindi\nSMS: #1024 uchun 50000 so‘m to‘landi\nTG: #1024 uchun 50000 so‘m to‘landi\nYuborildi: 4","nom":"ikki kanal, noma’lum hodisa"},{"in":"email\n1\nYETKAZILDI 77","out":"EMAIL: #77 yetkazildi\nYuborildi: 1","nom":"bitta kanal"},{"in":"pochta,sms\n2\nYETKAZILDI 5\nBUYURTMA 6","out":"SMS: #5 yetkazildi\nSMS: #6 buyurtma qabul qilindi\nYuborildi: 2","nom":"noma’lum kanal"},{"in":"telegram,email,sms\n1\nTOLOV 9 1000","out":"TG: #9 uchun 1000 so‘m to‘landi\nEMAIL: #9 uchun 1000 so‘m to‘landi\nSMS: #9 uchun 1000 so‘m to‘landi\nYuborildi: 3","nom":"kanallar tartibi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"sms,telegram\n3\nBUYURTMA 1024\nTOLOV 1024 50000\nNOMA 1","out":"SMS: #1024 buyurtma qabul qilindi\nTG: #1024 buyurtma qabul qilindi\nSMS: #1024 uchun 50000 so‘m to‘landi\nTG: #1024 uchun 50000 so‘m to‘landi\nYuborildi: 4","nom":"two channels, unknown event"},{"in":"email\n1\nYETKAZILDI 77","out":"EMAIL: #77 yetkazildi\nYuborildi: 1","nom":"a single channel"},{"in":"pochta,sms\n2\nYETKAZILDI 5\nBUYURTMA 6","out":"SMS: #5 yetkazildi\nSMS: #6 buyurtma qabul qilindi\nYuborildi: 2","nom":"unknown channel"},{"in":"telegram,email,sms\n1\nTOLOV 9 1000","out":"TG: #9 uchun 1000 so‘m to‘landi\nEMAIL: #9 uchun 1000 so‘m to‘landi\nSMS: #9 uchun 1000 so‘m to‘landi\nYuborildi: 3","nom":"channel order"}]</script>
     <script type="text/plain" class="yechim">
 class Kanal:
     nom = "?"
@@ -1659,7 +1659,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -1042,7 +1042,7 @@ print("Test xabarchida:", t.yuborilganlar)
     function shuffle(a){for(var j=a.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[r];a[r]=t;}return a;}
     function start(){ord=shuffle(C.map(function(_,j){return j;}));i=0;ball=0;seriya=0;stat={};show();}
     function show(){
-      sc.textContent='Ball: '+ball+' / '+C.length+(seriya>1?'  ·  连胜： '+seriya:'');
+      sc.textContent='得分： '+ball+' / '+C.length+(seriya>1?'  ·  连胜： '+seriya:'');
       bar.style.width=(i/C.length*100)+'%';
       if(i>=C.length) return fin();
       var c=C[ord[i]];
@@ -1063,7 +1063,7 @@ print("Test xabarchida:", t.yuborilganlar)
       var n=document.createElement('button'); n.type='button'; n.className='btn sm primary'; n.style.marginTop='10px';
       n.textContent=i+1<C.length?'下一张卡片 →':'查看结果 →';
       n.addEventListener('click',function(){i++;show();}); e.appendChild(document.createElement('br')); e.appendChild(n);
-      sc.textContent='Ball: '+ball+' / '+C.length+(seriya>1?'  ·  连胜： '+seriya:'');
+      sc.textContent='得分： '+ball+' / '+C.length+(seriya>1?'  ·  连胜： '+seriya:'');
     }
     function fin(){
       var foiz=Math.round(ball/C.length*100), daraja=foiz>=90?'SOLID ritsari':foiz>=70?'老练的侦探':foiz>=50?'Shogird':'初学者';
@@ -1103,7 +1103,7 @@ print("Test xabarchida:", t.yuborilganlar)
 
   <h3>代码“坏味道”及其解决办法</h3>
   <div class="table-wrap"><div class="cap">表11.2 最常见的代码坏味道</div>
-  <table><thead><tr><th>标签：</th><th>标志</th><th>解决办法（原则 / 手法）</th></tr></thead><tbody>
+  <table><thead><tr><th>异味</th><th>标志</th><th>解决办法（原则 / 手法）</th></tr></thead><tbody>
     <tr><td>上帝类（God class）</td><td>一个无所不知、无所不做的庞大类</td><td>SRP：按职责拆分（Extract Class）</td></tr>
     <tr><td>过长的方法</td><td>一屏放不下、靠注释分成多个“段落”的方法</td><td>Extract Method：每一段提取成一个有名字的方法</td></tr>
     <tr><td>按类型 switch</td><td><code>if (tur == ...)</code> 判断链在多处重复出现</td><td>OCP + 多态（Strategy）</td></tr>
@@ -1200,7 +1200,7 @@ for _ in range(n):
     else:
         print(f"{tur}: noma’lum tur")
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\nstandart 5\nekspress 2\ndron 1","out":"standart: 15000\nekspress: 23000\ndron: noma’lum tur","nom":"aralash"},{"in":"2\ntungi 4\nstandart 0","out":"tungi: 23000\nstandart: 10000","nom":"tungi va 0 km"},{"in":"3\nekspress 10\ntungi 1\nStandart 3","out":"ekspress: 35000\ntungi: 17000\nStandart: noma’lum tur","nom":"katta harf — boshqa tur"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\nstandart 5\nekspress 2\ndron 1","out":"standart: 15000\nekspress: 23000\ndron: noma’lum tur","nom":"混合"},{"in":"2\ntungi 4\nstandart 0","out":"tungi: 23000\nstandart: 10000","nom":"夜间且 0 公里"},{"in":"3\nekspress 10\ntungi 1\nStandart 3","out":"ekspress: 35000\ntungi: 17000\nStandart: noma’lum tur","nom":"大写字母——类型不同"}]</script>
     <script type="text/plain" class="yechim">
 class Yetkazish:
     nom = "?"
@@ -1275,11 +1275,11 @@ for _ in range(n):
    {"q":"通常用什么代替冗长的按类型 switch？","o":["多态：每种类型一个类","更长的 if-else","全局变量","静态方法"],"a":0,"e":"每种类型在方法中实现自己的行为。"},
    {"q":"<code>Pingvin extends Qush</code>，而 <code>uch()</code> 方法抛出异常。违反了哪条原则？","o":["LSP","SRP","DIP","OCP"],"a":0,"e":"子类无法履行父类的承诺。"},
    {"q":"接口有 6 个方法，类只用 2 个，其余为空。违反了哪条原则？","o":["ISP","LSP","SRP","OCP"],"a":0,"e":"“臃肿”接口应拆分成小接口。"},
-   {"q":"按照 DIP，<code>BuyurtmaXizmati</code> 应当依赖什么？","o":["Xabarchi interfeysiga","SmsYuboruvchi sinfiga","MySQL drayveriga","Main sinfiga"],"a":0,"e":"高层模块依赖抽象。"},
+   {"q":"按照 DIP，<code>BuyurtmaXizmati</code> 应当依赖什么？","o":["给 Xabarchi 接口","给 SmsYuboruvchi 类","MySQL 驱动程序","给 Main 类"],"a":0,"e":"高层模块依赖抽象。"},
    {"q":"什么是 Dependency Injection？","o":["对象从外部（例如通过构造方法）获得依赖","对象在内部用 new 创建所有依赖","类继承另一个类","方法重载"],"a":0,"e":"这是在实践中应用 DIP 的一种方式。"},
    {"q":"哪一组是良好设计的标志？","o":["低耦合、高内聚","高耦合、低内聚","高耦合、高内聚","低耦合、低内聚"],"a":0,"e":"模块之间关联少，内部则完整统一。"},
    {"q":"YAGNI 原则是什么意思？","o":["不要编写现在不需要的功能","不要重复代码","总是编写接口","测试每一个类"],"a":0,"e":"You Aren’t Gonna Need It（你不会需要它）。"},
-   {"q":"Java 的哪个语言特性有助于应用 ISP？","o":["类可以实现多个接口","类可以继承多个类","静态导入","Paketlar"],"a":0,"e":"<code>class MFU implements Printer, Skaner</code>——组合所需的小接口。"}]
+   {"q":"Java 的哪个语言特性有助于应用 ISP？","o":["类可以实现多个接口","类可以继承多个类","静态导入","包"],"a":0,"e":"<code>class MFU implements Printer, Skaner</code>——组合所需的小接口。"}]
   </script></div>
 </section>
 
@@ -1529,7 +1529,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

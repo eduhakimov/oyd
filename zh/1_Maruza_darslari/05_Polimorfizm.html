@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/oyd/en/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/oyd/ru/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/oyd/zh/1_Maruza_darslari/05_Polimorfizm.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/oyd/1_Maruza_darslari/05_Polimorfizm.html">
 </head>
 <body data-prog="oyd">
-<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "oyd", "title": "Polimorfizm", "lead": "你手机上的“分享”按钮只有一个，但Telegram、Instagram或蓝牙各有各的执行方式。程序里也一样：同一个调用——<code>q.hujum()</code>——在战士身上是剑，在法师身上是火。本课中你将认识两种<b>多态</b>——编译时（overloading）和运行时（overriding）——以及JVM如何选择方法（<b>dynamic binding</b>）。", "duration": "2课时（80分钟）", "goals": ["举例解释多态的概念及其编译时和运行时两种类型", "在Java中重载方法，并预判编译器会选择哪个版本", "区分引用类型（reference type）和对象类型（object type）", "解释虚方法、静态绑定与动态绑定（binding）的工作方式，以及哪些不进行动态绑定", "比较多态在Java、C#和Python中的表达方式（virtual/override、鸭子类型）", "编写多态代码，用一次方法调用替换if链"], "plan": ["学习编译时多态和运行时多态的概念", "讲解虚方法和动态绑定的工作原理"], "file": "05_Polimorfizm.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "oyd", "title": "多态", "lead": "你手机上的“分享”按钮只有一个，但Telegram、Instagram或蓝牙各有各的执行方式。程序里也一样：同一个调用——<code>q.hujum()</code>——在战士身上是剑，在法师身上是火。本课中你将认识两种<b>多态</b>——编译时（overloading）和运行时（overriding）——以及JVM如何选择方法（<b>dynamic binding</b>）。", "duration": "2课时（80分钟）", "goals": ["举例解释多态的概念及其编译时和运行时两种类型", "在Java中重载方法，并预判编译器会选择哪个版本", "区分引用类型（reference type）和对象类型（object type）", "解释虚方法、静态绑定与动态绑定（binding）的工作方式，以及哪些不进行动态绑定", "比较多态在Java、C#和Python中的表达方式（virtual/override、鸭子类型）", "编写多态代码，用一次方法调用替换if链"], "plan": ["学习编译时多态和运行时多态的概念", "讲解虚方法和动态绑定的工作原理"], "file": "05_Polimorfizm.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⚔</span><span>面向对象编程语言</span></a>
@@ -670,15 +670,15 @@ code{color:var(--accent)}
   <p class="lead-p">先试着自己给这个术语下定义，再点击卡片。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Polimorfizm (polymorphism)","d":"希腊语意为“多种形态”：通过同一个名称或接口调用不同行为的能力。"},
-   {"t":"Compile-time polimorfizm","d":"静态多态：调用哪个方法在编译时确定。主要形式是重载（overloading）。"},
-   {"t":"Run-time polimorfizm","d":"动态多态：执行哪个方法在程序运行时根据对象的实际类型确定。其基础是重写（overriding）。"},
+   {"t":"多态（polymorphism）","d":"希腊语意为“多种形态”：通过同一个名称或接口调用不同行为的能力。"},
+   {"t":"编译时多态","d":"静态多态：调用哪个方法在编译时确定。主要形式是重载（overloading）。"},
+   {"t":"运行时多态","d":"动态多态：执行哪个方法在程序运行时根据对象的实际类型确定。其基础是重写（overriding）。"},
    {"t":"重载（overloading）","d":"同一个类中名称相同但参数列表（个数、类型、顺序）不同的方法。"},
-   {"t":"Signatura (signature)","d":"方法名 + 参数类型列表。返回类型不属于方法签名。"},
+   {"t":"方法签名（signature）","d":"方法名 + 参数类型列表。返回类型不属于方法签名。"},
    {"t":"引用类型（reference type）","d":"变量声明的类型：在 <code>Qahramon q</code> 中是 Qahramon。编译器依据它进行检查。"},
    {"t":"对象类型（runtime type）","d":"用 new 创建的实际类型：<code>new Sehrgar()</code> 的类型是 Sehrgar。JVM 据此选择方法。"},
-   {"t":"Upcasting","d":"把子类对象赋给父类类型的引用：<code>Qahramon q = new Sehrgar();</code> 自动完成且安全。"},
-   {"t":"Virtual metod","d":"可以在子类中重写、并在运行时按对象类型选择的方法。Java 中几乎所有方法都是虚方法。"},
+   {"t":"向上转型（Upcasting）","d":"把子类对象赋给父类类型的引用：<code>Qahramon q = new Sehrgar();</code> 自动完成且安全。"},
+   {"t":"虚方法","d":"可以在子类中重写、并在运行时按对象类型选择的方法。Java 中几乎所有方法都是虚方法。"},
    {"t":"动态绑定（dynamic binding）","d":"在程序运行时把方法调用绑定到具体实现（后期绑定，late binding）。"}
   ]
   </script></div>
@@ -803,7 +803,7 @@ varargs: 0 ta</pre></div>
       var r=R[t];
       bt.forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); });
       ms.forEach(function(m){ var k=m.getAttribute('data-m'); m.className='m05-m '+(k===r.yut?'yut':(r.mos.indexOf(k)>=0?'mos':'yoq')); });
-      out.textContent=(r.yut?':ik-ok: Tanlandi — ':':ik-xato: ')+r.b+'\nKonsol: '+r.o+'\n'+r.i;
+      out.textContent=(r.yut?':ik-ok: 已选择—— ':':ik-xato: ')+r.b+'\nKonsol: '+r.o+'\n'+r.i;
     }
     bt.forEach(function(b){ b.addEventListener('click',function(){ tanla(b.getAttribute('data-t')); }); });
     tanla('int');
@@ -913,7 +913,7 @@ Arslon: oddiy zarba</pre></div>
   <p>循环里的 <code>q.hujum()</code> 这一行，<b>即使添加了新的英雄类型也无需改动</b>。如果明天你添加了 <code>Ajdarho extends Qahramon</code>，循环同样能正确“理解”它。多态的实际好处正在于此：<b>用方法调用代替 if 链</b>。</p>
 
   <p>在 Python 中甚至不需要公共父类，这就是<b>鸭子类型</b>（duck typing：“走起来像鸭子、叫起来像鸭子，那它就是鸭子”）。在 Java 中，不能把不是 Qahramon 的对象放进 <code>Qahramon[]</code> 数组（编译错误）；而在 Python 中，<b>任何</b>有 <code>hujum()</code> 方法的对象都能用：</p>
-  <div class="w-py" id="py-2" data-title="Polimorfik jamoa + duck typing" data-desc="Ajdarho类没有继承Qahramon，但在循环里照样能用。试着删掉它的hujum()方法——会出现什么错误？">
+  <div class="w-py" id="py-2" data-title="多态队伍 + 鸭子类型（duck typing）" data-desc="Ajdarho类没有继承Qahramon，但在循环里照样能用。试着删掉它的hujum()方法——会出现什么错误？">
   <script type="text/plain" class="kod">
 class Qahramon:
     def __init__(self, ism):
@@ -944,7 +944,7 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
   </script></div>
 
   <div class="w-tf" data-title="快速检查：主题5.1"><script type="application/json">
-  [{"s":"Overloading — bu run-time polimorfizm.","a":false,"e":"重载版本由编译器选择——编译时（静态）多态。"},
+  [{"s":"Overloading 是运行时多态。","a":false,"e":"重载版本由编译器选择——编译时（静态）多态。"},
    {"s":"只有返回类型不同的两个方法也算重载。","a":false,"e":"返回类型不属于签名——这是编译错误。"},
    {"s":"<code>Qahramon q = new Sehrgar(\"B\");</code> 是正确写法（向上转型）。","a":true,"e":"Sehrgar 是一种 Qahramon，因此子类对象可以赋给父类类型的引用。"},
    {"s":"Python 中两个同名的 <code>def</code> 会形成重载。","a":false,"e":"第二个 def 会覆盖第一个。Python 中使用默认值、*args 或 singledispatch。"},
@@ -1005,10 +1005,10 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
   (function(){
     var w=document.getElementById('m05-dd'); if(!w) return;
     var OTA={Object:null,Qahramon:"Object",Jangchi:"Qahramon",Sehrgar:"Qahramon",Kamonchi:"Qahramon",Paladin:"Jangchi"};
-    var M={Object:{toString:"Qahramon@1b6d3586 (sinf nomi + xesh)"},
+    var M={Object:{toString:"Qahramon@1b6d3586（类名 + 哈希）"},
       Qahramon:{hujum:"“oddiy zarba”",yurish:"“oldinga yurdi”",toString:"«Qahramon(ism)»",salom:"«Men qahramonman»"},
-      Jangchi:{hujum:"«qilich zarbasi»"},
-      Sehrgar:{hujum:"«olov shari»",olovSochish:"«olov sochdi, mana −20»"},
+      Jangchi:{hujum:"“qilich zarbasi”"},
+      Sehrgar:{hujum:"«olov shari»",olovSochish:"“olov sochdi, mana −20”"},
       Kamonchi:{},
       Paladin:{hujum:"super.hujum() + «muqaddas nur» → «qilich zarbasi + muqaddas nur»",salom:"«Men paladinman»"}};
     var sR=w.querySelector('.m05-ref'), sO=w.querySelector('.m05-obj'), sM=w.querySelector('.m05-met'), log=w.querySelector('.m05-log');
@@ -1023,7 +1023,7 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
       belgi();
       var R=sR.value,O=sO.value,m=sM.value, mn=(m==='salom'?'salom()':m+'()');
       var satr=[R+' q = new '+O+'(); q.'+mn+';',''];
-      satr.push(':ik-kod: 1) Kompilyator (havola turi = '+R+'):');
+      satr.push(':ik-kod: 1) 编译器（引用类型 = '+R+'):');
       if(zanjir(O).indexOf(R)<0){
         satr.push('   ✕ '+O+' — '+R+' 类型不符。error: incompatible types: '+O+' cannot be converted to '+R);
         log.textContent=satr.join('\n'); return;
@@ -1045,7 +1045,7 @@ print(isinstance(jamoa[3], Qahramon))     # False, lekin ishladi
           log.textContent=satr.join('\n'); });
         return;
       }
-      satr.push('',':ik-ijro: 2) JVM (obyekt turi = '+O+')：自下而上查找');
+      satr.push('',':ik-ijro: 2) JVM（对象类型 = '+O+')：自下而上查找');
       log.textContent=satr.join('\n');
       var oz=zanjir(O), t=0;
       oz.some(function(k,i){
@@ -1164,10 +1164,10 @@ Bola maydoni</pre></div>
 <div class="term"><div class="tbar"><i></i><i></i><i></i><span>dotnet run — 运行结果</span></div><pre>Bola.A
 Ota.B</pre></div>
   <div class="table-wrap"><div class="cap">表 5.3. 各语言的动态绑定</div>
-  <table><thead><tr><th></th><th>Java</th><th>在C#中</th><th>在C++中</th><th>Python</th></tr></thead><tbody>
+  <table><thead><tr><th></th><th>Java</th><th>C#</th><th>C++</th><th>Python</th></tr></thead><tbody>
     <tr><td>方法默认</td><td>virtual</td><td>非虚方法</td><td>非虚方法</td><td>总是动态</td></tr>
-    <tr><td>如何启用动态绑定</td><td>—（关闭用 <code>final</code>）</td><td><code>virtual</code> + <code>override</code></td><td><code>virtual</code> (+ <code>override</code>， C++11） 没有</td><td>—</td></tr>
-    <tr><td>检查时机</td><td>编译时（引用类型）</td><td>kompilyatsiyada</td><td>kompilyatsiyada</td><td>仅在运行时</td></tr>
+    <tr><td>如何启用动态绑定</td><td>—（关闭用 <code>final</code>）</td><td><code>virtual</code> + <code>override</code></td><td><code>virtual</code> (+ <code>override</code>, C++11)</td><td>—</td></tr>
+    <tr><td>检查时机</td><td>编译时（引用类型）</td><td>编译时</td><td>编译时</td><td>仅在运行时</td></tr>
     <tr><td>方法不存在时</td><td>编译错误</td><td>编译错误</td><td>编译错误</td><td>运行时出现 <code>AttributeError</code></td></tr>
   </tbody></table></div>
 
@@ -1203,10 +1203,10 @@ print("Haqiqiy Python bilan bir xilmi?", qidir(p, "hujum") == p.hujum())
   </script></div>
 
   <div class="w-trials" data-title="Java：编译器还是 JVM？"><script type="application/json">
-  [{"t":"引用类型的限制","task":"<pre class=\"code\">Qahramon q = new Sehrgar(\"Barchinoy\");\nq.olovSochish();</pre>","predict":{"q":"会发生什么？","o":["编译错误：cannot find symbol","Barchinoy olov sochdi","Ish vaqtida ClassCastException","什么也不输出"],"a":0},"result":"<b>error: cannot find symbol</b> — symbol: method olovSochish()","why":"编译器只知道引用类型（Qahramon）的成员，并不关心对象实际是 Sehrgar。","more":"Yechim: <code>if (q instanceof Sehrgar s) s.olovSochish();</code>"},
+  [{"t":"引用类型的限制","task":"<pre class=\"code\">Qahramon q = new Sehrgar(\"Barchinoy\");\nq.olovSochish();</pre>","predict":{"q":"会发生什么？","o":["编译错误：cannot find symbol","Barchinoy olov sochdi","运行时抛出 ClassCastException","什么也不输出"],"a":0},"result":"<b>error: cannot find symbol</b> — symbol: method olovSochish()","why":"编译器只知道引用类型（Qahramon）的成员，并不关心对象实际是 Sehrgar。","more":"Yechim: <code>if (q instanceof Sehrgar s) s.olovSochish();</code>"},
    {"t":"在构造方法中调用被重写的方法","task":"<pre class=\"code\">class A {\n  A() { System.out.println(kim()); }\n  String kim() { return \"A\"; }\n}\nclass B extends A {\n  String nom = \"B\";\n  @Override String kim() { return nom; }\n}\n// main:\nnew B();</pre>","predict":{"q":"输出什么？","o":["null","A","B","编译错误"],"a":0},"result":"<code>null</code>","why":"执行 A 的构造方法时，对象已经是 B，动态绑定会调用 B.kim()。但 B 的字段尚未初始化（A 的构造方法先执行），nom = null。","more":"因此建议不要在构造方法中调用可被重写的方法。"},
    {"t":"重载与重写混合","task":"<pre class=\"code\">class A { String f(Object o) { return \"A.Object\"; } }\nclass B extends A {\n  String f(String s) { return \"B.String\"; }\n}\n// main:\nA x = new B();\nSystem.out.println(x.f(\"salom\"));</pre>","predict":{"q":"输出什么？","o":["A.Object","B.String","编译错误","null"],"a":0},"result":"<code>A.Object</code>","why":"编译器在引用类型 A 中查找：只有 f(Object)，于是选中它。B.f(String) 不是重写（参数类型不同），因此 vtable 中 f(Object) 这一项没有改变。","more":"重载在编译时按引用类型决定，重写在运行时按对象类型决定。"},
-   {"t":"Static metod","task":"<pre class=\"code\">class A { static String s() { return \"A\"; } }\nclass B extends A { static String s() { return \"B\"; } }\n// main:\nA x = new B();\nSystem.out.println(x.s());</pre>","predict":{"q":"Natija?","o":["A","B","编译错误","null"],"a":0},"result":"<code>A</code>","why":"static 方法不是虚方法：x.s() 实际上被编译为 A.s()（引用类型为 A）。","more":"调用 static 方法应始终使用类名：<code>A.s()</code>。"}]
+   {"t":"静态方法","task":"<pre class=\"code\">class A { static String s() { return \"A\"; } }\nclass B extends A { static String s() { return \"B\"; } }\n// main:\nA x = new B();\nSystem.out.println(x.s());</pre>","predict":{"q":"结果是什么？","o":["A","B","编译错误","null"],"a":0},"result":"<code>A</code>","why":"static 方法不是虚方法：x.s() 实际上被编译为 A.s()（引用类型为 A）。","more":"调用 static 方法应始终使用类名：<code>A.s()</code>。"}]
   </script></div>
 
   <div class="boss">
@@ -1229,7 +1229,7 @@ for _ in range(n):
     k = turlar[tur]()
     print(f"{k.nom}: {k.vaqt(int(km))} daqiqa")
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\npiyoda 5\nvelo 5\navto 5","out":"Piyoda kuryer: 20 daqiqa\nVelokuryer: 15 daqiqa\nAvtokuryer: 20 daqiqa","nom":"har xil tur, 5 km"},{"in":"2\navto 12\nvelo 2","out":"Avtokuryer: 34 daqiqa\nVelokuryer: 6 daqiqa"},{"in":"1\npiyoda 1","out":"Piyoda kuryer: 4 daqiqa"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\npiyoda 5\nvelo 5\navto 5","out":"Piyoda kuryer: 20 daqiqa\nVelokuryer: 15 daqiqa\nAvtokuryer: 20 daqiqa","nom":"不同类型，5 km"},{"in":"2\navto 12\nvelo 2","out":"Avtokuryer: 34 daqiqa\nVelokuryer: 6 daqiqa"},{"in":"1\npiyoda 1","out":"Piyoda kuryer: 4 daqiqa"}]</script>
     <script type="text/plain" class="yechim">
 class Kuryer:
     nom = "Piyoda kuryer"
@@ -1336,7 +1336,7 @@ for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
     <div><span class="e">:ik-musiqa:</span><b>媒体播放器</b><code>fayl.ijro()</code>：MP3、FLAC、MP4，编解码器不同，按钮只有一个。</div>
   </div>
   <div class="w-match" data-title="概念与示例"><script type="application/json">
-  [["Overloading","yuza(int) 和 yuza(int, int)"],["Overriding","Sehrgar.hujum() 重写 Qahramon.hujum()"],["Upcasting","Qahramon q = new Sehrgar();"],["Downcasting","Sehrgar s = (Sehrgar) q;"],["Duck typing","任何有 hujum() 的对象都适用（Python）"],["Static binding","static 方法按引用类型选择"]]
+  [["Overloading","yuza(int) 和 yuza(int, int)"],["Overriding","Sehrgar.hujum() 重写 Qahramon.hujum()"],["向上转型（Upcasting）","Qahramon q = new Sehrgar();"],["Downcasting","Sehrgar s = (Sehrgar) q;"],["鸭子类型（Duck typing）","任何有 hujum() 的对象都适用（Python）"],["Static binding","static 方法按引用类型选择"]]
   </script></div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
   [{"s":"Java 中字段和方法一样具有多态性。","a":false,"e":"字段按引用类型选择（字段隐藏）。"},
@@ -1354,10 +1354,10 @@ for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
    {"q":"哪一对是正确的重载？","o":["int f(int a) 和 int f(double a)","int f(int a) 和 double f(int a)","int f(int a) 和 int f(int b)","void f() 和 int f()"],"a":0,"e":"参数类型不同。其余选项的签名是相同的。"},
    {"q":"有 <code>static void p(long x)</code> 和 <code>static void p(Integer x)</code>。<code>p(5)</code> 调用哪一个？","o":["p(long)","p(Integer)","编译错误","在运行时选择"],"a":0,"e":"拓宽转换（第 1 阶段）优先于装箱（第 2 阶段）。"},
    {"q":"<code>Qahramon q = new Jangchi();</code> 这里的引用类型是什么？","o":["Qahramon","Jangchi","Object","无法确定"],"a":0,"e":"引用类型是声明的类型；对象类型是 Jangchi。"},
-   {"q":"Java 中哪种成员是动态绑定的？","o":["被重写的实例方法","static metod","字段","private metod"],"a":0,"e":"只有实例方法是虚方法。"},
+   {"q":"Java 中哪种成员是动态绑定的？","o":["被重写的实例方法","static 方法","字段","private 方法"],"a":0,"e":"只有实例方法是虚方法。"},
    {"q":"<code>Qahramon q = new Sehrgar(); q.olovSochish();</code>（只有 Sehrgar 中有 olovSochish）——结果是什么？","o":["编译错误","执行 Sehrgar.olovSochish()","ClassCastException","NullPointerException"],"a":0,"e":"编译器在引用类型 Qahramon 中找不到该方法。"},
-   {"q":"<code>Sehrgar s = (Sehrgar) new Jangchi(\"A\");</code> 的结果是什么？","o":["编译错误：incompatible types","ClassCastException ish vaqtida","Muvaffaqiyatli cast","null"],"a":0,"e":"Jangchi 和 Sehrgar 是兄弟类：Jangchi 类型的表达式永远不可能是 Sehrgar，编译器立即就能看出。而当引用是父类类型时（Qahramon q = …; (Sehrgar) q），才会出现 ClassCastException。"},
-   {"q":"C# 中方法要动态绑定需要什么？","o":["Otada virtual, vorisda override","只需在子类中写 new","只需 @Override","什么都不需要，默认如此"],"a":0,"e":"C# 中方法默认不是虚方法。"},
+   {"q":"<code>Sehrgar s = (Sehrgar) new Jangchi(\"A\");</code> 的结果是什么？","o":["编译错误：incompatible types","ClassCastException 在运行时发生","类型转换成功","null"],"a":0,"e":"Jangchi 和 Sehrgar 是兄弟类：Jangchi 类型的表达式永远不可能是 Sehrgar，编译器立即就能看出。而当引用是父类类型时（Qahramon q = …; (Sehrgar) q），才会出现 ClassCastException。"},
+   {"q":"C# 中方法要动态绑定需要什么？","o":["父类用 virtual，子类用 override","只需在子类中写 new","只需 @Override","什么都不需要，默认如此"],"a":0,"e":"C# 中方法默认不是虚方法。"},
    {"q":"什么是鸭子类型？","o":["重要的不是对象类型，而是它是否有所需方法","多重继承","隐藏方法","类型转换"],"a":0,"e":"Python 中任何带有 hujum() 方法的对象都适用于多态调用。"},
    {"q":"什么是 vtable？","o":["指向类中虚方法的指针表","字段列表","构造方法链","重载版本一览表"],"a":0,"e":"被重写的方法会替换子类 vtable 中对应的项。"}]
   </script></div>
@@ -1390,7 +1390,7 @@ for s in [Kvadrat(a), Doira(r), Uchburchak(a, h)]:
     <li>用 Python 编写同样的程序（用默认参数值或 singledispatch 代替重载）。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Kalkulyator: qosh(int,int), qosh(double,double), qosh(int...); Amal → Qoshish, Ayirish, Kopaytirish, override: bajar().","Taksi: narx(km), narx(km, tun), narx(km, tun, promokod); Tarif → Ekonom, Komfort, Biznes, override: narx().","Kutubxona: qidir(String nom), qidir(int yil), qidir(String muallif, int yil); Nashr → Kitob, Jurnal, Gazeta, override: tavsif().","Bank: otkaz(summa), otkaz(summa, valyuta), otkaz(summa, valyuta, izoh); Karta → Uzcard, Humo, Visa, override: komissiya().","Geometriya: perimetr(a), perimetr(a,b), perimetr(a,b,c); Shakl → Kvadrat, Togrtortburchak, Uchburchak, override: yuza().","游戏：hujum()、hujum(int kuch)、hujum(String qurol)；Qahramon → Ritsar、Jodugar、Ovchi，重写：maxsusQobiliyat()。","Bildirishnoma: yubor(String), yubor(String, int ustuvorlik), yubor(String...); Kanal → SMS, Email, Telegram, override: yubor().","Mahsulot: chegirma(), chegirma(int foiz), chegirma(int foiz, boolean talaba); Mahsulot → Kitob, Kiyim, Texnika, override: narx().","Harorat: konvert(double c), konvert(double c, char shkala), konvert(int... qiymatlar); Datchik → Ichki, Tashqi, Suv, override: olchash().","Transport: yolHaqi(), yolHaqi(int zona), yolHaqi(int zona, boolean imtiyoz); Transport → Metro, Avtobus, Taksi, override: yolHaqi().","Media: ijro(String fayl), ijro(String fayl, int boshlash), ijro(String... royxat); Fayl → MP3, MP4, WAV, override: ijro().","Xodim: oylik(), oylik(int bonus), oylik(int bonus, int soat); Xodim → Dasturchi, Menejer, Stajyor, override: oylik()."]
+  ["计算器：qosh(int,int), qosh(double,double), qosh(int...)；Amal → Qoshish, Ayirish, Kopaytirish, override: bajar()。","出租车：narx(km), narx(km, tun), narx(km, tun, promokod)；Tarif → Ekonom, Komfort, Biznes, override: narx()。","图书馆：qidir(String nom), qidir(int yil), qidir(String muallif, int yil)；Nashr → Kitob, Jurnal, Gazeta, override: tavsif()。","银行：otkaz(summa), otkaz(summa, valyuta), otkaz(summa, valyuta, izoh)；Karta → Uzcard, Humo, Visa, override: komissiya()。","几何：perimetr(a), perimetr(a,b), perimetr(a,b,c)；Shakl → Kvadrat, Togrtortburchak, Uchburchak, override: yuza()。","游戏：hujum()、hujum(int kuch)、hujum(String qurol)；Qahramon → Ritsar、Jodugar、Ovchi，重写：maxsusQobiliyat()。","通知：yubor(String), yubor(String, int ustuvorlik), yubor(String...)；Kanal → SMS, Email, Telegram, override: yubor()。","商品：chegirma(), chegirma(int foiz), chegirma(int foiz, boolean talaba)；Mahsulot → Kitob, Kiyim, Texnika, override: narx()。","温度：konvert(double c), konvert(double c, char shkala), konvert(int... qiymatlar)；Datchik → Ichki, Tashqi, Suv, override: olchash()。","交通运输：yolHaqi(), yolHaqi(int zona), yolHaqi(int zona, boolean imtiyoz)；Transport → Metro, Avtobus, Taksi, override: yolHaqi()。","媒体：ijro(String fayl), ijro(String fayl, int boshlash), ijro(String... royxat)；Fayl → MP3, MP4, WAV, override: ijro()。","员工：oylik(), oylik(int bonus), oylik(int bonus, int soat)；Xodim → Dasturchi, Menejer, Stajyor, override: oylik()。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1611,7 +1611,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

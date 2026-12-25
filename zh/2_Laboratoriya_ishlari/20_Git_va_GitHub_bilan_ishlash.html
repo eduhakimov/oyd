@@ -670,13 +670,13 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="10 个术语"><script type="application/json">
   [
    {"t":"Git","d":"分布式版本控制系统（VCS）。2005 年由 Linus Torvalds 为 Linux 内核开发。每个参与者都拥有完整的历史副本。"},
-   {"t":"Repository (ombor)","d":"项目文件及其完整历史。本地仓库是您电脑上的 <code>.git</code> 文件夹；远程仓库例如 GitHub 上的副本。"},
-   {"t":"Commit","d":"项目在某一时刻的“快照”（snapshot）：文件状态 + 作者 + 时间 + 说明 + 父 commit。由 SHA-1 哈希标识，例如 <code>4b1d2e7</code>。"},
+   {"t":"仓库（repository）","d":"项目文件及其完整历史。本地仓库是您电脑上的 <code>.git</code> 文件夹；远程仓库例如 GitHub 上的副本。"},
+   {"t":"提交（Commit）","d":"项目在某一时刻的“快照”（snapshot）：文件状态 + 作者 + 时间 + 说明 + 父 commit。由 SHA-1 哈希标识，例如 <code>4b1d2e7</code>。"},
    {"t":"暂存区（staging area / index）","d":"下一次 commit 要包含的改动的“准备区”。<code>git add</code> 把文件放到这里。"},
-   {"t":"Branch (tarmoq)","d":"指向 commit 的可移动名称（标签）。新提交时当前分支随之前移。创建成本极低 —— 一个 41 字节的文件。"},
+   {"t":"分支（branch）","d":"指向 commit 的可移动名称（标签）。新提交时当前分支随之前移。创建成本极低 —— 一个 41 字节的文件。"},
    {"t":"HEAD","d":"表示“您当前所在位置”的指针：通常指向当前分支（<code>HEAD -&gt; main</code>）。"},
    {"t":"Merge（合并）","d":"把另一个分支的改动并入当前分支。Fast-forward —— 将标签前移；3-way —— 生成有两个父节点的合并提交。"},
-   {"t":"Merge conflict","d":"两个分支对同一文件的同一位置做了不同修改 —— Git 不知道该取哪一个，于是插入 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> / <code>=======</code> / <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> 标记。"},
+   {"t":"合并冲突（Merge conflict）","d":"两个分支对同一文件的同一位置做了不同修改 —— Git 不知道该取哪一个，于是插入 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> / <code>=======</code> / <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> 标记。"},
    {"t":"Remote、push、pull","d":"Remote 是网络上的仓库（通常为 <code>origin</code>）。push —— 发送本地提交，pull —— 获取并合并（fetch + merge）。"},
    {"t":"Pull request（PR）","d":"GitHub 上“请把我的分支合并到 main”的请求：查看改动、自动检查（CI）、代码评审和讨论的地方。"}
   ]
@@ -1274,7 +1274,7 @@ jobs:
         M.appendChild(el('<div class="a20p-it bad"><b>'+rv+'</b> requested changes<div class="a20p-ch">src/main/java/uz/adu/kutubxona/TalabaJarima.java\n  12 |     return kunlar * 1000;</div><p style="margin:6px 0 0">“<b>1000</b> 是魔法数字（magic number）。请改为常量：<code>KUNLIK_JARIMA</code>。另外，负数天数有测试吗？”</p></div>'));
         var f=el('<div></div>').firstChild;
         M.appendChild(variant([['以“能运行，就这样吧”为由 Resolve 该评论'],['添加常量，为负数天数编写测试，推送后回复评论：“已修复，abc1234”'],['自己绕过 PR 直接推送到 main']],function(i){
-          if(i===1){ tl.push('<div class="a20p-it">伟大推送了 1 commit： <code>refactor: KUNLIK_JARIMA konstantasi, manfiy kun testi</code></div>','<div class="a20p-it ok">Java CI / build — <span style="color:#1F883D">Successful</span> (7 tests)</div>','<div class="a20p-it ok"><b>'+rv+'</b> approved these changes ·“很好，现在清楚了！”</div>'); q=4; render(); }
+          if(i===1){ tl.push('<div class="a20p-it">aziz-dev pushed 1 commit: <code>refactor: KUNLIK_JARIMA konstantasi, manfiy kun testi</code></div>','<div class="a20p-it ok">Java CI / build — <span style="color:#1F883D">Successful</span> (7 tests)</div>','<div class="a20p-it ok"><b>'+rv+'</b> approved these changes ·“很好，现在清楚了！”</div>'); q=4; render(); }
           else { xato++; f.innerHTML=fb(i===0?'评审不是攻击，而是帮助提升质量。不加说明就关闭评论会损害团队信任；要么给出不改的理由，要么改正。':'main 受保护：推送会被拒绝（protected branch）。而且这是在绕过团队约定。',false); }
         }));
         M.appendChild(f);
@@ -1300,10 +1300,10 @@ jobs:
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="Git 会说什么？"><script type="application/json">
   [{"t":"不 add 就 commit","task":"<pre class=\"code\">$ echo \"int mana = 50;\" &gt;&gt; Qahramon.java\n$ git commit -m \"feat: mana\"</pre>","predict":{"q":"会发生什么？","o":["会生成提交","不会生成提交：改动不在暂存区","文件被删除","错误：没有提交说明"],"a":1},"result":"<code>no changes added to commit (use \"git add\" and/or \"git commit -a\")</code>","why":"commit 只提交暂存区的状态；文件虽已修改，但没有 add。","more":"<code>git add Qahramon.java</code>，或对已跟踪文件用 <code>git commit -am \"…\"</code>。"},
-   {"t":"Fast-forward","task":"<pre class=\"code\">main:     A---B\n                \\\nfeature:         C---D\n\n$ git switch main\n$ git merge feature</pre>","predict":{"q":"main 上会出现几个新提交？","o":["0 个 —— main 标签移到 D","1 个 —— 合并提交","2 个 —— C 和 D 的副本","Konflikt"],"a":0},"result":"<code>Fast-forward</code>：main → D，没有新提交","why":"B 之后 main 分支上没有任何改动 —— Git 只需把标签前移。","more":"如果总是需要合并提交：<code>git merge --no-ff feature</code>。"},
-   {"t":"被拒绝的 push","task":"<pre class=\"code\">（Dilnoza 已向 main 推送）\n$ git commit -m \"fix: testlar\"\n$ git push</pre>","predict":{"q":"Natija?","o":["Push muvaffaqiyatli","! [rejected] main -&gt; main (fetch first)","Dilnoza 的提交会被删除","会出现冲突标记"],"a":1},"result":"<code>! [rejected]        main -&gt; main (fetch first)</code>","why":"远程仓库中有您没有的提交。Git 不会覆盖别人的工作。","more":"先 <code>git pull</code>（合并），再 <code>git push</code>。在团队共享分支上几乎永远不要用 <code>git push --force</code>！"},
+   {"t":"Fast-forward","task":"<pre class=\"code\">main:     A---B\n                \\\nfeature:         C---D\n\n$ git switch main\n$ git merge feature</pre>","predict":{"q":"main 上会出现几个新提交？","o":["0 个 —— main 标签移到 D","1 个 —— 合并提交","2 个 —— C 和 D 的副本","冲突"],"a":0},"result":"<code>Fast-forward</code>：main → D，没有新提交","why":"B 之后 main 分支上没有任何改动 —— Git 只需把标签前移。","more":"如果总是需要合并提交：<code>git merge --no-ff feature</code>。"},
+   {"t":"被拒绝的 push","task":"<pre class=\"code\">（Dilnoza 已向 main 推送）\n$ git commit -m \"fix: testlar\"\n$ git push</pre>","predict":{"q":"结果是什么？","o":["push 成功","! [rejected] main -&gt; main (fetch first)","Dilnoza 的提交会被删除","会出现冲突标记"],"a":1},"result":"<code>! [rejected]        main -&gt; main (fetch first)</code>","why":"远程仓库中有您没有的提交。Git 不会覆盖别人的工作。","more":"先 <code>git pull</code>（合并），再 <code>git push</code>。在团队共享分支上几乎永远不要用 <code>git push --force</code>！"},
    {"t":"删除分支","task":"<pre class=\"code\">$ git switch main\n$ git branch -d feature/inventar   # 尚未合并</pre>","predict":{"q":"会发生什么？","o":["会被删除","error: the branch 'feature/inventar' is not fully merged","提交会并入 main","所有分支都被删除"],"a":1},"result":"<code>error: the branch 'feature/inventar' is not fully merged.</code>","why":"-d 只删除已合并的分支 —— 以免丢失工作成果。","more":"强制删除：<code>git branch -D</code>（大写 D）。仅在确定无疑时使用。"},
-   {"t":"冲突之后","task":"<pre class=\"code\">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD\n    private int maxHp = 120;\n=======\n    private int maxHp = 150;\n&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/hp</pre>","predict":{"q":"学生没有修改文件就执行了 git add + git commit。结果如何？","o":["Git 拒绝执行","提交成功，但标记留在代码中 —— 项目无法编译","Git 自行选择 150","文件被删除"],"a":1},"result":"提交会生成，但 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> 行仍留在 Java 代码中 —— <code>mvn test</code> 会报编译错误","why":"git add — «men hal qildim» degan belgi; Git fayl ichini tekshirmaydi.","more":"提交前请查看 <code>git diff --check</code> 或 IDE 中的红色标记；这样的提交会让 CI 立刻变红。"}]
+   {"t":"冲突之后","task":"<pre class=\"code\">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD\n    private int maxHp = 120;\n=======\n    private int maxHp = 150;\n&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/hp</pre>","predict":{"q":"学生没有修改文件就执行了 git add + git commit。结果如何？","o":["Git 拒绝执行","提交成功，但标记留在代码中 —— 项目无法编译","Git 自行选择 150","文件被删除"],"a":1},"result":"提交会生成，但 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> 行仍留在 Java 代码中 —— <code>mvn test</code> 会报编译错误","why":"git add 是表示“我已解决”的标记；Git 不会检查文件内容。","more":"提交前请查看 <code>git diff --check</code> 或 IDE 中的红色标记；这样的提交会让 CI 立刻变红。"}]
   </script></div>
   <div class="w-order" data-title="还原 GitHub flow 的顺序" data-desc="开发新功能（issue #7）的正确步骤顺序。"><script type="application/json">
   ["git switch main && git pull —— 获取最新状态","git switch -c feature/7-inventar —— 为任务建分支","编写代码和测试，小步提交","git push -u origin feature/7-inventar","在 GitHub 上创建 pull request（“Closes #7”）","等待 CI 变绿，按评审意见修改","Approve → Squash and merge","删除分支并更新本地 main"]
@@ -1323,7 +1323,7 @@ for _ in range(n):
     xabar = input()
     # TODO
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nfeat(qahramon): davolanish qo‘shildi\nupdate\nfix: HP manfiy bo‘lishi tuzatildi.\ntest: chegaraviy testlar","out":"OK\nXATO: format\nXATO: nuqta\nOK"},{"in":"3\nFeat: katta harf\nrefactor(core-2): Inventar sinfini ikki qismga ajratish va nomlash\nchore:bo‘sh joysiz","out":"XATO: format\nXATO: uzun\nXATO: format","nom":"tur katta harf, uzun, probelsiz"},{"in":"3\ndocs: README\nstyle(ui): .\nfeat(): bo‘sh soha","out":"OK\nXATO: nuqta\nXATO: format"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nfeat(qahramon): davolanish qo‘shildi\nupdate\nfix: HP manfiy bo‘lishi tuzatildi.\ntest: chegaraviy testlar","out":"OK\nXATO: format\nXATO: nuqta\nOK"},{"in":"3\nFeat: katta harf\nrefactor(core-2): Inventar sinfini ikki qismga ajratish va nomlash\nchore:bo‘sh joysiz","out":"XATO: format\nXATO: uzun\nXATO: format","nom":"类型首字母大写、过长、缺少空格"},{"in":"3\ndocs: README\nstyle(ui): .\nfeat(): bo‘sh soha","out":"OK\nXATO: nuqta\nXATO: format"}]</script>
   <script type="text/plain" class="yechim">
 import re
 
@@ -1349,7 +1349,7 @@ for _ in range(n):
     holat, fayl = q[:2], q[3:]
     # TODO
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nM  Qahramon.java\n M README.md\nMM Inventar.java\n?? Qurol.java\nA  Jang.java\nUU pom.xml","out":"Staged: 3\nO‘zgargan: 2\nKuzatilmagan: 1\nKonflikt: 1"},{"in":"3\n?? a.txt\n?? b.txt\n D eski.java","out":"Staged: 0\nO‘zgargan: 1\nKuzatilmagan: 2\nKonflikt: 0"},{"in":"0","out":"Staged: 0\nO‘zgargan: 0\nKuzatilmagan: 0\nKonflikt: 0","nom":"toza ishchi papka"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nM  Qahramon.java\n M README.md\nMM Inventar.java\n?? Qurol.java\nA  Jang.java\nUU pom.xml","out":"Staged: 3\nO‘zgargan: 2\nKuzatilmagan: 1\nKonflikt: 1"},{"in":"3\n?? a.txt\n?? b.txt\n D eski.java","out":"Staged: 0\nO‘zgargan: 1\nKuzatilmagan: 2\nKonflikt: 0"},{"in":"0","out":"Staged: 0\nO‘zgargan: 0\nKuzatilmagan: 0\nKonflikt: 0","nom":"干净的工作目录"}]</script>
   <script type="text/plain" class="yechim">
 staged = ozgargan = kuzatilmagan = konflikt = 0
 n = int(input())
@@ -1378,7 +1378,7 @@ import hashlib
 matn = input()
 # TODO
   </script>
-  <script type="application/json" class="testlar">[{"in":"hello","out":"ce013625030ba8dba906f756967f9e9ca394464a"},{"in":"Salom, GitHub!","out":"2fd49d6ef187141e0a33a8c54583c9f5ba5bfb67"},{"in":"","out":"8b137891791fe96927ad78e64b0aad7bded08bdc","nom":"bo‘sh qator (faqat \\n)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"hello","out":"ce013625030ba8dba906f756967f9e9ca394464a"},{"in":"Salom, GitHub!","out":"2fd49d6ef187141e0a33a8c54583c9f5ba5bfb67"},{"in":"","out":"8b137891791fe96927ad78e64b0aad7bded08bdc","nom":"空行（仅 \\n）"}]</script>
   <script type="text/plain" class="yechim">
 import hashlib
 
@@ -1398,7 +1398,7 @@ for _ in range(n):
 a, b = input().split()
 # TODO
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nA\nB A\nC B\nD B\nE D\nF C\nF E","out":"B"},{"in":"5\nA\nB A\nC A\nM B C\nD C\nM D","out":"C","nom":"merge commit bor"},{"in":"3\nA\nB A\nC B\nA C","out":"A","nom":"biri ikkinchisining ajdodi"},{"in":"4\nA\nB A\nC B\nD B\nD D","out":"D","nom":"bir xil commit"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nA\nB A\nC B\nD B\nE D\nF C\nF E","out":"B"},{"in":"5\nA\nB A\nC A\nM B C\nD C\nM D","out":"C","nom":"存在合并提交"},{"in":"3\nA\nB A\nC B\nA C","out":"A","nom":"一个是另一个的祖先"},{"in":"4\nA\nB A\nC B\nD B\nD D","out":"D","nom":"同一个提交"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 ota = {}
@@ -1430,7 +1430,7 @@ for _ in range(n):
     ota[q[0]] = q[1:]
 # TODO
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nA\nB A\nC B\nD B\nE D\n3\nB E\nE C\nC B","out":"Fast-forward\n3-way merge (base: B)\nAlready up to date."},{"in":"4\nA\nB A\nC A\nM B C\n2\nB M\nM C","out":"Fast-forward\nAlready up to date.","nom":"merge commit"},{"in":"2\nA\nB A\n1\nB B","out":"Already up to date.","nom":"o‘zi bilan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nA\nB A\nC B\nD B\nE D\n3\nB E\nE C\nC B","out":"Fast-forward\n3-way merge (base: B)\nAlready up to date."},{"in":"4\nA\nB A\nC A\nM B C\n2\nB M\nM C","out":"Fast-forward\nAlready up to date.","nom":"merge commit"},{"in":"2\nA\nB A\n1\nB B","out":"Already up to date.","nom":"与自身"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 ota = {}
@@ -1466,7 +1466,7 @@ ours = input().split("|")
 theirs = input().split("|")
 # TODO
   </script>
-  <script type="application/json" class="testlar">[{"in":"class Qahramon {|int hp = 100;|int mana = 50;|}\nclass Qahramon {|int hp = 120;|int mana = 50;|}\nclass Qahramon {|int hp = 100;|int mana = 80;|}","out":"class Qahramon {\nint hp = 120;\nint mana = 80;\n}\nKonfliktlar: 0","nom":"turli qatorlar — konfliktsiz"},{"in":"a|hp = 100|c\na|hp = 120|c\na|hp = 150|c","out":"a\n<<<<<<< HEAD\nhp = 120\n=======\nhp = 150\n>>>>>>> feature\nc\nKonfliktlar: 1","nom":"bitta konflikt"},{"in":"x|y\nx2|y\nx2|y3","out":"x2\ny3\nKonfliktlar: 0","nom":"ikkalasi bir xil o‘zgartirgan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"class Qahramon {|int hp = 100;|int mana = 50;|}\nclass Qahramon {|int hp = 120;|int mana = 50;|}\nclass Qahramon {|int hp = 100;|int mana = 80;|}","out":"class Qahramon {\nint hp = 120;\nint mana = 80;\n}\nKonfliktlar: 0","nom":"不同的行 — 无冲突"},{"in":"a|hp = 100|c\na|hp = 120|c\na|hp = 150|c","out":"a\n<<<<<<< HEAD\nhp = 120\n=======\nhp = 150\n>>>>>>> feature\nc\nKonfliktlar: 1","nom":"一处冲突"},{"in":"x|y\nx2|y\nx2|y3","out":"x2\ny3\nKonfliktlar: 0","nom":"双方做了相同的修改"}]</script>
   <script type="text/plain" class="yechim">
 base = input().split("|")
 ours = input().split("|")
@@ -1501,7 +1501,7 @@ while True:
     qoidalar.append(q)
 # TODO: qolgan qatorlar — yo‘llar (EOFError gacha o‘qing)
   </script>
-  <script type="application/json" class="testlar">[{"in":"target/\n*.class\n!Muhim.class\n.env\n---\nsrc/Qahramon.java\ntarget/classes/Qahramon.class\nlib/Muhim.class\nbuild/Eski.class\n.env\nconfig/.env","out":"src/Qahramon.java: tracked\ntarget/classes/Qahramon.class: ignored\nlib/Muhim.class: tracked\nbuild/Eski.class: ignored\n.env: ignored\nconfig/.env: ignored"},{"in":"*.log\n!muhim.log\nlogs/\n---\na.log\nmuhim.log\nlogs/muhim.log\nsrc/logs.txt","out":"a.log: ignored\nmuhim.log: tracked\nlogs/muhim.log: ignored\nsrc/logs.txt: tracked","nom":"tartib muhim: oxirgi qoida hal qiladi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"target/\n*.class\n!Muhim.class\n.env\n---\nsrc/Qahramon.java\ntarget/classes/Qahramon.class\nlib/Muhim.class\nbuild/Eski.class\n.env\nconfig/.env","out":"src/Qahramon.java: tracked\ntarget/classes/Qahramon.class: ignored\nlib/Muhim.class: tracked\nbuild/Eski.class: ignored\n.env: ignored\nconfig/.env: ignored"},{"in":"*.log\n!muhim.log\nlogs/\n---\na.log\nmuhim.log\nlogs/muhim.log\nsrc/logs.txt","out":"a.log: ignored\nmuhim.log: tracked\nlogs/muhim.log: ignored\nsrc/logs.txt: tracked","nom":"顺序很重要：以最后一条规则为准"}]</script>
   <script type="text/plain" class="yechim">
 from fnmatch import fnmatch
 
@@ -1556,7 +1556,7 @@ while True:
     <h3>Boss level：你自己的迷你 Git</h3>
     <p>Git 的核心是提交图和分支标签。编写一个按顺序执行命令的 <code>MiniGit</code>。初始状态：<code>main</code> 分支上有一个提交 <code>c0</code>（“init”）；新提交按 <code>c1</code>、<code>c2</code>……编号（合并提交也一样）。<span class="xp">+70 XP</span></p>
     <div class="table-wrap"><table><thead><tr><th>命令</th><th>操作与输出</th></tr></thead><tbody>
-      <tr><td><code>commit XABAR</code></td><td>在当前分支上创建新提交（父提交为当前末端）；输出：<code>[tarmoq cN] XABAR</code></td></tr>
+      <tr><td><code>commit 消息</code></td><td>在当前分支上创建新提交（父提交为当前末端）；输出：<code>[tarmoq cN] XABAR</code></td></tr>
       <tr><td><code>branch NOM</code></td><td>在当前提交处创建新分支；如果已存在，输出 <code>fatal: a branch named 'NOM' already exists</code>；否则没有输出</td></tr>
       <tr><td><code>checkout NOM</code> / <code>checkout -b NOM</code></td><td><code>Switched to branch 'NOM'</code> / <code>Switched to a new branch 'NOM'</code>；如果分支不存在，输出 <code>error: pathspec 'NOM' did not match</code></td></tr>
       <tr><td><code>merge NOM</code></td><td>NOM 的末端是当前末端的祖先（或就是它本身）——<code>Already up to date.</code>；当前末端是 NOM 的祖先——移动标签，<code>Fast-forward</code>；否则创建有两个父提交的提交 <code>Merge branch 'NOM'</code>，输出 <code>Merge made by the 'ort' strategy.</code></td></tr>
@@ -1582,7 +1582,7 @@ while True:
         break
     # TODO: buyruqni ajratib, mos metodni chaqiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"commit Qahramon sinfi\ncheckout -b feature\ncommit Qurol sinfi\ncheckout main\ncommit README\nmerge feature\nlog","out":"[main c1] Qahramon sinfi\nSwitched to a new branch 'feature'\n[feature c2] Qurol sinfi\nSwitched to branch 'main'\n[main c3] README\nMerge made by the 'ort' strategy.\nc4 Merge branch 'feature'\nc3 README\nc1 Qahramon sinfi\nc0 init","nom":"3-way merge"},{"in":"branch dev\ncheckout dev\ncommit A\ncommit B\ncheckout main\nmerge dev\nmerge dev\nlog","out":"Switched to branch 'dev'\n[dev c1] A\n[dev c2] B\nSwitched to branch 'main'\nFast-forward\nAlready up to date.\nc2 B\nc1 A\nc0 init","nom":"fast-forward va qayta merge"},{"in":"branch main\ncheckout yoq\ncheckout -b x\ncommit bir\ncheckout main\nmerge main\nbranch x","out":"fatal: a branch named 'main' already exists\nerror: pathspec 'yoq' did not match\nSwitched to a new branch 'x'\n[x c1] bir\nSwitched to branch 'main'\nAlready up to date.\nfatal: a branch named 'x' already exists","nom":"xatolar"},{"in":"commit a\ncheckout -b f\ncheckout main\nmerge f\ncheckout f\nmerge main\nlog","out":"[main c1] a\nSwitched to a new branch 'f'\nSwitched to branch 'main'\nAlready up to date.\nSwitched to branch 'f'\nAlready up to date.\nc1 a\nc0 init","nom":"bir xil uch"}]</script>
+    <script type="application/json" class="testlar">[{"in":"commit Qahramon sinfi\ncheckout -b feature\ncommit Qurol sinfi\ncheckout main\ncommit README\nmerge feature\nlog","out":"[main c1] Qahramon sinfi\nSwitched to a new branch 'feature'\n[feature c2] Qurol sinfi\nSwitched to branch 'main'\n[main c3] README\nMerge made by the 'ort' strategy.\nc4 Merge branch 'feature'\nc3 README\nc1 Qahramon sinfi\nc0 init","nom":"3-way merge"},{"in":"branch dev\ncheckout dev\ncommit A\ncommit B\ncheckout main\nmerge dev\nmerge dev\nlog","out":"Switched to branch 'dev'\n[dev c1] A\n[dev c2] B\nSwitched to branch 'main'\nFast-forward\nAlready up to date.\nc2 B\nc1 A\nc0 init","nom":"fast-forward 与再次合并"},{"in":"branch main\ncheckout yoq\ncheckout -b x\ncommit bir\ncheckout main\nmerge main\nbranch x","out":"fatal: a branch named 'main' already exists\nerror: pathspec 'yoq' did not match\nSwitched to a new branch 'x'\n[x c1] bir\nSwitched to branch 'main'\nAlready up to date.\nfatal: a branch named 'x' already exists","nom":"错误"},{"in":"commit a\ncheckout -b f\ncheckout main\nmerge f\ncheckout f\nmerge main\nlog","out":"[main c1] a\nSwitched to a new branch 'f'\nSwitched to branch 'main'\nAlready up to date.\nSwitched to branch 'f'\nAlready up to date.\nc1 a\nc0 init","nom":"分支末端相同"}]</script>
     <script type="text/plain" class="yechim">
 class MiniGit:
     def __init__(self):
@@ -1692,8 +1692,8 @@ while True:
     <div><span class="e">:ik-odamlar:</span><b>团队项目</b>接下来——在最终实验课上——你的项目将托管在GitHub上：每位成员在自己的分支上工作，通过PR合并。</div>
   </div>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"您修改了文件并执行了 <code>git commit -m \"…\"</code>，却提示 “no changes added to commit”。原因是什么？","o":["改动没有经过 <code>git add</code>","提交说明太短","Remote ulanmagan","没有分支"],"a":0,"e":"commit 只提交暂存区中的改动。"},
-   {"q":"main 上是 A–B，feature 在 B 之后是 C–D。在 main 上执行 <code>git merge feature</code> 的结果是什么？","o":["Fast-forward：main 移到 D","生成合并提交","Konflikt","feature 被删除"],"a":0,"e":"main 自 B 以来没有变化 —— 把标签前移即可。"},
+  [{"q":"您修改了文件并执行了 <code>git commit -m \"…\"</code>，却提示 “no changes added to commit”。原因是什么？","o":["改动没有经过 <code>git add</code>","提交说明太短","未连接远程仓库","没有分支"],"a":0,"e":"commit 只提交暂存区中的改动。"},
+   {"q":"main 上是 A–B，feature 在 B 之后是 C–D。在 main 上执行 <code>git merge feature</code> 的结果是什么？","o":["Fast-forward：main 移到 D","生成合并提交","冲突","feature 被删除"],"a":0,"e":"main 自 B 以来没有变化 —— 把标签前移即可。"},
    {"q":"<code>git push</code> 因 “[rejected] (fetch first)” 被拒绝。正确做法是？","o":["执行 <code>git pull</code>，如有冲突先解决，再次 <code>git push</code>","<code>git push --force</code>","删除仓库后重新创建","<code>git init</code>"],"a":0,"e":"必须先合并远程的新提交；强推会毁掉队友的工作。"},
    {"q":"在 Java/Maven 项目中，哪一项不写进 .gitignore？","o":["<code>pom.xml</code>","<code>target/</code>","<code>*.class</code>","<code>.idea/</code>"],"a":0,"e":"pom.xml 是项目的源描述文件，必须放在仓库中。"},
    {"q":"PR 描述中的 “Closes #12” 有什么作用？","o":["PR 合并时自动关闭第 12 号 issue","12 小时后关闭 PR","删除第 12 个提交","添加 12 位评审者"],"a":0,"e":"GitHub 关键字（closes、fixes、resolves）用于关联 PR 和 issue。"}]
@@ -1729,8 +1729,8 @@ while True:
   ["图书馆：Kitob、Azo、Ijara 类；查询与借期控制。",
    "网店购物车：Mahsulot、Savat、Buyurtma；优惠码。",
    "学生考勤：Guruh、Talaba、Dars；出勤率报表。",
-   "RPG jang tizimi: Qahramon, Dushman, Qurol; navbatli jang.",
-   "Avtoturargoh: Joy, Avtomobil, Chipta; tarif hisoblash.",
+   "RPG 战斗系统：Qahramon、Dushman、Qurol；回合制战斗。",
+   "停车场：Joy、Avtomobil、Chipta；费用计算。",
    "电影院订票系统：Seans、Zal、O‘rindiq、Chipta。",
    "个人财务：Hisob、Tranzaksiya、Kategoriya；月度报表。",
    "门诊排队：Bemor、Shifokor、Navbat；优先级。",
@@ -1958,7 +1958,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
